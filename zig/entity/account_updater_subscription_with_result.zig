@@ -285,7 +285,7 @@ pub const AccountUpdaterSubscriptionWithResultEntity = struct {
     }
     
 
-    pub fn list(self: *EntyClass, _reqmatch: Value, _ctrl: Value) OpResult {
+    pub fn list(self: *AccountUpdaterSubscriptionWithResultEntity, _reqmatch: Value, _ctrl: Value) OpResult {
         _ = _reqmatch;
         _ = _ctrl;
         return .{ .err = h.unsupported_op("list", self.name) };
@@ -339,7 +339,7 @@ pub const AccountUpdaterSubscriptionWithResultEntity = struct {
     }
     
 
-    pub fn remove(self: *EntyClass, _reqmatch: Value, _ctrl: Value) OpResult {
+    pub fn remove(self: *AccountUpdaterSubscriptionWithResultEntity, _reqmatch: Value, _ctrl: Value) OpResult {
         _ = _reqmatch;
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };
