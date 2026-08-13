@@ -19,7 +19,7 @@ class Config {
   }
 
   final Map<String, dynamic> main = <String, dynamic>{
-    'name': 'ProjectName',
+    'name': 'BluefinPayconex',
   };
 
   final Map<String, dynamic> feature = <String, dynamic>{
@@ -112,6 +112,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}',
               'parts': <dynamic>[
@@ -171,6 +172,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
               'parts': <dynamic>[
@@ -229,28 +231,28 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'period_date',
+          'name': 'periodDate',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 1,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'period_id',
+          'name': 'periodId',
           'req': true,
           'type': '`\$STRING`',
           'index\$': 2,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'response_format',
+          'name': 'responseFormat',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 3,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'token',
+          'name': 'tokens',
           'req': true,
           'type': '`\$ARRAY`',
           'index\$': 4,
@@ -278,6 +280,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/account-updater/payconex/subscribe',
               'parts': <dynamic>[
@@ -321,14 +324,14 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'card',
+          'name': 'cards',
           'req': true,
           'type': '`\$ARRAY`',
           'index\$': 0,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'created_at',
+          'name': 'createdAt',
           'req': true,
           'type': '`\$STRING`',
           'index\$': 1,
@@ -362,28 +365,28 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'most_recent_update',
+          'name': 'mostRecentUpdate',
           'req': false,
           'type': '`\$OBJECT`',
           'index\$': 5,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'period_date',
+          'name': 'periodDate',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 6,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'period_id',
+          'name': 'periodId',
           'req': true,
           'type': '`\$STRING`',
           'index\$': 7,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'response_format',
+          'name': 'responseFormat',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 8,
@@ -392,22 +395,29 @@ class Config {
           'active': true,
           'name': 'token',
           'req': true,
-          'type': '`\$ARRAY`',
+          'type': '`\$STRING`',
           'index\$': 9,
+        },
+        <String, dynamic>{
+          'active': true,
+          'name': 'tokens',
+          'req': true,
+          'type': '`\$ARRAY`',
+          'index\$': 10,
         },
         <String, dynamic>{
           'active': true,
           'name': 'type',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 10,
+          'index\$': 11,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'updated_at',
+          'name': 'updatedAt',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 11,
+          'index\$': 12,
         },
       ],
       'name': 'account_updater_schedule_with_result',
@@ -432,6 +442,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
               'parts': <dynamic>[
@@ -475,6 +486,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe',
               'parts': <dynamic>[
@@ -535,6 +547,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results',
               'parts': <dynamic>[
@@ -585,7 +598,7 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'created_at',
+          'name': 'createdAt',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 0,
@@ -606,42 +619,42 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'period_date',
+          'name': 'periodDate',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 3,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'period_id',
+          'name': 'periodId',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 4,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'record',
+          'name': 'records',
           'req': false,
           'type': '`\$ARRAY`',
           'index\$': 5,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'response_format',
+          'name': 'responseFormat',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 6,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'template_ref',
+          'name': 'templateRef',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 7,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'updated_at',
+          'name': 'updatedAt',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 8,
@@ -679,6 +692,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan',
               'parts': <dynamic>[
@@ -735,6 +749,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex',
               'parts': <dynamic>[
@@ -791,6 +806,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex',
               'parts': <dynamic>[
@@ -854,6 +870,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
               'parts': <dynamic>[
@@ -916,6 +933,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
               'parts': <dynamic>[
@@ -962,7 +980,7 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'account_updater_schedule_record_id',
+          'name': 'accountUpdaterScheduleRecordId',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 0,
@@ -983,35 +1001,35 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'new_expiry',
+          'name': 'newExpiry',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 3,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'new_token',
+          'name': 'newToken',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 4,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'old_expiry',
+          'name': 'oldExpiry',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 5,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'old_token',
+          'name': 'oldToken',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 6,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'recurring_schedule',
+          'name': 'recurringSchedules',
           'req': false,
           'type': '`\$ARRAY`',
           'index\$': 7,
@@ -1025,14 +1043,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'update_id',
+          'name': 'updateId',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 9,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'updated_at',
+          'name': 'updatedAt',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 10,
@@ -1070,6 +1088,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{account}/account-updater/updates/{updateId}',
               'parts': <dynamic>[
@@ -1115,7 +1134,7 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'account',
+          'name': 'accounts',
           'req': false,
           'type': '`\$ARRAY`',
           'index\$': 0,
@@ -1129,14 +1148,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'expires_at',
+          'name': 'expiresAt',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 2,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'expires_in',
+          'name': 'expiresIn',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 3,
@@ -1163,14 +1182,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'method',
+          'name': 'methods',
           'req': false,
           'type': '`\$ARRAY`',
           'index\$': 6,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'scope',
+          'name': 'scopes',
           'op': <String, dynamic>{
             'create': <String, dynamic>{
               'req': true,
@@ -1211,6 +1230,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/api-keys',
               'parts': <dynamic>[
@@ -1288,6 +1308,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/api-keys',
               'parts': <dynamic>[
@@ -1349,6 +1370,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
               'parts': <dynamic>[
@@ -1410,6 +1432,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
               'parts': <dynamic>[
@@ -1471,6 +1494,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
               'parts': <dynamic>[
@@ -1515,14 +1539,14 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'domain',
+          'name': 'domains',
           'req': true,
           'type': '`\$ARRAY`',
           'index\$': 0,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'merchant_url',
+          'name': 'merchantUrl',
           'op': <String, dynamic>{
             'create': <String, dynamic>{
               'req': false,
@@ -1535,14 +1559,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'partner_merchant_name',
+          'name': 'partnerMerchantName',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 2,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'payconex_account_id',
+          'name': 'payconexAccountId',
           'req': true,
           'type': '`\$STRING`',
           'index\$': 3,
@@ -1569,6 +1593,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/applePay/enrollment',
               'parts': <dynamic>[
@@ -1617,6 +1642,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/applePay/enrollment',
               'parts': <dynamic>[
@@ -1659,80 +1685,87 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'display_name',
+          'name': 'displayName',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 0,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'domain_name',
+          'name': 'display_name',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 1,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'epoch_timestamp',
+          'name': 'domainName',
           'req': false,
-          'type': '`\$INTEGER`',
+          'type': '`\$STRING`',
           'index\$': 2,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'expires_at',
+          'name': 'epochTimestamp',
           'req': false,
           'type': '`\$INTEGER`',
           'index\$': 3,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'merchant_identifier',
+          'name': 'expiresAt',
           'req': false,
-          'type': '`\$STRING`',
+          'type': '`\$INTEGER`',
           'index\$': 4,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'merchant_session_identifier',
+          'name': 'merchantIdentifier',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 5,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'nonce',
+          'name': 'merchantSessionIdentifier',
           'req': false,
-          'type': '`\$INTEGER`',
+          'type': '`\$STRING`',
           'index\$': 6,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'operational_analytics_identifier',
+          'name': 'nonce',
+          'req': false,
+          'type': '`\$INTEGER`',
+          'index\$': 7,
+        },
+        <String, dynamic>{
+          'active': true,
+          'name': 'operationalAnalyticsIdentifier',
           'req': false,
           'type': '`\$STRING`',
-          'index\$': 7,
+          'index\$': 8,
         },
         <String, dynamic>{
           'active': true,
           'name': 'referrer',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 8,
+          'index\$': 9,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'retry',
+          'name': 'retries',
           'req': false,
           'type': '`\$INTEGER`',
-          'index\$': 9,
+          'index\$': 10,
         },
         <String, dynamic>{
           'active': true,
           'name': 'signature',
           'req': false,
           'type': '`\$STRING`',
-          'index\$': 10,
+          'index\$': 11,
         },
       ],
       'name': 'apple_pay_session',
@@ -1756,6 +1789,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/applePay/session',
               'parts': <dynamic>[
@@ -1854,6 +1888,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors',
               'parts': <dynamic>[
@@ -1931,6 +1966,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors',
               'parts': <dynamic>[
@@ -1992,6 +2028,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
               'parts': <dynamic>[
@@ -2052,6 +2089,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
               'parts': <dynamic>[
@@ -2112,6 +2150,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
               'parts': <dynamic>[
@@ -2176,7 +2215,7 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'initialize_transaction',
+          'name': 'initializeTransaction',
           'req': false,
           'type': '`\$BOOLEAN`',
           'index\$': 3,
@@ -2211,7 +2250,7 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'token',
+          'name': 'tokens',
           'req': false,
           'type': '`\$ARRAY`',
           'index\$': 8,
@@ -2249,6 +2288,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init',
               'parts': <dynamic>[
@@ -2336,6 +2376,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}',
               'parts': <dynamic>[
@@ -2385,14 +2426,14 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'ach_setting',
+          'name': 'achSettings',
           'req': false,
           'type': '`\$OBJECT`',
           'index\$': 0,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'allowed_parent_domain',
+          'name': 'allowedParentDomains',
           'op': <String, dynamic>{
             'list': <String, dynamic>{
               'req': false,
@@ -2409,7 +2450,7 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'allowed_payment_method',
+          'name': 'allowedPaymentMethods',
           'op': <String, dynamic>{
             'list': <String, dynamic>{
               'req': false,
@@ -2426,14 +2467,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'card_setting',
+          'name': 'cardSettings',
           'req': false,
           'type': '`\$OBJECT`',
           'index\$': 3,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'click_to_pay_setting',
+          'name': 'clickToPaySettings',
           'req': false,
           'type': '`\$OBJECT`',
           'index\$': 4,
@@ -2506,6 +2547,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe',
               'parts': <dynamic>[
@@ -2554,6 +2596,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe',
               'parts': <dynamic>[
@@ -2612,6 +2655,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
               'parts': <dynamic>[
@@ -2673,6 +2717,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
               'parts': <dynamic>[
@@ -2735,7 +2780,7 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'item',
+          'name': 'items',
           'req': false,
           'type': '`\$ARRAY`',
           'index\$': 2,
@@ -2756,7 +2801,7 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'shipping_address',
+          'name': 'shippingAddress',
           'req': true,
           'type': '`\$OBJECT`',
           'index\$': 5,
@@ -2791,6 +2836,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/payments/init',
               'parts': <dynamic>[
@@ -2876,6 +2922,7 @@ class Config {
             <String, dynamic>{
               'active': true,
               'args': <String, dynamic>{},
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/api-key-scopes',
               'parts': <dynamic>[
@@ -2932,6 +2979,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
               'parts': <dynamic>[
@@ -2990,16 +3038,16 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'challenge',
+          'name': 'customer',
           'req': false,
           'type': '`\$OBJECT`',
           'index\$': 2,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'customer',
+          'name': 'form',
           'req': false,
-          'type': '`\$OBJECT`',
+          'type': '`\$ANY`',
           'index\$': 3,
         },
         <String, dynamic>{
@@ -3011,44 +3059,44 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'server_transaction_id',
+          'name': 'responseCode',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 5,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'shipping',
-          'req': true,
-          'type': '`\$OBJECT`',
+          'name': 'responseMessage',
+          'req': false,
+          'type': '`\$STRING`',
           'index\$': 6,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'status',
-          'req': false,
-          'type': '`\$STRING`',
+          'name': 'shipping',
+          'req': true,
+          'type': '`\$OBJECT`',
           'index\$': 7,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'three_d_secure_challenge_indicator',
+          'name': 'threeDSecureChallengeIndicator',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 8,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'three_d_secure_id',
+          'name': 'trace',
           'req': false,
-          'type': '`\$STRING`',
+          'type': '`\$OBJECT`',
           'index\$': 9,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'trace',
+          'name': 'transactionID',
           'req': false,
-          'type': '`\$OBJECT`',
+          'type': '`\$STRING`',
           'index\$': 10,
         },
       ],
@@ -3084,6 +3132,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate',
               'parts': <dynamic>[
@@ -3130,14 +3179,14 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'acs_result_url',
+          'name': 'acsResultUrl',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 0,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'acs_url',
+          'name': 'acsUrl',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 1,
@@ -3165,14 +3214,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'payment_details_reference',
+          'name': 'paymentDetailsReference',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 5,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'server_transaction_id',
+          'name': 'serverTransactionID',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 6,
@@ -3186,14 +3235,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'three_d_secure_data',
+          'name': 'threeDSecureData',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 8,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'three_d_secure_id',
+          'name': 'threeDSecureId',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 9,
@@ -3221,6 +3270,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/3DS/init-card-details',
               'parts': <dynamic>[
@@ -3277,7 +3327,7 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'server_transaction_id',
+          'name': 'serverTransactionID',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 2,
@@ -3291,14 +3341,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'three_d_secure',
+          'name': 'threeDSecure',
           'req': false,
           'type': '`\$OBJECT`',
           'index\$': 4,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'three_d_secure_id',
+          'name': 'threeDSecureId',
           'req': false,
           'type': '`\$STRING`',
           'index\$': 5,
@@ -3336,6 +3386,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/3DS/{resourceId}/status',
               'parts': <dynamic>[
@@ -3382,7 +3433,7 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'active': true,
-          'name': 'amount',
+          'name': 'amounts',
           'req': true,
           'type': '`\$OBJECT`',
           'index\$': 0,
@@ -3424,7 +3475,7 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'item',
+          'name': 'items',
           'req': false,
           'type': '`\$ARRAY`',
           'index\$': 6,
@@ -3445,14 +3496,14 @@ class Config {
         },
         <String, dynamic>{
           'active': true,
-          'name': 'override',
+          'name': 'overrides',
           'req': false,
           'type': '`\$OBJECT`',
           'index\$': 9,
         },
         <String, dynamic>{
           'active': true,
-          'name': 'shipping_address',
+          'name': 'shippingAddress',
           'op': <String, dynamic>{
             'update': <String, dynamic>{
               'req': false,
@@ -3517,6 +3568,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payments/{transactionId}',
               'parts': <dynamic>[
@@ -3578,6 +3630,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/payments/{transactionId}',
               'parts': <dynamic>[
@@ -3665,6 +3718,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/webhooks',
               'parts': <dynamic>[
@@ -3713,6 +3767,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/webhooks',
               'parts': <dynamic>[
@@ -3771,6 +3826,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
               'parts': <dynamic>[
@@ -3832,6 +3888,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
               'parts': <dynamic>[
@@ -3893,6 +3950,7 @@ class Config {
                   },
                 ],
               },
+              'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
               'parts': <dynamic>[

@@ -14,6 +14,8 @@ typedef struct webhook_entity {
   voxgig_value* data;     // Map
   voxgig_value* mtch;     // Map
   Context* entctx;
+  // Set once a successful `remove` resolves on this instance.
+  bool deleted;
 } webhook_entity;
 
 typedef void (*webhook_postdone_fn)(webhook_entity* self, Context* ctx);
@@ -24,11 +26,14 @@ static const char* webhook_get_name(Entity* e);
 static Entity* webhook_make(Entity* e);
 static voxgig_value* webhook_data(Entity* e, voxgig_value* args);
 static voxgig_value* webhook_matchv(Entity* e, voxgig_value* args);
-static voxgig_value* webhook_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* webhook_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* webhook_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* webhook_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* webhook_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+// Ops resolve to the ENTITY (`list` to a NULL-terminated array of them).
+static Entity* webhook_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity** webhook_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity* webhook_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* webhook_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* webhook_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static void webhook_mark_deleted(Entity* e);
+static bool webhook_deleted(Entity* e);
 
 static Context* webhook_ent_ctx(webhook_entity* self) {
   return self->entctx;
@@ -250,7 +255,7 @@ static void webhook_load_postdone(webhook_entity* self, Context* ctx) {
   }
 }
 
-static voxgig_value* webhook_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity* webhook_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   webhook_entity* self = (webhook_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -260,7 +265,14 @@ static voxgig_value* webhook_load(Entity* e, voxgig_value* reqmatch, voxgig_valu
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, webhook_ent_ctx(self));
-  return webhook_run_op(self, ctx, webhook_load_postdone, err);
+  webhook_run_op(self, ctx, webhook_load_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
@@ -273,7 +285,7 @@ static void webhook_list_postdone(webhook_entity* self, Context* ctx) {
   }
 }
 
-static voxgig_value* webhook_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity** webhook_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   webhook_entity* self = (webhook_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -283,7 +295,24 @@ static voxgig_value* webhook_list(Entity* e, voxgig_value* reqmatch, voxgig_valu
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, webhook_ent_ctx(self));
-  return webhook_run_op(self, ctx, webhook_list_postdone, err);
+  voxgig_value* out = webhook_run_op(self, ctx, webhook_list_postdone, err);
+  if (*err) return NULL;
+
+  // `list` resolves to one ENTITY per record. make_result cannot build them
+  // here - it works in voxgig_value, which has no slot for an entity - so the
+  // op does, mirroring what the dynamic targets get from make_result. The
+  // array is NULL-terminated.
+  size_t n = voxgig_is_list(out) ? voxgig_as_list(out)->len : 0;
+  Entity** items = (Entity**)calloc(n + 1, sizeof(Entity*));
+  for (size_t i = 0; i < n; i++) {
+    voxgig_value* entry = voxgig_as_list(out)->items[i];
+    Entity* ent = e->vt->make(e);
+    if (voxgig_is_map(entry)) ent->vt->data(ent, entry);
+    items[i] = ent;
+  }
+  items[n] = NULL;
+
+  return items;
 }
 
 
@@ -299,7 +328,7 @@ static void webhook_create_postdone(webhook_entity* self, Context* ctx) {
   }
 }
 
-static voxgig_value* webhook_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
+static Entity* webhook_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
   webhook_entity* self = (webhook_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -309,7 +338,14 @@ static voxgig_value* webhook_create(Entity* e, voxgig_value* reqdata, voxgig_val
   cs.data = self->data;
   cs.reqdata = reqdata;
   Context* ctx = make_context_util(cs, webhook_ent_ctx(self));
-  return webhook_run_op(self, ctx, webhook_create_postdone, err);
+  webhook_run_op(self, ctx, webhook_create_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
@@ -327,7 +363,7 @@ static void webhook_update_postdone(webhook_entity* self, Context* ctx) {
   }
 }
 
-static voxgig_value* webhook_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
+static Entity* webhook_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
   webhook_entity* self = (webhook_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -337,7 +373,14 @@ static voxgig_value* webhook_update(Entity* e, voxgig_value* reqdata, voxgig_val
   cs.data = self->data;
   cs.reqdata = reqdata;
   Context* ctx = make_context_util(cs, webhook_ent_ctx(self));
-  return webhook_run_op(self, ctx, webhook_update_postdone, err);
+  webhook_run_op(self, ctx, webhook_update_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
@@ -355,7 +398,7 @@ static void webhook_remove_postdone(webhook_entity* self, Context* ctx) {
   }
 }
 
-static voxgig_value* webhook_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity* webhook_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   webhook_entity* self = (webhook_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -365,15 +408,38 @@ static voxgig_value* webhook_remove(Entity* e, voxgig_value* reqmatch, voxgig_va
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, webhook_ent_ctx(self));
-  return webhook_run_op(self, ctx, webhook_remove_postdone, err);
+  webhook_run_op(self, ctx, webhook_remove_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  // A removed entity keeps its data but is no longer a live record.
+  self->deleted = true;
+
+  return e;
 }
 
+
+// `remove` resolves to the entity, marked. The instance KEEPS the data it
+// held - a caller can still read what was deleted - but it is no longer a
+// live record.
+static void webhook_mark_deleted(Entity* e) {
+  ((webhook_entity*)e)->deleted = true;
+}
+
+static bool webhook_deleted(Entity* e) {
+  return ((webhook_entity*)e)->deleted;
+}
 
 static const EntityVT webhook_VT = {
   webhook_get_name,
   webhook_make,
   webhook_data,
   webhook_matchv,
+  webhook_mark_deleted,
+  webhook_deleted,
   webhook_load,
   webhook_list,
   webhook_create,

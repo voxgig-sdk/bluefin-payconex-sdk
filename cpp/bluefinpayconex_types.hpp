@@ -31,29 +31,35 @@ struct AccountUpdaterRemoveMatch {
 
 struct AccountUpdaterSchedule {
   bool enabled;  // optional
-  std::string period_date;  // optional
-  std::string period_id;
-  std::string response_format;  // optional
-  std::vector<Value> token;
+  std::string periodDate;  // optional
+  std::string periodId;
+  std::string responseFormat;  // optional
+  std::vector<Value> tokens;
 };
 
 struct AccountUpdaterScheduleCreateData {
   std::string account_id;
+  bool enabled;  // optional
+  std::string periodDate;  // optional
+  std::string periodId;
+  std::string responseFormat;  // optional
+  std::vector<Value> tokens;
 };
 
 struct AccountUpdaterScheduleWithResult {
-  std::vector<Value> card;
-  std::string created_at;
+  std::vector<Value> cards;
+  std::string createdAt;
   bool enabled;  // optional
   std::string expiry;  // optional
   std::string id;
-  std::map<std::string, Value> most_recent_update;  // optional
-  std::string period_date;  // optional
-  std::string period_id;
-  std::string response_format;  // optional
-  std::vector<Value> token;
+  std::map<std::string, Value> mostRecentUpdate;  // optional
+  std::string periodDate;  // optional
+  std::string periodId;
+  std::string responseFormat;  // optional
+  std::string token;
+  std::vector<Value> tokens;
   std::string type;
-  std::string updated_at;
+  std::string updatedAt;
 };
 
 struct AccountUpdaterScheduleWithResultListMatch {
@@ -63,18 +69,31 @@ struct AccountUpdaterScheduleWithResultListMatch {
 
 struct AccountUpdaterScheduleWithResultCreateData {
   std::string account_id;
+  std::vector<Value> cards;
+  std::string createdAt;
+  bool enabled;  // optional
+  std::string expiry;  // optional
+  std::string id;
+  std::map<std::string, Value> mostRecentUpdate;  // optional
+  std::string periodDate;  // optional
+  std::string periodId;
+  std::string responseFormat;  // optional
+  std::string token;
+  std::vector<Value> tokens;
+  std::string type;
+  std::string updatedAt;
 };
 
 struct AccountUpdaterSubscriptionWithResult {
-  std::string created_at;  // optional
+  std::string createdAt;  // optional
   bool enabled;  // optional
   std::string id;  // optional
-  std::string period_date;  // optional
-  std::string period_id;  // optional
-  std::vector<Value> record;  // optional
-  std::string response_format;  // optional
-  std::string template_ref;  // optional
-  std::string updated_at;  // optional
+  std::string periodDate;  // optional
+  std::string periodId;  // optional
+  std::vector<Value> records;  // optional
+  std::string responseFormat;  // optional
+  std::string templateRef;  // optional
+  std::string updatedAt;  // optional
 };
 
 struct AccountUpdaterSubscriptionWithResultLoadMatch {
@@ -85,25 +104,43 @@ struct AccountUpdaterSubscriptionWithResultLoadMatch {
 struct AccountUpdaterSubscriptionWithResultCreateData {
   std::string account_id;
   std::string subscription_id;
+  std::string createdAt;  // optional
+  bool enabled;  // optional
+  std::string id;  // optional
+  std::string periodDate;  // optional
+  std::string periodId;  // optional
+  std::vector<Value> records;  // optional
+  std::string responseFormat;  // optional
+  std::string templateRef;  // optional
+  std::string updatedAt;  // optional
 };
 
 struct AccountUpdaterSubscriptionWithResultUpdateData {
   std::string account_id;
   std::string subscription_id;
+  std::string createdAt;  // optional
+  bool enabled;  // optional
+  std::string id;  // optional
+  std::string periodDate;  // optional
+  std::string periodId;  // optional
+  std::vector<Value> records;  // optional
+  std::string responseFormat;  // optional
+  std::string templateRef;  // optional
+  std::string updatedAt;  // optional
 };
 
 struct AccountUpdaterUpdate {
-  std::string account_updater_schedule_record_id;  // optional
+  std::string accountUpdaterScheduleRecordId;  // optional
   std::string format;  // optional
   std::string id;  // optional
-  std::string new_expiry;  // optional
-  std::string new_token;  // optional
-  std::string old_expiry;  // optional
-  std::string old_token;  // optional
-  std::vector<Value> recurring_schedule;  // optional
+  std::string newExpiry;  // optional
+  std::string newToken;  // optional
+  std::string oldExpiry;  // optional
+  std::string oldToken;  // optional
+  std::vector<Value> recurringSchedules;  // optional
   std::string status;  // optional
-  std::string update_id;  // optional
-  std::string updated_at;  // optional
+  std::string updateId;  // optional
+  std::string updatedAt;  // optional
 };
 
 struct AccountUpdaterUpdateLoadMatch {
@@ -112,14 +149,14 @@ struct AccountUpdaterUpdateLoadMatch {
 };
 
 struct ApiKey {
-  std::vector<Value> account;  // optional
+  std::vector<Value> accounts;  // optional
   bool enabled;  // optional
-  std::string expires_at;  // optional
-  std::string expires_in;  // optional
+  std::string expiresAt;  // optional
+  std::string expiresIn;  // optional
   std::string id;  // optional
   std::string label;  // optional
-  std::vector<Value> method;  // optional
-  std::vector<Value> scope;  // optional
+  std::vector<Value> methods;  // optional
+  std::vector<Value> scopes;  // optional
   std::string secret;  // optional
 };
 
@@ -134,11 +171,28 @@ struct ApiKeyListMatch {
 
 struct ApiKeyCreateData {
   std::string account_id;
+  std::vector<Value> accounts;  // optional
+  bool enabled;  // optional
+  std::string expiresAt;  // optional
+  std::string expiresIn;  // optional
+  std::string id;  // optional
+  std::string label;  // optional
+  std::vector<Value> methods;  // optional
+  std::vector<Value> scopes;  // optional
+  std::string secret;  // optional
 };
 
 struct ApiKeyUpdateData {
   std::string account_id;
   std::string id;
+  std::vector<Value> accounts;  // optional
+  bool enabled;  // optional
+  std::string expiresAt;  // optional
+  std::string expiresIn;  // optional
+  std::string label;  // optional
+  std::vector<Value> methods;  // optional
+  std::vector<Value> scopes;  // optional
+  std::string secret;  // optional
 };
 
 struct ApiKeyRemoveMatch {
@@ -147,10 +201,10 @@ struct ApiKeyRemoveMatch {
 };
 
 struct ApplePayMerchantDetail {
-  std::vector<Value> domain;
-  std::string merchant_url;
-  std::string partner_merchant_name;  // optional
-  std::string payconex_account_id;
+  std::vector<Value> domains;
+  std::string merchantUrl;
+  std::string partnerMerchantName;  // optional
+  std::string payconexAccountId;
 };
 
 struct ApplePayMerchantDetailListMatch {
@@ -159,24 +213,41 @@ struct ApplePayMerchantDetailListMatch {
 
 struct ApplePayMerchantDetailCreateData {
   int64_t account_id;
+  std::vector<Value> domains;
+  std::string merchantUrl;
+  std::string partnerMerchantName;  // optional
+  std::string payconexAccountId;
 };
 
 struct ApplePaySession {
+  std::string displayName;  // optional
   std::string display_name;  // optional
-  std::string domain_name;  // optional
-  int64_t epoch_timestamp;  // optional
-  int64_t expires_at;  // optional
-  std::string merchant_identifier;  // optional
-  std::string merchant_session_identifier;  // optional
+  std::string domainName;  // optional
+  int64_t epochTimestamp;  // optional
+  int64_t expiresAt;  // optional
+  std::string merchantIdentifier;  // optional
+  std::string merchantSessionIdentifier;  // optional
   int64_t nonce;  // optional
-  std::string operational_analytics_identifier;  // optional
+  std::string operationalAnalyticsIdentifier;  // optional
   std::string referrer;
-  int64_t retry;  // optional
+  int64_t retries;  // optional
   std::string signature;  // optional
 };
 
 struct ApplePaySessionCreateData {
   int64_t account_id;
+  std::string displayName;  // optional
+  std::string display_name;  // optional
+  std::string domainName;  // optional
+  int64_t epochTimestamp;  // optional
+  int64_t expiresAt;  // optional
+  std::string merchantIdentifier;  // optional
+  std::string merchantSessionIdentifier;  // optional
+  int64_t nonce;  // optional
+  std::string operationalAnalyticsIdentifier;  // optional
+  std::string referrer;
+  int64_t retries;  // optional
+  std::string signature;  // optional
 };
 
 struct DynamicDescriptor {
@@ -198,11 +269,20 @@ struct DynamicDescriptorListMatch {
 
 struct DynamicDescriptorCreateData {
   std::string account_id;
+  std::string city;  // optional
+  std::string descriptor;  // optional
+  std::string id;  // optional
+  std::string name;  // optional
+  std::string state;  // optional
 };
 
 struct DynamicDescriptorUpdateData {
   std::string account_id;
   std::string id;
+  std::string city;  // optional
+  std::string descriptor;  // optional
+  std::string name;  // optional
+  std::string state;  // optional
 };
 
 struct DynamicDescriptorRemoveMatch {
@@ -214,17 +294,26 @@ struct IFrameCreateInstance {
   std::string amount;  // optional
   std::string currency;  // optional
   std::map<std::string, Value> customer;  // optional
-  bool initialize_transaction;  // optional
+  bool initializeTransaction;  // optional
   std::string label;
   std::string language;  // optional
   std::string reference;  // optional
   double timeout;  // optional
-  std::vector<Value> token;  // optional
+  std::vector<Value> tokens;  // optional
 };
 
 struct IFrameCreateInstanceCreateData {
   std::string account_id;
   std::string payment_iframe_id;
+  std::string amount;  // optional
+  std::string currency;  // optional
+  std::map<std::string, Value> customer;  // optional
+  bool initializeTransaction;  // optional
+  std::string label;
+  std::string language;  // optional
+  std::string reference;  // optional
+  double timeout;  // optional
+  std::vector<Value> tokens;  // optional
 };
 
 struct IFrameInstance {};
@@ -236,11 +325,11 @@ struct IFrameInstanceLoadMatch {
 };
 
 struct Iframe {
-  std::map<std::string, Value> ach_setting;  // optional
-  std::vector<Value> allowed_parent_domain;
-  std::vector<Value> allowed_payment_method;
-  std::map<std::string, Value> card_setting;  // optional
-  std::map<std::string, Value> click_to_pay_setting;  // optional
+  std::map<std::string, Value> achSettings;  // optional
+  std::vector<Value> allowedParentDomains;
+  std::vector<Value> allowedPaymentMethods;
+  std::map<std::string, Value> cardSettings;  // optional
+  std::map<std::string, Value> clickToPaySettings;  // optional
   std::string currency;  // optional
   std::string id;  // optional
   std::string label;
@@ -259,25 +348,52 @@ struct IframeListMatch {
 
 struct IframeCreateData {
   std::string account_id;
+  std::map<std::string, Value> achSettings;  // optional
+  std::vector<Value> allowedParentDomains;
+  std::vector<Value> allowedPaymentMethods;
+  std::map<std::string, Value> cardSettings;  // optional
+  std::map<std::string, Value> clickToPaySettings;  // optional
+  std::string currency;  // optional
+  std::string id;  // optional
+  std::string label;
+  std::string language;  // optional
+  double timeout;  // optional
 };
 
 struct IframeUpdateData {
   std::string account_id;
   std::string iframe_id;
+  std::map<std::string, Value> achSettings;  // optional
+  std::vector<Value> allowedParentDomains;  // optional
+  std::vector<Value> allowedPaymentMethods;  // optional
+  std::map<std::string, Value> cardSettings;  // optional
+  std::map<std::string, Value> clickToPaySettings;  // optional
+  std::string currency;  // optional
+  std::string id;  // optional
+  std::string label;  // optional
+  std::string language;  // optional
+  double timeout;  // optional
 };
 
 struct Init {
   std::map<std::string, Value> customer;  // optional
   std::string description;  // optional
-  std::vector<Value> item;  // optional
+  std::vector<Value> items;  // optional
   std::map<std::string, Value> level2;  // optional
   std::map<std::string, Value> level3;  // optional
-  std::map<std::string, Value> shipping_address;
+  std::map<std::string, Value> shippingAddress;
   std::map<std::string, Value> trace;  // optional
 };
 
 struct InitCreateData {
   std::string account_id;
+  std::map<std::string, Value> customer;  // optional
+  std::string description;  // optional
+  std::vector<Value> items;  // optional
+  std::map<std::string, Value> level2;  // optional
+  std::map<std::string, Value> level3;  // optional
+  std::map<std::string, Value> shippingAddress;
+  std::map<std::string, Value> trace;  // optional
 };
 
 struct ListApiKeyScopesEntry {
@@ -306,45 +422,66 @@ struct PaymentIframeRemoveMatch {
 struct ThreeDSecureAuth {
   std::map<std::string, Value> browser;
   std::map<std::string, Value> card;
-  std::map<std::string, Value> challenge;  // optional
   std::map<std::string, Value> customer;  // optional
+  Value form;  // optional
   std::map<std::string, Value> purchase;
-  std::string server_transaction_id;  // optional
+  std::string responseCode;  // optional
+  std::string responseMessage;  // optional
   std::map<std::string, Value> shipping;
-  std::string status;  // optional
-  std::string three_d_secure_challenge_indicator;  // optional
-  std::string three_d_secure_id;  // optional
+  std::string threeDSecureChallengeIndicator;  // optional
   std::map<std::string, Value> trace;  // optional
+  std::string transactionID;  // optional
 };
 
 struct ThreeDSecureAuthCreateData {
   std::string account_id;
+  std::map<std::string, Value> browser;
+  std::map<std::string, Value> card;
+  std::map<std::string, Value> customer;  // optional
+  Value form;  // optional
+  std::map<std::string, Value> purchase;
+  std::string responseCode;  // optional
+  std::string responseMessage;  // optional
+  std::map<std::string, Value> shipping;
+  std::string threeDSecureChallengeIndicator;  // optional
+  std::map<std::string, Value> trace;  // optional
+  std::string transactionID;  // optional
 };
 
 struct ThreeDSecureBrowserInit {
-  std::string acs_result_url;  // optional
-  std::string acs_url;  // optional
+  std::string acsResultUrl;  // optional
+  std::string acsUrl;  // optional
   std::string cvv;  // optional
   std::string expiry;
   std::string pan;
-  std::string payment_details_reference;  // optional
-  std::string server_transaction_id;  // optional
+  std::string paymentDetailsReference;  // optional
+  std::string serverTransactionID;  // optional
   std::string status;  // optional
-  std::string three_d_secure_data;  // optional
-  std::string three_d_secure_id;  // optional
+  std::string threeDSecureData;  // optional
+  std::string threeDSecureId;  // optional
 };
 
 struct ThreeDSecureBrowserInitCreateData {
   std::string account_id;
+  std::string acsResultUrl;  // optional
+  std::string acsUrl;  // optional
+  std::string cvv;  // optional
+  std::string expiry;
+  std::string pan;
+  std::string paymentDetailsReference;  // optional
+  std::string serverTransactionID;  // optional
+  std::string status;  // optional
+  std::string threeDSecureData;  // optional
+  std::string threeDSecureId;  // optional
 };
 
 struct ThreeDSecureStatus {
   std::map<std::string, Value> error;  // optional
   std::map<std::string, Value> info;  // optional
-  std::string server_transaction_id;  // optional
+  std::string serverTransactionID;  // optional
   std::string status;  // optional
-  std::map<std::string, Value> three_d_secure;  // optional
-  std::string three_d_secure_id;  // optional
+  std::map<std::string, Value> threeDSecure;  // optional
+  std::string threeDSecureId;  // optional
 };
 
 struct ThreeDSecureStatusLoadMatch {
@@ -352,17 +489,17 @@ struct ThreeDSecureStatusLoadMatch {
 };
 
 struct TransactionDetail {
-  std::map<std::string, Value> amount;
+  std::map<std::string, Value> amounts;
   std::map<std::string, Value> auth;
   std::map<std::string, Value> card;  // optional
   std::map<std::string, Value> customer;  // optional
   std::string description;  // optional
   std::string id;  // optional
-  std::vector<Value> item;  // optional
+  std::vector<Value> items;  // optional
   std::map<std::string, Value> level2;  // optional
   std::map<std::string, Value> level3;  // optional
-  std::map<std::string, Value> override;  // optional
-  std::map<std::string, Value> shipping_address;
+  std::map<std::string, Value> overrides;  // optional
+  std::map<std::string, Value> shippingAddress;
   std::string status;
   std::string timestamp;  // optional
   std::map<std::string, Value> trace;  // optional
@@ -376,6 +513,20 @@ struct TransactionDetailLoadMatch {
 struct TransactionDetailUpdateData {
   std::string account_id;
   std::string transaction_id;
+  std::map<std::string, Value> amounts;  // optional
+  std::map<std::string, Value> auth;  // optional
+  std::map<std::string, Value> card;  // optional
+  std::map<std::string, Value> customer;  // optional
+  std::string description;  // optional
+  std::string id;  // optional
+  std::vector<Value> items;  // optional
+  std::map<std::string, Value> level2;  // optional
+  std::map<std::string, Value> level3;  // optional
+  std::map<std::string, Value> overrides;  // optional
+  std::map<std::string, Value> shippingAddress;  // optional
+  std::string status;  // optional
+  std::string timestamp;  // optional
+  std::map<std::string, Value> trace;  // optional
 };
 
 struct Webhook {
@@ -395,11 +546,16 @@ struct WebhookListMatch {
 
 struct WebhookCreateData {
   std::string account_id;
+  std::string event;
+  std::string id;  // optional
+  std::string url;
 };
 
 struct WebhookUpdateData {
   std::string account_id;
   std::string id;
+  std::string event;  // optional
+  std::string url;  // optional
 };
 
 struct WebhookRemoveMatch {

@@ -14,12 +14,12 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
-from config import make_config
-from features import _make_feature
-from core.control import BluefinPayconexControl
-from core.error import BluefinPayconexError
-from core.result import BluefinPayconexResult
-from core.spec import BluefinPayconexSpec
+from projectname_sdk.config import make_config
+from projectname_sdk.features import _make_feature
+from projectname_sdk.core.control import BluefinPayconexControl
+from projectname_sdk.core.error import BluefinPayconexError
+from projectname_sdk.core.result import BluefinPayconexResult
+from projectname_sdk.core.spec import BluefinPayconexSpec
 
 
 # True when this SDK was generated with the named feature.

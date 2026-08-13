@@ -39,7 +39,7 @@ object ThreeDSecureBrowserInitEntityTest {
           Struct.getpath(entityData, "new.three_d_secure_browser_init"), "three_d_secure_browser_init_ref01"))
       threeDSecureBrowserInitRef01Data.put("account_id", idmap.get("account01"))
       val threeDSecureBrowserInitRef01DataResult = threeDSecureBrowserInitRef01Ent.create(threeDSecureBrowserInitRef01Data, null)
-      threeDSecureBrowserInitRef01Data = Helpers.toMapAny(threeDSecureBrowserInitRef01DataResult)
+      threeDSecureBrowserInitRef01Data = Helpers.toMapAny(threeDSecureBrowserInitRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("three_d_secure_browser_init.create.map", threeDSecureBrowserInitRef01Data != null, "expected create result to be a map")
     }
   }

@@ -94,6 +94,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("DELETE")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -153,6 +154,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("DELETE")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -211,28 +213,28 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("period_date")),
+                        ("name".to_string(), Value::str("periodDate")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(1f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("period_id")),
+                        ("name".to_string(), Value::str("periodId")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(2f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("response_format")),
+                        ("name".to_string(), Value::str("responseFormat")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(3f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("token")),
+                        ("name".to_string(), Value::str("tokens")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(4f64)),
@@ -260,6 +262,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/account-updater/payconex/subscribe")),
                                 ("parts".to_string(), Value::list(vec![
@@ -303,14 +306,14 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("card")),
+                        ("name".to_string(), Value::str("cards")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(0f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("created_at")),
+                        ("name".to_string(), Value::str("createdAt")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(1f64)),
@@ -344,28 +347,28 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("most_recent_update")),
+                        ("name".to_string(), Value::str("mostRecentUpdate")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(5f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("period_date")),
+                        ("name".to_string(), Value::str("periodDate")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(6f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("period_id")),
+                        ("name".to_string(), Value::str("periodId")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(7f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("response_format")),
+                        ("name".to_string(), Value::str("responseFormat")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(8f64)),
@@ -374,22 +377,29 @@ pub fn make_config() -> Value {
                         ("active".to_string(), Value::Bool(true)),
                         ("name".to_string(), Value::str("token")),
                         ("req".to_string(), Value::Bool(true)),
-                        ("type".to_string(), Value::str("`$ARRAY`")),
+                        ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(9f64)),
+                    ]),
+                    Value::map_of([
+                        ("active".to_string(), Value::Bool(true)),
+                        ("name".to_string(), Value::str("tokens")),
+                        ("req".to_string(), Value::Bool(true)),
+                        ("type".to_string(), Value::str("`$ARRAY`")),
+                        ("index$".to_string(), Value::Num(10f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
                         ("name".to_string(), Value::str("type")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$STRING`")),
-                        ("index$".to_string(), Value::Num(10f64)),
+                        ("index$".to_string(), Value::Num(11f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("updated_at")),
+                        ("name".to_string(), Value::str("updatedAt")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$STRING`")),
-                        ("index$".to_string(), Value::Num(11f64)),
+                        ("index$".to_string(), Value::Num(12f64)),
                     ]),
                 ])),
                 ("name".to_string(), Value::str("account_updater_schedule_with_result")),
@@ -414,6 +424,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe")),
                                 ("parts".to_string(), Value::list(vec![
@@ -457,6 +468,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe")),
                                 ("parts".to_string(), Value::list(vec![
@@ -517,6 +529,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results")),
                                 ("parts".to_string(), Value::list(vec![
@@ -567,7 +580,7 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("created_at")),
+                        ("name".to_string(), Value::str("createdAt")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(0f64)),
@@ -588,42 +601,42 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("period_date")),
+                        ("name".to_string(), Value::str("periodDate")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(3f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("period_id")),
+                        ("name".to_string(), Value::str("periodId")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(4f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("record")),
+                        ("name".to_string(), Value::str("records")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(5f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("response_format")),
+                        ("name".to_string(), Value::str("responseFormat")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(6f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("template_ref")),
+                        ("name".to_string(), Value::str("templateRef")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(7f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("updated_at")),
+                        ("name".to_string(), Value::str("updatedAt")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(8f64)),
@@ -661,6 +674,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan")),
                                 ("parts".to_string(), Value::list(vec![
@@ -717,6 +731,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex")),
                                 ("parts".to_string(), Value::list(vec![
@@ -773,6 +788,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex")),
                                 ("parts".to_string(), Value::list(vec![
@@ -836,6 +852,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -898,6 +915,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("PATCH")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -944,7 +962,7 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("account_updater_schedule_record_id")),
+                        ("name".to_string(), Value::str("accountUpdaterScheduleRecordId")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(0f64)),
@@ -965,35 +983,35 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("new_expiry")),
+                        ("name".to_string(), Value::str("newExpiry")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(3f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("new_token")),
+                        ("name".to_string(), Value::str("newToken")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(4f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("old_expiry")),
+                        ("name".to_string(), Value::str("oldExpiry")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(5f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("old_token")),
+                        ("name".to_string(), Value::str("oldToken")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(6f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("recurring_schedule")),
+                        ("name".to_string(), Value::str("recurringSchedules")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(7f64)),
@@ -1007,14 +1025,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("update_id")),
+                        ("name".to_string(), Value::str("updateId")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(9f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("updated_at")),
+                        ("name".to_string(), Value::str("updatedAt")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(10f64)),
@@ -1052,6 +1070,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/updates/{updateId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1097,7 +1116,7 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("account")),
+                        ("name".to_string(), Value::str("accounts")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(0f64)),
@@ -1111,14 +1130,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("expires_at")),
+                        ("name".to_string(), Value::str("expiresAt")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(2f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("expires_in")),
+                        ("name".to_string(), Value::str("expiresIn")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(3f64)),
@@ -1145,14 +1164,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("method")),
+                        ("name".to_string(), Value::str("methods")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(6f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("scope")),
+                        ("name".to_string(), Value::str("scopes")),
                         ("op".to_string(), Value::map_of([
                             ("create".to_string(), Value::map_of([
                                 ("req".to_string(), Value::Bool(true)),
@@ -1193,6 +1212,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/api-keys")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1270,6 +1290,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/api-keys")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1331,6 +1352,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/api-keys/{resourceId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1392,6 +1414,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("DELETE")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/api-keys/{resourceId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1453,6 +1476,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("PATCH")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/api-keys/{resourceId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1497,14 +1521,14 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("domain")),
+                        ("name".to_string(), Value::str("domains")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(0f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("merchant_url")),
+                        ("name".to_string(), Value::str("merchantUrl")),
                         ("op".to_string(), Value::map_of([
                             ("create".to_string(), Value::map_of([
                                 ("req".to_string(), Value::Bool(false)),
@@ -1517,14 +1541,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("partner_merchant_name")),
+                        ("name".to_string(), Value::str("partnerMerchantName")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(2f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("payconex_account_id")),
+                        ("name".to_string(), Value::str("payconexAccountId")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(3f64)),
@@ -1551,6 +1575,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/applePay/enrollment")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1599,6 +1624,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/applePay/enrollment")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1641,80 +1667,87 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("display_name")),
+                        ("name".to_string(), Value::str("displayName")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(0f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("domain_name")),
+                        ("name".to_string(), Value::str("display_name")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(1f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("epoch_timestamp")),
+                        ("name".to_string(), Value::str("domainName")),
                         ("req".to_string(), Value::Bool(false)),
-                        ("type".to_string(), Value::str("`$INTEGER`")),
+                        ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(2f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("expires_at")),
+                        ("name".to_string(), Value::str("epochTimestamp")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$INTEGER`")),
                         ("index$".to_string(), Value::Num(3f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("merchant_identifier")),
+                        ("name".to_string(), Value::str("expiresAt")),
                         ("req".to_string(), Value::Bool(false)),
-                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("type".to_string(), Value::str("`$INTEGER`")),
                         ("index$".to_string(), Value::Num(4f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("merchant_session_identifier")),
+                        ("name".to_string(), Value::str("merchantIdentifier")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(5f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("nonce")),
+                        ("name".to_string(), Value::str("merchantSessionIdentifier")),
                         ("req".to_string(), Value::Bool(false)),
-                        ("type".to_string(), Value::str("`$INTEGER`")),
+                        ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(6f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("operational_analytics_identifier")),
+                        ("name".to_string(), Value::str("nonce")),
+                        ("req".to_string(), Value::Bool(false)),
+                        ("type".to_string(), Value::str("`$INTEGER`")),
+                        ("index$".to_string(), Value::Num(7f64)),
+                    ]),
+                    Value::map_of([
+                        ("active".to_string(), Value::Bool(true)),
+                        ("name".to_string(), Value::str("operationalAnalyticsIdentifier")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
-                        ("index$".to_string(), Value::Num(7f64)),
+                        ("index$".to_string(), Value::Num(8f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
                         ("name".to_string(), Value::str("referrer")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$STRING`")),
-                        ("index$".to_string(), Value::Num(8f64)),
+                        ("index$".to_string(), Value::Num(9f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("retry")),
+                        ("name".to_string(), Value::str("retries")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$INTEGER`")),
-                        ("index$".to_string(), Value::Num(9f64)),
+                        ("index$".to_string(), Value::Num(10f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
                         ("name".to_string(), Value::str("signature")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
-                        ("index$".to_string(), Value::Num(10f64)),
+                        ("index$".to_string(), Value::Num(11f64)),
                     ]),
                 ])),
                 ("name".to_string(), Value::str("apple_pay_session")),
@@ -1738,6 +1771,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/applePay/session")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1836,6 +1870,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/dynamic_descriptors")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1913,6 +1948,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/dynamic_descriptors")),
                                 ("parts".to_string(), Value::list(vec![
@@ -1974,6 +2010,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/dynamic_descriptors/{id}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2034,6 +2071,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("DELETE")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/dynamic_descriptors/{id}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2094,6 +2132,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("PATCH")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/dynamic_descriptors/{id}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2158,7 +2197,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("initialize_transaction")),
+                        ("name".to_string(), Value::str("initializeTransaction")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
                         ("index$".to_string(), Value::Num(3f64)),
@@ -2193,7 +2232,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("token")),
+                        ("name".to_string(), Value::str("tokens")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(8f64)),
@@ -2231,6 +2270,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2318,6 +2358,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2367,14 +2408,14 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("ach_setting")),
+                        ("name".to_string(), Value::str("achSettings")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(0f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("allowed_parent_domain")),
+                        ("name".to_string(), Value::str("allowedParentDomains")),
                         ("op".to_string(), Value::map_of([
                             ("list".to_string(), Value::map_of([
                                 ("req".to_string(), Value::Bool(false)),
@@ -2391,7 +2432,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("allowed_payment_method")),
+                        ("name".to_string(), Value::str("allowedPaymentMethods")),
                         ("op".to_string(), Value::map_of([
                             ("list".to_string(), Value::map_of([
                                 ("req".to_string(), Value::Bool(false)),
@@ -2408,14 +2449,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("card_setting")),
+                        ("name".to_string(), Value::str("cardSettings")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(3f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("click_to_pay_setting")),
+                        ("name".to_string(), Value::str("clickToPaySettings")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(4f64)),
@@ -2488,6 +2529,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2536,6 +2578,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2594,6 +2637,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2655,6 +2699,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("PATCH")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2717,7 +2762,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("item")),
+                        ("name".to_string(), Value::str("items")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(2f64)),
@@ -2738,7 +2783,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("shipping_address")),
+                        ("name".to_string(), Value::str("shippingAddress")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(5f64)),
@@ -2773,6 +2818,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payments/init")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2858,6 +2904,7 @@ pub fn make_config() -> Value {
                             Value::map_of([
                                 ("active".to_string(), Value::Bool(true)),
                                 ("args".to_string(), Value::empty_map()),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/api-key-scopes")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2914,6 +2961,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("DELETE")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -2972,16 +3020,16 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("challenge")),
+                        ("name".to_string(), Value::str("customer")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(2f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("customer")),
+                        ("name".to_string(), Value::str("form")),
                         ("req".to_string(), Value::Bool(false)),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
+                        ("type".to_string(), Value::str("`$ANY`")),
                         ("index$".to_string(), Value::Num(3f64)),
                     ]),
                     Value::map_of([
@@ -2993,44 +3041,44 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("server_transaction_id")),
+                        ("name".to_string(), Value::str("responseCode")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(5f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("shipping")),
-                        ("req".to_string(), Value::Bool(true)),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
+                        ("name".to_string(), Value::str("responseMessage")),
+                        ("req".to_string(), Value::Bool(false)),
+                        ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(6f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("status")),
-                        ("req".to_string(), Value::Bool(false)),
-                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("name".to_string(), Value::str("shipping")),
+                        ("req".to_string(), Value::Bool(true)),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(7f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("three_d_secure_challenge_indicator")),
+                        ("name".to_string(), Value::str("threeDSecureChallengeIndicator")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(8f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("three_d_secure_id")),
+                        ("name".to_string(), Value::str("trace")),
                         ("req".to_string(), Value::Bool(false)),
-                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(9f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("trace")),
+                        ("name".to_string(), Value::str("transactionID")),
                         ("req".to_string(), Value::Bool(false)),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
+                        ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(10f64)),
                     ]),
                 ])),
@@ -3066,6 +3114,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3112,14 +3161,14 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("acs_result_url")),
+                        ("name".to_string(), Value::str("acsResultUrl")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(0f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("acs_url")),
+                        ("name".to_string(), Value::str("acsUrl")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(1f64)),
@@ -3147,14 +3196,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("payment_details_reference")),
+                        ("name".to_string(), Value::str("paymentDetailsReference")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(5f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("server_transaction_id")),
+                        ("name".to_string(), Value::str("serverTransactionID")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(6f64)),
@@ -3168,14 +3217,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("three_d_secure_data")),
+                        ("name".to_string(), Value::str("threeDSecureData")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(8f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("three_d_secure_id")),
+                        ("name".to_string(), Value::str("threeDSecureId")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(9f64)),
@@ -3203,6 +3252,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/3DS/init-card-details")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3259,7 +3309,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("server_transaction_id")),
+                        ("name".to_string(), Value::str("serverTransactionID")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(2f64)),
@@ -3273,14 +3323,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("three_d_secure")),
+                        ("name".to_string(), Value::str("threeDSecure")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(4f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("three_d_secure_id")),
+                        ("name".to_string(), Value::str("threeDSecureId")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("index$".to_string(), Value::Num(5f64)),
@@ -3318,6 +3368,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/3DS/{resourceId}/status")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3364,7 +3415,7 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("amount")),
+                        ("name".to_string(), Value::str("amounts")),
                         ("req".to_string(), Value::Bool(true)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(0f64)),
@@ -3406,7 +3457,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("item")),
+                        ("name".to_string(), Value::str("items")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("index$".to_string(), Value::Num(6f64)),
@@ -3427,14 +3478,14 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("override")),
+                        ("name".to_string(), Value::str("overrides")),
                         ("req".to_string(), Value::Bool(false)),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                         ("index$".to_string(), Value::Num(9f64)),
                     ]),
                     Value::map_of([
                         ("active".to_string(), Value::Bool(true)),
-                        ("name".to_string(), Value::str("shipping_address")),
+                        ("name".to_string(), Value::str("shippingAddress")),
                         ("op".to_string(), Value::map_of([
                             ("update".to_string(), Value::map_of([
                                 ("req".to_string(), Value::Bool(false)),
@@ -3499,6 +3550,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payments/{transactionId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3560,6 +3612,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("PATCH")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payments/{transactionId}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3647,6 +3700,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/webhooks")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3695,6 +3749,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/webhooks")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3753,6 +3808,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("GET")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/webhooks/{webhookID}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3814,6 +3870,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("DELETE")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/webhooks/{webhookID}")),
                                 ("parts".to_string(), Value::list(vec![
@@ -3875,6 +3932,7 @@ pub fn make_config() -> Value {
                                         ]),
                                     ])),
                                 ])),
+                                ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("PATCH")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/webhooks/{webhookID}")),
                                 ("parts".to_string(), Value::list(vec![

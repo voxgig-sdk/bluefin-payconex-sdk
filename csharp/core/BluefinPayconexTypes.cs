@@ -25,31 +25,37 @@ public record AccountUpdaterRemoveMatch
 public record AccountUpdaterSchedule
 {
     public bool? enabled { get; init; }
-    public string? period_date { get; init; }
-    public string period_id { get; init; }
-    public string? response_format { get; init; }
-    public List<object?> token { get; init; }
+    public string? periodDate { get; init; }
+    public string periodId { get; init; }
+    public string? responseFormat { get; init; }
+    public List<object?> tokens { get; init; }
 }
 
 public record AccountUpdaterScheduleCreateData
 {
     public string account_id { get; init; }
+    public bool? enabled { get; init; }
+    public string? periodDate { get; init; }
+    public string periodId { get; init; }
+    public string? responseFormat { get; init; }
+    public List<object?> tokens { get; init; }
 }
 
 public record AccountUpdaterScheduleWithResult
 {
-    public List<object?> card { get; init; }
-    public string created_at { get; init; }
+    public List<object?> cards { get; init; }
+    public string createdAt { get; init; }
     public bool? enabled { get; init; }
     public string? expiry { get; init; }
     public string id { get; init; }
-    public Dictionary<string, object?>? most_recent_update { get; init; }
-    public string? period_date { get; init; }
-    public string period_id { get; init; }
-    public string? response_format { get; init; }
-    public List<object?> token { get; init; }
+    public Dictionary<string, object?>? mostRecentUpdate { get; init; }
+    public string? periodDate { get; init; }
+    public string periodId { get; init; }
+    public string? responseFormat { get; init; }
+    public string token { get; init; }
+    public List<object?> tokens { get; init; }
     public string type { get; init; }
-    public string updated_at { get; init; }
+    public string updatedAt { get; init; }
 }
 
 public record AccountUpdaterScheduleWithResultListMatch
@@ -61,19 +67,32 @@ public record AccountUpdaterScheduleWithResultListMatch
 public record AccountUpdaterScheduleWithResultCreateData
 {
     public string account_id { get; init; }
+    public List<object?> cards { get; init; }
+    public string createdAt { get; init; }
+    public bool? enabled { get; init; }
+    public string? expiry { get; init; }
+    public string id { get; init; }
+    public Dictionary<string, object?>? mostRecentUpdate { get; init; }
+    public string? periodDate { get; init; }
+    public string periodId { get; init; }
+    public string? responseFormat { get; init; }
+    public string token { get; init; }
+    public List<object?> tokens { get; init; }
+    public string type { get; init; }
+    public string updatedAt { get; init; }
 }
 
 public record AccountUpdaterSubscriptionWithResult
 {
-    public string? created_at { get; init; }
+    public string? createdAt { get; init; }
     public bool? enabled { get; init; }
     public string? id { get; init; }
-    public string? period_date { get; init; }
-    public string? period_id { get; init; }
-    public List<object?>? record { get; init; }
-    public string? response_format { get; init; }
-    public string? template_ref { get; init; }
-    public string? updated_at { get; init; }
+    public string? periodDate { get; init; }
+    public string? periodId { get; init; }
+    public List<object?>? records { get; init; }
+    public string? responseFormat { get; init; }
+    public string? templateRef { get; init; }
+    public string? updatedAt { get; init; }
 }
 
 public record AccountUpdaterSubscriptionWithResultLoadMatch
@@ -86,27 +105,45 @@ public record AccountUpdaterSubscriptionWithResultCreateData
 {
     public string account_id { get; init; }
     public string subscription_id { get; init; }
+    public string? createdAt { get; init; }
+    public bool? enabled { get; init; }
+    public string? id { get; init; }
+    public string? periodDate { get; init; }
+    public string? periodId { get; init; }
+    public List<object?>? records { get; init; }
+    public string? responseFormat { get; init; }
+    public string? templateRef { get; init; }
+    public string? updatedAt { get; init; }
 }
 
 public record AccountUpdaterSubscriptionWithResultUpdateData
 {
     public string account_id { get; init; }
     public string subscription_id { get; init; }
+    public string? createdAt { get; init; }
+    public bool? enabled { get; init; }
+    public string? id { get; init; }
+    public string? periodDate { get; init; }
+    public string? periodId { get; init; }
+    public List<object?>? records { get; init; }
+    public string? responseFormat { get; init; }
+    public string? templateRef { get; init; }
+    public string? updatedAt { get; init; }
 }
 
 public record AccountUpdaterUpdate
 {
-    public string? account_updater_schedule_record_id { get; init; }
+    public string? accountUpdaterScheduleRecordId { get; init; }
     public string? format { get; init; }
     public string? id { get; init; }
-    public string? new_expiry { get; init; }
-    public string? new_token { get; init; }
-    public string? old_expiry { get; init; }
-    public string? old_token { get; init; }
-    public List<object?>? recurring_schedule { get; init; }
+    public string? newExpiry { get; init; }
+    public string? newToken { get; init; }
+    public string? oldExpiry { get; init; }
+    public string? oldToken { get; init; }
+    public List<object?>? recurringSchedules { get; init; }
     public string? status { get; init; }
-    public string? update_id { get; init; }
-    public string? updated_at { get; init; }
+    public string? updateId { get; init; }
+    public string? updatedAt { get; init; }
 }
 
 public record AccountUpdaterUpdateLoadMatch
@@ -117,14 +154,14 @@ public record AccountUpdaterUpdateLoadMatch
 
 public record ApiKey
 {
-    public List<object?>? account { get; init; }
+    public List<object?>? accounts { get; init; }
     public bool? enabled { get; init; }
-    public string? expires_at { get; init; }
-    public string? expires_in { get; init; }
+    public string? expiresAt { get; init; }
+    public string? expiresIn { get; init; }
     public string? id { get; init; }
     public string? label { get; init; }
-    public List<object?>? method { get; init; }
-    public List<object?>? scope { get; init; }
+    public List<object?>? methods { get; init; }
+    public List<object?>? scopes { get; init; }
     public string? secret { get; init; }
 }
 
@@ -142,12 +179,29 @@ public record ApiKeyListMatch
 public record ApiKeyCreateData
 {
     public string account_id { get; init; }
+    public List<object?>? accounts { get; init; }
+    public bool? enabled { get; init; }
+    public string? expiresAt { get; init; }
+    public string? expiresIn { get; init; }
+    public string? id { get; init; }
+    public string? label { get; init; }
+    public List<object?>? methods { get; init; }
+    public List<object?>? scopes { get; init; }
+    public string? secret { get; init; }
 }
 
 public record ApiKeyUpdateData
 {
     public string account_id { get; init; }
     public string id { get; init; }
+    public List<object?>? accounts { get; init; }
+    public bool? enabled { get; init; }
+    public string? expiresAt { get; init; }
+    public string? expiresIn { get; init; }
+    public string? label { get; init; }
+    public List<object?>? methods { get; init; }
+    public List<object?>? scopes { get; init; }
+    public string? secret { get; init; }
 }
 
 public record ApiKeyRemoveMatch
@@ -158,10 +212,10 @@ public record ApiKeyRemoveMatch
 
 public record ApplePayMerchantDetail
 {
-    public List<object?> domain { get; init; }
-    public string merchant_url { get; init; }
-    public string? partner_merchant_name { get; init; }
-    public string payconex_account_id { get; init; }
+    public List<object?> domains { get; init; }
+    public string merchantUrl { get; init; }
+    public string? partnerMerchantName { get; init; }
+    public string payconexAccountId { get; init; }
 }
 
 public record ApplePayMerchantDetailListMatch
@@ -172,26 +226,43 @@ public record ApplePayMerchantDetailListMatch
 public record ApplePayMerchantDetailCreateData
 {
     public long account_id { get; init; }
+    public List<object?> domains { get; init; }
+    public string merchantUrl { get; init; }
+    public string? partnerMerchantName { get; init; }
+    public string payconexAccountId { get; init; }
 }
 
 public record ApplePaySession
 {
+    public string? displayName { get; init; }
     public string? display_name { get; init; }
-    public string? domain_name { get; init; }
-    public long? epoch_timestamp { get; init; }
-    public long? expires_at { get; init; }
-    public string? merchant_identifier { get; init; }
-    public string? merchant_session_identifier { get; init; }
+    public string? domainName { get; init; }
+    public long? epochTimestamp { get; init; }
+    public long? expiresAt { get; init; }
+    public string? merchantIdentifier { get; init; }
+    public string? merchantSessionIdentifier { get; init; }
     public long? nonce { get; init; }
-    public string? operational_analytics_identifier { get; init; }
+    public string? operationalAnalyticsIdentifier { get; init; }
     public string referrer { get; init; }
-    public long? retry { get; init; }
+    public long? retries { get; init; }
     public string? signature { get; init; }
 }
 
 public record ApplePaySessionCreateData
 {
     public long account_id { get; init; }
+    public string? displayName { get; init; }
+    public string? display_name { get; init; }
+    public string? domainName { get; init; }
+    public long? epochTimestamp { get; init; }
+    public long? expiresAt { get; init; }
+    public string? merchantIdentifier { get; init; }
+    public string? merchantSessionIdentifier { get; init; }
+    public long? nonce { get; init; }
+    public string? operationalAnalyticsIdentifier { get; init; }
+    public string referrer { get; init; }
+    public long? retries { get; init; }
+    public string? signature { get; init; }
 }
 
 public record DynamicDescriptor
@@ -217,12 +288,21 @@ public record DynamicDescriptorListMatch
 public record DynamicDescriptorCreateData
 {
     public string account_id { get; init; }
+    public string? city { get; init; }
+    public string? descriptor { get; init; }
+    public string? id { get; init; }
+    public string? name { get; init; }
+    public string? state { get; init; }
 }
 
 public record DynamicDescriptorUpdateData
 {
     public string account_id { get; init; }
     public string id { get; init; }
+    public string? city { get; init; }
+    public string? descriptor { get; init; }
+    public string? name { get; init; }
+    public string? state { get; init; }
 }
 
 public record DynamicDescriptorRemoveMatch
@@ -236,18 +316,27 @@ public record IFrameCreateInstance
     public string? amount { get; init; }
     public string? currency { get; init; }
     public Dictionary<string, object?>? customer { get; init; }
-    public bool? initialize_transaction { get; init; }
+    public bool? initializeTransaction { get; init; }
     public string label { get; init; }
     public string? language { get; init; }
     public string? reference { get; init; }
     public double? timeout { get; init; }
-    public List<object?>? token { get; init; }
+    public List<object?>? tokens { get; init; }
 }
 
 public record IFrameCreateInstanceCreateData
 {
     public string account_id { get; init; }
     public string payment_iframe_id { get; init; }
+    public string? amount { get; init; }
+    public string? currency { get; init; }
+    public Dictionary<string, object?>? customer { get; init; }
+    public bool? initializeTransaction { get; init; }
+    public string label { get; init; }
+    public string? language { get; init; }
+    public string? reference { get; init; }
+    public double? timeout { get; init; }
+    public List<object?>? tokens { get; init; }
 }
 
 public record IFrameInstance();
@@ -261,11 +350,11 @@ public record IFrameInstanceLoadMatch
 
 public record Iframe
 {
-    public Dictionary<string, object?>? ach_setting { get; init; }
-    public List<object?> allowed_parent_domain { get; init; }
-    public List<object?> allowed_payment_method { get; init; }
-    public Dictionary<string, object?>? card_setting { get; init; }
-    public Dictionary<string, object?>? click_to_pay_setting { get; init; }
+    public Dictionary<string, object?>? achSettings { get; init; }
+    public List<object?> allowedParentDomains { get; init; }
+    public List<object?> allowedPaymentMethods { get; init; }
+    public Dictionary<string, object?>? cardSettings { get; init; }
+    public Dictionary<string, object?>? clickToPaySettings { get; init; }
     public string? currency { get; init; }
     public string? id { get; init; }
     public string label { get; init; }
@@ -287,28 +376,55 @@ public record IframeListMatch
 public record IframeCreateData
 {
     public string account_id { get; init; }
+    public Dictionary<string, object?>? achSettings { get; init; }
+    public List<object?> allowedParentDomains { get; init; }
+    public List<object?> allowedPaymentMethods { get; init; }
+    public Dictionary<string, object?>? cardSettings { get; init; }
+    public Dictionary<string, object?>? clickToPaySettings { get; init; }
+    public string? currency { get; init; }
+    public string? id { get; init; }
+    public string label { get; init; }
+    public string? language { get; init; }
+    public double? timeout { get; init; }
 }
 
 public record IframeUpdateData
 {
     public string account_id { get; init; }
     public string iframe_id { get; init; }
+    public Dictionary<string, object?>? achSettings { get; init; }
+    public List<object?>? allowedParentDomains { get; init; }
+    public List<object?>? allowedPaymentMethods { get; init; }
+    public Dictionary<string, object?>? cardSettings { get; init; }
+    public Dictionary<string, object?>? clickToPaySettings { get; init; }
+    public string? currency { get; init; }
+    public string? id { get; init; }
+    public string? label { get; init; }
+    public string? language { get; init; }
+    public double? timeout { get; init; }
 }
 
 public record Init
 {
     public Dictionary<string, object?>? customer { get; init; }
     public string? description { get; init; }
-    public List<object?>? item { get; init; }
+    public List<object?>? items { get; init; }
     public Dictionary<string, object?>? level2 { get; init; }
     public Dictionary<string, object?>? level3 { get; init; }
-    public Dictionary<string, object?> shipping_address { get; init; }
+    public Dictionary<string, object?> shippingAddress { get; init; }
     public Dictionary<string, object?>? trace { get; init; }
 }
 
 public record InitCreateData
 {
     public string account_id { get; init; }
+    public Dictionary<string, object?>? customer { get; init; }
+    public string? description { get; init; }
+    public List<object?>? items { get; init; }
+    public Dictionary<string, object?>? level2 { get; init; }
+    public Dictionary<string, object?>? level3 { get; init; }
+    public Dictionary<string, object?> shippingAddress { get; init; }
+    public Dictionary<string, object?>? trace { get; init; }
 }
 
 public record ListApiKeyScopesEntry
@@ -341,49 +457,70 @@ public record ThreeDSecureAuth
 {
     public Dictionary<string, object?> browser { get; init; }
     public Dictionary<string, object?> card { get; init; }
-    public Dictionary<string, object?>? challenge { get; init; }
     public Dictionary<string, object?>? customer { get; init; }
+    public object? form { get; init; }
     public Dictionary<string, object?> purchase { get; init; }
-    public string? server_transaction_id { get; init; }
+    public string? responseCode { get; init; }
+    public string? responseMessage { get; init; }
     public Dictionary<string, object?> shipping { get; init; }
-    public string? status { get; init; }
-    public string? three_d_secure_challenge_indicator { get; init; }
-    public string? three_d_secure_id { get; init; }
+    public string? threeDSecureChallengeIndicator { get; init; }
     public Dictionary<string, object?>? trace { get; init; }
+    public string? transactionID { get; init; }
 }
 
 public record ThreeDSecureAuthCreateData
 {
     public string account_id { get; init; }
+    public Dictionary<string, object?> browser { get; init; }
+    public Dictionary<string, object?> card { get; init; }
+    public Dictionary<string, object?>? customer { get; init; }
+    public object? form { get; init; }
+    public Dictionary<string, object?> purchase { get; init; }
+    public string? responseCode { get; init; }
+    public string? responseMessage { get; init; }
+    public Dictionary<string, object?> shipping { get; init; }
+    public string? threeDSecureChallengeIndicator { get; init; }
+    public Dictionary<string, object?>? trace { get; init; }
+    public string? transactionID { get; init; }
 }
 
 public record ThreeDSecureBrowserInit
 {
-    public string? acs_result_url { get; init; }
-    public string? acs_url { get; init; }
+    public string? acsResultUrl { get; init; }
+    public string? acsUrl { get; init; }
     public string? cvv { get; init; }
     public string expiry { get; init; }
     public string pan { get; init; }
-    public string? payment_details_reference { get; init; }
-    public string? server_transaction_id { get; init; }
+    public string? paymentDetailsReference { get; init; }
+    public string? serverTransactionID { get; init; }
     public string? status { get; init; }
-    public string? three_d_secure_data { get; init; }
-    public string? three_d_secure_id { get; init; }
+    public string? threeDSecureData { get; init; }
+    public string? threeDSecureId { get; init; }
 }
 
 public record ThreeDSecureBrowserInitCreateData
 {
     public string account_id { get; init; }
+    public string? acsResultUrl { get; init; }
+    public string? acsUrl { get; init; }
+    public string? cvv { get; init; }
+    public string expiry { get; init; }
+    public string pan { get; init; }
+    public string? paymentDetailsReference { get; init; }
+    public string? serverTransactionID { get; init; }
+    public string? status { get; init; }
+    public string? threeDSecureData { get; init; }
+    public string? threeDSecureId { get; init; }
 }
 
 public record ThreeDSecureStatus
 {
     public Dictionary<string, object?>? error { get; init; }
     public Dictionary<string, object?>? info { get; init; }
-    public string? server_transaction_id { get; init; }
+    public string? serverTransactionID { get; init; }
     public string? status { get; init; }
-    public Dictionary<string, object?>? three_d_secure { get; init; }
-    public string? three_d_secure_id { get; init; }
+    public Dictionary<string, object?>? threeDSecure { get; init; }
+    public string? threeDSecureId { get; init; }
 }
 
 public record ThreeDSecureStatusLoadMatch
@@ -393,17 +530,17 @@ public record ThreeDSecureStatusLoadMatch
 
 public record TransactionDetail
 {
-    public Dictionary<string, object?> amount { get; init; }
+    public Dictionary<string, object?> amounts { get; init; }
     public Dictionary<string, object?> auth { get; init; }
     public Dictionary<string, object?>? card { get; init; }
     public Dictionary<string, object?>? customer { get; init; }
     public string? description { get; init; }
     public string? id { get; init; }
-    public List<object?>? item { get; init; }
+    public List<object?>? items { get; init; }
     public Dictionary<string, object?>? level2 { get; init; }
     public Dictionary<string, object?>? level3 { get; init; }
-    public Dictionary<string, object?>? @override { get; init; }
-    public Dictionary<string, object?> shipping_address { get; init; }
+    public Dictionary<string, object?>? overrides { get; init; }
+    public Dictionary<string, object?> shippingAddress { get; init; }
     public string status { get; init; }
     public string? timestamp { get; init; }
     public Dictionary<string, object?>? trace { get; init; }
@@ -419,6 +556,20 @@ public record TransactionDetailUpdateData
 {
     public string account_id { get; init; }
     public string transaction_id { get; init; }
+    public Dictionary<string, object?>? amounts { get; init; }
+    public Dictionary<string, object?>? auth { get; init; }
+    public Dictionary<string, object?>? card { get; init; }
+    public Dictionary<string, object?>? customer { get; init; }
+    public string? description { get; init; }
+    public string? id { get; init; }
+    public List<object?>? items { get; init; }
+    public Dictionary<string, object?>? level2 { get; init; }
+    public Dictionary<string, object?>? level3 { get; init; }
+    public Dictionary<string, object?>? overrides { get; init; }
+    public Dictionary<string, object?>? shippingAddress { get; init; }
+    public string? status { get; init; }
+    public string? timestamp { get; init; }
+    public Dictionary<string, object?>? trace { get; init; }
 }
 
 public record Webhook
@@ -442,12 +593,17 @@ public record WebhookListMatch
 public record WebhookCreateData
 {
     public string account_id { get; init; }
+    public string @event { get; init; }
+    public string? id { get; init; }
+    public string url { get; init; }
 }
 
 public record WebhookUpdateData
 {
     public string account_id { get; init; }
     public string id { get; init; }
+    public string? @event { get; init; }
+    public string? url { get; init; }
 }
 
 public record WebhookRemoveMatch

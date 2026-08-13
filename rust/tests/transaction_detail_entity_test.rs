@@ -41,7 +41,7 @@ fn transaction_detail_entity_basic() {
     // The basic flow consumes synthetic IDs from the fixture. In live mode
     // without an *_ENTID env override, those IDs hit the live API and 4xx.
     if setup.synthetic_only {
-        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live");
+        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live");
         return;
     }
     let client = setup.client.clone();
@@ -70,7 +70,7 @@ fn transaction_detail_entity_basic() {
     let transaction_detail_ref01_resdata_up0_result = transaction_detail_ref01_ent
         .update(transaction_detail_ref01_data_up0_up.clone(), Value::Noval)
         .expect("update failed");
-    let transaction_detail_ref01_resdata_up0 = to_map(&transaction_detail_ref01_resdata_up0_result);
+    let transaction_detail_ref01_resdata_up0 = to_map(&transaction_detail_ref01_resdata_up0_result.data(None));
     assert!(
         matches!(transaction_detail_ref01_resdata_up0, Value::Map(_)),
         "expected update result to be a map"
@@ -92,7 +92,7 @@ fn transaction_detail_entity_basic() {
     let transaction_detail_ref01_data_dt0_loaded = transaction_detail_ref01_ent
         .load(transaction_detail_ref01_match_dt0.clone(), Value::Noval)
         .expect("load failed");
-    let transaction_detail_ref01_data_dt0_load_result = to_map(&transaction_detail_ref01_data_dt0_loaded);
+    let transaction_detail_ref01_data_dt0_load_result = to_map(&transaction_detail_ref01_data_dt0_loaded.data(None));
     assert!(
         matches!(transaction_detail_ref01_data_dt0_load_result, Value::Map(_)),
         "expected load result to be a map"
@@ -149,18 +149,18 @@ fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
     // Detect ENTID env override before env_override consumes it. When live
     // mode is on without a real override, the basic test runs against
     // synthetic IDs from the fixture and 4xx's.
-    let entid_env_raw = std::env::var("BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID").unwrap_or_default();
+    let entid_env_raw = std::env::var("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID").unwrap_or_default();
     let idmap_overridden =
         !entid_env_raw.trim().is_empty() && entid_env_raw.trim().starts_with('{');
 
     let env = env_override(jo(vec![
-        ("BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID", idmap.clone()),
-        ("BLUEFINPAYCONEX_TEST_LIVE", Value::str("FALSE")),
-        ("BLUEFINPAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
-        ("BLUEFINPAYCONEX_APIKEY", Value::str("NONE")),
+        ("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID", idmap.clone()),
+        ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
+        ("BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
+        ("BLUEFIN_PAYCONEX_APIKEY", Value::str("NONE")),
     ]));
 
-    let idmap_resolved = match to_map(&getp(&env, "BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID")) {
+    let idmap_resolved = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID")) {
         Value::Map(m) => Value::Map(m),
         _ => to_map(&idmap),
     };
@@ -171,11 +171,11 @@ fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
         setp(&idmap_resolved, "account_id", aliased);
     }
 
-    let live = getp(&env, "BLUEFINPAYCONEX_TEST_LIVE") == Value::str("TRUE");
+    let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
 
     let client = if live {
         let merged = vs::merge(
-            &ja(vec![jo(vec![("apikey", getp(&env, "BLUEFINPAYCONEX_APIKEY"))]), extra]),
+            &ja(vec![jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]), extra]),
             None,
         );
         BluefinPayconexSDK::new(to_map(&merged))
@@ -188,7 +188,7 @@ fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
         data: entity_data,
         idmap: idmap_resolved,
         env: env.clone(),
-        explain: getp(&env, "BLUEFINPAYCONEX_TEST_EXPLAIN") == Value::str("TRUE"),
+        explain: getp(&env, "BLUEFIN_PAYCONEX_TEST_EXPLAIN") == Value::str("TRUE"),
         live,
         synthetic_only: live && !idmap_overridden,
         now: now_ms(),

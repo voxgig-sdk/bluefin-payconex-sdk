@@ -36,9 +36,11 @@
   (t/run-check rec "gen-smoke-account_updater_schedule"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/account_updater_schedule sdk nil)]
-             (let [res (e-account_updater_schedule/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-account_updater_schedule/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              )))
   (t/run-check rec "gen-exists-account_updater_schedule_with_result"
     (fn [] (let [sdk (api/test-sdk nil nil)]
@@ -46,10 +48,13 @@
   (t/run-check rec "gen-smoke-account_updater_schedule_with_result"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/account_updater_schedule_with_result sdk nil)]
-             (let [res (e-account_updater_schedule_with_result/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-account_updater_schedule_with_result/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              (let [items (e-account_updater_schedule_with_result/list ent (vs/jm) nil)]
+               ;; list resolves to one entity per record.
                (t/is-true (sequential? items) "list returns a sequential collection"))
              )))
   (t/run-check rec "gen-stream-account_updater_schedule_with_result"
@@ -80,9 +85,11 @@
   (t/run-check rec "gen-smoke-account_updater_subscription_with_result"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/account_updater_subscription_with_result sdk nil)]
-             (let [res (e-account_updater_subscription_with_result/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-account_updater_subscription_with_result/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              )))
   (t/run-check rec "gen-exists-account_updater_update"
     (fn [] (let [sdk (api/test-sdk nil nil)]
@@ -93,10 +100,13 @@
   (t/run-check rec "gen-smoke-api_key"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/api_key sdk nil)]
-             (let [res (e-api_key/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-api_key/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              (let [items (e-api_key/list ent (vs/jm) nil)]
+               ;; list resolves to one entity per record.
                (t/is-true (sequential? items) "list returns a sequential collection"))
              )))
   (t/run-check rec "gen-stream-api_key"
@@ -127,10 +137,13 @@
   (t/run-check rec "gen-smoke-apple_pay_merchant_detail"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/apple_pay_merchant_detail sdk nil)]
-             (let [res (e-apple_pay_merchant_detail/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-apple_pay_merchant_detail/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              (let [items (e-apple_pay_merchant_detail/list ent (vs/jm) nil)]
+               ;; list resolves to one entity per record.
                (t/is-true (sequential? items) "list returns a sequential collection"))
              )))
   (t/run-check rec "gen-stream-apple_pay_merchant_detail"
@@ -161,9 +174,11 @@
   (t/run-check rec "gen-smoke-apple_pay_session"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/apple_pay_session sdk nil)]
-             (let [res (e-apple_pay_session/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-apple_pay_session/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              )))
   (t/run-check rec "gen-exists-dynamic_descriptor"
     (fn [] (let [sdk (api/test-sdk nil nil)]
@@ -171,10 +186,13 @@
   (t/run-check rec "gen-smoke-dynamic_descriptor"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/dynamic_descriptor sdk nil)]
-             (let [res (e-dynamic_descriptor/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-dynamic_descriptor/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              (let [items (e-dynamic_descriptor/list ent (vs/jm) nil)]
+               ;; list resolves to one entity per record.
                (t/is-true (sequential? items) "list returns a sequential collection"))
              )))
   (t/run-check rec "gen-stream-dynamic_descriptor"
@@ -205,9 +223,11 @@
   (t/run-check rec "gen-smoke-i_frame_create_instance"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/i_frame_create_instance sdk nil)]
-             (let [res (e-i_frame_create_instance/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-i_frame_create_instance/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              )))
   (t/run-check rec "gen-exists-i_frame_instance"
     (fn [] (let [sdk (api/test-sdk nil nil)]
@@ -218,10 +238,13 @@
   (t/run-check rec "gen-smoke-iframe"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/iframe sdk nil)]
-             (let [res (e-iframe/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-iframe/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              (let [items (e-iframe/list ent (vs/jm) nil)]
+               ;; list resolves to one entity per record.
                (t/is-true (sequential? items) "list returns a sequential collection"))
              )))
   (t/run-check rec "gen-stream-iframe"
@@ -252,9 +275,11 @@
   (t/run-check rec "gen-smoke-init"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/init sdk nil)]
-             (let [res (e-init/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-init/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              )))
   (t/run-check rec "gen-exists-list_api_key_scopes_entry"
     (fn [] (let [sdk (api/test-sdk nil nil)]
@@ -263,6 +288,7 @@
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/list_api_key_scopes_entry sdk nil)]
              (let [items (e-list_api_key_scopes_entry/list ent (vs/jm) nil)]
+               ;; list resolves to one entity per record.
                (t/is-true (sequential? items) "list returns a sequential collection"))
              )))
   (t/run-check rec "gen-stream-list_api_key_scopes_entry"
@@ -296,9 +322,11 @@
   (t/run-check rec "gen-smoke-three_d_secure_auth"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/three_d_secure_auth sdk nil)]
-             (let [res (e-three_d_secure_auth/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-three_d_secure_auth/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              )))
   (t/run-check rec "gen-exists-three_d_secure_browser_init"
     (fn [] (let [sdk (api/test-sdk nil nil)]
@@ -306,9 +334,11 @@
   (t/run-check rec "gen-smoke-three_d_secure_browser_init"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/three_d_secure_browser_init sdk nil)]
-             (let [res (e-three_d_secure_browser_init/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-three_d_secure_browser_init/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              )))
   (t/run-check rec "gen-exists-three_d_secure_status"
     (fn [] (let [sdk (api/test-sdk nil nil)]
@@ -322,10 +352,13 @@
   (t/run-check rec "gen-smoke-webhook"
     (fn [] (let [sdk (api/test-sdk nil nil)
                  ent (api/webhook sdk nil)]
-             (let [res (e-webhook/create ent (vs/jm "name" "smoke") nil)]
-               (t/is-true (vs/ismap res) "create returns a record map")
-               (t/is-true (some? (vs/getprop res "id")) "created record has an id"))
+             (let [res (e-webhook/create ent (vs/jm "name" "smoke") nil)
+                   rec (if (map? res) ((:data-get res)) res)]
+               ;; create resolves to the ENTITY; the record is data-get.
+               (t/is-true (vs/ismap rec) "create resolves to an entity carrying a record")
+               (t/is-true (some? (vs/getprop rec "id")) "created record has an id"))
              (let [items (e-webhook/list ent (vs/jm) nil)]
+               ;; list resolves to one entity per record.
                (t/is-true (sequential? items) "list returns a sequential collection"))
              )))
   (t/run-check rec "gen-stream-webhook"
@@ -542,9 +575,10 @@
              (t/is-true (vs/ismap result) "direct returns a result map")
              (t/is-true (vs/getprop result "ok") "direct 200 => ok true")
              (t/is-eq (vs/getprop result "status") 200 "direct surfaces the status"))))
-  (letfn [(clj-blocks [text]
-            (let [fence (apply str (repeat 3 (char 96)))
-                  parts (clojure.string/split text (re-pattern fence))]
+  (letfn [(fence-pat [] (re-pattern (apply str (repeat 3 (char 96)))))
+          (fence-count [text] (count (re-seq (fence-pat) text)))
+          (clj-blocks [text]
+            (let [parts (clojure.string/split text (fence-pat))]
               (->> parts
                    (map-indexed vector)
                    (filter (fn [[i _]] (odd? i)))
@@ -562,9 +596,19 @@
         (fn []
           (if-not (.exists (java.io.File. ^String path))
             (t/is-true true (str label " absent (skipped)"))
-            (let [blocks (clj-blocks (slurp path))]
-              (doseq [b blocks]
-                (binding [*read-eval* false]
-                  (read-string (str "[\n" b "\n]"))))
-              (t/is-true true (str label " clojure blocks parse cleanly"))))))))
+            (let [text (slurp path)]
+              ;; A code fence opened but never closed leaves an ODD number of
+              ;; fence markers; the split-on-fence then captures the trailing
+              ;; prose (everything after the last opener) as if it were a
+              ;; clojure block, which can parse cleanly and pass silently. Fail
+              ;; on the malformed doc instead. (Count markers directly rather
+              ;; than split parts: split drops trailing empty segments, so a
+              ;; closing fence at EOF would be miscounted.)
+              (t/is-true (even? (fence-count text))
+                         (str label " code fences balanced (no unclosed fence)"))
+              (let [blocks (clj-blocks text)]
+                (doseq [b blocks]
+                  (binding [*read-eval* false]
+                    (read-string (str "[\n" b "\n]"))))
+                (t/is-true true (str label " clojure blocks parse cleanly")))))))))
   nil)

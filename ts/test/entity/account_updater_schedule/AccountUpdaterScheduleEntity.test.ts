@@ -26,8 +26,8 @@ import {
 describe('AccountUpdaterScheduleEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -63,7 +63,7 @@ describe('AccountUpdaterScheduleEntity', async () => {
     let account_updater_schedule_ref01_data = setup.data.new.account_updater_schedule['account_updater_schedule_ref01']
     account_updater_schedule_ref01_data['account_id'] = setup.idmap['account01']
 
-    account_updater_schedule_ref01_data = await account_updater_schedule_ref01_ent.create(account_updater_schedule_ref01_data)
+    account_updater_schedule_ref01_data = (await account_updater_schedule_ref01_ent.create(account_updater_schedule_ref01_data)).data()
     assert(null != account_updater_schedule_ref01_data)
 
 

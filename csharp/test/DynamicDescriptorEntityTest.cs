@@ -35,7 +35,7 @@ public class DynamicDescriptorEntityTest
         }
         // The basic flow consumes synthetic IDs from the fixture. In live
         // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID JSON to run live.
+        // and 4xx; set BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID JSON to run live.
         if (setup.SyntheticOnly)
         {
             return;
@@ -50,7 +50,7 @@ public class DynamicDescriptorEntityTest
         dynamicDescriptorRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var dynamicDescriptorRef01DataResult = dynamicDescriptorRef01Ent.Create(dynamicDescriptorRef01Data, null);
-        dynamicDescriptorRef01Data = Helpers.ToMapAny(dynamicDescriptorRef01DataResult);
+        dynamicDescriptorRef01Data = Helpers.ToMapAny(dynamicDescriptorRef01DataResult is IEntity ce ? ce.Data() : dynamicDescriptorRef01DataResult);
         Assert.True(dynamicDescriptorRef01Data != null, "expected create result to be a map");
         Assert.True(dynamicDescriptorRef01Data!["id"] != null, "expected created entity to have an id");
 
@@ -83,7 +83,7 @@ public class DynamicDescriptorEntityTest
         dynamicDescriptorRef01DataUp0Up[dynamicDescriptorRef01MarkdefUp0Name] = dynamicDescriptorRef01MarkdefUp0Value;
 
         var dynamicDescriptorRef01ResdataUp0Result = dynamicDescriptorRef01Ent.Update(dynamicDescriptorRef01DataUp0Up, null);
-        var dynamicDescriptorRef01ResdataUp0 = Helpers.ToMapAny(dynamicDescriptorRef01ResdataUp0Result);
+        var dynamicDescriptorRef01ResdataUp0 = Helpers.ToMapAny(dynamicDescriptorRef01ResdataUp0Result is IEntity ue ? ue.Data() : dynamicDescriptorRef01ResdataUp0Result);
         Assert.True(dynamicDescriptorRef01ResdataUp0 != null, "expected update result to be a map");
         Assert.True(StructRunner.DeepEqual(dynamicDescriptorRef01ResdataUp0!["id"], dynamicDescriptorRef01DataUp0Up["id"]),
             "expected update result id to match");
@@ -96,7 +96,7 @@ public class DynamicDescriptorEntityTest
             ["id"] = dynamicDescriptorRef01Data!["id"],
         };
         var dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.Load(dynamicDescriptorRef01MatchDt0, null);
-        var dynamicDescriptorRef01DataDt0LoadResult = Helpers.ToMapAny(dynamicDescriptorRef01DataDt0Loaded);
+        var dynamicDescriptorRef01DataDt0LoadResult = Helpers.ToMapAny(dynamicDescriptorRef01DataDt0Loaded is IEntity le ? le.Data() : dynamicDescriptorRef01DataDt0Loaded);
         Assert.True(dynamicDescriptorRef01DataDt0LoadResult != null, "expected load result to be a map");
         Assert.True(StructRunner.DeepEqual(dynamicDescriptorRef01DataDt0LoadResult!["id"], dynamicDescriptorRef01Data["id"]),
             "expected load result id to match");
@@ -212,19 +212,19 @@ public class DynamicDescriptorEntityTest
         // live mode is on without a real override, the basic test runs
         // against synthetic IDs from the fixture and 4xx's.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
-            "BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID") ?? "";
+            "BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&
             entidEnvRaw.Trim().StartsWith("{");
 
         var env = TestRunner.EnvOverride(new Dictionary<string, object?>
         {
-            ["BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"] = idmap,
-            ["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE",
-            ["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE",
-            ["BLUEFINPAYCONEX_APIKEY"] = "NONE",
+            ["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"] = idmap,
+            ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
+            ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
+            ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
         });
 
-        var idmapResolved = Helpers.ToMapAny(env["BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"])
+        var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"])
             ?? Helpers.ToMapAny(idmap)
             ?? new Dictionary<string, object?>();
 
@@ -234,27 +234,27 @@ public class DynamicDescriptorEntityTest
             idmapResolved["account_id"] = StructUtils.GetProp(idmapResolved, "account01");
         }
 
-        if (Equals(env["BLUEFINPAYCONEX_TEST_LIVE"], "TRUE"))
+        if (Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE"))
         {
             var mergedOpts = StructUtils.Merge(new List<object?>
             {
                 new Dictionary<string, object?>
                 {
-                    ["apikey"] = env["BLUEFINPAYCONEX_APIKEY"],
+                    ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
                 },
                 extra,
             });
             client = new BluefinPayconexSDK(Helpers.ToMapAny(mergedOpts));
         }
 
-        var live = Equals(env["BLUEFINPAYCONEX_TEST_LIVE"], "TRUE");
+        var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
         return new EntityTestSetup
         {
             Client = client,
             Data = entityData,
             Idmap = idmapResolved,
             Env = env,
-            Explain = Equals(env["BLUEFINPAYCONEX_TEST_EXPLAIN"], "TRUE"),
+            Explain = Equals(env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"], "TRUE"),
             Live = live,
             SyntheticOnly = live && !idmapOverridden,
             Now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),

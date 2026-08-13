@@ -218,10 +218,10 @@ Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(clie
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `char*` | No |  |
-| `period_id` | `char*` | Yes |  |
-| `response_format` | `char*` | No |  |
-| `token` | `voxgig_value* (list)` | Yes |  |
+| `periodDate` | `char*` | No |  |
+| `periodId` | `char*` | Yes |  |
+| `responseFormat` | `char*` | No |  |
+| `tokens` | `voxgig_value* (list)` | Yes |  |
 
 ### Operations
 
@@ -231,8 +231,10 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(client, NULL);
-voxgig_value* result = account_updater_schedule->vt->create(account_updater_schedule, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* result = account_updater_schedule->vt->create(account_updater_schedule, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "periodId", v_str("example_periodId"),  // char*
+    "tokens", v_list())  // voxgig_value* (list)
 , NULL, &err);
 ```
 
@@ -267,35 +269,37 @@ Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_s
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `voxgig_value* (list)` | Yes |  |
-| `created_at` | `char*` | Yes |  |
+| `cards` | `voxgig_value* (list)` | Yes |  |
+| `createdAt` | `char*` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `char*` | No |  |
 | `id` | `char*` | Yes |  |
-| `most_recent_update` | `voxgig_value* (map)` | No |  |
-| `period_date` | `char*` | No |  |
-| `period_id` | `char*` | Yes |  |
-| `response_format` | `char*` | No |  |
-| `token` | `voxgig_value* (list)` | Yes |  |
+| `mostRecentUpdate` | `voxgig_value* (map)` | No |  |
+| `periodDate` | `char*` | No |  |
+| `periodId` | `char*` | Yes |  |
+| `responseFormat` | `char*` | No |  |
+| `token` | `char*` | Yes |  |
+| `tokens` | `voxgig_value* (list)` | Yes |  |
 | `type` | `char*` | Yes |  |
-| `updated_at` | `char*` | Yes |  |
+| `updatedAt` | `char*` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -305,8 +309,16 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
-voxgig_value* result = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* result = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(9,
+    "account_id", v_str("example_account_id"),  // char*
+    "cards", v_list(),  // voxgig_value* (list)
+    "createdAt", v_str("example_createdAt"),  // char*
+    "id", v_str("example_id"),  // char*
+    "periodId", v_str("example_periodId"),  // char*
+    "token", v_str("example_token"),  // char*
+    "tokens", v_list(),  // voxgig_value* (list)
+    "type", v_str("example_type"),  // char*
+    "updatedAt", v_str("example_updatedAt"))  // char*
 , NULL, &err);
 ```
 
@@ -353,15 +365,15 @@ Entity* account_updater_subscription_with_result = bluefinpayconex_account_updat
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `char*` | No |  |
+| `createdAt` | `char*` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `char*` | No |  |
-| `period_date` | `char*` | No |  |
-| `period_id` | `char*` | No |  |
-| `record` | `voxgig_value* (list)` | No |  |
-| `response_format` | `char*` | No |  |
-| `template_ref` | `char*` | No |  |
-| `updated_at` | `char*` | No |  |
+| `periodDate` | `char*` | No |  |
+| `periodId` | `char*` | No |  |
+| `records` | `voxgig_value* (list)` | No |  |
+| `responseFormat` | `char*` | No |  |
+| `templateRef` | `char*` | No |  |
+| `updatedAt` | `char*` | No |  |
 
 ### Operations
 
@@ -426,17 +438,17 @@ Entity* account_updater_update = bluefinpayconex_account_updater_update(client, 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `char*` | No |  |
+| `accountUpdaterScheduleRecordId` | `char*` | No |  |
 | `format` | `char*` | No |  |
 | `id` | `char*` | No |  |
-| `new_expiry` | `char*` | No |  |
-| `new_token` | `char*` | No |  |
-| `old_expiry` | `char*` | No |  |
-| `old_token` | `char*` | No |  |
-| `recurring_schedule` | `voxgig_value* (list)` | No |  |
+| `newExpiry` | `char*` | No |  |
+| `newToken` | `char*` | No |  |
+| `oldExpiry` | `char*` | No |  |
+| `oldToken` | `char*` | No |  |
+| `recurringSchedules` | `voxgig_value* (list)` | No |  |
 | `status` | `char*` | No |  |
-| `update_id` | `char*` | No |  |
-| `updated_at` | `char*` | No |  |
+| `updateId` | `char*` | No |  |
+| `updatedAt` | `char*` | No |  |
 
 ### Operations
 
@@ -480,28 +492,28 @@ Entity* api_key = bluefinpayconex_api_key(client, NULL);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `voxgig_value* (list)` | No |  |
+| `accounts` | `voxgig_value* (list)` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `char*` | No |  |
-| `expires_in` | `char*` | No |  |
+| `expiresAt` | `char*` | No |  |
+| `expiresIn` | `char*` | No |  |
 | `id` | `char*` | No |  |
 | `label` | `char*` | No |  |
-| `method` | `voxgig_value* (list)` | No |  |
-| `scope` | `voxgig_value* (list)` | No |  |
+| `methods` | `voxgig_value* (list)` | No |  |
+| `scopes` | `voxgig_value* (list)` | No |  |
 | `secret` | `char*` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -587,19 +599,19 @@ Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(cl
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `voxgig_value* (list)` | Yes |  |
-| `merchant_url` | `char*` | Yes |  |
-| `partner_merchant_name` | `char*` | No |  |
-| `payconex_account_id` | `char*` | Yes |  |
+| `domains` | `voxgig_value* (list)` | Yes |  |
+| `merchantUrl` | `char*` | Yes |  |
+| `partnerMerchantName` | `char*` | No |  |
+| `payconexAccountId` | `char*` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -609,8 +621,11 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-voxgig_value* result = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(1,
-    "account_id", v_num(1))  // int64_t
+voxgig_value* result = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(4,
+    "account_id", v_num(1),  // int64_t
+    "domains", v_list(),  // voxgig_value* (list)
+    "merchantUrl", v_str("example_merchantUrl"),  // char*
+    "payconexAccountId", v_str("example_payconexAccountId"))  // char*
 , NULL, &err);
 ```
 
@@ -657,16 +672,17 @@ Entity* apple_pay_session = bluefinpayconex_apple_pay_session(client, NULL);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `char*` | No |  |
 | `display_name` | `char*` | No |  |
-| `domain_name` | `char*` | No |  |
-| `epoch_timestamp` | `int64_t` | No |  |
-| `expires_at` | `int64_t` | No |  |
-| `merchant_identifier` | `char*` | No |  |
-| `merchant_session_identifier` | `char*` | No |  |
+| `domainName` | `char*` | No |  |
+| `epochTimestamp` | `int64_t` | No |  |
+| `expiresAt` | `int64_t` | No |  |
+| `merchantIdentifier` | `char*` | No |  |
+| `merchantSessionIdentifier` | `char*` | No |  |
 | `nonce` | `int64_t` | No |  |
-| `operational_analytics_identifier` | `char*` | No |  |
+| `operationalAnalyticsIdentifier` | `char*` | No |  |
 | `referrer` | `char*` | Yes |  |
-| `retry` | `int64_t` | No |  |
+| `retries` | `int64_t` | No |  |
 | `signature` | `char*` | No |  |
 
 ### Operations
@@ -677,8 +693,9 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* apple_pay_session = bluefinpayconex_apple_pay_session(client, NULL);
-voxgig_value* result = apple_pay_session->vt->create(apple_pay_session, cmap(1,
-    "account_id", v_num(1))  // int64_t
+voxgig_value* result = apple_pay_session->vt->create(apple_pay_session, cmap(2,
+    "account_id", v_num(1),  // int64_t
+    "referrer", v_str("example_referrer"))  // char*
 , NULL, &err);
 ```
 
@@ -805,12 +822,12 @@ Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client
 | `amount` | `char*` | No |  |
 | `currency` | `char*` | No |  |
 | `customer` | `voxgig_value* (map)` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `char*` | Yes |  |
 | `language` | `char*` | No |  |
 | `reference` | `char*` | No |  |
 | `timeout` | `double` | No |  |
-| `token` | `voxgig_value* (list)` | No |  |
+| `tokens` | `voxgig_value* (list)` | No |  |
 
 ### Operations
 
@@ -820,9 +837,10 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client, NULL);
-voxgig_value* result = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(2,
+voxgig_value* result = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
-    "payment_iframe_id", v_str("example_payment_iframe_id"))  // char*
+    "payment_iframe_id", v_str("example_payment_iframe_id"),  // char*
+    "label", v_str("example_label"))  // char*
 , NULL, &err);
 ```
 
@@ -895,11 +913,11 @@ Entity* iframe = bluefinpayconex_iframe(client, NULL);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `voxgig_value* (map)` | No |  |
-| `allowed_parent_domain` | `voxgig_value* (list)` | Yes |  |
-| `allowed_payment_method` | `voxgig_value* (list)` | Yes |  |
-| `card_setting` | `voxgig_value* (map)` | No |  |
-| `click_to_pay_setting` | `voxgig_value* (map)` | No |  |
+| `achSettings` | `voxgig_value* (map)` | No |  |
+| `allowedParentDomains` | `voxgig_value* (list)` | Yes |  |
+| `allowedPaymentMethods` | `voxgig_value* (list)` | Yes |  |
+| `cardSettings` | `voxgig_value* (map)` | No |  |
+| `clickToPaySettings` | `voxgig_value* (map)` | No |  |
 | `currency` | `char*` | No |  |
 | `id` | `char*` | No |  |
 | `label` | `char*` | Yes |  |
@@ -910,11 +928,11 @@ Entity* iframe = bluefinpayconex_iframe(client, NULL);
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -929,8 +947,11 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
-voxgig_value* result = iframe->vt->create(iframe, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* result = iframe->vt->create(iframe, cmap(4,
+    "account_id", v_str("example_account_id"),  // char*
+    "allowedParentDomains", v_list(),  // voxgig_value* (list)
+    "allowedPaymentMethods", v_list(),  // voxgig_value* (list)
+    "label", v_str("example_label"))  // char*
 , NULL, &err);
 ```
 
@@ -997,10 +1018,10 @@ Entity* init = bluefinpayconex_init(client, NULL);
 | --- | --- | --- | --- |
 | `customer` | `voxgig_value* (map)` | No |  |
 | `description` | `char*` | No |  |
-| `item` | `voxgig_value* (list)` | No |  |
+| `items` | `voxgig_value* (list)` | No |  |
 | `level2` | `voxgig_value* (map)` | No |  |
 | `level3` | `voxgig_value* (map)` | No |  |
-| `shipping_address` | `voxgig_value* (map)` | Yes |  |
+| `shippingAddress` | `voxgig_value* (map)` | Yes |  |
 | `trace` | `voxgig_value* (map)` | No |  |
 
 ### Operations
@@ -1011,8 +1032,9 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* init = bluefinpayconex_init(client, NULL);
-voxgig_value* result = init->vt->create(init, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* result = init->vt->create(init, cmap(2,
+    "account_id", v_str("example_account_id"),  // char*
+    "shippingAddress", v_map())  // voxgig_value* (map)
 , NULL, &err);
 ```
 
@@ -1138,15 +1160,15 @@ Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
 | --- | --- | --- | --- |
 | `browser` | `voxgig_value* (map)` | Yes |  |
 | `card` | `voxgig_value* (map)` | Yes |  |
-| `challenge` | `voxgig_value* (map)` | No |  |
 | `customer` | `voxgig_value* (map)` | No |  |
+| `form` | `voxgig_value*` | No |  |
 | `purchase` | `voxgig_value* (map)` | Yes |  |
-| `server_transaction_id` | `char*` | No |  |
+| `responseCode` | `char*` | No |  |
+| `responseMessage` | `char*` | No |  |
 | `shipping` | `voxgig_value* (map)` | Yes |  |
-| `status` | `char*` | No |  |
-| `three_d_secure_challenge_indicator` | `char*` | No |  |
-| `three_d_secure_id` | `char*` | No |  |
+| `threeDSecureChallengeIndicator` | `char*` | No |  |
 | `trace` | `voxgig_value* (map)` | No |  |
+| `transactionID` | `char*` | No |  |
 
 ### Operations
 
@@ -1156,9 +1178,13 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
-voxgig_value* result = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(2,
+voxgig_value* result = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(6,
     "3_d_id", v_str("example_3_d_id"),  // char*
-    "account_id", v_str("example_account_id"))  // char*
+    "account_id", v_str("example_account_id"),  // char*
+    "browser", v_map(),  // voxgig_value* (map)
+    "card", v_map(),  // voxgig_value* (map)
+    "purchase", v_map(),  // voxgig_value* (map)
+    "shipping", v_map())  // voxgig_value* (map)
 , NULL, &err);
 ```
 
@@ -1193,16 +1219,16 @@ Entity* three_d_secure_browser_init = bluefinpayconex_three_d_secure_browser_ini
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `char*` | No |  |
-| `acs_url` | `char*` | No |  |
+| `acsResultUrl` | `char*` | No |  |
+| `acsUrl` | `char*` | No |  |
 | `cvv` | `char*` | No |  |
 | `expiry` | `char*` | Yes |  |
 | `pan` | `char*` | Yes |  |
-| `payment_details_reference` | `char*` | No |  |
-| `server_transaction_id` | `char*` | No |  |
+| `paymentDetailsReference` | `char*` | No |  |
+| `serverTransactionID` | `char*` | No |  |
 | `status` | `char*` | No |  |
-| `three_d_secure_data` | `char*` | No |  |
-| `three_d_secure_id` | `char*` | No |  |
+| `threeDSecureData` | `char*` | No |  |
+| `threeDSecureId` | `char*` | No |  |
 
 ### Operations
 
@@ -1212,8 +1238,10 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* three_d_secure_browser_init = bluefinpayconex_three_d_secure_browser_init(client, NULL);
-voxgig_value* result = three_d_secure_browser_init->vt->create(three_d_secure_browser_init, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* result = three_d_secure_browser_init->vt->create(three_d_secure_browser_init, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "expiry", v_str("example_expiry"),  // char*
+    "pan", v_str("example_pan"))  // char*
 , NULL, &err);
 ```
 
@@ -1250,10 +1278,10 @@ Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NU
 | --- | --- | --- | --- |
 | `error` | `voxgig_value* (map)` | No |  |
 | `info` | `voxgig_value* (map)` | No |  |
-| `server_transaction_id` | `char*` | No |  |
+| `serverTransactionID` | `char*` | No |  |
 | `status` | `char*` | No |  |
-| `three_d_secure` | `voxgig_value* (map)` | No |  |
-| `three_d_secure_id` | `char*` | No |  |
+| `threeDSecure` | `voxgig_value* (map)` | No |  |
+| `threeDSecureId` | `char*` | No |  |
 
 ### Operations
 
@@ -1297,17 +1325,17 @@ Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `voxgig_value* (map)` | Yes |  |
+| `amounts` | `voxgig_value* (map)` | Yes |  |
 | `auth` | `voxgig_value* (map)` | Yes |  |
 | `card` | `voxgig_value* (map)` | No |  |
 | `customer` | `voxgig_value* (map)` | No |  |
 | `description` | `char*` | No |  |
 | `id` | `char*` | No |  |
-| `item` | `voxgig_value* (list)` | No |  |
+| `items` | `voxgig_value* (list)` | No |  |
 | `level2` | `voxgig_value* (map)` | No |  |
 | `level3` | `voxgig_value* (map)` | No |  |
-| `override` | `voxgig_value* (map)` | No |  |
-| `shipping_address` | `voxgig_value* (map)` | Yes |  |
+| `overrides` | `voxgig_value* (map)` | No |  |
+| `shippingAddress` | `voxgig_value* (map)` | Yes |  |
 | `status` | `char*` | Yes |  |
 | `timestamp` | `char*` | No |  |
 | `trace` | `voxgig_value* (map)` | No |  |
@@ -1316,17 +1344,17 @@ Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1394,8 +1422,10 @@ Create a new entity with the given data. Returns the created entity data and set
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-voxgig_value* result = webhook->vt->create(webhook, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* result = webhook->vt->create(webhook, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "event", v_str("example_event"),  // char*
+    "url", v_str("example_url"))  // char*
 , NULL, &err);
 ```
 

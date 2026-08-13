@@ -14,6 +14,8 @@ typedef struct three_d_secure_status_entity {
   voxgig_value* data;     // Map
   voxgig_value* mtch;     // Map
   Context* entctx;
+  // Set once a successful `remove` resolves on this instance.
+  bool deleted;
 } three_d_secure_status_entity;
 
 typedef void (*three_d_secure_status_postdone_fn)(three_d_secure_status_entity* self, Context* ctx);
@@ -24,11 +26,14 @@ static const char* three_d_secure_status_get_name(Entity* e);
 static Entity* three_d_secure_status_make(Entity* e);
 static voxgig_value* three_d_secure_status_data(Entity* e, voxgig_value* args);
 static voxgig_value* three_d_secure_status_matchv(Entity* e, voxgig_value* args);
-static voxgig_value* three_d_secure_status_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* three_d_secure_status_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* three_d_secure_status_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* three_d_secure_status_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* three_d_secure_status_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+// Ops resolve to the ENTITY (`list` to a NULL-terminated array of them).
+static Entity* three_d_secure_status_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity** three_d_secure_status_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity* three_d_secure_status_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* three_d_secure_status_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* three_d_secure_status_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static void three_d_secure_status_mark_deleted(Entity* e);
+static bool three_d_secure_status_deleted(Entity* e);
 
 static Context* three_d_secure_status_ent_ctx(three_d_secure_status_entity* self) {
   return self->entctx;
@@ -250,7 +255,7 @@ static void three_d_secure_status_load_postdone(three_d_secure_status_entity* se
   }
 }
 
-static voxgig_value* three_d_secure_status_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity* three_d_secure_status_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   three_d_secure_status_entity* self = (three_d_secure_status_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -260,32 +265,50 @@ static voxgig_value* three_d_secure_status_load(Entity* e, voxgig_value* reqmatc
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, three_d_secure_status_ent_ctx(self));
-  return three_d_secure_status_run_op(self, ctx, three_d_secure_status_load_postdone, err);
+  three_d_secure_status_run_op(self, ctx, three_d_secure_status_load_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
-static voxgig_value* three_d_secure_status_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity** three_d_secure_status_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("list", "three_d_secure_status");
   return NULL;
 }
 
-static voxgig_value* three_d_secure_status_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* three_d_secure_status_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("create", "three_d_secure_status");
   return NULL;
 }
 
-static voxgig_value* three_d_secure_status_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* three_d_secure_status_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("update", "three_d_secure_status");
   return NULL;
 }
 
-static voxgig_value* three_d_secure_status_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* three_d_secure_status_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("remove", "three_d_secure_status");
   return NULL;
+}
+
+// `remove` resolves to the entity, marked. The instance KEEPS the data it
+// held - a caller can still read what was deleted - but it is no longer a
+// live record.
+static void three_d_secure_status_mark_deleted(Entity* e) {
+  ((three_d_secure_status_entity*)e)->deleted = true;
+}
+
+static bool three_d_secure_status_deleted(Entity* e) {
+  return ((three_d_secure_status_entity*)e)->deleted;
 }
 
 static const EntityVT three_d_secure_status_VT = {
@@ -293,6 +316,8 @@ static const EntityVT three_d_secure_status_VT = {
   three_d_secure_status_make,
   three_d_secure_status_data,
   three_d_secure_status_matchv,
+  three_d_secure_status_mark_deleted,
+  three_d_secure_status_deleted,
   three_d_secure_status_load,
   three_d_secure_status_list,
   three_d_secure_status_create,

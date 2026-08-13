@@ -88,7 +88,7 @@ test('stream', (t) async {
       dynamic dynamic_descriptor_ref01_data = setup['data']['new']['dynamic_descriptor']['dynamic_descriptor_ref01'];
       dynamic_descriptor_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      dynamic_descriptor_ref01_data = await dynamic_descriptor_ref01_ent.create(dynamic_descriptor_ref01_data);
+      dynamic_descriptor_ref01_data = (await dynamic_descriptor_ref01_ent.create(dynamic_descriptor_ref01_data)).data();
       ok(null != dynamic_descriptor_ref01_data['id']);
 
 
@@ -96,7 +96,7 @@ test('stream', (t) async {
       final dynamic_descriptor_ref01_match = <String, dynamic>{};
       dynamic_descriptor_ref01_match['account_id'] = setup['idmap']['account01'];
 
-      final dynamic_descriptor_ref01_list = await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match);
+      final dynamic_descriptor_ref01_list = (await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
           (dynamic_descriptor_ref01_list as List).map((e) => e.data()).toList(),
@@ -114,7 +114,7 @@ test('stream', (t) async {
       };
       dynamic_descriptor_ref01_data_up0[dynamic_descriptor_ref01_markdef_up0['name']] = dynamic_descriptor_ref01_markdef_up0['value'];
 
-      final dynamic_descriptor_ref01_resdata_up0 = await dynamic_descriptor_ref01_ent.update(dynamic_descriptor_ref01_data_up0);
+      final dynamic_descriptor_ref01_resdata_up0 = (await dynamic_descriptor_ref01_ent.update(dynamic_descriptor_ref01_data_up0)).data();
       ok(dynamic_descriptor_ref01_resdata_up0['id'] == dynamic_descriptor_ref01_data_up0['id']);
 
       ok(dynamic_descriptor_ref01_resdata_up0[dynamic_descriptor_ref01_markdef_up0['name']] == dynamic_descriptor_ref01_markdef_up0['value']);
@@ -123,7 +123,7 @@ test('stream', (t) async {
       // LOAD
       final dynamic_descriptor_ref01_match_dt0 = <String, dynamic>{};
       dynamic_descriptor_ref01_match_dt0['id'] = dynamic_descriptor_ref01_data['id'];
-      final dynamic_descriptor_ref01_data_dt0 = await dynamic_descriptor_ref01_ent.load(dynamic_descriptor_ref01_match_dt0);
+      final dynamic_descriptor_ref01_data_dt0 = (await dynamic_descriptor_ref01_ent.load(dynamic_descriptor_ref01_match_dt0)).data();
       ok(dynamic_descriptor_ref01_data_dt0['id'] == dynamic_descriptor_ref01_data['id']);
 
 
@@ -136,7 +136,7 @@ test('stream', (t) async {
       final dynamic_descriptor_ref01_match_rt0 = <String, dynamic>{};
       dynamic_descriptor_ref01_match_rt0['account_id'] = setup['idmap']['account01'];
 
-      final dynamic_descriptor_ref01_list_rt0 = await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match_rt0);
+      final dynamic_descriptor_ref01_list_rt0 = (await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match_rt0)).map((e) => e.data()).toList();
 
       ok(isempty(select(
           (dynamic_descriptor_ref01_list_rt0 as List).map((e) => e.data()).toList(),

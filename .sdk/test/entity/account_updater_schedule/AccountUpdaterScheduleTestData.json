@@ -3,28 +3,28 @@
     "account_updater_schedule": {
       "ACCOUNT_UPDATER_SCHEDULE00": {
         "enabled": true,
-        "period_date": "s33",
-        "period_id": "PERIOD01",
-        "response_format": "s35",
-        "token": [],
+        "periodDate": "s33",
+        "periodId": "s34",
+        "responseFormat": "s35",
+        "tokens": [],
         "account_id": "ACCOUNT01",
         "id": "ACCOUNT_UPDATER_SCHEDULE00"
       },
       "ACCOUNT_UPDATER_SCHEDULE01": {
         "enabled": true,
-        "period_date": "s65",
-        "period_id": "PERIOD01",
-        "response_format": "s67",
-        "token": [],
+        "periodDate": "s65",
+        "periodId": "s66",
+        "responseFormat": "s67",
+        "tokens": [],
         "account_id": "ACCOUNT01",
         "id": "ACCOUNT_UPDATER_SCHEDULE01"
       },
       "ACCOUNT_UPDATER_SCHEDULE02": {
         "enabled": true,
-        "period_date": "s97",
-        "period_id": "PERIOD01",
-        "response_format": "s99",
-        "token": [],
+        "periodDate": "s97",
+        "periodId": "s98",
+        "responseFormat": "s99",
+        "tokens": [],
         "account_id": "ACCOUNT01",
         "id": "ACCOUNT_UPDATER_SCHEDULE02"
       }
@@ -34,10 +34,10 @@
     "account_updater_schedule": {
       "account_updater_schedule_ref01": {
         "enabled": true,
-        "period_date": "sc9",
-        "period_id": "PERIOD01",
-        "response_format": "scb",
-        "token": []
+        "periodDate": "sc9",
+        "periodId": "sca",
+        "responseFormat": "scb",
+        "tokens": []
       }
     }
   }

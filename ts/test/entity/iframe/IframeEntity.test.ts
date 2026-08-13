@@ -26,8 +26,8 @@ import {
 describe('IframeEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -63,7 +63,7 @@ describe('IframeEntity', async () => {
     let iframe_ref01_data = setup.data.new.iframe['iframe_ref01']
     iframe_ref01_data['account_id'] = setup.idmap['account01']
 
-    iframe_ref01_data = await iframe_ref01_ent.create(iframe_ref01_data)
+    iframe_ref01_data = (await iframe_ref01_ent.create(iframe_ref01_data)).data()
     assert(null != iframe_ref01_data.id)
 
 
@@ -71,7 +71,7 @@ describe('IframeEntity', async () => {
     const iframe_ref01_match: any = {}
     iframe_ref01_match['account_id'] = setup.idmap['account01']
 
-    const iframe_ref01_list = await iframe_ref01_ent.list(iframe_ref01_match)
+    const iframe_ref01_list = (await iframe_ref01_ent.list(iframe_ref01_match)).map((e: any) => e.data())
 
     assert(!isempty(select(iframe_ref01_list, { id: iframe_ref01_data.id })))
 
@@ -84,7 +84,7 @@ describe('IframeEntity', async () => {
     const iframe_ref01_markdef_up0 = { name: 'currency', value: 'Mark01-iframe_ref01_' + setup.now }
     ;(iframe_ref01_data_up0 as any)[iframe_ref01_markdef_up0.name] = iframe_ref01_markdef_up0.value
 
-    const iframe_ref01_resdata_up0 = await iframe_ref01_ent.update(iframe_ref01_data_up0)
+    const iframe_ref01_resdata_up0 = (await iframe_ref01_ent.update(iframe_ref01_data_up0)).data()
     assert(iframe_ref01_resdata_up0.id === iframe_ref01_data_up0.id)
 
     assert((iframe_ref01_resdata_up0 as any)[iframe_ref01_markdef_up0.name] === iframe_ref01_markdef_up0.value)
@@ -93,7 +93,7 @@ describe('IframeEntity', async () => {
     // LOAD
     const iframe_ref01_match_dt0: any = {}
     iframe_ref01_match_dt0.id = iframe_ref01_data.id
-    const iframe_ref01_data_dt0 = await iframe_ref01_ent.load(iframe_ref01_match_dt0)
+    const iframe_ref01_data_dt0 = (await iframe_ref01_ent.load(iframe_ref01_match_dt0)).data()
     assert(iframe_ref01_data_dt0.id === iframe_ref01_data.id)
 
 

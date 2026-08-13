@@ -29,33 +29,39 @@ class AccountUpdaterRemoveMatch
 class AccountUpdaterSchedule
 {
     public ?bool $enabled = null;
-    public ?string $period_date = null;
-    public string $period_id;
-    public ?string $response_format = null;
-    public array $token;
+    public ?string $periodDate = null;
+    public string $periodId;
+    public ?string $responseFormat = null;
+    public array $tokens;
 }
 
 /** Request payload for AccountUpdaterSchedule#create. */
 class AccountUpdaterScheduleCreateData
 {
     public string $account_id;
+    public ?bool $enabled = null;
+    public ?string $periodDate = null;
+    public string $periodId;
+    public ?string $responseFormat = null;
+    public array $tokens;
 }
 
 /** AccountUpdaterScheduleWithResult entity data model. */
 class AccountUpdaterScheduleWithResult
 {
-    public array $card;
-    public string $created_at;
+    public array $cards;
+    public string $createdAt;
     public ?bool $enabled = null;
     public ?string $expiry = null;
     public string $id;
-    public ?array $most_recent_update = null;
-    public ?string $period_date = null;
-    public string $period_id;
-    public ?string $response_format = null;
-    public array $token;
+    public ?array $mostRecentUpdate = null;
+    public ?string $periodDate = null;
+    public string $periodId;
+    public ?string $responseFormat = null;
+    public string $token;
+    public array $tokens;
     public string $type;
-    public string $updated_at;
+    public string $updatedAt;
 }
 
 /** Request payload for AccountUpdaterScheduleWithResult#list. */
@@ -69,20 +75,33 @@ class AccountUpdaterScheduleWithResultListMatch
 class AccountUpdaterScheduleWithResultCreateData
 {
     public string $account_id;
+    public array $cards;
+    public string $createdAt;
+    public ?bool $enabled = null;
+    public ?string $expiry = null;
+    public string $id;
+    public ?array $mostRecentUpdate = null;
+    public ?string $periodDate = null;
+    public string $periodId;
+    public ?string $responseFormat = null;
+    public string $token;
+    public array $tokens;
+    public string $type;
+    public string $updatedAt;
 }
 
 /** AccountUpdaterSubscriptionWithResult entity data model. */
 class AccountUpdaterSubscriptionWithResult
 {
-    public ?string $created_at = null;
+    public ?string $createdAt = null;
     public ?bool $enabled = null;
     public ?string $id = null;
-    public ?string $period_date = null;
-    public ?string $period_id = null;
-    public ?array $record = null;
-    public ?string $response_format = null;
-    public ?string $template_ref = null;
-    public ?string $updated_at = null;
+    public ?string $periodDate = null;
+    public ?string $periodId = null;
+    public ?array $records = null;
+    public ?string $responseFormat = null;
+    public ?string $templateRef = null;
+    public ?string $updatedAt = null;
 }
 
 /** Request payload for AccountUpdaterSubscriptionWithResult#load. */
@@ -97,6 +116,15 @@ class AccountUpdaterSubscriptionWithResultCreateData
 {
     public string $account_id;
     public string $subscription_id;
+    public ?string $createdAt = null;
+    public ?bool $enabled = null;
+    public ?string $id = null;
+    public ?string $periodDate = null;
+    public ?string $periodId = null;
+    public ?array $records = null;
+    public ?string $responseFormat = null;
+    public ?string $templateRef = null;
+    public ?string $updatedAt = null;
 }
 
 /** Request payload for AccountUpdaterSubscriptionWithResult#update. */
@@ -104,22 +132,31 @@ class AccountUpdaterSubscriptionWithResultUpdateData
 {
     public string $account_id;
     public string $subscription_id;
+    public ?string $createdAt = null;
+    public ?bool $enabled = null;
+    public ?string $id = null;
+    public ?string $periodDate = null;
+    public ?string $periodId = null;
+    public ?array $records = null;
+    public ?string $responseFormat = null;
+    public ?string $templateRef = null;
+    public ?string $updatedAt = null;
 }
 
 /** AccountUpdaterUpdate entity data model. */
 class AccountUpdaterUpdate
 {
-    public ?string $account_updater_schedule_record_id = null;
+    public ?string $accountUpdaterScheduleRecordId = null;
     public ?string $format = null;
     public ?string $id = null;
-    public ?string $new_expiry = null;
-    public ?string $new_token = null;
-    public ?string $old_expiry = null;
-    public ?string $old_token = null;
-    public ?array $recurring_schedule = null;
+    public ?string $newExpiry = null;
+    public ?string $newToken = null;
+    public ?string $oldExpiry = null;
+    public ?string $oldToken = null;
+    public ?array $recurringSchedules = null;
     public ?string $status = null;
-    public ?string $update_id = null;
-    public ?string $updated_at = null;
+    public ?string $updateId = null;
+    public ?string $updatedAt = null;
 }
 
 /** Request payload for AccountUpdaterUpdate#load. */
@@ -132,14 +169,14 @@ class AccountUpdaterUpdateLoadMatch
 /** ApiKey entity data model. */
 class ApiKey
 {
-    public ?array $account = null;
+    public ?array $accounts = null;
     public ?bool $enabled = null;
-    public ?string $expires_at = null;
-    public ?string $expires_in = null;
+    public ?string $expiresAt = null;
+    public ?string $expiresIn = null;
     public ?string $id = null;
     public ?string $label = null;
-    public ?array $method = null;
-    public ?array $scope = null;
+    public ?array $methods = null;
+    public ?array $scopes = null;
     public ?string $secret = null;
 }
 
@@ -160,6 +197,15 @@ class ApiKeyListMatch
 class ApiKeyCreateData
 {
     public string $account_id;
+    public ?array $accounts = null;
+    public ?bool $enabled = null;
+    public ?string $expiresAt = null;
+    public ?string $expiresIn = null;
+    public ?string $id = null;
+    public ?string $label = null;
+    public ?array $methods = null;
+    public ?array $scopes = null;
+    public ?string $secret = null;
 }
 
 /** Request payload for ApiKey#update. */
@@ -167,6 +213,14 @@ class ApiKeyUpdateData
 {
     public string $account_id;
     public string $id;
+    public ?array $accounts = null;
+    public ?bool $enabled = null;
+    public ?string $expiresAt = null;
+    public ?string $expiresIn = null;
+    public ?string $label = null;
+    public ?array $methods = null;
+    public ?array $scopes = null;
+    public ?string $secret = null;
 }
 
 /** Request payload for ApiKey#remove. */
@@ -179,10 +233,10 @@ class ApiKeyRemoveMatch
 /** ApplePayMerchantDetail entity data model. */
 class ApplePayMerchantDetail
 {
-    public array $domain;
-    public string $merchant_url;
-    public ?string $partner_merchant_name = null;
-    public string $payconex_account_id;
+    public array $domains;
+    public string $merchantUrl;
+    public ?string $partnerMerchantName = null;
+    public string $payconexAccountId;
 }
 
 /** Request payload for ApplePayMerchantDetail#list. */
@@ -195,21 +249,26 @@ class ApplePayMerchantDetailListMatch
 class ApplePayMerchantDetailCreateData
 {
     public int $account_id;
+    public array $domains;
+    public string $merchantUrl;
+    public ?string $partnerMerchantName = null;
+    public string $payconexAccountId;
 }
 
 /** ApplePaySession entity data model. */
 class ApplePaySession
 {
+    public ?string $displayName = null;
     public ?string $display_name = null;
-    public ?string $domain_name = null;
-    public ?int $epoch_timestamp = null;
-    public ?int $expires_at = null;
-    public ?string $merchant_identifier = null;
-    public ?string $merchant_session_identifier = null;
+    public ?string $domainName = null;
+    public ?int $epochTimestamp = null;
+    public ?int $expiresAt = null;
+    public ?string $merchantIdentifier = null;
+    public ?string $merchantSessionIdentifier = null;
     public ?int $nonce = null;
-    public ?string $operational_analytics_identifier = null;
+    public ?string $operationalAnalyticsIdentifier = null;
     public string $referrer;
-    public ?int $retry = null;
+    public ?int $retries = null;
     public ?string $signature = null;
 }
 
@@ -217,6 +276,18 @@ class ApplePaySession
 class ApplePaySessionCreateData
 {
     public int $account_id;
+    public ?string $displayName = null;
+    public ?string $display_name = null;
+    public ?string $domainName = null;
+    public ?int $epochTimestamp = null;
+    public ?int $expiresAt = null;
+    public ?string $merchantIdentifier = null;
+    public ?string $merchantSessionIdentifier = null;
+    public ?int $nonce = null;
+    public ?string $operationalAnalyticsIdentifier = null;
+    public string $referrer;
+    public ?int $retries = null;
+    public ?string $signature = null;
 }
 
 /** DynamicDescriptor entity data model. */
@@ -246,6 +317,11 @@ class DynamicDescriptorListMatch
 class DynamicDescriptorCreateData
 {
     public string $account_id;
+    public ?string $city = null;
+    public ?string $descriptor = null;
+    public ?string $id = null;
+    public ?string $name = null;
+    public ?string $state = null;
 }
 
 /** Request payload for DynamicDescriptor#update. */
@@ -253,6 +329,10 @@ class DynamicDescriptorUpdateData
 {
     public string $account_id;
     public string $id;
+    public ?string $city = null;
+    public ?string $descriptor = null;
+    public ?string $name = null;
+    public ?string $state = null;
 }
 
 /** Request payload for DynamicDescriptor#remove. */
@@ -268,12 +348,12 @@ class IFrameCreateInstance
     public ?string $amount = null;
     public ?string $currency = null;
     public ?array $customer = null;
-    public ?bool $initialize_transaction = null;
+    public ?bool $initializeTransaction = null;
     public string $label;
     public ?string $language = null;
     public ?string $reference = null;
     public ?float $timeout = null;
-    public ?array $token = null;
+    public ?array $tokens = null;
 }
 
 /** Request payload for IFrameCreateInstance#create. */
@@ -281,6 +361,15 @@ class IFrameCreateInstanceCreateData
 {
     public string $account_id;
     public string $payment_iframe_id;
+    public ?string $amount = null;
+    public ?string $currency = null;
+    public ?array $customer = null;
+    public ?bool $initializeTransaction = null;
+    public string $label;
+    public ?string $language = null;
+    public ?string $reference = null;
+    public ?float $timeout = null;
+    public ?array $tokens = null;
 }
 
 /** IFrameInstance entity data model. */
@@ -299,11 +388,11 @@ class IFrameInstanceLoadMatch
 /** Iframe entity data model. */
 class Iframe
 {
-    public ?array $ach_setting = null;
-    public array $allowed_parent_domain;
-    public array $allowed_payment_method;
-    public ?array $card_setting = null;
-    public ?array $click_to_pay_setting = null;
+    public ?array $achSettings = null;
+    public array $allowedParentDomains;
+    public array $allowedPaymentMethods;
+    public ?array $cardSettings = null;
+    public ?array $clickToPaySettings = null;
     public ?string $currency = null;
     public ?string $id = null;
     public string $label;
@@ -328,6 +417,16 @@ class IframeListMatch
 class IframeCreateData
 {
     public string $account_id;
+    public ?array $achSettings = null;
+    public array $allowedParentDomains;
+    public array $allowedPaymentMethods;
+    public ?array $cardSettings = null;
+    public ?array $clickToPaySettings = null;
+    public ?string $currency = null;
+    public ?string $id = null;
+    public string $label;
+    public ?string $language = null;
+    public ?float $timeout = null;
 }
 
 /** Request payload for Iframe#update. */
@@ -335,6 +434,16 @@ class IframeUpdateData
 {
     public string $account_id;
     public string $iframe_id;
+    public ?array $achSettings = null;
+    public ?array $allowedParentDomains = null;
+    public ?array $allowedPaymentMethods = null;
+    public ?array $cardSettings = null;
+    public ?array $clickToPaySettings = null;
+    public ?string $currency = null;
+    public ?string $id = null;
+    public ?string $label = null;
+    public ?string $language = null;
+    public ?float $timeout = null;
 }
 
 /** Init entity data model. */
@@ -342,10 +451,10 @@ class Init
 {
     public ?array $customer = null;
     public ?string $description = null;
-    public ?array $item = null;
+    public ?array $items = null;
     public ?array $level2 = null;
     public ?array $level3 = null;
-    public array $shipping_address;
+    public array $shippingAddress;
     public ?array $trace = null;
 }
 
@@ -353,6 +462,13 @@ class Init
 class InitCreateData
 {
     public string $account_id;
+    public ?array $customer = null;
+    public ?string $description = null;
+    public ?array $items = null;
+    public ?array $level2 = null;
+    public ?array $level3 = null;
+    public array $shippingAddress;
+    public ?array $trace = null;
 }
 
 /** ListApiKeyScopesEntry entity data model. */
@@ -392,42 +508,63 @@ class ThreeDSecureAuth
 {
     public array $browser;
     public array $card;
-    public ?array $challenge = null;
     public ?array $customer = null;
+    public mixed $form = null;
     public array $purchase;
-    public ?string $server_transaction_id = null;
+    public ?string $responseCode = null;
+    public ?string $responseMessage = null;
     public array $shipping;
-    public ?string $status = null;
-    public ?string $three_d_secure_challenge_indicator = null;
-    public ?string $three_d_secure_id = null;
+    public ?string $threeDSecureChallengeIndicator = null;
     public ?array $trace = null;
+    public ?string $transactionID = null;
 }
 
 /** Request payload for ThreeDSecureAuth#create. */
 class ThreeDSecureAuthCreateData
 {
     public string $account_id;
+    public array $browser;
+    public array $card;
+    public ?array $customer = null;
+    public mixed $form = null;
+    public array $purchase;
+    public ?string $responseCode = null;
+    public ?string $responseMessage = null;
+    public array $shipping;
+    public ?string $threeDSecureChallengeIndicator = null;
+    public ?array $trace = null;
+    public ?string $transactionID = null;
 }
 
 /** ThreeDSecureBrowserInit entity data model. */
 class ThreeDSecureBrowserInit
 {
-    public ?string $acs_result_url = null;
-    public ?string $acs_url = null;
+    public ?string $acsResultUrl = null;
+    public ?string $acsUrl = null;
     public ?string $cvv = null;
     public string $expiry;
     public string $pan;
-    public ?string $payment_details_reference = null;
-    public ?string $server_transaction_id = null;
+    public ?string $paymentDetailsReference = null;
+    public ?string $serverTransactionID = null;
     public ?string $status = null;
-    public ?string $three_d_secure_data = null;
-    public ?string $three_d_secure_id = null;
+    public ?string $threeDSecureData = null;
+    public ?string $threeDSecureId = null;
 }
 
 /** Request payload for ThreeDSecureBrowserInit#create. */
 class ThreeDSecureBrowserInitCreateData
 {
     public string $account_id;
+    public ?string $acsResultUrl = null;
+    public ?string $acsUrl = null;
+    public ?string $cvv = null;
+    public string $expiry;
+    public string $pan;
+    public ?string $paymentDetailsReference = null;
+    public ?string $serverTransactionID = null;
+    public ?string $status = null;
+    public ?string $threeDSecureData = null;
+    public ?string $threeDSecureId = null;
 }
 
 /** ThreeDSecureStatus entity data model. */
@@ -435,10 +572,10 @@ class ThreeDSecureStatus
 {
     public ?array $error = null;
     public ?array $info = null;
-    public ?string $server_transaction_id = null;
+    public ?string $serverTransactionID = null;
     public ?string $status = null;
-    public ?array $three_d_secure = null;
-    public ?string $three_d_secure_id = null;
+    public ?array $threeDSecure = null;
+    public ?string $threeDSecureId = null;
 }
 
 /** Request payload for ThreeDSecureStatus#load. */
@@ -450,17 +587,17 @@ class ThreeDSecureStatusLoadMatch
 /** TransactionDetail entity data model. */
 class TransactionDetail
 {
-    public array $amount;
+    public array $amounts;
     public array $auth;
     public ?array $card = null;
     public ?array $customer = null;
     public ?string $description = null;
     public ?string $id = null;
-    public ?array $item = null;
+    public ?array $items = null;
     public ?array $level2 = null;
     public ?array $level3 = null;
-    public ?array $override = null;
-    public array $shipping_address;
+    public ?array $overrides = null;
+    public array $shippingAddress;
     public string $status;
     public ?string $timestamp = null;
     public ?array $trace = null;
@@ -478,6 +615,20 @@ class TransactionDetailUpdateData
 {
     public string $account_id;
     public string $transaction_id;
+    public ?array $amounts = null;
+    public ?array $auth = null;
+    public ?array $card = null;
+    public ?array $customer = null;
+    public ?string $description = null;
+    public ?string $id = null;
+    public ?array $items = null;
+    public ?array $level2 = null;
+    public ?array $level3 = null;
+    public ?array $overrides = null;
+    public ?array $shippingAddress = null;
+    public ?string $status = null;
+    public ?string $timestamp = null;
+    public ?array $trace = null;
 }
 
 /** Webhook entity data model. */
@@ -505,6 +656,9 @@ class WebhookListMatch
 class WebhookCreateData
 {
     public string $account_id;
+    public string $event;
+    public ?string $id = null;
+    public string $url;
 }
 
 /** Request payload for Webhook#update. */
@@ -512,6 +666,8 @@ class WebhookUpdateData
 {
     public string $account_id;
     public string $id;
+    public ?string $event = null;
+    public ?string $url = null;
 }
 
 /** Request payload for Webhook#remove. */

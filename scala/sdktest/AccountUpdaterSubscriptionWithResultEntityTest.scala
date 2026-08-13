@@ -44,7 +44,7 @@ object AccountUpdaterSubscriptionWithResultEntityTest {
       accountUpdaterSubscriptionWithResultRef01Data.put("account_id", idmap.get("account01"))
       accountUpdaterSubscriptionWithResultRef01Data.put("subscription_id", idmap.get("subscription01"))
       val accountUpdaterSubscriptionWithResultRef01DataResult = accountUpdaterSubscriptionWithResultRef01Ent.create(accountUpdaterSubscriptionWithResultRef01Data, null)
-      accountUpdaterSubscriptionWithResultRef01Data = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataResult)
+      accountUpdaterSubscriptionWithResultRef01Data = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("account_updater_subscription_with_result.create.map", accountUpdaterSubscriptionWithResultRef01Data != null, "expected create result to be a map")
       rep.check("account_updater_subscription_with_result.create.id", accountUpdaterSubscriptionWithResultRef01Data != null && accountUpdaterSubscriptionWithResultRef01Data.get("id") != null, "expected created entity to have an id")
 
@@ -52,11 +52,11 @@ object AccountUpdaterSubscriptionWithResultEntityTest {
       val accountUpdaterSubscriptionWithResultRef01DataUp0Up = new LinkedHashMap[String, Object]()
       accountUpdaterSubscriptionWithResultRef01DataUp0Up.put("id", accountUpdaterSubscriptionWithResultRef01Data.get("id"))
       accountUpdaterSubscriptionWithResultRef01DataUp0Up.put("account_id", idmap.get("account_id"))
-      val accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name = "created_at"
+      val accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name = "createdAt"
       val accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value = "Mark01-account_updater_subscription_with_result_ref01_" + now
       accountUpdaterSubscriptionWithResultRef01DataUp0Up.put(accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name, accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value)
       val accountUpdaterSubscriptionWithResultRef01ResdataUp0Result = accountUpdaterSubscriptionWithResultRef01Ent.update(accountUpdaterSubscriptionWithResultRef01DataUp0Up, null)
-      val accountUpdaterSubscriptionWithResultRef01ResdataUp0 = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01ResdataUp0Result)
+      val accountUpdaterSubscriptionWithResultRef01ResdataUp0 = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01ResdataUp0Result match { case e: SdkEntity => e.data(); case o => o })
       rep.check("account_updater_subscription_with_result.update.map", accountUpdaterSubscriptionWithResultRef01ResdataUp0 != null, "expected update result to be a map")
       rep.eq("account_updater_subscription_with_result.update.id", accountUpdaterSubscriptionWithResultRef01DataUp0Up.get("id"), accountUpdaterSubscriptionWithResultRef01ResdataUp0.get("id"))
       rep.eq("account_updater_subscription_with_result.update.mark", accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value, accountUpdaterSubscriptionWithResultRef01ResdataUp0.get(accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name))
@@ -65,7 +65,7 @@ object AccountUpdaterSubscriptionWithResultEntityTest {
       val accountUpdaterSubscriptionWithResultRef01MatchDt0 = new LinkedHashMap[String, Object]()
       accountUpdaterSubscriptionWithResultRef01MatchDt0.put("id", accountUpdaterSubscriptionWithResultRef01Data.get("id"))
       val accountUpdaterSubscriptionWithResultRef01DataDt0Loaded = accountUpdaterSubscriptionWithResultRef01Ent.load(accountUpdaterSubscriptionWithResultRef01MatchDt0, null)
-      val accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataDt0Loaded)
+      val accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("account_updater_subscription_with_result.load.map", accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult != null, "expected load result to be a map")
       rep.eq("account_updater_subscription_with_result.load.id", accountUpdaterSubscriptionWithResultRef01Data.get("id"), accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult.get("id"))
     }

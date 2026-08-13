@@ -33,7 +33,7 @@ class ThreeDSecureBrowserInitEntityTest extends TestCase
         // The basic flow consumes synthetic IDs from the fixture. In live mode
         // without an *_ENTID env override, those IDs hit the live API and 4xx.
         if (!empty($setup["synthetic_only"])) {
-            $this->markTestSkipped("live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID JSON to run live");
+            $this->markTestSkipped("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID JSON to run live");
             return;
         }
         $client = $setup["client"];
@@ -45,7 +45,7 @@ class ThreeDSecureBrowserInitEntityTest extends TestCase
         $three_d_secure_browser_init_ref01_data["account_id"] = $setup["idmap"]["account01"];
 
         $three_d_secure_browser_init_ref01_data_result = $three_d_secure_browser_init_ref01_ent->create($three_d_secure_browser_init_ref01_data, null);
-        $three_d_secure_browser_init_ref01_data = Helpers::to_map($three_d_secure_browser_init_ref01_data_result);
+        $three_d_secure_browser_init_ref01_data = Helpers::to_map(is_object($three_d_secure_browser_init_ref01_data_result) && method_exists($three_d_secure_browser_init_ref01_data_result, 'data_get') ? $three_d_secure_browser_init_ref01_data_result->data_get() : $three_d_secure_browser_init_ref01_data_result);
         $this->assertNotNull($three_d_secure_browser_init_ref01_data);
 
     }
@@ -73,39 +73,39 @@ function three_d_secure_browser_init_basic_setup($extra)
     // Detect ENTID env override before envOverride consumes it. When live
     // mode is on without a real override, the basic test runs against synthetic
     // IDs from the fixture and 4xx's. Surface this so the test can skip.
-    $entid_env_raw = getenv("BLUEFINPAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID");
+    $entid_env_raw = getenv("BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID");
     $idmap_overridden = $entid_env_raw !== false && str_starts_with(trim($entid_env_raw), "{");
 
     $env = Runner::env_override([
-        "BLUEFINPAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID" => $idmap,
-        "BLUEFINPAYCONEX_TEST_LIVE" => "FALSE",
-        "BLUEFINPAYCONEX_TEST_EXPLAIN" => "FALSE",
-        "BLUEFINPAYCONEX_APIKEY" => "NONE",
+        "BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID" => $idmap,
+        "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
+        "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
+        "BLUEFIN_PAYCONEX_APIKEY" => "NONE",
     ]);
 
     $idmap_resolved = Helpers::to_map(
-        $env["BLUEFINPAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID"]);
+        $env["BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID"]);
     if ($idmap_resolved === null) {
         $idmap_resolved = Helpers::to_map($idmap);
     }
 
-    if ($env["BLUEFINPAYCONEX_TEST_LIVE"] === "TRUE") {
+    if ($env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE") {
         $merged_opts = Vs::merge([
             [
-                "apikey" => $env["BLUEFINPAYCONEX_APIKEY"],
+                "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
             ],
             $extra ?? [],
         ]);
         $client = new BluefinPayconexSDK(Helpers::to_map($merged_opts));
     }
 
-    $live = $env["BLUEFINPAYCONEX_TEST_LIVE"] === "TRUE";
+    $live = $env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE";
     return [
         "client" => $client,
         "data" => $entity_data,
         "idmap" => $idmap_resolved,
         "env" => $env,
-        "explain" => $env["BLUEFINPAYCONEX_TEST_EXPLAIN"] === "TRUE",
+        "explain" => $env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] === "TRUE",
         "live" => $live,
         "synthetic_only" => $live && !$idmap_overridden,
         "now" => (int)(microtime(true) * 1000),

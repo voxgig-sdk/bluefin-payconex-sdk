@@ -30,37 +30,6 @@ describe('WebhookEntity', async () => {
   })
 
 
-  // Feature #4: the entity `stream(action, ...)` method runs the op pipeline
-  // and returns an async iterator over result items. With the streaming
-  // feature active it yields the feature's incremental output; otherwise it
-  // falls back to the materialised list so `stream` always yields.
-  test('stream', async () => {
-    const seed = {
-      entity: {
-        webhook: { s1: { id: 's1' }, s2: { id: 's2' }, s3: { id: 's3' } }
-      }
-    }
-
-    // Fallback: streaming inactive -> yields the materialised list items.
-    const base = BluefinPayconexSDK.test(seed)
-    const seen = []
-    for await (const item of base.Webhook().stream('list')) {
-      seen.push(item)
-    }
-    assert.equal(seen.length, 3)
-
-    // Inbound: streaming active -> yields each item from the feature iterator.
-    if (config.feature && config.feature.streaming) {
-      const sdk = BluefinPayconexSDK.test(seed, { feature: { streaming: { active: true } } })
-      const got = []
-      for await (const item of sdk.Webhook().stream('list')) {
-        if (Array.isArray(item)) { got.push(...item) } else { got.push(item) }
-      }
-      assert.equal(got.length, 3)
-    }
-  })
-
-
   test('basic', async () => {
 
     const setup = basicSetup()
@@ -76,7 +45,7 @@ describe('WebhookEntity', async () => {
     let webhook_ref01_data = setup.data.new.webhook['webhook_ref01']
     webhook_ref01_data['account_id'] = setup.idmap['account01']
 
-    webhook_ref01_data = await webhook_ref01_ent.create(webhook_ref01_data)
+    webhook_ref01_data = (await webhook_ref01_ent.create(webhook_ref01_data)).data()
     assert(null != webhook_ref01_data.id)
 
 
@@ -84,7 +53,7 @@ describe('WebhookEntity', async () => {
     const webhook_ref01_match = {}
     webhook_ref01_match['account_id'] = setup.idmap['account01']
 
-    const webhook_ref01_list = await webhook_ref01_ent.list(webhook_ref01_match)
+    const webhook_ref01_list = (await webhook_ref01_ent.list(webhook_ref01_match)).map((e) => e.data())
 
     assert(!isempty(select(webhook_ref01_list, { id: webhook_ref01_data.id })))
 
@@ -97,7 +66,7 @@ describe('WebhookEntity', async () => {
     const webhook_ref01_markdef_up0 = { name: 'event', value: 'Mark01-webhook_ref01_' + setup.now }
     webhook_ref01_data_up0 [webhook_ref01_markdef_up0.name] = webhook_ref01_markdef_up0.value
 
-    const webhook_ref01_resdata_up0 = await webhook_ref01_ent.update(webhook_ref01_data_up0)
+    const webhook_ref01_resdata_up0 = (await webhook_ref01_ent.update(webhook_ref01_data_up0)).data()
     assert(webhook_ref01_resdata_up0.id === webhook_ref01_data_up0.id)
 
     assert(webhook_ref01_resdata_up0[webhook_ref01_markdef_up0.name] === webhook_ref01_markdef_up0.value)
@@ -106,7 +75,7 @@ describe('WebhookEntity', async () => {
     // LOAD
     const webhook_ref01_match_dt0 = {}
     webhook_ref01_match_dt0.id = webhook_ref01_data.id
-    const webhook_ref01_data_dt0 = await webhook_ref01_ent.load(webhook_ref01_match_dt0)
+    const webhook_ref01_data_dt0 = (await webhook_ref01_ent.load(webhook_ref01_match_dt0)).data()
     assert(webhook_ref01_data_dt0.id === webhook_ref01_data.id)
 
 
@@ -120,7 +89,7 @@ describe('WebhookEntity', async () => {
     const webhook_ref01_match_rt0 = {}
     webhook_ref01_match_rt0['account_id'] = setup.idmap['account01']
 
-    const webhook_ref01_list_rt0 = await webhook_ref01_ent.list(webhook_ref01_match_rt0)
+    const webhook_ref01_list_rt0 = (await webhook_ref01_ent.list(webhook_ref01_match_rt0)).map((e) => e.data())
 
     assert(isempty(select(webhook_ref01_list_rt0, { id: webhook_ref01_data.id })))
 

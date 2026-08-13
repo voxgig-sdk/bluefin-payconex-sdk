@@ -43,7 +43,7 @@ val client = new BluefinPayconexSDK(options)
 ### 3. Load an accountupdatersubscriptionwithresult
 
 AccountUpdaterSubscriptionWithResult is nested under account, so provide the `account_id`.
-`load()` returns the bare record (as `Object`) and raises on error.
+`load()` returns the ENTITY — call data() for the record — and raises on error.
 
 ```scala
 try {
@@ -137,7 +137,8 @@ Create a mock client for unit testing — no server required:
 ```scala
 val client = BluefinPayconexSDK.testSDK(null, null)
 
-// Entity ops return the bare record and raise on error.
+// Entity ops return the ENTITY and raises on error;
+// call data() for the record.
 val threeDSecureStatus = client.threeDSecureStatus(null).load(null, null)
 // threeDSecureStatus holds the mock response record
 println(threeDSecureStatus)
@@ -255,7 +256,7 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a `Map` for single-entity
+Entity operations return the ENTITY (call data() for the record) (a `Map` for single-entity
 ops, an aggregate `List` for `list`) as `Object` and raise on error. Wrap
 calls in `try`/`catch` to handle failures.
 
@@ -287,10 +288,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: create.
 
@@ -300,18 +301,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: create, list.
 
@@ -321,15 +323,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: create, load, update.
 
@@ -339,17 +341,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: load.
 
@@ -359,14 +361,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: create, list, load, remove, update.
@@ -377,10 +379,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: create, list.
 
@@ -390,16 +392,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: create.
@@ -427,12 +430,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: create.
 
@@ -451,11 +454,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -472,10 +475,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: create.
@@ -511,15 +514,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: create.
 
@@ -529,16 +532,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: create.
 
@@ -550,10 +553,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: load.
 
@@ -563,17 +566,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -625,16 +628,18 @@ Create an instance: `val accountUpdaterSchedule = client.accountUpdaterSchedule(
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `java.lang.Boolean` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `java.util.List[Object]` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `tokens` | `java.util.List[Object]` |  |
 
 #### Example: Create
 
 ```scala
 val accountUpdaterSchedule = client.accountUpdaterSchedule(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "periodId", "example_periodId",  // String
+    "tokens", java.util.List.of()  // java.util.List[Object]
 ), null)
 ```
 
@@ -654,18 +659,19 @@ Create an instance: `val accountUpdaterScheduleWithResult = client.accountUpdate
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `java.util.List[Object]` |  |
-| `created_at` | `String` |  |
+| `cards` | `java.util.List[Object]` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `java.lang.Boolean` |  |
 | `expiry` | `String` |  |
 | `id` | `String` |  |
-| `most_recent_update` | `java.util.Map[String, Object]` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `java.util.List[Object]` |  |
+| `mostRecentUpdate` | `java.util.Map[String, Object]` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `token` | `String` |  |
+| `tokens` | `java.util.List[Object]` |  |
 | `type` | `String` |  |
-| `updated_at` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: List
 
@@ -677,7 +683,15 @@ val accountUpdaterScheduleWithResultList = client.accountUpdaterScheduleWithResu
 
 ```scala
 val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "cards", java.util.List.of(),  // java.util.List[Object]
+    "createdAt", "example_createdAt",  // String
+    "id", "example_id",  // String
+    "periodId", "example_periodId",  // String
+    "token", "example_token",  // String
+    "tokens", java.util.List.of(),  // java.util.List[Object]
+    "type", "example_type",  // String
+    "updatedAt", "example_updatedAt"  // String
 ), null)
 ```
 
@@ -698,15 +712,15 @@ Create an instance: `val accountUpdaterSubscriptionWithResult = client.accountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `String` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `java.lang.Boolean` |  |
 | `id` | `String` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `record` | `java.util.List[Object]` |  |
-| `response_format` | `String` |  |
-| `template_ref` | `String` |  |
-| `updated_at` | `String` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `records` | `java.util.List[Object]` |  |
+| `responseFormat` | `String` |  |
+| `templateRef` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -738,17 +752,17 @@ Create an instance: `val accountUpdaterUpdate = client.accountUpdaterUpdate(null
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` |  |
+| `accountUpdaterScheduleRecordId` | `String` |  |
 | `format` | `String` |  |
 | `id` | `String` |  |
-| `new_expiry` | `String` |  |
-| `new_token` | `String` |  |
-| `old_expiry` | `String` |  |
-| `old_token` | `String` |  |
-| `recurring_schedule` | `java.util.List[Object]` |  |
+| `newExpiry` | `String` |  |
+| `newToken` | `String` |  |
+| `oldExpiry` | `String` |  |
+| `oldToken` | `String` |  |
+| `recurringSchedules` | `java.util.List[Object]` |  |
 | `status` | `String` |  |
-| `update_id` | `String` |  |
-| `updated_at` | `String` |  |
+| `updateId` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -775,14 +789,14 @@ Create an instance: `val apiKey = client.apiKey(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `java.util.List[Object]` |  |
+| `accounts` | `java.util.List[Object]` |  |
 | `enabled` | `java.lang.Boolean` |  |
-| `expires_at` | `String` |  |
-| `expires_in` | `String` |  |
+| `expiresAt` | `String` |  |
+| `expiresIn` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
-| `method` | `java.util.List[Object]` |  |
-| `scope` | `java.util.List[Object]` |  |
+| `methods` | `java.util.List[Object]` |  |
+| `scopes` | `java.util.List[Object]` |  |
 | `secret` | `String` |  |
 
 #### Example: Load
@@ -821,10 +835,10 @@ Create an instance: `val applePayMerchantDetail = client.applePayMerchantDetail(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `java.util.List[Object]` |  |
-| `merchant_url` | `String` |  |
-| `partner_merchant_name` | `String` |  |
-| `payconex_account_id` | `String` |  |
+| `domains` | `java.util.List[Object]` |  |
+| `merchantUrl` | `String` |  |
+| `partnerMerchantName` | `String` |  |
+| `payconexAccountId` | `String` |  |
 
 #### Example: List
 
@@ -836,7 +850,10 @@ val applePayMerchantDetailList = client.applePayMerchantDetail(null).list(null, 
 
 ```scala
 val applePayMerchantDetail = client.applePayMerchantDetail(null).create(java.util.Map.of(
-    "account_id", 1L  // java.lang.Long
+    "account_id", 1L,  // java.lang.Long
+    "domains", java.util.List.of(),  // java.util.List[Object]
+    "merchantUrl", "example_merchantUrl",  // String
+    "payconexAccountId", "example_payconexAccountId"  // String
 ), null)
 ```
 
@@ -855,23 +872,25 @@ Create an instance: `val applePaySession = client.applePaySession(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `String` |  |
 | `display_name` | `String` |  |
-| `domain_name` | `String` |  |
-| `epoch_timestamp` | `java.lang.Long` |  |
-| `expires_at` | `java.lang.Long` |  |
-| `merchant_identifier` | `String` |  |
-| `merchant_session_identifier` | `String` |  |
+| `domainName` | `String` |  |
+| `epochTimestamp` | `java.lang.Long` |  |
+| `expiresAt` | `java.lang.Long` |  |
+| `merchantIdentifier` | `String` |  |
+| `merchantSessionIdentifier` | `String` |  |
 | `nonce` | `java.lang.Long` |  |
-| `operational_analytics_identifier` | `String` |  |
+| `operationalAnalyticsIdentifier` | `String` |  |
 | `referrer` | `String` |  |
-| `retry` | `java.lang.Long` |  |
+| `retries` | `java.lang.Long` |  |
 | `signature` | `String` |  |
 
 #### Example: Create
 
 ```scala
 val applePaySession = client.applePaySession(null).create(java.util.Map.of(
-    "account_id", 1L  // java.lang.Long
+    "account_id", 1L,  // java.lang.Long
+    "referrer", "example_referrer"  // String
 ), null)
 ```
 
@@ -938,19 +957,20 @@ Create an instance: `val iFrameCreateInstance = client.iFrameCreateInstance(null
 | `amount` | `String` |  |
 | `currency` | `String` |  |
 | `customer` | `java.util.Map[String, Object]` |  |
-| `initialize_transaction` | `java.lang.Boolean` |  |
+| `initializeTransaction` | `java.lang.Boolean` |  |
 | `label` | `String` |  |
 | `language` | `String` |  |
 | `reference` | `String` |  |
 | `timeout` | `java.lang.Double` |  |
-| `token` | `java.util.List[Object]` |  |
+| `tokens` | `java.util.List[Object]` |  |
 
 #### Example: Create
 
 ```scala
 val iFrameCreateInstance = client.iFrameCreateInstance(null).create(java.util.Map.of(
     "account_id", "example_account_id",  // String
-    "payment_iframe_id", "example_payment_iframe_id"  // String
+    "payment_iframe_id", "example_payment_iframe_id",  // String
+    "label", "example_label"  // String
 ), null)
 ```
 
@@ -989,11 +1009,11 @@ Create an instance: `val iframe = client.iframe(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `java.util.Map[String, Object]` |  |
-| `allowed_parent_domain` | `java.util.List[Object]` |  |
-| `allowed_payment_method` | `java.util.List[Object]` |  |
-| `card_setting` | `java.util.Map[String, Object]` |  |
-| `click_to_pay_setting` | `java.util.Map[String, Object]` |  |
+| `achSettings` | `java.util.Map[String, Object]` |  |
+| `allowedParentDomains` | `java.util.List[Object]` |  |
+| `allowedPaymentMethods` | `java.util.List[Object]` |  |
+| `cardSettings` | `java.util.Map[String, Object]` |  |
+| `clickToPaySettings` | `java.util.Map[String, Object]` |  |
 | `currency` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
@@ -1016,7 +1036,10 @@ val iframeList = client.iframe(null).list(null, null)
 
 ```scala
 val iframe = client.iframe(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "allowedParentDomains", java.util.List.of(),  // java.util.List[Object]
+    "allowedPaymentMethods", java.util.List.of(),  // java.util.List[Object]
+    "label", "example_label"  // String
 ), null)
 ```
 
@@ -1037,17 +1060,18 @@ Create an instance: `val init = client.init(null)`
 | --- | --- | --- |
 | `customer` | `java.util.Map[String, Object]` |  |
 | `description` | `String` |  |
-| `item` | `java.util.List[Object]` |  |
+| `items` | `java.util.List[Object]` |  |
 | `level2` | `java.util.Map[String, Object]` |  |
 | `level3` | `java.util.Map[String, Object]` |  |
-| `shipping_address` | `java.util.Map[String, Object]` |  |
+| `shippingAddress` | `java.util.Map[String, Object]` |  |
 | `trace` | `java.util.Map[String, Object]` |  |
 
 #### Example: Create
 
 ```scala
 val init = client.init(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "shippingAddress", java.util.Map.of()  // java.util.Map[String, Object]
 ), null)
 ```
 
@@ -1106,22 +1130,26 @@ Create an instance: `val threeDSecureAuth = client.threeDSecureAuth(null)`
 | --- | --- | --- |
 | `browser` | `java.util.Map[String, Object]` |  |
 | `card` | `java.util.Map[String, Object]` |  |
-| `challenge` | `java.util.Map[String, Object]` |  |
 | `customer` | `java.util.Map[String, Object]` |  |
+| `form` | `Object` |  |
 | `purchase` | `java.util.Map[String, Object]` |  |
-| `server_transaction_id` | `String` |  |
+| `responseCode` | `String` |  |
+| `responseMessage` | `String` |  |
 | `shipping` | `java.util.Map[String, Object]` |  |
-| `status` | `String` |  |
-| `three_d_secure_challenge_indicator` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureChallengeIndicator` | `String` |  |
 | `trace` | `java.util.Map[String, Object]` |  |
+| `transactionID` | `String` |  |
 
 #### Example: Create
 
 ```scala
 val threeDSecureAuth = client.threeDSecureAuth(null).create(java.util.Map.of(
     "3_d_id", "example_3_d_id",  // String
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "browser", java.util.Map.of(),  // java.util.Map[String, Object]
+    "card", java.util.Map.of(),  // java.util.Map[String, Object]
+    "purchase", java.util.Map.of(),  // java.util.Map[String, Object]
+    "shipping", java.util.Map.of()  // java.util.Map[String, Object]
 ), null)
 ```
 
@@ -1140,22 +1168,24 @@ Create an instance: `val threeDSecureBrowserInit = client.threeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `String` |  |
-| `acs_url` | `String` |  |
+| `acsResultUrl` | `String` |  |
+| `acsUrl` | `String` |  |
 | `cvv` | `String` |  |
 | `expiry` | `String` |  |
 | `pan` | `String` |  |
-| `payment_details_reference` | `String` |  |
-| `server_transaction_id` | `String` |  |
+| `paymentDetailsReference` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure_data` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureData` | `String` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Create
 
 ```scala
 val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "expiry", "example_expiry",  // String
+    "pan", "example_pan"  // String
 ), null)
 ```
 
@@ -1176,10 +1206,10 @@ Create an instance: `val threeDSecureStatus = client.threeDSecureStatus(null)`
 | --- | --- | --- |
 | `error` | `java.util.Map[String, Object]` |  |
 | `info` | `java.util.Map[String, Object]` |  |
-| `server_transaction_id` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure` | `java.util.Map[String, Object]` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecure` | `java.util.Map[String, Object]` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Load
 
@@ -1203,17 +1233,17 @@ Create an instance: `val transactionDetail = client.transactionDetail(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `java.util.Map[String, Object]` |  |
+| `amounts` | `java.util.Map[String, Object]` |  |
 | `auth` | `java.util.Map[String, Object]` |  |
 | `card` | `java.util.Map[String, Object]` |  |
 | `customer` | `java.util.Map[String, Object]` |  |
 | `description` | `String` |  |
 | `id` | `String` |  |
-| `item` | `java.util.List[Object]` |  |
+| `items` | `java.util.List[Object]` |  |
 | `level2` | `java.util.Map[String, Object]` |  |
 | `level3` | `java.util.Map[String, Object]` |  |
-| `override` | `java.util.Map[String, Object]` |  |
-| `shipping_address` | `java.util.Map[String, Object]` |  |
+| `overrides` | `java.util.Map[String, Object]` |  |
+| `shippingAddress` | `java.util.Map[String, Object]` |  |
 | `status` | `String` |  |
 | `timestamp` | `String` |  |
 | `trace` | `java.util.Map[String, Object]` |  |
@@ -1263,7 +1293,9 @@ val webhookList = client.webhook(null).list(null, null)
 
 ```scala
 val webhook = client.webhook(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "event", "example_event",  // String
+    "url", "example_url"  // String
 ), null)
 ```
 

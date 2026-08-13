@@ -28,7 +28,7 @@ main: kit: flow: BasicAccountUpdaterSubscriptionWithResultFlow:
         ref: "account_updater_subscription_with_result_ref01",
         srcdatavar: "account_updater_subscription_with_result_ref01_data",
         suffix: "_up0",
-        textfield: "created_at"
+        textfield: "createdAt"
       }
 
       op: "update",

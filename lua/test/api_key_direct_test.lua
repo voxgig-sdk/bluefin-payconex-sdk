@@ -129,16 +129,16 @@ function api_key_direct_setup(mockres)
   local calls = {}
 
   local env = runner.env_override({
-    ["BLUEFINPAYCONEX_TEST_API_KEY_ENTID"] = {},
-    ["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE",
-    ["BLUEFINPAYCONEX_APIKEY"] = "NONE",
+    ["BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID"] = {},
+    ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
+    ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
   })
 
-  local live = env["BLUEFINPAYCONEX_TEST_LIVE"] == "TRUE"
+  local live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
 
   if live then
     local merged_opts = {
-      apikey = env["BLUEFINPAYCONEX_APIKEY"],
+      apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
     }
     local client = sdk.new(merged_opts)
     return {

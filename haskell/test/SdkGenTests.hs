@@ -162,8 +162,9 @@ account_updater_scheduleBasicTest c = do
     d <- newRefData fixture "account_updater_schedule"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 account_updater_scheduleDirectTest :: Counters -> IO ()
 account_updater_scheduleDirectTest c = runTest c "account_updater_schedule.direct" $ do
@@ -200,15 +201,19 @@ account_updater_schedule_with_resultBasicTest c = do
     ent <- C.account_updater_schedule_with_result sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
     lst <- eList ent em1 em2
-    pure (islist lst)
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
   runTest c "account_updater_schedule_with_result.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_schedule_with_result sdk VNoval
     d <- newRefData fixture "account_updater_schedule_with_result"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 account_updater_schedule_with_resultDirectTest :: Counters -> IO ()
 account_updater_schedule_with_resultDirectTest c = runTest c "account_updater_schedule_with_result.direct" $ do
@@ -301,28 +306,32 @@ account_updater_subscription_with_resultBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
   runTest c "account_updater_subscription_with_result.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_subscription_with_result sdk VNoval
     d <- newRefData fixture "account_updater_subscription_with_result"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
   runTest c "account_updater_subscription_with_result.update" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_subscription_with_result sdk VNoval
     d <- newRefData fixture "account_updater_subscription_with_result"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
-    uv <- getp updated "0"
-    pure (ismap updated && vstring uv == "UpdatedMark")
+    ud <- eDataGet updated
+    uv <- getp ud "0"
+    pure (ismap ud && vstring uv == "UpdatedMark")
 
 account_updater_subscription_with_resultDirectTest :: Counters -> IO ()
 account_updater_subscription_with_resultDirectTest c = runTest c "account_updater_subscription_with_result.direct" $ do
@@ -364,8 +373,9 @@ account_updater_updateBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
 
 account_updater_updateDirectTest :: Counters -> IO ()
 account_updater_updateDirectTest c = runTest c "account_updater_update.direct" $ do
@@ -402,7 +412,10 @@ api_keyBasicTest c = do
     ent <- C.api_key sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
     lst <- eList ent em1 em2
-    pure (islist lst)
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
   runTest c "api_key.load" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
@@ -413,38 +426,47 @@ api_keyBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
   runTest c "api_key.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
     d <- newRefData fixture "api_key"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
   runTest c "api_key.update" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
     d <- newRefData fixture "api_key"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
-    uv <- getp updated "0"
-    pure (ismap updated && vstring uv == "UpdatedMark")
+    ud <- eDataGet updated
+    uv <- getp ud "0"
+    pure (ismap ud && vstring uv == "UpdatedMark")
   runTest c "api_key.remove" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
     d <- newRefData fixture "api_key"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     rm <- jo [("id", cid)]; ctrl2 <- emptyMap
-    _ <- eRemove ent rm ctrl2
-    pure True
+    -- `remove` resolves to the entity, marked. It KEEPS the data it held.
+    removed <- eRemove ent rm ctrl2
+    gone <- readIORef (eDeleted removed)
+    rd <- eDataGet removed
+    rid <- getp rd "id"
+    pure (gone && vstring rid == vstring cid)
 
 api_keyDirectTest :: Counters -> IO ()
 api_keyDirectTest c = runTest c "api_key.direct" $ do
@@ -532,15 +554,19 @@ apple_pay_merchant_detailBasicTest c = do
     ent <- C.apple_pay_merchant_detail sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
     lst <- eList ent em1 em2
-    pure (islist lst)
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
   runTest c "apple_pay_merchant_detail.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_merchant_detail sdk VNoval
     d <- newRefData fixture "apple_pay_merchant_detail"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 apple_pay_merchant_detailDirectTest :: Counters -> IO ()
 apple_pay_merchant_detailDirectTest c = runTest c "apple_pay_merchant_detail.direct" $ do
@@ -629,8 +655,9 @@ apple_pay_sessionBasicTest c = do
     d <- newRefData fixture "apple_pay_session"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 apple_pay_sessionDirectTest :: Counters -> IO ()
 apple_pay_sessionDirectTest c = runTest c "apple_pay_session.direct" $ do
@@ -667,7 +694,10 @@ dynamic_descriptorBasicTest c = do
     ent <- C.dynamic_descriptor sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
     lst <- eList ent em1 em2
-    pure (islist lst)
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
   runTest c "dynamic_descriptor.load" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
@@ -678,38 +708,47 @@ dynamic_descriptorBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
   runTest c "dynamic_descriptor.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
     d <- newRefData fixture "dynamic_descriptor"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
   runTest c "dynamic_descriptor.update" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
     d <- newRefData fixture "dynamic_descriptor"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
-    uv <- getp updated "0"
-    pure (ismap updated && vstring uv == "UpdatedMark")
+    ud <- eDataGet updated
+    uv <- getp ud "0"
+    pure (ismap ud && vstring uv == "UpdatedMark")
   runTest c "dynamic_descriptor.remove" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
     d <- newRefData fixture "dynamic_descriptor"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     rm <- jo [("id", cid)]; ctrl2 <- emptyMap
-    _ <- eRemove ent rm ctrl2
-    pure True
+    -- `remove` resolves to the entity, marked. It KEEPS the data it held.
+    removed <- eRemove ent rm ctrl2
+    gone <- readIORef (eDeleted removed)
+    rd <- eDataGet removed
+    rid <- getp rd "id"
+    pure (gone && vstring rid == vstring cid)
 
 dynamic_descriptorDirectTest :: Counters -> IO ()
 dynamic_descriptorDirectTest c = runTest c "dynamic_descriptor.direct" $ do
@@ -798,8 +837,9 @@ i_frame_create_instanceBasicTest c = do
     d <- newRefData fixture "i_frame_create_instance"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 i_frame_create_instanceDirectTest :: Counters -> IO ()
 i_frame_create_instanceDirectTest c = runTest c "i_frame_create_instance.direct" $ do
@@ -841,8 +881,9 @@ i_frame_instanceBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
 
 i_frame_instanceDirectTest :: Counters -> IO ()
 i_frame_instanceDirectTest c = runTest c "i_frame_instance.direct" $ do
@@ -879,7 +920,10 @@ iframeBasicTest c = do
     ent <- C.iframe sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
     lst <- eList ent em1 em2
-    pure (islist lst)
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
   runTest c "iframe.load" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
@@ -890,28 +934,32 @@ iframeBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
   runTest c "iframe.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
     d <- newRefData fixture "iframe"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
   runTest c "iframe.update" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
     d <- newRefData fixture "iframe"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
-    uv <- getp updated "0"
-    pure (ismap updated && vstring uv == "UpdatedMark")
+    ud <- eDataGet updated
+    uv <- getp ud "0"
+    pure (ismap ud && vstring uv == "UpdatedMark")
 
 iframeDirectTest :: Counters -> IO ()
 iframeDirectTest c = runTest c "iframe.direct" $ do
@@ -1000,8 +1048,9 @@ initBasicTest c = do
     d <- newRefData fixture "init"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 initDirectTest :: Counters -> IO ()
 initDirectTest c = runTest c "init.direct" $ do
@@ -1038,7 +1087,10 @@ list_api_key_scopes_entryBasicTest c = do
     ent <- C.list_api_key_scopes_entry sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
     lst <- eList ent em1 em2
-    pure (islist lst)
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
 
 list_api_key_scopes_entryDirectTest :: Counters -> IO ()
 list_api_key_scopes_entryDirectTest c = runTest c "list_api_key_scopes_entry.direct" $ do
@@ -1159,8 +1211,9 @@ three_d_secure_authBasicTest c = do
     d <- newRefData fixture "three_d_secure_auth"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 three_d_secure_authDirectTest :: Counters -> IO ()
 three_d_secure_authDirectTest c = runTest c "three_d_secure_auth.direct" $ do
@@ -1198,8 +1251,9 @@ three_d_secure_browser_initBasicTest c = do
     d <- newRefData fixture "three_d_secure_browser_init"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
 
 three_d_secure_browser_initDirectTest :: Counters -> IO ()
 three_d_secure_browser_initDirectTest c = runTest c "three_d_secure_browser_init.direct" $ do
@@ -1241,8 +1295,9 @@ three_d_secure_statusBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
 
 three_d_secure_statusDirectTest :: Counters -> IO ()
 three_d_secure_statusDirectTest c = runTest c "three_d_secure_status.direct" $ do
@@ -1284,8 +1339,9 @@ transaction_detailBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
 
 transaction_detailDirectTest :: Counters -> IO ()
 transaction_detailDirectTest c = runTest c "transaction_detail.direct" $ do
@@ -1322,7 +1378,10 @@ webhookBasicTest c = do
     ent <- C.webhook sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
     lst <- eList ent em1 em2
-    pure (islist lst)
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
   runTest c "webhook.load" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
@@ -1333,38 +1392,47 @@ webhookBasicTest c = do
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
         loaded <- eLoad ent m ctrl
-        lid <- getp loaded "id"
-        pure (ismap loaded && vstring lid == id0)
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
   runTest c "webhook.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
     d <- newRefData fixture "webhook"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
-    pure (ismap created && not (isNoval cid))
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    pure (ismap cd && not (isNoval cid))
   runTest c "webhook.update" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
     d <- newRefData fixture "webhook"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
-    uv <- getp updated "0"
-    pure (ismap updated && vstring uv == "UpdatedMark")
+    ud <- eDataGet updated
+    uv <- getp ud "0"
+    pure (ismap ud && vstring uv == "UpdatedMark")
   runTest c "webhook.remove" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
     d <- newRefData fixture "webhook"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
-    cid <- getp created "id"
+    cd <- eDataGet created
+    cid <- getp cd "id"
     rm <- jo [("id", cid)]; ctrl2 <- emptyMap
-    _ <- eRemove ent rm ctrl2
-    pure True
+    -- `remove` resolves to the entity, marked. It KEEPS the data it held.
+    removed <- eRemove ent rm ctrl2
+    gone <- readIORef (eDeleted removed)
+    rd <- eDataGet removed
+    rid <- getp rd "id"
+    pure (gone && vstring rid == vstring cid)
 
 webhookDirectTest :: Counters -> IO ()
 webhookDirectTest c = runTest c "webhook.direct" $ do

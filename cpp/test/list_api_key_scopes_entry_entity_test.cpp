@@ -38,15 +38,15 @@ static ListApiKeyScopesEntrySetup list_api_key_scopes_entry_basic_setup(const Va
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   ListApiKeyScopesEntrySetup s;
   s.client = client;
@@ -64,6 +64,7 @@ static void list_api_key_scopes_entry_entity_instance() {
   auto ent = testsdk->list_api_key_scopes_entry();
   ASSERT_EQ(ent->getName(), std::string("list_api_key_scopes_entry"), "entity name");
 }
+
 
 static void list_api_key_scopes_entry_entity_stream() {
   // stream() runs the list op through the full pipeline and returns the
@@ -110,7 +111,10 @@ static void list_api_key_scopes_entry_entity_basic() {
   // LIST
   auto list_api_key_scopes_entry_ref01_ent = client->list_api_key_scopes_entry();
   Value list_api_key_scopes_entry_ref01_match = vmap();
-  Value list_api_key_scopes_entry_ref01_list = list_api_key_scopes_entry_ref01_ent->list(Struct::clone(list_api_key_scopes_entry_ref01_match), Value::undef());
+  auto list_api_key_scopes_entry_ref01_list_ents = list_api_key_scopes_entry_ref01_ent->list(Struct::clone(list_api_key_scopes_entry_ref01_match), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value list_api_key_scopes_entry_ref01_list = vlist();
+  for (const auto& e : list_api_key_scopes_entry_ref01_list_ents) { list_api_key_scopes_entry_ref01_list.as_list()->push_back(e->data()); }
   ASSERT_TRUE(list_api_key_scopes_entry_ref01_list.is_list(), "expected list result to be an array");
 
 }

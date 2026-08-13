@@ -33,7 +33,7 @@ BASIC_FLOW: {
   # The basic flow consumes synthetic IDs from the fixture. In live mode
   # without an *_ENTID env override, those IDs hit the live API and 4xx.
   if ($setup->{synthetic_only}) {
-    note('live entity test uses synthetic IDs from fixture - set BLUEFINPAYCONEX_TEST_API_KEY_ENTID JSON to run live');
+    note('live entity test uses synthetic IDs from fixture - set BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID JSON to run live');
     pass('api_key: basic flow skipped (synthetic IDs only)');
     last BASIC_FLOW;
   }
@@ -47,7 +47,7 @@ BASIC_FLOW: {
   $V{api_key_ref01_data}{'account_id'} = $setup->{idmap}{'account01'};
 
   $V{api_key_ref01_data_result} = $V{api_key_ref01_ent}->create($V{api_key_ref01_data}, undef);
-  $V{api_key_ref01_data} = BluefinPayconexHelpers::to_map($V{api_key_ref01_data_result});
+  $V{api_key_ref01_data} = BluefinPayconexHelpers::to_map(ref($V{api_key_ref01_data_result}) && $V{api_key_ref01_data_result}->can('data_get') ? $V{api_key_ref01_data_result}->data_get : $V{api_key_ref01_data_result});
   ok(defined $V{api_key_ref01_data}, 'api_key create: data');
   ok(defined $V{api_key_ref01_data}{id}, 'api_key create: id');
 
@@ -70,12 +70,12 @@ BASIC_FLOW: {
     'account_id' => $setup->{idmap}{'account_id'},
   };
 
-  $V{api_key_ref01_markdef_up0_name} = 'expires_at';
+  $V{api_key_ref01_markdef_up0_name} = 'expiresAt';
   $V{api_key_ref01_markdef_up0_value} = 'Mark01-api_key_ref01_' . $setup->{now};
   $V{api_key_ref01_data_up0_up}{ $V{api_key_ref01_markdef_up0_name} } = $V{api_key_ref01_markdef_up0_value};
 
   $V{api_key_ref01_resdata_up0_result} = $V{api_key_ref01_ent}->update($V{api_key_ref01_data_up0_up}, undef);
-  $V{api_key_ref01_resdata_up0} = BluefinPayconexHelpers::to_map($V{api_key_ref01_resdata_up0_result});
+  $V{api_key_ref01_resdata_up0} = BluefinPayconexHelpers::to_map(ref($V{api_key_ref01_resdata_up0_result}) && $V{api_key_ref01_resdata_up0_result}->can('data_get') ? $V{api_key_ref01_resdata_up0_result}->data_get : $V{api_key_ref01_resdata_up0_result});
   ok(defined $V{api_key_ref01_resdata_up0}, 'api_key update: data');
   is($V{api_key_ref01_resdata_up0}{id}, $V{api_key_ref01_data_up0_up}{id}, 'api_key update: id');
   is($V{api_key_ref01_resdata_up0}{ $V{api_key_ref01_markdef_up0_name} }, $V{api_key_ref01_markdef_up0_value}, 'api_key update: mark');
@@ -85,7 +85,7 @@ BASIC_FLOW: {
     'id' => $V{api_key_ref01_data}{id},
   };
   $V{api_key_ref01_data_dt0_loaded} = $V{api_key_ref01_ent}->load($V{api_key_ref01_match_dt0}, undef);
-  $V{api_key_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map($V{api_key_ref01_data_dt0_loaded});
+  $V{api_key_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{api_key_ref01_data_dt0_loaded}) && $V{api_key_ref01_data_dt0_loaded}->can('data_get') ? $V{api_key_ref01_data_dt0_loaded}->data_get : $V{api_key_ref01_data_dt0_loaded});
   ok(defined $V{api_key_ref01_data_dt0_load_result}, 'api_key load: data');
   is($V{api_key_ref01_data_dt0_load_result}{id}, $V{api_key_ref01_data}{id}, 'api_key load: id');
 
@@ -143,17 +143,17 @@ sub api_key_basic_setup {
   # mode is on without a real override, the basic test runs against
   # synthetic IDs from the fixture and 4xx's. Surface this so the test can
   # skip.
-  my $entid_env_raw = $ENV{'BLUEFINPAYCONEX_TEST_API_KEY_ENTID'};
+  my $entid_env_raw = $ENV{'BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID'};
   my $idmap_overridden = (defined $entid_env_raw && $entid_env_raw =~ /^\s*\{/) ? 1 : 0;
 
   my $env = BluefinPayconexTestRunner::env_override({
-    'BLUEFINPAYCONEX_TEST_API_KEY_ENTID' => $idmap,
-    'BLUEFINPAYCONEX_TEST_LIVE' => 'FALSE',
-    'BLUEFINPAYCONEX_TEST_EXPLAIN' => 'FALSE',
-    'BLUEFINPAYCONEX_APIKEY' => 'NONE',
+    'BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID' => $idmap,
+    'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
+    'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
+    'BLUEFIN_PAYCONEX_APIKEY' => 'NONE',
   });
 
-  my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFINPAYCONEX_TEST_API_KEY_ENTID'});
+  my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID'});
   if (!defined $idmap_resolved) {
     $idmap_resolved = BluefinPayconexHelpers::to_map($idmap);
   }
@@ -161,23 +161,23 @@ sub api_key_basic_setup {
     $idmap_resolved->{'account_id'} = $idmap_resolved->{'account01'};
   }
 
-  if ((($env->{'BLUEFINPAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
+  if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
     my $merged_opts = Voxgig::Struct::merge([
       {
-        'apikey' => $env->{'BLUEFINPAYCONEX_APIKEY'},
+        'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);
     $client = BluefinPayconexSDK->new(BluefinPayconexHelpers::to_map($merged_opts));
   }
 
-  my $live = ((($env->{'BLUEFINPAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
+  my $live = ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
   return {
     'client' => $client,
     'data' => $entity_data,
     'idmap' => $idmap_resolved,
     'env' => $env,
-    'explain' => ((($env->{'BLUEFINPAYCONEX_TEST_EXPLAIN'}) || '') eq 'TRUE') ? 1 : 0,
+    'explain' => ((($env->{'BLUEFIN_PAYCONEX_TEST_EXPLAIN'}) || '') eq 'TRUE') ? 1 : 0,
     'live' => $live,
     'synthetic_only' => ($live && !$idmap_overridden) ? 1 : 0,
     'now' => BluefinPayconexHelpers::now_ms(),

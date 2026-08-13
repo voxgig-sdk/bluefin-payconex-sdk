@@ -5,6 +5,10 @@
       "desc": ""
     },
     "kit": {
+      "author": {
+        "name": "",
+        "url": ""
+      },
       "config": {
         "docs_order": [
           "ts",
@@ -18,6 +22,7 @@
           "content-type": "application/json"
         }
       },
+      "contributor": {},
       "entity": {
         "account_updater": {
           "active": true,
@@ -64,6 +69,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
                   "parts": [
@@ -120,6 +126,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
                   "parts": [
@@ -179,25 +186,25 @@
             },
             {
               "active": true,
-              "name": "period_date",
+              "name": "periodDate",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "period_id",
+              "name": "periodId",
               "req": true,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "response_format",
+              "name": "responseFormat",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "token",
+              "name": "tokens",
               "req": true,
               "type": "`$ARRAY`"
             }
@@ -223,6 +230,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
                   "parts": [
@@ -268,13 +276,13 @@
           "fields": [
             {
               "active": true,
-              "name": "card",
+              "name": "cards",
               "req": true,
               "type": "`$ARRAY`"
             },
             {
               "active": true,
-              "name": "created_at",
+              "name": "createdAt",
               "req": true,
               "type": "`$STRING`"
             },
@@ -304,31 +312,37 @@
             },
             {
               "active": true,
-              "name": "most_recent_update",
+              "name": "mostRecentUpdate",
               "req": false,
               "type": "`$OBJECT`"
             },
             {
               "active": true,
-              "name": "period_date",
+              "name": "periodDate",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "period_id",
+              "name": "periodId",
               "req": true,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "response_format",
+              "name": "responseFormat",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "token",
+              "req": true,
+              "type": "`$STRING`"
+            },
+            {
+              "active": true,
+              "name": "tokens",
               "req": true,
               "type": "`$ARRAY`"
             },
@@ -340,7 +354,7 @@
             },
             {
               "active": true,
-              "name": "updated_at",
+              "name": "updatedAt",
               "req": true,
               "type": "`$STRING`"
             }
@@ -370,6 +384,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
                   "parts": [
@@ -411,6 +426,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
                   "parts": [
@@ -467,6 +483,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
                   "parts": [
@@ -519,7 +536,7 @@
           "fields": [
             {
               "active": true,
-              "name": "created_at",
+              "name": "createdAt",
               "req": false,
               "type": "`$STRING`"
             },
@@ -537,37 +554,37 @@
             },
             {
               "active": true,
-              "name": "period_date",
+              "name": "periodDate",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "period_id",
+              "name": "periodId",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "record",
+              "name": "records",
               "req": false,
               "type": "`$ARRAY`"
             },
             {
               "active": true,
-              "name": "response_format",
+              "name": "responseFormat",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "template_ref",
+              "name": "templateRef",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "updated_at",
+              "name": "updatedAt",
               "req": false,
               "type": "`$STRING`"
             }
@@ -606,6 +623,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
                   "parts": [
@@ -659,6 +677,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
                   "parts": [
@@ -712,6 +731,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
                   "parts": [
@@ -771,6 +791,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
                   "parts": [
@@ -829,6 +850,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
                   "parts": [
@@ -877,7 +899,7 @@
           "fields": [
             {
               "active": true,
-              "name": "account_updater_schedule_record_id",
+              "name": "accountUpdaterScheduleRecordId",
               "req": false,
               "type": "`$STRING`"
             },
@@ -895,31 +917,31 @@
             },
             {
               "active": true,
-              "name": "new_expiry",
+              "name": "newExpiry",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "new_token",
+              "name": "newToken",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "old_expiry",
+              "name": "oldExpiry",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "old_token",
+              "name": "oldToken",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "recurring_schedule",
+              "name": "recurringSchedules",
               "req": false,
               "type": "`$ARRAY`"
             },
@@ -931,13 +953,13 @@
             },
             {
               "active": true,
-              "name": "update_id",
+              "name": "updateId",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "updated_at",
+              "name": "updatedAt",
               "req": false,
               "type": "`$STRING`"
             }
@@ -976,6 +998,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
                   "parts": [
@@ -1023,7 +1046,7 @@
           "fields": [
             {
               "active": true,
-              "name": "account",
+              "name": "accounts",
               "req": false,
               "type": "`$ARRAY`"
             },
@@ -1035,13 +1058,13 @@
             },
             {
               "active": true,
-              "name": "expires_at",
+              "name": "expiresAt",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "expires_in",
+              "name": "expiresIn",
               "req": false,
               "type": "`$STRING`"
             },
@@ -1065,13 +1088,13 @@
             },
             {
               "active": true,
-              "name": "method",
+              "name": "methods",
               "req": false,
               "type": "`$ARRAY`"
             },
             {
               "active": true,
-              "name": "scope",
+              "name": "scopes",
               "op": {
                 "create": {
                   "req": true,
@@ -1113,6 +1136,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/api-keys",
                   "parts": [
@@ -1187,6 +1211,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/api-keys",
                   "parts": [
@@ -1244,6 +1269,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
                   "parts": [
@@ -1301,6 +1327,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
                   "parts": [
@@ -1358,6 +1385,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
                   "parts": [
@@ -1404,13 +1432,13 @@
           "fields": [
             {
               "active": true,
-              "name": "domain",
+              "name": "domains",
               "req": true,
               "type": "`$ARRAY`"
             },
             {
               "active": true,
-              "name": "merchant_url",
+              "name": "merchantUrl",
               "op": {
                 "create": {
                   "req": false,
@@ -1422,13 +1450,13 @@
             },
             {
               "active": true,
-              "name": "partner_merchant_name",
+              "name": "partnerMerchantName",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "payconex_account_id",
+              "name": "payconexAccountId",
               "req": true,
               "type": "`$STRING`"
             }
@@ -1453,6 +1481,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
                   "parts": [
@@ -1498,6 +1527,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
                   "parts": [
@@ -1542,37 +1572,43 @@
           "fields": [
             {
               "active": true,
+              "name": "displayName",
+              "req": false,
+              "type": "`$STRING`"
+            },
+            {
+              "active": true,
               "name": "display_name",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "domain_name",
+              "name": "domainName",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "epoch_timestamp",
+              "name": "epochTimestamp",
               "req": false,
               "type": "`$INTEGER`"
             },
             {
               "active": true,
-              "name": "expires_at",
+              "name": "expiresAt",
               "req": false,
               "type": "`$INTEGER`"
             },
             {
               "active": true,
-              "name": "merchant_identifier",
+              "name": "merchantIdentifier",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "merchant_session_identifier",
+              "name": "merchantSessionIdentifier",
               "req": false,
               "type": "`$STRING`"
             },
@@ -1584,7 +1620,7 @@
             },
             {
               "active": true,
-              "name": "operational_analytics_identifier",
+              "name": "operationalAnalyticsIdentifier",
               "req": false,
               "type": "`$STRING`"
             },
@@ -1596,7 +1632,7 @@
             },
             {
               "active": true,
-              "name": "retry",
+              "name": "retries",
               "req": false,
               "type": "`$INTEGER`"
             },
@@ -1627,6 +1663,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/applePay/session",
                   "parts": [
@@ -1725,6 +1762,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
                   "parts": [
@@ -1799,6 +1837,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
                   "parts": [
@@ -1856,6 +1895,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
                   "parts": [
@@ -1912,6 +1952,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
                   "parts": [
@@ -1968,6 +2009,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
                   "parts": [
@@ -2031,7 +2073,7 @@
             },
             {
               "active": true,
-              "name": "initialize_transaction",
+              "name": "initializeTransaction",
               "req": false,
               "type": "`$BOOLEAN`"
             },
@@ -2061,7 +2103,7 @@
             },
             {
               "active": true,
-              "name": "token",
+              "name": "tokens",
               "req": false,
               "type": "`$ARRAY`"
             }
@@ -2096,6 +2138,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
                   "parts": [
@@ -2182,6 +2225,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
                   "parts": [
@@ -2233,13 +2277,13 @@
           "fields": [
             {
               "active": true,
-              "name": "ach_setting",
+              "name": "achSettings",
               "req": false,
               "type": "`$OBJECT`"
             },
             {
               "active": true,
-              "name": "allowed_parent_domain",
+              "name": "allowedParentDomains",
               "op": {
                 "list": {
                   "req": false,
@@ -2255,7 +2299,7 @@
             },
             {
               "active": true,
-              "name": "allowed_payment_method",
+              "name": "allowedPaymentMethods",
               "op": {
                 "list": {
                   "req": false,
@@ -2271,13 +2315,13 @@
             },
             {
               "active": true,
-              "name": "card_setting",
+              "name": "cardSettings",
               "req": false,
               "type": "`$OBJECT`"
             },
             {
               "active": true,
-              "name": "click_to_pay_setting",
+              "name": "clickToPaySettings",
               "req": false,
               "type": "`$OBJECT`"
             },
@@ -2347,6 +2391,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe",
                   "parts": [
@@ -2392,6 +2437,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe",
                   "parts": [
@@ -2446,6 +2492,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
                   "parts": [
@@ -2503,6 +2550,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
                   "parts": [
@@ -2565,7 +2613,7 @@
             },
             {
               "active": true,
-              "name": "item",
+              "name": "items",
               "req": false,
               "type": "`$ARRAY`"
             },
@@ -2583,7 +2631,7 @@
             },
             {
               "active": true,
-              "name": "shipping_address",
+              "name": "shippingAddress",
               "req": true,
               "type": "`$OBJECT`"
             },
@@ -2615,6 +2663,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/payments/init",
                   "parts": [
@@ -2697,6 +2746,7 @@
                 {
                   "active": true,
                   "args": {},
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/api-key-scopes",
                   "parts": [
@@ -2753,6 +2803,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
                   "parts": [
@@ -2811,15 +2862,15 @@
             },
             {
               "active": true,
-              "name": "challenge",
+              "name": "customer",
               "req": false,
               "type": "`$OBJECT`"
             },
             {
               "active": true,
-              "name": "customer",
+              "name": "form",
               "req": false,
-              "type": "`$OBJECT`"
+              "type": "`$ANY`"
             },
             {
               "active": true,
@@ -2829,7 +2880,13 @@
             },
             {
               "active": true,
-              "name": "server_transaction_id",
+              "name": "responseCode",
+              "req": false,
+              "type": "`$STRING`"
+            },
+            {
+              "active": true,
+              "name": "responseMessage",
               "req": false,
               "type": "`$STRING`"
             },
@@ -2841,19 +2898,7 @@
             },
             {
               "active": true,
-              "name": "status",
-              "req": false,
-              "type": "`$STRING`"
-            },
-            {
-              "active": true,
-              "name": "three_d_secure_challenge_indicator",
-              "req": false,
-              "type": "`$STRING`"
-            },
-            {
-              "active": true,
-              "name": "three_d_secure_id",
+              "name": "threeDSecureChallengeIndicator",
               "req": false,
               "type": "`$STRING`"
             },
@@ -2862,6 +2907,12 @@
               "name": "trace",
               "req": false,
               "type": "`$OBJECT`"
+            },
+            {
+              "active": true,
+              "name": "transactionID",
+              "req": false,
+              "type": "`$STRING`"
             }
           ],
           "name": "three_d_secure_auth",
@@ -2894,6 +2945,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
                   "parts": [
@@ -2942,13 +2994,13 @@
           "fields": [
             {
               "active": true,
-              "name": "acs_result_url",
+              "name": "acsResultUrl",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "acs_url",
+              "name": "acsUrl",
               "req": false,
               "type": "`$STRING`"
             },
@@ -2972,13 +3024,13 @@
             },
             {
               "active": true,
-              "name": "payment_details_reference",
+              "name": "paymentDetailsReference",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "server_transaction_id",
+              "name": "serverTransactionID",
               "req": false,
               "type": "`$STRING`"
             },
@@ -2990,13 +3042,13 @@
             },
             {
               "active": true,
-              "name": "three_d_secure_data",
+              "name": "threeDSecureData",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
-              "name": "three_d_secure_id",
+              "name": "threeDSecureId",
               "req": false,
               "type": "`$STRING`"
             }
@@ -3022,6 +3074,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/3DS/init-card-details",
                   "parts": [
@@ -3078,7 +3131,7 @@
             },
             {
               "active": true,
-              "name": "server_transaction_id",
+              "name": "serverTransactionID",
               "req": false,
               "type": "`$STRING`"
             },
@@ -3090,13 +3143,13 @@
             },
             {
               "active": true,
-              "name": "three_d_secure",
+              "name": "threeDSecure",
               "req": false,
               "type": "`$OBJECT`"
             },
             {
               "active": true,
-              "name": "three_d_secure_id",
+              "name": "threeDSecureId",
               "req": false,
               "type": "`$STRING`"
             }
@@ -3131,6 +3184,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
                   "parts": [
@@ -3179,7 +3233,7 @@
           "fields": [
             {
               "active": true,
-              "name": "amount",
+              "name": "amounts",
               "req": true,
               "type": "`$OBJECT`"
             },
@@ -3215,7 +3269,7 @@
             },
             {
               "active": true,
-              "name": "item",
+              "name": "items",
               "req": false,
               "type": "`$ARRAY`"
             },
@@ -3233,13 +3287,13 @@
             },
             {
               "active": true,
-              "name": "override",
+              "name": "overrides",
               "req": false,
               "type": "`$OBJECT`"
             },
             {
               "active": true,
-              "name": "shipping_address",
+              "name": "shippingAddress",
               "op": {
                 "update": {
                   "req": false,
@@ -3302,6 +3356,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
                   "parts": [
@@ -3359,6 +3414,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
                   "parts": [
@@ -3448,6 +3504,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/webhooks",
                   "parts": [
@@ -3493,6 +3550,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/webhooks",
                   "parts": [
@@ -3547,6 +3605,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
                   "parts": [
@@ -3604,6 +3663,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
                   "parts": [
@@ -3661,6 +3721,7 @@
                       }
                     ]
                   },
+                  "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
                   "parts": [
@@ -3948,7 +4009,7 @@
                 "ref": "account_updater_subscription_with_result_ref01",
                 "srcdatavar": "account_updater_subscription_with_result_ref01_data",
                 "suffix": "_up0",
-                "textfield": "created_at"
+                "textfield": "createdAt"
               },
               "match": {},
               "op": "update",
@@ -4068,7 +4129,7 @@
                 "ref": "api_key_ref01",
                 "srcdatavar": "api_key_ref01_data",
                 "suffix": "_up0",
-                "textfield": "expires_at"
+                "textfield": "expiresAt"
               },
               "match": {},
               "op": "update",
@@ -4812,18 +4873,42 @@
         "website": "https://developers.bluefin.com/payconex"
       },
       "option": {},
+      "repo": {
+        "host": "github.com",
+        "path": ""
+      },
       "target": {
         "c": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "c",
+          "feature": {
+            "fullset": [
+              "tests/feature_test.c",
+              "tests/sdk_pipeline_test.c"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "c",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -4845,22 +4930,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "C"
         },
         "clojure": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": ";"
           },
           "deps": {},
           "ext": "clj",
+          "feature": {
+            "fullset": [],
+            "trim": false
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "clojure",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -4882,22 +4985,42 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Clojure"
         },
         "cpp": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "hpp",
+          "feature": {
+            "fullset": [
+              "test/feature_test.cpp"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "cpp",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -4919,23 +5042,43 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "C++"
         },
         "csharp": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "cs",
+          "feature": {
+            "fullset": [
+              "test/FeatureTest.cs"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "csharp",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -4957,22 +5100,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "C#"
         },
         "dart": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "dart",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "dart",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -4994,22 +5155,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Dart"
         },
         "elixir": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "#"
           },
           "deps": {},
           "ext": "ex",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "elixir",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5031,22 +5210,42 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Elixir"
         },
         "go": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "go",
+          "feature": {
+            "fullset": [
+              "test/feature_test.go"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "go",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5068,22 +5267,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Golang"
         },
         "go-cli": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "go",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "go-cli",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "phase": {
             "agentguide": {
               "active": false
@@ -5122,21 +5339,39 @@
                 "recipe": "github"
               },
               "via": "root"
-            }
+            },
+            "version": "0.0.1"
           },
           "title": "Go CLI"
         },
         "go-mcp": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "go",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "go-mcp",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "phase": {
             "agentguide": {
               "active": false
@@ -5175,21 +5410,39 @@
                 "recipe": "github"
               },
               "via": "root"
-            }
+            },
+            "version": "0.0.1"
           },
           "title": "Go MCP server"
         },
         "haskell": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "--"
           },
           "deps": {},
           "ext": "hs",
+          "feature": {
+            "fullset": [],
+            "trim": false
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "haskell",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "phase": {
             "agentguide": {
               "active": true
@@ -5228,22 +5481,42 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Haskell"
         },
         "java": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "java",
+          "feature": {
+            "fullset": [
+              "test/FeatureTest.java"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "java",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5265,13 +5538,18 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Java"
         },
         "js": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
@@ -5283,10 +5561,23 @@
             }
           },
           "ext": "js",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "js",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5308,21 +5599,41 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "title": "JavaScript"
         },
         "kotlin": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "kt",
+          "feature": {
+            "fullset": [
+              "test/FeatureTest.kt"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "kotlin",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5344,13 +5655,18 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Kotlin"
         },
         "lua": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "--"
           },
@@ -5362,10 +5678,23 @@
             }
           },
           "ext": "lua",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "lua",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5387,22 +5716,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Lua"
         },
         "ocaml": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "ml",
+          "feature": {
+            "fullset": [],
+            "trim": false
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "ocaml",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5424,22 +5771,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "OCaml"
         },
         "perl": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "#"
           },
           "deps": {},
           "ext": "pl",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "perl",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5461,22 +5826,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Perl"
         },
         "php": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "php",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "php",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5498,13 +5881,18 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "PHP"
         },
         "py": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "#"
           },
@@ -5516,10 +5904,23 @@
             }
           },
           "ext": "py",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "py",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5541,13 +5942,18 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Python"
         },
         "rb": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "#"
           },
@@ -5564,10 +5970,23 @@
             }
           },
           "ext": "rb",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "rb",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5589,13 +6008,18 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Ruby"
         },
         "rust": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
@@ -5607,10 +6031,25 @@
             }
           },
           "ext": "rs",
+          "feature": {
+            "fullset": [
+              "tests/feature_test.rs"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "rust",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5632,22 +6071,40 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Rust"
         },
         "scala": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "scala",
+          "feature": {
+            "fullset": [],
+            "trim": false
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "scala",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5669,23 +6126,43 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Scala"
         },
         "swift": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "swift",
+          "feature": {
+            "fullset": [
+              "Tests/ProjectNameSDKTests/FeatureTest.swift"
+            ],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "swift",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5707,13 +6184,18 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Swift"
         },
         "ts": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
@@ -5736,10 +6218,23 @@
             }
           },
           "ext": "ts",
+          "feature": {
+            "fullset": [],
+            "trim": true
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "ts",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5761,21 +6256,39 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "title": "TypeScript"
         },
         "zig": {
           "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
           "comment": {
             "line": "//"
           },
           "deps": {},
           "ext": "zig",
+          "feature": {
+            "fullset": [],
+            "trim": false
+          },
           "module": {
-            "name": "bluefin-payconex"
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
           },
           "name": "zig",
+          "output": {
+            "adopt": false,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -5797,10 +6310,18 @@
                 "recipe": "github"
               },
               "via": "port"
-            }
+            },
+            "version": "0.0.1"
           },
           "srcfeature": false,
           "title": "Zig"
+        }
+      },
+      "test": {
+        "live": {
+          "app": false,
+          "base": "",
+          "strict": false
         }
       }
     }

@@ -11,22 +11,22 @@ main: kit: entity: account_updater_schedule: {
       type: "`$BOOLEAN`"
     }
     {
-      name: "period_date"
+      name: "periodDate"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "period_id"
+      name: "periodId"
       req: true
       type: "`$STRING`"
     }
     {
-      name: "response_format"
+      name: "responseFormat"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "token"
+      name: "tokens"
       req: true
       type: "`$ARRAY`"
     }

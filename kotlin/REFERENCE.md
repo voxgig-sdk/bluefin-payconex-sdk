@@ -223,10 +223,10 @@ val accountUpdaterSchedule = client.accountUpdaterSchedule(null)
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `Boolean?` | No |  |
-| `period_date` | `String?` | No |  |
-| `period_id` | `String?` | Yes |  |
-| `response_format` | `String?` | No |  |
-| `token` | `List<Any?>?` | Yes |  |
+| `periodDate` | `String?` | No |  |
+| `periodId` | `String?` | Yes |  |
+| `responseFormat` | `String?` | No |  |
+| `tokens` | `List<Any?>?` | Yes |  |
 
 ### Operations
 
@@ -236,7 +236,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.accountUpdaterSchedule(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "periodId" to "example_periodId",  // String?
+    "tokens" to listOf<Any?>()  // List<Any?>?
 ), null)
 ```
 
@@ -271,35 +273,37 @@ val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(n
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `List<Any?>?` | Yes |  |
-| `created_at` | `String?` | Yes |  |
+| `cards` | `List<Any?>?` | Yes |  |
+| `createdAt` | `String?` | Yes |  |
 | `enabled` | `Boolean?` | No |  |
 | `expiry` | `String?` | No |  |
 | `id` | `String?` | Yes |  |
-| `most_recent_update` | `Map<String, Any?>?` | No |  |
-| `period_date` | `String?` | No |  |
-| `period_id` | `String?` | Yes |  |
-| `response_format` | `String?` | No |  |
-| `token` | `List<Any?>?` | Yes |  |
+| `mostRecentUpdate` | `Map<String, Any?>?` | No |  |
+| `periodDate` | `String?` | No |  |
+| `periodId` | `String?` | Yes |  |
+| `responseFormat` | `String?` | No |  |
+| `token` | `String?` | Yes |  |
+| `tokens` | `List<Any?>?` | Yes |  |
 | `type` | `String?` | Yes |  |
-| `updated_at` | `String?` | Yes |  |
+| `updatedAt` | `String?` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -309,7 +313,15 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.accountUpdaterScheduleWithResult(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "cards" to listOf<Any?>(),  // List<Any?>?
+    "createdAt" to "example_createdAt",  // String?
+    "id" to "example_id",  // String?
+    "periodId" to "example_periodId",  // String?
+    "token" to "example_token",  // String?
+    "tokens" to listOf<Any?>(),  // List<Any?>?
+    "type" to "example_type",  // String?
+    "updatedAt" to "example_updatedAt"  // String?
 ), null)
 ```
 
@@ -353,15 +365,15 @@ val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String?` | No |  |
+| `createdAt` | `String?` | No |  |
 | `enabled` | `Boolean?` | No |  |
 | `id` | `String?` | No |  |
-| `period_date` | `String?` | No |  |
-| `period_id` | `String?` | No |  |
-| `record` | `List<Any?>?` | No |  |
-| `response_format` | `String?` | No |  |
-| `template_ref` | `String?` | No |  |
-| `updated_at` | `String?` | No |  |
+| `periodDate` | `String?` | No |  |
+| `periodId` | `String?` | No |  |
+| `records` | `List<Any?>?` | No |  |
+| `responseFormat` | `String?` | No |  |
+| `templateRef` | `String?` | No |  |
+| `updatedAt` | `String?` | No |  |
 
 ### Operations
 
@@ -426,17 +438,17 @@ val accountUpdaterUpdate = client.accountUpdaterUpdate(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String?` | No |  |
+| `accountUpdaterScheduleRecordId` | `String?` | No |  |
 | `format` | `String?` | No |  |
 | `id` | `String?` | No |  |
-| `new_expiry` | `String?` | No |  |
-| `new_token` | `String?` | No |  |
-| `old_expiry` | `String?` | No |  |
-| `old_token` | `String?` | No |  |
-| `recurring_schedule` | `List<Any?>?` | No |  |
+| `newExpiry` | `String?` | No |  |
+| `newToken` | `String?` | No |  |
+| `oldExpiry` | `String?` | No |  |
+| `oldToken` | `String?` | No |  |
+| `recurringSchedules` | `List<Any?>?` | No |  |
 | `status` | `String?` | No |  |
-| `update_id` | `String?` | No |  |
-| `updated_at` | `String?` | No |  |
+| `updateId` | `String?` | No |  |
+| `updatedAt` | `String?` | No |  |
 
 ### Operations
 
@@ -479,28 +491,28 @@ val apiKey = client.apiKey(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `List<Any?>?` | No |  |
+| `accounts` | `List<Any?>?` | No |  |
 | `enabled` | `Boolean?` | No |  |
-| `expires_at` | `String?` | No |  |
-| `expires_in` | `String?` | No |  |
+| `expiresAt` | `String?` | No |  |
+| `expiresIn` | `String?` | No |  |
 | `id` | `String?` | No |  |
 | `label` | `String?` | No |  |
-| `method` | `List<Any?>?` | No |  |
-| `scope` | `List<Any?>?` | No |  |
+| `methods` | `List<Any?>?` | No |  |
+| `scopes` | `List<Any?>?` | No |  |
 | `secret` | `String?` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -582,19 +594,19 @@ val applePayMerchantDetail = client.applePayMerchantDetail(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `List<Any?>?` | Yes |  |
-| `merchant_url` | `String?` | Yes |  |
-| `partner_merchant_name` | `String?` | No |  |
-| `payconex_account_id` | `String?` | Yes |  |
+| `domains` | `List<Any?>?` | Yes |  |
+| `merchantUrl` | `String?` | Yes |  |
+| `partnerMerchantName` | `String?` | No |  |
+| `payconexAccountId` | `String?` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -604,7 +616,10 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.applePayMerchantDetail(null).create(mutableMapOf<String, Any?>(
-    "account_id" to 1L  // Long?
+    "account_id" to 1L,  // Long?
+    "domains" to listOf<Any?>(),  // List<Any?>?
+    "merchantUrl" to "example_merchantUrl",  // String?
+    "payconexAccountId" to "example_payconexAccountId"  // String?
 ), null)
 ```
 
@@ -648,16 +663,17 @@ val applePaySession = client.applePaySession(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String?` | No |  |
 | `display_name` | `String?` | No |  |
-| `domain_name` | `String?` | No |  |
-| `epoch_timestamp` | `Long?` | No |  |
-| `expires_at` | `Long?` | No |  |
-| `merchant_identifier` | `String?` | No |  |
-| `merchant_session_identifier` | `String?` | No |  |
+| `domainName` | `String?` | No |  |
+| `epochTimestamp` | `Long?` | No |  |
+| `expiresAt` | `Long?` | No |  |
+| `merchantIdentifier` | `String?` | No |  |
+| `merchantSessionIdentifier` | `String?` | No |  |
 | `nonce` | `Long?` | No |  |
-| `operational_analytics_identifier` | `String?` | No |  |
+| `operationalAnalyticsIdentifier` | `String?` | No |  |
 | `referrer` | `String?` | Yes |  |
-| `retry` | `Long?` | No |  |
+| `retries` | `Long?` | No |  |
 | `signature` | `String?` | No |  |
 
 ### Operations
@@ -668,7 +684,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.applePaySession(null).create(mutableMapOf<String, Any?>(
-    "account_id" to 1L  // Long?
+    "account_id" to 1L,  // Long?
+    "referrer" to "example_referrer"  // String?
 ), null)
 ```
 
@@ -791,12 +808,12 @@ val iFrameCreateInstance = client.iFrameCreateInstance(null)
 | `amount` | `String?` | No |  |
 | `currency` | `String?` | No |  |
 | `customer` | `Map<String, Any?>?` | No |  |
-| `initialize_transaction` | `Boolean?` | No |  |
+| `initializeTransaction` | `Boolean?` | No |  |
 | `label` | `String?` | Yes |  |
 | `language` | `String?` | No |  |
 | `reference` | `String?` | No |  |
 | `timeout` | `Double?` | No |  |
-| `token` | `List<Any?>?` | No |  |
+| `tokens` | `List<Any?>?` | No |  |
 
 ### Operations
 
@@ -807,7 +824,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```kotlin
 val result = client.iFrameCreateInstance(null).create(mutableMapOf<String, Any?>(
     "account_id" to "example_account_id",  // String?
-    "payment_iframe_id" to "example_payment_iframe_id"  // String?
+    "payment_iframe_id" to "example_payment_iframe_id",  // String?
+    "label" to "example_label"  // String?
 ), null)
 ```
 
@@ -879,11 +897,11 @@ val iframe = client.iframe(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `Map<String, Any?>?` | No |  |
-| `allowed_parent_domain` | `List<Any?>?` | Yes |  |
-| `allowed_payment_method` | `List<Any?>?` | Yes |  |
-| `card_setting` | `Map<String, Any?>?` | No |  |
-| `click_to_pay_setting` | `Map<String, Any?>?` | No |  |
+| `achSettings` | `Map<String, Any?>?` | No |  |
+| `allowedParentDomains` | `List<Any?>?` | Yes |  |
+| `allowedPaymentMethods` | `List<Any?>?` | Yes |  |
+| `cardSettings` | `Map<String, Any?>?` | No |  |
+| `clickToPaySettings` | `Map<String, Any?>?` | No |  |
 | `currency` | `String?` | No |  |
 | `id` | `String?` | No |  |
 | `label` | `String?` | Yes |  |
@@ -894,11 +912,11 @@ val iframe = client.iframe(null)
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -913,7 +931,10 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.iframe(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "allowedParentDomains" to listOf<Any?>(),  // List<Any?>?
+    "allowedPaymentMethods" to listOf<Any?>(),  // List<Any?>?
+    "label" to "example_label"  // String?
 ), null)
 ```
 
@@ -978,10 +999,10 @@ val init = client.init(null)
 | --- | --- | --- | --- |
 | `customer` | `Map<String, Any?>?` | No |  |
 | `description` | `String?` | No |  |
-| `item` | `List<Any?>?` | No |  |
+| `items` | `List<Any?>?` | No |  |
 | `level2` | `Map<String, Any?>?` | No |  |
 | `level3` | `Map<String, Any?>?` | No |  |
-| `shipping_address` | `Map<String, Any?>?` | Yes |  |
+| `shippingAddress` | `Map<String, Any?>?` | Yes |  |
 | `trace` | `Map<String, Any?>?` | No |  |
 
 ### Operations
@@ -992,7 +1013,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.init(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "shippingAddress" to mapOf<String, Any?>()  // Map<String, Any?>?
 ), null)
 ```
 
@@ -1114,15 +1136,15 @@ val threeDSecureAuth = client.threeDSecureAuth(null)
 | --- | --- | --- | --- |
 | `browser` | `Map<String, Any?>?` | Yes |  |
 | `card` | `Map<String, Any?>?` | Yes |  |
-| `challenge` | `Map<String, Any?>?` | No |  |
 | `customer` | `Map<String, Any?>?` | No |  |
+| `form` | `Any?` | No |  |
 | `purchase` | `Map<String, Any?>?` | Yes |  |
-| `server_transaction_id` | `String?` | No |  |
+| `responseCode` | `String?` | No |  |
+| `responseMessage` | `String?` | No |  |
 | `shipping` | `Map<String, Any?>?` | Yes |  |
-| `status` | `String?` | No |  |
-| `three_d_secure_challenge_indicator` | `String?` | No |  |
-| `three_d_secure_id` | `String?` | No |  |
+| `threeDSecureChallengeIndicator` | `String?` | No |  |
 | `trace` | `Map<String, Any?>?` | No |  |
+| `transactionID` | `String?` | No |  |
 
 ### Operations
 
@@ -1133,7 +1155,11 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```kotlin
 val result = client.threeDSecureAuth(null).create(mutableMapOf<String, Any?>(
     "3_d_id" to "example_3_d_id",  // String?
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "browser" to mapOf<String, Any?>(),  // Map<String, Any?>?
+    "card" to mapOf<String, Any?>(),  // Map<String, Any?>?
+    "purchase" to mapOf<String, Any?>(),  // Map<String, Any?>?
+    "shipping" to mapOf<String, Any?>()  // Map<String, Any?>?
 ), null)
 ```
 
@@ -1168,16 +1194,16 @@ val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String?` | No |  |
-| `acs_url` | `String?` | No |  |
+| `acsResultUrl` | `String?` | No |  |
+| `acsUrl` | `String?` | No |  |
 | `cvv` | `String?` | No |  |
 | `expiry` | `String?` | Yes |  |
 | `pan` | `String?` | Yes |  |
-| `payment_details_reference` | `String?` | No |  |
-| `server_transaction_id` | `String?` | No |  |
+| `paymentDetailsReference` | `String?` | No |  |
+| `serverTransactionID` | `String?` | No |  |
 | `status` | `String?` | No |  |
-| `three_d_secure_data` | `String?` | No |  |
-| `three_d_secure_id` | `String?` | No |  |
+| `threeDSecureData` | `String?` | No |  |
+| `threeDSecureId` | `String?` | No |  |
 
 ### Operations
 
@@ -1187,7 +1213,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.threeDSecureBrowserInit(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "expiry" to "example_expiry",  // String?
+    "pan" to "example_pan"  // String?
 ), null)
 ```
 
@@ -1224,10 +1252,10 @@ val threeDSecureStatus = client.threeDSecureStatus(null)
 | --- | --- | --- | --- |
 | `error` | `Map<String, Any?>?` | No |  |
 | `info` | `Map<String, Any?>?` | No |  |
-| `server_transaction_id` | `String?` | No |  |
+| `serverTransactionID` | `String?` | No |  |
 | `status` | `String?` | No |  |
-| `three_d_secure` | `Map<String, Any?>?` | No |  |
-| `three_d_secure_id` | `String?` | No |  |
+| `threeDSecure` | `Map<String, Any?>?` | No |  |
+| `threeDSecureId` | `String?` | No |  |
 
 ### Operations
 
@@ -1270,17 +1298,17 @@ val transactionDetail = client.transactionDetail(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `Map<String, Any?>?` | Yes |  |
+| `amounts` | `Map<String, Any?>?` | Yes |  |
 | `auth` | `Map<String, Any?>?` | Yes |  |
 | `card` | `Map<String, Any?>?` | No |  |
 | `customer` | `Map<String, Any?>?` | No |  |
 | `description` | `String?` | No |  |
 | `id` | `String?` | No |  |
-| `item` | `List<Any?>?` | No |  |
+| `items` | `List<Any?>?` | No |  |
 | `level2` | `Map<String, Any?>?` | No |  |
 | `level3` | `Map<String, Any?>?` | No |  |
-| `override` | `Map<String, Any?>?` | No |  |
-| `shipping_address` | `Map<String, Any?>?` | Yes |  |
+| `overrides` | `Map<String, Any?>?` | No |  |
+| `shippingAddress` | `Map<String, Any?>?` | Yes |  |
 | `status` | `String?` | Yes |  |
 | `timestamp` | `String?` | No |  |
 | `trace` | `Map<String, Any?>?` | No |  |
@@ -1289,17 +1317,17 @@ val transactionDetail = client.transactionDetail(null)
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1368,7 +1396,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```kotlin
 val result = client.webhook(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "event" to "example_event",  // String?
+    "url" to "example_url"  // String?
 ), null)
 ```
 

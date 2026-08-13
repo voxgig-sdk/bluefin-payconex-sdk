@@ -27,7 +27,7 @@ public:
   }
 
 
-    Value load(const Value& reqmatch, const Value& ctrl) override {
+    SdkEntityPtr load(const Value& reqmatch, const Value& ctrl) override {
       CtxSpec cs;
       cs.setOpname("load");
       cs.ctrlMap = ctrl.is_map() ? ctrl : vmap();
@@ -36,7 +36,7 @@ public:
       cs.reqmatch = reqmatch.is_map() ? reqmatch : vmap();
       CtxPtr ctx = this->utility->makeContext(cs, this->entctx);
   
-      return runOp(ctx, [this, ctx]() {
+      runOp(ctx, [this, ctx]() {
         if (ctx->result) {
           if (ctx->result->resmatch.is_map()) {
             this->match_ = ctx->result->resmatch;
@@ -47,11 +47,17 @@ public:
           }
         }
       });
+  
+      // The operation resolves to THIS entity: runOp has just absorbed the
+      // result into it, and the caller reaches the record through data().
+      // See AGENTS.md "Entity operations return ENTITIES".
+  
+      return this->self();
     }
   
 
 
-    Value list(const Value& reqmatch, const Value& ctrl) override {
+    std::vector<SdkEntityPtr> list(const Value& reqmatch, const Value& ctrl) override {
       CtxSpec cs;
       cs.setOpname("list");
       cs.ctrlMap = ctrl.is_map() ? ctrl : vmap();
@@ -60,18 +66,34 @@ public:
       cs.reqmatch = reqmatch.is_map() ? reqmatch : vmap();
       CtxPtr ctx = this->utility->makeContext(cs, this->entctx);
   
-      return runOp(ctx, [this, ctx]() {
+      Value out = runOp(ctx, [this, ctx]() {
         if (ctx->result) {
           if (ctx->result->resmatch.is_map()) {
             this->match_ = ctx->result->resmatch;
           }
         }
       });
+  
+      // `list` resolves to one ENTITY per record. makeResult cannot build them
+      // here - it works in Value, which has no slot for an entity - so the op
+      // does, mirroring what the dynamic targets get from makeResult.
+      std::vector<SdkEntityPtr> items;
+      if (out.is_list()) {
+        for (const auto& entry : *out.as_list()) {
+          SdkEntityPtr ent = std::static_pointer_cast<SdkEntity>(this->make());
+          if (entry.is_map()) {
+            ent->data(entry);
+          }
+          items.push_back(ent);
+        }
+      }
+  
+      return items;
     }
   
 
 
-    Value create(const Value& reqdata, const Value& ctrl) override {
+    SdkEntityPtr create(const Value& reqdata, const Value& ctrl) override {
       CtxSpec cs;
       cs.setOpname("create");
       cs.ctrlMap = ctrl.is_map() ? ctrl : vmap();
@@ -80,7 +102,7 @@ public:
       cs.reqdata = reqdata.is_map() ? reqdata : vmap();
       CtxPtr ctx = this->utility->makeContext(cs, this->entctx);
   
-      return runOp(ctx, [this, ctx]() {
+      runOp(ctx, [this, ctx]() {
         if (ctx->result) {
           if (!is_nullish(ctx->result->resdata)) {
             Value d = Helpers::toMapAny(Struct::clone(ctx->result->resdata));
@@ -88,11 +110,17 @@ public:
           }
         }
       });
+  
+      // The operation resolves to THIS entity: runOp has just absorbed the
+      // result into it, and the caller reaches the record through data().
+      // See AGENTS.md "Entity operations return ENTITIES".
+  
+      return this->self();
     }
   
 
 
-    Value update(const Value& reqdata, const Value& ctrl) override {
+    SdkEntityPtr update(const Value& reqdata, const Value& ctrl) override {
       CtxSpec cs;
       cs.setOpname("update");
       cs.ctrlMap = ctrl.is_map() ? ctrl : vmap();
@@ -101,7 +129,7 @@ public:
       cs.reqdata = reqdata.is_map() ? reqdata : vmap();
       CtxPtr ctx = this->utility->makeContext(cs, this->entctx);
   
-      return runOp(ctx, [this, ctx]() {
+      runOp(ctx, [this, ctx]() {
         if (ctx->result) {
           if (!is_nullish(ctx->result->resdata)) {
             Value d = Helpers::toMapAny(Struct::clone(ctx->result->resdata));
@@ -109,11 +137,17 @@ public:
           }
         }
       });
+  
+      // The operation resolves to THIS entity: runOp has just absorbed the
+      // result into it, and the caller reaches the record through data().
+      // See AGENTS.md "Entity operations return ENTITIES".
+  
+      return this->self();
     }
   
 
 
-    Value remove(const Value& reqmatch, const Value& ctrl) override {
+    SdkEntityPtr remove(const Value& reqmatch, const Value& ctrl) override {
       CtxSpec cs;
       cs.setOpname("remove");
       cs.ctrlMap = ctrl.is_map() ? ctrl : vmap();
@@ -122,13 +156,22 @@ public:
       cs.reqmatch = reqmatch.is_map() ? reqmatch : vmap();
       CtxPtr ctx = this->utility->makeContext(cs, this->entctx);
   
-      return runOp(ctx, [this, ctx]() {
+      runOp(ctx, [this, ctx]() {
         if (ctx->result) {
           if (ctx->result->resmatch.is_map()) {
             this->match_ = ctx->result->resmatch;
           }
         }
       });
+  
+      // The operation resolves to THIS entity: runOp has just absorbed the
+      // result into it, and the caller reaches the record through data().
+      // See AGENTS.md "Entity operations return ENTITIES".
+  
+      // A removed entity keeps its data but is no longer a live record.
+      this->markDeleted();
+  
+      return this->self();
     }
   
 };

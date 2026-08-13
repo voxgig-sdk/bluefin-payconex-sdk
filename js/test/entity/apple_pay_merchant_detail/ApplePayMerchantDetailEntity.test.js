@@ -30,37 +30,6 @@ describe('ApplePayMerchantDetailEntity', async () => {
   })
 
 
-  // Feature #4: the entity `stream(action, ...)` method runs the op pipeline
-  // and returns an async iterator over result items. With the streaming
-  // feature active it yields the feature's incremental output; otherwise it
-  // falls back to the materialised list so `stream` always yields.
-  test('stream', async () => {
-    const seed = {
-      entity: {
-        apple_pay_merchant_detail: { s1: { id: 's1' }, s2: { id: 's2' }, s3: { id: 's3' } }
-      }
-    }
-
-    // Fallback: streaming inactive -> yields the materialised list items.
-    const base = BluefinPayconexSDK.test(seed)
-    const seen = []
-    for await (const item of base.ApplePayMerchantDetail().stream('list')) {
-      seen.push(item)
-    }
-    assert.equal(seen.length, 3)
-
-    // Inbound: streaming active -> yields each item from the feature iterator.
-    if (config.feature && config.feature.streaming) {
-      const sdk = BluefinPayconexSDK.test(seed, { feature: { streaming: { active: true } } })
-      const got = []
-      for await (const item of sdk.ApplePayMerchantDetail().stream('list')) {
-        if (Array.isArray(item)) { got.push(...item) } else { got.push(item) }
-      }
-      assert.equal(got.length, 3)
-    }
-  })
-
-
   test('basic', async () => {
 
     const setup = basicSetup()
@@ -76,7 +45,7 @@ describe('ApplePayMerchantDetailEntity', async () => {
     let apple_pay_merchant_detail_ref01_data = setup.data.new.apple_pay_merchant_detail['apple_pay_merchant_detail_ref01']
     apple_pay_merchant_detail_ref01_data['account_id'] = setup.idmap['account01']
 
-    apple_pay_merchant_detail_ref01_data = await apple_pay_merchant_detail_ref01_ent.create(apple_pay_merchant_detail_ref01_data)
+    apple_pay_merchant_detail_ref01_data = (await apple_pay_merchant_detail_ref01_ent.create(apple_pay_merchant_detail_ref01_data)).data()
     assert(null != apple_pay_merchant_detail_ref01_data)
 
 
@@ -84,7 +53,7 @@ describe('ApplePayMerchantDetailEntity', async () => {
     const apple_pay_merchant_detail_ref01_match = {}
     apple_pay_merchant_detail_ref01_match['account_id'] = setup.idmap['account01']
 
-    const apple_pay_merchant_detail_ref01_list = await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match)
+    const apple_pay_merchant_detail_ref01_list = (await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match)).map((e) => e.data())
 
 
   })

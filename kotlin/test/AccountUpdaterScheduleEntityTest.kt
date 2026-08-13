@@ -40,7 +40,7 @@ class AccountUpdaterScheduleEntityTest {
     }
     Assumptions.assumeFalse(
       setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID JSON to run live",
+      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID JSON to run live",
     )
     val client = setup.client
 
@@ -51,7 +51,7 @@ class AccountUpdaterScheduleEntityTest {
     accountUpdaterScheduleRef01Data["account_id"] = setup.idmap!!["account01"]
 
     val accountUpdaterScheduleRef01DataResult = accountUpdaterScheduleRef01Ent.create(accountUpdaterScheduleRef01Data, null)
-    accountUpdaterScheduleRef01Data = Helpers.toMapAny(accountUpdaterScheduleRef01DataResult) ?: linkedMapOf()
+    accountUpdaterScheduleRef01Data = Helpers.toMapAny(if (accountUpdaterScheduleRef01DataResult is SdkEntity) accountUpdaterScheduleRef01DataResult.data() else accountUpdaterScheduleRef01DataResult) ?: linkedMapOf()
     assertNotNull(accountUpdaterScheduleRef01Data, "expected create result to be a map")
 
   }
@@ -89,25 +89,25 @@ class AccountUpdaterScheduleEntityTest {
           "}]}"))
 
       // Detect ENTID env override before envOverride consumes it.
-      val entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID")
+      val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 
       val envm = linkedMapOf<String, Any?>()
-      envm["BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID"] = idmap
-      envm["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFINPAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID"] = idmap
+      envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
       val env = RunnerSupport.envOverride(envm)
 
-      var idmapResolved = Helpers.toMapAny(env["BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID"])
+      var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
       }
 
-      val live = "TRUE" == env["BLUEFINPAYCONEX_TEST_LIVE"]
+      val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
         val liveOpts = linkedMapOf<String, Any?>()
-        liveOpts["apikey"] = env["BLUEFINPAYCONEX_APIKEY"]
+        liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
         val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
@@ -117,7 +117,7 @@ class AccountUpdaterScheduleEntityTest {
       setup.data = entityData
       setup.idmap = idmapResolved
       setup.env = env
-      setup.explain = "TRUE" == env["BLUEFINPAYCONEX_TEST_EXPLAIN"]
+      setup.explain = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"]
       setup.live = live
       setup.syntheticOnly = live && !idmapOverridden
       setup.now = System.currentTimeMillis()

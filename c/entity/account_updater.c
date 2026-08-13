@@ -14,6 +14,8 @@ typedef struct account_updater_entity {
   voxgig_value* data;     // Map
   voxgig_value* mtch;     // Map
   Context* entctx;
+  // Set once a successful `remove` resolves on this instance.
+  bool deleted;
 } account_updater_entity;
 
 typedef void (*account_updater_postdone_fn)(account_updater_entity* self, Context* ctx);
@@ -24,11 +26,14 @@ static const char* account_updater_get_name(Entity* e);
 static Entity* account_updater_make(Entity* e);
 static voxgig_value* account_updater_data(Entity* e, voxgig_value* args);
 static voxgig_value* account_updater_matchv(Entity* e, voxgig_value* args);
-static voxgig_value* account_updater_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* account_updater_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* account_updater_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* account_updater_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* account_updater_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+// Ops resolve to the ENTITY (`list` to a NULL-terminated array of them).
+static Entity* account_updater_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity** account_updater_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity* account_updater_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* account_updater_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* account_updater_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static void account_updater_mark_deleted(Entity* e);
+static bool account_updater_deleted(Entity* e);
 
 static Context* account_updater_ent_ctx(account_updater_entity* self) {
   return self->entctx;
@@ -236,25 +241,25 @@ static voxgig_value* account_updater_matchv(Entity* e, voxgig_value* args) {
   return voxgig_clone(self->mtch);
 }
 
-static voxgig_value* account_updater_load(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* account_updater_load(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("load", "account_updater");
   return NULL;
 }
 
-static voxgig_value* account_updater_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity** account_updater_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("list", "account_updater");
   return NULL;
 }
 
-static voxgig_value* account_updater_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* account_updater_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("create", "account_updater");
   return NULL;
 }
 
-static voxgig_value* account_updater_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* account_updater_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("update", "account_updater");
   return NULL;
@@ -274,7 +279,7 @@ static void account_updater_remove_postdone(account_updater_entity* self, Contex
   }
 }
 
-static voxgig_value* account_updater_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity* account_updater_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   account_updater_entity* self = (account_updater_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -284,15 +289,38 @@ static voxgig_value* account_updater_remove(Entity* e, voxgig_value* reqmatch, v
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, account_updater_ent_ctx(self));
-  return account_updater_run_op(self, ctx, account_updater_remove_postdone, err);
+  account_updater_run_op(self, ctx, account_updater_remove_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  // A removed entity keeps its data but is no longer a live record.
+  self->deleted = true;
+
+  return e;
 }
 
+
+// `remove` resolves to the entity, marked. The instance KEEPS the data it
+// held - a caller can still read what was deleted - but it is no longer a
+// live record.
+static void account_updater_mark_deleted(Entity* e) {
+  ((account_updater_entity*)e)->deleted = true;
+}
+
+static bool account_updater_deleted(Entity* e) {
+  return ((account_updater_entity*)e)->deleted;
+}
 
 static const EntityVT account_updater_VT = {
   account_updater_get_name,
   account_updater_make,
   account_updater_data,
   account_updater_matchv,
+  account_updater_mark_deleted,
+  account_updater_deleted,
   account_updater_load,
   account_updater_list,
   account_updater_create,

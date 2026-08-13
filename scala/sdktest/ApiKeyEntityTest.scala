@@ -40,7 +40,7 @@ object ApiKeyEntityTest {
           Struct.getpath(entityData, "new.api_key"), "api_key_ref01"))
       apiKeyRef01Data.put("account_id", idmap.get("account01"))
       val apiKeyRef01DataResult = apiKeyRef01Ent.create(apiKeyRef01Data, null)
-      apiKeyRef01Data = Helpers.toMapAny(apiKeyRef01DataResult)
+      apiKeyRef01Data = Helpers.toMapAny(apiKeyRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("api_key.create.map", apiKeyRef01Data != null, "expected create result to be a map")
       rep.check("api_key.create.id", apiKeyRef01Data != null && apiKeyRef01Data.get("id") != null, "expected created entity to have an id")
 
@@ -58,11 +58,11 @@ object ApiKeyEntityTest {
       val apiKeyRef01DataUp0Up = new LinkedHashMap[String, Object]()
       apiKeyRef01DataUp0Up.put("id", apiKeyRef01Data.get("id"))
       apiKeyRef01DataUp0Up.put("account_id", idmap.get("account_id"))
-      val apiKeyRef01MarkdefUp0Name = "expires_at"
+      val apiKeyRef01MarkdefUp0Name = "expiresAt"
       val apiKeyRef01MarkdefUp0Value = "Mark01-api_key_ref01_" + now
       apiKeyRef01DataUp0Up.put(apiKeyRef01MarkdefUp0Name, apiKeyRef01MarkdefUp0Value)
       val apiKeyRef01ResdataUp0Result = apiKeyRef01Ent.update(apiKeyRef01DataUp0Up, null)
-      val apiKeyRef01ResdataUp0 = Helpers.toMapAny(apiKeyRef01ResdataUp0Result)
+      val apiKeyRef01ResdataUp0 = Helpers.toMapAny(apiKeyRef01ResdataUp0Result match { case e: SdkEntity => e.data(); case o => o })
       rep.check("api_key.update.map", apiKeyRef01ResdataUp0 != null, "expected update result to be a map")
       rep.eq("api_key.update.id", apiKeyRef01DataUp0Up.get("id"), apiKeyRef01ResdataUp0.get("id"))
       rep.eq("api_key.update.mark", apiKeyRef01MarkdefUp0Value, apiKeyRef01ResdataUp0.get(apiKeyRef01MarkdefUp0Name))
@@ -71,7 +71,7 @@ object ApiKeyEntityTest {
       val apiKeyRef01MatchDt0 = new LinkedHashMap[String, Object]()
       apiKeyRef01MatchDt0.put("id", apiKeyRef01Data.get("id"))
       val apiKeyRef01DataDt0Loaded = apiKeyRef01Ent.load(apiKeyRef01MatchDt0, null)
-      val apiKeyRef01DataDt0LoadResult = Helpers.toMapAny(apiKeyRef01DataDt0Loaded)
+      val apiKeyRef01DataDt0LoadResult = Helpers.toMapAny(apiKeyRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("api_key.load.map", apiKeyRef01DataDt0LoadResult != null, "expected load result to be a map")
       rep.eq("api_key.load.id", apiKeyRef01Data.get("id"), apiKeyRef01DataDt0LoadResult.get("id"))
 

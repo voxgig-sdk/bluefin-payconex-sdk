@@ -6,7 +6,7 @@ main: kit: entity: transaction_detail: {
 
   fields: [
     {
-      name: "amount"
+      name: "amounts"
       req: true
       type: "`$OBJECT`"
     }
@@ -36,7 +36,7 @@ main: kit: entity: transaction_detail: {
       type: "`$STRING`"
     }
     {
-      name: "item"
+      name: "items"
       req: false
       type: "`$ARRAY`"
     }
@@ -51,12 +51,12 @@ main: kit: entity: transaction_detail: {
       type: "`$OBJECT`"
     }
     {
-      name: "override"
+      name: "overrides"
       req: false
       type: "`$OBJECT`"
     }
     {
-      name: "shipping_address"
+      name: "shippingAddress"
       op: {
         update: {
           req: false

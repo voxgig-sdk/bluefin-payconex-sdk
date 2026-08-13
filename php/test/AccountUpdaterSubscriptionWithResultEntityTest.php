@@ -33,7 +33,7 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
         // The basic flow consumes synthetic IDs from the fixture. In live mode
         // without an *_ENTID env override, those IDs hit the live API and 4xx.
         if (!empty($setup["synthetic_only"])) {
-            $this->markTestSkipped("live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live");
+            $this->markTestSkipped("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live");
             return;
         }
         $client = $setup["client"];
@@ -46,7 +46,7 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
         $account_updater_subscription_with_result_ref01_data["subscription_id"] = $setup["idmap"]["subscription01"];
 
         $account_updater_subscription_with_result_ref01_data_result = $account_updater_subscription_with_result_ref01_ent->create($account_updater_subscription_with_result_ref01_data, null);
-        $account_updater_subscription_with_result_ref01_data = Helpers::to_map($account_updater_subscription_with_result_ref01_data_result);
+        $account_updater_subscription_with_result_ref01_data = Helpers::to_map(is_object($account_updater_subscription_with_result_ref01_data_result) && method_exists($account_updater_subscription_with_result_ref01_data_result, 'data_get') ? $account_updater_subscription_with_result_ref01_data_result->data_get() : $account_updater_subscription_with_result_ref01_data_result);
         $this->assertNotNull($account_updater_subscription_with_result_ref01_data);
         $this->assertNotNull($account_updater_subscription_with_result_ref01_data["id"]);
 
@@ -56,12 +56,12 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
             "account_id" => $setup["idmap"]["account_id"],
         ];
 
-        $account_updater_subscription_with_result_ref01_markdef_up0_name = "created_at";
+        $account_updater_subscription_with_result_ref01_markdef_up0_name = "createdAt";
         $account_updater_subscription_with_result_ref01_markdef_up0_value = "Mark01-account_updater_subscription_with_result_ref01_" . $setup["now"];
         $account_updater_subscription_with_result_ref01_data_up0_up[$account_updater_subscription_with_result_ref01_markdef_up0_name] = $account_updater_subscription_with_result_ref01_markdef_up0_value;
 
         $account_updater_subscription_with_result_ref01_resdata_up0_result = $account_updater_subscription_with_result_ref01_ent->update($account_updater_subscription_with_result_ref01_data_up0_up, null);
-        $account_updater_subscription_with_result_ref01_resdata_up0 = Helpers::to_map($account_updater_subscription_with_result_ref01_resdata_up0_result);
+        $account_updater_subscription_with_result_ref01_resdata_up0 = Helpers::to_map(is_object($account_updater_subscription_with_result_ref01_resdata_up0_result) && method_exists($account_updater_subscription_with_result_ref01_resdata_up0_result, 'data_get') ? $account_updater_subscription_with_result_ref01_resdata_up0_result->data_get() : $account_updater_subscription_with_result_ref01_resdata_up0_result);
         $this->assertNotNull($account_updater_subscription_with_result_ref01_resdata_up0);
         $this->assertEquals($account_updater_subscription_with_result_ref01_resdata_up0["id"], $account_updater_subscription_with_result_ref01_data_up0_up["id"]);
         $this->assertEquals($account_updater_subscription_with_result_ref01_resdata_up0[$account_updater_subscription_with_result_ref01_markdef_up0_name], $account_updater_subscription_with_result_ref01_markdef_up0_value);
@@ -71,7 +71,7 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
             "id" => $account_updater_subscription_with_result_ref01_data["id"],
         ];
         $account_updater_subscription_with_result_ref01_data_dt0_loaded = $account_updater_subscription_with_result_ref01_ent->load($account_updater_subscription_with_result_ref01_match_dt0, null);
-        $account_updater_subscription_with_result_ref01_data_dt0_load_result = Helpers::to_map($account_updater_subscription_with_result_ref01_data_dt0_loaded);
+        $account_updater_subscription_with_result_ref01_data_dt0_load_result = Helpers::to_map(is_object($account_updater_subscription_with_result_ref01_data_dt0_loaded) && method_exists($account_updater_subscription_with_result_ref01_data_dt0_loaded, 'data_get') ? $account_updater_subscription_with_result_ref01_data_dt0_loaded->data_get() : $account_updater_subscription_with_result_ref01_data_dt0_loaded);
         $this->assertNotNull($account_updater_subscription_with_result_ref01_data_dt0_load_result);
         $this->assertEquals($account_updater_subscription_with_result_ref01_data_dt0_load_result["id"], $account_updater_subscription_with_result_ref01_data["id"]);
 
@@ -100,18 +100,18 @@ function account_updater_subscription_with_result_basic_setup($extra)
     // Detect ENTID env override before envOverride consumes it. When live
     // mode is on without a real override, the basic test runs against synthetic
     // IDs from the fixture and 4xx's. Surface this so the test can skip.
-    $entid_env_raw = getenv("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
+    $entid_env_raw = getenv("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
     $idmap_overridden = $entid_env_raw !== false && str_starts_with(trim($entid_env_raw), "{");
 
     $env = Runner::env_override([
-        "BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID" => $idmap,
-        "BLUEFINPAYCONEX_TEST_LIVE" => "FALSE",
-        "BLUEFINPAYCONEX_TEST_EXPLAIN" => "FALSE",
-        "BLUEFINPAYCONEX_APIKEY" => "NONE",
+        "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID" => $idmap,
+        "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
+        "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
+        "BLUEFIN_PAYCONEX_APIKEY" => "NONE",
     ]);
 
     $idmap_resolved = Helpers::to_map(
-        $env["BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"]);
+        $env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"]);
     if ($idmap_resolved === null) {
         $idmap_resolved = Helpers::to_map($idmap);
     }
@@ -119,23 +119,23 @@ function account_updater_subscription_with_result_basic_setup($extra)
         $idmap_resolved["account_id"] = $idmap_resolved["account01"];
     }
 
-    if ($env["BLUEFINPAYCONEX_TEST_LIVE"] === "TRUE") {
+    if ($env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE") {
         $merged_opts = Vs::merge([
             [
-                "apikey" => $env["BLUEFINPAYCONEX_APIKEY"],
+                "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
             ],
             $extra ?? [],
         ]);
         $client = new BluefinPayconexSDK(Helpers::to_map($merged_opts));
     }
 
-    $live = $env["BLUEFINPAYCONEX_TEST_LIVE"] === "TRUE";
+    $live = $env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE";
     return [
         "client" => $client,
         "data" => $entity_data,
         "idmap" => $idmap_resolved,
         "env" => $env,
-        "explain" => $env["BLUEFINPAYCONEX_TEST_EXPLAIN"] === "TRUE",
+        "explain" => $env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] === "TRUE",
         "live" => $live,
         "synthetic_only" => $live && !$idmap_overridden,
         "now" => (int)(microtime(true) * 1000),

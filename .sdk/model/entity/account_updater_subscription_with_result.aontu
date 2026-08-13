@@ -6,7 +6,7 @@ main: kit: entity: account_updater_subscription_with_result: {
 
   fields: [
     {
-      name: "created_at"
+      name: "createdAt"
       req: false
       type: "`$STRING`"
     }
@@ -21,32 +21,32 @@ main: kit: entity: account_updater_subscription_with_result: {
       type: "`$STRING`"
     }
     {
-      name: "period_date"
+      name: "periodDate"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "period_id"
+      name: "periodId"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "record"
+      name: "records"
       req: false
       type: "`$ARRAY`"
     }
     {
-      name: "response_format"
+      name: "responseFormat"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "template_ref"
+      name: "templateRef"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "updated_at"
+      name: "updatedAt"
       req: false
       type: "`$STRING`"
     }

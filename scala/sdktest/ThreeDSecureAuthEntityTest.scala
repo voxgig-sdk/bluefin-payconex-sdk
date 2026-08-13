@@ -43,7 +43,7 @@ object ThreeDSecureAuthEntityTest {
       threeDSecureAuthRef01Data.put("3_d_id", idmap.get("3_d01"))
       threeDSecureAuthRef01Data.put("account_id", idmap.get("account01"))
       val threeDSecureAuthRef01DataResult = threeDSecureAuthRef01Ent.create(threeDSecureAuthRef01Data, null)
-      threeDSecureAuthRef01Data = Helpers.toMapAny(threeDSecureAuthRef01DataResult)
+      threeDSecureAuthRef01Data = Helpers.toMapAny(threeDSecureAuthRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("three_d_secure_auth.create.map", threeDSecureAuthRef01Data != null, "expected create result to be a map")
     }
   }

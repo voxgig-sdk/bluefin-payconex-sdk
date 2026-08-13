@@ -201,10 +201,10 @@ final account_updater_schedule = client.AccountUpdaterSchedule();
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `List<dynamic>` | Yes |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `tokens` | `List<dynamic>` | Yes |  |
 
 ### Operations
 
@@ -215,6 +215,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.AccountUpdaterSchedule().create({
   'account_id': 'example_account_id',  // String
+  'periodId': 'example_periodId',  // String
+  'tokens': <dynamic>[],  // List<dynamic>
 });
 ```
 
@@ -249,35 +251,37 @@ final account_updater_schedule_with_result = client.AccountUpdaterScheduleWithRe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `List<dynamic>` | Yes |  |
-| `created_at` | `String` | Yes |  |
+| `cards` | `List<dynamic>` | Yes |  |
+| `createdAt` | `String` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `String` | No |  |
 | `id` | `String` | Yes |  |
-| `most_recent_update` | `Map<String, dynamic>` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `List<dynamic>` | Yes |  |
+| `mostRecentUpdate` | `Map<String, dynamic>` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `token` | `String` | Yes |  |
+| `tokens` | `List<dynamic>` | Yes |  |
 | `type` | `String` | Yes |  |
-| `updated_at` | `String` | Yes |  |
+| `updatedAt` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -288,6 +292,14 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.AccountUpdaterScheduleWithResult().create({
   'account_id': 'example_account_id',  // String
+  'cards': <dynamic>[],  // List<dynamic>
+  'createdAt': 'example_createdAt',  // String
+  'id': 'example_id',  // String
+  'periodId': 'example_periodId',  // String
+  'token': 'example_token',  // String
+  'tokens': <dynamic>[],  // List<dynamic>
+  'type': 'example_type',  // String
+  'updatedAt': 'example_updatedAt',  // String
 });
 ```
 
@@ -296,7 +308,7 @@ final result = await client.AccountUpdaterScheduleWithResult().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
 
 ```dart
-final results = await client.AccountUpdaterScheduleWithResult().list();
+final results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" });
 for (final account_updater_schedule_with_result in results) {
   print(account_updater_schedule_with_result.data());
 }
@@ -333,15 +345,15 @@ final account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String` | No |  |
+| `createdAt` | `String` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `String` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | No |  |
-| `record` | `List<dynamic>` | No |  |
-| `response_format` | `String` | No |  |
-| `template_ref` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | No |  |
+| `records` | `List<dynamic>` | No |  |
+| `responseFormat` | `String` | No |  |
+| `templateRef` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -407,17 +419,17 @@ final account_updater_update = client.AccountUpdaterUpdate();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No |  |
 | `format` | `String` | No |  |
 | `id` | `String` | No |  |
-| `new_expiry` | `String` | No |  |
-| `new_token` | `String` | No |  |
-| `old_expiry` | `String` | No |  |
-| `old_token` | `String` | No |  |
-| `recurring_schedule` | `List<dynamic>` | No |  |
+| `newExpiry` | `String` | No |  |
+| `newToken` | `String` | No |  |
+| `oldExpiry` | `String` | No |  |
+| `oldToken` | `String` | No |  |
+| `recurringSchedules` | `List<dynamic>` | No |  |
 | `status` | `String` | No |  |
-| `update_id` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `updateId` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -460,28 +472,28 @@ final api_key = client.ApiKey();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `List<dynamic>` | No |  |
+| `accounts` | `List<dynamic>` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `String` | No |  |
-| `expires_in` | `String` | No |  |
+| `expiresAt` | `String` | No |  |
+| `expiresIn` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | No |  |
-| `method` | `List<dynamic>` | No |  |
-| `scope` | `List<dynamic>` | No |  |
+| `methods` | `List<dynamic>` | No |  |
+| `scopes` | `List<dynamic>` | No |  |
 | `secret` | `String` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -501,7 +513,7 @@ final result = await client.ApiKey().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
 
 ```dart
-final results = await client.ApiKey().list();
+final results = await client.ApiKey().list({ account_id: "example" });
 for (final api_key in results) {
   print(api_key.data());
 }
@@ -566,19 +578,19 @@ final apple_pay_merchant_detail = client.ApplePayMerchantDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `List<dynamic>` | Yes |  |
-| `merchant_url` | `String` | Yes |  |
-| `partner_merchant_name` | `String` | No |  |
-| `payconex_account_id` | `String` | Yes |  |
+| `domains` | `List<dynamic>` | Yes |  |
+| `merchantUrl` | `String` | Yes |  |
+| `partnerMerchantName` | `String` | No |  |
+| `payconexAccountId` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -589,6 +601,9 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.ApplePayMerchantDetail().create({
   'account_id': 1,  // int
+  'domains': <dynamic>[],  // List<dynamic>
+  'merchantUrl': 'example_merchantUrl',  // String
+  'payconexAccountId': 'example_payconexAccountId',  // String
 });
 ```
 
@@ -597,7 +612,7 @@ final result = await client.ApplePayMerchantDetail().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
 
 ```dart
-final results = await client.ApplePayMerchantDetail().list();
+final results = await client.ApplePayMerchantDetail().list({ account_id: 1 });
 for (final apple_pay_merchant_detail in results) {
   print(apple_pay_merchant_detail.data());
 }
@@ -634,16 +649,17 @@ final apple_pay_session = client.ApplePaySession();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String` | No |  |
 | `display_name` | `String` | No |  |
-| `domain_name` | `String` | No |  |
-| `epoch_timestamp` | `int` | No |  |
-| `expires_at` | `int` | No |  |
-| `merchant_identifier` | `String` | No |  |
-| `merchant_session_identifier` | `String` | No |  |
+| `domainName` | `String` | No |  |
+| `epochTimestamp` | `int` | No |  |
+| `expiresAt` | `int` | No |  |
+| `merchantIdentifier` | `String` | No |  |
+| `merchantSessionIdentifier` | `String` | No |  |
 | `nonce` | `int` | No |  |
-| `operational_analytics_identifier` | `String` | No |  |
+| `operationalAnalyticsIdentifier` | `String` | No |  |
 | `referrer` | `String` | Yes |  |
-| `retry` | `int` | No |  |
+| `retries` | `int` | No |  |
 | `signature` | `String` | No |  |
 
 ### Operations
@@ -655,6 +671,7 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.ApplePaySession().create({
   'account_id': 1,  // int
+  'referrer': 'example_referrer',  // String
 });
 ```
 
@@ -712,7 +729,7 @@ final result = await client.DynamicDescriptor().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
 
 ```dart
-final results = await client.DynamicDescriptor().list();
+final results = await client.DynamicDescriptor().list({ account_id: "example" });
 for (final dynamic_descriptor in results) {
   print(dynamic_descriptor.data());
 }
@@ -780,12 +797,12 @@ final i_frame_create_instance = client.IFrameCreateInstance();
 | `amount` | `String` | No |  |
 | `currency` | `String` | No |  |
 | `customer` | `Map<String, dynamic>` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `String` | Yes |  |
 | `language` | `String` | No |  |
 | `reference` | `String` | No |  |
 | `timeout` | `num` | No |  |
-| `token` | `List<dynamic>` | No |  |
+| `tokens` | `List<dynamic>` | No |  |
 
 ### Operations
 
@@ -797,6 +814,7 @@ Create a new entity with the given data. Returns the created entity data and thr
 final result = await client.IFrameCreateInstance().create({
   'account_id': 'example_account_id',  // String
   'payment_iframe_id': 'example_payment_iframe_id',  // String
+  'label': 'example_label',  // String
 });
 ```
 
@@ -868,11 +886,11 @@ final iframe = client.Iframe();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `Map<String, dynamic>` | No |  |
-| `allowed_parent_domain` | `List<dynamic>` | Yes |  |
-| `allowed_payment_method` | `List<dynamic>` | Yes |  |
-| `card_setting` | `Map<String, dynamic>` | No |  |
-| `click_to_pay_setting` | `Map<String, dynamic>` | No |  |
+| `achSettings` | `Map<String, dynamic>` | No |  |
+| `allowedParentDomains` | `List<dynamic>` | Yes |  |
+| `allowedPaymentMethods` | `List<dynamic>` | Yes |  |
+| `cardSettings` | `Map<String, dynamic>` | No |  |
+| `clickToPaySettings` | `Map<String, dynamic>` | No |  |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | Yes |  |
@@ -883,11 +901,11 @@ final iframe = client.Iframe();
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -903,6 +921,9 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.Iframe().create({
   'account_id': 'example_account_id',  // String
+  'allowedParentDomains': <dynamic>[],  // List<dynamic>
+  'allowedPaymentMethods': <dynamic>[],  // List<dynamic>
+  'label': 'example_label',  // String
 });
 ```
 
@@ -911,7 +932,7 @@ final result = await client.Iframe().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
 
 ```dart
-final results = await client.Iframe().list();
+final results = await client.Iframe().list({ account_id: "example" });
 for (final iframe in results) {
   print(iframe.data());
 }
@@ -970,10 +991,10 @@ final init = client.Init();
 | --- | --- | --- | --- |
 | `customer` | `Map<String, dynamic>` | No |  |
 | `description` | `String` | No |  |
-| `item` | `List<dynamic>` | No |  |
+| `items` | `List<dynamic>` | No |  |
 | `level2` | `Map<String, dynamic>` | No |  |
 | `level3` | `Map<String, dynamic>` | No |  |
-| `shipping_address` | `Map<String, dynamic>` | Yes |  |
+| `shippingAddress` | `Map<String, dynamic>` | Yes |  |
 | `trace` | `Map<String, dynamic>` | No |  |
 
 ### Operations
@@ -985,6 +1006,7 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.Init().create({
   'account_id': 'example_account_id',  // String
+  'shippingAddress': <String, dynamic>{},  // Map<String, dynamic>
 });
 ```
 
@@ -1108,15 +1130,15 @@ final three_d_secure_auth = client.ThreeDSecureAuth();
 | --- | --- | --- | --- |
 | `browser` | `Map<String, dynamic>` | Yes |  |
 | `card` | `Map<String, dynamic>` | Yes |  |
-| `challenge` | `Map<String, dynamic>` | No |  |
 | `customer` | `Map<String, dynamic>` | No |  |
+| `form` | `dynamic` | No |  |
 | `purchase` | `Map<String, dynamic>` | Yes |  |
-| `server_transaction_id` | `String` | No |  |
+| `responseCode` | `String` | No |  |
+| `responseMessage` | `String` | No |  |
 | `shipping` | `Map<String, dynamic>` | Yes |  |
-| `status` | `String` | No |  |
-| `three_d_secure_challenge_indicator` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `Map<String, dynamic>` | No |  |
+| `transactionID` | `String` | No |  |
 
 ### Operations
 
@@ -1128,6 +1150,10 @@ Create a new entity with the given data. Returns the created entity data and thr
 final result = await client.ThreeDSecureAuth().create({
   '3_d_id': 'example_3_d_id',  // String
   'account_id': 'example_account_id',  // String
+  'browser': <String, dynamic>{},  // Map<String, dynamic>
+  'card': <String, dynamic>{},  // Map<String, dynamic>
+  'purchase': <String, dynamic>{},  // Map<String, dynamic>
+  'shipping': <String, dynamic>{},  // Map<String, dynamic>
 });
 ```
 
@@ -1162,16 +1188,16 @@ final three_d_secure_browser_init = client.ThreeDSecureBrowserInit();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String` | No |  |
-| `acs_url` | `String` | No |  |
+| `acsResultUrl` | `String` | No |  |
+| `acsUrl` | `String` | No |  |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes |  |
 | `pan` | `String` | Yes |  |
-| `payment_details_reference` | `String` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure_data` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureData` | `String` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1182,6 +1208,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.ThreeDSecureBrowserInit().create({
   'account_id': 'example_account_id',  // String
+  'expiry': 'example_expiry',  // String
+  'pan': 'example_pan',  // String
 });
 ```
 
@@ -1218,10 +1246,10 @@ final three_d_secure_status = client.ThreeDSecureStatus();
 | --- | --- | --- | --- |
 | `error` | `Map<String, dynamic>` | No |  |
 | `info` | `Map<String, dynamic>` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure` | `Map<String, dynamic>` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecure` | `Map<String, dynamic>` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1264,17 +1292,17 @@ final transaction_detail = client.TransactionDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `Map<String, dynamic>` | Yes |  |
+| `amounts` | `Map<String, dynamic>` | Yes |  |
 | `auth` | `Map<String, dynamic>` | Yes |  |
 | `card` | `Map<String, dynamic>` | No |  |
 | `customer` | `Map<String, dynamic>` | No |  |
 | `description` | `String` | No |  |
 | `id` | `String` | No |  |
-| `item` | `List<dynamic>` | No |  |
+| `items` | `List<dynamic>` | No |  |
 | `level2` | `Map<String, dynamic>` | No |  |
 | `level3` | `Map<String, dynamic>` | No |  |
-| `override` | `Map<String, dynamic>` | No |  |
-| `shipping_address` | `Map<String, dynamic>` | Yes |  |
+| `overrides` | `Map<String, dynamic>` | No |  |
+| `shippingAddress` | `Map<String, dynamic>` | Yes |  |
 | `status` | `String` | Yes |  |
 | `timestamp` | `String` | No |  |
 | `trace` | `Map<String, dynamic>` | No |  |
@@ -1283,17 +1311,17 @@ final transaction_detail = client.TransactionDetail();
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1364,6 +1392,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```dart
 final result = await client.Webhook().create({
   'account_id': 'example_account_id',  // String
+  'event': 'example_event',  // String
+  'url': 'example_url',  // String
 });
 ```
 
@@ -1372,7 +1402,7 @@ final result = await client.Webhook().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
 
 ```dart
-final results = await client.Webhook().list();
+final results = await client.Webhook().list({ account_id: "example" });
 for (final webhook in results) {
   print(webhook.data());
 }

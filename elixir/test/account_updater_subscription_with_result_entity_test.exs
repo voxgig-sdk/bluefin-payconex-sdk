@@ -34,7 +34,8 @@ defmodule BluefinPayconex.AccountUpdaterSubscriptionWithResultEntityTest do
     if id != nil do
       sdk = mk_sdk()
       ent = BluefinPayconex.account_updater_subscription_with_result(sdk)
-      rec = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(ent, S.jm(["id", id]))
+      loaded = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(ent, S.jm(["id", id]))
+      rec = BluefinPayconex.EntityBase.data_get(loaded)
       assert S.ismap(rec)
       assert S.getprop(rec, "id") == id
     end
@@ -43,7 +44,8 @@ defmodule BluefinPayconex.AccountUpdaterSubscriptionWithResultEntityTest do
   test "should create then read back" do
     sdk = BluefinPayconex.test(S.jm(["entity", S.jm(["account_updater_subscription_with_result", S.jm([])])]))
     ent = BluefinPayconex.account_updater_subscription_with_result(sdk)
-    made = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.create(ent, S.jm(["name", "test-create"]))
+    created = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.create(ent, S.jm(["name", "test-create"]))
+    made = BluefinPayconex.EntityBase.data_get(created)
     assert S.ismap(made)
     assert S.getprop(made, "id") != nil
   end

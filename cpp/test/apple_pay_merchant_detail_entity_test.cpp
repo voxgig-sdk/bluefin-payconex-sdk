@@ -38,15 +38,15 @@ static ApplePayMerchantDetailSetup apple_pay_merchant_detail_basic_setup(const V
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   ApplePayMerchantDetailSetup s;
   s.client = client;
@@ -64,6 +64,7 @@ static void apple_pay_merchant_detail_entity_instance() {
   auto ent = testsdk->apple_pay_merchant_detail();
   ASSERT_EQ(ent->getName(), std::string("apple_pay_merchant_detail"), "entity name");
 }
+
 
 static void apple_pay_merchant_detail_entity_stream() {
   // stream() runs the list op through the full pipeline and returns the
@@ -101,7 +102,7 @@ static void apple_pay_merchant_detail_entity_basic() {
   if (!apple_pay_merchant_detail_ref01_data.is_map()) apple_pay_merchant_detail_ref01_data = vmap();
   setp(apple_pay_merchant_detail_ref01_data, "account_id", getp(setup.idmap, "account01"));
   {
-    Value apple_pay_merchant_detail_ref01_data_result = apple_pay_merchant_detail_ref01_ent->create(Struct::clone(apple_pay_merchant_detail_ref01_data), Value::undef());
+    Value apple_pay_merchant_detail_ref01_data_result = apple_pay_merchant_detail_ref01_ent->create(Struct::clone(apple_pay_merchant_detail_ref01_data), Value::undef())->data();
     apple_pay_merchant_detail_ref01_data = Helpers::toMapAny(apple_pay_merchant_detail_ref01_data_result);
     if (!apple_pay_merchant_detail_ref01_data.is_map()) apple_pay_merchant_detail_ref01_data = vmap();
     ASSERT_TRUE(apple_pay_merchant_detail_ref01_data.is_map(), "expected create result to be a map");
@@ -110,7 +111,10 @@ static void apple_pay_merchant_detail_entity_basic() {
   // LIST
   Value apple_pay_merchant_detail_ref01_match = vmap();
   setp(apple_pay_merchant_detail_ref01_match, "account_id", getp(setup.idmap, "account01"));
-  Value apple_pay_merchant_detail_ref01_list = apple_pay_merchant_detail_ref01_ent->list(Struct::clone(apple_pay_merchant_detail_ref01_match), Value::undef());
+  auto apple_pay_merchant_detail_ref01_list_ents = apple_pay_merchant_detail_ref01_ent->list(Struct::clone(apple_pay_merchant_detail_ref01_match), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value apple_pay_merchant_detail_ref01_list = vlist();
+  for (const auto& e : apple_pay_merchant_detail_ref01_list_ents) { apple_pay_merchant_detail_ref01_list.as_list()->push_back(e->data()); }
   ASSERT_TRUE(apple_pay_merchant_detail_ref01_list.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(apple_pay_merchant_detail_ref01_list), vmap({{"id", getp(apple_pay_merchant_detail_ref01_data, "id")}}));

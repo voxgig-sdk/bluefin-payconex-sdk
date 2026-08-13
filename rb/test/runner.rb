@@ -23,8 +23,8 @@ module BluefinPayconexTestRunner
   end
 
   def self.env_override(m)
-    live = getenv("BLUEFINPAYCONEX_TEST_LIVE")
-    override = getenv("BLUEFINPAYCONEX_TEST_OVERRIDE")
+    live = getenv("BLUEFIN_PAYCONEX_TEST_LIVE")
+    override = getenv("BLUEFIN_PAYCONEX_TEST_OVERRIDE")
 
     if live == "TRUE" || override == "TRUE"
       m.each_key do |key|
@@ -44,8 +44,8 @@ module BluefinPayconexTestRunner
       end
     end
 
-    explain = getenv("BLUEFINPAYCONEX_TEST_EXPLAIN")
-    m["BLUEFINPAYCONEX_TEST_EXPLAIN"] = explain if explain && !explain.empty?
+    explain = getenv("BLUEFIN_PAYCONEX_TEST_EXPLAIN")
+    m["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = explain if explain && !explain.empty?
 
     m
   end

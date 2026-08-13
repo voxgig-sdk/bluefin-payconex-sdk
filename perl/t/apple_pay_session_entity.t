@@ -33,7 +33,7 @@ BASIC_FLOW: {
   # The basic flow consumes synthetic IDs from the fixture. In live mode
   # without an *_ENTID env override, those IDs hit the live API and 4xx.
   if ($setup->{synthetic_only}) {
-    note('live entity test uses synthetic IDs from fixture - set BLUEFINPAYCONEX_TEST_APPLE_PAY_SESSION_ENTID JSON to run live');
+    note('live entity test uses synthetic IDs from fixture - set BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID JSON to run live');
     pass('apple_pay_session: basic flow skipped (synthetic IDs only)');
     last BASIC_FLOW;
   }
@@ -47,7 +47,7 @@ BASIC_FLOW: {
   $V{apple_pay_session_ref01_data}{'account_id'} = $setup->{idmap}{'account01'};
 
   $V{apple_pay_session_ref01_data_result} = $V{apple_pay_session_ref01_ent}->create($V{apple_pay_session_ref01_data}, undef);
-  $V{apple_pay_session_ref01_data} = BluefinPayconexHelpers::to_map($V{apple_pay_session_ref01_data_result});
+  $V{apple_pay_session_ref01_data} = BluefinPayconexHelpers::to_map(ref($V{apple_pay_session_ref01_data_result}) && $V{apple_pay_session_ref01_data_result}->can('data_get') ? $V{apple_pay_session_ref01_data_result}->data_get : $V{apple_pay_session_ref01_data_result});
   ok(defined $V{apple_pay_session_ref01_data}, 'apple_pay_session create: data');
 
 }
@@ -84,38 +84,38 @@ sub apple_pay_session_basic_setup {
   # mode is on without a real override, the basic test runs against
   # synthetic IDs from the fixture and 4xx's. Surface this so the test can
   # skip.
-  my $entid_env_raw = $ENV{'BLUEFINPAYCONEX_TEST_APPLE_PAY_SESSION_ENTID'};
+  my $entid_env_raw = $ENV{'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID'};
   my $idmap_overridden = (defined $entid_env_raw && $entid_env_raw =~ /^\s*\{/) ? 1 : 0;
 
   my $env = BluefinPayconexTestRunner::env_override({
-    'BLUEFINPAYCONEX_TEST_APPLE_PAY_SESSION_ENTID' => $idmap,
-    'BLUEFINPAYCONEX_TEST_LIVE' => 'FALSE',
-    'BLUEFINPAYCONEX_TEST_EXPLAIN' => 'FALSE',
-    'BLUEFINPAYCONEX_APIKEY' => 'NONE',
+    'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID' => $idmap,
+    'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
+    'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
+    'BLUEFIN_PAYCONEX_APIKEY' => 'NONE',
   });
 
-  my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFINPAYCONEX_TEST_APPLE_PAY_SESSION_ENTID'});
+  my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID'});
   if (!defined $idmap_resolved) {
     $idmap_resolved = BluefinPayconexHelpers::to_map($idmap);
   }
 
-  if ((($env->{'BLUEFINPAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
+  if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
     my $merged_opts = Voxgig::Struct::merge([
       {
-        'apikey' => $env->{'BLUEFINPAYCONEX_APIKEY'},
+        'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);
     $client = BluefinPayconexSDK->new(BluefinPayconexHelpers::to_map($merged_opts));
   }
 
-  my $live = ((($env->{'BLUEFINPAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
+  my $live = ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
   return {
     'client' => $client,
     'data' => $entity_data,
     'idmap' => $idmap_resolved,
     'env' => $env,
-    'explain' => ((($env->{'BLUEFINPAYCONEX_TEST_EXPLAIN'}) || '') eq 'TRUE') ? 1 : 0,
+    'explain' => ((($env->{'BLUEFIN_PAYCONEX_TEST_EXPLAIN'}) || '') eq 'TRUE') ? 1 : 0,
     'live' => $live,
     'synthetic_only' => ($live && !$idmap_overridden) ? 1 : 0,
     'now' => BluefinPayconexHelpers::now_ms(),

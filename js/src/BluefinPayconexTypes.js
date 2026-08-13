@@ -20,31 +20,37 @@
 /**
  * @typedef {Object} AccountUpdaterSchedule
  * @property {boolean} [enabled]
- * @property {string} [period_date]
- * @property {string} period_id
- * @property {string} [response_format]
- * @property {Array} token
+ * @property {string} [periodDate]
+ * @property {string} periodId
+ * @property {string} [responseFormat]
+ * @property {Array} tokens
  */
 
 /**
  * @typedef {Object} AccountUpdaterScheduleCreateData
  * @property {string} account_id
+ * @property {boolean} [enabled]
+ * @property {string} [periodDate]
+ * @property {string} periodId
+ * @property {string} [responseFormat]
+ * @property {Array} tokens
  */
 
 /**
  * @typedef {Object} AccountUpdaterScheduleWithResult
- * @property {Array} card
- * @property {string} created_at
+ * @property {Array} cards
+ * @property {string} createdAt
  * @property {boolean} [enabled]
  * @property {string} [expiry]
  * @property {string} id
- * @property {Object} [most_recent_update]
- * @property {string} [period_date]
- * @property {string} period_id
- * @property {string} [response_format]
- * @property {Array} token
+ * @property {Object} [mostRecentUpdate]
+ * @property {string} [periodDate]
+ * @property {string} periodId
+ * @property {string} [responseFormat]
+ * @property {string} token
+ * @property {Array} tokens
  * @property {string} type
- * @property {string} updated_at
+ * @property {string} updatedAt
  */
 
 /**
@@ -56,19 +62,32 @@
 /**
  * @typedef {Object} AccountUpdaterScheduleWithResultCreateData
  * @property {string} account_id
+ * @property {Array} cards
+ * @property {string} createdAt
+ * @property {boolean} [enabled]
+ * @property {string} [expiry]
+ * @property {string} id
+ * @property {Object} [mostRecentUpdate]
+ * @property {string} [periodDate]
+ * @property {string} periodId
+ * @property {string} [responseFormat]
+ * @property {string} token
+ * @property {Array} tokens
+ * @property {string} type
+ * @property {string} updatedAt
  */
 
 /**
  * @typedef {Object} AccountUpdaterSubscriptionWithResult
- * @property {string} [created_at]
+ * @property {string} [createdAt]
  * @property {boolean} [enabled]
  * @property {string} [id]
- * @property {string} [period_date]
- * @property {string} [period_id]
- * @property {Array} [record]
- * @property {string} [response_format]
- * @property {string} [template_ref]
- * @property {string} [updated_at]
+ * @property {string} [periodDate]
+ * @property {string} [periodId]
+ * @property {Array} [records]
+ * @property {string} [responseFormat]
+ * @property {string} [templateRef]
+ * @property {string} [updatedAt]
  */
 
 /**
@@ -81,27 +100,45 @@
  * @typedef {Object} AccountUpdaterSubscriptionWithResultCreateData
  * @property {string} account_id
  * @property {string} subscription_id
+ * @property {string} [createdAt]
+ * @property {boolean} [enabled]
+ * @property {string} [id]
+ * @property {string} [periodDate]
+ * @property {string} [periodId]
+ * @property {Array} [records]
+ * @property {string} [responseFormat]
+ * @property {string} [templateRef]
+ * @property {string} [updatedAt]
  */
 
 /**
  * @typedef {Object} AccountUpdaterSubscriptionWithResultUpdateData
  * @property {string} account_id
  * @property {string} subscription_id
+ * @property {string} [createdAt]
+ * @property {boolean} [enabled]
+ * @property {string} [id]
+ * @property {string} [periodDate]
+ * @property {string} [periodId]
+ * @property {Array} [records]
+ * @property {string} [responseFormat]
+ * @property {string} [templateRef]
+ * @property {string} [updatedAt]
  */
 
 /**
  * @typedef {Object} AccountUpdaterUpdate
- * @property {string} [account_updater_schedule_record_id]
+ * @property {string} [accountUpdaterScheduleRecordId]
  * @property {string} [format]
  * @property {string} [id]
- * @property {string} [new_expiry]
- * @property {string} [new_token]
- * @property {string} [old_expiry]
- * @property {string} [old_token]
- * @property {Array} [recurring_schedule]
+ * @property {string} [newExpiry]
+ * @property {string} [newToken]
+ * @property {string} [oldExpiry]
+ * @property {string} [oldToken]
+ * @property {Array} [recurringSchedules]
  * @property {string} [status]
- * @property {string} [update_id]
- * @property {string} [updated_at]
+ * @property {string} [updateId]
+ * @property {string} [updatedAt]
  */
 
 /**
@@ -112,14 +149,14 @@
 
 /**
  * @typedef {Object} ApiKey
- * @property {Array} [account]
+ * @property {Array} [accounts]
  * @property {boolean} [enabled]
- * @property {string} [expires_at]
- * @property {string} [expires_in]
+ * @property {string} [expiresAt]
+ * @property {string} [expiresIn]
  * @property {string} [id]
  * @property {string} [label]
- * @property {Array} [method]
- * @property {Array} [scope]
+ * @property {Array} [methods]
+ * @property {Array} [scopes]
  * @property {string} [secret]
  */
 
@@ -137,12 +174,29 @@
 /**
  * @typedef {Object} ApiKeyCreateData
  * @property {string} account_id
+ * @property {Array} [accounts]
+ * @property {boolean} [enabled]
+ * @property {string} [expiresAt]
+ * @property {string} [expiresIn]
+ * @property {string} [id]
+ * @property {string} [label]
+ * @property {Array} [methods]
+ * @property {Array} [scopes]
+ * @property {string} [secret]
  */
 
 /**
  * @typedef {Object} ApiKeyUpdateData
  * @property {string} account_id
  * @property {string} id
+ * @property {Array} [accounts]
+ * @property {boolean} [enabled]
+ * @property {string} [expiresAt]
+ * @property {string} [expiresIn]
+ * @property {string} [label]
+ * @property {Array} [methods]
+ * @property {Array} [scopes]
+ * @property {string} [secret]
  */
 
 /**
@@ -153,10 +207,10 @@
 
 /**
  * @typedef {Object} ApplePayMerchantDetail
- * @property {Array} domain
- * @property {string} merchant_url
- * @property {string} [partner_merchant_name]
- * @property {string} payconex_account_id
+ * @property {Array} domains
+ * @property {string} merchantUrl
+ * @property {string} [partnerMerchantName]
+ * @property {string} payconexAccountId
  */
 
 /**
@@ -167,26 +221,43 @@
 /**
  * @typedef {Object} ApplePayMerchantDetailCreateData
  * @property {number} account_id
+ * @property {Array} domains
+ * @property {string} merchantUrl
+ * @property {string} [partnerMerchantName]
+ * @property {string} payconexAccountId
  */
 
 /**
  * @typedef {Object} ApplePaySession
+ * @property {string} [displayName]
  * @property {string} [display_name]
- * @property {string} [domain_name]
- * @property {number} [epoch_timestamp]
- * @property {number} [expires_at]
- * @property {string} [merchant_identifier]
- * @property {string} [merchant_session_identifier]
+ * @property {string} [domainName]
+ * @property {number} [epochTimestamp]
+ * @property {number} [expiresAt]
+ * @property {string} [merchantIdentifier]
+ * @property {string} [merchantSessionIdentifier]
  * @property {number} [nonce]
- * @property {string} [operational_analytics_identifier]
+ * @property {string} [operationalAnalyticsIdentifier]
  * @property {string} referrer
- * @property {number} [retry]
+ * @property {number} [retries]
  * @property {string} [signature]
  */
 
 /**
  * @typedef {Object} ApplePaySessionCreateData
  * @property {number} account_id
+ * @property {string} [displayName]
+ * @property {string} [display_name]
+ * @property {string} [domainName]
+ * @property {number} [epochTimestamp]
+ * @property {number} [expiresAt]
+ * @property {string} [merchantIdentifier]
+ * @property {string} [merchantSessionIdentifier]
+ * @property {number} [nonce]
+ * @property {string} [operationalAnalyticsIdentifier]
+ * @property {string} referrer
+ * @property {number} [retries]
+ * @property {string} [signature]
  */
 
 /**
@@ -212,12 +283,21 @@
 /**
  * @typedef {Object} DynamicDescriptorCreateData
  * @property {string} account_id
+ * @property {string} [city]
+ * @property {string} [descriptor]
+ * @property {string} [id]
+ * @property {string} [name]
+ * @property {string} [state]
  */
 
 /**
  * @typedef {Object} DynamicDescriptorUpdateData
  * @property {string} account_id
  * @property {string} id
+ * @property {string} [city]
+ * @property {string} [descriptor]
+ * @property {string} [name]
+ * @property {string} [state]
  */
 
 /**
@@ -231,18 +311,27 @@
  * @property {string} [amount]
  * @property {string} [currency]
  * @property {Object} [customer]
- * @property {boolean} [initialize_transaction]
+ * @property {boolean} [initializeTransaction]
  * @property {string} label
  * @property {string} [language]
  * @property {string} [reference]
  * @property {number} [timeout]
- * @property {Array} [token]
+ * @property {Array} [tokens]
  */
 
 /**
  * @typedef {Object} IFrameCreateInstanceCreateData
  * @property {string} account_id
  * @property {string} payment_iframe_id
+ * @property {string} [amount]
+ * @property {string} [currency]
+ * @property {Object} [customer]
+ * @property {boolean} [initializeTransaction]
+ * @property {string} label
+ * @property {string} [language]
+ * @property {string} [reference]
+ * @property {number} [timeout]
+ * @property {Array} [tokens]
  */
 
 /**
@@ -258,11 +347,11 @@
 
 /**
  * @typedef {Object} Iframe
- * @property {Object} [ach_setting]
- * @property {Array} allowed_parent_domain
- * @property {Array} allowed_payment_method
- * @property {Object} [card_setting]
- * @property {Object} [click_to_pay_setting]
+ * @property {Object} [achSettings]
+ * @property {Array} allowedParentDomains
+ * @property {Array} allowedPaymentMethods
+ * @property {Object} [cardSettings]
+ * @property {Object} [clickToPaySettings]
  * @property {string} [currency]
  * @property {string} [id]
  * @property {string} label
@@ -284,28 +373,55 @@
 /**
  * @typedef {Object} IframeCreateData
  * @property {string} account_id
+ * @property {Object} [achSettings]
+ * @property {Array} allowedParentDomains
+ * @property {Array} allowedPaymentMethods
+ * @property {Object} [cardSettings]
+ * @property {Object} [clickToPaySettings]
+ * @property {string} [currency]
+ * @property {string} [id]
+ * @property {string} label
+ * @property {string} [language]
+ * @property {number} [timeout]
  */
 
 /**
  * @typedef {Object} IframeUpdateData
  * @property {string} account_id
  * @property {string} iframe_id
+ * @property {Object} [achSettings]
+ * @property {Array} [allowedParentDomains]
+ * @property {Array} [allowedPaymentMethods]
+ * @property {Object} [cardSettings]
+ * @property {Object} [clickToPaySettings]
+ * @property {string} [currency]
+ * @property {string} [id]
+ * @property {string} [label]
+ * @property {string} [language]
+ * @property {number} [timeout]
  */
 
 /**
  * @typedef {Object} Init
  * @property {Object} [customer]
  * @property {string} [description]
- * @property {Array} [item]
+ * @property {Array} [items]
  * @property {Object} [level2]
  * @property {Object} [level3]
- * @property {Object} shipping_address
+ * @property {Object} shippingAddress
  * @property {Object} [trace]
  */
 
 /**
  * @typedef {Object} InitCreateData
  * @property {string} account_id
+ * @property {Object} [customer]
+ * @property {string} [description]
+ * @property {Array} [items]
+ * @property {Object} [level2]
+ * @property {Object} [level3]
+ * @property {Object} shippingAddress
+ * @property {Object} [trace]
  */
 
 /**
@@ -340,50 +456,71 @@
  * @typedef {Object} ThreeDSecureAuth
  * @property {Object} browser
  * @property {Object} card
- * @property {Object} [challenge]
  * @property {Object} [customer]
+ * @property {*} [form]
  * @property {Object} purchase
- * @property {string} [server_transaction_id]
+ * @property {string} [responseCode]
+ * @property {string} [responseMessage]
  * @property {Object} shipping
- * @property {string} [status]
- * @property {string} [three_d_secure_challenge_indicator]
- * @property {string} [three_d_secure_id]
+ * @property {string} [threeDSecureChallengeIndicator]
  * @property {Object} [trace]
+ * @property {string} [transactionID]
  */
 
 /**
  * @typedef {Object} ThreeDSecureAuthCreateData
  * @property {string} "3_d_id"
  * @property {string} account_id
+ * @property {Object} browser
+ * @property {Object} card
+ * @property {Object} [customer]
+ * @property {*} [form]
+ * @property {Object} purchase
+ * @property {string} [responseCode]
+ * @property {string} [responseMessage]
+ * @property {Object} shipping
+ * @property {string} [threeDSecureChallengeIndicator]
+ * @property {Object} [trace]
+ * @property {string} [transactionID]
  */
 
 /**
  * @typedef {Object} ThreeDSecureBrowserInit
- * @property {string} [acs_result_url]
- * @property {string} [acs_url]
+ * @property {string} [acsResultUrl]
+ * @property {string} [acsUrl]
  * @property {string} [cvv]
  * @property {string} expiry
  * @property {string} pan
- * @property {string} [payment_details_reference]
- * @property {string} [server_transaction_id]
+ * @property {string} [paymentDetailsReference]
+ * @property {string} [serverTransactionID]
  * @property {string} [status]
- * @property {string} [three_d_secure_data]
- * @property {string} [three_d_secure_id]
+ * @property {string} [threeDSecureData]
+ * @property {string} [threeDSecureId]
  */
 
 /**
  * @typedef {Object} ThreeDSecureBrowserInitCreateData
  * @property {string} account_id
+ * @property {string} [acsResultUrl]
+ * @property {string} [acsUrl]
+ * @property {string} [cvv]
+ * @property {string} expiry
+ * @property {string} pan
+ * @property {string} [paymentDetailsReference]
+ * @property {string} [serverTransactionID]
+ * @property {string} [status]
+ * @property {string} [threeDSecureData]
+ * @property {string} [threeDSecureId]
  */
 
 /**
  * @typedef {Object} ThreeDSecureStatus
  * @property {Object} [error]
  * @property {Object} [info]
- * @property {string} [server_transaction_id]
+ * @property {string} [serverTransactionID]
  * @property {string} [status]
- * @property {Object} [three_d_secure]
- * @property {string} [three_d_secure_id]
+ * @property {Object} [threeDSecure]
+ * @property {string} [threeDSecureId]
  */
 
 /**
@@ -394,17 +531,17 @@
 
 /**
  * @typedef {Object} TransactionDetail
- * @property {Object} amount
+ * @property {Object} amounts
  * @property {Object} auth
  * @property {Object} [card]
  * @property {Object} [customer]
  * @property {string} [description]
  * @property {string} [id]
- * @property {Array} [item]
+ * @property {Array} [items]
  * @property {Object} [level2]
  * @property {Object} [level3]
- * @property {Object} [override]
- * @property {Object} shipping_address
+ * @property {Object} [overrides]
+ * @property {Object} shippingAddress
  * @property {string} status
  * @property {string} [timestamp]
  * @property {Object} [trace]
@@ -420,6 +557,20 @@
  * @typedef {Object} TransactionDetailUpdateData
  * @property {string} account_id
  * @property {string} transaction_id
+ * @property {Object} [amounts]
+ * @property {Object} [auth]
+ * @property {Object} [card]
+ * @property {Object} [customer]
+ * @property {string} [description]
+ * @property {string} [id]
+ * @property {Array} [items]
+ * @property {Object} [level2]
+ * @property {Object} [level3]
+ * @property {Object} [overrides]
+ * @property {Object} [shippingAddress]
+ * @property {string} [status]
+ * @property {string} [timestamp]
+ * @property {Object} [trace]
  */
 
 /**
@@ -443,12 +594,17 @@
 /**
  * @typedef {Object} WebhookCreateData
  * @property {string} account_id
+ * @property {string} event
+ * @property {string} [id]
+ * @property {string} url
  */
 
 /**
  * @typedef {Object} WebhookUpdateData
  * @property {string} account_id
  * @property {string} id
+ * @property {string} [event]
+ * @property {string} [url]
  */
 
 /**

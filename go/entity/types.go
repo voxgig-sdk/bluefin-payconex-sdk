@@ -6,7 +6,11 @@
 // @voxgig/apidef VALID_CANON). Do not edit by hand.
 package entity
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/voxgig-sdk/bluefin-payconex-sdk/go/core"
+)
 
 // AccountUpdater is the typed data model for the account_updater entity.
 type AccountUpdater struct {
@@ -22,31 +26,37 @@ type AccountUpdaterRemoveMatch struct {
 // AccountUpdaterSchedule is the typed data model for the account_updater_schedule entity.
 type AccountUpdaterSchedule struct {
 	Enabled *bool `json:"enabled,omitempty"`
-	PeriodDate *string `json:"period_date,omitempty"`
-	PeriodId string `json:"period_id"`
-	ResponseFormat *string `json:"response_format,omitempty"`
-	Token []any `json:"token"`
+	PeriodDate *string `json:"periodDate,omitempty"`
+	PeriodId string `json:"periodId"`
+	ResponseFormat *string `json:"responseFormat,omitempty"`
+	Tokens []any `json:"tokens"`
 }
 
 // AccountUpdaterScheduleCreateData is the typed request payload for AccountUpdaterSchedule.CreateTyped.
 type AccountUpdaterScheduleCreateData struct {
 	AccountId string `json:"account_id"`
+	Enabled *bool `json:"enabled,omitempty"`
+	PeriodDate *string `json:"periodDate,omitempty"`
+	PeriodId string `json:"periodId"`
+	ResponseFormat *string `json:"responseFormat,omitempty"`
+	Tokens []any `json:"tokens"`
 }
 
 // AccountUpdaterScheduleWithResult is the typed data model for the account_updater_schedule_with_result entity.
 type AccountUpdaterScheduleWithResult struct {
-	Card []any `json:"card"`
-	CreatedAt string `json:"created_at"`
+	Cards []any `json:"cards"`
+	CreatedAt string `json:"createdAt"`
 	Enabled *bool `json:"enabled,omitempty"`
 	Expiry *string `json:"expiry,omitempty"`
 	Id string `json:"id"`
-	MostRecentUpdate *map[string]any `json:"most_recent_update,omitempty"`
-	PeriodDate *string `json:"period_date,omitempty"`
-	PeriodId string `json:"period_id"`
-	ResponseFormat *string `json:"response_format,omitempty"`
-	Token []any `json:"token"`
+	MostRecentUpdate *map[string]any `json:"mostRecentUpdate,omitempty"`
+	PeriodDate *string `json:"periodDate,omitempty"`
+	PeriodId string `json:"periodId"`
+	ResponseFormat *string `json:"responseFormat,omitempty"`
+	Token string `json:"token"`
+	Tokens []any `json:"tokens"`
 	Type string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
+	UpdatedAt string `json:"updatedAt"`
 }
 
 // AccountUpdaterScheduleWithResultListMatch is the typed request payload for AccountUpdaterScheduleWithResult.ListTyped.
@@ -58,19 +68,32 @@ type AccountUpdaterScheduleWithResultListMatch struct {
 // AccountUpdaterScheduleWithResultCreateData is the typed request payload for AccountUpdaterScheduleWithResult.CreateTyped.
 type AccountUpdaterScheduleWithResultCreateData struct {
 	AccountId string `json:"account_id"`
+	Cards []any `json:"cards"`
+	CreatedAt string `json:"createdAt"`
+	Enabled *bool `json:"enabled,omitempty"`
+	Expiry *string `json:"expiry,omitempty"`
+	Id string `json:"id"`
+	MostRecentUpdate *map[string]any `json:"mostRecentUpdate,omitempty"`
+	PeriodDate *string `json:"periodDate,omitempty"`
+	PeriodId string `json:"periodId"`
+	ResponseFormat *string `json:"responseFormat,omitempty"`
+	Token string `json:"token"`
+	Tokens []any `json:"tokens"`
+	Type string `json:"type"`
+	UpdatedAt string `json:"updatedAt"`
 }
 
 // AccountUpdaterSubscriptionWithResult is the typed data model for the account_updater_subscription_with_result entity.
 type AccountUpdaterSubscriptionWithResult struct {
-	CreatedAt *string `json:"created_at,omitempty"`
+	CreatedAt *string `json:"createdAt,omitempty"`
 	Enabled *bool `json:"enabled,omitempty"`
 	Id *string `json:"id,omitempty"`
-	PeriodDate *string `json:"period_date,omitempty"`
-	PeriodId *string `json:"period_id,omitempty"`
-	Record *[]any `json:"record,omitempty"`
-	ResponseFormat *string `json:"response_format,omitempty"`
-	TemplateRef *string `json:"template_ref,omitempty"`
-	UpdatedAt *string `json:"updated_at,omitempty"`
+	PeriodDate *string `json:"periodDate,omitempty"`
+	PeriodId *string `json:"periodId,omitempty"`
+	Records *[]any `json:"records,omitempty"`
+	ResponseFormat *string `json:"responseFormat,omitempty"`
+	TemplateRef *string `json:"templateRef,omitempty"`
+	UpdatedAt *string `json:"updatedAt,omitempty"`
 }
 
 // AccountUpdaterSubscriptionWithResultLoadMatch is the typed request payload for AccountUpdaterSubscriptionWithResult.LoadTyped.
@@ -83,27 +106,45 @@ type AccountUpdaterSubscriptionWithResultLoadMatch struct {
 type AccountUpdaterSubscriptionWithResultCreateData struct {
 	AccountId string `json:"account_id"`
 	SubscriptionId string `json:"subscription_id"`
+	CreatedAt *string `json:"createdAt,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
+	Id *string `json:"id,omitempty"`
+	PeriodDate *string `json:"periodDate,omitempty"`
+	PeriodId *string `json:"periodId,omitempty"`
+	Records *[]any `json:"records,omitempty"`
+	ResponseFormat *string `json:"responseFormat,omitempty"`
+	TemplateRef *string `json:"templateRef,omitempty"`
+	UpdatedAt *string `json:"updatedAt,omitempty"`
 }
 
 // AccountUpdaterSubscriptionWithResultUpdateData is the typed request payload for AccountUpdaterSubscriptionWithResult.UpdateTyped.
 type AccountUpdaterSubscriptionWithResultUpdateData struct {
 	AccountId string `json:"account_id"`
 	SubscriptionId string `json:"subscription_id"`
+	CreatedAt *string `json:"createdAt,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
+	Id *string `json:"id,omitempty"`
+	PeriodDate *string `json:"periodDate,omitempty"`
+	PeriodId *string `json:"periodId,omitempty"`
+	Records *[]any `json:"records,omitempty"`
+	ResponseFormat *string `json:"responseFormat,omitempty"`
+	TemplateRef *string `json:"templateRef,omitempty"`
+	UpdatedAt *string `json:"updatedAt,omitempty"`
 }
 
 // AccountUpdaterUpdate is the typed data model for the account_updater_update entity.
 type AccountUpdaterUpdate struct {
-	AccountUpdaterScheduleRecordId *string `json:"account_updater_schedule_record_id,omitempty"`
+	AccountUpdaterScheduleRecordId *string `json:"accountUpdaterScheduleRecordId,omitempty"`
 	Format *string `json:"format,omitempty"`
 	Id *string `json:"id,omitempty"`
-	NewExpiry *string `json:"new_expiry,omitempty"`
-	NewToken *string `json:"new_token,omitempty"`
-	OldExpiry *string `json:"old_expiry,omitempty"`
-	OldToken *string `json:"old_token,omitempty"`
-	RecurringSchedule *[]any `json:"recurring_schedule,omitempty"`
+	NewExpiry *string `json:"newExpiry,omitempty"`
+	NewToken *string `json:"newToken,omitempty"`
+	OldExpiry *string `json:"oldExpiry,omitempty"`
+	OldToken *string `json:"oldToken,omitempty"`
+	RecurringSchedules *[]any `json:"recurringSchedules,omitempty"`
 	Status *string `json:"status,omitempty"`
-	UpdateId *string `json:"update_id,omitempty"`
-	UpdatedAt *string `json:"updated_at,omitempty"`
+	UpdateId *string `json:"updateId,omitempty"`
+	UpdatedAt *string `json:"updatedAt,omitempty"`
 }
 
 // AccountUpdaterUpdateLoadMatch is the typed request payload for AccountUpdaterUpdate.LoadTyped.
@@ -114,14 +155,14 @@ type AccountUpdaterUpdateLoadMatch struct {
 
 // ApiKey is the typed data model for the api_key entity.
 type ApiKey struct {
-	Account *[]any `json:"account,omitempty"`
+	Accounts *[]any `json:"accounts,omitempty"`
 	Enabled *bool `json:"enabled,omitempty"`
-	ExpiresAt *string `json:"expires_at,omitempty"`
-	ExpiresIn *string `json:"expires_in,omitempty"`
+	ExpiresAt *string `json:"expiresAt,omitempty"`
+	ExpiresIn *string `json:"expiresIn,omitempty"`
 	Id *string `json:"id,omitempty"`
 	Label *string `json:"label,omitempty"`
-	Method *[]any `json:"method,omitempty"`
-	Scope *[]any `json:"scope,omitempty"`
+	Methods *[]any `json:"methods,omitempty"`
+	Scopes *[]any `json:"scopes,omitempty"`
 	Secret *string `json:"secret,omitempty"`
 }
 
@@ -139,12 +180,29 @@ type ApiKeyListMatch struct {
 // ApiKeyCreateData is the typed request payload for ApiKey.CreateTyped.
 type ApiKeyCreateData struct {
 	AccountId string `json:"account_id"`
+	Accounts *[]any `json:"accounts,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
+	ExpiresAt *string `json:"expiresAt,omitempty"`
+	ExpiresIn *string `json:"expiresIn,omitempty"`
+	Id *string `json:"id,omitempty"`
+	Label *string `json:"label,omitempty"`
+	Methods *[]any `json:"methods,omitempty"`
+	Scopes *[]any `json:"scopes,omitempty"`
+	Secret *string `json:"secret,omitempty"`
 }
 
 // ApiKeyUpdateData is the typed request payload for ApiKey.UpdateTyped.
 type ApiKeyUpdateData struct {
 	AccountId string `json:"account_id"`
 	Id string `json:"id"`
+	Accounts *[]any `json:"accounts,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
+	ExpiresAt *string `json:"expiresAt,omitempty"`
+	ExpiresIn *string `json:"expiresIn,omitempty"`
+	Label *string `json:"label,omitempty"`
+	Methods *[]any `json:"methods,omitempty"`
+	Scopes *[]any `json:"scopes,omitempty"`
+	Secret *string `json:"secret,omitempty"`
 }
 
 // ApiKeyRemoveMatch is the typed request payload for ApiKey.RemoveTyped.
@@ -155,10 +213,10 @@ type ApiKeyRemoveMatch struct {
 
 // ApplePayMerchantDetail is the typed data model for the apple_pay_merchant_detail entity.
 type ApplePayMerchantDetail struct {
-	Domain []any `json:"domain"`
-	MerchantUrl string `json:"merchant_url"`
-	PartnerMerchantName *string `json:"partner_merchant_name,omitempty"`
-	PayconexAccountId string `json:"payconex_account_id"`
+	Domains []any `json:"domains"`
+	MerchantUrl string `json:"merchantUrl"`
+	PartnerMerchantName *string `json:"partnerMerchantName,omitempty"`
+	PayconexAccountId string `json:"payconexAccountId"`
 }
 
 // ApplePayMerchantDetailListMatch is the typed request payload for ApplePayMerchantDetail.ListTyped.
@@ -169,26 +227,43 @@ type ApplePayMerchantDetailListMatch struct {
 // ApplePayMerchantDetailCreateData is the typed request payload for ApplePayMerchantDetail.CreateTyped.
 type ApplePayMerchantDetailCreateData struct {
 	AccountId int `json:"account_id"`
+	Domains []any `json:"domains"`
+	MerchantUrl string `json:"merchantUrl"`
+	PartnerMerchantName *string `json:"partnerMerchantName,omitempty"`
+	PayconexAccountId string `json:"payconexAccountId"`
 }
 
 // ApplePaySession is the typed data model for the apple_pay_session entity.
 type ApplePaySession struct {
-	DisplayName *string `json:"display_name,omitempty"`
-	DomainName *string `json:"domain_name,omitempty"`
-	EpochTimestamp *int `json:"epoch_timestamp,omitempty"`
-	ExpiresAt *int `json:"expires_at,omitempty"`
-	MerchantIdentifier *string `json:"merchant_identifier,omitempty"`
-	MerchantSessionIdentifier *string `json:"merchant_session_identifier,omitempty"`
+	DisplayName *string `json:"displayName,omitempty"`
+	DisplayName2 *string `json:"display_name,omitempty"`
+	DomainName *string `json:"domainName,omitempty"`
+	EpochTimestamp *int `json:"epochTimestamp,omitempty"`
+	ExpiresAt *int `json:"expiresAt,omitempty"`
+	MerchantIdentifier *string `json:"merchantIdentifier,omitempty"`
+	MerchantSessionIdentifier *string `json:"merchantSessionIdentifier,omitempty"`
 	Nonce *int `json:"nonce,omitempty"`
-	OperationalAnalyticsIdentifier *string `json:"operational_analytics_identifier,omitempty"`
+	OperationalAnalyticsIdentifier *string `json:"operationalAnalyticsIdentifier,omitempty"`
 	Referrer string `json:"referrer"`
-	Retry *int `json:"retry,omitempty"`
+	Retries *int `json:"retries,omitempty"`
 	Signature *string `json:"signature,omitempty"`
 }
 
 // ApplePaySessionCreateData is the typed request payload for ApplePaySession.CreateTyped.
 type ApplePaySessionCreateData struct {
 	AccountId int `json:"account_id"`
+	DisplayName *string `json:"displayName,omitempty"`
+	DisplayName2 *string `json:"display_name,omitempty"`
+	DomainName *string `json:"domainName,omitempty"`
+	EpochTimestamp *int `json:"epochTimestamp,omitempty"`
+	ExpiresAt *int `json:"expiresAt,omitempty"`
+	MerchantIdentifier *string `json:"merchantIdentifier,omitempty"`
+	MerchantSessionIdentifier *string `json:"merchantSessionIdentifier,omitempty"`
+	Nonce *int `json:"nonce,omitempty"`
+	OperationalAnalyticsIdentifier *string `json:"operationalAnalyticsIdentifier,omitempty"`
+	Referrer string `json:"referrer"`
+	Retries *int `json:"retries,omitempty"`
+	Signature *string `json:"signature,omitempty"`
 }
 
 // DynamicDescriptor is the typed data model for the dynamic_descriptor entity.
@@ -214,12 +289,21 @@ type DynamicDescriptorListMatch struct {
 // DynamicDescriptorCreateData is the typed request payload for DynamicDescriptor.CreateTyped.
 type DynamicDescriptorCreateData struct {
 	AccountId string `json:"account_id"`
+	City *string `json:"city,omitempty"`
+	Descriptor *string `json:"descriptor,omitempty"`
+	Id *string `json:"id,omitempty"`
+	Name *string `json:"name,omitempty"`
+	State *string `json:"state,omitempty"`
 }
 
 // DynamicDescriptorUpdateData is the typed request payload for DynamicDescriptor.UpdateTyped.
 type DynamicDescriptorUpdateData struct {
 	AccountId string `json:"account_id"`
 	Id string `json:"id"`
+	City *string `json:"city,omitempty"`
+	Descriptor *string `json:"descriptor,omitempty"`
+	Name *string `json:"name,omitempty"`
+	State *string `json:"state,omitempty"`
 }
 
 // DynamicDescriptorRemoveMatch is the typed request payload for DynamicDescriptor.RemoveTyped.
@@ -233,18 +317,27 @@ type IFrameCreateInstance struct {
 	Amount *string `json:"amount,omitempty"`
 	Currency *string `json:"currency,omitempty"`
 	Customer *map[string]any `json:"customer,omitempty"`
-	InitializeTransaction *bool `json:"initialize_transaction,omitempty"`
+	InitializeTransaction *bool `json:"initializeTransaction,omitempty"`
 	Label string `json:"label"`
 	Language *string `json:"language,omitempty"`
 	Reference *string `json:"reference,omitempty"`
 	Timeout *float64 `json:"timeout,omitempty"`
-	Token *[]any `json:"token,omitempty"`
+	Tokens *[]any `json:"tokens,omitempty"`
 }
 
 // IFrameCreateInstanceCreateData is the typed request payload for IFrameCreateInstance.CreateTyped.
 type IFrameCreateInstanceCreateData struct {
 	AccountId string `json:"account_id"`
 	PaymentIframeId string `json:"payment_iframe_id"`
+	Amount *string `json:"amount,omitempty"`
+	Currency *string `json:"currency,omitempty"`
+	Customer *map[string]any `json:"customer,omitempty"`
+	InitializeTransaction *bool `json:"initializeTransaction,omitempty"`
+	Label string `json:"label"`
+	Language *string `json:"language,omitempty"`
+	Reference *string `json:"reference,omitempty"`
+	Timeout *float64 `json:"timeout,omitempty"`
+	Tokens *[]any `json:"tokens,omitempty"`
 }
 
 // IFrameInstance is the typed data model for the i_frame_instance entity.
@@ -260,11 +353,11 @@ type IFrameInstanceLoadMatch struct {
 
 // Iframe is the typed data model for the iframe entity.
 type Iframe struct {
-	AchSetting *map[string]any `json:"ach_setting,omitempty"`
-	AllowedParentDomain []any `json:"allowed_parent_domain"`
-	AllowedPaymentMethod []any `json:"allowed_payment_method"`
-	CardSetting *map[string]any `json:"card_setting,omitempty"`
-	ClickToPaySetting *map[string]any `json:"click_to_pay_setting,omitempty"`
+	AchSettings *map[string]any `json:"achSettings,omitempty"`
+	AllowedParentDomains []any `json:"allowedParentDomains"`
+	AllowedPaymentMethods []any `json:"allowedPaymentMethods"`
+	CardSettings *map[string]any `json:"cardSettings,omitempty"`
+	ClickToPaySettings *map[string]any `json:"clickToPaySettings,omitempty"`
 	Currency *string `json:"currency,omitempty"`
 	Id *string `json:"id,omitempty"`
 	Label string `json:"label"`
@@ -286,28 +379,55 @@ type IframeListMatch struct {
 // IframeCreateData is the typed request payload for Iframe.CreateTyped.
 type IframeCreateData struct {
 	AccountId string `json:"account_id"`
+	AchSettings *map[string]any `json:"achSettings,omitempty"`
+	AllowedParentDomains []any `json:"allowedParentDomains"`
+	AllowedPaymentMethods []any `json:"allowedPaymentMethods"`
+	CardSettings *map[string]any `json:"cardSettings,omitempty"`
+	ClickToPaySettings *map[string]any `json:"clickToPaySettings,omitempty"`
+	Currency *string `json:"currency,omitempty"`
+	Id *string `json:"id,omitempty"`
+	Label string `json:"label"`
+	Language *string `json:"language,omitempty"`
+	Timeout *float64 `json:"timeout,omitempty"`
 }
 
 // IframeUpdateData is the typed request payload for Iframe.UpdateTyped.
 type IframeUpdateData struct {
 	AccountId string `json:"account_id"`
 	IframeId string `json:"iframe_id"`
+	AchSettings *map[string]any `json:"achSettings,omitempty"`
+	AllowedParentDomains *[]any `json:"allowedParentDomains,omitempty"`
+	AllowedPaymentMethods *[]any `json:"allowedPaymentMethods,omitempty"`
+	CardSettings *map[string]any `json:"cardSettings,omitempty"`
+	ClickToPaySettings *map[string]any `json:"clickToPaySettings,omitempty"`
+	Currency *string `json:"currency,omitempty"`
+	Id *string `json:"id,omitempty"`
+	Label *string `json:"label,omitempty"`
+	Language *string `json:"language,omitempty"`
+	Timeout *float64 `json:"timeout,omitempty"`
 }
 
 // Init is the typed data model for the init entity.
 type Init struct {
 	Customer *map[string]any `json:"customer,omitempty"`
 	Description *string `json:"description,omitempty"`
-	Item *[]any `json:"item,omitempty"`
+	Items *[]any `json:"items,omitempty"`
 	Level2 *map[string]any `json:"level2,omitempty"`
 	Level3 *map[string]any `json:"level3,omitempty"`
-	ShippingAddress map[string]any `json:"shipping_address"`
+	ShippingAddress map[string]any `json:"shippingAddress"`
 	Trace *map[string]any `json:"trace,omitempty"`
 }
 
 // InitCreateData is the typed request payload for Init.CreateTyped.
 type InitCreateData struct {
 	AccountId string `json:"account_id"`
+	Customer *map[string]any `json:"customer,omitempty"`
+	Description *string `json:"description,omitempty"`
+	Items *[]any `json:"items,omitempty"`
+	Level2 *map[string]any `json:"level2,omitempty"`
+	Level3 *map[string]any `json:"level3,omitempty"`
+	ShippingAddress map[string]any `json:"shippingAddress"`
+	Trace *map[string]any `json:"trace,omitempty"`
 }
 
 // ListApiKeyScopesEntry is the typed data model for the list_api_key_scopes_entry entity.
@@ -342,50 +462,71 @@ type PaymentIframeRemoveMatch struct {
 type ThreeDSecureAuth struct {
 	Browser map[string]any `json:"browser"`
 	Card map[string]any `json:"card"`
-	Challenge *map[string]any `json:"challenge,omitempty"`
 	Customer *map[string]any `json:"customer,omitempty"`
+	Form *any `json:"form,omitempty"`
 	Purchase map[string]any `json:"purchase"`
-	ServerTransactionId *string `json:"server_transaction_id,omitempty"`
+	ResponseCode *string `json:"responseCode,omitempty"`
+	ResponseMessage *string `json:"responseMessage,omitempty"`
 	Shipping map[string]any `json:"shipping"`
-	Status *string `json:"status,omitempty"`
-	ThreeDSecureChallengeIndicator *string `json:"three_d_secure_challenge_indicator,omitempty"`
-	ThreeDSecureId *string `json:"three_d_secure_id,omitempty"`
+	ThreeDSecureChallengeIndicator *string `json:"threeDSecureChallengeIndicator,omitempty"`
 	Trace *map[string]any `json:"trace,omitempty"`
+	TransactionID *string `json:"transactionID,omitempty"`
 }
 
 // ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.CreateTyped.
 type ThreeDSecureAuthCreateData struct {
 	F3DId string `json:"3_d_id"`
 	AccountId string `json:"account_id"`
+	Browser map[string]any `json:"browser"`
+	Card map[string]any `json:"card"`
+	Customer *map[string]any `json:"customer,omitempty"`
+	Form *any `json:"form,omitempty"`
+	Purchase map[string]any `json:"purchase"`
+	ResponseCode *string `json:"responseCode,omitempty"`
+	ResponseMessage *string `json:"responseMessage,omitempty"`
+	Shipping map[string]any `json:"shipping"`
+	ThreeDSecureChallengeIndicator *string `json:"threeDSecureChallengeIndicator,omitempty"`
+	Trace *map[string]any `json:"trace,omitempty"`
+	TransactionID *string `json:"transactionID,omitempty"`
 }
 
 // ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.
 type ThreeDSecureBrowserInit struct {
-	AcsResultUrl *string `json:"acs_result_url,omitempty"`
-	AcsUrl *string `json:"acs_url,omitempty"`
+	AcsResultUrl *string `json:"acsResultUrl,omitempty"`
+	AcsUrl *string `json:"acsUrl,omitempty"`
 	Cvv *string `json:"cvv,omitempty"`
 	Expiry string `json:"expiry"`
 	Pan string `json:"pan"`
-	PaymentDetailsReference *string `json:"payment_details_reference,omitempty"`
-	ServerTransactionId *string `json:"server_transaction_id,omitempty"`
+	PaymentDetailsReference *string `json:"paymentDetailsReference,omitempty"`
+	ServerTransactionID *string `json:"serverTransactionID,omitempty"`
 	Status *string `json:"status,omitempty"`
-	ThreeDSecureData *string `json:"three_d_secure_data,omitempty"`
-	ThreeDSecureId *string `json:"three_d_secure_id,omitempty"`
+	ThreeDSecureData *string `json:"threeDSecureData,omitempty"`
+	ThreeDSecureId *string `json:"threeDSecureId,omitempty"`
 }
 
 // ThreeDSecureBrowserInitCreateData is the typed request payload for ThreeDSecureBrowserInit.CreateTyped.
 type ThreeDSecureBrowserInitCreateData struct {
 	AccountId string `json:"account_id"`
+	AcsResultUrl *string `json:"acsResultUrl,omitempty"`
+	AcsUrl *string `json:"acsUrl,omitempty"`
+	Cvv *string `json:"cvv,omitempty"`
+	Expiry string `json:"expiry"`
+	Pan string `json:"pan"`
+	PaymentDetailsReference *string `json:"paymentDetailsReference,omitempty"`
+	ServerTransactionID *string `json:"serverTransactionID,omitempty"`
+	Status *string `json:"status,omitempty"`
+	ThreeDSecureData *string `json:"threeDSecureData,omitempty"`
+	ThreeDSecureId *string `json:"threeDSecureId,omitempty"`
 }
 
 // ThreeDSecureStatus is the typed data model for the three_d_secure_status entity.
 type ThreeDSecureStatus struct {
 	Error *map[string]any `json:"error,omitempty"`
 	Info *map[string]any `json:"info,omitempty"`
-	ServerTransactionId *string `json:"server_transaction_id,omitempty"`
+	ServerTransactionID *string `json:"serverTransactionID,omitempty"`
 	Status *string `json:"status,omitempty"`
-	ThreeDSecure *map[string]any `json:"three_d_secure,omitempty"`
-	ThreeDSecureId *string `json:"three_d_secure_id,omitempty"`
+	ThreeDSecure *map[string]any `json:"threeDSecure,omitempty"`
+	ThreeDSecureId *string `json:"threeDSecureId,omitempty"`
 }
 
 // ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.LoadTyped.
@@ -396,17 +537,17 @@ type ThreeDSecureStatusLoadMatch struct {
 
 // TransactionDetail is the typed data model for the transaction_detail entity.
 type TransactionDetail struct {
-	Amount map[string]any `json:"amount"`
+	Amounts map[string]any `json:"amounts"`
 	Auth map[string]any `json:"auth"`
 	Card *map[string]any `json:"card,omitempty"`
 	Customer *map[string]any `json:"customer,omitempty"`
 	Description *string `json:"description,omitempty"`
 	Id *string `json:"id,omitempty"`
-	Item *[]any `json:"item,omitempty"`
+	Items *[]any `json:"items,omitempty"`
 	Level2 *map[string]any `json:"level2,omitempty"`
 	Level3 *map[string]any `json:"level3,omitempty"`
-	Override *map[string]any `json:"override,omitempty"`
-	ShippingAddress map[string]any `json:"shipping_address"`
+	Overrides *map[string]any `json:"overrides,omitempty"`
+	ShippingAddress map[string]any `json:"shippingAddress"`
 	Status string `json:"status"`
 	Timestamp *string `json:"timestamp,omitempty"`
 	Trace *map[string]any `json:"trace,omitempty"`
@@ -422,6 +563,20 @@ type TransactionDetailLoadMatch struct {
 type TransactionDetailUpdateData struct {
 	AccountId string `json:"account_id"`
 	TransactionId string `json:"transaction_id"`
+	Amounts *map[string]any `json:"amounts,omitempty"`
+	Auth *map[string]any `json:"auth,omitempty"`
+	Card *map[string]any `json:"card,omitempty"`
+	Customer *map[string]any `json:"customer,omitempty"`
+	Description *string `json:"description,omitempty"`
+	Id *string `json:"id,omitempty"`
+	Items *[]any `json:"items,omitempty"`
+	Level2 *map[string]any `json:"level2,omitempty"`
+	Level3 *map[string]any `json:"level3,omitempty"`
+	Overrides *map[string]any `json:"overrides,omitempty"`
+	ShippingAddress *map[string]any `json:"shippingAddress,omitempty"`
+	Status *string `json:"status,omitempty"`
+	Timestamp *string `json:"timestamp,omitempty"`
+	Trace *map[string]any `json:"trace,omitempty"`
 }
 
 // Webhook is the typed data model for the webhook entity.
@@ -445,12 +600,17 @@ type WebhookListMatch struct {
 // WebhookCreateData is the typed request payload for Webhook.CreateTyped.
 type WebhookCreateData struct {
 	AccountId string `json:"account_id"`
+	Event string `json:"event"`
+	Id *string `json:"id,omitempty"`
+	Url string `json:"url"`
 }
 
 // WebhookUpdateData is the typed request payload for Webhook.UpdateTyped.
 type WebhookUpdateData struct {
 	AccountId string `json:"account_id"`
 	Id string `json:"id"`
+	Event *string `json:"event,omitempty"`
+	Url *string `json:"url,omitempty"`
 }
 
 // WebhookRemoveMatch is the typed request payload for Webhook.RemoveTyped.
@@ -471,12 +631,26 @@ func asMap(v any) map[string]any {
 	return out
 }
 
-// typedFrom decodes a runtime value (a map[string]any produced by the op
-// pipeline) into a typed model T via a JSON round-trip. On any error it
-// returns the zero value of T; the op's own (value, error) tuple carries the
-// real error.
+// entityData unwraps an entity to its data map.
+//
+// Operations resolve to the ENTITY, not the raw data (see AGENTS.md), and an
+// entity's fields are UNEXPORTED — marshalling one directly yields `{}`, so
+// every typed accessor would silently hand back a zero-valued struct. The
+// typed boundary therefore takes the data hop first.
+func entityData(v any) any {
+	if ent, ok := v.(core.Entity); ok {
+		return ent.Data()
+	}
+	return v
+}
+
+// typedFrom decodes a runtime value (an entity, or the map[string]any the op
+// pipeline produced) into a typed model T via a JSON round-trip. On any error
+// it returns the zero value of T; the op's own (value, error) tuple carries
+// the real error.
 func typedFrom[T any](v any) T {
 	var out T
+	v = entityData(v)
 	if v == nil {
 		return out
 	}
@@ -488,12 +662,20 @@ func typedFrom[T any](v any) T {
 	return out
 }
 
-// typedSliceFrom decodes a runtime list value ([]any of maps) into a typed
-// slice []T via a JSON round-trip, for list ops.
+// typedSliceFrom decodes a runtime list value into a typed slice []T via a
+// JSON round-trip, for list ops. `list` resolves to a slice of ENTITY
+// instances, so each element takes the data hop.
 func typedSliceFrom[T any](v any) []T {
 	var out []T
 	if v == nil {
 		return out
+	}
+	if list, ok := v.([]any); ok {
+		unwrapped := make([]any, 0, len(list))
+		for _, item := range list {
+			unwrapped = append(unwrapped, entityData(item))
+		}
+		v = unwrapped
 	}
 	b, err := json.Marshal(v)
 	if err != nil {

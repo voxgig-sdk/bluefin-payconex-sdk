@@ -43,7 +43,7 @@ main: kit: flow: BasicApiKeyFlow:
         ref: "api_key_ref01",
         srcdatavar: "api_key_ref01_data",
         suffix: "_up0",
-        textfield: "expires_at"
+        textfield: "expiresAt"
       }
 
       op: "update",

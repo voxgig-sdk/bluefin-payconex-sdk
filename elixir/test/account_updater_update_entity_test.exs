@@ -34,7 +34,8 @@ defmodule BluefinPayconex.AccountUpdaterUpdateEntityTest do
     if id != nil do
       sdk = mk_sdk()
       ent = BluefinPayconex.account_updater_update(sdk)
-      rec = BluefinPayconex.Entity.AccountUpdaterUpdate.load(ent, S.jm(["id", id]))
+      loaded = BluefinPayconex.Entity.AccountUpdaterUpdate.load(ent, S.jm(["id", id]))
+      rec = BluefinPayconex.EntityBase.data_get(loaded)
       assert S.ismap(rec)
       assert S.getprop(rec, "id") == id
     end

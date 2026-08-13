@@ -20,49 +20,49 @@ object BluefinPayconexTypes {
 
   final case class AccountUpdaterRemoveMatch(account_id: String, record_id: String, subscription_id: String)
 
-  final case class AccountUpdaterSchedule(enabled: java.lang.Boolean, period_date: String, period_id: String, response_format: String, token: java.util.List[Object])
+  final case class AccountUpdaterSchedule(enabled: java.lang.Boolean, periodDate: String, periodId: String, responseFormat: String, tokens: java.util.List[Object])
 
-  final case class AccountUpdaterScheduleCreateData(account_id: String)
+  final case class AccountUpdaterScheduleCreateData(account_id: String, enabled: java.lang.Boolean, periodDate: String, periodId: String, responseFormat: String, tokens: java.util.List[Object])
 
-  final case class AccountUpdaterScheduleWithResult(card: java.util.List[Object], created_at: String, enabled: java.lang.Boolean, expiry: String, id: String, most_recent_update: java.util.Map[String, Object], period_date: String, period_id: String, response_format: String, token: java.util.List[Object], updated_at: String)
+  final case class AccountUpdaterScheduleWithResult(cards: java.util.List[Object], createdAt: String, enabled: java.lang.Boolean, expiry: String, id: String, mostRecentUpdate: java.util.Map[String, Object], periodDate: String, periodId: String, responseFormat: String, token: String, tokens: java.util.List[Object], updatedAt: String)
 
   final case class AccountUpdaterScheduleWithResultListMatch(account_id: String, schedule_id: String)
 
-  final case class AccountUpdaterScheduleWithResultCreateData(account_id: String)
+  final case class AccountUpdaterScheduleWithResultCreateData(account_id: String, cards: java.util.List[Object], createdAt: String, enabled: java.lang.Boolean, expiry: String, id: String, mostRecentUpdate: java.util.Map[String, Object], periodDate: String, periodId: String, responseFormat: String, token: String, tokens: java.util.List[Object], updatedAt: String)
 
-  final case class AccountUpdaterSubscriptionWithResult(created_at: String, enabled: java.lang.Boolean, id: String, period_date: String, period_id: String, record: java.util.List[Object], response_format: String, template_ref: String, updated_at: String)
+  final case class AccountUpdaterSubscriptionWithResult(createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
 
   final case class AccountUpdaterSubscriptionWithResultLoadMatch(account_id: String, subscription_id: String)
 
-  final case class AccountUpdaterSubscriptionWithResultCreateData(account_id: String, subscription_id: String)
+  final case class AccountUpdaterSubscriptionWithResultCreateData(account_id: String, subscription_id: String, createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
 
-  final case class AccountUpdaterSubscriptionWithResultUpdateData(account_id: String, subscription_id: String)
+  final case class AccountUpdaterSubscriptionWithResultUpdateData(account_id: String, subscription_id: String, createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
 
-  final case class AccountUpdaterUpdate(account_updater_schedule_record_id: String, format: String, id: String, new_expiry: String, new_token: String, old_expiry: String, old_token: String, recurring_schedule: java.util.List[Object], status: String, update_id: String, updated_at: String)
+  final case class AccountUpdaterUpdate(accountUpdaterScheduleRecordId: String, format: String, id: String, newExpiry: String, newToken: String, oldExpiry: String, oldToken: String, recurringSchedules: java.util.List[Object], status: String, updateId: String, updatedAt: String)
 
   final case class AccountUpdaterUpdateLoadMatch(account_id: String, id: String)
 
-  final case class ApiKey(account: java.util.List[Object], enabled: java.lang.Boolean, expires_at: String, expires_in: String, id: String, label: String, method: java.util.List[Object], scope: java.util.List[Object], secret: String)
+  final case class ApiKey(accounts: java.util.List[Object], enabled: java.lang.Boolean, expiresAt: String, expiresIn: String, id: String, label: String, methods: java.util.List[Object], scopes: java.util.List[Object], secret: String)
 
   final case class ApiKeyLoadMatch(account_id: String, id: String)
 
   final case class ApiKeyListMatch(account_id: String)
 
-  final case class ApiKeyCreateData(account_id: String)
+  final case class ApiKeyCreateData(account_id: String, accounts: java.util.List[Object], enabled: java.lang.Boolean, expiresAt: String, expiresIn: String, id: String, label: String, methods: java.util.List[Object], scopes: java.util.List[Object], secret: String)
 
-  final case class ApiKeyUpdateData(account_id: String, id: String)
+  final case class ApiKeyUpdateData(account_id: String, id: String, accounts: java.util.List[Object], enabled: java.lang.Boolean, expiresAt: String, expiresIn: String, label: String, methods: java.util.List[Object], scopes: java.util.List[Object], secret: String)
 
   final case class ApiKeyRemoveMatch(account_id: String, id: String)
 
-  final case class ApplePayMerchantDetail(domain: java.util.List[Object], merchant_url: String, partner_merchant_name: String, payconex_account_id: String)
+  final case class ApplePayMerchantDetail(domains: java.util.List[Object], merchantUrl: String, partnerMerchantName: String, payconexAccountId: String)
 
   final case class ApplePayMerchantDetailListMatch(account_id: java.lang.Long)
 
-  final case class ApplePayMerchantDetailCreateData(account_id: java.lang.Long)
+  final case class ApplePayMerchantDetailCreateData(account_id: java.lang.Long, domains: java.util.List[Object], merchantUrl: String, partnerMerchantName: String, payconexAccountId: String)
 
-  final case class ApplePaySession(display_name: String, domain_name: String, epoch_timestamp: java.lang.Long, expires_at: java.lang.Long, merchant_identifier: String, merchant_session_identifier: String, nonce: java.lang.Long, operational_analytics_identifier: String, referrer: String, retry: java.lang.Long, signature: String)
+  final case class ApplePaySession(displayName: String, display_name: String, domainName: String, epochTimestamp: java.lang.Long, expiresAt: java.lang.Long, merchantIdentifier: String, merchantSessionIdentifier: String, nonce: java.lang.Long, operationalAnalyticsIdentifier: String, referrer: String, retries: java.lang.Long, signature: String)
 
-  final case class ApplePaySessionCreateData(account_id: java.lang.Long)
+  final case class ApplePaySessionCreateData(account_id: java.lang.Long, displayName: String, display_name: String, domainName: String, epochTimestamp: java.lang.Long, expiresAt: java.lang.Long, merchantIdentifier: String, merchantSessionIdentifier: String, nonce: java.lang.Long, operationalAnalyticsIdentifier: String, referrer: String, retries: java.lang.Long, signature: String)
 
   final case class DynamicDescriptor(city: String, descriptor: String, id: String, name: String, state: String)
 
@@ -70,33 +70,33 @@ object BluefinPayconexTypes {
 
   final case class DynamicDescriptorListMatch(account_id: String)
 
-  final case class DynamicDescriptorCreateData(account_id: String)
+  final case class DynamicDescriptorCreateData(account_id: String, city: String, descriptor: String, id: String, name: String, state: String)
 
-  final case class DynamicDescriptorUpdateData(account_id: String, id: String)
+  final case class DynamicDescriptorUpdateData(account_id: String, id: String, city: String, descriptor: String, name: String, state: String)
 
   final case class DynamicDescriptorRemoveMatch(account_id: String, id: String)
 
-  final case class IFrameCreateInstance(amount: String, currency: String, customer: java.util.Map[String, Object], initialize_transaction: java.lang.Boolean, label: String, language: String, reference: String, timeout: java.lang.Double, token: java.util.List[Object])
+  final case class IFrameCreateInstance(amount: String, currency: String, customer: java.util.Map[String, Object], initializeTransaction: java.lang.Boolean, label: String, language: String, reference: String, timeout: java.lang.Double, tokens: java.util.List[Object])
 
-  final case class IFrameCreateInstanceCreateData(account_id: String, payment_iframe_id: String)
+  final case class IFrameCreateInstanceCreateData(account_id: String, payment_iframe_id: String, amount: String, currency: String, customer: java.util.Map[String, Object], initializeTransaction: java.lang.Boolean, label: String, language: String, reference: String, timeout: java.lang.Double, tokens: java.util.List[Object])
 
   final case class IFrameInstance()
 
   final case class IFrameInstanceLoadMatch(account_id: String, id: String, payment_iframe_id: String)
 
-  final case class Iframe(ach_setting: java.util.Map[String, Object], allowed_parent_domain: java.util.List[Object], allowed_payment_method: java.util.List[Object], card_setting: java.util.Map[String, Object], click_to_pay_setting: java.util.Map[String, Object], currency: String, id: String, label: String, language: String, timeout: java.lang.Double)
+  final case class Iframe(achSettings: java.util.Map[String, Object], allowedParentDomains: java.util.List[Object], allowedPaymentMethods: java.util.List[Object], cardSettings: java.util.Map[String, Object], clickToPaySettings: java.util.Map[String, Object], currency: String, id: String, label: String, language: String, timeout: java.lang.Double)
 
   final case class IframeLoadMatch(account_id: String, iframe_id: String)
 
   final case class IframeListMatch(account_id: String)
 
-  final case class IframeCreateData(account_id: String)
+  final case class IframeCreateData(account_id: String, achSettings: java.util.Map[String, Object], allowedParentDomains: java.util.List[Object], allowedPaymentMethods: java.util.List[Object], cardSettings: java.util.Map[String, Object], clickToPaySettings: java.util.Map[String, Object], currency: String, id: String, label: String, language: String, timeout: java.lang.Double)
 
-  final case class IframeUpdateData(account_id: String, iframe_id: String)
+  final case class IframeUpdateData(account_id: String, iframe_id: String, achSettings: java.util.Map[String, Object], allowedParentDomains: java.util.List[Object], allowedPaymentMethods: java.util.List[Object], cardSettings: java.util.Map[String, Object], clickToPaySettings: java.util.Map[String, Object], currency: String, id: String, label: String, language: String, timeout: java.lang.Double)
 
-  final case class Init(customer: java.util.Map[String, Object], description: String, item: java.util.List[Object], level2: java.util.Map[String, Object], level3: java.util.Map[String, Object], shipping_address: java.util.Map[String, Object], trace: java.util.Map[String, Object])
+  final case class Init(customer: java.util.Map[String, Object], description: String, items: java.util.List[Object], level2: java.util.Map[String, Object], level3: java.util.Map[String, Object], shippingAddress: java.util.Map[String, Object], trace: java.util.Map[String, Object])
 
-  final case class InitCreateData(account_id: String)
+  final case class InitCreateData(account_id: String, customer: java.util.Map[String, Object], description: String, items: java.util.List[Object], level2: java.util.Map[String, Object], level3: java.util.Map[String, Object], shippingAddress: java.util.Map[String, Object], trace: java.util.Map[String, Object])
 
   final case class ListApiKeyScopesEntry(category: String, description: String, enabled: java.lang.Boolean, level: java.lang.Long, scope: String)
 
@@ -106,23 +106,23 @@ object BluefinPayconexTypes {
 
   final case class PaymentIframeRemoveMatch(account_id: String, id: String)
 
-  final case class ThreeDSecureAuth(browser: java.util.Map[String, Object], card: java.util.Map[String, Object], challenge: java.util.Map[String, Object], customer: java.util.Map[String, Object], purchase: java.util.Map[String, Object], server_transaction_id: String, shipping: java.util.Map[String, Object], status: String, three_d_secure_challenge_indicator: String, three_d_secure_id: String, trace: java.util.Map[String, Object])
+  final case class ThreeDSecureAuth(browser: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], form: Object, purchase: java.util.Map[String, Object], responseCode: String, responseMessage: String, shipping: java.util.Map[String, Object], threeDSecureChallengeIndicator: String, trace: java.util.Map[String, Object], transactionID: String)
 
-  final case class ThreeDSecureAuthCreateData(account_id: String)
+  final case class ThreeDSecureAuthCreateData(account_id: String, browser: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], form: Object, purchase: java.util.Map[String, Object], responseCode: String, responseMessage: String, shipping: java.util.Map[String, Object], threeDSecureChallengeIndicator: String, trace: java.util.Map[String, Object], transactionID: String)
 
-  final case class ThreeDSecureBrowserInit(acs_result_url: String, acs_url: String, cvv: String, expiry: String, pan: String, payment_details_reference: String, server_transaction_id: String, status: String, three_d_secure_data: String, three_d_secure_id: String)
+  final case class ThreeDSecureBrowserInit(acsResultUrl: String, acsUrl: String, cvv: String, expiry: String, pan: String, paymentDetailsReference: String, serverTransactionID: String, status: String, threeDSecureData: String, threeDSecureId: String)
 
-  final case class ThreeDSecureBrowserInitCreateData(account_id: String)
+  final case class ThreeDSecureBrowserInitCreateData(account_id: String, acsResultUrl: String, acsUrl: String, cvv: String, expiry: String, pan: String, paymentDetailsReference: String, serverTransactionID: String, status: String, threeDSecureData: String, threeDSecureId: String)
 
-  final case class ThreeDSecureStatus(error: java.util.Map[String, Object], info: java.util.Map[String, Object], server_transaction_id: String, status: String, three_d_secure: java.util.Map[String, Object], three_d_secure_id: String)
+  final case class ThreeDSecureStatus(error: java.util.Map[String, Object], info: java.util.Map[String, Object], serverTransactionID: String, status: String, threeDSecure: java.util.Map[String, Object], threeDSecureId: String)
 
   final case class ThreeDSecureStatusLoadMatch(account_id: String)
 
-  final case class TransactionDetail(amount: java.util.Map[String, Object], auth: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], description: String, id: String, item: java.util.List[Object], level2: java.util.Map[String, Object], level3: java.util.Map[String, Object], shipping_address: java.util.Map[String, Object], status: String, timestamp: String, trace: java.util.Map[String, Object])
+  final case class TransactionDetail(amounts: java.util.Map[String, Object], auth: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], description: String, id: String, items: java.util.List[Object], level2: java.util.Map[String, Object], level3: java.util.Map[String, Object], overrides: java.util.Map[String, Object], shippingAddress: java.util.Map[String, Object], status: String, timestamp: String, trace: java.util.Map[String, Object])
 
   final case class TransactionDetailLoadMatch(account_id: String, transaction_id: String)
 
-  final case class TransactionDetailUpdateData(account_id: String, transaction_id: String)
+  final case class TransactionDetailUpdateData(account_id: String, transaction_id: String, amounts: java.util.Map[String, Object], auth: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], description: String, id: String, items: java.util.List[Object], level2: java.util.Map[String, Object], level3: java.util.Map[String, Object], overrides: java.util.Map[String, Object], shippingAddress: java.util.Map[String, Object], status: String, timestamp: String, trace: java.util.Map[String, Object])
 
   final case class Webhook(event: String, id: String, url: String)
 
@@ -130,9 +130,9 @@ object BluefinPayconexTypes {
 
   final case class WebhookListMatch(account_id: String)
 
-  final case class WebhookCreateData(account_id: String)
+  final case class WebhookCreateData(account_id: String, event: String, id: String, url: String)
 
-  final case class WebhookUpdateData(account_id: String, id: String)
+  final case class WebhookUpdateData(account_id: String, id: String, event: String, url: String)
 
   final case class WebhookRemoveMatch(account_id: String, id: String)
 

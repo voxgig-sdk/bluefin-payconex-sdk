@@ -43,7 +43,7 @@ object IFrameCreateInstanceEntityTest {
       iFrameCreateInstanceRef01Data.put("account_id", idmap.get("account01"))
       iFrameCreateInstanceRef01Data.put("payment_iframe_id", idmap.get("payment_iframe01"))
       val iFrameCreateInstanceRef01DataResult = iFrameCreateInstanceRef01Ent.create(iFrameCreateInstanceRef01Data, null)
-      iFrameCreateInstanceRef01Data = Helpers.toMapAny(iFrameCreateInstanceRef01DataResult)
+      iFrameCreateInstanceRef01Data = Helpers.toMapAny(iFrameCreateInstanceRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("i_frame_create_instance.create.map", iFrameCreateInstanceRef01Data != null, "expected create result to be a map")
     }
   }

@@ -6,7 +6,7 @@ main: kit: entity: api_key: {
 
   fields: [
     {
-      name: "account"
+      name: "accounts"
       req: false
       type: "`$ARRAY`"
     }
@@ -16,12 +16,12 @@ main: kit: entity: api_key: {
       type: "`$BOOLEAN`"
     }
     {
-      name: "expires_at"
+      name: "expiresAt"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "expires_in"
+      name: "expiresIn"
       req: false
       type: "`$STRING`"
     }
@@ -42,12 +42,12 @@ main: kit: entity: api_key: {
       type: "`$STRING`"
     }
     {
-      name: "method"
+      name: "methods"
       req: false
       type: "`$ARRAY`"
     }
     {
-      name: "scope"
+      name: "scopes"
       op: {
         create: {
           req: true

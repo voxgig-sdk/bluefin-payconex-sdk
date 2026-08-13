@@ -31,14 +31,22 @@ defmodule BluefinPayconex.ApplePayMerchantDetailEntityTest do
   test "should list records" do
     sdk = mk_sdk()
     ent = BluefinPayconex.apple_pay_merchant_detail(sdk)
+    # The op resolves to one ENTITY per record; the record is reached with
+    # data_get. See AGENTS.md "Entity operations return ENTITIES".
     result = BluefinPayconex.Entity.ApplePayMerchantDetail.list(ent, S.jm([]))
     assert S.islist(result)
+    if S.size(result) > 0 do
+      Enum.each(0..(S.size(result) - 1), fn i ->
+        assert S.ismap(BluefinPayconex.EntityBase.data_get(S.getelem(result, i)))
+      end)
+    end
   end
 
   test "should create then read back" do
     sdk = BluefinPayconex.test(S.jm(["entity", S.jm(["apple_pay_merchant_detail", S.jm([])])]))
     ent = BluefinPayconex.apple_pay_merchant_detail(sdk)
-    made = BluefinPayconex.Entity.ApplePayMerchantDetail.create(ent, S.jm(["name", "test-create"]))
+    created = BluefinPayconex.Entity.ApplePayMerchantDetail.create(ent, S.jm(["name", "test-create"]))
+    made = BluefinPayconex.EntityBase.data_get(created)
     assert S.ismap(made)
     assert S.getprop(made, "id") != nil
   end

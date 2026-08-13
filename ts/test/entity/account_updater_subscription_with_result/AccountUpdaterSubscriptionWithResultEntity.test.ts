@@ -26,8 +26,8 @@ import {
 describe('AccountUpdaterSubscriptionWithResultEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -64,7 +64,7 @@ describe('AccountUpdaterSubscriptionWithResultEntity', async () => {
     account_updater_subscription_with_result_ref01_data['account_id'] = setup.idmap['account01']
     account_updater_subscription_with_result_ref01_data['subscription_id'] = setup.idmap['subscription01']
 
-    account_updater_subscription_with_result_ref01_data = await account_updater_subscription_with_result_ref01_ent.create(account_updater_subscription_with_result_ref01_data)
+    account_updater_subscription_with_result_ref01_data = (await account_updater_subscription_with_result_ref01_ent.create(account_updater_subscription_with_result_ref01_data)).data()
     assert(null != account_updater_subscription_with_result_ref01_data.id)
 
 
@@ -73,10 +73,10 @@ describe('AccountUpdaterSubscriptionWithResultEntity', async () => {
     account_updater_subscription_with_result_ref01_data_up0.id = account_updater_subscription_with_result_ref01_data.id
     account_updater_subscription_with_result_ref01_data_up0 ['account_id'] = setup.idmap['account_id']
 
-    const account_updater_subscription_with_result_ref01_markdef_up0 = { name: 'created_at', value: 'Mark01-account_updater_subscription_with_result_ref01_' + setup.now }
+    const account_updater_subscription_with_result_ref01_markdef_up0 = { name: 'createdAt', value: 'Mark01-account_updater_subscription_with_result_ref01_' + setup.now }
     ;(account_updater_subscription_with_result_ref01_data_up0 as any)[account_updater_subscription_with_result_ref01_markdef_up0.name] = account_updater_subscription_with_result_ref01_markdef_up0.value
 
-    const account_updater_subscription_with_result_ref01_resdata_up0 = await account_updater_subscription_with_result_ref01_ent.update(account_updater_subscription_with_result_ref01_data_up0)
+    const account_updater_subscription_with_result_ref01_resdata_up0 = (await account_updater_subscription_with_result_ref01_ent.update(account_updater_subscription_with_result_ref01_data_up0)).data()
     assert(account_updater_subscription_with_result_ref01_resdata_up0.id === account_updater_subscription_with_result_ref01_data_up0.id)
 
     assert((account_updater_subscription_with_result_ref01_resdata_up0 as any)[account_updater_subscription_with_result_ref01_markdef_up0.name] === account_updater_subscription_with_result_ref01_markdef_up0.value)
@@ -85,7 +85,7 @@ describe('AccountUpdaterSubscriptionWithResultEntity', async () => {
     // LOAD
     const account_updater_subscription_with_result_ref01_match_dt0: any = {}
     account_updater_subscription_with_result_ref01_match_dt0.id = account_updater_subscription_with_result_ref01_data.id
-    const account_updater_subscription_with_result_ref01_data_dt0 = await account_updater_subscription_with_result_ref01_ent.load(account_updater_subscription_with_result_ref01_match_dt0)
+    const account_updater_subscription_with_result_ref01_data_dt0 = (await account_updater_subscription_with_result_ref01_ent.load(account_updater_subscription_with_result_ref01_match_dt0)).data()
     assert(account_updater_subscription_with_result_ref01_data_dt0.id === account_updater_subscription_with_result_ref01_data.id)
 
 

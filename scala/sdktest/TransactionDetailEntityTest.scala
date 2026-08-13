@@ -49,7 +49,7 @@ object TransactionDetailEntityTest {
       val transactionDetailRef01MarkdefUp0Value = "Mark01-transaction_detail_ref01_" + now
       transactionDetailRef01DataUp0Up.put(transactionDetailRef01MarkdefUp0Name, transactionDetailRef01MarkdefUp0Value)
       val transactionDetailRef01ResdataUp0Result = transactionDetailRef01Ent.update(transactionDetailRef01DataUp0Up, null)
-      val transactionDetailRef01ResdataUp0 = Helpers.toMapAny(transactionDetailRef01ResdataUp0Result)
+      val transactionDetailRef01ResdataUp0 = Helpers.toMapAny(transactionDetailRef01ResdataUp0Result match { case e: SdkEntity => e.data(); case o => o })
       rep.check("transaction_detail.update.map", transactionDetailRef01ResdataUp0 != null, "expected update result to be a map")
       rep.eq("transaction_detail.update.id", transactionDetailRef01DataUp0Up.get("id"), transactionDetailRef01ResdataUp0.get("id"))
       rep.eq("transaction_detail.update.mark", transactionDetailRef01MarkdefUp0Value, transactionDetailRef01ResdataUp0.get(transactionDetailRef01MarkdefUp0Name))
@@ -58,7 +58,7 @@ object TransactionDetailEntityTest {
       val transactionDetailRef01MatchDt0 = new LinkedHashMap[String, Object]()
       transactionDetailRef01MatchDt0.put("id", transactionDetailRef01Data.get("id"))
       val transactionDetailRef01DataDt0Loaded = transactionDetailRef01Ent.load(transactionDetailRef01MatchDt0, null)
-      val transactionDetailRef01DataDt0LoadResult = Helpers.toMapAny(transactionDetailRef01DataDt0Loaded)
+      val transactionDetailRef01DataDt0LoadResult = Helpers.toMapAny(transactionDetailRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("transaction_detail.load.map", transactionDetailRef01DataDt0LoadResult != null, "expected load result to be a map")
       rep.eq("transaction_detail.load.id", transactionDetailRef01Data.get("id"), transactionDetailRef01DataDt0LoadResult.get("id"))
     }

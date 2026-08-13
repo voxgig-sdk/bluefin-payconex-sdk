@@ -39,7 +39,7 @@ object AccountUpdaterScheduleEntityTest {
           Struct.getpath(entityData, "new.account_updater_schedule"), "account_updater_schedule_ref01"))
       accountUpdaterScheduleRef01Data.put("account_id", idmap.get("account01"))
       val accountUpdaterScheduleRef01DataResult = accountUpdaterScheduleRef01Ent.create(accountUpdaterScheduleRef01Data, null)
-      accountUpdaterScheduleRef01Data = Helpers.toMapAny(accountUpdaterScheduleRef01DataResult)
+      accountUpdaterScheduleRef01Data = Helpers.toMapAny(accountUpdaterScheduleRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("account_updater_schedule.create.map", accountUpdaterScheduleRef01Data != null, "expected create result to be a map")
     }
   }

@@ -40,7 +40,7 @@ class ApiKeyEntityTest {
     }
     Assumptions.assumeFalse(
       setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_API_KEY_ENTID JSON to run live",
+      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID JSON to run live",
     )
     val client = setup.client
 
@@ -51,7 +51,7 @@ class ApiKeyEntityTest {
     apiKeyRef01Data["account_id"] = setup.idmap!!["account01"]
 
     val apiKeyRef01DataResult = apiKeyRef01Ent.create(apiKeyRef01Data, null)
-    apiKeyRef01Data = Helpers.toMapAny(apiKeyRef01DataResult) ?: linkedMapOf()
+    apiKeyRef01Data = Helpers.toMapAny(if (apiKeyRef01DataResult is SdkEntity) apiKeyRef01DataResult.data() else apiKeyRef01DataResult) ?: linkedMapOf()
     assertNotNull(apiKeyRef01Data, "expected create result to be a map")
     assertNotNull(apiKeyRef01Data["id"], "expected created entity to have an id")
 
@@ -74,12 +74,12 @@ class ApiKeyEntityTest {
     apiKeyRef01DataUp0Up["id"] = apiKeyRef01Data["id"]
     apiKeyRef01DataUp0Up["account_id"] = setup.idmap!!["account_id"]
 
-    val apiKeyRef01MarkdefUp0Name = "expires_at"
+    val apiKeyRef01MarkdefUp0Name = "expiresAt"
     val apiKeyRef01MarkdefUp0Value = "Mark01-api_key_ref01_" + setup.now
     apiKeyRef01DataUp0Up[apiKeyRef01MarkdefUp0Name] = apiKeyRef01MarkdefUp0Value
 
     val apiKeyRef01ResdataUp0Result = apiKeyRef01Ent.update(apiKeyRef01DataUp0Up, null)
-    val apiKeyRef01ResdataUp0 = Helpers.toMapAny(apiKeyRef01ResdataUp0Result) ?: linkedMapOf()
+    val apiKeyRef01ResdataUp0 = Helpers.toMapAny(if (apiKeyRef01ResdataUp0Result is SdkEntity) apiKeyRef01ResdataUp0Result.data() else apiKeyRef01ResdataUp0Result) ?: linkedMapOf()
     assertNotNull(apiKeyRef01ResdataUp0, "expected update result to be a map")
     assertEquals(apiKeyRef01DataUp0Up["id"], apiKeyRef01ResdataUp0["id"],
         "expected update result id to match")
@@ -90,7 +90,7 @@ class ApiKeyEntityTest {
     val apiKeyRef01MatchDt0 = linkedMapOf<String, Any?>()
     apiKeyRef01MatchDt0["id"] = apiKeyRef01Data["id"]
     val apiKeyRef01DataDt0Loaded = apiKeyRef01Ent.load(apiKeyRef01MatchDt0, null)
-    val apiKeyRef01DataDt0LoadResult = Helpers.toMapAny(apiKeyRef01DataDt0Loaded) ?: linkedMapOf()
+    val apiKeyRef01DataDt0LoadResult = Helpers.toMapAny(if (apiKeyRef01DataDt0Loaded is SdkEntity) apiKeyRef01DataDt0Loaded.data() else apiKeyRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(apiKeyRef01DataDt0LoadResult, "expected load result to be a map")
     assertEquals(apiKeyRef01Data["id"], apiKeyRef01DataDt0LoadResult["id"],
         "expected load result id to match")
@@ -182,17 +182,17 @@ class ApiKeyEntityTest {
           "}]}"))
 
       // Detect ENTID env override before envOverride consumes it.
-      val entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_API_KEY_ENTID")
+      val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 
       val envm = linkedMapOf<String, Any?>()
-      envm["BLUEFINPAYCONEX_TEST_API_KEY_ENTID"] = idmap
-      envm["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFINPAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID"] = idmap
+      envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
       val env = RunnerSupport.envOverride(envm)
 
-      var idmapResolved = Helpers.toMapAny(env["BLUEFINPAYCONEX_TEST_API_KEY_ENTID"])
+      var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
       }
@@ -201,10 +201,10 @@ class ApiKeyEntityTest {
         idmapResolved["account_id"] = idmapResolved["account01"]
       }
 
-      val live = "TRUE" == env["BLUEFINPAYCONEX_TEST_LIVE"]
+      val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
         val liveOpts = linkedMapOf<String, Any?>()
-        liveOpts["apikey"] = env["BLUEFINPAYCONEX_APIKEY"]
+        liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
         val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
@@ -214,7 +214,7 @@ class ApiKeyEntityTest {
       setup.data = entityData
       setup.idmap = idmapResolved
       setup.env = env
-      setup.explain = "TRUE" == env["BLUEFINPAYCONEX_TEST_EXPLAIN"]
+      setup.explain = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"]
       setup.live = live
       setup.syntheticOnly = live && !idmapOverridden
       setup.now = System.currentTimeMillis()

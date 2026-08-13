@@ -34,7 +34,8 @@ defmodule BluefinPayconex.IFrameInstanceEntityTest do
     if id != nil do
       sdk = mk_sdk()
       ent = BluefinPayconex.i_frame_instance(sdk)
-      rec = BluefinPayconex.Entity.IFrameInstance.load(ent, S.jm(["id", id]))
+      loaded = BluefinPayconex.Entity.IFrameInstance.load(ent, S.jm(["id", id]))
+      rec = BluefinPayconex.EntityBase.data_get(loaded)
       assert S.ismap(rec)
       assert S.getprop(rec, "id") == id
     end

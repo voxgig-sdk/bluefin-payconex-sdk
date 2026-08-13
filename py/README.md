@@ -42,7 +42,7 @@ client = BluefinPayconexSDK({
 ### 3. Load an accountupdatersubscriptionwithresult
 
 AccountUpdaterSubscriptionWithResult is nested under account, so provide the `account_id`.
-`load()` returns the bare record (a `dict`) and raises on error.
+`load()` returns the ENTITY — call data_get() for the record — and raises on error.
 
 ```python
 try:
@@ -133,7 +133,8 @@ Create a mock client for unit testing — no server required:
 ```python
 client = BluefinPayconexSDK.test()
 
-# Entity ops return the bare record and raise on error.
+# Entity ops return the ENTITY and raises on error;
+# call data_get() for the record.
 threedsecurestatus = client.ThreeDSecureStatus().load({"3_d_id": "example", "account_id": "example"})
 # threedsecurestatus contains the mock response record
 ```
@@ -254,7 +255,7 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a `dict` for single-entity
+Entity operations return the ENTITY (call data_get() for the record) (a `dict` for single-entity
 ops, a `list` for `list`) and raise on error. Wrap calls in
 `try`/`except` to handle failures.
 
@@ -286,10 +287,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -299,18 +300,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -320,15 +322,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -338,17 +340,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -358,14 +360,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -376,10 +378,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -389,16 +391,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -426,12 +429,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -450,11 +453,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -471,10 +474,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -510,15 +513,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -528,16 +531,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -549,10 +552,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -562,17 +565,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -624,16 +627,18 @@ Create an instance: `account_updater_schedule = client.AccountUpdaterSchedule()`
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `bool` |  |
-| `period_date` | `str` |  |
-| `period_id` | `str` |  |
-| `response_format` | `str` |  |
-| `token` | `list` |  |
+| `periodDate` | `str` |  |
+| `periodId` | `str` |  |
+| `responseFormat` | `str` |  |
+| `tokens` | `list` |  |
 
 #### Example: Create
 
 ```python
 account_updater_schedule = client.AccountUpdaterSchedule().create({
     "account_id": "example_account_id",  # str
+    "periodId": "example_periodId",  # str
+    "tokens": [],  # list
 })
 ```
 
@@ -653,23 +658,24 @@ Create an instance: `account_updater_schedule_with_result = client.AccountUpdate
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `list` |  |
-| `created_at` | `str` |  |
+| `cards` | `list` |  |
+| `createdAt` | `str` |  |
 | `enabled` | `bool` |  |
 | `expiry` | `str` |  |
 | `id` | `str` |  |
-| `most_recent_update` | `dict` |  |
-| `period_date` | `str` |  |
-| `period_id` | `str` |  |
-| `response_format` | `str` |  |
-| `token` | `list` |  |
+| `mostRecentUpdate` | `dict` |  |
+| `periodDate` | `str` |  |
+| `periodId` | `str` |  |
+| `responseFormat` | `str` |  |
+| `token` | `str` |  |
+| `tokens` | `list` |  |
 | `type` | `str` |  |
-| `updated_at` | `str` |  |
+| `updatedAt` | `str` |  |
 
 #### Example: List
 
 ```python
-account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult().list()
+account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult().list({"account_id": "example", "schedule_id": "example"})
 ```
 
 #### Example: Create
@@ -677,6 +683,14 @@ account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult(
 ```python
 account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult().create({
     "account_id": "example_account_id",  # str
+    "cards": [],  # list
+    "createdAt": "example_createdAt",  # str
+    "id": "example_id",  # str
+    "periodId": "example_periodId",  # str
+    "token": "example_token",  # str
+    "tokens": [],  # list
+    "type": "example_type",  # str
+    "updatedAt": "example_updatedAt",  # str
 })
 ```
 
@@ -697,15 +711,15 @@ Create an instance: `account_updater_subscription_with_result = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `str` |  |
+| `createdAt` | `str` |  |
 | `enabled` | `bool` |  |
 | `id` | `str` |  |
-| `period_date` | `str` |  |
-| `period_id` | `str` |  |
-| `record` | `list` |  |
-| `response_format` | `str` |  |
-| `template_ref` | `str` |  |
-| `updated_at` | `str` |  |
+| `periodDate` | `str` |  |
+| `periodId` | `str` |  |
+| `records` | `list` |  |
+| `responseFormat` | `str` |  |
+| `templateRef` | `str` |  |
+| `updatedAt` | `str` |  |
 
 #### Example: Load
 
@@ -737,17 +751,17 @@ Create an instance: `account_updater_update = client.AccountUpdaterUpdate()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `str` |  |
+| `accountUpdaterScheduleRecordId` | `str` |  |
 | `format` | `str` |  |
 | `id` | `str` |  |
-| `new_expiry` | `str` |  |
-| `new_token` | `str` |  |
-| `old_expiry` | `str` |  |
-| `old_token` | `str` |  |
-| `recurring_schedule` | `list` |  |
+| `newExpiry` | `str` |  |
+| `newToken` | `str` |  |
+| `oldExpiry` | `str` |  |
+| `oldToken` | `str` |  |
+| `recurringSchedules` | `list` |  |
 | `status` | `str` |  |
-| `update_id` | `str` |  |
-| `updated_at` | `str` |  |
+| `updateId` | `str` |  |
+| `updatedAt` | `str` |  |
 
 #### Example: Load
 
@@ -774,14 +788,14 @@ Create an instance: `api_key = client.ApiKey()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `list` |  |
+| `accounts` | `list` |  |
 | `enabled` | `bool` |  |
-| `expires_at` | `str` |  |
-| `expires_in` | `str` |  |
+| `expiresAt` | `str` |  |
+| `expiresIn` | `str` |  |
 | `id` | `str` |  |
 | `label` | `str` |  |
-| `method` | `list` |  |
-| `scope` | `list` |  |
+| `methods` | `list` |  |
+| `scopes` | `list` |  |
 | `secret` | `str` |  |
 
 #### Example: Load
@@ -793,7 +807,7 @@ api_key = client.ApiKey().load({"id": "api_key_id", "account_id": "account_id"})
 #### Example: List
 
 ```python
-api_keys = client.ApiKey().list()
+api_keys = client.ApiKey().list({"account_id": "example"})
 ```
 
 #### Example: Create
@@ -820,15 +834,15 @@ Create an instance: `apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `list` |  |
-| `merchant_url` | `str` |  |
-| `partner_merchant_name` | `str` |  |
-| `payconex_account_id` | `str` |  |
+| `domains` | `list` |  |
+| `merchantUrl` | `str` |  |
+| `partnerMerchantName` | `str` |  |
+| `payconexAccountId` | `str` |  |
 
 #### Example: List
 
 ```python
-apple_pay_merchant_details = client.ApplePayMerchantDetail().list()
+apple_pay_merchant_details = client.ApplePayMerchantDetail().list({"account_id": 1})
 ```
 
 #### Example: Create
@@ -836,6 +850,9 @@ apple_pay_merchant_details = client.ApplePayMerchantDetail().list()
 ```python
 apple_pay_merchant_detail = client.ApplePayMerchantDetail().create({
     "account_id": 1,  # int
+    "domains": [],  # list
+    "merchantUrl": "example_merchantUrl",  # str
+    "payconexAccountId": "example_payconexAccountId",  # str
 })
 ```
 
@@ -854,16 +871,17 @@ Create an instance: `apple_pay_session = client.ApplePaySession()`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `str` |  |
 | `display_name` | `str` |  |
-| `domain_name` | `str` |  |
-| `epoch_timestamp` | `int` |  |
-| `expires_at` | `int` |  |
-| `merchant_identifier` | `str` |  |
-| `merchant_session_identifier` | `str` |  |
+| `domainName` | `str` |  |
+| `epochTimestamp` | `int` |  |
+| `expiresAt` | `int` |  |
+| `merchantIdentifier` | `str` |  |
+| `merchantSessionIdentifier` | `str` |  |
 | `nonce` | `int` |  |
-| `operational_analytics_identifier` | `str` |  |
+| `operationalAnalyticsIdentifier` | `str` |  |
 | `referrer` | `str` |  |
-| `retry` | `int` |  |
+| `retries` | `int` |  |
 | `signature` | `str` |  |
 
 #### Example: Create
@@ -871,6 +889,7 @@ Create an instance: `apple_pay_session = client.ApplePaySession()`
 ```python
 apple_pay_session = client.ApplePaySession().create({
     "account_id": 1,  # int
+    "referrer": "example_referrer",  # str
 })
 ```
 
@@ -908,7 +927,7 @@ dynamic_descriptor = client.DynamicDescriptor().load({"id": "dynamic_descriptor_
 #### Example: List
 
 ```python
-dynamic_descriptors = client.DynamicDescriptor().list()
+dynamic_descriptors = client.DynamicDescriptor().list({"account_id": "example"})
 ```
 
 #### Example: Create
@@ -937,12 +956,12 @@ Create an instance: `i_frame_create_instance = client.IFrameCreateInstance()`
 | `amount` | `str` |  |
 | `currency` | `str` |  |
 | `customer` | `dict` |  |
-| `initialize_transaction` | `bool` |  |
+| `initializeTransaction` | `bool` |  |
 | `label` | `str` |  |
 | `language` | `str` |  |
 | `reference` | `str` |  |
 | `timeout` | `float` |  |
-| `token` | `list` |  |
+| `tokens` | `list` |  |
 
 #### Example: Create
 
@@ -950,6 +969,7 @@ Create an instance: `i_frame_create_instance = client.IFrameCreateInstance()`
 i_frame_create_instance = client.IFrameCreateInstance().create({
     "account_id": "example_account_id",  # str
     "payment_iframe_id": "example_payment_iframe_id",  # str
+    "label": "example_label",  # str
 })
 ```
 
@@ -988,11 +1008,11 @@ Create an instance: `iframe = client.Iframe()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `dict` |  |
-| `allowed_parent_domain` | `list` |  |
-| `allowed_payment_method` | `list` |  |
-| `card_setting` | `dict` |  |
-| `click_to_pay_setting` | `dict` |  |
+| `achSettings` | `dict` |  |
+| `allowedParentDomains` | `list` |  |
+| `allowedPaymentMethods` | `list` |  |
+| `cardSettings` | `dict` |  |
+| `clickToPaySettings` | `dict` |  |
 | `currency` | `str` |  |
 | `id` | `str` |  |
 | `label` | `str` |  |
@@ -1008,7 +1028,7 @@ iframe = client.Iframe().load({"account_id": "account_id", "iframe_id": "iframe_
 #### Example: List
 
 ```python
-iframes = client.Iframe().list()
+iframes = client.Iframe().list({"account_id": "example"})
 ```
 
 #### Example: Create
@@ -1016,6 +1036,9 @@ iframes = client.Iframe().list()
 ```python
 iframe = client.Iframe().create({
     "account_id": "example_account_id",  # str
+    "allowedParentDomains": [],  # list
+    "allowedPaymentMethods": [],  # list
+    "label": "example_label",  # str
 })
 ```
 
@@ -1036,10 +1059,10 @@ Create an instance: `init = client.Init()`
 | --- | --- | --- |
 | `customer` | `dict` |  |
 | `description` | `str` |  |
-| `item` | `list` |  |
+| `items` | `list` |  |
 | `level2` | `dict` |  |
 | `level3` | `dict` |  |
-| `shipping_address` | `dict` |  |
+| `shippingAddress` | `dict` |  |
 | `trace` | `dict` |  |
 
 #### Example: Create
@@ -1047,6 +1070,7 @@ Create an instance: `init = client.Init()`
 ```python
 init = client.Init().create({
     "account_id": "example_account_id",  # str
+    "shippingAddress": {},  # dict
 })
 ```
 
@@ -1105,15 +1129,15 @@ Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth()`
 | --- | --- | --- |
 | `browser` | `dict` |  |
 | `card` | `dict` |  |
-| `challenge` | `dict` |  |
 | `customer` | `dict` |  |
+| `form` | `Any` |  |
 | `purchase` | `dict` |  |
-| `server_transaction_id` | `str` |  |
+| `responseCode` | `str` |  |
+| `responseMessage` | `str` |  |
 | `shipping` | `dict` |  |
-| `status` | `str` |  |
-| `three_d_secure_challenge_indicator` | `str` |  |
-| `three_d_secure_id` | `str` |  |
+| `threeDSecureChallengeIndicator` | `str` |  |
 | `trace` | `dict` |  |
+| `transactionID` | `str` |  |
 
 #### Example: Create
 
@@ -1121,6 +1145,10 @@ Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth()`
 three_d_secure_auth = client.ThreeDSecureAuth().create({
     "3_d_id": "example_3_d_id",  # str
     "account_id": "example_account_id",  # str
+    "browser": {},  # dict
+    "card": {},  # dict
+    "purchase": {},  # dict
+    "shipping": {},  # dict
 })
 ```
 
@@ -1139,22 +1167,24 @@ Create an instance: `three_d_secure_browser_init = client.ThreeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `str` |  |
-| `acs_url` | `str` |  |
+| `acsResultUrl` | `str` |  |
+| `acsUrl` | `str` |  |
 | `cvv` | `str` |  |
 | `expiry` | `str` |  |
 | `pan` | `str` |  |
-| `payment_details_reference` | `str` |  |
-| `server_transaction_id` | `str` |  |
+| `paymentDetailsReference` | `str` |  |
+| `serverTransactionID` | `str` |  |
 | `status` | `str` |  |
-| `three_d_secure_data` | `str` |  |
-| `three_d_secure_id` | `str` |  |
+| `threeDSecureData` | `str` |  |
+| `threeDSecureId` | `str` |  |
 
 #### Example: Create
 
 ```python
 three_d_secure_browser_init = client.ThreeDSecureBrowserInit().create({
     "account_id": "example_account_id",  # str
+    "expiry": "example_expiry",  # str
+    "pan": "example_pan",  # str
 })
 ```
 
@@ -1175,10 +1205,10 @@ Create an instance: `three_d_secure_status = client.ThreeDSecureStatus()`
 | --- | --- | --- |
 | `error` | `dict` |  |
 | `info` | `dict` |  |
-| `server_transaction_id` | `str` |  |
+| `serverTransactionID` | `str` |  |
 | `status` | `str` |  |
-| `three_d_secure` | `dict` |  |
-| `three_d_secure_id` | `str` |  |
+| `threeDSecure` | `dict` |  |
+| `threeDSecureId` | `str` |  |
 
 #### Example: Load
 
@@ -1202,17 +1232,17 @@ Create an instance: `transaction_detail = client.TransactionDetail()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `dict` |  |
+| `amounts` | `dict` |  |
 | `auth` | `dict` |  |
 | `card` | `dict` |  |
 | `customer` | `dict` |  |
 | `description` | `str` |  |
 | `id` | `str` |  |
-| `item` | `list` |  |
+| `items` | `list` |  |
 | `level2` | `dict` |  |
 | `level3` | `dict` |  |
-| `override` | `dict` |  |
-| `shipping_address` | `dict` |  |
+| `overrides` | `dict` |  |
+| `shippingAddress` | `dict` |  |
 | `status` | `str` |  |
 | `timestamp` | `str` |  |
 | `trace` | `dict` |  |
@@ -1255,7 +1285,7 @@ webhook = client.Webhook().load({"id": "webhook_id", "account_id": "account_id"}
 #### Example: List
 
 ```python
-webhooks = client.Webhook().list()
+webhooks = client.Webhook().list({"account_id": "example"})
 ```
 
 #### Example: Create
@@ -1263,6 +1293,8 @@ webhooks = client.Webhook().list()
 ```python
 webhook = client.Webhook().create({
     "account_id": "example_account_id",  # str
+    "event": "example_event",  # str
+    "url": "example_url",  # str
 })
 ```
 

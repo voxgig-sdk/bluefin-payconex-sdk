@@ -40,7 +40,7 @@ class TransactionDetailEntityTest {
     }
     Assumptions.assumeFalse(
       setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live",
+      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live",
     )
     val client = setup.client
 
@@ -61,7 +61,7 @@ class TransactionDetailEntityTest {
     transactionDetailRef01DataUp0Up[transactionDetailRef01MarkdefUp0Name] = transactionDetailRef01MarkdefUp0Value
 
     val transactionDetailRef01ResdataUp0Result = transactionDetailRef01Ent.update(transactionDetailRef01DataUp0Up, null)
-    val transactionDetailRef01ResdataUp0 = Helpers.toMapAny(transactionDetailRef01ResdataUp0Result) ?: linkedMapOf()
+    val transactionDetailRef01ResdataUp0 = Helpers.toMapAny(if (transactionDetailRef01ResdataUp0Result is SdkEntity) transactionDetailRef01ResdataUp0Result.data() else transactionDetailRef01ResdataUp0Result) ?: linkedMapOf()
     assertNotNull(transactionDetailRef01ResdataUp0, "expected update result to be a map")
     assertEquals(transactionDetailRef01DataUp0Up["id"], transactionDetailRef01ResdataUp0["id"],
         "expected update result id to match")
@@ -72,7 +72,7 @@ class TransactionDetailEntityTest {
     val transactionDetailRef01MatchDt0 = linkedMapOf<String, Any?>()
     transactionDetailRef01MatchDt0["id"] = transactionDetailRef01Data["id"]
     val transactionDetailRef01DataDt0Loaded = transactionDetailRef01Ent.load(transactionDetailRef01MatchDt0, null)
-    val transactionDetailRef01DataDt0LoadResult = Helpers.toMapAny(transactionDetailRef01DataDt0Loaded) ?: linkedMapOf()
+    val transactionDetailRef01DataDt0LoadResult = Helpers.toMapAny(if (transactionDetailRef01DataDt0Loaded is SdkEntity) transactionDetailRef01DataDt0Loaded.data() else transactionDetailRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(transactionDetailRef01DataDt0LoadResult, "expected load result to be a map")
     assertEquals(transactionDetailRef01Data["id"], transactionDetailRef01DataDt0LoadResult["id"],
         "expected load result id to match")
@@ -115,17 +115,17 @@ class TransactionDetailEntityTest {
           "}]}"))
 
       // Detect ENTID env override before envOverride consumes it.
-      val entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID")
+      val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 
       val envm = linkedMapOf<String, Any?>()
-      envm["BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"] = idmap
-      envm["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFINPAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"] = idmap
+      envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
       val env = RunnerSupport.envOverride(envm)
 
-      var idmapResolved = Helpers.toMapAny(env["BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
+      var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
       }
@@ -134,10 +134,10 @@ class TransactionDetailEntityTest {
         idmapResolved["account_id"] = idmapResolved["account01"]
       }
 
-      val live = "TRUE" == env["BLUEFINPAYCONEX_TEST_LIVE"]
+      val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
         val liveOpts = linkedMapOf<String, Any?>()
-        liveOpts["apikey"] = env["BLUEFINPAYCONEX_APIKEY"]
+        liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
         val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
@@ -147,7 +147,7 @@ class TransactionDetailEntityTest {
       setup.data = entityData
       setup.idmap = idmapResolved
       setup.env = env
-      setup.explain = "TRUE" == env["BLUEFINPAYCONEX_TEST_EXPLAIN"]
+      setup.explain = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"]
       setup.live = live
       setup.syntheticOnly = live && !idmapOverridden
       setup.now = System.currentTimeMillis()

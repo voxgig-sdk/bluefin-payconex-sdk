@@ -34,7 +34,8 @@ defmodule BluefinPayconex.ThreeDSecureStatusEntityTest do
     if id != nil do
       sdk = mk_sdk()
       ent = BluefinPayconex.three_d_secure_status(sdk)
-      rec = BluefinPayconex.Entity.ThreeDSecureStatus.load(ent, S.jm(["id", id]))
+      loaded = BluefinPayconex.Entity.ThreeDSecureStatus.load(ent, S.jm(["id", id]))
+      rec = BluefinPayconex.EntityBase.data_get(loaded)
       assert S.ismap(rec)
       assert S.getprop(rec, "id") == id
     end

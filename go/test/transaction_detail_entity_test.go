@@ -45,7 +45,7 @@ func TestTransactionDetailEntity(t *testing.T) {
 		// The basic flow consumes synthetic IDs from the fixture. In live mode
 		// without an *_ENTID env override, those IDs hit the live API and 4xx.
 		if setup.syntheticOnly {
-			t.Skip("live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live")
+			t.Skip("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live")
 			return
 		}
 		client := setup.client
@@ -75,7 +75,7 @@ func TestTransactionDetailEntity(t *testing.T) {
 		if err != nil {
 			t.Fatalf("update failed: %v", err)
 		}
-		transactionDetailRef01ResdataUp0 := core.ToMapAny(transactionDetailRef01ResdataUp0Result)
+		transactionDetailRef01ResdataUp0 := core.ToMapAny(entityData(transactionDetailRef01ResdataUp0Result))
 		if transactionDetailRef01ResdataUp0 == nil {
 			t.Fatal("expected update result to be a map")
 		}
@@ -94,7 +94,7 @@ func TestTransactionDetailEntity(t *testing.T) {
 		if err != nil {
 			t.Fatalf("load failed: %v", err)
 		}
-		transactionDetailRef01DataDt0LoadResult := core.ToMapAny(transactionDetailRef01DataDt0Loaded)
+		transactionDetailRef01DataDt0LoadResult := core.ToMapAny(entityData(transactionDetailRef01DataDt0Loaded))
 		if transactionDetailRef01DataDt0LoadResult == nil {
 			t.Fatal("expected load result to be a map")
 		}
@@ -142,17 +142,17 @@ func transaction_detailBasicSetup(extra map[string]any) *entityTestSetup {
 	// Detect ENTID env override before envOverride consumes it. When live
 	// mode is on without a real override, the basic test runs against synthetic
 	// IDs from the fixture and 4xx's. Surface this so the test can skip.
-	entidEnvRaw := os.Getenv("BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID")
+	entidEnvRaw := os.Getenv("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID")
 	idmapOverridden := entidEnvRaw != "" && strings.HasPrefix(strings.TrimSpace(entidEnvRaw), "{")
 
 	env := envOverride(map[string]any{
-		"BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID": idmap,
-		"BLUEFINPAYCONEX_TEST_LIVE":      "FALSE",
-		"BLUEFINPAYCONEX_TEST_EXPLAIN":   "FALSE",
-		"BLUEFINPAYCONEX_APIKEY":         "NONE",
+		"BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID": idmap,
+		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
+		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
+		"BLUEFIN_PAYCONEX_APIKEY":         "NONE",
 	})
 
-	idmapResolved := core.ToMapAny(env["BLUEFINPAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
+	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
 	if idmapResolved == nil {
 		idmapResolved = core.ToMapAny(idmap)
 	}
@@ -161,23 +161,23 @@ func transaction_detailBasicSetup(extra map[string]any) *entityTestSetup {
 		idmapResolved["account_id"] = idmapResolved["account01"]
 	}
 
-	if env["BLUEFINPAYCONEX_TEST_LIVE"] == "TRUE" {
+	if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE" {
 		mergedOpts := vs.Merge([]any{
 			map[string]any{
-				"apikey": env["BLUEFINPAYCONEX_APIKEY"],
+				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
 			},
 			extra,
 		})
 		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
 	}
 
-	live := env["BLUEFINPAYCONEX_TEST_LIVE"] == "TRUE"
+	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
 	return &entityTestSetup{
 		client:        client,
 		data:          entityData,
 		idmap:         idmapResolved,
 		env:           env,
-		explain:       env["BLUEFINPAYCONEX_TEST_EXPLAIN"] == "TRUE",
+		explain:       env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] == "TRUE",
 		live:          live,
 		syntheticOnly: live && !idmapOverridden,
 		now:           time.Now().UnixMilli(),

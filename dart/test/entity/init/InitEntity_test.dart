@@ -48,7 +48,7 @@ void tests() {
       dynamic init_ref01_data = setup['data']['new']['init']['init_ref01'];
       init_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      init_ref01_data = await init_ref01_ent.create(init_ref01_data);
+      init_ref01_data = (await init_ref01_ent.create(init_ref01_data)).data();
       ok(null != init_ref01_data);
 
 

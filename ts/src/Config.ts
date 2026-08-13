@@ -21,7 +21,7 @@ class Config {
 
 
   main = {
-    name: 'ProjectName',
+    name: 'BluefinPayconex',
   }
 
 
@@ -157,6 +157,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
               "parts": [
@@ -216,6 +217,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
               "parts": [
@@ -274,28 +276,28 @@ class Config {
         },
         {
           "active": true,
-          "name": "period_date",
+          "name": "periodDate",
           "req": false,
           "type": "`$STRING`",
           "index$": 1
         },
         {
           "active": true,
-          "name": "period_id",
+          "name": "periodId",
           "req": true,
           "type": "`$STRING`",
           "index$": 2
         },
         {
           "active": true,
-          "name": "response_format",
+          "name": "responseFormat",
           "req": false,
           "type": "`$STRING`",
           "index$": 3
         },
         {
           "active": true,
-          "name": "token",
+          "name": "tokens",
           "req": true,
           "type": "`$ARRAY`",
           "index$": 4
@@ -323,6 +325,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
               "parts": [
@@ -366,14 +369,14 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "card",
+          "name": "cards",
           "req": true,
           "type": "`$ARRAY`",
           "index$": 0
         },
         {
           "active": true,
-          "name": "created_at",
+          "name": "createdAt",
           "req": true,
           "type": "`$STRING`",
           "index$": 1
@@ -407,28 +410,28 @@ class Config {
         },
         {
           "active": true,
-          "name": "most_recent_update",
+          "name": "mostRecentUpdate",
           "req": false,
           "type": "`$OBJECT`",
           "index$": 5
         },
         {
           "active": true,
-          "name": "period_date",
+          "name": "periodDate",
           "req": false,
           "type": "`$STRING`",
           "index$": 6
         },
         {
           "active": true,
-          "name": "period_id",
+          "name": "periodId",
           "req": true,
           "type": "`$STRING`",
           "index$": 7
         },
         {
           "active": true,
-          "name": "response_format",
+          "name": "responseFormat",
           "req": false,
           "type": "`$STRING`",
           "index$": 8
@@ -437,22 +440,29 @@ class Config {
           "active": true,
           "name": "token",
           "req": true,
-          "type": "`$ARRAY`",
+          "type": "`$STRING`",
           "index$": 9
+        },
+        {
+          "active": true,
+          "name": "tokens",
+          "req": true,
+          "type": "`$ARRAY`",
+          "index$": 10
         },
         {
           "active": true,
           "name": "type",
           "req": true,
           "type": "`$STRING`",
-          "index$": 10
+          "index$": 11
         },
         {
           "active": true,
-          "name": "updated_at",
+          "name": "updatedAt",
           "req": true,
           "type": "`$STRING`",
-          "index$": 11
+          "index$": 12
         }
       ],
       "name": "account_updater_schedule_with_result",
@@ -477,6 +487,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
               "parts": [
@@ -520,6 +531,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
               "parts": [
@@ -580,6 +592,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
               "parts": [
@@ -630,7 +643,7 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "created_at",
+          "name": "createdAt",
           "req": false,
           "type": "`$STRING`",
           "index$": 0
@@ -651,42 +664,42 @@ class Config {
         },
         {
           "active": true,
-          "name": "period_date",
+          "name": "periodDate",
           "req": false,
           "type": "`$STRING`",
           "index$": 3
         },
         {
           "active": true,
-          "name": "period_id",
+          "name": "periodId",
           "req": false,
           "type": "`$STRING`",
           "index$": 4
         },
         {
           "active": true,
-          "name": "record",
+          "name": "records",
           "req": false,
           "type": "`$ARRAY`",
           "index$": 5
         },
         {
           "active": true,
-          "name": "response_format",
+          "name": "responseFormat",
           "req": false,
           "type": "`$STRING`",
           "index$": 6
         },
         {
           "active": true,
-          "name": "template_ref",
+          "name": "templateRef",
           "req": false,
           "type": "`$STRING`",
           "index$": 7
         },
         {
           "active": true,
-          "name": "updated_at",
+          "name": "updatedAt",
           "req": false,
           "type": "`$STRING`",
           "index$": 8
@@ -724,6 +737,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
               "parts": [
@@ -780,6 +794,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
               "parts": [
@@ -836,6 +851,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
               "parts": [
@@ -899,6 +915,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
               "parts": [
@@ -961,6 +978,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
               "parts": [
@@ -1007,7 +1025,7 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "account_updater_schedule_record_id",
+          "name": "accountUpdaterScheduleRecordId",
           "req": false,
           "type": "`$STRING`",
           "index$": 0
@@ -1028,35 +1046,35 @@ class Config {
         },
         {
           "active": true,
-          "name": "new_expiry",
+          "name": "newExpiry",
           "req": false,
           "type": "`$STRING`",
           "index$": 3
         },
         {
           "active": true,
-          "name": "new_token",
+          "name": "newToken",
           "req": false,
           "type": "`$STRING`",
           "index$": 4
         },
         {
           "active": true,
-          "name": "old_expiry",
+          "name": "oldExpiry",
           "req": false,
           "type": "`$STRING`",
           "index$": 5
         },
         {
           "active": true,
-          "name": "old_token",
+          "name": "oldToken",
           "req": false,
           "type": "`$STRING`",
           "index$": 6
         },
         {
           "active": true,
-          "name": "recurring_schedule",
+          "name": "recurringSchedules",
           "req": false,
           "type": "`$ARRAY`",
           "index$": 7
@@ -1070,14 +1088,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "update_id",
+          "name": "updateId",
           "req": false,
           "type": "`$STRING`",
           "index$": 9
         },
         {
           "active": true,
-          "name": "updated_at",
+          "name": "updatedAt",
           "req": false,
           "type": "`$STRING`",
           "index$": 10
@@ -1115,6 +1133,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
               "parts": [
@@ -1160,7 +1179,7 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "account",
+          "name": "accounts",
           "req": false,
           "type": "`$ARRAY`",
           "index$": 0
@@ -1174,14 +1193,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "expires_at",
+          "name": "expiresAt",
           "req": false,
           "type": "`$STRING`",
           "index$": 2
         },
         {
           "active": true,
-          "name": "expires_in",
+          "name": "expiresIn",
           "req": false,
           "type": "`$STRING`",
           "index$": 3
@@ -1208,14 +1227,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "method",
+          "name": "methods",
           "req": false,
           "type": "`$ARRAY`",
           "index$": 6
         },
         {
           "active": true,
-          "name": "scope",
+          "name": "scopes",
           "op": {
             "create": {
               "req": true,
@@ -1256,6 +1275,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/api-keys",
               "parts": [
@@ -1333,6 +1353,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/api-keys",
               "parts": [
@@ -1394,6 +1415,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
               "parts": [
@@ -1455,6 +1477,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
               "parts": [
@@ -1516,6 +1539,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
               "parts": [
@@ -1560,14 +1584,14 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "domain",
+          "name": "domains",
           "req": true,
           "type": "`$ARRAY`",
           "index$": 0
         },
         {
           "active": true,
-          "name": "merchant_url",
+          "name": "merchantUrl",
           "op": {
             "create": {
               "req": false,
@@ -1580,14 +1604,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "partner_merchant_name",
+          "name": "partnerMerchantName",
           "req": false,
           "type": "`$STRING`",
           "index$": 2
         },
         {
           "active": true,
-          "name": "payconex_account_id",
+          "name": "payconexAccountId",
           "req": true,
           "type": "`$STRING`",
           "index$": 3
@@ -1614,6 +1638,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
               "parts": [
@@ -1662,6 +1687,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
               "parts": [
@@ -1704,80 +1730,87 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "display_name",
+          "name": "displayName",
           "req": false,
           "type": "`$STRING`",
           "index$": 0
         },
         {
           "active": true,
-          "name": "domain_name",
+          "name": "display_name",
           "req": false,
           "type": "`$STRING`",
           "index$": 1
         },
         {
           "active": true,
-          "name": "epoch_timestamp",
+          "name": "domainName",
           "req": false,
-          "type": "`$INTEGER`",
+          "type": "`$STRING`",
           "index$": 2
         },
         {
           "active": true,
-          "name": "expires_at",
+          "name": "epochTimestamp",
           "req": false,
           "type": "`$INTEGER`",
           "index$": 3
         },
         {
           "active": true,
-          "name": "merchant_identifier",
+          "name": "expiresAt",
           "req": false,
-          "type": "`$STRING`",
+          "type": "`$INTEGER`",
           "index$": 4
         },
         {
           "active": true,
-          "name": "merchant_session_identifier",
+          "name": "merchantIdentifier",
           "req": false,
           "type": "`$STRING`",
           "index$": 5
         },
         {
           "active": true,
-          "name": "nonce",
+          "name": "merchantSessionIdentifier",
           "req": false,
-          "type": "`$INTEGER`",
+          "type": "`$STRING`",
           "index$": 6
         },
         {
           "active": true,
-          "name": "operational_analytics_identifier",
+          "name": "nonce",
+          "req": false,
+          "type": "`$INTEGER`",
+          "index$": 7
+        },
+        {
+          "active": true,
+          "name": "operationalAnalyticsIdentifier",
           "req": false,
           "type": "`$STRING`",
-          "index$": 7
+          "index$": 8
         },
         {
           "active": true,
           "name": "referrer",
           "req": true,
           "type": "`$STRING`",
-          "index$": 8
+          "index$": 9
         },
         {
           "active": true,
-          "name": "retry",
+          "name": "retries",
           "req": false,
           "type": "`$INTEGER`",
-          "index$": 9
+          "index$": 10
         },
         {
           "active": true,
           "name": "signature",
           "req": false,
           "type": "`$STRING`",
-          "index$": 10
+          "index$": 11
         }
       ],
       "name": "apple_pay_session",
@@ -1801,6 +1834,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/applePay/session",
               "parts": [
@@ -1899,6 +1933,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
               "parts": [
@@ -1976,6 +2011,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
               "parts": [
@@ -2037,6 +2073,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
               "parts": [
@@ -2097,6 +2134,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
               "parts": [
@@ -2157,6 +2195,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
               "parts": [
@@ -2221,7 +2260,7 @@ class Config {
         },
         {
           "active": true,
-          "name": "initialize_transaction",
+          "name": "initializeTransaction",
           "req": false,
           "type": "`$BOOLEAN`",
           "index$": 3
@@ -2256,7 +2295,7 @@ class Config {
         },
         {
           "active": true,
-          "name": "token",
+          "name": "tokens",
           "req": false,
           "type": "`$ARRAY`",
           "index$": 8
@@ -2294,6 +2333,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
               "parts": [
@@ -2381,6 +2421,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
               "parts": [
@@ -2430,14 +2471,14 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "ach_setting",
+          "name": "achSettings",
           "req": false,
           "type": "`$OBJECT`",
           "index$": 0
         },
         {
           "active": true,
-          "name": "allowed_parent_domain",
+          "name": "allowedParentDomains",
           "op": {
             "list": {
               "req": false,
@@ -2454,7 +2495,7 @@ class Config {
         },
         {
           "active": true,
-          "name": "allowed_payment_method",
+          "name": "allowedPaymentMethods",
           "op": {
             "list": {
               "req": false,
@@ -2471,14 +2512,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "card_setting",
+          "name": "cardSettings",
           "req": false,
           "type": "`$OBJECT`",
           "index$": 3
         },
         {
           "active": true,
-          "name": "click_to_pay_setting",
+          "name": "clickToPaySettings",
           "req": false,
           "type": "`$OBJECT`",
           "index$": 4
@@ -2551,6 +2592,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe",
               "parts": [
@@ -2599,6 +2641,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe",
               "parts": [
@@ -2657,6 +2700,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
               "parts": [
@@ -2718,6 +2762,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
               "parts": [
@@ -2780,7 +2825,7 @@ class Config {
         },
         {
           "active": true,
-          "name": "item",
+          "name": "items",
           "req": false,
           "type": "`$ARRAY`",
           "index$": 2
@@ -2801,7 +2846,7 @@ class Config {
         },
         {
           "active": true,
-          "name": "shipping_address",
+          "name": "shippingAddress",
           "req": true,
           "type": "`$OBJECT`",
           "index$": 5
@@ -2836,6 +2881,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/payments/init",
               "parts": [
@@ -2921,6 +2967,7 @@ class Config {
             {
               "active": true,
               "args": {},
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/api-key-scopes",
               "parts": [
@@ -2977,6 +3024,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
               "parts": [
@@ -3035,16 +3083,16 @@ class Config {
         },
         {
           "active": true,
-          "name": "challenge",
+          "name": "customer",
           "req": false,
           "type": "`$OBJECT`",
           "index$": 2
         },
         {
           "active": true,
-          "name": "customer",
+          "name": "form",
           "req": false,
-          "type": "`$OBJECT`",
+          "type": "`$ANY`",
           "index$": 3
         },
         {
@@ -3056,44 +3104,44 @@ class Config {
         },
         {
           "active": true,
-          "name": "server_transaction_id",
+          "name": "responseCode",
           "req": false,
           "type": "`$STRING`",
           "index$": 5
         },
         {
           "active": true,
-          "name": "shipping",
-          "req": true,
-          "type": "`$OBJECT`",
+          "name": "responseMessage",
+          "req": false,
+          "type": "`$STRING`",
           "index$": 6
         },
         {
           "active": true,
-          "name": "status",
-          "req": false,
-          "type": "`$STRING`",
+          "name": "shipping",
+          "req": true,
+          "type": "`$OBJECT`",
           "index$": 7
         },
         {
           "active": true,
-          "name": "three_d_secure_challenge_indicator",
+          "name": "threeDSecureChallengeIndicator",
           "req": false,
           "type": "`$STRING`",
           "index$": 8
         },
         {
           "active": true,
-          "name": "three_d_secure_id",
+          "name": "trace",
           "req": false,
-          "type": "`$STRING`",
+          "type": "`$OBJECT`",
           "index$": 9
         },
         {
           "active": true,
-          "name": "trace",
+          "name": "transactionID",
           "req": false,
-          "type": "`$OBJECT`",
+          "type": "`$STRING`",
           "index$": 10
         }
       ],
@@ -3129,6 +3177,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
               "parts": [
@@ -3175,14 +3224,14 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "acs_result_url",
+          "name": "acsResultUrl",
           "req": false,
           "type": "`$STRING`",
           "index$": 0
         },
         {
           "active": true,
-          "name": "acs_url",
+          "name": "acsUrl",
           "req": false,
           "type": "`$STRING`",
           "index$": 1
@@ -3210,14 +3259,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "payment_details_reference",
+          "name": "paymentDetailsReference",
           "req": false,
           "type": "`$STRING`",
           "index$": 5
         },
         {
           "active": true,
-          "name": "server_transaction_id",
+          "name": "serverTransactionID",
           "req": false,
           "type": "`$STRING`",
           "index$": 6
@@ -3231,14 +3280,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "three_d_secure_data",
+          "name": "threeDSecureData",
           "req": false,
           "type": "`$STRING`",
           "index$": 8
         },
         {
           "active": true,
-          "name": "three_d_secure_id",
+          "name": "threeDSecureId",
           "req": false,
           "type": "`$STRING`",
           "index$": 9
@@ -3266,6 +3315,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/3DS/init-card-details",
               "parts": [
@@ -3322,7 +3372,7 @@ class Config {
         },
         {
           "active": true,
-          "name": "server_transaction_id",
+          "name": "serverTransactionID",
           "req": false,
           "type": "`$STRING`",
           "index$": 2
@@ -3336,14 +3386,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "three_d_secure",
+          "name": "threeDSecure",
           "req": false,
           "type": "`$OBJECT`",
           "index$": 4
         },
         {
           "active": true,
-          "name": "three_d_secure_id",
+          "name": "threeDSecureId",
           "req": false,
           "type": "`$STRING`",
           "index$": 5
@@ -3381,6 +3431,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
               "parts": [
@@ -3427,7 +3478,7 @@ class Config {
       "fields": [
         {
           "active": true,
-          "name": "amount",
+          "name": "amounts",
           "req": true,
           "type": "`$OBJECT`",
           "index$": 0
@@ -3469,7 +3520,7 @@ class Config {
         },
         {
           "active": true,
-          "name": "item",
+          "name": "items",
           "req": false,
           "type": "`$ARRAY`",
           "index$": 6
@@ -3490,14 +3541,14 @@ class Config {
         },
         {
           "active": true,
-          "name": "override",
+          "name": "overrides",
           "req": false,
           "type": "`$OBJECT`",
           "index$": 9
         },
         {
           "active": true,
-          "name": "shipping_address",
+          "name": "shippingAddress",
           "op": {
             "update": {
               "req": false,
@@ -3562,6 +3613,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
               "parts": [
@@ -3623,6 +3675,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
               "parts": [
@@ -3710,6 +3763,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/webhooks",
               "parts": [
@@ -3758,6 +3812,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/webhooks",
               "parts": [
@@ -3816,6 +3871,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
               "parts": [
@@ -3877,6 +3933,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
               "parts": [
@@ -3938,6 +3995,7 @@ class Config {
                   }
                 ]
               },
+              "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
               "parts": [

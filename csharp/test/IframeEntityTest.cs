@@ -35,7 +35,7 @@ public class IframeEntityTest
         }
         // The basic flow consumes synthetic IDs from the fixture. In live
         // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFINPAYCONEX_TEST_IFRAME_ENTID JSON to run live.
+        // and 4xx; set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live.
         if (setup.SyntheticOnly)
         {
             return;
@@ -50,7 +50,7 @@ public class IframeEntityTest
         iframeRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var iframeRef01DataResult = iframeRef01Ent.Create(iframeRef01Data, null);
-        iframeRef01Data = Helpers.ToMapAny(iframeRef01DataResult);
+        iframeRef01Data = Helpers.ToMapAny(iframeRef01DataResult is IEntity ce ? ce.Data() : iframeRef01DataResult);
         Assert.True(iframeRef01Data != null, "expected create result to be a map");
         Assert.True(iframeRef01Data!["id"] != null, "expected created entity to have an id");
 
@@ -83,7 +83,7 @@ public class IframeEntityTest
         iframeRef01DataUp0Up[iframeRef01MarkdefUp0Name] = iframeRef01MarkdefUp0Value;
 
         var iframeRef01ResdataUp0Result = iframeRef01Ent.Update(iframeRef01DataUp0Up, null);
-        var iframeRef01ResdataUp0 = Helpers.ToMapAny(iframeRef01ResdataUp0Result);
+        var iframeRef01ResdataUp0 = Helpers.ToMapAny(iframeRef01ResdataUp0Result is IEntity ue ? ue.Data() : iframeRef01ResdataUp0Result);
         Assert.True(iframeRef01ResdataUp0 != null, "expected update result to be a map");
         Assert.True(StructRunner.DeepEqual(iframeRef01ResdataUp0!["id"], iframeRef01DataUp0Up["id"]),
             "expected update result id to match");
@@ -96,7 +96,7 @@ public class IframeEntityTest
             ["id"] = iframeRef01Data!["id"],
         };
         var iframeRef01DataDt0Loaded = iframeRef01Ent.Load(iframeRef01MatchDt0, null);
-        var iframeRef01DataDt0LoadResult = Helpers.ToMapAny(iframeRef01DataDt0Loaded);
+        var iframeRef01DataDt0LoadResult = Helpers.ToMapAny(iframeRef01DataDt0Loaded is IEntity le ? le.Data() : iframeRef01DataDt0Loaded);
         Assert.True(iframeRef01DataDt0LoadResult != null, "expected load result to be a map");
         Assert.True(StructRunner.DeepEqual(iframeRef01DataDt0LoadResult!["id"], iframeRef01Data["id"]),
             "expected load result id to match");
@@ -188,19 +188,19 @@ public class IframeEntityTest
         // live mode is on without a real override, the basic test runs
         // against synthetic IDs from the fixture and 4xx's.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
-            "BLUEFINPAYCONEX_TEST_IFRAME_ENTID") ?? "";
+            "BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&
             entidEnvRaw.Trim().StartsWith("{");
 
         var env = TestRunner.EnvOverride(new Dictionary<string, object?>
         {
-            ["BLUEFINPAYCONEX_TEST_IFRAME_ENTID"] = idmap,
-            ["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE",
-            ["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE",
-            ["BLUEFINPAYCONEX_APIKEY"] = "NONE",
+            ["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"] = idmap,
+            ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
+            ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
+            ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
         });
 
-        var idmapResolved = Helpers.ToMapAny(env["BLUEFINPAYCONEX_TEST_IFRAME_ENTID"])
+        var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"])
             ?? Helpers.ToMapAny(idmap)
             ?? new Dictionary<string, object?>();
 
@@ -210,27 +210,27 @@ public class IframeEntityTest
             idmapResolved["account_id"] = StructUtils.GetProp(idmapResolved, "account01");
         }
 
-        if (Equals(env["BLUEFINPAYCONEX_TEST_LIVE"], "TRUE"))
+        if (Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE"))
         {
             var mergedOpts = StructUtils.Merge(new List<object?>
             {
                 new Dictionary<string, object?>
                 {
-                    ["apikey"] = env["BLUEFINPAYCONEX_APIKEY"],
+                    ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
                 },
                 extra,
             });
             client = new BluefinPayconexSDK(Helpers.ToMapAny(mergedOpts));
         }
 
-        var live = Equals(env["BLUEFINPAYCONEX_TEST_LIVE"], "TRUE");
+        var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
         return new EntityTestSetup
         {
             Client = client,
             Data = entityData,
             Idmap = idmapResolved,
             Env = env,
-            Explain = Equals(env["BLUEFINPAYCONEX_TEST_EXPLAIN"], "TRUE"),
+            Explain = Equals(env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"], "TRUE"),
             Live = live,
             SyntheticOnly = live && !idmapOverridden,
             Now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),

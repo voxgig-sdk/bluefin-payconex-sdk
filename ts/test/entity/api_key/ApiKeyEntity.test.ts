@@ -26,8 +26,8 @@ import {
 describe('ApiKeyEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -63,7 +63,7 @@ describe('ApiKeyEntity', async () => {
     let api_key_ref01_data = setup.data.new.api_key['api_key_ref01']
     api_key_ref01_data['account_id'] = setup.idmap['account01']
 
-    api_key_ref01_data = await api_key_ref01_ent.create(api_key_ref01_data)
+    api_key_ref01_data = (await api_key_ref01_ent.create(api_key_ref01_data)).data()
     assert(null != api_key_ref01_data.id)
 
 
@@ -71,7 +71,7 @@ describe('ApiKeyEntity', async () => {
     const api_key_ref01_match: any = {}
     api_key_ref01_match['account_id'] = setup.idmap['account01']
 
-    const api_key_ref01_list = await api_key_ref01_ent.list(api_key_ref01_match)
+    const api_key_ref01_list = (await api_key_ref01_ent.list(api_key_ref01_match)).map((e: any) => e.data())
 
     assert(!isempty(select(api_key_ref01_list, { id: api_key_ref01_data.id })))
 
@@ -81,10 +81,10 @@ describe('ApiKeyEntity', async () => {
     api_key_ref01_data_up0.id = api_key_ref01_data.id
     api_key_ref01_data_up0 ['account_id'] = setup.idmap['account_id']
 
-    const api_key_ref01_markdef_up0 = { name: 'expires_at', value: 'Mark01-api_key_ref01_' + setup.now }
+    const api_key_ref01_markdef_up0 = { name: 'expiresAt', value: 'Mark01-api_key_ref01_' + setup.now }
     ;(api_key_ref01_data_up0 as any)[api_key_ref01_markdef_up0.name] = api_key_ref01_markdef_up0.value
 
-    const api_key_ref01_resdata_up0 = await api_key_ref01_ent.update(api_key_ref01_data_up0)
+    const api_key_ref01_resdata_up0 = (await api_key_ref01_ent.update(api_key_ref01_data_up0)).data()
     assert(api_key_ref01_resdata_up0.id === api_key_ref01_data_up0.id)
 
     assert((api_key_ref01_resdata_up0 as any)[api_key_ref01_markdef_up0.name] === api_key_ref01_markdef_up0.value)
@@ -93,7 +93,7 @@ describe('ApiKeyEntity', async () => {
     // LOAD
     const api_key_ref01_match_dt0: any = {}
     api_key_ref01_match_dt0.id = api_key_ref01_data.id
-    const api_key_ref01_data_dt0 = await api_key_ref01_ent.load(api_key_ref01_match_dt0)
+    const api_key_ref01_data_dt0 = (await api_key_ref01_ent.load(api_key_ref01_match_dt0)).data()
     assert(api_key_ref01_data_dt0.id === api_key_ref01_data.id)
 
 
@@ -106,7 +106,7 @@ describe('ApiKeyEntity', async () => {
     const api_key_ref01_match_rt0: any = {}
     api_key_ref01_match_rt0['account_id'] = setup.idmap['account01']
 
-    const api_key_ref01_list_rt0 = await api_key_ref01_ent.list(api_key_ref01_match_rt0)
+    const api_key_ref01_list_rt0 = (await api_key_ref01_ent.list(api_key_ref01_match_rt0)).map((e: any) => e.data())
 
     assert(isempty(select(api_key_ref01_list_rt0, { id: api_key_ref01_data.id })))
 

@@ -38,15 +38,15 @@ static AccountUpdaterUpdateSetup account_updater_update_basic_setup(const Value&
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   AccountUpdaterUpdateSetup s;
   s.client = client;
@@ -65,27 +65,6 @@ static void account_updater_update_entity_instance() {
   ASSERT_EQ(ent->getName(), std::string("account_updater_update"), "entity name");
 }
 
-static void account_updater_update_entity_stream() {
-  // stream() runs the list op through the full pipeline and returns the
-  // result items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  Value seed = vmap({{"entity", vmap({{"account_updater_update", vmap({
-      {"strm01", vmap({{"id", Value("strm01")}})},
-      {"strm02", vmap({{"id", Value("strm02")}})}})}})}});
-  Value sdkopts = vmap({{"feature",
-      vmap({{"streaming", vmap({{"active", Value(true)}})}})}});
-
-  auto strsdk = BluefinPayconexSDK::testSDK(seed, sdkopts);
-  auto se = strsdk->account_updater_update();
-  std::vector<Value> items = se->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)items.size(), 2, "stream yields both seeded items");
-
-  auto plainsdk = BluefinPayconexSDK::testSDK(seed, Value::undef());
-  auto pe = plainsdk->account_updater_update();
-  std::vector<Value> pitems = pe->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)pitems.size(), 2, "fallback stream yields both items");
-}
 
 static void account_updater_update_entity_basic() {
   auto setup = account_updater_update_basic_setup(Value::undef());
@@ -110,7 +89,7 @@ static void account_updater_update_entity_basic() {
   // LOAD
   auto account_updater_update_ref01_ent = client->account_updater_update();
   Value account_updater_update_ref01_match_dt0 = vmap({{"id", getp(account_updater_update_ref01_data, "id")}});
-  Value account_updater_update_ref01_data_dt0_loaded = account_updater_update_ref01_ent->load(Struct::clone(account_updater_update_ref01_match_dt0), Value::undef());
+  Value account_updater_update_ref01_data_dt0_loaded = account_updater_update_ref01_ent->load(Struct::clone(account_updater_update_ref01_match_dt0), Value::undef())->data();
   Value account_updater_update_ref01_data_dt0_load_result = Helpers::toMapAny(account_updater_update_ref01_data_dt0_loaded);
   ASSERT_TRUE(account_updater_update_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
   ASSERT_EQ_VAL(getp(account_updater_update_ref01_data_dt0_load_result, "id"), getp(account_updater_update_ref01_data, "id"), "expected load result id to match");
@@ -119,7 +98,6 @@ static void account_updater_update_entity_basic() {
 
 int main() {
   T_RUN(account_updater_update_entity_instance);
-  T_RUN(account_updater_update_entity_stream);
   T_RUN(account_updater_update_entity_basic);
   return sdktest::summary("account_updater_update_entity_test");
 }

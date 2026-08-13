@@ -82,22 +82,22 @@ public class ListApiKeyScopesEntryDirectTest
 
         var env = TestRunner.EnvOverride(new Dictionary<string, object?>
         {
-            ["BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID"] = new Dictionary<string, object?>(),
-            ["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE",
-            ["BLUEFINPAYCONEX_APIKEY"] = "NONE",
+            ["BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID"] = new Dictionary<string, object?>(),
+            ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
+            ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
         });
 
-        var live = Equals(env["BLUEFINPAYCONEX_TEST_LIVE"], "TRUE");
+        var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
 
         if (live)
         {
             var liveClient = new BluefinPayconexSDK(new Dictionary<string, object?>
             {
-                ["apikey"] = env["BLUEFINPAYCONEX_APIKEY"],
+                ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
             });
 
             var idmap = new Dictionary<string, object?>();
-            var entidRaw = env["BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID"];
+            var entidRaw = env["BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID"];
             if (entidRaw is string entidStr && entidStr.StartsWith("{"))
             {
                 try

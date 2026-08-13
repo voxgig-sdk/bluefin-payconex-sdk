@@ -24,6 +24,8 @@ pub struct AccountUpdaterEntity {
     data: RefCell<Value>,
     mtch: RefCell<Value>,
     entctx: RefCell<Option<Rc<Context>>>,
+    // Set once a successful `remove` resolves on this instance.
+    deleted: RefCell<bool>,
 }
 
 impl AccountUpdaterEntity {
@@ -46,6 +48,7 @@ impl AccountUpdaterEntity {
             data: RefCell::new(Value::empty_map()),
             mtch: RefCell::new(Value::empty_map()),
             entctx: RefCell::new(None),
+            deleted: RefCell::new(false),
         });
 
         let entctx = e.utility.make_context(
@@ -71,6 +74,10 @@ impl AccountUpdaterEntity {
             .expect("entity context not initialised")
     }
 
+    // Runs the pipeline and returns the terminal result VALUE. The entity
+    // contract lives one level up, in the op methods below: they call this,
+    // then hand back the entity (see AGENTS.md). It is split that way because
+    // `Value` is a closed data union that cannot carry an entity.
     fn run_op(
         &self,
         ctx: &Rc<Context>,
@@ -226,6 +233,17 @@ impl Entity for AccountUpdaterEntity {
         self.name.clone()
     }
 
+    // `remove` resolves to the entity, marked. The instance KEEPS the data
+    // it held — a caller can still read what was deleted — but it is no
+    // longer a live record.
+    fn mark_deleted(&self) {
+        *self.deleted.borrow_mut() = true;
+    }
+
+    fn deleted(&self) -> bool {
+        *self.deleted.borrow()
+    }
+
     fn make(&self) -> Rc<dyn Entity> {
         let opts = Value::empty_map();
         if let Value::Map(m) = &self.entopts {
@@ -270,24 +288,24 @@ impl Entity for AccountUpdaterEntity {
 }
 
 impl BluefinPayconexEntity for AccountUpdaterEntity {
-    fn load(&self, _reqmatch: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn load(self: &Rc<Self>, _reqmatch: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("load", &self.name))
     }
 
-    fn list(&self, _reqmatch: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn list(self: &Rc<Self>, _reqmatch: Value, _ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("list", &self.name))
     }
 
-    fn create(&self, _reqdata: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn create(self: &Rc<Self>, _reqdata: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("create", &self.name))
     }
 
-    fn update(&self, _reqdata: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn update(self: &Rc<Self>, _reqdata: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("update", &self.name))
     }
 
 
-    fn remove(&self, reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn remove(self: &Rc<Self>, reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         let ctx = self.utility.make_context(
             CtxSpec {
                 opname: Some("remove".to_string()),
@@ -316,7 +334,15 @@ impl BluefinPayconexEntity for AccountUpdaterEntity {
                     };
                 }
             }
-        })
+        })?;
+    
+        // The operation resolves to THIS entity: `run_op` has just absorbed the
+        // result into it, and the caller reaches the record through `.data(None)`.
+        // See AGENTS.md "Entity operations return ENTITIES". A removed entity
+        // keeps its data but is no longer a live record.
+        self.mark_deleted();
+    
+        Ok(self.clone())
     }
     
 }

@@ -6,12 +6,12 @@ main: kit: entity: iframe: {
 
   fields: [
     {
-      name: "ach_setting"
+      name: "achSettings"
       req: false
       type: "`$OBJECT`"
     }
     {
-      name: "allowed_parent_domain"
+      name: "allowedParentDomains"
       op: {
         list: {
           req: false
@@ -26,7 +26,7 @@ main: kit: entity: iframe: {
       type: "`$ARRAY`"
     }
     {
-      name: "allowed_payment_method"
+      name: "allowedPaymentMethods"
       op: {
         list: {
           req: false
@@ -41,12 +41,12 @@ main: kit: entity: iframe: {
       type: "`$ARRAY`"
     }
     {
-      name: "card_setting"
+      name: "cardSettings"
       req: false
       type: "`$OBJECT`"
     }
     {
-      name: "click_to_pay_setting"
+      name: "clickToPaySettings"
       req: false
       type: "`$OBJECT`"
     }

@@ -19,12 +19,15 @@ let () =
       let client = Sdk_client.test_with (jo [("entity", seed)]) Noval in
       let ent = Sdk_client.dynamic_descriptor client Noval in
       ignore ent;
+      (* The op resolves to one ENTITY per record; the record is reached
+         with e_data_get. See AGENTS.md "Entity operations return ENTITIES". *)
       let listed = ent.e_list (empty_map ()) Noval in
-      check "list is a list" (islist listed);
-      check_int "list size" (size listed) 1;
+      check_int "list size" (List.length listed) 1;
+      List.iter (fun en -> check "list entry data is a map" (ismap (en.e_data_get ()))) listed;
       let loaded = ent.e_load (jo [("id", Str "dynamic_descriptor01")]) Noval in
-      check "load is a map" (ismap loaded);
-      check_vstr "load id" (getp loaded "id") "dynamic_descriptor01";
+      let loaded_data = loaded.e_data_get () in
+      check "load data is a map" (ismap loaded_data);
+      check_vstr "load id" (getp loaded_data "id") "dynamic_descriptor01";
       ())
 
 let () =

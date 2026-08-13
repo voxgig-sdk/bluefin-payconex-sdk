@@ -4,10 +4,10 @@
       "THREE_D_SECURE_STATUS00": {
         "error": {},
         "info": {},
-        "server_transaction_id": "SERVER_TRANSACTION01",
+        "serverTransactionID": "s3e",
         "status": "s3f",
-        "three_d_secure": {},
-        "three_d_secure_id": "THREE_D_SECURE01",
+        "threeDSecure": {},
+        "threeDSecureId": "s41",
         "3_d_id": "3_D01",
         "account_id": "ACCOUNT01",
         "id": "THREE_D_SECURE_STATUS00"
@@ -15,10 +15,10 @@
       "THREE_D_SECURE_STATUS01": {
         "error": {},
         "info": {},
-        "server_transaction_id": "SERVER_TRANSACTION01",
+        "serverTransactionID": "s7a",
         "status": "s7b",
-        "three_d_secure": {},
-        "three_d_secure_id": "THREE_D_SECURE01",
+        "threeDSecure": {},
+        "threeDSecureId": "s7d",
         "3_d_id": "3_D01",
         "account_id": "ACCOUNT01",
         "id": "THREE_D_SECURE_STATUS01"
@@ -26,10 +26,10 @@
       "THREE_D_SECURE_STATUS02": {
         "error": {},
         "info": {},
-        "server_transaction_id": "SERVER_TRANSACTION01",
+        "serverTransactionID": "sb6",
         "status": "sb7",
-        "three_d_secure": {},
-        "three_d_secure_id": "THREE_D_SECURE01",
+        "threeDSecure": {},
+        "threeDSecureId": "sb9",
         "3_d_id": "3_D01",
         "account_id": "ACCOUNT01",
         "id": "THREE_D_SECURE_STATUS02"
@@ -41,10 +41,10 @@
       "three_d_secure_status_ref01": {
         "error": {},
         "info": {},
-        "server_transaction_id": "SERVER_TRANSACTION01",
+        "serverTransactionID": "sf2",
         "status": "sf3",
-        "three_d_secure": {},
-        "three_d_secure_id": "THREE_D_SECURE01"
+        "threeDSecure": {},
+        "threeDSecureId": "sf5"
       }
     }
   }

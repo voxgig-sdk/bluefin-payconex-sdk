@@ -205,10 +205,10 @@ auto account_updater_schedule = client->account_updater_schedule();
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `std::string` | No |  |
-| `period_id` | `std::string` | Yes |  |
-| `response_format` | `std::string` | No |  |
-| `token` | `std::vector<Value>` | Yes |  |
+| `periodDate` | `std::string` | No |  |
+| `periodId` | `std::string` | Yes |  |
+| `responseFormat` | `std::string` | No |  |
+| `tokens` | `std::vector<Value>` | Yes |  |
 
 ### Operations
 
@@ -219,6 +219,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->account_updater_schedule()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"periodId", Value("example_periodId")},  // std::string
+    {"tokens", vlist()},  // std::vector<Value>
 }), Value::undef());
 ```
 
@@ -253,35 +255,37 @@ auto account_updater_schedule_with_result = client->account_updater_schedule_wit
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `std::vector<Value>` | Yes |  |
-| `created_at` | `std::string` | Yes |  |
+| `cards` | `std::vector<Value>` | Yes |  |
+| `createdAt` | `std::string` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `std::string` | No |  |
 | `id` | `std::string` | Yes |  |
-| `most_recent_update` | `std::map<std::string, Value>` | No |  |
-| `period_date` | `std::string` | No |  |
-| `period_id` | `std::string` | Yes |  |
-| `response_format` | `std::string` | No |  |
-| `token` | `std::vector<Value>` | Yes |  |
+| `mostRecentUpdate` | `std::map<std::string, Value>` | No |  |
+| `periodDate` | `std::string` | No |  |
+| `periodId` | `std::string` | Yes |  |
+| `responseFormat` | `std::string` | No |  |
+| `token` | `std::string` | Yes |  |
+| `tokens` | `std::vector<Value>` | Yes |  |
 | `type` | `std::string` | Yes |  |
-| `updated_at` | `std::string` | Yes |  |
+| `updatedAt` | `std::string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -292,6 +296,14 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->account_updater_schedule_with_result()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"cards", vlist()},  // std::vector<Value>
+    {"createdAt", Value("example_createdAt")},  // std::string
+    {"id", Value("example_id")},  // std::string
+    {"periodId", Value("example_periodId")},  // std::string
+    {"token", Value("example_token")},  // std::string
+    {"tokens", vlist()},  // std::vector<Value>
+    {"type", Value("example_type")},  // std::string
+    {"updatedAt", Value("example_updatedAt")},  // std::string
 }), Value::undef());
 ```
 
@@ -337,15 +349,15 @@ auto account_updater_subscription_with_result = client->account_updater_subscrip
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `std::string` | No |  |
+| `createdAt` | `std::string` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `std::string` | No |  |
-| `period_date` | `std::string` | No |  |
-| `period_id` | `std::string` | No |  |
-| `record` | `std::vector<Value>` | No |  |
-| `response_format` | `std::string` | No |  |
-| `template_ref` | `std::string` | No |  |
-| `updated_at` | `std::string` | No |  |
+| `periodDate` | `std::string` | No |  |
+| `periodId` | `std::string` | No |  |
+| `records` | `std::vector<Value>` | No |  |
+| `responseFormat` | `std::string` | No |  |
+| `templateRef` | `std::string` | No |  |
+| `updatedAt` | `std::string` | No |  |
 
 ### Operations
 
@@ -411,17 +423,17 @@ auto account_updater_update = client->account_updater_update();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `std::string` | No |  |
+| `accountUpdaterScheduleRecordId` | `std::string` | No |  |
 | `format` | `std::string` | No |  |
 | `id` | `std::string` | No |  |
-| `new_expiry` | `std::string` | No |  |
-| `new_token` | `std::string` | No |  |
-| `old_expiry` | `std::string` | No |  |
-| `old_token` | `std::string` | No |  |
-| `recurring_schedule` | `std::vector<Value>` | No |  |
+| `newExpiry` | `std::string` | No |  |
+| `newToken` | `std::string` | No |  |
+| `oldExpiry` | `std::string` | No |  |
+| `oldToken` | `std::string` | No |  |
+| `recurringSchedules` | `std::vector<Value>` | No |  |
 | `status` | `std::string` | No |  |
-| `update_id` | `std::string` | No |  |
-| `updated_at` | `std::string` | No |  |
+| `updateId` | `std::string` | No |  |
+| `updatedAt` | `std::string` | No |  |
 
 ### Operations
 
@@ -464,28 +476,28 @@ auto api_key = client->api_key();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `std::vector<Value>` | No |  |
+| `accounts` | `std::vector<Value>` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `std::string` | No |  |
-| `expires_in` | `std::string` | No |  |
+| `expiresAt` | `std::string` | No |  |
+| `expiresIn` | `std::string` | No |  |
 | `id` | `std::string` | No |  |
 | `label` | `std::string` | No |  |
-| `method` | `std::vector<Value>` | No |  |
-| `scope` | `std::vector<Value>` | No |  |
+| `methods` | `std::vector<Value>` | No |  |
+| `scopes` | `std::vector<Value>` | No |  |
 | `secret` | `std::string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -570,19 +582,19 @@ auto apple_pay_merchant_detail = client->apple_pay_merchant_detail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `std::vector<Value>` | Yes |  |
-| `merchant_url` | `std::string` | Yes |  |
-| `partner_merchant_name` | `std::string` | No |  |
-| `payconex_account_id` | `std::string` | Yes |  |
+| `domains` | `std::vector<Value>` | Yes |  |
+| `merchantUrl` | `std::string` | Yes |  |
+| `partnerMerchantName` | `std::string` | No |  |
+| `payconexAccountId` | `std::string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -593,6 +605,9 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->apple_pay_merchant_detail()->create(vmap({
     {"account_id", Value(1)},  // int64_t
+    {"domains", vlist()},  // std::vector<Value>
+    {"merchantUrl", Value("example_merchantUrl")},  // std::string
+    {"payconexAccountId", Value("example_payconexAccountId")},  // std::string
 }), Value::undef());
 ```
 
@@ -638,16 +653,17 @@ auto apple_pay_session = client->apple_pay_session();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `std::string` | No |  |
 | `display_name` | `std::string` | No |  |
-| `domain_name` | `std::string` | No |  |
-| `epoch_timestamp` | `int64_t` | No |  |
-| `expires_at` | `int64_t` | No |  |
-| `merchant_identifier` | `std::string` | No |  |
-| `merchant_session_identifier` | `std::string` | No |  |
+| `domainName` | `std::string` | No |  |
+| `epochTimestamp` | `int64_t` | No |  |
+| `expiresAt` | `int64_t` | No |  |
+| `merchantIdentifier` | `std::string` | No |  |
+| `merchantSessionIdentifier` | `std::string` | No |  |
 | `nonce` | `int64_t` | No |  |
-| `operational_analytics_identifier` | `std::string` | No |  |
+| `operationalAnalyticsIdentifier` | `std::string` | No |  |
 | `referrer` | `std::string` | Yes |  |
-| `retry` | `int64_t` | No |  |
+| `retries` | `int64_t` | No |  |
 | `signature` | `std::string` | No |  |
 
 ### Operations
@@ -659,6 +675,7 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->apple_pay_session()->create(vmap({
     {"account_id", Value(1)},  // int64_t
+    {"referrer", Value("example_referrer")},  // std::string
 }), Value::undef());
 ```
 
@@ -784,12 +801,12 @@ auto i_frame_create_instance = client->i_frame_create_instance();
 | `amount` | `std::string` | No |  |
 | `currency` | `std::string` | No |  |
 | `customer` | `std::map<std::string, Value>` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `std::string` | Yes |  |
 | `language` | `std::string` | No |  |
 | `reference` | `std::string` | No |  |
 | `timeout` | `double` | No |  |
-| `token` | `std::vector<Value>` | No |  |
+| `tokens` | `std::vector<Value>` | No |  |
 
 ### Operations
 
@@ -801,6 +818,7 @@ Create a new entity with the given data. Returns the created entity data and thr
 Value result = client->i_frame_create_instance()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"payment_iframe_id", Value("example_payment_iframe_id")},  // std::string
+    {"label", Value("example_label")},  // std::string
 }), Value::undef());
 ```
 
@@ -872,11 +890,11 @@ auto iframe = client->iframe();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `std::map<std::string, Value>` | No |  |
-| `allowed_parent_domain` | `std::vector<Value>` | Yes |  |
-| `allowed_payment_method` | `std::vector<Value>` | Yes |  |
-| `card_setting` | `std::map<std::string, Value>` | No |  |
-| `click_to_pay_setting` | `std::map<std::string, Value>` | No |  |
+| `achSettings` | `std::map<std::string, Value>` | No |  |
+| `allowedParentDomains` | `std::vector<Value>` | Yes |  |
+| `allowedPaymentMethods` | `std::vector<Value>` | Yes |  |
+| `cardSettings` | `std::map<std::string, Value>` | No |  |
+| `clickToPaySettings` | `std::map<std::string, Value>` | No |  |
 | `currency` | `std::string` | No |  |
 | `id` | `std::string` | No |  |
 | `label` | `std::string` | Yes |  |
@@ -887,11 +905,11 @@ auto iframe = client->iframe();
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -907,6 +925,9 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->iframe()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"allowedParentDomains", vlist()},  // std::vector<Value>
+    {"allowedPaymentMethods", vlist()},  // std::vector<Value>
+    {"label", Value("example_label")},  // std::string
 }), Value::undef());
 ```
 
@@ -974,10 +995,10 @@ auto init = client->init();
 | --- | --- | --- | --- |
 | `customer` | `std::map<std::string, Value>` | No |  |
 | `description` | `std::string` | No |  |
-| `item` | `std::vector<Value>` | No |  |
+| `items` | `std::vector<Value>` | No |  |
 | `level2` | `std::map<std::string, Value>` | No |  |
 | `level3` | `std::map<std::string, Value>` | No |  |
-| `shipping_address` | `std::map<std::string, Value>` | Yes |  |
+| `shippingAddress` | `std::map<std::string, Value>` | Yes |  |
 | `trace` | `std::map<std::string, Value>` | No |  |
 
 ### Operations
@@ -989,6 +1010,7 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"shippingAddress", vmap()},  // std::map<std::string, Value>
 }), Value::undef());
 ```
 
@@ -1112,15 +1134,15 @@ auto three_d_secure_auth = client->three_d_secure_auth();
 | --- | --- | --- | --- |
 | `browser` | `std::map<std::string, Value>` | Yes |  |
 | `card` | `std::map<std::string, Value>` | Yes |  |
-| `challenge` | `std::map<std::string, Value>` | No |  |
 | `customer` | `std::map<std::string, Value>` | No |  |
+| `form` | `Value` | No |  |
 | `purchase` | `std::map<std::string, Value>` | Yes |  |
-| `server_transaction_id` | `std::string` | No |  |
+| `responseCode` | `std::string` | No |  |
+| `responseMessage` | `std::string` | No |  |
 | `shipping` | `std::map<std::string, Value>` | Yes |  |
-| `status` | `std::string` | No |  |
-| `three_d_secure_challenge_indicator` | `std::string` | No |  |
-| `three_d_secure_id` | `std::string` | No |  |
+| `threeDSecureChallengeIndicator` | `std::string` | No |  |
 | `trace` | `std::map<std::string, Value>` | No |  |
+| `transactionID` | `std::string` | No |  |
 
 ### Operations
 
@@ -1132,6 +1154,10 @@ Create a new entity with the given data. Returns the created entity data and thr
 Value result = client->three_d_secure_auth()->create(vmap({
     {"3_d_id", Value("example_3_d_id")},  // std::string
     {"account_id", Value("example_account_id")},  // std::string
+    {"browser", vmap()},  // std::map<std::string, Value>
+    {"card", vmap()},  // std::map<std::string, Value>
+    {"purchase", vmap()},  // std::map<std::string, Value>
+    {"shipping", vmap()},  // std::map<std::string, Value>
 }), Value::undef());
 ```
 
@@ -1166,16 +1192,16 @@ auto three_d_secure_browser_init = client->three_d_secure_browser_init();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `std::string` | No |  |
-| `acs_url` | `std::string` | No |  |
+| `acsResultUrl` | `std::string` | No |  |
+| `acsUrl` | `std::string` | No |  |
 | `cvv` | `std::string` | No |  |
 | `expiry` | `std::string` | Yes |  |
 | `pan` | `std::string` | Yes |  |
-| `payment_details_reference` | `std::string` | No |  |
-| `server_transaction_id` | `std::string` | No |  |
+| `paymentDetailsReference` | `std::string` | No |  |
+| `serverTransactionID` | `std::string` | No |  |
 | `status` | `std::string` | No |  |
-| `three_d_secure_data` | `std::string` | No |  |
-| `three_d_secure_id` | `std::string` | No |  |
+| `threeDSecureData` | `std::string` | No |  |
+| `threeDSecureId` | `std::string` | No |  |
 
 ### Operations
 
@@ -1186,6 +1212,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->three_d_secure_browser_init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"expiry", Value("example_expiry")},  // std::string
+    {"pan", Value("example_pan")},  // std::string
 }), Value::undef());
 ```
 
@@ -1222,10 +1250,10 @@ auto three_d_secure_status = client->three_d_secure_status();
 | --- | --- | --- | --- |
 | `error` | `std::map<std::string, Value>` | No |  |
 | `info` | `std::map<std::string, Value>` | No |  |
-| `server_transaction_id` | `std::string` | No |  |
+| `serverTransactionID` | `std::string` | No |  |
 | `status` | `std::string` | No |  |
-| `three_d_secure` | `std::map<std::string, Value>` | No |  |
-| `three_d_secure_id` | `std::string` | No |  |
+| `threeDSecure` | `std::map<std::string, Value>` | No |  |
+| `threeDSecureId` | `std::string` | No |  |
 
 ### Operations
 
@@ -1268,17 +1296,17 @@ auto transaction_detail = client->transaction_detail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `std::map<std::string, Value>` | Yes |  |
+| `amounts` | `std::map<std::string, Value>` | Yes |  |
 | `auth` | `std::map<std::string, Value>` | Yes |  |
 | `card` | `std::map<std::string, Value>` | No |  |
 | `customer` | `std::map<std::string, Value>` | No |  |
 | `description` | `std::string` | No |  |
 | `id` | `std::string` | No |  |
-| `item` | `std::vector<Value>` | No |  |
+| `items` | `std::vector<Value>` | No |  |
 | `level2` | `std::map<std::string, Value>` | No |  |
 | `level3` | `std::map<std::string, Value>` | No |  |
-| `override` | `std::map<std::string, Value>` | No |  |
-| `shipping_address` | `std::map<std::string, Value>` | Yes |  |
+| `overrides` | `std::map<std::string, Value>` | No |  |
+| `shippingAddress` | `std::map<std::string, Value>` | Yes |  |
 | `status` | `std::string` | Yes |  |
 | `timestamp` | `std::string` | No |  |
 | `trace` | `std::map<std::string, Value>` | No |  |
@@ -1287,17 +1315,17 @@ auto transaction_detail = client->transaction_detail();
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1368,6 +1396,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```cpp
 Value result = client->webhook()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"event", Value("example_event")},  // std::string
+    {"url", Value("example_url")},  // std::string
 }), Value::undef());
 ```
 

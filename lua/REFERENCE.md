@@ -214,10 +214,10 @@ local account_updater_schedule = client:AccountUpdaterSchedule(nil)
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `table` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `table` | Yes |  |
 
 ### Operations
 
@@ -228,6 +228,8 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:AccountUpdaterSchedule():create({
   account_id = --[[ string ]],
+  periodId = --[[ string ]],
+  tokens = --[[ table ]],
 })
 ```
 
@@ -271,35 +273,37 @@ local account_updater_schedule_with_result = client:AccountUpdaterScheduleWithRe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `table` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `table` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `boolean` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `table` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `table` | Yes |  |
+| `mostRecentUpdate` | `table` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `table` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -310,6 +314,14 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:AccountUpdaterScheduleWithResult():create({
   account_id = --[[ string ]],
+  cards = --[[ table ]],
+  createdAt = --[[ string ]],
+  id = --[[ string ]],
+  periodId = --[[ string ]],
+  token = --[[ string ]],
+  tokens = --[[ table ]],
+  type = --[[ string ]],
+  updatedAt = --[[ string ]],
 })
 ```
 
@@ -361,15 +373,15 @@ local account_updater_subscription_with_result = client:AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `boolean` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `table` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `table` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -444,17 +456,17 @@ local account_updater_update = client:AccountUpdaterUpdate(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `table` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `table` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -506,28 +518,28 @@ local api_key = client:ApiKey(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `table` | No |  |
+| `accounts` | `table` | No |  |
 | `enabled` | `boolean` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `table` | No |  |
-| `scope` | `table` | No |  |
+| `methods` | `table` | No |  |
+| `scopes` | `table` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -618,19 +630,19 @@ local apple_pay_merchant_detail = client:ApplePayMerchantDetail(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `table` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `table` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -641,6 +653,9 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:ApplePayMerchantDetail():create({
   account_id = --[[ number ]],
+  domains = --[[ table ]],
+  merchantUrl = --[[ string ]],
+  payconexAccountId = --[[ string ]],
 })
 ```
 
@@ -692,16 +707,17 @@ local apple_pay_session = client:ApplePaySession(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `number` | No |  |
-| `expires_at` | `number` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `number` | No |  |
+| `expiresAt` | `number` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `number` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `number` | No |  |
+| `retries` | `number` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
@@ -713,6 +729,7 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:ApplePaySession():create({
   account_id = --[[ number ]],
+  referrer = --[[ string ]],
 })
 ```
 
@@ -853,12 +870,12 @@ local i_frame_create_instance = client:IFrameCreateInstance(nil)
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `table` | No |  |
-| `initialize_transaction` | `boolean` | No |  |
+| `initializeTransaction` | `boolean` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `number` | No |  |
-| `token` | `table` | No |  |
+| `tokens` | `table` | No |  |
 
 ### Operations
 
@@ -870,6 +887,7 @@ Create a new entity with the given data.
 local result, err = client:IFrameCreateInstance():create({
   account_id = --[[ string ]],
   payment_iframe_id = --[[ string ]],
+  label = --[[ string ]],
 })
 ```
 
@@ -959,11 +977,11 @@ local iframe = client:Iframe(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `table` | No |  |
-| `allowed_parent_domain` | `table` | Yes |  |
-| `allowed_payment_method` | `table` | Yes |  |
-| `card_setting` | `table` | No |  |
-| `click_to_pay_setting` | `table` | No |  |
+| `achSettings` | `table` | No |  |
+| `allowedParentDomains` | `table` | Yes |  |
+| `allowedPaymentMethods` | `table` | Yes |  |
+| `cardSettings` | `table` | No |  |
+| `clickToPaySettings` | `table` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -974,11 +992,11 @@ local iframe = client:Iframe(nil)
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -994,6 +1012,9 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:Iframe():create({
   account_id = --[[ string ]],
+  allowedParentDomains = --[[ table ]],
+  allowedPaymentMethods = --[[ table ]],
+  label = --[[ string ]],
 })
 ```
 
@@ -1067,10 +1088,10 @@ local init = client:Init(nil)
 | --- | --- | --- | --- |
 | `customer` | `table` | No |  |
 | `description` | `string` | No |  |
-| `item` | `table` | No |  |
+| `items` | `table` | No |  |
 | `level2` | `table` | No |  |
 | `level3` | `table` | No |  |
-| `shipping_address` | `table` | Yes |  |
+| `shippingAddress` | `table` | Yes |  |
 | `trace` | `table` | No |  |
 
 ### Operations
@@ -1082,6 +1103,7 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:Init():create({
   account_id = --[[ string ]],
+  shippingAddress = --[[ table ]],
 })
 ```
 
@@ -1229,15 +1251,15 @@ local three_d_secure_auth = client:ThreeDSecureAuth(nil)
 | --- | --- | --- | --- |
 | `browser` | `table` | Yes |  |
 | `card` | `table` | Yes |  |
-| `challenge` | `table` | No |  |
 | `customer` | `table` | No |  |
+| `form` | `any` | No |  |
 | `purchase` | `table` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `table` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `table` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
@@ -1249,6 +1271,10 @@ Create a new entity with the given data.
 local result, err = client:ThreeDSecureAuth():create({
   ["3_d_id"] = --[[ string ]],
   account_id = --[[ string ]],
+  browser = --[[ table ]],
+  card = --[[ table ]],
+  purchase = --[[ table ]],
+  shipping = --[[ table ]],
 })
 ```
 
@@ -1292,16 +1318,16 @@ local three_d_secure_browser_init = client:ThreeDSecureBrowserInit(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1312,6 +1338,8 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:ThreeDSecureBrowserInit():create({
   account_id = --[[ string ]],
+  expiry = --[[ string ]],
+  pan = --[[ string ]],
 })
 ```
 
@@ -1357,10 +1385,10 @@ local three_d_secure_status = client:ThreeDSecureStatus(nil)
 | --- | --- | --- | --- |
 | `error` | `table` | No |  |
 | `info` | `table` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `table` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `table` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1412,17 +1440,17 @@ local transaction_detail = client:TransactionDetail(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `table` | Yes |  |
+| `amounts` | `table` | Yes |  |
 | `auth` | `table` | Yes |  |
 | `card` | `table` | No |  |
 | `customer` | `table` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `table` | No |  |
+| `items` | `table` | No |  |
 | `level2` | `table` | No |  |
 | `level3` | `table` | No |  |
-| `override` | `table` | No |  |
-| `shipping_address` | `table` | Yes |  |
+| `overrides` | `table` | No |  |
+| `shippingAddress` | `table` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `table` | No |  |
@@ -1431,17 +1459,17 @@ local transaction_detail = client:TransactionDetail(nil)
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1521,6 +1549,8 @@ Create a new entity with the given data.
 ```lua
 local result, err = client:Webhook():create({
   account_id = --[[ string ]],
+  event = --[[ string ]],
+  url = --[[ string ]],
 })
 ```
 

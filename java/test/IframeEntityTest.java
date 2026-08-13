@@ -47,7 +47,7 @@ public class IframeEntityTest {
     // The basic flow consumes synthetic IDs from the fixture. In live mode
     // without an *_ENTID env override, those IDs hit the live API and 4xx.
     Assumptions.assumeFalse(setup.syntheticOnly,
-        "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_IFRAME_ENTID JSON to run live");
+        "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live");
     BluefinPayconexSDK client = setup.client;
 
     // CREATE
@@ -57,7 +57,7 @@ public class IframeEntityTest {
     iframeRef01Data.put("account_id", setup.idmap.get("account01"));
 
     Object iframeRef01DataResult = iframeRef01Ent.create(iframeRef01Data, null);
-    iframeRef01Data = Helpers.toMapAny(iframeRef01DataResult);
+    iframeRef01Data = Helpers.toMapAny(iframeRef01DataResult instanceof SdkEntity ? ((SdkEntity) iframeRef01DataResult).data() : iframeRef01DataResult);
     assertNotNull(iframeRef01Data, "expected create result to be a map");
     assertNotNull(iframeRef01Data.get("id"), "expected created entity to have an id");
 
@@ -85,7 +85,7 @@ public class IframeEntityTest {
     iframeRef01DataUp0Up.put(iframeRef01MarkdefUp0Name, iframeRef01MarkdefUp0Value);
 
     Object iframeRef01ResdataUp0Result = iframeRef01Ent.update(iframeRef01DataUp0Up, null);
-    Map<String, Object> iframeRef01ResdataUp0 = Helpers.toMapAny(iframeRef01ResdataUp0Result);
+    Map<String, Object> iframeRef01ResdataUp0 = Helpers.toMapAny(iframeRef01ResdataUp0Result instanceof SdkEntity ? ((SdkEntity) iframeRef01ResdataUp0Result).data() : iframeRef01ResdataUp0Result);
     assertNotNull(iframeRef01ResdataUp0, "expected update result to be a map");
     assertEquals(iframeRef01DataUp0Up.get("id"), iframeRef01ResdataUp0.get("id"),
         "expected update result id to match");
@@ -96,7 +96,7 @@ public class IframeEntityTest {
     Map<String, Object> iframeRef01MatchDt0 = new LinkedHashMap<>();
     iframeRef01MatchDt0.put("id", iframeRef01Data.get("id"));
     Object iframeRef01DataDt0Loaded = iframeRef01Ent.load(iframeRef01MatchDt0, null);
-    Map<String, Object> iframeRef01DataDt0LoadResult = Helpers.toMapAny(iframeRef01DataDt0Loaded);
+    Map<String, Object> iframeRef01DataDt0LoadResult = Helpers.toMapAny(iframeRef01DataDt0Loaded instanceof SdkEntity ? ((SdkEntity) iframeRef01DataDt0Loaded).data() : iframeRef01DataDt0Loaded);
     assertNotNull(iframeRef01DataDt0LoadResult, "expected load result to be a map");
     assertEquals(iframeRef01Data.get("id"), iframeRef01DataDt0LoadResult.get("id"),
         "expected load result id to match");
@@ -180,18 +180,18 @@ public class IframeEntityTest {
     // mode is on without a real override, the basic test runs against
     // synthetic IDs from the fixture and 4xx's. Surface this so the test
     // can skip.
-    String entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_IFRAME_ENTID");
+    String entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID");
     boolean idmapOverridden = entidEnvRaw != null
         && entidEnvRaw.trim().startsWith("{");
 
     Map<String, Object> envm = new LinkedHashMap<>();
-    envm.put("BLUEFINPAYCONEX_TEST_IFRAME_ENTID", idmap);
-    envm.put("BLUEFINPAYCONEX_TEST_LIVE", "FALSE");
-    envm.put("BLUEFINPAYCONEX_TEST_EXPLAIN", "FALSE");
-    envm.put("BLUEFINPAYCONEX_APIKEY", "NONE");
+    envm.put("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID", idmap);
+    envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
+    envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
+    envm.put("BLUEFIN_PAYCONEX_APIKEY", "NONE");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
-    Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFINPAYCONEX_TEST_IFRAME_ENTID"));
+    Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"));
     if (idmapResolved == null) {
       idmapResolved = Helpers.toMapAny(idmap);
     }
@@ -200,10 +200,10 @@ public class IframeEntityTest {
       idmapResolved.put("account_id", idmapResolved.get("account01"));
     }
 
-    boolean live = "TRUE".equals(env.get("BLUEFINPAYCONEX_TEST_LIVE"));
+    boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));
     if (live) {
       Map<String, Object> liveOpts = new LinkedHashMap<>();
-      liveOpts.put("apikey", env.get("BLUEFINPAYCONEX_APIKEY"));
+      liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
       Object mergedOpts = Struct.merge(Struct.jt(liveOpts, extra));
       client = new BluefinPayconexSDK(Helpers.toMapAny(mergedOpts));
     }
@@ -213,7 +213,7 @@ public class IframeEntityTest {
     setup.data = entityData;
     setup.idmap = idmapResolved;
     setup.env = env;
-    setup.explain = "TRUE".equals(env.get("BLUEFINPAYCONEX_TEST_EXPLAIN"));
+    setup.explain = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_EXPLAIN"));
     setup.live = live;
     setup.syntheticOnly = live && !idmapOverridden;
     setup.now = System.currentTimeMillis();

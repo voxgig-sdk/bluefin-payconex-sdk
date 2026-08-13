@@ -40,7 +40,7 @@ object WebhookEntityTest {
           Struct.getpath(entityData, "new.webhook"), "webhook_ref01"))
       webhookRef01Data.put("account_id", idmap.get("account01"))
       val webhookRef01DataResult = webhookRef01Ent.create(webhookRef01Data, null)
-      webhookRef01Data = Helpers.toMapAny(webhookRef01DataResult)
+      webhookRef01Data = Helpers.toMapAny(webhookRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("webhook.create.map", webhookRef01Data != null, "expected create result to be a map")
       rep.check("webhook.create.id", webhookRef01Data != null && webhookRef01Data.get("id") != null, "expected created entity to have an id")
 
@@ -62,7 +62,7 @@ object WebhookEntityTest {
       val webhookRef01MarkdefUp0Value = "Mark01-webhook_ref01_" + now
       webhookRef01DataUp0Up.put(webhookRef01MarkdefUp0Name, webhookRef01MarkdefUp0Value)
       val webhookRef01ResdataUp0Result = webhookRef01Ent.update(webhookRef01DataUp0Up, null)
-      val webhookRef01ResdataUp0 = Helpers.toMapAny(webhookRef01ResdataUp0Result)
+      val webhookRef01ResdataUp0 = Helpers.toMapAny(webhookRef01ResdataUp0Result match { case e: SdkEntity => e.data(); case o => o })
       rep.check("webhook.update.map", webhookRef01ResdataUp0 != null, "expected update result to be a map")
       rep.eq("webhook.update.id", webhookRef01DataUp0Up.get("id"), webhookRef01ResdataUp0.get("id"))
       rep.eq("webhook.update.mark", webhookRef01MarkdefUp0Value, webhookRef01ResdataUp0.get(webhookRef01MarkdefUp0Name))
@@ -71,7 +71,7 @@ object WebhookEntityTest {
       val webhookRef01MatchDt0 = new LinkedHashMap[String, Object]()
       webhookRef01MatchDt0.put("id", webhookRef01Data.get("id"))
       val webhookRef01DataDt0Loaded = webhookRef01Ent.load(webhookRef01MatchDt0, null)
-      val webhookRef01DataDt0LoadResult = Helpers.toMapAny(webhookRef01DataDt0Loaded)
+      val webhookRef01DataDt0LoadResult = Helpers.toMapAny(webhookRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("webhook.load.map", webhookRef01DataDt0LoadResult != null, "expected load result to be a map")
       rep.eq("webhook.load.id", webhookRef01Data.get("id"), webhookRef01DataDt0LoadResult.get("id"))
 

@@ -17,6 +17,23 @@ const OpResult = types.OpResult;
 const OutVal = types.OutVal;
 const Entity = types.Entity;
 
+// Every operation resolves to the ENTITY, not the raw data — `list` to a
+// slice of them, one per record; the record is reached through `data()`.
+// See AGENTS.md "Entity operations return ENTITIES".
+//
+// `Value` cannot carry an entity (it is a closed data union) and the shared
+// `OpResult` cannot name a per-entity type, so each entity declares its own
+// result unions and the CONTRACT lives in those signatures.
+pub const EntResult = union(enum) {
+    ok: *ApplePayMerchantDetailEntity,
+    err: *errmod.BluefinPayconexError,
+};
+
+pub const EntListResult = union(enum) {
+    ok: []*ApplePayMerchantDetailEntity,
+    err: *errmod.BluefinPayconexError,
+};
+
 pub const ApplePayMerchantDetailEntity = struct {
     name: []const u8 = "apple_pay_merchant_detail",
     client: *sdk.BluefinPayconexSDK,
@@ -25,6 +42,8 @@ pub const ApplePayMerchantDetailEntity = struct {
     data: Value,
     mtch: Value,
     entctx: ?*Context = null,
+    // Set once a successful `remove` resolves on this instance.
+    deleted: bool = false,
 
     pub fn new(client: *sdk.BluefinPayconexSDK, entopts_in: Value) *ApplePayMerchantDetailEntity {
         const entopts: Value = switch (entopts_in) {
@@ -71,6 +90,26 @@ pub const ApplePayMerchantDetailEntity = struct {
     fn doneResult(self: *ApplePayMerchantDetailEntity, ctx: *Context) OpResult {
         const v = self.utility.done(ctx) catch return .{ .err = ctx.pending_err.? };
         return .{ .ok = v };
+    }
+
+    // Runs the pipeline and hands back THIS entity: run_op has just absorbed
+    // the result into it. See AGENTS.md "Entity operations return ENTITIES".
+    fn run_op_ent(self: *ApplePayMerchantDetailEntity, ctx: *Context, post_done: *const fn (*ApplePayMerchantDetailEntity, *Context) void) EntResult {
+        return switch (self.run_op(ctx, post_done)) {
+            .err => |e| EntResult{ .err = e },
+            .ok => EntResult{ .ok = self },
+        };
+    }
+
+    // `remove` resolves to the entity, marked. The instance KEEPS the data it
+    // held — a caller can still read what was deleted — but it is no longer a
+    // live record.
+    pub fn mark_deleted(self: *ApplePayMerchantDetailEntity) void {
+        self.deleted = true;
+    }
+
+    pub fn is_deleted(self: *ApplePayMerchantDetailEntity) bool {
+        return self.deleted;
     }
 
     fn run_op(self: *ApplePayMerchantDetailEntity, ctx: *Context, post_done: *const fn (*ApplePayMerchantDetailEntity, *Context) void) OpResult {
@@ -260,14 +299,14 @@ pub const ApplePayMerchantDetailEntity = struct {
 
     // ---- CRUD operations ----
 
-    pub fn load(self: *ApplePayMerchantDetailEntity, _reqmatch: Value, _ctrl: Value) OpResult {
+    pub fn load(self: *ApplePayMerchantDetailEntity, _reqmatch: Value, _ctrl: Value) EntResult {
         _ = _reqmatch;
         _ = _ctrl;
         return .{ .err = h.unsupported_op("load", self.name) };
     }
 
 
-    pub fn list(self: *ApplePayMerchantDetailEntity, reqmatch: Value, ctrl: Value) OpResult {
+    pub fn list(self: *ApplePayMerchantDetailEntity, reqmatch: Value, ctrl: Value) EntListResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "list",
             .ctrl = ctrl,
@@ -275,7 +314,26 @@ pub const ApplePayMerchantDetailEntity = struct {
             .data = self.data,
             .reqmatch = reqmatch,
         }, self.ent_ctx());
-        return self.run_op(ctx, list_post_done);
+        const out = switch (self.run_op(ctx, list_post_done)) {
+            .err => |e| return EntListResult{ .err = e },
+            .ok => |v| v,
+        };
+    
+        // `list` resolves to one ENTITY per record. make_result cannot build them
+        // here — it works in Value, which has no slot for an entity — so the op
+        // does, mirroring what the dynamic targets get from make_result.
+        var items = std.ArrayList(*ApplePayMerchantDetailEntity).init(h.A());
+        if (out == .array) {
+            for (out.array.data.items) |entry| {
+                const ent = ApplePayMerchantDetailEntity.new(self.client, h.clone(self.entopts));
+                if (entry == .object) {
+                    _ = ent.data_impl(entry);
+                }
+                items.append(ent) catch {};
+            }
+        }
+    
+        return EntListResult{ .ok = items.toOwnedSlice() catch &[_]*ApplePayMerchantDetailEntity{} };
     }
     
     fn list_post_done(self: *ApplePayMerchantDetailEntity, ctx: *Context) void {
@@ -287,7 +345,7 @@ pub const ApplePayMerchantDetailEntity = struct {
     
 
 
-    pub fn create(self: *ApplePayMerchantDetailEntity, reqdata: Value, ctrl: Value) OpResult {
+    pub fn create(self: *ApplePayMerchantDetailEntity, reqdata: Value, ctrl: Value) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "create",
             .ctrl = ctrl,
@@ -295,7 +353,7 @@ pub const ApplePayMerchantDetailEntity = struct {
             .data = self.data,
             .reqdata = reqdata,
         }, self.ent_ctx());
-        return self.run_op(ctx, create_post_done);
+        return self.run_op_ent(ctx, create_post_done);
     }
     
     fn create_post_done(self: *ApplePayMerchantDetailEntity, ctx: *Context) void {
@@ -309,13 +367,13 @@ pub const ApplePayMerchantDetailEntity = struct {
     }
     
 
-    pub fn update(self: *ApplePayMerchantDetailEntity, _reqdata: Value, _ctrl: Value) OpResult {
+    pub fn update(self: *ApplePayMerchantDetailEntity, _reqdata: Value, _ctrl: Value) EntResult {
         _ = _reqdata;
         _ = _ctrl;
         return .{ .err = h.unsupported_op("update", self.name) };
     }
 
-    pub fn remove(self: *ApplePayMerchantDetailEntity, _reqmatch: Value, _ctrl: Value) OpResult {
+    pub fn remove(self: *ApplePayMerchantDetailEntity, _reqmatch: Value, _ctrl: Value) EntResult {
         _ = _reqmatch;
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };

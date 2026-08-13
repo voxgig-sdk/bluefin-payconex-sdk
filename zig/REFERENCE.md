@@ -229,10 +229,10 @@ const account_updater_schedule = client.account_updater_schedule(h.vnull());
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `[]const u8` | No |  |
-| `period_id` | `[]const u8` | Yes |  |
-| `response_format` | `[]const u8` | No |  |
-| `token` | `Value (array)` | Yes |  |
+| `periodDate` | `[]const u8` | No |  |
+| `periodId` | `[]const u8` | Yes |  |
+| `responseFormat` | `[]const u8` | No |  |
+| `tokens` | `Value (array)` | Yes |  |
 
 ### Operations
 
@@ -243,6 +243,8 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.account_updater_schedule(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "periodId", h.vstr("example_periodId") }, // []const u8
+    .{ "tokens", h.olist() }, // Value (array)
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -280,35 +282,37 @@ const account_updater_schedule_with_result = client.account_updater_schedule_wit
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `Value (array)` | Yes |  |
-| `created_at` | `[]const u8` | Yes |  |
+| `cards` | `Value (array)` | Yes |  |
+| `createdAt` | `[]const u8` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `[]const u8` | No |  |
 | `id` | `[]const u8` | Yes |  |
-| `most_recent_update` | `Value (object)` | No |  |
-| `period_date` | `[]const u8` | No |  |
-| `period_id` | `[]const u8` | Yes |  |
-| `response_format` | `[]const u8` | No |  |
-| `token` | `Value (array)` | Yes |  |
+| `mostRecentUpdate` | `Value (object)` | No |  |
+| `periodDate` | `[]const u8` | No |  |
+| `periodId` | `[]const u8` | Yes |  |
+| `responseFormat` | `[]const u8` | No |  |
+| `token` | `[]const u8` | Yes |  |
+| `tokens` | `Value (array)` | Yes |  |
 | `type` | `[]const u8` | Yes |  |
-| `updated_at` | `[]const u8` | Yes |  |
+| `updatedAt` | `[]const u8` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -319,6 +323,14 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.account_updater_schedule_with_result(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "cards", h.olist() }, // Value (array)
+    .{ "createdAt", h.vstr("example_createdAt") }, // []const u8
+    .{ "id", h.vstr("example_id") }, // []const u8
+    .{ "periodId", h.vstr("example_periodId") }, // []const u8
+    .{ "token", h.vstr("example_token") }, // []const u8
+    .{ "tokens", h.olist() }, // Value (array)
+    .{ "type", h.vstr("example_type") }, // []const u8
+    .{ "updatedAt", h.vstr("example_updatedAt") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -367,15 +379,15 @@ const account_updater_subscription_with_result = client.account_updater_subscrip
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `[]const u8` | No |  |
+| `createdAt` | `[]const u8` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `[]const u8` | No |  |
-| `period_date` | `[]const u8` | No |  |
-| `period_id` | `[]const u8` | No |  |
-| `record` | `Value (array)` | No |  |
-| `response_format` | `[]const u8` | No |  |
-| `template_ref` | `[]const u8` | No |  |
-| `updated_at` | `[]const u8` | No |  |
+| `periodDate` | `[]const u8` | No |  |
+| `periodId` | `[]const u8` | No |  |
+| `records` | `Value (array)` | No |  |
+| `responseFormat` | `[]const u8` | No |  |
+| `templateRef` | `[]const u8` | No |  |
+| `updatedAt` | `[]const u8` | No |  |
 
 ### Operations
 
@@ -450,17 +462,17 @@ const account_updater_update = client.account_updater_update(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `[]const u8` | No |  |
+| `accountUpdaterScheduleRecordId` | `[]const u8` | No |  |
 | `format` | `[]const u8` | No |  |
 | `id` | `[]const u8` | No |  |
-| `new_expiry` | `[]const u8` | No |  |
-| `new_token` | `[]const u8` | No |  |
-| `old_expiry` | `[]const u8` | No |  |
-| `old_token` | `[]const u8` | No |  |
-| `recurring_schedule` | `Value (array)` | No |  |
+| `newExpiry` | `[]const u8` | No |  |
+| `newToken` | `[]const u8` | No |  |
+| `oldExpiry` | `[]const u8` | No |  |
+| `oldToken` | `[]const u8` | No |  |
+| `recurringSchedules` | `Value (array)` | No |  |
 | `status` | `[]const u8` | No |  |
-| `update_id` | `[]const u8` | No |  |
-| `updated_at` | `[]const u8` | No |  |
+| `updateId` | `[]const u8` | No |  |
+| `updatedAt` | `[]const u8` | No |  |
 
 ### Operations
 
@@ -506,28 +518,28 @@ const api_key = client.api_key(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `Value (array)` | No |  |
+| `accounts` | `Value (array)` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `[]const u8` | No |  |
-| `expires_in` | `[]const u8` | No |  |
+| `expiresAt` | `[]const u8` | No |  |
+| `expiresIn` | `[]const u8` | No |  |
 | `id` | `[]const u8` | No |  |
 | `label` | `[]const u8` | No |  |
-| `method` | `Value (array)` | No |  |
-| `scope` | `Value (array)` | No |  |
+| `methods` | `Value (array)` | No |  |
+| `scopes` | `Value (array)` | No |  |
 | `secret` | `[]const u8` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -624,19 +636,19 @@ const apple_pay_merchant_detail = client.apple_pay_merchant_detail(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `Value (array)` | Yes |  |
-| `merchant_url` | `[]const u8` | Yes |  |
-| `partner_merchant_name` | `[]const u8` | No |  |
-| `payconex_account_id` | `[]const u8` | Yes |  |
+| `domains` | `Value (array)` | Yes |  |
+| `merchantUrl` | `[]const u8` | Yes |  |
+| `partnerMerchantName` | `[]const u8` | No |  |
+| `payconexAccountId` | `[]const u8` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -647,6 +659,9 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.apple_pay_merchant_detail(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vnum(1) }, // i64
+    .{ "domains", h.olist() }, // Value (array)
+    .{ "merchantUrl", h.vstr("example_merchantUrl") }, // []const u8
+    .{ "payconexAccountId", h.vstr("example_payconexAccountId") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -695,16 +710,17 @@ const apple_pay_session = client.apple_pay_session(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `[]const u8` | No |  |
 | `display_name` | `[]const u8` | No |  |
-| `domain_name` | `[]const u8` | No |  |
-| `epoch_timestamp` | `i64` | No |  |
-| `expires_at` | `i64` | No |  |
-| `merchant_identifier` | `[]const u8` | No |  |
-| `merchant_session_identifier` | `[]const u8` | No |  |
+| `domainName` | `[]const u8` | No |  |
+| `epochTimestamp` | `i64` | No |  |
+| `expiresAt` | `i64` | No |  |
+| `merchantIdentifier` | `[]const u8` | No |  |
+| `merchantSessionIdentifier` | `[]const u8` | No |  |
 | `nonce` | `i64` | No |  |
-| `operational_analytics_identifier` | `[]const u8` | No |  |
+| `operationalAnalyticsIdentifier` | `[]const u8` | No |  |
 | `referrer` | `[]const u8` | Yes |  |
-| `retry` | `i64` | No |  |
+| `retries` | `i64` | No |  |
 | `signature` | `[]const u8` | No |  |
 
 ### Operations
@@ -716,6 +732,7 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.apple_pay_session(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vnum(1) }, // i64
+    .{ "referrer", h.vstr("example_referrer") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -856,12 +873,12 @@ const i_frame_create_instance = client.i_frame_create_instance(h.vnull());
 | `amount` | `[]const u8` | No |  |
 | `currency` | `[]const u8` | No |  |
 | `customer` | `Value (object)` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `[]const u8` | Yes |  |
 | `language` | `[]const u8` | No |  |
 | `reference` | `[]const u8` | No |  |
 | `timeout` | `f64` | No |  |
-| `token` | `Value (array)` | No |  |
+| `tokens` | `Value (array)` | No |  |
 
 ### Operations
 
@@ -873,6 +890,7 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 switch (client.i_frame_create_instance(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
     .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, // []const u8
+    .{ "label", h.vstr("example_label") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -950,11 +968,11 @@ const iframe = client.iframe(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `Value (object)` | No |  |
-| `allowed_parent_domain` | `Value (array)` | Yes |  |
-| `allowed_payment_method` | `Value (array)` | Yes |  |
-| `card_setting` | `Value (object)` | No |  |
-| `click_to_pay_setting` | `Value (object)` | No |  |
+| `achSettings` | `Value (object)` | No |  |
+| `allowedParentDomains` | `Value (array)` | Yes |  |
+| `allowedPaymentMethods` | `Value (array)` | Yes |  |
+| `cardSettings` | `Value (object)` | No |  |
+| `clickToPaySettings` | `Value (object)` | No |  |
 | `currency` | `[]const u8` | No |  |
 | `id` | `[]const u8` | No |  |
 | `label` | `[]const u8` | Yes |  |
@@ -965,11 +983,11 @@ const iframe = client.iframe(h.vnull());
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -985,6 +1003,9 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.iframe(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "allowedParentDomains", h.olist() }, // Value (array)
+    .{ "allowedPaymentMethods", h.olist() }, // Value (array)
+    .{ "label", h.vstr("example_label") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1061,10 +1082,10 @@ const init = client.init(h.vnull());
 | --- | --- | --- | --- |
 | `customer` | `Value (object)` | No |  |
 | `description` | `[]const u8` | No |  |
-| `item` | `Value (array)` | No |  |
+| `items` | `Value (array)` | No |  |
 | `level2` | `Value (object)` | No |  |
 | `level3` | `Value (object)` | No |  |
-| `shipping_address` | `Value (object)` | Yes |  |
+| `shippingAddress` | `Value (object)` | Yes |  |
 | `trace` | `Value (object)` | No |  |
 
 ### Operations
@@ -1076,6 +1097,7 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.init(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "shippingAddress", h.omap() }, // Value (object)
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1205,15 +1227,15 @@ const three_d_secure_auth = client.three_d_secure_auth(h.vnull());
 | --- | --- | --- | --- |
 | `browser` | `Value (object)` | Yes |  |
 | `card` | `Value (object)` | Yes |  |
-| `challenge` | `Value (object)` | No |  |
 | `customer` | `Value (object)` | No |  |
+| `form` | `Value` | No |  |
 | `purchase` | `Value (object)` | Yes |  |
-| `server_transaction_id` | `[]const u8` | No |  |
+| `responseCode` | `[]const u8` | No |  |
+| `responseMessage` | `[]const u8` | No |  |
 | `shipping` | `Value (object)` | Yes |  |
-| `status` | `[]const u8` | No |  |
-| `three_d_secure_challenge_indicator` | `[]const u8` | No |  |
-| `three_d_secure_id` | `[]const u8` | No |  |
+| `threeDSecureChallengeIndicator` | `[]const u8` | No |  |
 | `trace` | `Value (object)` | No |  |
+| `transactionID` | `[]const u8` | No |  |
 
 ### Operations
 
@@ -1225,6 +1247,10 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 switch (client.three_d_secure_auth(h.vnull()).create(h.jo(&.{
     .{ "3_d_id", h.vstr("example_3_d_id") }, // []const u8
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "browser", h.omap() }, // Value (object)
+    .{ "card", h.omap() }, // Value (object)
+    .{ "purchase", h.omap() }, // Value (object)
+    .{ "shipping", h.omap() }, // Value (object)
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1262,16 +1288,16 @@ const three_d_secure_browser_init = client.three_d_secure_browser_init(h.vnull()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `[]const u8` | No |  |
-| `acs_url` | `[]const u8` | No |  |
+| `acsResultUrl` | `[]const u8` | No |  |
+| `acsUrl` | `[]const u8` | No |  |
 | `cvv` | `[]const u8` | No |  |
 | `expiry` | `[]const u8` | Yes |  |
 | `pan` | `[]const u8` | Yes |  |
-| `payment_details_reference` | `[]const u8` | No |  |
-| `server_transaction_id` | `[]const u8` | No |  |
+| `paymentDetailsReference` | `[]const u8` | No |  |
+| `serverTransactionID` | `[]const u8` | No |  |
 | `status` | `[]const u8` | No |  |
-| `three_d_secure_data` | `[]const u8` | No |  |
-| `three_d_secure_id` | `[]const u8` | No |  |
+| `threeDSecureData` | `[]const u8` | No |  |
+| `threeDSecureId` | `[]const u8` | No |  |
 
 ### Operations
 
@@ -1282,6 +1308,8 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.three_d_secure_browser_init(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "expiry", h.vstr("example_expiry") }, // []const u8
+    .{ "pan", h.vstr("example_pan") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1321,10 +1349,10 @@ const three_d_secure_status = client.three_d_secure_status(h.vnull());
 | --- | --- | --- | --- |
 | `error` | `Value (object)` | No |  |
 | `info` | `Value (object)` | No |  |
-| `server_transaction_id` | `[]const u8` | No |  |
+| `serverTransactionID` | `[]const u8` | No |  |
 | `status` | `[]const u8` | No |  |
-| `three_d_secure` | `Value (object)` | No |  |
-| `three_d_secure_id` | `[]const u8` | No |  |
+| `threeDSecure` | `Value (object)` | No |  |
+| `threeDSecureId` | `[]const u8` | No |  |
 
 ### Operations
 
@@ -1370,17 +1398,17 @@ const transaction_detail = client.transaction_detail(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `Value (object)` | Yes |  |
+| `amounts` | `Value (object)` | Yes |  |
 | `auth` | `Value (object)` | Yes |  |
 | `card` | `Value (object)` | No |  |
 | `customer` | `Value (object)` | No |  |
 | `description` | `[]const u8` | No |  |
 | `id` | `[]const u8` | No |  |
-| `item` | `Value (array)` | No |  |
+| `items` | `Value (array)` | No |  |
 | `level2` | `Value (object)` | No |  |
 | `level3` | `Value (object)` | No |  |
-| `override` | `Value (object)` | No |  |
-| `shipping_address` | `Value (object)` | Yes |  |
+| `overrides` | `Value (object)` | No |  |
+| `shippingAddress` | `Value (object)` | Yes |  |
 | `status` | `[]const u8` | Yes |  |
 | `timestamp` | `[]const u8` | No |  |
 | `trace` | `Value (object)` | No |  |
@@ -1389,17 +1417,17 @@ const transaction_detail = client.transaction_detail(h.vnull());
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1476,6 +1504,8 @@ Create a new entity with the given data. `.ok` carries the created entity data.
 ```zig
 switch (client.webhook(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "event", h.vstr("example_event") }, // []const u8
+    .{ "url", h.vstr("example_url") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),

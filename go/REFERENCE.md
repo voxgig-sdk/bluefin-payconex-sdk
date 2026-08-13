@@ -221,10 +221,10 @@ fmt.Println(accountUpdaterSchedule.GetName()) // "account_updater_schedule"
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `[]any` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `[]any` | Yes |  |
 
 ### Operations
 
@@ -235,6 +235,8 @@ Create a new entity with the given data.
 ```go
 result, err := client.AccountUpdaterSchedule(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "periodId": "example_periodId",
+    "tokens": []any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -277,35 +279,37 @@ fmt.Println(accountUpdaterScheduleWithResult.GetName()) // "account_updater_sche
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `[]any` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `[]any` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `map[string]any` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `[]any` | Yes |  |
+| `mostRecentUpdate` | `map[string]any` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `[]any` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -328,6 +332,14 @@ Create a new entity with the given data.
 ```go
 result, err := client.AccountUpdaterScheduleWithResult(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "cards": []any{},
+    "createdAt": "example_createdAt",
+    "id": "example_id",
+    "periodId": "example_periodId",
+    "token": "example_token",
+    "tokens": []any{},
+    "type": "example_type",
+    "updatedAt": "example_updatedAt",
 }, nil)
 if err != nil {
     panic(err)
@@ -370,15 +382,15 @@ fmt.Println(accountUpdaterSubscriptionWithResult.GetName()) // "account_updater_
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `[]any` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `[]any` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -460,17 +472,17 @@ fmt.Println(accountUpdaterUpdate.GetName()) // "account_updater_update"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `[]any` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `[]any` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -521,28 +533,28 @@ fmt.Println(apiKey.GetName()) // "api_key"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `[]any` | No |  |
+| `accounts` | `[]any` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `[]any` | No |  |
-| `scope` | `[]any` | No |  |
+| `methods` | `[]any` | No |  |
+| `scopes` | `[]any` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -648,19 +660,19 @@ fmt.Println(applePayMerchantDetail.GetName()) // "apple_pay_merchant_detail"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `[]any` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `[]any` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -683,6 +695,9 @@ Create a new entity with the given data.
 ```go
 result, err := client.ApplePayMerchantDetail(nil).Create(map[string]any{
     "account_id": 1,
+    "domains": []any{},
+    "merchantUrl": "example_merchantUrl",
+    "payconexAccountId": "example_payconexAccountId",
 }, nil)
 if err != nil {
     panic(err)
@@ -725,16 +740,17 @@ fmt.Println(applePaySession.GetName()) // "apple_pay_session"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `int` | No |  |
-| `expires_at` | `int` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `int` | No |  |
+| `expiresAt` | `int` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `int` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `int` | No |  |
+| `retries` | `int` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
@@ -746,6 +762,7 @@ Create a new entity with the given data.
 ```go
 result, err := client.ApplePaySession(nil).Create(map[string]any{
     "account_id": 1,
+    "referrer": "example_referrer",
 }, nil)
 if err != nil {
     panic(err)
@@ -900,12 +917,12 @@ fmt.Println(iFrameCreateInstance.GetName()) // "i_frame_create_instance"
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `map[string]any` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `float64` | No |  |
-| `token` | `[]any` | No |  |
+| `tokens` | `[]any` | No |  |
 
 ### Operations
 
@@ -917,6 +934,7 @@ Create a new entity with the given data.
 result, err := client.IFrameCreateInstance(nil).Create(map[string]any{
     "account_id": "example_account_id",
     "payment_iframe_id": "example_payment_iframe_id",
+    "label": "example_label",
 }, nil)
 if err != nil {
     panic(err)
@@ -1004,11 +1022,11 @@ fmt.Println(iframe.GetName()) // "iframe"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `map[string]any` | No |  |
-| `allowed_parent_domain` | `[]any` | Yes |  |
-| `allowed_payment_method` | `[]any` | Yes |  |
-| `card_setting` | `map[string]any` | No |  |
-| `click_to_pay_setting` | `map[string]any` | No |  |
+| `achSettings` | `map[string]any` | No |  |
+| `allowedParentDomains` | `[]any` | Yes |  |
+| `allowedPaymentMethods` | `[]any` | Yes |  |
+| `cardSettings` | `map[string]any` | No |  |
+| `clickToPaySettings` | `map[string]any` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -1019,11 +1037,11 @@ fmt.Println(iframe.GetName()) // "iframe"
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -1063,6 +1081,9 @@ Create a new entity with the given data.
 ```go
 result, err := client.Iframe(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "allowedParentDomains": []any{},
+    "allowedPaymentMethods": []any{},
+    "label": "example_label",
 }, nil)
 if err != nil {
     panic(err)
@@ -1123,10 +1144,10 @@ fmt.Println(init.GetName()) // "init"
 | --- | --- | --- | --- |
 | `customer` | `map[string]any` | No |  |
 | `description` | `string` | No |  |
-| `item` | `[]any` | No |  |
+| `items` | `[]any` | No |  |
 | `level2` | `map[string]any` | No |  |
 | `level3` | `map[string]any` | No |  |
-| `shipping_address` | `map[string]any` | Yes |  |
+| `shippingAddress` | `map[string]any` | Yes |  |
 | `trace` | `map[string]any` | No |  |
 
 ### Operations
@@ -1138,6 +1159,7 @@ Create a new entity with the given data.
 ```go
 result, err := client.Init(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "shippingAddress": map[string]any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -1282,15 +1304,15 @@ fmt.Println(threeDSecureAuth.GetName()) // "three_d_secure_auth"
 | --- | --- | --- | --- |
 | `browser` | `map[string]any` | Yes |  |
 | `card` | `map[string]any` | Yes |  |
-| `challenge` | `map[string]any` | No |  |
 | `customer` | `map[string]any` | No |  |
+| `form` | `any` | No |  |
 | `purchase` | `map[string]any` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `map[string]any` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `map[string]any` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
@@ -1302,6 +1324,10 @@ Create a new entity with the given data.
 result, err := client.ThreeDSecureAuth(nil).Create(map[string]any{
     "3_d_id": "example_3_d_id",
     "account_id": "example_account_id",
+    "browser": map[string]any{},
+    "card": map[string]any{},
+    "purchase": map[string]any{},
+    "shipping": map[string]any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -1344,16 +1370,16 @@ fmt.Println(threeDSecureBrowserInit.GetName()) // "three_d_secure_browser_init"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1364,6 +1390,8 @@ Create a new entity with the given data.
 ```go
 result, err := client.ThreeDSecureBrowserInit(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "expiry": "example_expiry",
+    "pan": "example_pan",
 }, nil)
 if err != nil {
     panic(err)
@@ -1408,10 +1436,10 @@ fmt.Println(threeDSecureStatus.GetName()) // "three_d_secure_status"
 | --- | --- | --- | --- |
 | `error` | `map[string]any` | No |  |
 | `info` | `map[string]any` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `map[string]any` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `map[string]any` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1462,17 +1490,17 @@ fmt.Println(transactionDetail.GetName()) // "transaction_detail"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `map[string]any` | Yes |  |
+| `amounts` | `map[string]any` | Yes |  |
 | `auth` | `map[string]any` | Yes |  |
 | `card` | `map[string]any` | No |  |
 | `customer` | `map[string]any` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `[]any` | No |  |
+| `items` | `[]any` | No |  |
 | `level2` | `map[string]any` | No |  |
 | `level3` | `map[string]any` | No |  |
-| `override` | `map[string]any` | No |  |
-| `shipping_address` | `map[string]any` | Yes |  |
+| `overrides` | `map[string]any` | No |  |
+| `shippingAddress` | `map[string]any` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `map[string]any` | No |  |
@@ -1481,17 +1509,17 @@ fmt.Println(transactionDetail.GetName()) // "transaction_detail"
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1598,6 +1626,8 @@ Create a new entity with the given data.
 ```go
 result, err := client.Webhook(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "event": "example_event",
+    "url": "example_url",
 }, nil)
 if err != nil {
     panic(err)

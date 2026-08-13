@@ -301,10 +301,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -314,18 +314,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -335,15 +336,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -353,17 +354,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -373,14 +374,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -391,10 +392,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -404,16 +405,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -441,12 +443,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -465,11 +467,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -486,10 +488,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -525,15 +527,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -543,16 +545,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -564,10 +566,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -577,17 +579,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -639,10 +641,10 @@ Create an instance: `var accountUpdaterSchedule = client.AccountUpdaterSchedule(
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `bool` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `List<object?>` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `tokens` | `List<object?>` |  |
 
 #### Example: Create
 
@@ -650,6 +652,8 @@ Create an instance: `var accountUpdaterSchedule = client.AccountUpdaterSchedule(
 var accountUpdaterSchedule = client.AccountUpdaterSchedule().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["periodId"] = "example_periodId",  // string
+    ["tokens"] = new List<object?>(),  // List<object?>
 });
 ```
 
@@ -669,18 +673,19 @@ Create an instance: `var accountUpdaterScheduleWithResult = client.AccountUpdate
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `List<object?>` |  |
-| `created_at` | `string` |  |
+| `cards` | `List<object?>` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `bool` |  |
 | `expiry` | `string` |  |
 | `id` | `string` |  |
-| `most_recent_update` | `Dictionary<string, object?>` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `List<object?>` |  |
+| `mostRecentUpdate` | `Dictionary<string, object?>` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `token` | `string` |  |
+| `tokens` | `List<object?>` |  |
 | `type` | `string` |  |
-| `updated_at` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: List
 
@@ -694,6 +699,14 @@ var accountUpdaterScheduleWithResultList = client.AccountUpdaterScheduleWithResu
 var accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["cards"] = new List<object?>(),  // List<object?>
+    ["createdAt"] = "example_createdAt",  // string
+    ["id"] = "example_id",  // string
+    ["periodId"] = "example_periodId",  // string
+    ["token"] = "example_token",  // string
+    ["tokens"] = new List<object?>(),  // List<object?>
+    ["type"] = "example_type",  // string
+    ["updatedAt"] = "example_updatedAt",  // string
 });
 ```
 
@@ -714,15 +727,15 @@ Create an instance: `var accountUpdaterSubscriptionWithResult = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `string` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `bool` |  |
 | `id` | `string` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `record` | `List<object?>` |  |
-| `response_format` | `string` |  |
-| `template_ref` | `string` |  |
-| `updated_at` | `string` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `records` | `List<object?>` |  |
+| `responseFormat` | `string` |  |
+| `templateRef` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -755,17 +768,17 @@ Create an instance: `var accountUpdaterUpdate = client.AccountUpdaterUpdate();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` |  |
+| `accountUpdaterScheduleRecordId` | `string` |  |
 | `format` | `string` |  |
 | `id` | `string` |  |
-| `new_expiry` | `string` |  |
-| `new_token` | `string` |  |
-| `old_expiry` | `string` |  |
-| `old_token` | `string` |  |
-| `recurring_schedule` | `List<object?>` |  |
+| `newExpiry` | `string` |  |
+| `newToken` | `string` |  |
+| `oldExpiry` | `string` |  |
+| `oldToken` | `string` |  |
+| `recurringSchedules` | `List<object?>` |  |
 | `status` | `string` |  |
-| `update_id` | `string` |  |
-| `updated_at` | `string` |  |
+| `updateId` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -792,14 +805,14 @@ Create an instance: `var apiKey = client.ApiKey();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `List<object?>` |  |
+| `accounts` | `List<object?>` |  |
 | `enabled` | `bool` |  |
-| `expires_at` | `string` |  |
-| `expires_in` | `string` |  |
+| `expiresAt` | `string` |  |
+| `expiresIn` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
-| `method` | `List<object?>` |  |
-| `scope` | `List<object?>` |  |
+| `methods` | `List<object?>` |  |
+| `scopes` | `List<object?>` |  |
 | `secret` | `string` |  |
 
 #### Example: Load
@@ -839,10 +852,10 @@ Create an instance: `var applePayMerchantDetail = client.ApplePayMerchantDetail(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `List<object?>` |  |
-| `merchant_url` | `string` |  |
-| `partner_merchant_name` | `string` |  |
-| `payconex_account_id` | `string` |  |
+| `domains` | `List<object?>` |  |
+| `merchantUrl` | `string` |  |
+| `partnerMerchantName` | `string` |  |
+| `payconexAccountId` | `string` |  |
 
 #### Example: List
 
@@ -856,6 +869,9 @@ var applePayMerchantDetailList = client.ApplePayMerchantDetail().List(null);
 var applePayMerchantDetail = client.ApplePayMerchantDetail().Create(new Dictionary<string, object?>
 {
     ["account_id"] = 1L,  // long
+    ["domains"] = new List<object?>(),  // List<object?>
+    ["merchantUrl"] = "example_merchantUrl",  // string
+    ["payconexAccountId"] = "example_payconexAccountId",  // string
 });
 ```
 
@@ -874,16 +890,17 @@ Create an instance: `var applePaySession = client.ApplePaySession();`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `string` |  |
 | `display_name` | `string` |  |
-| `domain_name` | `string` |  |
-| `epoch_timestamp` | `long` |  |
-| `expires_at` | `long` |  |
-| `merchant_identifier` | `string` |  |
-| `merchant_session_identifier` | `string` |  |
+| `domainName` | `string` |  |
+| `epochTimestamp` | `long` |  |
+| `expiresAt` | `long` |  |
+| `merchantIdentifier` | `string` |  |
+| `merchantSessionIdentifier` | `string` |  |
 | `nonce` | `long` |  |
-| `operational_analytics_identifier` | `string` |  |
+| `operationalAnalyticsIdentifier` | `string` |  |
 | `referrer` | `string` |  |
-| `retry` | `long` |  |
+| `retries` | `long` |  |
 | `signature` | `string` |  |
 
 #### Example: Create
@@ -892,6 +909,7 @@ Create an instance: `var applePaySession = client.ApplePaySession();`
 var applePaySession = client.ApplePaySession().Create(new Dictionary<string, object?>
 {
     ["account_id"] = 1L,  // long
+    ["referrer"] = "example_referrer",  // string
 });
 ```
 
@@ -959,12 +977,12 @@ Create an instance: `var iFrameCreateInstance = client.IFrameCreateInstance();`
 | `amount` | `string` |  |
 | `currency` | `string` |  |
 | `customer` | `Dictionary<string, object?>` |  |
-| `initialize_transaction` | `bool` |  |
+| `initializeTransaction` | `bool` |  |
 | `label` | `string` |  |
 | `language` | `string` |  |
 | `reference` | `string` |  |
 | `timeout` | `double` |  |
-| `token` | `List<object?>` |  |
+| `tokens` | `List<object?>` |  |
 
 #### Example: Create
 
@@ -973,6 +991,7 @@ var iFrameCreateInstance = client.IFrameCreateInstance().Create(new Dictionary<s
 {
     ["account_id"] = "example_account_id",  // string
     ["payment_iframe_id"] = "example_payment_iframe_id",  // string
+    ["label"] = "example_label",  // string
 });
 ```
 
@@ -1011,11 +1030,11 @@ Create an instance: `var iframe = client.Iframe();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `Dictionary<string, object?>` |  |
-| `allowed_parent_domain` | `List<object?>` |  |
-| `allowed_payment_method` | `List<object?>` |  |
-| `card_setting` | `Dictionary<string, object?>` |  |
-| `click_to_pay_setting` | `Dictionary<string, object?>` |  |
+| `achSettings` | `Dictionary<string, object?>` |  |
+| `allowedParentDomains` | `List<object?>` |  |
+| `allowedPaymentMethods` | `List<object?>` |  |
+| `cardSettings` | `Dictionary<string, object?>` |  |
+| `clickToPaySettings` | `Dictionary<string, object?>` |  |
 | `currency` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
@@ -1040,6 +1059,9 @@ var iframeList = client.Iframe().List(null);
 var iframe = client.Iframe().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["allowedParentDomains"] = new List<object?>(),  // List<object?>
+    ["allowedPaymentMethods"] = new List<object?>(),  // List<object?>
+    ["label"] = "example_label",  // string
 });
 ```
 
@@ -1060,10 +1082,10 @@ Create an instance: `var init = client.Init();`
 | --- | --- | --- |
 | `customer` | `Dictionary<string, object?>` |  |
 | `description` | `string` |  |
-| `item` | `List<object?>` |  |
+| `items` | `List<object?>` |  |
 | `level2` | `Dictionary<string, object?>` |  |
 | `level3` | `Dictionary<string, object?>` |  |
-| `shipping_address` | `Dictionary<string, object?>` |  |
+| `shippingAddress` | `Dictionary<string, object?>` |  |
 | `trace` | `Dictionary<string, object?>` |  |
 
 #### Example: Create
@@ -1072,6 +1094,7 @@ Create an instance: `var init = client.Init();`
 var init = client.Init().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["shippingAddress"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
 });
 ```
 
@@ -1130,15 +1153,15 @@ Create an instance: `var threeDSecureAuth = client.ThreeDSecureAuth();`
 | --- | --- | --- |
 | `browser` | `Dictionary<string, object?>` |  |
 | `card` | `Dictionary<string, object?>` |  |
-| `challenge` | `Dictionary<string, object?>` |  |
 | `customer` | `Dictionary<string, object?>` |  |
+| `form` | `object?` |  |
 | `purchase` | `Dictionary<string, object?>` |  |
-| `server_transaction_id` | `string` |  |
+| `responseCode` | `string` |  |
+| `responseMessage` | `string` |  |
 | `shipping` | `Dictionary<string, object?>` |  |
-| `status` | `string` |  |
-| `three_d_secure_challenge_indicator` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureChallengeIndicator` | `string` |  |
 | `trace` | `Dictionary<string, object?>` |  |
+| `transactionID` | `string` |  |
 
 #### Example: Create
 
@@ -1147,6 +1170,10 @@ var threeDSecureAuth = client.ThreeDSecureAuth().Create(new Dictionary<string, o
 {
     ["3_d_id"] = "example_3_d_id",  // string
     ["account_id"] = "example_account_id",  // string
+    ["browser"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["card"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["purchase"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["shipping"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
 });
 ```
 
@@ -1165,16 +1192,16 @@ Create an instance: `var threeDSecureBrowserInit = client.ThreeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `string` |  |
-| `acs_url` | `string` |  |
+| `acsResultUrl` | `string` |  |
+| `acsUrl` | `string` |  |
 | `cvv` | `string` |  |
 | `expiry` | `string` |  |
 | `pan` | `string` |  |
-| `payment_details_reference` | `string` |  |
-| `server_transaction_id` | `string` |  |
+| `paymentDetailsReference` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure_data` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureData` | `string` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Create
 
@@ -1182,6 +1209,8 @@ Create an instance: `var threeDSecureBrowserInit = client.ThreeDSecureBrowserIni
 var threeDSecureBrowserInit = client.ThreeDSecureBrowserInit().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["expiry"] = "example_expiry",  // string
+    ["pan"] = "example_pan",  // string
 });
 ```
 
@@ -1202,10 +1231,10 @@ Create an instance: `var threeDSecureStatus = client.ThreeDSecureStatus();`
 | --- | --- | --- |
 | `error` | `Dictionary<string, object?>` |  |
 | `info` | `Dictionary<string, object?>` |  |
-| `server_transaction_id` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure` | `Dictionary<string, object?>` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecure` | `Dictionary<string, object?>` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Load
 
@@ -1229,17 +1258,17 @@ Create an instance: `var transactionDetail = client.TransactionDetail();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `Dictionary<string, object?>` |  |
+| `amounts` | `Dictionary<string, object?>` |  |
 | `auth` | `Dictionary<string, object?>` |  |
 | `card` | `Dictionary<string, object?>` |  |
 | `customer` | `Dictionary<string, object?>` |  |
 | `description` | `string` |  |
 | `id` | `string` |  |
-| `item` | `List<object?>` |  |
+| `items` | `List<object?>` |  |
 | `level2` | `Dictionary<string, object?>` |  |
 | `level3` | `Dictionary<string, object?>` |  |
-| `override` | `Dictionary<string, object?>` |  |
-| `shipping_address` | `Dictionary<string, object?>` |  |
+| `overrides` | `Dictionary<string, object?>` |  |
+| `shippingAddress` | `Dictionary<string, object?>` |  |
 | `status` | `string` |  |
 | `timestamp` | `string` |  |
 | `trace` | `Dictionary<string, object?>` |  |
@@ -1291,6 +1320,8 @@ var webhookList = client.Webhook().List(null);
 var webhook = client.Webhook().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["event"] = "example_event",  // string
+    ["url"] = "example_url",  // string
 });
 ```
 

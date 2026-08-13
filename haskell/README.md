@@ -58,14 +58,15 @@ to recover from failures.
 ### 3. Load an accountupdatersubscriptionwithresult
 
 AccountUpdaterSubscriptionWithResult is nested under account, so provide the `account_id`.
-`eLoad` returns the bare record and raises on error.
+`eLoad` resolves to the ENTITY and raises on error; `eDataGet` gives the
+record.
 
 ```haskell
   account_updater_subscription_with_resultEnt <- Sdk.account_updater_subscription_with_result sdk VNoval
   m <- jo [("account_id", VStr "example_account_id"), ("subscription_id", VStr "example_subscription_id")]
   ctrl2 <- emptyMap
   account_updater_subscription_with_result <- Sdk.eLoad account_updater_subscription_with_resultEnt m ctrl2
-  print account_updater_subscription_with_result
+  print =<< Sdk.eDataGet account_updater_subscription_with_result
 ```
 
 ### 4. Create, update, and remove
@@ -74,8 +75,9 @@ AccountUpdaterSubscriptionWithResult is nested under account, so provide the `ac
   removeEnt <- Sdk.account_updater sdk VNoval
   rm <- jo [("account_id", VStr "example_account_id"), ("subscription_id", VStr "example_subscription_id")]
   rctrl <- emptyMap
-  _ <- Sdk.eRemove removeEnt rm rctrl
-  return ()
+  -- Resolves to the entity, marked deleted; it keeps the data it held.
+  removed <- Sdk.eRemove removeEnt rm rctrl
+  print =<< readIORef (Sdk.eDeleted removed)
 ```
 
 
@@ -291,11 +293,11 @@ All entities share the same record interface (fields of the `Entity` type).
 
 | Field | Signature | Description |
 | --- | --- | --- |
-| `eLoad` | `Value -> Value -> IO Value` | Load a single entity by match criteria. Raises on error. |
-| `eList` | `Value -> Value -> IO Value` | List entities matching the criteria. Raises on error. |
-| `eCreate` | `Value -> Value -> IO Value` | Create a new entity. Raises on error. |
-| `eUpdate` | `Value -> Value -> IO Value` | Update an existing entity. Raises on error. |
-| `eRemove` | `Value -> Value -> IO Value` | Remove an entity. Raises on error. |
+| `eLoad` | `Value -> Value -> IO Entity` | Load a single entity by match criteria. Resolves to the entity. Raises on error. |
+| `eList` | `Value -> Value -> IO [Entity]` | List entities matching the criteria. Resolves to one entity per record. Raises on error. |
+| `eCreate` | `Value -> Value -> IO Entity` | Create a new entity. Resolves to the entity. Raises on error. |
+| `eUpdate` | `Value -> Value -> IO Entity` | Update an existing entity. Resolves to the entity. Raises on error. |
+| `eRemove` | `Value -> Value -> IO Entity` | Remove an entity. Resolves to the entity, marked deleted. Raises on error. |
 | `eDataGet` | `IO Value` | Get entity data. |
 | `eDataSet` | `Value -> IO ()` | Set entity data. |
 | `eStream` | `String -> Value -> Value -> IO [Value]` | Run an op as a lazy stream of items. |
@@ -304,9 +306,11 @@ All entities share the same record interface (fields of the `Entity` type).
 
 ### Result shape
 
-Entity operations return the bare result `Value` (a map for single-entity
-ops, a list for `eList`) and raise on error. Wrap calls in
-`Control.Exception.try` to handle failures.
+Entity operations resolve to the ENTITY, not the raw record — `eList` to
+one entity per record — and raise on error. The record is reached through
+`eDataGet`, which returns the entity's data container. `eRemove` resolves to
+the entity marked deleted (`eDeleted`); it keeps the data it held. Wrap calls
+in `Control.Exception.try` to handle failures.
 
 The `direct` escape hatch never raises — it returns a result `Value`
 you branch on via its `ok` field (read with `getp result "ok"`):
@@ -336,10 +340,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -349,18 +353,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -370,15 +375,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -388,17 +393,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -408,14 +413,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -426,10 +431,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -439,16 +444,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -476,12 +482,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -500,11 +506,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -521,10 +527,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -560,15 +566,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -578,16 +584,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -599,10 +605,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -612,17 +618,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -656,7 +662,7 @@ Create an instance: `account_updater <- Sdk.account_updater sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eRemove ent match ctrl` | Remove the matching entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
 
 
 ### AccountUpdaterSchedule
@@ -667,17 +673,17 @@ Create an instance: `account_updater_schedule <- Sdk.account_updater_schedule sd
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `Bool` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `[Value]` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `tokens` | `[Value]` |  |
 
 #### Example: Create
 
@@ -685,9 +691,12 @@ Create an instance: `account_updater_schedule <- Sdk.account_updater_schedule sd
   ent <- Sdk.account_updater_schedule sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("periodId", VStr "example_periodId")   -- String
+    , ("tokens", VNoval)   -- [Value]
     ]
   ctrl <- emptyMap
   account_updater_schedule <- Sdk.eCreate ent d ctrl
+  account_updater_scheduleData <- Sdk.eDataGet account_updater_schedule
 ```
 
 
@@ -699,25 +708,26 @@ Create an instance: `account_updater_schedule_with_result <- Sdk.account_updater
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `[Value]` |  |
-| `created_at` | `String` |  |
+| `cards` | `[Value]` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `Bool` |  |
 | `expiry` | `String` |  |
 | `id` | `String` |  |
-| `most_recent_update` | `Value` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `[Value]` |  |
+| `mostRecentUpdate` | `Value` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `token` | `String` |  |
+| `tokens` | `[Value]` |  |
 | `type` | `String` |  |
-| `updated_at` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: List
 
@@ -725,7 +735,9 @@ Create an instance: `account_updater_schedule_with_result <- Sdk.account_updater
   ent <- Sdk.account_updater_schedule_with_result sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
+  -- One ENTITY per record.
   account_updater_schedule_with_results <- Sdk.eList ent match ctrl
+  account_updater_schedule_with_resultDatas <- mapM Sdk.eDataGet account_updater_schedule_with_results
 ```
 
 #### Example: Create
@@ -734,9 +746,18 @@ Create an instance: `account_updater_schedule_with_result <- Sdk.account_updater
   ent <- Sdk.account_updater_schedule_with_result sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("cards", VNoval)   -- [Value]
+    , ("createdAt", VStr "example_createdAt")   -- String
+    , ("id", VStr "example_id")   -- String
+    , ("periodId", VStr "example_periodId")   -- String
+    , ("token", VStr "example_token")   -- String
+    , ("tokens", VNoval)   -- [Value]
+    , ("type", VStr "example_type")   -- String
+    , ("updatedAt", VStr "example_updatedAt")   -- String
     ]
   ctrl <- emptyMap
   account_updater_schedule_with_result <- Sdk.eCreate ent d ctrl
+  account_updater_schedule_with_resultData <- Sdk.eDataGet account_updater_schedule_with_result
 ```
 
 
@@ -748,23 +769,23 @@ Create an instance: `account_updater_subscription_with_result <- Sdk.account_upd
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
-| `eUpdate ent data ctrl` | Update an existing entity. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `String` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `Bool` |  |
 | `id` | `String` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `record` | `[Value]` |  |
-| `response_format` | `String` |  |
-| `template_ref` | `String` |  |
-| `updated_at` | `String` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `records` | `[Value]` |  |
+| `responseFormat` | `String` |  |
+| `templateRef` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -773,6 +794,8 @@ Create an instance: `account_updater_subscription_with_result <- Sdk.account_upd
   match <- jo [("account_id", VStr "account_id"), ("subscription_id", VStr "subscription_id")]
   ctrl <- emptyMap
   account_updater_subscription_with_result <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  account_updater_subscription_with_resultData <- Sdk.eDataGet account_updater_subscription_with_result
 ```
 
 #### Example: Create
@@ -785,6 +808,7 @@ Create an instance: `account_updater_subscription_with_result <- Sdk.account_upd
     ]
   ctrl <- emptyMap
   account_updater_subscription_with_result <- Sdk.eCreate ent d ctrl
+  account_updater_subscription_with_resultData <- Sdk.eDataGet account_updater_subscription_with_result
 ```
 
 
@@ -796,23 +820,23 @@ Create an instance: `account_updater_update <- Sdk.account_updater_update sdk VN
 
 | Method | Description |
 | --- | --- |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` |  |
+| `accountUpdaterScheduleRecordId` | `String` |  |
 | `format` | `String` |  |
 | `id` | `String` |  |
-| `new_expiry` | `String` |  |
-| `new_token` | `String` |  |
-| `old_expiry` | `String` |  |
-| `old_token` | `String` |  |
-| `recurring_schedule` | `[Value]` |  |
+| `newExpiry` | `String` |  |
+| `newToken` | `String` |  |
+| `oldExpiry` | `String` |  |
+| `oldToken` | `String` |  |
+| `recurringSchedules` | `[Value]` |  |
 | `status` | `String` |  |
-| `update_id` | `String` |  |
-| `updated_at` | `String` |  |
+| `updateId` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -821,6 +845,8 @@ Create an instance: `account_updater_update <- Sdk.account_updater_update sdk VN
   match <- jo [("id", VStr "account_updater_update_id"), ("account_id", VStr "account_id")]
   ctrl <- emptyMap
   account_updater_update <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  account_updater_updateData <- Sdk.eDataGet account_updater_update
 ```
 
 
@@ -832,24 +858,24 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
-| `eRemove ent match ctrl` | Remove the matching entity. |
-| `eUpdate ent data ctrl` | Update an existing entity. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `[Value]` |  |
+| `accounts` | `[Value]` |  |
 | `enabled` | `Bool` |  |
-| `expires_at` | `String` |  |
-| `expires_in` | `String` |  |
+| `expiresAt` | `String` |  |
+| `expiresIn` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
-| `method` | `[Value]` |  |
-| `scope` | `[Value]` |  |
+| `methods` | `[Value]` |  |
+| `scopes` | `[Value]` |  |
 | `secret` | `String` |  |
 
 #### Example: Load
@@ -859,6 +885,8 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
   match <- jo [("id", VStr "api_key_id"), ("account_id", VStr "account_id")]
   ctrl <- emptyMap
   api_key <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  api_keyData <- Sdk.eDataGet api_key
 ```
 
 #### Example: List
@@ -867,7 +895,9 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
   ent <- Sdk.api_key sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
+  -- One ENTITY per record.
   api_keys <- Sdk.eList ent match ctrl
+  api_keyDatas <- mapM Sdk.eDataGet api_keys
 ```
 
 #### Example: Create
@@ -879,6 +909,7 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
     ]
   ctrl <- emptyMap
   api_key <- Sdk.eCreate ent d ctrl
+  api_keyData <- Sdk.eDataGet api_key
 ```
 
 
@@ -890,17 +921,17 @@ Create an instance: `apple_pay_merchant_detail <- Sdk.apple_pay_merchant_detail 
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `[Value]` |  |
-| `merchant_url` | `String` |  |
-| `partner_merchant_name` | `String` |  |
-| `payconex_account_id` | `String` |  |
+| `domains` | `[Value]` |  |
+| `merchantUrl` | `String` |  |
+| `partnerMerchantName` | `String` |  |
+| `payconexAccountId` | `String` |  |
 
 #### Example: List
 
@@ -908,7 +939,9 @@ Create an instance: `apple_pay_merchant_detail <- Sdk.apple_pay_merchant_detail 
   ent <- Sdk.apple_pay_merchant_detail sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
+  -- One ENTITY per record.
   apple_pay_merchant_details <- Sdk.eList ent match ctrl
+  apple_pay_merchant_detailDatas <- mapM Sdk.eDataGet apple_pay_merchant_details
 ```
 
 #### Example: Create
@@ -917,9 +950,13 @@ Create an instance: `apple_pay_merchant_detail <- Sdk.apple_pay_merchant_detail 
   ent <- Sdk.apple_pay_merchant_detail sdk VNoval
   d <- jo
     [ ("account_id", VNum 1)   -- Int
+    , ("domains", VNoval)   -- [Value]
+    , ("merchantUrl", VStr "example_merchantUrl")   -- String
+    , ("payconexAccountId", VStr "example_payconexAccountId")   -- String
     ]
   ctrl <- emptyMap
   apple_pay_merchant_detail <- Sdk.eCreate ent d ctrl
+  apple_pay_merchant_detailData <- Sdk.eDataGet apple_pay_merchant_detail
 ```
 
 
@@ -931,22 +968,23 @@ Create an instance: `apple_pay_session <- Sdk.apple_pay_session sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `String` |  |
 | `display_name` | `String` |  |
-| `domain_name` | `String` |  |
-| `epoch_timestamp` | `Int` |  |
-| `expires_at` | `Int` |  |
-| `merchant_identifier` | `String` |  |
-| `merchant_session_identifier` | `String` |  |
+| `domainName` | `String` |  |
+| `epochTimestamp` | `Int` |  |
+| `expiresAt` | `Int` |  |
+| `merchantIdentifier` | `String` |  |
+| `merchantSessionIdentifier` | `String` |  |
 | `nonce` | `Int` |  |
-| `operational_analytics_identifier` | `String` |  |
+| `operationalAnalyticsIdentifier` | `String` |  |
 | `referrer` | `String` |  |
-| `retry` | `Int` |  |
+| `retries` | `Int` |  |
 | `signature` | `String` |  |
 
 #### Example: Create
@@ -955,9 +993,11 @@ Create an instance: `apple_pay_session <- Sdk.apple_pay_session sdk VNoval`
   ent <- Sdk.apple_pay_session sdk VNoval
   d <- jo
     [ ("account_id", VNum 1)   -- Int
+    , ("referrer", VStr "example_referrer")   -- String
     ]
   ctrl <- emptyMap
   apple_pay_session <- Sdk.eCreate ent d ctrl
+  apple_pay_sessionData <- Sdk.eDataGet apple_pay_session
 ```
 
 
@@ -969,11 +1009,11 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
-| `eRemove ent match ctrl` | Remove the matching entity. |
-| `eUpdate ent data ctrl` | Update an existing entity. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
@@ -992,6 +1032,8 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
   match <- jo [("id", VStr "dynamic_descriptor_id"), ("account_id", VStr "account_id")]
   ctrl <- emptyMap
   dynamic_descriptor <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  dynamic_descriptorData <- Sdk.eDataGet dynamic_descriptor
 ```
 
 #### Example: List
@@ -1000,7 +1042,9 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
   ent <- Sdk.dynamic_descriptor sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
+  -- One ENTITY per record.
   dynamic_descriptors <- Sdk.eList ent match ctrl
+  dynamic_descriptorDatas <- mapM Sdk.eDataGet dynamic_descriptors
 ```
 
 #### Example: Create
@@ -1012,6 +1056,7 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
     ]
   ctrl <- emptyMap
   dynamic_descriptor <- Sdk.eCreate ent d ctrl
+  dynamic_descriptorData <- Sdk.eDataGet dynamic_descriptor
 ```
 
 
@@ -1023,7 +1068,7 @@ Create an instance: `i_frame_create_instance <- Sdk.i_frame_create_instance sdk 
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
@@ -1032,12 +1077,12 @@ Create an instance: `i_frame_create_instance <- Sdk.i_frame_create_instance sdk 
 | `amount` | `String` |  |
 | `currency` | `String` |  |
 | `customer` | `Value` |  |
-| `initialize_transaction` | `Bool` |  |
+| `initializeTransaction` | `Bool` |  |
 | `label` | `String` |  |
 | `language` | `String` |  |
 | `reference` | `String` |  |
 | `timeout` | `Double` |  |
-| `token` | `[Value]` |  |
+| `tokens` | `[Value]` |  |
 
 #### Example: Create
 
@@ -1046,9 +1091,11 @@ Create an instance: `i_frame_create_instance <- Sdk.i_frame_create_instance sdk 
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
     , ("payment_iframe_id", VStr "example_payment_iframe_id")   -- String
+    , ("label", VStr "example_label")   -- String
     ]
   ctrl <- emptyMap
   i_frame_create_instance <- Sdk.eCreate ent d ctrl
+  i_frame_create_instanceData <- Sdk.eDataGet i_frame_create_instance
 ```
 
 
@@ -1060,7 +1107,7 @@ Create an instance: `i_frame_instance <- Sdk.i_frame_instance sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 
 #### Example: Load
 
@@ -1069,6 +1116,8 @@ Create an instance: `i_frame_instance <- Sdk.i_frame_instance sdk VNoval`
   match <- jo [("id", VStr "i_frame_instance_id"), ("account_id", VStr "account_id"), ("payment_iframe_id", VStr "payment_iframe_id")]
   ctrl <- emptyMap
   i_frame_instance <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  i_frame_instanceData <- Sdk.eDataGet i_frame_instance
 ```
 
 
@@ -1080,20 +1129,20 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
-| `eUpdate ent data ctrl` | Update an existing entity. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `Value` |  |
-| `allowed_parent_domain` | `[Value]` |  |
-| `allowed_payment_method` | `[Value]` |  |
-| `card_setting` | `Value` |  |
-| `click_to_pay_setting` | `Value` |  |
+| `achSettings` | `Value` |  |
+| `allowedParentDomains` | `[Value]` |  |
+| `allowedPaymentMethods` | `[Value]` |  |
+| `cardSettings` | `Value` |  |
+| `clickToPaySettings` | `Value` |  |
 | `currency` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
@@ -1107,6 +1156,8 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
   match <- jo [("account_id", VStr "account_id"), ("iframe_id", VStr "iframe_id")]
   ctrl <- emptyMap
   iframe <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  iframeData <- Sdk.eDataGet iframe
 ```
 
 #### Example: List
@@ -1115,7 +1166,9 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
   ent <- Sdk.iframe sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
+  -- One ENTITY per record.
   iframes <- Sdk.eList ent match ctrl
+  iframeDatas <- mapM Sdk.eDataGet iframes
 ```
 
 #### Example: Create
@@ -1124,9 +1177,13 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
   ent <- Sdk.iframe sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("allowedParentDomains", VNoval)   -- [Value]
+    , ("allowedPaymentMethods", VNoval)   -- [Value]
+    , ("label", VStr "example_label")   -- String
     ]
   ctrl <- emptyMap
   iframe <- Sdk.eCreate ent d ctrl
+  iframeData <- Sdk.eDataGet iframe
 ```
 
 
@@ -1138,7 +1195,7 @@ Create an instance: `init <- Sdk.init sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
@@ -1146,10 +1203,10 @@ Create an instance: `init <- Sdk.init sdk VNoval`
 | --- | --- | --- |
 | `customer` | `Value` |  |
 | `description` | `String` |  |
-| `item` | `[Value]` |  |
+| `items` | `[Value]` |  |
 | `level2` | `Value` |  |
 | `level3` | `Value` |  |
-| `shipping_address` | `Value` |  |
+| `shippingAddress` | `Value` |  |
 | `trace` | `Value` |  |
 
 #### Example: Create
@@ -1158,9 +1215,11 @@ Create an instance: `init <- Sdk.init sdk VNoval`
   ent <- Sdk.init sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("shippingAddress", VNoval)   -- Value
     ]
   ctrl <- emptyMap
   init <- Sdk.eCreate ent d ctrl
+  initData <- Sdk.eDataGet init
 ```
 
 
@@ -1172,7 +1231,7 @@ Create an instance: `list_api_key_scopes_entry <- Sdk.list_api_key_scopes_entry 
 
 | Method | Description |
 | --- | --- |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
@@ -1190,7 +1249,9 @@ Create an instance: `list_api_key_scopes_entry <- Sdk.list_api_key_scopes_entry 
   ent <- Sdk.list_api_key_scopes_entry sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
+  -- One ENTITY per record.
   list_api_key_scopes_entrys <- Sdk.eList ent match ctrl
+  list_api_key_scopes_entryDatas <- mapM Sdk.eDataGet list_api_key_scopes_entrys
 ```
 
 
@@ -1202,7 +1263,7 @@ Create an instance: `payment_iframe <- Sdk.payment_iframe sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eRemove ent match ctrl` | Remove the matching entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
 
 
 ### ThreeDSecureAuth
@@ -1213,7 +1274,7 @@ Create an instance: `three_d_secure_auth <- Sdk.three_d_secure_auth sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
@@ -1221,15 +1282,15 @@ Create an instance: `three_d_secure_auth <- Sdk.three_d_secure_auth sdk VNoval`
 | --- | --- | --- |
 | `browser` | `Value` |  |
 | `card` | `Value` |  |
-| `challenge` | `Value` |  |
 | `customer` | `Value` |  |
+| `form` | `Value` |  |
 | `purchase` | `Value` |  |
-| `server_transaction_id` | `String` |  |
+| `responseCode` | `String` |  |
+| `responseMessage` | `String` |  |
 | `shipping` | `Value` |  |
-| `status` | `String` |  |
-| `three_d_secure_challenge_indicator` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureChallengeIndicator` | `String` |  |
 | `trace` | `Value` |  |
+| `transactionID` | `String` |  |
 
 #### Example: Create
 
@@ -1238,9 +1299,14 @@ Create an instance: `three_d_secure_auth <- Sdk.three_d_secure_auth sdk VNoval`
   d <- jo
     [ ("3_d_id", VStr "example_3_d_id")   -- String
     , ("account_id", VStr "example_account_id")   -- String
+    , ("browser", VNoval)   -- Value
+    , ("card", VNoval)   -- Value
+    , ("purchase", VNoval)   -- Value
+    , ("shipping", VNoval)   -- Value
     ]
   ctrl <- emptyMap
   three_d_secure_auth <- Sdk.eCreate ent d ctrl
+  three_d_secure_authData <- Sdk.eDataGet three_d_secure_auth
 ```
 
 
@@ -1252,22 +1318,22 @@ Create an instance: `three_d_secure_browser_init <- Sdk.three_d_secure_browser_i
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `String` |  |
-| `acs_url` | `String` |  |
+| `acsResultUrl` | `String` |  |
+| `acsUrl` | `String` |  |
 | `cvv` | `String` |  |
 | `expiry` | `String` |  |
 | `pan` | `String` |  |
-| `payment_details_reference` | `String` |  |
-| `server_transaction_id` | `String` |  |
+| `paymentDetailsReference` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure_data` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureData` | `String` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Create
 
@@ -1275,9 +1341,12 @@ Create an instance: `three_d_secure_browser_init <- Sdk.three_d_secure_browser_i
   ent <- Sdk.three_d_secure_browser_init sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("expiry", VStr "example_expiry")   -- String
+    , ("pan", VStr "example_pan")   -- String
     ]
   ctrl <- emptyMap
   three_d_secure_browser_init <- Sdk.eCreate ent d ctrl
+  three_d_secure_browser_initData <- Sdk.eDataGet three_d_secure_browser_init
 ```
 
 
@@ -1289,7 +1358,7 @@ Create an instance: `three_d_secure_status <- Sdk.three_d_secure_status sdk VNov
 
 | Method | Description |
 | --- | --- |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 
 #### Fields
 
@@ -1297,10 +1366,10 @@ Create an instance: `three_d_secure_status <- Sdk.three_d_secure_status sdk VNov
 | --- | --- | --- |
 | `error` | `Value` |  |
 | `info` | `Value` |  |
-| `server_transaction_id` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure` | `Value` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecure` | `Value` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Load
 
@@ -1309,6 +1378,8 @@ Create an instance: `three_d_secure_status <- Sdk.three_d_secure_status sdk VNov
   match <- jo [("3_d_id", VStr "3_d_id"), ("account_id", VStr "account_id")]
   ctrl <- emptyMap
   three_d_secure_status <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  three_d_secure_statusData <- Sdk.eDataGet three_d_secure_status
 ```
 
 
@@ -1320,24 +1391,24 @@ Create an instance: `transaction_detail <- Sdk.transaction_detail sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
-| `eUpdate ent data ctrl` | Update an existing entity. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `Value` |  |
+| `amounts` | `Value` |  |
 | `auth` | `Value` |  |
 | `card` | `Value` |  |
 | `customer` | `Value` |  |
 | `description` | `String` |  |
 | `id` | `String` |  |
-| `item` | `[Value]` |  |
+| `items` | `[Value]` |  |
 | `level2` | `Value` |  |
 | `level3` | `Value` |  |
-| `override` | `Value` |  |
-| `shipping_address` | `Value` |  |
+| `overrides` | `Value` |  |
+| `shippingAddress` | `Value` |  |
 | `status` | `String` |  |
 | `timestamp` | `String` |  |
 | `trace` | `Value` |  |
@@ -1349,6 +1420,8 @@ Create an instance: `transaction_detail <- Sdk.transaction_detail sdk VNoval`
   match <- jo [("account_id", VStr "account_id"), ("transaction_id", VStr "transaction_id")]
   ctrl <- emptyMap
   transaction_detail <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  transaction_detailData <- Sdk.eDataGet transaction_detail
 ```
 
 
@@ -1360,11 +1433,11 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. |
-| `eRemove ent match ctrl` | Remove the matching entity. |
-| `eUpdate ent data ctrl` | Update an existing entity. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
@@ -1381,6 +1454,8 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
   match <- jo [("id", VStr "webhook_id"), ("account_id", VStr "account_id")]
   ctrl <- emptyMap
   webhook <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  webhookData <- Sdk.eDataGet webhook
 ```
 
 #### Example: List
@@ -1389,7 +1464,9 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
   ent <- Sdk.webhook sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
+  -- One ENTITY per record.
   webhooks <- Sdk.eList ent match ctrl
+  webhookDatas <- mapM Sdk.eDataGet webhooks
 ```
 
 #### Example: Create
@@ -1398,9 +1475,12 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
   ent <- Sdk.webhook sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("event", VStr "example_event")   -- String
+    , ("url", VStr "example_url")   -- String
     ]
   ctrl <- emptyMap
   webhook <- Sdk.eCreate ent d ctrl
+  webhookData <- Sdk.eDataGet webhook
 ```
 
 

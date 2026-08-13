@@ -40,7 +40,7 @@ class DynamicDescriptorEntityTest {
     }
     Assumptions.assumeFalse(
       setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID JSON to run live",
+      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID JSON to run live",
     )
     val client = setup.client
 
@@ -51,7 +51,7 @@ class DynamicDescriptorEntityTest {
     dynamicDescriptorRef01Data["account_id"] = setup.idmap!!["account01"]
 
     val dynamicDescriptorRef01DataResult = dynamicDescriptorRef01Ent.create(dynamicDescriptorRef01Data, null)
-    dynamicDescriptorRef01Data = Helpers.toMapAny(dynamicDescriptorRef01DataResult) ?: linkedMapOf()
+    dynamicDescriptorRef01Data = Helpers.toMapAny(if (dynamicDescriptorRef01DataResult is SdkEntity) dynamicDescriptorRef01DataResult.data() else dynamicDescriptorRef01DataResult) ?: linkedMapOf()
     assertNotNull(dynamicDescriptorRef01Data, "expected create result to be a map")
     assertNotNull(dynamicDescriptorRef01Data["id"], "expected created entity to have an id")
 
@@ -79,7 +79,7 @@ class DynamicDescriptorEntityTest {
     dynamicDescriptorRef01DataUp0Up[dynamicDescriptorRef01MarkdefUp0Name] = dynamicDescriptorRef01MarkdefUp0Value
 
     val dynamicDescriptorRef01ResdataUp0Result = dynamicDescriptorRef01Ent.update(dynamicDescriptorRef01DataUp0Up, null)
-    val dynamicDescriptorRef01ResdataUp0 = Helpers.toMapAny(dynamicDescriptorRef01ResdataUp0Result) ?: linkedMapOf()
+    val dynamicDescriptorRef01ResdataUp0 = Helpers.toMapAny(if (dynamicDescriptorRef01ResdataUp0Result is SdkEntity) dynamicDescriptorRef01ResdataUp0Result.data() else dynamicDescriptorRef01ResdataUp0Result) ?: linkedMapOf()
     assertNotNull(dynamicDescriptorRef01ResdataUp0, "expected update result to be a map")
     assertEquals(dynamicDescriptorRef01DataUp0Up["id"], dynamicDescriptorRef01ResdataUp0["id"],
         "expected update result id to match")
@@ -90,7 +90,7 @@ class DynamicDescriptorEntityTest {
     val dynamicDescriptorRef01MatchDt0 = linkedMapOf<String, Any?>()
     dynamicDescriptorRef01MatchDt0["id"] = dynamicDescriptorRef01Data["id"]
     val dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.load(dynamicDescriptorRef01MatchDt0, null)
-    val dynamicDescriptorRef01DataDt0LoadResult = Helpers.toMapAny(dynamicDescriptorRef01DataDt0Loaded) ?: linkedMapOf()
+    val dynamicDescriptorRef01DataDt0LoadResult = Helpers.toMapAny(if (dynamicDescriptorRef01DataDt0Loaded is SdkEntity) dynamicDescriptorRef01DataDt0Loaded.data() else dynamicDescriptorRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(dynamicDescriptorRef01DataDt0LoadResult, "expected load result to be a map")
     assertEquals(dynamicDescriptorRef01Data["id"], dynamicDescriptorRef01DataDt0LoadResult["id"],
         "expected load result id to match")
@@ -182,17 +182,17 @@ class DynamicDescriptorEntityTest {
           "}]}"))
 
       // Detect ENTID env override before envOverride consumes it.
-      val entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID")
+      val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 
       val envm = linkedMapOf<String, Any?>()
-      envm["BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"] = idmap
-      envm["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFINPAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"] = idmap
+      envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
       val env = RunnerSupport.envOverride(envm)
 
-      var idmapResolved = Helpers.toMapAny(env["BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"])
+      var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
       }
@@ -201,10 +201,10 @@ class DynamicDescriptorEntityTest {
         idmapResolved["account_id"] = idmapResolved["account01"]
       }
 
-      val live = "TRUE" == env["BLUEFINPAYCONEX_TEST_LIVE"]
+      val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
         val liveOpts = linkedMapOf<String, Any?>()
-        liveOpts["apikey"] = env["BLUEFINPAYCONEX_APIKEY"]
+        liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
         val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
@@ -214,7 +214,7 @@ class DynamicDescriptorEntityTest {
       setup.data = entityData
       setup.idmap = idmapResolved
       setup.env = env
-      setup.explain = "TRUE" == env["BLUEFINPAYCONEX_TEST_EXPLAIN"]
+      setup.explain = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"]
       setup.live = live
       setup.syntheticOnly = live && !idmapOverridden
       setup.now = System.currentTimeMillis()

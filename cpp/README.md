@@ -297,10 +297,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -310,18 +310,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -331,15 +332,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -349,17 +350,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -369,14 +370,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -387,10 +388,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -400,16 +401,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -437,12 +439,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -461,11 +463,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -482,10 +484,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -521,15 +523,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -539,16 +541,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -560,10 +562,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -573,17 +575,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -635,16 +637,18 @@ Create an instance: `auto account_updater_schedule = client->account_updater_sch
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `bool` |  |
-| `period_date` | `std::string` |  |
-| `period_id` | `std::string` |  |
-| `response_format` | `std::string` |  |
-| `token` | `std::vector<Value>` |  |
+| `periodDate` | `std::string` |  |
+| `periodId` | `std::string` |  |
+| `responseFormat` | `std::string` |  |
+| `tokens` | `std::vector<Value>` |  |
 
 #### Example: Create
 
 ```cpp
 Value account_updater_schedule = client->account_updater_schedule()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"periodId", Value("example_periodId")},  // std::string
+    {"tokens", vlist()},  // std::vector<Value>
 }), Value::undef());
 ```
 
@@ -664,18 +668,19 @@ Create an instance: `auto account_updater_schedule_with_result = client->account
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `std::vector<Value>` |  |
-| `created_at` | `std::string` |  |
+| `cards` | `std::vector<Value>` |  |
+| `createdAt` | `std::string` |  |
 | `enabled` | `bool` |  |
 | `expiry` | `std::string` |  |
 | `id` | `std::string` |  |
-| `most_recent_update` | `std::map<std::string, Value>` |  |
-| `period_date` | `std::string` |  |
-| `period_id` | `std::string` |  |
-| `response_format` | `std::string` |  |
-| `token` | `std::vector<Value>` |  |
+| `mostRecentUpdate` | `std::map<std::string, Value>` |  |
+| `periodDate` | `std::string` |  |
+| `periodId` | `std::string` |  |
+| `responseFormat` | `std::string` |  |
+| `token` | `std::string` |  |
+| `tokens` | `std::vector<Value>` |  |
 | `type` | `std::string` |  |
-| `updated_at` | `std::string` |  |
+| `updatedAt` | `std::string` |  |
 
 #### Example: List
 
@@ -688,6 +693,14 @@ Value account_updater_schedule_with_results = client->account_updater_schedule_w
 ```cpp
 Value account_updater_schedule_with_result = client->account_updater_schedule_with_result()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"cards", vlist()},  // std::vector<Value>
+    {"createdAt", Value("example_createdAt")},  // std::string
+    {"id", Value("example_id")},  // std::string
+    {"periodId", Value("example_periodId")},  // std::string
+    {"token", Value("example_token")},  // std::string
+    {"tokens", vlist()},  // std::vector<Value>
+    {"type", Value("example_type")},  // std::string
+    {"updatedAt", Value("example_updatedAt")},  // std::string
 }), Value::undef());
 ```
 
@@ -708,15 +721,15 @@ Create an instance: `auto account_updater_subscription_with_result = client->acc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `std::string` |  |
+| `createdAt` | `std::string` |  |
 | `enabled` | `bool` |  |
 | `id` | `std::string` |  |
-| `period_date` | `std::string` |  |
-| `period_id` | `std::string` |  |
-| `record` | `std::vector<Value>` |  |
-| `response_format` | `std::string` |  |
-| `template_ref` | `std::string` |  |
-| `updated_at` | `std::string` |  |
+| `periodDate` | `std::string` |  |
+| `periodId` | `std::string` |  |
+| `records` | `std::vector<Value>` |  |
+| `responseFormat` | `std::string` |  |
+| `templateRef` | `std::string` |  |
+| `updatedAt` | `std::string` |  |
 
 #### Example: Load
 
@@ -748,17 +761,17 @@ Create an instance: `auto account_updater_update = client->account_updater_updat
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `std::string` |  |
+| `accountUpdaterScheduleRecordId` | `std::string` |  |
 | `format` | `std::string` |  |
 | `id` | `std::string` |  |
-| `new_expiry` | `std::string` |  |
-| `new_token` | `std::string` |  |
-| `old_expiry` | `std::string` |  |
-| `old_token` | `std::string` |  |
-| `recurring_schedule` | `std::vector<Value>` |  |
+| `newExpiry` | `std::string` |  |
+| `newToken` | `std::string` |  |
+| `oldExpiry` | `std::string` |  |
+| `oldToken` | `std::string` |  |
+| `recurringSchedules` | `std::vector<Value>` |  |
 | `status` | `std::string` |  |
-| `update_id` | `std::string` |  |
-| `updated_at` | `std::string` |  |
+| `updateId` | `std::string` |  |
+| `updatedAt` | `std::string` |  |
 
 #### Example: Load
 
@@ -785,14 +798,14 @@ Create an instance: `auto api_key = client->api_key();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `std::vector<Value>` |  |
+| `accounts` | `std::vector<Value>` |  |
 | `enabled` | `bool` |  |
-| `expires_at` | `std::string` |  |
-| `expires_in` | `std::string` |  |
+| `expiresAt` | `std::string` |  |
+| `expiresIn` | `std::string` |  |
 | `id` | `std::string` |  |
 | `label` | `std::string` |  |
-| `method` | `std::vector<Value>` |  |
-| `scope` | `std::vector<Value>` |  |
+| `methods` | `std::vector<Value>` |  |
+| `scopes` | `std::vector<Value>` |  |
 | `secret` | `std::string` |  |
 
 #### Example: Load
@@ -831,10 +844,10 @@ Create an instance: `auto apple_pay_merchant_detail = client->apple_pay_merchant
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `std::vector<Value>` |  |
-| `merchant_url` | `std::string` |  |
-| `partner_merchant_name` | `std::string` |  |
-| `payconex_account_id` | `std::string` |  |
+| `domains` | `std::vector<Value>` |  |
+| `merchantUrl` | `std::string` |  |
+| `partnerMerchantName` | `std::string` |  |
+| `payconexAccountId` | `std::string` |  |
 
 #### Example: List
 
@@ -847,6 +860,9 @@ Value apple_pay_merchant_details = client->apple_pay_merchant_detail()->list(Val
 ```cpp
 Value apple_pay_merchant_detail = client->apple_pay_merchant_detail()->create(vmap({
     {"account_id", Value(1)},  // int64_t
+    {"domains", vlist()},  // std::vector<Value>
+    {"merchantUrl", Value("example_merchantUrl")},  // std::string
+    {"payconexAccountId", Value("example_payconexAccountId")},  // std::string
 }), Value::undef());
 ```
 
@@ -865,16 +881,17 @@ Create an instance: `auto apple_pay_session = client->apple_pay_session();`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `std::string` |  |
 | `display_name` | `std::string` |  |
-| `domain_name` | `std::string` |  |
-| `epoch_timestamp` | `int64_t` |  |
-| `expires_at` | `int64_t` |  |
-| `merchant_identifier` | `std::string` |  |
-| `merchant_session_identifier` | `std::string` |  |
+| `domainName` | `std::string` |  |
+| `epochTimestamp` | `int64_t` |  |
+| `expiresAt` | `int64_t` |  |
+| `merchantIdentifier` | `std::string` |  |
+| `merchantSessionIdentifier` | `std::string` |  |
 | `nonce` | `int64_t` |  |
-| `operational_analytics_identifier` | `std::string` |  |
+| `operationalAnalyticsIdentifier` | `std::string` |  |
 | `referrer` | `std::string` |  |
-| `retry` | `int64_t` |  |
+| `retries` | `int64_t` |  |
 | `signature` | `std::string` |  |
 
 #### Example: Create
@@ -882,6 +899,7 @@ Create an instance: `auto apple_pay_session = client->apple_pay_session();`
 ```cpp
 Value apple_pay_session = client->apple_pay_session()->create(vmap({
     {"account_id", Value(1)},  // int64_t
+    {"referrer", Value("example_referrer")},  // std::string
 }), Value::undef());
 ```
 
@@ -948,12 +966,12 @@ Create an instance: `auto i_frame_create_instance = client->i_frame_create_insta
 | `amount` | `std::string` |  |
 | `currency` | `std::string` |  |
 | `customer` | `std::map<std::string, Value>` |  |
-| `initialize_transaction` | `bool` |  |
+| `initializeTransaction` | `bool` |  |
 | `label` | `std::string` |  |
 | `language` | `std::string` |  |
 | `reference` | `std::string` |  |
 | `timeout` | `double` |  |
-| `token` | `std::vector<Value>` |  |
+| `tokens` | `std::vector<Value>` |  |
 
 #### Example: Create
 
@@ -961,6 +979,7 @@ Create an instance: `auto i_frame_create_instance = client->i_frame_create_insta
 Value i_frame_create_instance = client->i_frame_create_instance()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"payment_iframe_id", Value("example_payment_iframe_id")},  // std::string
+    {"label", Value("example_label")},  // std::string
 }), Value::undef());
 ```
 
@@ -999,11 +1018,11 @@ Create an instance: `auto iframe = client->iframe();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `std::map<std::string, Value>` |  |
-| `allowed_parent_domain` | `std::vector<Value>` |  |
-| `allowed_payment_method` | `std::vector<Value>` |  |
-| `card_setting` | `std::map<std::string, Value>` |  |
-| `click_to_pay_setting` | `std::map<std::string, Value>` |  |
+| `achSettings` | `std::map<std::string, Value>` |  |
+| `allowedParentDomains` | `std::vector<Value>` |  |
+| `allowedPaymentMethods` | `std::vector<Value>` |  |
+| `cardSettings` | `std::map<std::string, Value>` |  |
+| `clickToPaySettings` | `std::map<std::string, Value>` |  |
 | `currency` | `std::string` |  |
 | `id` | `std::string` |  |
 | `label` | `std::string` |  |
@@ -1027,6 +1046,9 @@ Value iframes = client->iframe()->list(Value::undef(), Value::undef());
 ```cpp
 Value iframe = client->iframe()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"allowedParentDomains", vlist()},  // std::vector<Value>
+    {"allowedPaymentMethods", vlist()},  // std::vector<Value>
+    {"label", Value("example_label")},  // std::string
 }), Value::undef());
 ```
 
@@ -1047,10 +1069,10 @@ Create an instance: `auto init = client->init();`
 | --- | --- | --- |
 | `customer` | `std::map<std::string, Value>` |  |
 | `description` | `std::string` |  |
-| `item` | `std::vector<Value>` |  |
+| `items` | `std::vector<Value>` |  |
 | `level2` | `std::map<std::string, Value>` |  |
 | `level3` | `std::map<std::string, Value>` |  |
-| `shipping_address` | `std::map<std::string, Value>` |  |
+| `shippingAddress` | `std::map<std::string, Value>` |  |
 | `trace` | `std::map<std::string, Value>` |  |
 
 #### Example: Create
@@ -1058,6 +1080,7 @@ Create an instance: `auto init = client->init();`
 ```cpp
 Value init = client->init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"shippingAddress", vmap()},  // std::map<std::string, Value>
 }), Value::undef());
 ```
 
@@ -1116,15 +1139,15 @@ Create an instance: `auto three_d_secure_auth = client->three_d_secure_auth();`
 | --- | --- | --- |
 | `browser` | `std::map<std::string, Value>` |  |
 | `card` | `std::map<std::string, Value>` |  |
-| `challenge` | `std::map<std::string, Value>` |  |
 | `customer` | `std::map<std::string, Value>` |  |
+| `form` | `Value` |  |
 | `purchase` | `std::map<std::string, Value>` |  |
-| `server_transaction_id` | `std::string` |  |
+| `responseCode` | `std::string` |  |
+| `responseMessage` | `std::string` |  |
 | `shipping` | `std::map<std::string, Value>` |  |
-| `status` | `std::string` |  |
-| `three_d_secure_challenge_indicator` | `std::string` |  |
-| `three_d_secure_id` | `std::string` |  |
+| `threeDSecureChallengeIndicator` | `std::string` |  |
 | `trace` | `std::map<std::string, Value>` |  |
+| `transactionID` | `std::string` |  |
 
 #### Example: Create
 
@@ -1132,6 +1155,10 @@ Create an instance: `auto three_d_secure_auth = client->three_d_secure_auth();`
 Value three_d_secure_auth = client->three_d_secure_auth()->create(vmap({
     {"3_d_id", Value("example_3_d_id")},  // std::string
     {"account_id", Value("example_account_id")},  // std::string
+    {"browser", vmap()},  // std::map<std::string, Value>
+    {"card", vmap()},  // std::map<std::string, Value>
+    {"purchase", vmap()},  // std::map<std::string, Value>
+    {"shipping", vmap()},  // std::map<std::string, Value>
 }), Value::undef());
 ```
 
@@ -1150,22 +1177,24 @@ Create an instance: `auto three_d_secure_browser_init = client->three_d_secure_b
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `std::string` |  |
-| `acs_url` | `std::string` |  |
+| `acsResultUrl` | `std::string` |  |
+| `acsUrl` | `std::string` |  |
 | `cvv` | `std::string` |  |
 | `expiry` | `std::string` |  |
 | `pan` | `std::string` |  |
-| `payment_details_reference` | `std::string` |  |
-| `server_transaction_id` | `std::string` |  |
+| `paymentDetailsReference` | `std::string` |  |
+| `serverTransactionID` | `std::string` |  |
 | `status` | `std::string` |  |
-| `three_d_secure_data` | `std::string` |  |
-| `three_d_secure_id` | `std::string` |  |
+| `threeDSecureData` | `std::string` |  |
+| `threeDSecureId` | `std::string` |  |
 
 #### Example: Create
 
 ```cpp
 Value three_d_secure_browser_init = client->three_d_secure_browser_init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"expiry", Value("example_expiry")},  // std::string
+    {"pan", Value("example_pan")},  // std::string
 }), Value::undef());
 ```
 
@@ -1186,10 +1215,10 @@ Create an instance: `auto three_d_secure_status = client->three_d_secure_status(
 | --- | --- | --- |
 | `error` | `std::map<std::string, Value>` |  |
 | `info` | `std::map<std::string, Value>` |  |
-| `server_transaction_id` | `std::string` |  |
+| `serverTransactionID` | `std::string` |  |
 | `status` | `std::string` |  |
-| `three_d_secure` | `std::map<std::string, Value>` |  |
-| `three_d_secure_id` | `std::string` |  |
+| `threeDSecure` | `std::map<std::string, Value>` |  |
+| `threeDSecureId` | `std::string` |  |
 
 #### Example: Load
 
@@ -1213,17 +1242,17 @@ Create an instance: `auto transaction_detail = client->transaction_detail();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `std::map<std::string, Value>` |  |
+| `amounts` | `std::map<std::string, Value>` |  |
 | `auth` | `std::map<std::string, Value>` |  |
 | `card` | `std::map<std::string, Value>` |  |
 | `customer` | `std::map<std::string, Value>` |  |
 | `description` | `std::string` |  |
 | `id` | `std::string` |  |
-| `item` | `std::vector<Value>` |  |
+| `items` | `std::vector<Value>` |  |
 | `level2` | `std::map<std::string, Value>` |  |
 | `level3` | `std::map<std::string, Value>` |  |
-| `override` | `std::map<std::string, Value>` |  |
-| `shipping_address` | `std::map<std::string, Value>` |  |
+| `overrides` | `std::map<std::string, Value>` |  |
+| `shippingAddress` | `std::map<std::string, Value>` |  |
 | `status` | `std::string` |  |
 | `timestamp` | `std::string` |  |
 | `trace` | `std::map<std::string, Value>` |  |
@@ -1274,6 +1303,8 @@ Value webhooks = client->webhook()->list(Value::undef(), Value::undef());
 ```cpp
 Value webhook = client->webhook()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
+    {"event", Value("example_event")},  // std::string
+    {"url", Value("example_url")},  // std::string
 }), Value::undef());
 ```
 

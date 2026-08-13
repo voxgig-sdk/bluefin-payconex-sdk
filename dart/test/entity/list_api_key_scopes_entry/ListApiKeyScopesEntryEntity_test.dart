@@ -89,7 +89,7 @@ test('stream', (t) async {
       final list_api_key_scopes_entry_ref01_ent = client.ListApiKeyScopesEntry();
       final list_api_key_scopes_entry_ref01_match = <String, dynamic>{};
 
-      final list_api_key_scopes_entry_ref01_list = await list_api_key_scopes_entry_ref01_ent.list(list_api_key_scopes_entry_ref01_match);
+      final list_api_key_scopes_entry_ref01_list = (await list_api_key_scopes_entry_ref01_ent.list(list_api_key_scopes_entry_ref01_match)).map((e) => e.data()).toList();
 
 
     });

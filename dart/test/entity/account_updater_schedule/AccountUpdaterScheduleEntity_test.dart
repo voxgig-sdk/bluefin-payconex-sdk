@@ -48,7 +48,7 @@ void tests() {
       dynamic account_updater_schedule_ref01_data = setup['data']['new']['account_updater_schedule']['account_updater_schedule_ref01'];
       account_updater_schedule_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      account_updater_schedule_ref01_data = await account_updater_schedule_ref01_ent.create(account_updater_schedule_ref01_data);
+      account_updater_schedule_ref01_data = (await account_updater_schedule_ref01_ent.create(account_updater_schedule_ref01_data)).data();
       ok(null != account_updater_schedule_ref01_data);
 
 

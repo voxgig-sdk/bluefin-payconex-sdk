@@ -48,7 +48,7 @@ void tests() {
       dynamic apple_pay_session_ref01_data = setup['data']['new']['apple_pay_session']['apple_pay_session_ref01'];
       apple_pay_session_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      apple_pay_session_ref01_data = await apple_pay_session_ref01_ent.create(apple_pay_session_ref01_data);
+      apple_pay_session_ref01_data = (await apple_pay_session_ref01_ent.create(apple_pay_session_ref01_data)).data();
       ok(null != apple_pay_session_ref01_data);
 
 

@@ -55,28 +55,28 @@ class AccountUpdaterSchedule {
   /// BOOLEAN
   bool? enabled;
   /// STRING
-  String? period_date;
+  String? periodDate;
   /// STRING (required at the API)
-  String? period_id;
+  String? periodId;
   /// STRING
-  String? response_format;
+  String? responseFormat;
   /// ARRAY (required at the API)
-  List<dynamic>? token;
+  List<dynamic>? tokens;
 
   AccountUpdaterSchedule({
     this.enabled,
-    this.period_date,
-    this.period_id,
-    this.response_format,
-    this.token,
+    this.periodDate,
+    this.periodId,
+    this.responseFormat,
+    this.tokens,
   });
 
   factory AccountUpdaterSchedule.fromMap(Map<String, dynamic> m) => AccountUpdaterSchedule(
         enabled: m['enabled'] is bool ? m['enabled'] : null,
-        period_date: m['period_date'] is String ? m['period_date'] : null,
-        period_id: m['period_id'] is String ? m['period_id'] : null,
-        response_format: m['response_format'] is String ? m['response_format'] : null,
-        token: m['token'] is List<dynamic> ? m['token'] : null,
+        periodDate: m['periodDate'] is String ? m['periodDate'] : null,
+        periodId: m['periodId'] is String ? m['periodId'] : null,
+        responseFormat: m['responseFormat'] is String ? m['responseFormat'] : null,
+        tokens: m['tokens'] is List<dynamic> ? m['tokens'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -84,17 +84,17 @@ class AccountUpdaterSchedule {
     if (null != enabled) {
       m['enabled'] = enabled;
     }
-    if (null != period_date) {
-      m['period_date'] = period_date;
+    if (null != periodDate) {
+      m['periodDate'] = periodDate;
     }
-    if (null != period_id) {
-      m['period_id'] = period_id;
+    if (null != periodId) {
+      m['periodId'] = periodId;
     }
-    if (null != response_format) {
-      m['response_format'] = response_format;
+    if (null != responseFormat) {
+      m['responseFormat'] = responseFormat;
     }
-    if (null != token) {
-      m['token'] = token;
+    if (null != tokens) {
+      m['tokens'] = tokens;
     }
     return m;
   }
@@ -103,13 +103,33 @@ class AccountUpdaterSchedule {
 class AccountUpdaterScheduleCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// BOOLEAN
+  bool? enabled;
+  /// STRING
+  String? periodDate;
+  /// STRING (required at the API)
+  String? periodId;
+  /// STRING
+  String? responseFormat;
+  /// ARRAY (required at the API)
+  List<dynamic>? tokens;
 
   AccountUpdaterScheduleCreateData({
     this.account_id,
+    this.enabled,
+    this.periodDate,
+    this.periodId,
+    this.responseFormat,
+    this.tokens,
   });
 
   factory AccountUpdaterScheduleCreateData.fromMap(Map<String, dynamic> m) => AccountUpdaterScheduleCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        enabled: m['enabled'] is bool ? m['enabled'] : null,
+        periodDate: m['periodDate'] is String ? m['periodDate'] : null,
+        periodId: m['periodId'] is String ? m['periodId'] : null,
+        responseFormat: m['responseFormat'] is String ? m['responseFormat'] : null,
+        tokens: m['tokens'] is List<dynamic> ? m['tokens'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -117,15 +137,30 @@ class AccountUpdaterScheduleCreateData {
     if (null != account_id) {
       m['account_id'] = account_id;
     }
+    if (null != enabled) {
+      m['enabled'] = enabled;
+    }
+    if (null != periodDate) {
+      m['periodDate'] = periodDate;
+    }
+    if (null != periodId) {
+      m['periodId'] = periodId;
+    }
+    if (null != responseFormat) {
+      m['responseFormat'] = responseFormat;
+    }
+    if (null != tokens) {
+      m['tokens'] = tokens;
+    }
     return m;
   }
 }
 
 class AccountUpdaterScheduleWithResult {
   /// ARRAY (required at the API)
-  List<dynamic>? card;
+  List<dynamic>? cards;
   /// STRING (required at the API)
-  String? created_at;
+  String? createdAt;
   /// BOOLEAN
   bool? enabled;
   /// STRING
@@ -133,57 +168,61 @@ class AccountUpdaterScheduleWithResult {
   /// STRING (required at the API)
   String? id;
   /// OBJECT
-  Map<String, dynamic>? most_recent_update;
+  Map<String, dynamic>? mostRecentUpdate;
   /// STRING
-  String? period_date;
+  String? periodDate;
   /// STRING (required at the API)
-  String? period_id;
+  String? periodId;
   /// STRING
-  String? response_format;
+  String? responseFormat;
+  /// STRING (required at the API)
+  String? token;
   /// ARRAY (required at the API)
-  List<dynamic>? token;
+  List<dynamic>? tokens;
   /// STRING (required at the API)
   String? type;
   /// STRING (required at the API)
-  String? updated_at;
+  String? updatedAt;
 
   AccountUpdaterScheduleWithResult({
-    this.card,
-    this.created_at,
+    this.cards,
+    this.createdAt,
     this.enabled,
     this.expiry,
     this.id,
-    this.most_recent_update,
-    this.period_date,
-    this.period_id,
-    this.response_format,
+    this.mostRecentUpdate,
+    this.periodDate,
+    this.periodId,
+    this.responseFormat,
     this.token,
+    this.tokens,
     this.type,
-    this.updated_at,
+    this.updatedAt,
   });
 
   factory AccountUpdaterScheduleWithResult.fromMap(Map<String, dynamic> m) => AccountUpdaterScheduleWithResult(
-        card: m['card'] is List<dynamic> ? m['card'] : null,
-        created_at: m['created_at'] is String ? m['created_at'] : null,
+        cards: m['cards'] is List<dynamic> ? m['cards'] : null,
+        createdAt: m['createdAt'] is String ? m['createdAt'] : null,
         enabled: m['enabled'] is bool ? m['enabled'] : null,
         expiry: m['expiry'] is String ? m['expiry'] : null,
         id: m['id'] is String ? m['id'] : null,
-        most_recent_update: m['most_recent_update'] is Map<String, dynamic> ? m['most_recent_update'] : null,
-        period_date: m['period_date'] is String ? m['period_date'] : null,
-        period_id: m['period_id'] is String ? m['period_id'] : null,
-        response_format: m['response_format'] is String ? m['response_format'] : null,
-        token: m['token'] is List<dynamic> ? m['token'] : null,
+        mostRecentUpdate: m['mostRecentUpdate'] is Map<String, dynamic> ? m['mostRecentUpdate'] : null,
+        periodDate: m['periodDate'] is String ? m['periodDate'] : null,
+        periodId: m['periodId'] is String ? m['periodId'] : null,
+        responseFormat: m['responseFormat'] is String ? m['responseFormat'] : null,
+        token: m['token'] is String ? m['token'] : null,
+        tokens: m['tokens'] is List<dynamic> ? m['tokens'] : null,
         type: m['type'] is String ? m['type'] : null,
-        updated_at: m['updated_at'] is String ? m['updated_at'] : null,
+        updatedAt: m['updatedAt'] is String ? m['updatedAt'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != card) {
-      m['card'] = card;
+    if (null != cards) {
+      m['cards'] = cards;
     }
-    if (null != created_at) {
-      m['created_at'] = created_at;
+    if (null != createdAt) {
+      m['createdAt'] = createdAt;
     }
     if (null != enabled) {
       m['enabled'] = enabled;
@@ -194,26 +233,29 @@ class AccountUpdaterScheduleWithResult {
     if (null != id) {
       m['id'] = id;
     }
-    if (null != most_recent_update) {
-      m['most_recent_update'] = most_recent_update;
+    if (null != mostRecentUpdate) {
+      m['mostRecentUpdate'] = mostRecentUpdate;
     }
-    if (null != period_date) {
-      m['period_date'] = period_date;
+    if (null != periodDate) {
+      m['periodDate'] = periodDate;
     }
-    if (null != period_id) {
-      m['period_id'] = period_id;
+    if (null != periodId) {
+      m['periodId'] = periodId;
     }
-    if (null != response_format) {
-      m['response_format'] = response_format;
+    if (null != responseFormat) {
+      m['responseFormat'] = responseFormat;
     }
     if (null != token) {
       m['token'] = token;
     }
+    if (null != tokens) {
+      m['tokens'] = tokens;
+    }
     if (null != type) {
       m['type'] = type;
     }
-    if (null != updated_at) {
-      m['updated_at'] = updated_at;
+    if (null != updatedAt) {
+      m['updatedAt'] = updatedAt;
     }
     return m;
   }
@@ -250,13 +292,65 @@ class AccountUpdaterScheduleWithResultListMatch {
 class AccountUpdaterScheduleWithResultCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// ARRAY (required at the API)
+  List<dynamic>? cards;
+  /// STRING (required at the API)
+  String? createdAt;
+  /// BOOLEAN
+  bool? enabled;
+  /// STRING
+  String? expiry;
+  /// STRING (required at the API)
+  String? id;
+  /// OBJECT
+  Map<String, dynamic>? mostRecentUpdate;
+  /// STRING
+  String? periodDate;
+  /// STRING (required at the API)
+  String? periodId;
+  /// STRING
+  String? responseFormat;
+  /// STRING (required at the API)
+  String? token;
+  /// ARRAY (required at the API)
+  List<dynamic>? tokens;
+  /// STRING (required at the API)
+  String? type;
+  /// STRING (required at the API)
+  String? updatedAt;
 
   AccountUpdaterScheduleWithResultCreateData({
     this.account_id,
+    this.cards,
+    this.createdAt,
+    this.enabled,
+    this.expiry,
+    this.id,
+    this.mostRecentUpdate,
+    this.periodDate,
+    this.periodId,
+    this.responseFormat,
+    this.token,
+    this.tokens,
+    this.type,
+    this.updatedAt,
   });
 
   factory AccountUpdaterScheduleWithResultCreateData.fromMap(Map<String, dynamic> m) => AccountUpdaterScheduleWithResultCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        cards: m['cards'] is List<dynamic> ? m['cards'] : null,
+        createdAt: m['createdAt'] is String ? m['createdAt'] : null,
+        enabled: m['enabled'] is bool ? m['enabled'] : null,
+        expiry: m['expiry'] is String ? m['expiry'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        mostRecentUpdate: m['mostRecentUpdate'] is Map<String, dynamic> ? m['mostRecentUpdate'] : null,
+        periodDate: m['periodDate'] is String ? m['periodDate'] : null,
+        periodId: m['periodId'] is String ? m['periodId'] : null,
+        responseFormat: m['responseFormat'] is String ? m['responseFormat'] : null,
+        token: m['token'] is String ? m['token'] : null,
+        tokens: m['tokens'] is List<dynamic> ? m['tokens'] : null,
+        type: m['type'] is String ? m['type'] : null,
+        updatedAt: m['updatedAt'] is String ? m['updatedAt'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -264,58 +358,97 @@ class AccountUpdaterScheduleWithResultCreateData {
     if (null != account_id) {
       m['account_id'] = account_id;
     }
+    if (null != cards) {
+      m['cards'] = cards;
+    }
+    if (null != createdAt) {
+      m['createdAt'] = createdAt;
+    }
+    if (null != enabled) {
+      m['enabled'] = enabled;
+    }
+    if (null != expiry) {
+      m['expiry'] = expiry;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != mostRecentUpdate) {
+      m['mostRecentUpdate'] = mostRecentUpdate;
+    }
+    if (null != periodDate) {
+      m['periodDate'] = periodDate;
+    }
+    if (null != periodId) {
+      m['periodId'] = periodId;
+    }
+    if (null != responseFormat) {
+      m['responseFormat'] = responseFormat;
+    }
+    if (null != token) {
+      m['token'] = token;
+    }
+    if (null != tokens) {
+      m['tokens'] = tokens;
+    }
+    if (null != type) {
+      m['type'] = type;
+    }
+    if (null != updatedAt) {
+      m['updatedAt'] = updatedAt;
+    }
     return m;
   }
 }
 
 class AccountUpdaterSubscriptionWithResult {
   /// STRING
-  String? created_at;
+  String? createdAt;
   /// BOOLEAN
   bool? enabled;
   /// STRING
   String? id;
   /// STRING
-  String? period_date;
+  String? periodDate;
   /// STRING
-  String? period_id;
+  String? periodId;
   /// ARRAY
-  List<dynamic>? record;
+  List<dynamic>? records;
   /// STRING
-  String? response_format;
+  String? responseFormat;
   /// STRING
-  String? template_ref;
+  String? templateRef;
   /// STRING
-  String? updated_at;
+  String? updatedAt;
 
   AccountUpdaterSubscriptionWithResult({
-    this.created_at,
+    this.createdAt,
     this.enabled,
     this.id,
-    this.period_date,
-    this.period_id,
-    this.record,
-    this.response_format,
-    this.template_ref,
-    this.updated_at,
+    this.periodDate,
+    this.periodId,
+    this.records,
+    this.responseFormat,
+    this.templateRef,
+    this.updatedAt,
   });
 
   factory AccountUpdaterSubscriptionWithResult.fromMap(Map<String, dynamic> m) => AccountUpdaterSubscriptionWithResult(
-        created_at: m['created_at'] is String ? m['created_at'] : null,
+        createdAt: m['createdAt'] is String ? m['createdAt'] : null,
         enabled: m['enabled'] is bool ? m['enabled'] : null,
         id: m['id'] is String ? m['id'] : null,
-        period_date: m['period_date'] is String ? m['period_date'] : null,
-        period_id: m['period_id'] is String ? m['period_id'] : null,
-        record: m['record'] is List<dynamic> ? m['record'] : null,
-        response_format: m['response_format'] is String ? m['response_format'] : null,
-        template_ref: m['template_ref'] is String ? m['template_ref'] : null,
-        updated_at: m['updated_at'] is String ? m['updated_at'] : null,
+        periodDate: m['periodDate'] is String ? m['periodDate'] : null,
+        periodId: m['periodId'] is String ? m['periodId'] : null,
+        records: m['records'] is List<dynamic> ? m['records'] : null,
+        responseFormat: m['responseFormat'] is String ? m['responseFormat'] : null,
+        templateRef: m['templateRef'] is String ? m['templateRef'] : null,
+        updatedAt: m['updatedAt'] is String ? m['updatedAt'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != created_at) {
-      m['created_at'] = created_at;
+    if (null != createdAt) {
+      m['createdAt'] = createdAt;
     }
     if (null != enabled) {
       m['enabled'] = enabled;
@@ -323,23 +456,23 @@ class AccountUpdaterSubscriptionWithResult {
     if (null != id) {
       m['id'] = id;
     }
-    if (null != period_date) {
-      m['period_date'] = period_date;
+    if (null != periodDate) {
+      m['periodDate'] = periodDate;
     }
-    if (null != period_id) {
-      m['period_id'] = period_id;
+    if (null != periodId) {
+      m['periodId'] = periodId;
     }
-    if (null != record) {
-      m['record'] = record;
+    if (null != records) {
+      m['records'] = records;
     }
-    if (null != response_format) {
-      m['response_format'] = response_format;
+    if (null != responseFormat) {
+      m['responseFormat'] = responseFormat;
     }
-    if (null != template_ref) {
-      m['template_ref'] = template_ref;
+    if (null != templateRef) {
+      m['templateRef'] = templateRef;
     }
-    if (null != updated_at) {
-      m['updated_at'] = updated_at;
+    if (null != updatedAt) {
+      m['updatedAt'] = updatedAt;
     }
     return m;
   }
@@ -378,15 +511,51 @@ class AccountUpdaterSubscriptionWithResultCreateData {
   String? account_id;
   /// STRING (required at the API)
   String? subscription_id;
+  /// STRING
+  String? createdAt;
+  /// BOOLEAN
+  bool? enabled;
+  /// STRING
+  String? id;
+  /// STRING
+  String? periodDate;
+  /// STRING
+  String? periodId;
+  /// ARRAY
+  List<dynamic>? records;
+  /// STRING
+  String? responseFormat;
+  /// STRING
+  String? templateRef;
+  /// STRING
+  String? updatedAt;
 
   AccountUpdaterSubscriptionWithResultCreateData({
     this.account_id,
     this.subscription_id,
+    this.createdAt,
+    this.enabled,
+    this.id,
+    this.periodDate,
+    this.periodId,
+    this.records,
+    this.responseFormat,
+    this.templateRef,
+    this.updatedAt,
   });
 
   factory AccountUpdaterSubscriptionWithResultCreateData.fromMap(Map<String, dynamic> m) => AccountUpdaterSubscriptionWithResultCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         subscription_id: m['subscription_id'] is String ? m['subscription_id'] : null,
+        createdAt: m['createdAt'] is String ? m['createdAt'] : null,
+        enabled: m['enabled'] is bool ? m['enabled'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        periodDate: m['periodDate'] is String ? m['periodDate'] : null,
+        periodId: m['periodId'] is String ? m['periodId'] : null,
+        records: m['records'] is List<dynamic> ? m['records'] : null,
+        responseFormat: m['responseFormat'] is String ? m['responseFormat'] : null,
+        templateRef: m['templateRef'] is String ? m['templateRef'] : null,
+        updatedAt: m['updatedAt'] is String ? m['updatedAt'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -396,6 +565,33 @@ class AccountUpdaterSubscriptionWithResultCreateData {
     }
     if (null != subscription_id) {
       m['subscription_id'] = subscription_id;
+    }
+    if (null != createdAt) {
+      m['createdAt'] = createdAt;
+    }
+    if (null != enabled) {
+      m['enabled'] = enabled;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != periodDate) {
+      m['periodDate'] = periodDate;
+    }
+    if (null != periodId) {
+      m['periodId'] = periodId;
+    }
+    if (null != records) {
+      m['records'] = records;
+    }
+    if (null != responseFormat) {
+      m['responseFormat'] = responseFormat;
+    }
+    if (null != templateRef) {
+      m['templateRef'] = templateRef;
+    }
+    if (null != updatedAt) {
+      m['updatedAt'] = updatedAt;
     }
     return m;
   }
@@ -406,15 +602,51 @@ class AccountUpdaterSubscriptionWithResultUpdateData {
   String? account_id;
   /// STRING (required at the API)
   String? subscription_id;
+  /// STRING
+  String? createdAt;
+  /// BOOLEAN
+  bool? enabled;
+  /// STRING
+  String? id;
+  /// STRING
+  String? periodDate;
+  /// STRING
+  String? periodId;
+  /// ARRAY
+  List<dynamic>? records;
+  /// STRING
+  String? responseFormat;
+  /// STRING
+  String? templateRef;
+  /// STRING
+  String? updatedAt;
 
   AccountUpdaterSubscriptionWithResultUpdateData({
     this.account_id,
     this.subscription_id,
+    this.createdAt,
+    this.enabled,
+    this.id,
+    this.periodDate,
+    this.periodId,
+    this.records,
+    this.responseFormat,
+    this.templateRef,
+    this.updatedAt,
   });
 
   factory AccountUpdaterSubscriptionWithResultUpdateData.fromMap(Map<String, dynamic> m) => AccountUpdaterSubscriptionWithResultUpdateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         subscription_id: m['subscription_id'] is String ? m['subscription_id'] : null,
+        createdAt: m['createdAt'] is String ? m['createdAt'] : null,
+        enabled: m['enabled'] is bool ? m['enabled'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        periodDate: m['periodDate'] is String ? m['periodDate'] : null,
+        periodId: m['periodId'] is String ? m['periodId'] : null,
+        records: m['records'] is List<dynamic> ? m['records'] : null,
+        responseFormat: m['responseFormat'] is String ? m['responseFormat'] : null,
+        templateRef: m['templateRef'] is String ? m['templateRef'] : null,
+        updatedAt: m['updatedAt'] is String ? m['updatedAt'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -425,66 +657,93 @@ class AccountUpdaterSubscriptionWithResultUpdateData {
     if (null != subscription_id) {
       m['subscription_id'] = subscription_id;
     }
+    if (null != createdAt) {
+      m['createdAt'] = createdAt;
+    }
+    if (null != enabled) {
+      m['enabled'] = enabled;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != periodDate) {
+      m['periodDate'] = periodDate;
+    }
+    if (null != periodId) {
+      m['periodId'] = periodId;
+    }
+    if (null != records) {
+      m['records'] = records;
+    }
+    if (null != responseFormat) {
+      m['responseFormat'] = responseFormat;
+    }
+    if (null != templateRef) {
+      m['templateRef'] = templateRef;
+    }
+    if (null != updatedAt) {
+      m['updatedAt'] = updatedAt;
+    }
     return m;
   }
 }
 
 class AccountUpdaterUpdate {
   /// STRING
-  String? account_updater_schedule_record_id;
+  String? accountUpdaterScheduleRecordId;
   /// STRING
   String? format;
   /// STRING
   String? id;
   /// STRING
-  String? new_expiry;
+  String? newExpiry;
   /// STRING
-  String? new_token;
+  String? newToken;
   /// STRING
-  String? old_expiry;
+  String? oldExpiry;
   /// STRING
-  String? old_token;
+  String? oldToken;
   /// ARRAY
-  List<dynamic>? recurring_schedule;
+  List<dynamic>? recurringSchedules;
   /// STRING
   String? status;
   /// STRING
-  String? update_id;
+  String? updateId;
   /// STRING
-  String? updated_at;
+  String? updatedAt;
 
   AccountUpdaterUpdate({
-    this.account_updater_schedule_record_id,
+    this.accountUpdaterScheduleRecordId,
     this.format,
     this.id,
-    this.new_expiry,
-    this.new_token,
-    this.old_expiry,
-    this.old_token,
-    this.recurring_schedule,
+    this.newExpiry,
+    this.newToken,
+    this.oldExpiry,
+    this.oldToken,
+    this.recurringSchedules,
     this.status,
-    this.update_id,
-    this.updated_at,
+    this.updateId,
+    this.updatedAt,
   });
 
   factory AccountUpdaterUpdate.fromMap(Map<String, dynamic> m) => AccountUpdaterUpdate(
-        account_updater_schedule_record_id: m['account_updater_schedule_record_id'] is String ? m['account_updater_schedule_record_id'] : null,
+        accountUpdaterScheduleRecordId: m['accountUpdaterScheduleRecordId'] is String ? m['accountUpdaterScheduleRecordId'] : null,
         format: m['format'] is String ? m['format'] : null,
         id: m['id'] is String ? m['id'] : null,
-        new_expiry: m['new_expiry'] is String ? m['new_expiry'] : null,
-        new_token: m['new_token'] is String ? m['new_token'] : null,
-        old_expiry: m['old_expiry'] is String ? m['old_expiry'] : null,
-        old_token: m['old_token'] is String ? m['old_token'] : null,
-        recurring_schedule: m['recurring_schedule'] is List<dynamic> ? m['recurring_schedule'] : null,
+        newExpiry: m['newExpiry'] is String ? m['newExpiry'] : null,
+        newToken: m['newToken'] is String ? m['newToken'] : null,
+        oldExpiry: m['oldExpiry'] is String ? m['oldExpiry'] : null,
+        oldToken: m['oldToken'] is String ? m['oldToken'] : null,
+        recurringSchedules: m['recurringSchedules'] is List<dynamic> ? m['recurringSchedules'] : null,
         status: m['status'] is String ? m['status'] : null,
-        update_id: m['update_id'] is String ? m['update_id'] : null,
-        updated_at: m['updated_at'] is String ? m['updated_at'] : null,
+        updateId: m['updateId'] is String ? m['updateId'] : null,
+        updatedAt: m['updatedAt'] is String ? m['updatedAt'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != account_updater_schedule_record_id) {
-      m['account_updater_schedule_record_id'] = account_updater_schedule_record_id;
+    if (null != accountUpdaterScheduleRecordId) {
+      m['accountUpdaterScheduleRecordId'] = accountUpdaterScheduleRecordId;
     }
     if (null != format) {
       m['format'] = format;
@@ -492,29 +751,29 @@ class AccountUpdaterUpdate {
     if (null != id) {
       m['id'] = id;
     }
-    if (null != new_expiry) {
-      m['new_expiry'] = new_expiry;
+    if (null != newExpiry) {
+      m['newExpiry'] = newExpiry;
     }
-    if (null != new_token) {
-      m['new_token'] = new_token;
+    if (null != newToken) {
+      m['newToken'] = newToken;
     }
-    if (null != old_expiry) {
-      m['old_expiry'] = old_expiry;
+    if (null != oldExpiry) {
+      m['oldExpiry'] = oldExpiry;
     }
-    if (null != old_token) {
-      m['old_token'] = old_token;
+    if (null != oldToken) {
+      m['oldToken'] = oldToken;
     }
-    if (null != recurring_schedule) {
-      m['recurring_schedule'] = recurring_schedule;
+    if (null != recurringSchedules) {
+      m['recurringSchedules'] = recurringSchedules;
     }
     if (null != status) {
       m['status'] = status;
     }
-    if (null != update_id) {
-      m['update_id'] = update_id;
+    if (null != updateId) {
+      m['updateId'] = updateId;
     }
-    if (null != updated_at) {
-      m['updated_at'] = updated_at;
+    if (null != updatedAt) {
+      m['updatedAt'] = updatedAt;
     }
     return m;
   }
@@ -550,61 +809,61 @@ class AccountUpdaterUpdateLoadMatch {
 
 class ApiKey {
   /// ARRAY
-  List<dynamic>? account;
+  List<dynamic>? accounts;
   /// BOOLEAN
   bool? enabled;
   /// STRING
-  String? expires_at;
+  String? expiresAt;
   /// STRING
-  String? expires_in;
+  String? expiresIn;
   /// STRING
   String? id;
   /// STRING
   String? label;
   /// ARRAY
-  List<dynamic>? method;
+  List<dynamic>? methods;
   /// ARRAY
-  List<dynamic>? scope;
+  List<dynamic>? scopes;
   /// STRING
   String? secret;
 
   ApiKey({
-    this.account,
+    this.accounts,
     this.enabled,
-    this.expires_at,
-    this.expires_in,
+    this.expiresAt,
+    this.expiresIn,
     this.id,
     this.label,
-    this.method,
-    this.scope,
+    this.methods,
+    this.scopes,
     this.secret,
   });
 
   factory ApiKey.fromMap(Map<String, dynamic> m) => ApiKey(
-        account: m['account'] is List<dynamic> ? m['account'] : null,
+        accounts: m['accounts'] is List<dynamic> ? m['accounts'] : null,
         enabled: m['enabled'] is bool ? m['enabled'] : null,
-        expires_at: m['expires_at'] is String ? m['expires_at'] : null,
-        expires_in: m['expires_in'] is String ? m['expires_in'] : null,
+        expiresAt: m['expiresAt'] is String ? m['expiresAt'] : null,
+        expiresIn: m['expiresIn'] is String ? m['expiresIn'] : null,
         id: m['id'] is String ? m['id'] : null,
         label: m['label'] is String ? m['label'] : null,
-        method: m['method'] is List<dynamic> ? m['method'] : null,
-        scope: m['scope'] is List<dynamic> ? m['scope'] : null,
+        methods: m['methods'] is List<dynamic> ? m['methods'] : null,
+        scopes: m['scopes'] is List<dynamic> ? m['scopes'] : null,
         secret: m['secret'] is String ? m['secret'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != account) {
-      m['account'] = account;
+    if (null != accounts) {
+      m['accounts'] = accounts;
     }
     if (null != enabled) {
       m['enabled'] = enabled;
     }
-    if (null != expires_at) {
-      m['expires_at'] = expires_at;
+    if (null != expiresAt) {
+      m['expiresAt'] = expiresAt;
     }
-    if (null != expires_in) {
-      m['expires_in'] = expires_in;
+    if (null != expiresIn) {
+      m['expiresIn'] = expiresIn;
     }
     if (null != id) {
       m['id'] = id;
@@ -612,11 +871,11 @@ class ApiKey {
     if (null != label) {
       m['label'] = label;
     }
-    if (null != method) {
-      m['method'] = method;
+    if (null != methods) {
+      m['methods'] = methods;
     }
-    if (null != scope) {
-      m['scope'] = scope;
+    if (null != scopes) {
+      m['scopes'] = scopes;
     }
     if (null != secret) {
       m['secret'] = secret;
@@ -677,19 +936,82 @@ class ApiKeyListMatch {
 class ApiKeyCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// ARRAY
+  List<dynamic>? accounts;
+  /// BOOLEAN
+  bool? enabled;
+  /// STRING
+  String? expiresAt;
+  /// STRING
+  String? expiresIn;
+  /// STRING
+  String? id;
+  /// STRING
+  String? label;
+  /// ARRAY
+  List<dynamic>? methods;
+  /// ARRAY
+  List<dynamic>? scopes;
+  /// STRING
+  String? secret;
 
   ApiKeyCreateData({
     this.account_id,
+    this.accounts,
+    this.enabled,
+    this.expiresAt,
+    this.expiresIn,
+    this.id,
+    this.label,
+    this.methods,
+    this.scopes,
+    this.secret,
   });
 
   factory ApiKeyCreateData.fromMap(Map<String, dynamic> m) => ApiKeyCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        accounts: m['accounts'] is List<dynamic> ? m['accounts'] : null,
+        enabled: m['enabled'] is bool ? m['enabled'] : null,
+        expiresAt: m['expiresAt'] is String ? m['expiresAt'] : null,
+        expiresIn: m['expiresIn'] is String ? m['expiresIn'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        label: m['label'] is String ? m['label'] : null,
+        methods: m['methods'] is List<dynamic> ? m['methods'] : null,
+        scopes: m['scopes'] is List<dynamic> ? m['scopes'] : null,
+        secret: m['secret'] is String ? m['secret'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != accounts) {
+      m['accounts'] = accounts;
+    }
+    if (null != enabled) {
+      m['enabled'] = enabled;
+    }
+    if (null != expiresAt) {
+      m['expiresAt'] = expiresAt;
+    }
+    if (null != expiresIn) {
+      m['expiresIn'] = expiresIn;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != label) {
+      m['label'] = label;
+    }
+    if (null != methods) {
+      m['methods'] = methods;
+    }
+    if (null != scopes) {
+      m['scopes'] = scopes;
+    }
+    if (null != secret) {
+      m['secret'] = secret;
     }
     return m;
   }
@@ -700,15 +1022,47 @@ class ApiKeyUpdateData {
   String? account_id;
   /// STRING (required at the API)
   String? id;
+  /// ARRAY
+  List<dynamic>? accounts;
+  /// BOOLEAN
+  bool? enabled;
+  /// STRING
+  String? expiresAt;
+  /// STRING
+  String? expiresIn;
+  /// STRING
+  String? label;
+  /// ARRAY
+  List<dynamic>? methods;
+  /// ARRAY
+  List<dynamic>? scopes;
+  /// STRING
+  String? secret;
 
   ApiKeyUpdateData({
     this.account_id,
     this.id,
+    this.accounts,
+    this.enabled,
+    this.expiresAt,
+    this.expiresIn,
+    this.label,
+    this.methods,
+    this.scopes,
+    this.secret,
   });
 
   factory ApiKeyUpdateData.fromMap(Map<String, dynamic> m) => ApiKeyUpdateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         id: m['id'] is String ? m['id'] : null,
+        accounts: m['accounts'] is List<dynamic> ? m['accounts'] : null,
+        enabled: m['enabled'] is bool ? m['enabled'] : null,
+        expiresAt: m['expiresAt'] is String ? m['expiresAt'] : null,
+        expiresIn: m['expiresIn'] is String ? m['expiresIn'] : null,
+        label: m['label'] is String ? m['label'] : null,
+        methods: m['methods'] is List<dynamic> ? m['methods'] : null,
+        scopes: m['scopes'] is List<dynamic> ? m['scopes'] : null,
+        secret: m['secret'] is String ? m['secret'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -718,6 +1072,30 @@ class ApiKeyUpdateData {
     }
     if (null != id) {
       m['id'] = id;
+    }
+    if (null != accounts) {
+      m['accounts'] = accounts;
+    }
+    if (null != enabled) {
+      m['enabled'] = enabled;
+    }
+    if (null != expiresAt) {
+      m['expiresAt'] = expiresAt;
+    }
+    if (null != expiresIn) {
+      m['expiresIn'] = expiresIn;
+    }
+    if (null != label) {
+      m['label'] = label;
+    }
+    if (null != methods) {
+      m['methods'] = methods;
+    }
+    if (null != scopes) {
+      m['scopes'] = scopes;
+    }
+    if (null != secret) {
+      m['secret'] = secret;
     }
     return m;
   }
@@ -753,41 +1131,41 @@ class ApiKeyRemoveMatch {
 
 class ApplePayMerchantDetail {
   /// ARRAY (required at the API)
-  List<dynamic>? domain;
+  List<dynamic>? domains;
   /// STRING (required at the API)
-  String? merchant_url;
+  String? merchantUrl;
   /// STRING
-  String? partner_merchant_name;
+  String? partnerMerchantName;
   /// STRING (required at the API)
-  String? payconex_account_id;
+  String? payconexAccountId;
 
   ApplePayMerchantDetail({
-    this.domain,
-    this.merchant_url,
-    this.partner_merchant_name,
-    this.payconex_account_id,
+    this.domains,
+    this.merchantUrl,
+    this.partnerMerchantName,
+    this.payconexAccountId,
   });
 
   factory ApplePayMerchantDetail.fromMap(Map<String, dynamic> m) => ApplePayMerchantDetail(
-        domain: m['domain'] is List<dynamic> ? m['domain'] : null,
-        merchant_url: m['merchant_url'] is String ? m['merchant_url'] : null,
-        partner_merchant_name: m['partner_merchant_name'] is String ? m['partner_merchant_name'] : null,
-        payconex_account_id: m['payconex_account_id'] is String ? m['payconex_account_id'] : null,
+        domains: m['domains'] is List<dynamic> ? m['domains'] : null,
+        merchantUrl: m['merchantUrl'] is String ? m['merchantUrl'] : null,
+        partnerMerchantName: m['partnerMerchantName'] is String ? m['partnerMerchantName'] : null,
+        payconexAccountId: m['payconexAccountId'] is String ? m['payconexAccountId'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != domain) {
-      m['domain'] = domain;
+    if (null != domains) {
+      m['domains'] = domains;
     }
-    if (null != merchant_url) {
-      m['merchant_url'] = merchant_url;
+    if (null != merchantUrl) {
+      m['merchantUrl'] = merchantUrl;
     }
-    if (null != partner_merchant_name) {
-      m['partner_merchant_name'] = partner_merchant_name;
+    if (null != partnerMerchantName) {
+      m['partnerMerchantName'] = partnerMerchantName;
     }
-    if (null != payconex_account_id) {
-      m['payconex_account_id'] = payconex_account_id;
+    if (null != payconexAccountId) {
+      m['payconexAccountId'] = payconexAccountId;
     }
     return m;
   }
@@ -817,13 +1195,29 @@ class ApplePayMerchantDetailListMatch {
 class ApplePayMerchantDetailCreateData {
   /// INTEGER (required at the API)
   int? account_id;
+  /// ARRAY (required at the API)
+  List<dynamic>? domains;
+  /// STRING (required at the API)
+  String? merchantUrl;
+  /// STRING
+  String? partnerMerchantName;
+  /// STRING (required at the API)
+  String? payconexAccountId;
 
   ApplePayMerchantDetailCreateData({
     this.account_id,
+    this.domains,
+    this.merchantUrl,
+    this.partnerMerchantName,
+    this.payconexAccountId,
   });
 
   factory ApplePayMerchantDetailCreateData.fromMap(Map<String, dynamic> m) => ApplePayMerchantDetailCreateData(
         account_id: m['account_id'] is int ? m['account_id'] : null,
+        domains: m['domains'] is List<dynamic> ? m['domains'] : null,
+        merchantUrl: m['merchantUrl'] is String ? m['merchantUrl'] : null,
+        partnerMerchantName: m['partnerMerchantName'] is String ? m['partnerMerchantName'] : null,
+        payconexAccountId: m['payconexAccountId'] is String ? m['payconexAccountId'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -831,93 +1225,112 @@ class ApplePayMerchantDetailCreateData {
     if (null != account_id) {
       m['account_id'] = account_id;
     }
+    if (null != domains) {
+      m['domains'] = domains;
+    }
+    if (null != merchantUrl) {
+      m['merchantUrl'] = merchantUrl;
+    }
+    if (null != partnerMerchantName) {
+      m['partnerMerchantName'] = partnerMerchantName;
+    }
+    if (null != payconexAccountId) {
+      m['payconexAccountId'] = payconexAccountId;
+    }
     return m;
   }
 }
 
 class ApplePaySession {
   /// STRING
+  String? displayName;
+  /// STRING
   String? display_name;
   /// STRING
-  String? domain_name;
+  String? domainName;
   /// INTEGER
-  int? epoch_timestamp;
+  int? epochTimestamp;
   /// INTEGER
-  int? expires_at;
+  int? expiresAt;
   /// STRING
-  String? merchant_identifier;
+  String? merchantIdentifier;
   /// STRING
-  String? merchant_session_identifier;
+  String? merchantSessionIdentifier;
   /// INTEGER
   int? nonce;
   /// STRING
-  String? operational_analytics_identifier;
+  String? operationalAnalyticsIdentifier;
   /// STRING (required at the API)
   String? referrer;
   /// INTEGER
-  int? retry;
+  int? retries;
   /// STRING
   String? signature;
 
   ApplePaySession({
+    this.displayName,
     this.display_name,
-    this.domain_name,
-    this.epoch_timestamp,
-    this.expires_at,
-    this.merchant_identifier,
-    this.merchant_session_identifier,
+    this.domainName,
+    this.epochTimestamp,
+    this.expiresAt,
+    this.merchantIdentifier,
+    this.merchantSessionIdentifier,
     this.nonce,
-    this.operational_analytics_identifier,
+    this.operationalAnalyticsIdentifier,
     this.referrer,
-    this.retry,
+    this.retries,
     this.signature,
   });
 
   factory ApplePaySession.fromMap(Map<String, dynamic> m) => ApplePaySession(
+        displayName: m['displayName'] is String ? m['displayName'] : null,
         display_name: m['display_name'] is String ? m['display_name'] : null,
-        domain_name: m['domain_name'] is String ? m['domain_name'] : null,
-        epoch_timestamp: m['epoch_timestamp'] is int ? m['epoch_timestamp'] : null,
-        expires_at: m['expires_at'] is int ? m['expires_at'] : null,
-        merchant_identifier: m['merchant_identifier'] is String ? m['merchant_identifier'] : null,
-        merchant_session_identifier: m['merchant_session_identifier'] is String ? m['merchant_session_identifier'] : null,
+        domainName: m['domainName'] is String ? m['domainName'] : null,
+        epochTimestamp: m['epochTimestamp'] is int ? m['epochTimestamp'] : null,
+        expiresAt: m['expiresAt'] is int ? m['expiresAt'] : null,
+        merchantIdentifier: m['merchantIdentifier'] is String ? m['merchantIdentifier'] : null,
+        merchantSessionIdentifier: m['merchantSessionIdentifier'] is String ? m['merchantSessionIdentifier'] : null,
         nonce: m['nonce'] is int ? m['nonce'] : null,
-        operational_analytics_identifier: m['operational_analytics_identifier'] is String ? m['operational_analytics_identifier'] : null,
+        operationalAnalyticsIdentifier: m['operationalAnalyticsIdentifier'] is String ? m['operationalAnalyticsIdentifier'] : null,
         referrer: m['referrer'] is String ? m['referrer'] : null,
-        retry: m['retry'] is int ? m['retry'] : null,
+        retries: m['retries'] is int ? m['retries'] : null,
         signature: m['signature'] is String ? m['signature'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
+    if (null != displayName) {
+      m['displayName'] = displayName;
+    }
     if (null != display_name) {
       m['display_name'] = display_name;
     }
-    if (null != domain_name) {
-      m['domain_name'] = domain_name;
+    if (null != domainName) {
+      m['domainName'] = domainName;
     }
-    if (null != epoch_timestamp) {
-      m['epoch_timestamp'] = epoch_timestamp;
+    if (null != epochTimestamp) {
+      m['epochTimestamp'] = epochTimestamp;
     }
-    if (null != expires_at) {
-      m['expires_at'] = expires_at;
+    if (null != expiresAt) {
+      m['expiresAt'] = expiresAt;
     }
-    if (null != merchant_identifier) {
-      m['merchant_identifier'] = merchant_identifier;
+    if (null != merchantIdentifier) {
+      m['merchantIdentifier'] = merchantIdentifier;
     }
-    if (null != merchant_session_identifier) {
-      m['merchant_session_identifier'] = merchant_session_identifier;
+    if (null != merchantSessionIdentifier) {
+      m['merchantSessionIdentifier'] = merchantSessionIdentifier;
     }
     if (null != nonce) {
       m['nonce'] = nonce;
     }
-    if (null != operational_analytics_identifier) {
-      m['operational_analytics_identifier'] = operational_analytics_identifier;
+    if (null != operationalAnalyticsIdentifier) {
+      m['operationalAnalyticsIdentifier'] = operationalAnalyticsIdentifier;
     }
     if (null != referrer) {
       m['referrer'] = referrer;
     }
-    if (null != retry) {
-      m['retry'] = retry;
+    if (null != retries) {
+      m['retries'] = retries;
     }
     if (null != signature) {
       m['signature'] = signature;
@@ -929,19 +1342,103 @@ class ApplePaySession {
 class ApplePaySessionCreateData {
   /// INTEGER (required at the API)
   int? account_id;
+  /// STRING
+  String? displayName;
+  /// STRING
+  String? display_name;
+  /// STRING
+  String? domainName;
+  /// INTEGER
+  int? epochTimestamp;
+  /// INTEGER
+  int? expiresAt;
+  /// STRING
+  String? merchantIdentifier;
+  /// STRING
+  String? merchantSessionIdentifier;
+  /// INTEGER
+  int? nonce;
+  /// STRING
+  String? operationalAnalyticsIdentifier;
+  /// STRING (required at the API)
+  String? referrer;
+  /// INTEGER
+  int? retries;
+  /// STRING
+  String? signature;
 
   ApplePaySessionCreateData({
     this.account_id,
+    this.displayName,
+    this.display_name,
+    this.domainName,
+    this.epochTimestamp,
+    this.expiresAt,
+    this.merchantIdentifier,
+    this.merchantSessionIdentifier,
+    this.nonce,
+    this.operationalAnalyticsIdentifier,
+    this.referrer,
+    this.retries,
+    this.signature,
   });
 
   factory ApplePaySessionCreateData.fromMap(Map<String, dynamic> m) => ApplePaySessionCreateData(
         account_id: m['account_id'] is int ? m['account_id'] : null,
+        displayName: m['displayName'] is String ? m['displayName'] : null,
+        display_name: m['display_name'] is String ? m['display_name'] : null,
+        domainName: m['domainName'] is String ? m['domainName'] : null,
+        epochTimestamp: m['epochTimestamp'] is int ? m['epochTimestamp'] : null,
+        expiresAt: m['expiresAt'] is int ? m['expiresAt'] : null,
+        merchantIdentifier: m['merchantIdentifier'] is String ? m['merchantIdentifier'] : null,
+        merchantSessionIdentifier: m['merchantSessionIdentifier'] is String ? m['merchantSessionIdentifier'] : null,
+        nonce: m['nonce'] is int ? m['nonce'] : null,
+        operationalAnalyticsIdentifier: m['operationalAnalyticsIdentifier'] is String ? m['operationalAnalyticsIdentifier'] : null,
+        referrer: m['referrer'] is String ? m['referrer'] : null,
+        retries: m['retries'] is int ? m['retries'] : null,
+        signature: m['signature'] is String ? m['signature'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != displayName) {
+      m['displayName'] = displayName;
+    }
+    if (null != display_name) {
+      m['display_name'] = display_name;
+    }
+    if (null != domainName) {
+      m['domainName'] = domainName;
+    }
+    if (null != epochTimestamp) {
+      m['epochTimestamp'] = epochTimestamp;
+    }
+    if (null != expiresAt) {
+      m['expiresAt'] = expiresAt;
+    }
+    if (null != merchantIdentifier) {
+      m['merchantIdentifier'] = merchantIdentifier;
+    }
+    if (null != merchantSessionIdentifier) {
+      m['merchantSessionIdentifier'] = merchantSessionIdentifier;
+    }
+    if (null != nonce) {
+      m['nonce'] = nonce;
+    }
+    if (null != operationalAnalyticsIdentifier) {
+      m['operationalAnalyticsIdentifier'] = operationalAnalyticsIdentifier;
+    }
+    if (null != referrer) {
+      m['referrer'] = referrer;
+    }
+    if (null != retries) {
+      m['retries'] = retries;
+    }
+    if (null != signature) {
+      m['signature'] = signature;
     }
     return m;
   }
@@ -1048,19 +1545,54 @@ class DynamicDescriptorListMatch {
 class DynamicDescriptorCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// STRING
+  String? city;
+  /// STRING
+  String? descriptor;
+  /// STRING
+  String? id;
+  /// STRING
+  String? name;
+  /// STRING
+  String? state;
 
   DynamicDescriptorCreateData({
     this.account_id,
+    this.city,
+    this.descriptor,
+    this.id,
+    this.name,
+    this.state,
   });
 
   factory DynamicDescriptorCreateData.fromMap(Map<String, dynamic> m) => DynamicDescriptorCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        city: m['city'] is String ? m['city'] : null,
+        descriptor: m['descriptor'] is String ? m['descriptor'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        name: m['name'] is String ? m['name'] : null,
+        state: m['state'] is String ? m['state'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != city) {
+      m['city'] = city;
+    }
+    if (null != descriptor) {
+      m['descriptor'] = descriptor;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != name) {
+      m['name'] = name;
+    }
+    if (null != state) {
+      m['state'] = state;
     }
     return m;
   }
@@ -1071,15 +1603,31 @@ class DynamicDescriptorUpdateData {
   String? account_id;
   /// STRING (required at the API)
   String? id;
+  /// STRING
+  String? city;
+  /// STRING
+  String? descriptor;
+  /// STRING
+  String? name;
+  /// STRING
+  String? state;
 
   DynamicDescriptorUpdateData({
     this.account_id,
     this.id,
+    this.city,
+    this.descriptor,
+    this.name,
+    this.state,
   });
 
   factory DynamicDescriptorUpdateData.fromMap(Map<String, dynamic> m) => DynamicDescriptorUpdateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         id: m['id'] is String ? m['id'] : null,
+        city: m['city'] is String ? m['city'] : null,
+        descriptor: m['descriptor'] is String ? m['descriptor'] : null,
+        name: m['name'] is String ? m['name'] : null,
+        state: m['state'] is String ? m['state'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -1089,6 +1637,18 @@ class DynamicDescriptorUpdateData {
     }
     if (null != id) {
       m['id'] = id;
+    }
+    if (null != city) {
+      m['city'] = city;
+    }
+    if (null != descriptor) {
+      m['descriptor'] = descriptor;
+    }
+    if (null != name) {
+      m['name'] = name;
+    }
+    if (null != state) {
+      m['state'] = state;
     }
     return m;
   }
@@ -1130,7 +1690,7 @@ class IFrameCreateInstance {
   /// OBJECT
   Map<String, dynamic>? customer;
   /// BOOLEAN
-  bool? initialize_transaction;
+  bool? initializeTransaction;
   /// STRING (required at the API)
   String? label;
   /// STRING
@@ -1140,30 +1700,30 @@ class IFrameCreateInstance {
   /// NUMBER
   num? timeout;
   /// ARRAY
-  List<dynamic>? token;
+  List<dynamic>? tokens;
 
   IFrameCreateInstance({
     this.amount,
     this.currency,
     this.customer,
-    this.initialize_transaction,
+    this.initializeTransaction,
     this.label,
     this.language,
     this.reference,
     this.timeout,
-    this.token,
+    this.tokens,
   });
 
   factory IFrameCreateInstance.fromMap(Map<String, dynamic> m) => IFrameCreateInstance(
         amount: m['amount'] is String ? m['amount'] : null,
         currency: m['currency'] is String ? m['currency'] : null,
         customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
-        initialize_transaction: m['initialize_transaction'] is bool ? m['initialize_transaction'] : null,
+        initializeTransaction: m['initializeTransaction'] is bool ? m['initializeTransaction'] : null,
         label: m['label'] is String ? m['label'] : null,
         language: m['language'] is String ? m['language'] : null,
         reference: m['reference'] is String ? m['reference'] : null,
         timeout: m['timeout'] is num ? m['timeout'] : null,
-        token: m['token'] is List<dynamic> ? m['token'] : null,
+        tokens: m['tokens'] is List<dynamic> ? m['tokens'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -1177,8 +1737,8 @@ class IFrameCreateInstance {
     if (null != customer) {
       m['customer'] = customer;
     }
-    if (null != initialize_transaction) {
-      m['initialize_transaction'] = initialize_transaction;
+    if (null != initializeTransaction) {
+      m['initializeTransaction'] = initializeTransaction;
     }
     if (null != label) {
       m['label'] = label;
@@ -1192,8 +1752,8 @@ class IFrameCreateInstance {
     if (null != timeout) {
       m['timeout'] = timeout;
     }
-    if (null != token) {
-      m['token'] = token;
+    if (null != tokens) {
+      m['tokens'] = tokens;
     }
     return m;
   }
@@ -1204,15 +1764,51 @@ class IFrameCreateInstanceCreateData {
   String? account_id;
   /// STRING (required at the API)
   String? payment_iframe_id;
+  /// STRING
+  String? amount;
+  /// STRING
+  String? currency;
+  /// OBJECT
+  Map<String, dynamic>? customer;
+  /// BOOLEAN
+  bool? initializeTransaction;
+  /// STRING (required at the API)
+  String? label;
+  /// STRING
+  String? language;
+  /// STRING
+  String? reference;
+  /// NUMBER
+  num? timeout;
+  /// ARRAY
+  List<dynamic>? tokens;
 
   IFrameCreateInstanceCreateData({
     this.account_id,
     this.payment_iframe_id,
+    this.amount,
+    this.currency,
+    this.customer,
+    this.initializeTransaction,
+    this.label,
+    this.language,
+    this.reference,
+    this.timeout,
+    this.tokens,
   });
 
   factory IFrameCreateInstanceCreateData.fromMap(Map<String, dynamic> m) => IFrameCreateInstanceCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         payment_iframe_id: m['payment_iframe_id'] is String ? m['payment_iframe_id'] : null,
+        amount: m['amount'] is String ? m['amount'] : null,
+        currency: m['currency'] is String ? m['currency'] : null,
+        customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
+        initializeTransaction: m['initializeTransaction'] is bool ? m['initializeTransaction'] : null,
+        label: m['label'] is String ? m['label'] : null,
+        language: m['language'] is String ? m['language'] : null,
+        reference: m['reference'] is String ? m['reference'] : null,
+        timeout: m['timeout'] is num ? m['timeout'] : null,
+        tokens: m['tokens'] is List<dynamic> ? m['tokens'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -1222,6 +1818,33 @@ class IFrameCreateInstanceCreateData {
     }
     if (null != payment_iframe_id) {
       m['payment_iframe_id'] = payment_iframe_id;
+    }
+    if (null != amount) {
+      m['amount'] = amount;
+    }
+    if (null != currency) {
+      m['currency'] = currency;
+    }
+    if (null != customer) {
+      m['customer'] = customer;
+    }
+    if (null != initializeTransaction) {
+      m['initializeTransaction'] = initializeTransaction;
+    }
+    if (null != label) {
+      m['label'] = label;
+    }
+    if (null != language) {
+      m['language'] = language;
+    }
+    if (null != reference) {
+      m['reference'] = reference;
+    }
+    if (null != timeout) {
+      m['timeout'] = timeout;
+    }
+    if (null != tokens) {
+      m['tokens'] = tokens;
     }
     return m;
   }
@@ -1272,15 +1895,15 @@ class IFrameInstanceLoadMatch {
 
 class Iframe {
   /// OBJECT
-  Map<String, dynamic>? ach_setting;
+  Map<String, dynamic>? achSettings;
   /// ARRAY (required at the API)
-  List<dynamic>? allowed_parent_domain;
+  List<dynamic>? allowedParentDomains;
   /// ARRAY (required at the API)
-  List<dynamic>? allowed_payment_method;
+  List<dynamic>? allowedPaymentMethods;
   /// OBJECT
-  Map<String, dynamic>? card_setting;
+  Map<String, dynamic>? cardSettings;
   /// OBJECT
-  Map<String, dynamic>? click_to_pay_setting;
+  Map<String, dynamic>? clickToPaySettings;
   /// STRING
   String? currency;
   /// STRING
@@ -1293,11 +1916,11 @@ class Iframe {
   num? timeout;
 
   Iframe({
-    this.ach_setting,
-    this.allowed_parent_domain,
-    this.allowed_payment_method,
-    this.card_setting,
-    this.click_to_pay_setting,
+    this.achSettings,
+    this.allowedParentDomains,
+    this.allowedPaymentMethods,
+    this.cardSettings,
+    this.clickToPaySettings,
     this.currency,
     this.id,
     this.label,
@@ -1306,11 +1929,11 @@ class Iframe {
   });
 
   factory Iframe.fromMap(Map<String, dynamic> m) => Iframe(
-        ach_setting: m['ach_setting'] is Map<String, dynamic> ? m['ach_setting'] : null,
-        allowed_parent_domain: m['allowed_parent_domain'] is List<dynamic> ? m['allowed_parent_domain'] : null,
-        allowed_payment_method: m['allowed_payment_method'] is List<dynamic> ? m['allowed_payment_method'] : null,
-        card_setting: m['card_setting'] is Map<String, dynamic> ? m['card_setting'] : null,
-        click_to_pay_setting: m['click_to_pay_setting'] is Map<String, dynamic> ? m['click_to_pay_setting'] : null,
+        achSettings: m['achSettings'] is Map<String, dynamic> ? m['achSettings'] : null,
+        allowedParentDomains: m['allowedParentDomains'] is List<dynamic> ? m['allowedParentDomains'] : null,
+        allowedPaymentMethods: m['allowedPaymentMethods'] is List<dynamic> ? m['allowedPaymentMethods'] : null,
+        cardSettings: m['cardSettings'] is Map<String, dynamic> ? m['cardSettings'] : null,
+        clickToPaySettings: m['clickToPaySettings'] is Map<String, dynamic> ? m['clickToPaySettings'] : null,
         currency: m['currency'] is String ? m['currency'] : null,
         id: m['id'] is String ? m['id'] : null,
         label: m['label'] is String ? m['label'] : null,
@@ -1320,20 +1943,20 @@ class Iframe {
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != ach_setting) {
-      m['ach_setting'] = ach_setting;
+    if (null != achSettings) {
+      m['achSettings'] = achSettings;
     }
-    if (null != allowed_parent_domain) {
-      m['allowed_parent_domain'] = allowed_parent_domain;
+    if (null != allowedParentDomains) {
+      m['allowedParentDomains'] = allowedParentDomains;
     }
-    if (null != allowed_payment_method) {
-      m['allowed_payment_method'] = allowed_payment_method;
+    if (null != allowedPaymentMethods) {
+      m['allowedPaymentMethods'] = allowedPaymentMethods;
     }
-    if (null != card_setting) {
-      m['card_setting'] = card_setting;
+    if (null != cardSettings) {
+      m['cardSettings'] = cardSettings;
     }
-    if (null != click_to_pay_setting) {
-      m['click_to_pay_setting'] = click_to_pay_setting;
+    if (null != clickToPaySettings) {
+      m['clickToPaySettings'] = clickToPaySettings;
     }
     if (null != currency) {
       m['currency'] = currency;
@@ -1406,19 +2029,89 @@ class IframeListMatch {
 class IframeCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// OBJECT
+  Map<String, dynamic>? achSettings;
+  /// ARRAY (required at the API)
+  List<dynamic>? allowedParentDomains;
+  /// ARRAY (required at the API)
+  List<dynamic>? allowedPaymentMethods;
+  /// OBJECT
+  Map<String, dynamic>? cardSettings;
+  /// OBJECT
+  Map<String, dynamic>? clickToPaySettings;
+  /// STRING
+  String? currency;
+  /// STRING
+  String? id;
+  /// STRING (required at the API)
+  String? label;
+  /// STRING
+  String? language;
+  /// NUMBER
+  num? timeout;
 
   IframeCreateData({
     this.account_id,
+    this.achSettings,
+    this.allowedParentDomains,
+    this.allowedPaymentMethods,
+    this.cardSettings,
+    this.clickToPaySettings,
+    this.currency,
+    this.id,
+    this.label,
+    this.language,
+    this.timeout,
   });
 
   factory IframeCreateData.fromMap(Map<String, dynamic> m) => IframeCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        achSettings: m['achSettings'] is Map<String, dynamic> ? m['achSettings'] : null,
+        allowedParentDomains: m['allowedParentDomains'] is List<dynamic> ? m['allowedParentDomains'] : null,
+        allowedPaymentMethods: m['allowedPaymentMethods'] is List<dynamic> ? m['allowedPaymentMethods'] : null,
+        cardSettings: m['cardSettings'] is Map<String, dynamic> ? m['cardSettings'] : null,
+        clickToPaySettings: m['clickToPaySettings'] is Map<String, dynamic> ? m['clickToPaySettings'] : null,
+        currency: m['currency'] is String ? m['currency'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        label: m['label'] is String ? m['label'] : null,
+        language: m['language'] is String ? m['language'] : null,
+        timeout: m['timeout'] is num ? m['timeout'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != achSettings) {
+      m['achSettings'] = achSettings;
+    }
+    if (null != allowedParentDomains) {
+      m['allowedParentDomains'] = allowedParentDomains;
+    }
+    if (null != allowedPaymentMethods) {
+      m['allowedPaymentMethods'] = allowedPaymentMethods;
+    }
+    if (null != cardSettings) {
+      m['cardSettings'] = cardSettings;
+    }
+    if (null != clickToPaySettings) {
+      m['clickToPaySettings'] = clickToPaySettings;
+    }
+    if (null != currency) {
+      m['currency'] = currency;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != label) {
+      m['label'] = label;
+    }
+    if (null != language) {
+      m['language'] = language;
+    }
+    if (null != timeout) {
+      m['timeout'] = timeout;
     }
     return m;
   }
@@ -1429,15 +2122,55 @@ class IframeUpdateData {
   String? account_id;
   /// STRING (required at the API)
   String? iframe_id;
+  /// OBJECT
+  Map<String, dynamic>? achSettings;
+  /// ARRAY
+  List<dynamic>? allowedParentDomains;
+  /// ARRAY
+  List<dynamic>? allowedPaymentMethods;
+  /// OBJECT
+  Map<String, dynamic>? cardSettings;
+  /// OBJECT
+  Map<String, dynamic>? clickToPaySettings;
+  /// STRING
+  String? currency;
+  /// STRING
+  String? id;
+  /// STRING
+  String? label;
+  /// STRING
+  String? language;
+  /// NUMBER
+  num? timeout;
 
   IframeUpdateData({
     this.account_id,
     this.iframe_id,
+    this.achSettings,
+    this.allowedParentDomains,
+    this.allowedPaymentMethods,
+    this.cardSettings,
+    this.clickToPaySettings,
+    this.currency,
+    this.id,
+    this.label,
+    this.language,
+    this.timeout,
   });
 
   factory IframeUpdateData.fromMap(Map<String, dynamic> m) => IframeUpdateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         iframe_id: m['iframe_id'] is String ? m['iframe_id'] : null,
+        achSettings: m['achSettings'] is Map<String, dynamic> ? m['achSettings'] : null,
+        allowedParentDomains: m['allowedParentDomains'] is List<dynamic> ? m['allowedParentDomains'] : null,
+        allowedPaymentMethods: m['allowedPaymentMethods'] is List<dynamic> ? m['allowedPaymentMethods'] : null,
+        cardSettings: m['cardSettings'] is Map<String, dynamic> ? m['cardSettings'] : null,
+        clickToPaySettings: m['clickToPaySettings'] is Map<String, dynamic> ? m['clickToPaySettings'] : null,
+        currency: m['currency'] is String ? m['currency'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        label: m['label'] is String ? m['label'] : null,
+        language: m['language'] is String ? m['language'] : null,
+        timeout: m['timeout'] is num ? m['timeout'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -1447,6 +2180,36 @@ class IframeUpdateData {
     }
     if (null != iframe_id) {
       m['iframe_id'] = iframe_id;
+    }
+    if (null != achSettings) {
+      m['achSettings'] = achSettings;
+    }
+    if (null != allowedParentDomains) {
+      m['allowedParentDomains'] = allowedParentDomains;
+    }
+    if (null != allowedPaymentMethods) {
+      m['allowedPaymentMethods'] = allowedPaymentMethods;
+    }
+    if (null != cardSettings) {
+      m['cardSettings'] = cardSettings;
+    }
+    if (null != clickToPaySettings) {
+      m['clickToPaySettings'] = clickToPaySettings;
+    }
+    if (null != currency) {
+      m['currency'] = currency;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != label) {
+      m['label'] = label;
+    }
+    if (null != language) {
+      m['language'] = language;
+    }
+    if (null != timeout) {
+      m['timeout'] = timeout;
     }
     return m;
   }
@@ -1458,33 +2221,33 @@ class Init {
   /// STRING
   String? description;
   /// ARRAY
-  List<dynamic>? item;
+  List<dynamic>? items;
   /// OBJECT
   Map<String, dynamic>? level2;
   /// OBJECT
   Map<String, dynamic>? level3;
   /// OBJECT (required at the API)
-  Map<String, dynamic>? shipping_address;
+  Map<String, dynamic>? shippingAddress;
   /// OBJECT
   Map<String, dynamic>? trace;
 
   Init({
     this.customer,
     this.description,
-    this.item,
+    this.items,
     this.level2,
     this.level3,
-    this.shipping_address,
+    this.shippingAddress,
     this.trace,
   });
 
   factory Init.fromMap(Map<String, dynamic> m) => Init(
         customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
         description: m['description'] is String ? m['description'] : null,
-        item: m['item'] is List<dynamic> ? m['item'] : null,
+        items: m['items'] is List<dynamic> ? m['items'] : null,
         level2: m['level2'] is Map<String, dynamic> ? m['level2'] : null,
         level3: m['level3'] is Map<String, dynamic> ? m['level3'] : null,
-        shipping_address: m['shipping_address'] is Map<String, dynamic> ? m['shipping_address'] : null,
+        shippingAddress: m['shippingAddress'] is Map<String, dynamic> ? m['shippingAddress'] : null,
         trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
       );
 
@@ -1496,8 +2259,8 @@ class Init {
     if (null != description) {
       m['description'] = description;
     }
-    if (null != item) {
-      m['item'] = item;
+    if (null != items) {
+      m['items'] = items;
     }
     if (null != level2) {
       m['level2'] = level2;
@@ -1505,8 +2268,8 @@ class Init {
     if (null != level3) {
       m['level3'] = level3;
     }
-    if (null != shipping_address) {
-      m['shipping_address'] = shipping_address;
+    if (null != shippingAddress) {
+      m['shippingAddress'] = shippingAddress;
     }
     if (null != trace) {
       m['trace'] = trace;
@@ -1518,19 +2281,68 @@ class Init {
 class InitCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// OBJECT
+  Map<String, dynamic>? customer;
+  /// STRING
+  String? description;
+  /// ARRAY
+  List<dynamic>? items;
+  /// OBJECT
+  Map<String, dynamic>? level2;
+  /// OBJECT
+  Map<String, dynamic>? level3;
+  /// OBJECT (required at the API)
+  Map<String, dynamic>? shippingAddress;
+  /// OBJECT
+  Map<String, dynamic>? trace;
 
   InitCreateData({
     this.account_id,
+    this.customer,
+    this.description,
+    this.items,
+    this.level2,
+    this.level3,
+    this.shippingAddress,
+    this.trace,
   });
 
   factory InitCreateData.fromMap(Map<String, dynamic> m) => InitCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
+        description: m['description'] is String ? m['description'] : null,
+        items: m['items'] is List<dynamic> ? m['items'] : null,
+        level2: m['level2'] is Map<String, dynamic> ? m['level2'] : null,
+        level3: m['level3'] is Map<String, dynamic> ? m['level3'] : null,
+        shippingAddress: m['shippingAddress'] is Map<String, dynamic> ? m['shippingAddress'] : null,
+        trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != customer) {
+      m['customer'] = customer;
+    }
+    if (null != description) {
+      m['description'] = description;
+    }
+    if (null != items) {
+      m['items'] = items;
+    }
+    if (null != level2) {
+      m['level2'] = level2;
+    }
+    if (null != level3) {
+      m['level3'] = level3;
+    }
+    if (null != shippingAddress) {
+      m['shippingAddress'] = shippingAddress;
+    }
+    if (null != trace) {
+      m['trace'] = trace;
     }
     return m;
   }
@@ -1676,50 +2488,50 @@ class ThreeDSecureAuth {
   /// OBJECT (required at the API)
   Map<String, dynamic>? card;
   /// OBJECT
-  Map<String, dynamic>? challenge;
-  /// OBJECT
   Map<String, dynamic>? customer;
+  /// ANY
+  dynamic form;
   /// OBJECT (required at the API)
   Map<String, dynamic>? purchase;
   /// STRING
-  String? server_transaction_id;
+  String? responseCode;
+  /// STRING
+  String? responseMessage;
   /// OBJECT (required at the API)
   Map<String, dynamic>? shipping;
   /// STRING
-  String? status;
-  /// STRING
-  String? three_d_secure_challenge_indicator;
-  /// STRING
-  String? three_d_secure_id;
+  String? threeDSecureChallengeIndicator;
   /// OBJECT
   Map<String, dynamic>? trace;
+  /// STRING
+  String? transactionID;
 
   ThreeDSecureAuth({
     this.browser,
     this.card,
-    this.challenge,
     this.customer,
+    this.form,
     this.purchase,
-    this.server_transaction_id,
+    this.responseCode,
+    this.responseMessage,
     this.shipping,
-    this.status,
-    this.three_d_secure_challenge_indicator,
-    this.three_d_secure_id,
+    this.threeDSecureChallengeIndicator,
     this.trace,
+    this.transactionID,
   });
 
   factory ThreeDSecureAuth.fromMap(Map<String, dynamic> m) => ThreeDSecureAuth(
         browser: m['browser'] is Map<String, dynamic> ? m['browser'] : null,
         card: m['card'] is Map<String, dynamic> ? m['card'] : null,
-        challenge: m['challenge'] is Map<String, dynamic> ? m['challenge'] : null,
         customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
+        form: m['form'],
         purchase: m['purchase'] is Map<String, dynamic> ? m['purchase'] : null,
-        server_transaction_id: m['server_transaction_id'] is String ? m['server_transaction_id'] : null,
+        responseCode: m['responseCode'] is String ? m['responseCode'] : null,
+        responseMessage: m['responseMessage'] is String ? m['responseMessage'] : null,
         shipping: m['shipping'] is Map<String, dynamic> ? m['shipping'] : null,
-        status: m['status'] is String ? m['status'] : null,
-        three_d_secure_challenge_indicator: m['three_d_secure_challenge_indicator'] is String ? m['three_d_secure_challenge_indicator'] : null,
-        three_d_secure_id: m['three_d_secure_id'] is String ? m['three_d_secure_id'] : null,
+        threeDSecureChallengeIndicator: m['threeDSecureChallengeIndicator'] is String ? m['threeDSecureChallengeIndicator'] : null,
         trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
+        transactionID: m['transactionID'] is String ? m['transactionID'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -1730,32 +2542,32 @@ class ThreeDSecureAuth {
     if (null != card) {
       m['card'] = card;
     }
-    if (null != challenge) {
-      m['challenge'] = challenge;
-    }
     if (null != customer) {
       m['customer'] = customer;
+    }
+    if (null != form) {
+      m['form'] = form;
     }
     if (null != purchase) {
       m['purchase'] = purchase;
     }
-    if (null != server_transaction_id) {
-      m['server_transaction_id'] = server_transaction_id;
+    if (null != responseCode) {
+      m['responseCode'] = responseCode;
+    }
+    if (null != responseMessage) {
+      m['responseMessage'] = responseMessage;
     }
     if (null != shipping) {
       m['shipping'] = shipping;
     }
-    if (null != status) {
-      m['status'] = status;
-    }
-    if (null != three_d_secure_challenge_indicator) {
-      m['three_d_secure_challenge_indicator'] = three_d_secure_challenge_indicator;
-    }
-    if (null != three_d_secure_id) {
-      m['three_d_secure_id'] = three_d_secure_id;
+    if (null != threeDSecureChallengeIndicator) {
+      m['threeDSecureChallengeIndicator'] = threeDSecureChallengeIndicator;
     }
     if (null != trace) {
       m['trace'] = trace;
+    }
+    if (null != transactionID) {
+      m['transactionID'] = transactionID;
     }
     return m;
   }
@@ -1764,13 +2576,57 @@ class ThreeDSecureAuth {
 class ThreeDSecureAuthCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// OBJECT (required at the API)
+  Map<String, dynamic>? browser;
+  /// OBJECT (required at the API)
+  Map<String, dynamic>? card;
+  /// OBJECT
+  Map<String, dynamic>? customer;
+  /// ANY
+  dynamic form;
+  /// OBJECT (required at the API)
+  Map<String, dynamic>? purchase;
+  /// STRING
+  String? responseCode;
+  /// STRING
+  String? responseMessage;
+  /// OBJECT (required at the API)
+  Map<String, dynamic>? shipping;
+  /// STRING
+  String? threeDSecureChallengeIndicator;
+  /// OBJECT
+  Map<String, dynamic>? trace;
+  /// STRING
+  String? transactionID;
 
   ThreeDSecureAuthCreateData({
     this.account_id,
+    this.browser,
+    this.card,
+    this.customer,
+    this.form,
+    this.purchase,
+    this.responseCode,
+    this.responseMessage,
+    this.shipping,
+    this.threeDSecureChallengeIndicator,
+    this.trace,
+    this.transactionID,
   });
 
   factory ThreeDSecureAuthCreateData.fromMap(Map<String, dynamic> m) => ThreeDSecureAuthCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        browser: m['browser'] is Map<String, dynamic> ? m['browser'] : null,
+        card: m['card'] is Map<String, dynamic> ? m['card'] : null,
+        customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
+        form: m['form'],
+        purchase: m['purchase'] is Map<String, dynamic> ? m['purchase'] : null,
+        responseCode: m['responseCode'] is String ? m['responseCode'] : null,
+        responseMessage: m['responseMessage'] is String ? m['responseMessage'] : null,
+        shipping: m['shipping'] is Map<String, dynamic> ? m['shipping'] : null,
+        threeDSecureChallengeIndicator: m['threeDSecureChallengeIndicator'] is String ? m['threeDSecureChallengeIndicator'] : null,
+        trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
+        transactionID: m['transactionID'] is String ? m['transactionID'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -1778,15 +2634,48 @@ class ThreeDSecureAuthCreateData {
     if (null != account_id) {
       m['account_id'] = account_id;
     }
+    if (null != browser) {
+      m['browser'] = browser;
+    }
+    if (null != card) {
+      m['card'] = card;
+    }
+    if (null != customer) {
+      m['customer'] = customer;
+    }
+    if (null != form) {
+      m['form'] = form;
+    }
+    if (null != purchase) {
+      m['purchase'] = purchase;
+    }
+    if (null != responseCode) {
+      m['responseCode'] = responseCode;
+    }
+    if (null != responseMessage) {
+      m['responseMessage'] = responseMessage;
+    }
+    if (null != shipping) {
+      m['shipping'] = shipping;
+    }
+    if (null != threeDSecureChallengeIndicator) {
+      m['threeDSecureChallengeIndicator'] = threeDSecureChallengeIndicator;
+    }
+    if (null != trace) {
+      m['trace'] = trace;
+    }
+    if (null != transactionID) {
+      m['transactionID'] = transactionID;
+    }
     return m;
   }
 }
 
 class ThreeDSecureBrowserInit {
   /// STRING
-  String? acs_result_url;
+  String? acsResultUrl;
   /// STRING
-  String? acs_url;
+  String? acsUrl;
   /// STRING
   String? cvv;
   /// STRING (required at the API)
@@ -1794,49 +2683,49 @@ class ThreeDSecureBrowserInit {
   /// STRING (required at the API)
   String? pan;
   /// STRING
-  String? payment_details_reference;
+  String? paymentDetailsReference;
   /// STRING
-  String? server_transaction_id;
+  String? serverTransactionID;
   /// STRING
   String? status;
   /// STRING
-  String? three_d_secure_data;
+  String? threeDSecureData;
   /// STRING
-  String? three_d_secure_id;
+  String? threeDSecureId;
 
   ThreeDSecureBrowserInit({
-    this.acs_result_url,
-    this.acs_url,
+    this.acsResultUrl,
+    this.acsUrl,
     this.cvv,
     this.expiry,
     this.pan,
-    this.payment_details_reference,
-    this.server_transaction_id,
+    this.paymentDetailsReference,
+    this.serverTransactionID,
     this.status,
-    this.three_d_secure_data,
-    this.three_d_secure_id,
+    this.threeDSecureData,
+    this.threeDSecureId,
   });
 
   factory ThreeDSecureBrowserInit.fromMap(Map<String, dynamic> m) => ThreeDSecureBrowserInit(
-        acs_result_url: m['acs_result_url'] is String ? m['acs_result_url'] : null,
-        acs_url: m['acs_url'] is String ? m['acs_url'] : null,
+        acsResultUrl: m['acsResultUrl'] is String ? m['acsResultUrl'] : null,
+        acsUrl: m['acsUrl'] is String ? m['acsUrl'] : null,
         cvv: m['cvv'] is String ? m['cvv'] : null,
         expiry: m['expiry'] is String ? m['expiry'] : null,
         pan: m['pan'] is String ? m['pan'] : null,
-        payment_details_reference: m['payment_details_reference'] is String ? m['payment_details_reference'] : null,
-        server_transaction_id: m['server_transaction_id'] is String ? m['server_transaction_id'] : null,
+        paymentDetailsReference: m['paymentDetailsReference'] is String ? m['paymentDetailsReference'] : null,
+        serverTransactionID: m['serverTransactionID'] is String ? m['serverTransactionID'] : null,
         status: m['status'] is String ? m['status'] : null,
-        three_d_secure_data: m['three_d_secure_data'] is String ? m['three_d_secure_data'] : null,
-        three_d_secure_id: m['three_d_secure_id'] is String ? m['three_d_secure_id'] : null,
+        threeDSecureData: m['threeDSecureData'] is String ? m['threeDSecureData'] : null,
+        threeDSecureId: m['threeDSecureId'] is String ? m['threeDSecureId'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != acs_result_url) {
-      m['acs_result_url'] = acs_result_url;
+    if (null != acsResultUrl) {
+      m['acsResultUrl'] = acsResultUrl;
     }
-    if (null != acs_url) {
-      m['acs_url'] = acs_url;
+    if (null != acsUrl) {
+      m['acsUrl'] = acsUrl;
     }
     if (null != cvv) {
       m['cvv'] = cvv;
@@ -1847,20 +2736,20 @@ class ThreeDSecureBrowserInit {
     if (null != pan) {
       m['pan'] = pan;
     }
-    if (null != payment_details_reference) {
-      m['payment_details_reference'] = payment_details_reference;
+    if (null != paymentDetailsReference) {
+      m['paymentDetailsReference'] = paymentDetailsReference;
     }
-    if (null != server_transaction_id) {
-      m['server_transaction_id'] = server_transaction_id;
+    if (null != serverTransactionID) {
+      m['serverTransactionID'] = serverTransactionID;
     }
     if (null != status) {
       m['status'] = status;
     }
-    if (null != three_d_secure_data) {
-      m['three_d_secure_data'] = three_d_secure_data;
+    if (null != threeDSecureData) {
+      m['threeDSecureData'] = threeDSecureData;
     }
-    if (null != three_d_secure_id) {
-      m['three_d_secure_id'] = three_d_secure_id;
+    if (null != threeDSecureId) {
+      m['threeDSecureId'] = threeDSecureId;
     }
     return m;
   }
@@ -1869,19 +2758,89 @@ class ThreeDSecureBrowserInit {
 class ThreeDSecureBrowserInitCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// STRING
+  String? acsResultUrl;
+  /// STRING
+  String? acsUrl;
+  /// STRING
+  String? cvv;
+  /// STRING (required at the API)
+  String? expiry;
+  /// STRING (required at the API)
+  String? pan;
+  /// STRING
+  String? paymentDetailsReference;
+  /// STRING
+  String? serverTransactionID;
+  /// STRING
+  String? status;
+  /// STRING
+  String? threeDSecureData;
+  /// STRING
+  String? threeDSecureId;
 
   ThreeDSecureBrowserInitCreateData({
     this.account_id,
+    this.acsResultUrl,
+    this.acsUrl,
+    this.cvv,
+    this.expiry,
+    this.pan,
+    this.paymentDetailsReference,
+    this.serverTransactionID,
+    this.status,
+    this.threeDSecureData,
+    this.threeDSecureId,
   });
 
   factory ThreeDSecureBrowserInitCreateData.fromMap(Map<String, dynamic> m) => ThreeDSecureBrowserInitCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        acsResultUrl: m['acsResultUrl'] is String ? m['acsResultUrl'] : null,
+        acsUrl: m['acsUrl'] is String ? m['acsUrl'] : null,
+        cvv: m['cvv'] is String ? m['cvv'] : null,
+        expiry: m['expiry'] is String ? m['expiry'] : null,
+        pan: m['pan'] is String ? m['pan'] : null,
+        paymentDetailsReference: m['paymentDetailsReference'] is String ? m['paymentDetailsReference'] : null,
+        serverTransactionID: m['serverTransactionID'] is String ? m['serverTransactionID'] : null,
+        status: m['status'] is String ? m['status'] : null,
+        threeDSecureData: m['threeDSecureData'] is String ? m['threeDSecureData'] : null,
+        threeDSecureId: m['threeDSecureId'] is String ? m['threeDSecureId'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != acsResultUrl) {
+      m['acsResultUrl'] = acsResultUrl;
+    }
+    if (null != acsUrl) {
+      m['acsUrl'] = acsUrl;
+    }
+    if (null != cvv) {
+      m['cvv'] = cvv;
+    }
+    if (null != expiry) {
+      m['expiry'] = expiry;
+    }
+    if (null != pan) {
+      m['pan'] = pan;
+    }
+    if (null != paymentDetailsReference) {
+      m['paymentDetailsReference'] = paymentDetailsReference;
+    }
+    if (null != serverTransactionID) {
+      m['serverTransactionID'] = serverTransactionID;
+    }
+    if (null != status) {
+      m['status'] = status;
+    }
+    if (null != threeDSecureData) {
+      m['threeDSecureData'] = threeDSecureData;
+    }
+    if (null != threeDSecureId) {
+      m['threeDSecureId'] = threeDSecureId;
     }
     return m;
   }
@@ -1893,30 +2852,30 @@ class ThreeDSecureStatus {
   /// OBJECT
   Map<String, dynamic>? info;
   /// STRING
-  String? server_transaction_id;
+  String? serverTransactionID;
   /// STRING
   String? status;
   /// OBJECT
-  Map<String, dynamic>? three_d_secure;
+  Map<String, dynamic>? threeDSecure;
   /// STRING
-  String? three_d_secure_id;
+  String? threeDSecureId;
 
   ThreeDSecureStatus({
     this.error,
     this.info,
-    this.server_transaction_id,
+    this.serverTransactionID,
     this.status,
-    this.three_d_secure,
-    this.three_d_secure_id,
+    this.threeDSecure,
+    this.threeDSecureId,
   });
 
   factory ThreeDSecureStatus.fromMap(Map<String, dynamic> m) => ThreeDSecureStatus(
         error: m['error'] is Map<String, dynamic> ? m['error'] : null,
         info: m['info'] is Map<String, dynamic> ? m['info'] : null,
-        server_transaction_id: m['server_transaction_id'] is String ? m['server_transaction_id'] : null,
+        serverTransactionID: m['serverTransactionID'] is String ? m['serverTransactionID'] : null,
         status: m['status'] is String ? m['status'] : null,
-        three_d_secure: m['three_d_secure'] is Map<String, dynamic> ? m['three_d_secure'] : null,
-        three_d_secure_id: m['three_d_secure_id'] is String ? m['three_d_secure_id'] : null,
+        threeDSecure: m['threeDSecure'] is Map<String, dynamic> ? m['threeDSecure'] : null,
+        threeDSecureId: m['threeDSecureId'] is String ? m['threeDSecureId'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -1927,17 +2886,17 @@ class ThreeDSecureStatus {
     if (null != info) {
       m['info'] = info;
     }
-    if (null != server_transaction_id) {
-      m['server_transaction_id'] = server_transaction_id;
+    if (null != serverTransactionID) {
+      m['serverTransactionID'] = serverTransactionID;
     }
     if (null != status) {
       m['status'] = status;
     }
-    if (null != three_d_secure) {
-      m['three_d_secure'] = three_d_secure;
+    if (null != threeDSecure) {
+      m['threeDSecure'] = threeDSecure;
     }
-    if (null != three_d_secure_id) {
-      m['three_d_secure_id'] = three_d_secure_id;
+    if (null != threeDSecureId) {
+      m['threeDSecureId'] = threeDSecureId;
     }
     return m;
   }
@@ -1966,7 +2925,7 @@ class ThreeDSecureStatusLoadMatch {
 
 class TransactionDetail {
   /// OBJECT (required at the API)
-  Map<String, dynamic>? amount;
+  Map<String, dynamic>? amounts;
   /// OBJECT (required at the API)
   Map<String, dynamic>? auth;
   /// OBJECT
@@ -1978,15 +2937,15 @@ class TransactionDetail {
   /// STRING
   String? id;
   /// ARRAY
-  List<dynamic>? item;
+  List<dynamic>? items;
   /// OBJECT
   Map<String, dynamic>? level2;
   /// OBJECT
   Map<String, dynamic>? level3;
   /// OBJECT
-  Map<String, dynamic>? override;
+  Map<String, dynamic>? overrides;
   /// OBJECT (required at the API)
-  Map<String, dynamic>? shipping_address;
+  Map<String, dynamic>? shippingAddress;
   /// STRING (required at the API)
   String? status;
   /// STRING
@@ -1995,34 +2954,34 @@ class TransactionDetail {
   Map<String, dynamic>? trace;
 
   TransactionDetail({
-    this.amount,
+    this.amounts,
     this.auth,
     this.card,
     this.customer,
     this.description,
     this.id,
-    this.item,
+    this.items,
     this.level2,
     this.level3,
-    this.override,
-    this.shipping_address,
+    this.overrides,
+    this.shippingAddress,
     this.status,
     this.timestamp,
     this.trace,
   });
 
   factory TransactionDetail.fromMap(Map<String, dynamic> m) => TransactionDetail(
-        amount: m['amount'] is Map<String, dynamic> ? m['amount'] : null,
+        amounts: m['amounts'] is Map<String, dynamic> ? m['amounts'] : null,
         auth: m['auth'] is Map<String, dynamic> ? m['auth'] : null,
         card: m['card'] is Map<String, dynamic> ? m['card'] : null,
         customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
         description: m['description'] is String ? m['description'] : null,
         id: m['id'] is String ? m['id'] : null,
-        item: m['item'] is List<dynamic> ? m['item'] : null,
+        items: m['items'] is List<dynamic> ? m['items'] : null,
         level2: m['level2'] is Map<String, dynamic> ? m['level2'] : null,
         level3: m['level3'] is Map<String, dynamic> ? m['level3'] : null,
-        override: m['override'] is Map<String, dynamic> ? m['override'] : null,
-        shipping_address: m['shipping_address'] is Map<String, dynamic> ? m['shipping_address'] : null,
+        overrides: m['overrides'] is Map<String, dynamic> ? m['overrides'] : null,
+        shippingAddress: m['shippingAddress'] is Map<String, dynamic> ? m['shippingAddress'] : null,
         status: m['status'] is String ? m['status'] : null,
         timestamp: m['timestamp'] is String ? m['timestamp'] : null,
         trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
@@ -2030,8 +2989,8 @@ class TransactionDetail {
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
-    if (null != amount) {
-      m['amount'] = amount;
+    if (null != amounts) {
+      m['amounts'] = amounts;
     }
     if (null != auth) {
       m['auth'] = auth;
@@ -2048,8 +3007,8 @@ class TransactionDetail {
     if (null != id) {
       m['id'] = id;
     }
-    if (null != item) {
-      m['item'] = item;
+    if (null != items) {
+      m['items'] = items;
     }
     if (null != level2) {
       m['level2'] = level2;
@@ -2057,11 +3016,11 @@ class TransactionDetail {
     if (null != level3) {
       m['level3'] = level3;
     }
-    if (null != override) {
-      m['override'] = override;
+    if (null != overrides) {
+      m['overrides'] = overrides;
     }
-    if (null != shipping_address) {
-      m['shipping_address'] = shipping_address;
+    if (null != shippingAddress) {
+      m['shippingAddress'] = shippingAddress;
     }
     if (null != status) {
       m['status'] = status;
@@ -2109,15 +3068,71 @@ class TransactionDetailUpdateData {
   String? account_id;
   /// STRING (required at the API)
   String? transaction_id;
+  /// OBJECT
+  Map<String, dynamic>? amounts;
+  /// OBJECT
+  Map<String, dynamic>? auth;
+  /// OBJECT
+  Map<String, dynamic>? card;
+  /// OBJECT
+  Map<String, dynamic>? customer;
+  /// STRING
+  String? description;
+  /// STRING
+  String? id;
+  /// ARRAY
+  List<dynamic>? items;
+  /// OBJECT
+  Map<String, dynamic>? level2;
+  /// OBJECT
+  Map<String, dynamic>? level3;
+  /// OBJECT
+  Map<String, dynamic>? overrides;
+  /// OBJECT
+  Map<String, dynamic>? shippingAddress;
+  /// STRING
+  String? status;
+  /// STRING
+  String? timestamp;
+  /// OBJECT
+  Map<String, dynamic>? trace;
 
   TransactionDetailUpdateData({
     this.account_id,
     this.transaction_id,
+    this.amounts,
+    this.auth,
+    this.card,
+    this.customer,
+    this.description,
+    this.id,
+    this.items,
+    this.level2,
+    this.level3,
+    this.overrides,
+    this.shippingAddress,
+    this.status,
+    this.timestamp,
+    this.trace,
   });
 
   factory TransactionDetailUpdateData.fromMap(Map<String, dynamic> m) => TransactionDetailUpdateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         transaction_id: m['transaction_id'] is String ? m['transaction_id'] : null,
+        amounts: m['amounts'] is Map<String, dynamic> ? m['amounts'] : null,
+        auth: m['auth'] is Map<String, dynamic> ? m['auth'] : null,
+        card: m['card'] is Map<String, dynamic> ? m['card'] : null,
+        customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
+        description: m['description'] is String ? m['description'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        items: m['items'] is List<dynamic> ? m['items'] : null,
+        level2: m['level2'] is Map<String, dynamic> ? m['level2'] : null,
+        level3: m['level3'] is Map<String, dynamic> ? m['level3'] : null,
+        overrides: m['overrides'] is Map<String, dynamic> ? m['overrides'] : null,
+        shippingAddress: m['shippingAddress'] is Map<String, dynamic> ? m['shippingAddress'] : null,
+        status: m['status'] is String ? m['status'] : null,
+        timestamp: m['timestamp'] is String ? m['timestamp'] : null,
+        trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -2127,6 +3142,48 @@ class TransactionDetailUpdateData {
     }
     if (null != transaction_id) {
       m['transaction_id'] = transaction_id;
+    }
+    if (null != amounts) {
+      m['amounts'] = amounts;
+    }
+    if (null != auth) {
+      m['auth'] = auth;
+    }
+    if (null != card) {
+      m['card'] = card;
+    }
+    if (null != customer) {
+      m['customer'] = customer;
+    }
+    if (null != description) {
+      m['description'] = description;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != items) {
+      m['items'] = items;
+    }
+    if (null != level2) {
+      m['level2'] = level2;
+    }
+    if (null != level3) {
+      m['level3'] = level3;
+    }
+    if (null != overrides) {
+      m['overrides'] = overrides;
+    }
+    if (null != shippingAddress) {
+      m['shippingAddress'] = shippingAddress;
+    }
+    if (null != status) {
+      m['status'] = status;
+    }
+    if (null != timestamp) {
+      m['timestamp'] = timestamp;
+    }
+    if (null != trace) {
+      m['trace'] = trace;
     }
     return m;
   }
@@ -2219,19 +3276,40 @@ class WebhookListMatch {
 class WebhookCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// STRING (required at the API)
+  String? event;
+  /// STRING
+  String? id;
+  /// STRING (required at the API)
+  String? url;
 
   WebhookCreateData({
     this.account_id,
+    this.event,
+    this.id,
+    this.url,
   });
 
   factory WebhookCreateData.fromMap(Map<String, dynamic> m) => WebhookCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        event: m['event'] is String ? m['event'] : null,
+        id: m['id'] is String ? m['id'] : null,
+        url: m['url'] is String ? m['url'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != event) {
+      m['event'] = event;
+    }
+    if (null != id) {
+      m['id'] = id;
+    }
+    if (null != url) {
+      m['url'] = url;
     }
     return m;
   }
@@ -2242,15 +3320,23 @@ class WebhookUpdateData {
   String? account_id;
   /// STRING (required at the API)
   String? id;
+  /// STRING
+  String? event;
+  /// STRING
+  String? url;
 
   WebhookUpdateData({
     this.account_id,
     this.id,
+    this.event,
+    this.url,
   });
 
   factory WebhookUpdateData.fromMap(Map<String, dynamic> m) => WebhookUpdateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         id: m['id'] is String ? m['id'] : null,
+        event: m['event'] is String ? m['event'] : null,
+        url: m['url'] is String ? m['url'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -2260,6 +3346,12 @@ class WebhookUpdateData {
     }
     if (null != id) {
       m['id'] = id;
+    }
+    if (null != event) {
+      m['event'] = event;
+    }
+    if (null != url) {
+      m['url'] = url;
     }
     return m;
   }

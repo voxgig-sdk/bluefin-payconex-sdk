@@ -40,7 +40,7 @@ object DynamicDescriptorEntityTest {
           Struct.getpath(entityData, "new.dynamic_descriptor"), "dynamic_descriptor_ref01"))
       dynamicDescriptorRef01Data.put("account_id", idmap.get("account01"))
       val dynamicDescriptorRef01DataResult = dynamicDescriptorRef01Ent.create(dynamicDescriptorRef01Data, null)
-      dynamicDescriptorRef01Data = Helpers.toMapAny(dynamicDescriptorRef01DataResult)
+      dynamicDescriptorRef01Data = Helpers.toMapAny(dynamicDescriptorRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("dynamic_descriptor.create.map", dynamicDescriptorRef01Data != null, "expected create result to be a map")
       rep.check("dynamic_descriptor.create.id", dynamicDescriptorRef01Data != null && dynamicDescriptorRef01Data.get("id") != null, "expected created entity to have an id")
 
@@ -62,7 +62,7 @@ object DynamicDescriptorEntityTest {
       val dynamicDescriptorRef01MarkdefUp0Value = "Mark01-dynamic_descriptor_ref01_" + now
       dynamicDescriptorRef01DataUp0Up.put(dynamicDescriptorRef01MarkdefUp0Name, dynamicDescriptorRef01MarkdefUp0Value)
       val dynamicDescriptorRef01ResdataUp0Result = dynamicDescriptorRef01Ent.update(dynamicDescriptorRef01DataUp0Up, null)
-      val dynamicDescriptorRef01ResdataUp0 = Helpers.toMapAny(dynamicDescriptorRef01ResdataUp0Result)
+      val dynamicDescriptorRef01ResdataUp0 = Helpers.toMapAny(dynamicDescriptorRef01ResdataUp0Result match { case e: SdkEntity => e.data(); case o => o })
       rep.check("dynamic_descriptor.update.map", dynamicDescriptorRef01ResdataUp0 != null, "expected update result to be a map")
       rep.eq("dynamic_descriptor.update.id", dynamicDescriptorRef01DataUp0Up.get("id"), dynamicDescriptorRef01ResdataUp0.get("id"))
       rep.eq("dynamic_descriptor.update.mark", dynamicDescriptorRef01MarkdefUp0Value, dynamicDescriptorRef01ResdataUp0.get(dynamicDescriptorRef01MarkdefUp0Name))
@@ -71,7 +71,7 @@ object DynamicDescriptorEntityTest {
       val dynamicDescriptorRef01MatchDt0 = new LinkedHashMap[String, Object]()
       dynamicDescriptorRef01MatchDt0.put("id", dynamicDescriptorRef01Data.get("id"))
       val dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.load(dynamicDescriptorRef01MatchDt0, null)
-      val dynamicDescriptorRef01DataDt0LoadResult = Helpers.toMapAny(dynamicDescriptorRef01DataDt0Loaded)
+      val dynamicDescriptorRef01DataDt0LoadResult = Helpers.toMapAny(dynamicDescriptorRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("dynamic_descriptor.load.map", dynamicDescriptorRef01DataDt0LoadResult != null, "expected load result to be a map")
       rep.eq("dynamic_descriptor.load.id", dynamicDescriptorRef01Data.get("id"), dynamicDescriptorRef01DataDt0LoadResult.get("id"))
 

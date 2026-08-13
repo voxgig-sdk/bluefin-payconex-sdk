@@ -27,16 +27,16 @@ fn list_api_key_scopes_entry_direct_setup(mockres: Value) -> ListApiKeyScopesEnt
     let calls: Rc<RefCell<Vec<Value>>> = Rc::new(RefCell::new(Vec::new()));
 
     let env = env_override(jo(vec![
-        ("BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID", Value::empty_map()),
-        ("BLUEFINPAYCONEX_TEST_LIVE", Value::str("FALSE")),
-        ("BLUEFINPAYCONEX_APIKEY", Value::str("NONE")),
+        ("BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID", Value::empty_map()),
+        ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
+        ("BLUEFIN_PAYCONEX_APIKEY", Value::str("NONE")),
     ]));
 
-    let live = getp(&env, "BLUEFINPAYCONEX_TEST_LIVE") == Value::str("TRUE");
+    let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
 
     if live {
-        let client = BluefinPayconexSDK::new(jo(vec![("apikey", getp(&env, "BLUEFINPAYCONEX_APIKEY"))]));
-        let idmap = match to_map(&getp(&env, "BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID")) {
+        let client = BluefinPayconexSDK::new(jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]));
+        let idmap = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID")) {
             Value::Map(m) => Value::Map(m),
             _ => Value::empty_map(),
         };

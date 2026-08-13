@@ -41,7 +41,7 @@ fn account_updater_subscription_with_result_entity_basic() {
     // The basic flow consumes synthetic IDs from the fixture. In live mode
     // without an *_ENTID env override, those IDs hit the live API and 4xx.
     if setup.synthetic_only {
-        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live");
+        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live");
         return;
     }
     let client = setup.client.clone();
@@ -57,7 +57,7 @@ fn account_updater_subscription_with_result_entity_basic() {
     let account_updater_subscription_with_result_ref01_data_result = account_updater_subscription_with_result_ref01_ent
         .create(account_updater_subscription_with_result_ref01_data.clone(), Value::Noval)
         .expect("create failed");
-    let account_updater_subscription_with_result_ref01_data = to_map(&account_updater_subscription_with_result_ref01_data_result);
+    let account_updater_subscription_with_result_ref01_data = to_map(&account_updater_subscription_with_result_ref01_data_result.data(None));
     assert!(
         matches!(account_updater_subscription_with_result_ref01_data, Value::Map(_)),
         "expected create result to be a map"
@@ -72,7 +72,7 @@ fn account_updater_subscription_with_result_entity_basic() {
     setp(&account_updater_subscription_with_result_ref01_data_up0_up, "id", getp(&account_updater_subscription_with_result_ref01_data, "id"));
     setp(&account_updater_subscription_with_result_ref01_data_up0_up, "account_id", getp(&setup.idmap, "account_id"));
 
-    let account_updater_subscription_with_result_ref01_markdef_up0_name = "created_at";
+    let account_updater_subscription_with_result_ref01_markdef_up0_name = "createdAt";
     let account_updater_subscription_with_result_ref01_markdef_up0_value = format!("Mark01-account_updater_subscription_with_result_ref01_{}", setup.now);
     setp(
         &account_updater_subscription_with_result_ref01_data_up0_up,
@@ -83,7 +83,7 @@ fn account_updater_subscription_with_result_entity_basic() {
     let account_updater_subscription_with_result_ref01_resdata_up0_result = account_updater_subscription_with_result_ref01_ent
         .update(account_updater_subscription_with_result_ref01_data_up0_up.clone(), Value::Noval)
         .expect("update failed");
-    let account_updater_subscription_with_result_ref01_resdata_up0 = to_map(&account_updater_subscription_with_result_ref01_resdata_up0_result);
+    let account_updater_subscription_with_result_ref01_resdata_up0 = to_map(&account_updater_subscription_with_result_ref01_resdata_up0_result.data(None));
     assert!(
         matches!(account_updater_subscription_with_result_ref01_resdata_up0, Value::Map(_)),
         "expected update result to be a map"
@@ -105,7 +105,7 @@ fn account_updater_subscription_with_result_entity_basic() {
     let account_updater_subscription_with_result_ref01_data_dt0_loaded = account_updater_subscription_with_result_ref01_ent
         .load(account_updater_subscription_with_result_ref01_match_dt0.clone(), Value::Noval)
         .expect("load failed");
-    let account_updater_subscription_with_result_ref01_data_dt0_load_result = to_map(&account_updater_subscription_with_result_ref01_data_dt0_loaded);
+    let account_updater_subscription_with_result_ref01_data_dt0_load_result = to_map(&account_updater_subscription_with_result_ref01_data_dt0_loaded.data(None));
     assert!(
         matches!(account_updater_subscription_with_result_ref01_data_dt0_load_result, Value::Map(_)),
         "expected load result to be a map"
@@ -162,18 +162,18 @@ fn account_updater_subscription_with_result_basic_setup(extra: Value) -> EntityT
     // Detect ENTID env override before env_override consumes it. When live
     // mode is on without a real override, the basic test runs against
     // synthetic IDs from the fixture and 4xx's.
-    let entid_env_raw = std::env::var("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID").unwrap_or_default();
+    let entid_env_raw = std::env::var("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID").unwrap_or_default();
     let idmap_overridden =
         !entid_env_raw.trim().is_empty() && entid_env_raw.trim().starts_with('{');
 
     let env = env_override(jo(vec![
-        ("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID", idmap.clone()),
-        ("BLUEFINPAYCONEX_TEST_LIVE", Value::str("FALSE")),
-        ("BLUEFINPAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
-        ("BLUEFINPAYCONEX_APIKEY", Value::str("NONE")),
+        ("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID", idmap.clone()),
+        ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
+        ("BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
+        ("BLUEFIN_PAYCONEX_APIKEY", Value::str("NONE")),
     ]));
 
-    let idmap_resolved = match to_map(&getp(&env, "BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID")) {
+    let idmap_resolved = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID")) {
         Value::Map(m) => Value::Map(m),
         _ => to_map(&idmap),
     };
@@ -184,11 +184,11 @@ fn account_updater_subscription_with_result_basic_setup(extra: Value) -> EntityT
         setp(&idmap_resolved, "account_id", aliased);
     }
 
-    let live = getp(&env, "BLUEFINPAYCONEX_TEST_LIVE") == Value::str("TRUE");
+    let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
 
     let client = if live {
         let merged = vs::merge(
-            &ja(vec![jo(vec![("apikey", getp(&env, "BLUEFINPAYCONEX_APIKEY"))]), extra]),
+            &ja(vec![jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]), extra]),
             None,
         );
         BluefinPayconexSDK::new(to_map(&merged))
@@ -201,7 +201,7 @@ fn account_updater_subscription_with_result_basic_setup(extra: Value) -> EntityT
         data: entity_data,
         idmap: idmap_resolved,
         env: env.clone(),
-        explain: getp(&env, "BLUEFINPAYCONEX_TEST_EXPLAIN") == Value::str("TRUE"),
+        explain: getp(&env, "BLUEFIN_PAYCONEX_TEST_EXPLAIN") == Value::str("TRUE"),
         live,
         synthetic_only: live && !idmap_overridden,
         now: now_ms(),

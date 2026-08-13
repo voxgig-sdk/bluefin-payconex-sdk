@@ -43,7 +43,7 @@ object AccountUpdaterScheduleWithResultEntityTest {
       accountUpdaterScheduleWithResultRef01Data.put("account_id", idmap.get("account01"))
       accountUpdaterScheduleWithResultRef01Data.put("schedule_id", idmap.get("schedule01"))
       val accountUpdaterScheduleWithResultRef01DataResult = accountUpdaterScheduleWithResultRef01Ent.create(accountUpdaterScheduleWithResultRef01Data, null)
-      accountUpdaterScheduleWithResultRef01Data = Helpers.toMapAny(accountUpdaterScheduleWithResultRef01DataResult)
+      accountUpdaterScheduleWithResultRef01Data = Helpers.toMapAny(accountUpdaterScheduleWithResultRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("account_updater_schedule_with_result.create.map", accountUpdaterScheduleWithResultRef01Data != null, "expected create result to be a map")
       rep.check("account_updater_schedule_with_result.create.id", accountUpdaterScheduleWithResultRef01Data != null && accountUpdaterScheduleWithResultRef01Data.get("id") != null, "expected created entity to have an id")
 

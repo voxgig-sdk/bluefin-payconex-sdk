@@ -31,7 +31,14 @@ defmodule BluefinPayconex.ListApiKeyScopesEntryEntityTest do
   test "should list records" do
     sdk = mk_sdk()
     ent = BluefinPayconex.list_api_key_scopes_entry(sdk)
+    # The op resolves to one ENTITY per record; the record is reached with
+    # data_get. See AGENTS.md "Entity operations return ENTITIES".
     result = BluefinPayconex.Entity.ListApiKeyScopesEntry.list(ent, S.jm([]))
     assert S.islist(result)
+    if S.size(result) > 0 do
+      Enum.each(0..(S.size(result) - 1), fn i ->
+        assert S.ismap(BluefinPayconex.EntityBase.data_get(S.getelem(result, i)))
+      end)
+    end
   end
 end

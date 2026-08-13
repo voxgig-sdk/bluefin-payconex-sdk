@@ -308,10 +308,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -321,18 +321,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -342,15 +343,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -360,17 +361,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -380,14 +381,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -398,10 +399,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -411,16 +412,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -448,12 +450,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -472,11 +474,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -493,10 +495,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -532,15 +534,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -550,16 +552,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -571,10 +573,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -584,17 +586,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -646,10 +648,10 @@ Create an instance: `(def account_updater_schedule (api/account_updater_schedule
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `boolean` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `vector` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `tokens` | `vector` |  |
 
 #### Example: Create
 
@@ -658,6 +660,8 @@ Create an instance: `(def account_updater_schedule (api/account_updater_schedule
   (e-account_updater_schedule/create (api/account_updater_schedule client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "periodId" "example_periodId"  ;; string
+      "tokens" (vs/jt)  ;; vector
       )
     nil))
 ```
@@ -678,18 +682,19 @@ Create an instance: `(def account_updater_schedule_with_result (api/account_upda
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `vector` |  |
-| `created_at` | `string` |  |
+| `cards` | `vector` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `expiry` | `string` |  |
 | `id` | `string` |  |
-| `most_recent_update` | `map` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `vector` |  |
+| `mostRecentUpdate` | `map` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `token` | `string` |  |
+| `tokens` | `vector` |  |
 | `type` | `string` |  |
-| `updated_at` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: List
 
@@ -704,6 +709,14 @@ Create an instance: `(def account_updater_schedule_with_result (api/account_upda
   (e-account_updater_schedule_with_result/create (api/account_updater_schedule_with_result client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "cards" (vs/jt)  ;; vector
+      "createdAt" "example_createdAt"  ;; string
+      "id" "example_id"  ;; string
+      "periodId" "example_periodId"  ;; string
+      "token" "example_token"  ;; string
+      "tokens" (vs/jt)  ;; vector
+      "type" "example_type"  ;; string
+      "updatedAt" "example_updatedAt"  ;; string
       )
     nil))
 ```
@@ -725,15 +738,15 @@ Create an instance: `(def account_updater_subscription_with_result (api/account_
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `string` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `id` | `string` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `record` | `vector` |  |
-| `response_format` | `string` |  |
-| `template_ref` | `string` |  |
-| `updated_at` | `string` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `records` | `vector` |  |
+| `responseFormat` | `string` |  |
+| `templateRef` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -768,17 +781,17 @@ Create an instance: `(def account_updater_update (api/account_updater_update cli
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` |  |
+| `accountUpdaterScheduleRecordId` | `string` |  |
 | `format` | `string` |  |
 | `id` | `string` |  |
-| `new_expiry` | `string` |  |
-| `new_token` | `string` |  |
-| `old_expiry` | `string` |  |
-| `old_token` | `string` |  |
-| `recurring_schedule` | `vector` |  |
+| `newExpiry` | `string` |  |
+| `newToken` | `string` |  |
+| `oldExpiry` | `string` |  |
+| `oldToken` | `string` |  |
+| `recurringSchedules` | `vector` |  |
 | `status` | `string` |  |
-| `update_id` | `string` |  |
-| `updated_at` | `string` |  |
+| `updateId` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -805,14 +818,14 @@ Create an instance: `(def api_key (api/api_key client nil))`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `vector` |  |
+| `accounts` | `vector` |  |
 | `enabled` | `boolean` |  |
-| `expires_at` | `string` |  |
-| `expires_in` | `string` |  |
+| `expiresAt` | `string` |  |
+| `expiresIn` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
-| `method` | `vector` |  |
-| `scope` | `vector` |  |
+| `methods` | `vector` |  |
+| `scopes` | `vector` |  |
 | `secret` | `string` |  |
 
 #### Example: Load
@@ -854,10 +867,10 @@ Create an instance: `(def apple_pay_merchant_detail (api/apple_pay_merchant_deta
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `vector` |  |
-| `merchant_url` | `string` |  |
-| `partner_merchant_name` | `string` |  |
-| `payconex_account_id` | `string` |  |
+| `domains` | `vector` |  |
+| `merchantUrl` | `string` |  |
+| `partnerMerchantName` | `string` |  |
+| `payconexAccountId` | `string` |  |
 
 #### Example: List
 
@@ -872,6 +885,9 @@ Create an instance: `(def apple_pay_merchant_detail (api/apple_pay_merchant_deta
   (e-apple_pay_merchant_detail/create (api/apple_pay_merchant_detail client nil)
     (vs/jm
       "account_id" 1  ;; long
+      "domains" (vs/jt)  ;; vector
+      "merchantUrl" "example_merchantUrl"  ;; string
+      "payconexAccountId" "example_payconexAccountId"  ;; string
       )
     nil))
 ```
@@ -891,16 +907,17 @@ Create an instance: `(def apple_pay_session (api/apple_pay_session client nil))`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `string` |  |
 | `display_name` | `string` |  |
-| `domain_name` | `string` |  |
-| `epoch_timestamp` | `long` |  |
-| `expires_at` | `long` |  |
-| `merchant_identifier` | `string` |  |
-| `merchant_session_identifier` | `string` |  |
+| `domainName` | `string` |  |
+| `epochTimestamp` | `long` |  |
+| `expiresAt` | `long` |  |
+| `merchantIdentifier` | `string` |  |
+| `merchantSessionIdentifier` | `string` |  |
 | `nonce` | `long` |  |
-| `operational_analytics_identifier` | `string` |  |
+| `operationalAnalyticsIdentifier` | `string` |  |
 | `referrer` | `string` |  |
-| `retry` | `long` |  |
+| `retries` | `long` |  |
 | `signature` | `string` |  |
 
 #### Example: Create
@@ -910,6 +927,7 @@ Create an instance: `(def apple_pay_session (api/apple_pay_session client nil))`
   (e-apple_pay_session/create (api/apple_pay_session client nil)
     (vs/jm
       "account_id" 1  ;; long
+      "referrer" "example_referrer"  ;; string
       )
     nil))
 ```
@@ -980,12 +998,12 @@ Create an instance: `(def i_frame_create_instance (api/i_frame_create_instance c
 | `amount` | `string` |  |
 | `currency` | `string` |  |
 | `customer` | `map` |  |
-| `initialize_transaction` | `boolean` |  |
+| `initializeTransaction` | `boolean` |  |
 | `label` | `string` |  |
 | `language` | `string` |  |
 | `reference` | `string` |  |
 | `timeout` | `double` |  |
-| `token` | `vector` |  |
+| `tokens` | `vector` |  |
 
 #### Example: Create
 
@@ -995,6 +1013,7 @@ Create an instance: `(def i_frame_create_instance (api/i_frame_create_instance c
     (vs/jm
       "account_id" "example_account_id"  ;; string
       "payment_iframe_id" "example_payment_iframe_id"  ;; string
+      "label" "example_label"  ;; string
       )
     nil))
 ```
@@ -1034,11 +1053,11 @@ Create an instance: `(def iframe (api/iframe client nil))`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `map` |  |
-| `allowed_parent_domain` | `vector` |  |
-| `allowed_payment_method` | `vector` |  |
-| `card_setting` | `map` |  |
-| `click_to_pay_setting` | `map` |  |
+| `achSettings` | `map` |  |
+| `allowedParentDomains` | `vector` |  |
+| `allowedPaymentMethods` | `vector` |  |
+| `cardSettings` | `map` |  |
+| `clickToPaySettings` | `map` |  |
 | `currency` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
@@ -1064,6 +1083,9 @@ Create an instance: `(def iframe (api/iframe client nil))`
   (e-iframe/create (api/iframe client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "allowedParentDomains" (vs/jt)  ;; vector
+      "allowedPaymentMethods" (vs/jt)  ;; vector
+      "label" "example_label"  ;; string
       )
     nil))
 ```
@@ -1085,10 +1107,10 @@ Create an instance: `(def init (api/init client nil))`
 | --- | --- | --- |
 | `customer` | `map` |  |
 | `description` | `string` |  |
-| `item` | `vector` |  |
+| `items` | `vector` |  |
 | `level2` | `map` |  |
 | `level3` | `map` |  |
-| `shipping_address` | `map` |  |
+| `shippingAddress` | `map` |  |
 | `trace` | `map` |  |
 
 #### Example: Create
@@ -1098,6 +1120,7 @@ Create an instance: `(def init (api/init client nil))`
   (e-init/create (api/init client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "shippingAddress" (vs/jm)  ;; map
       )
     nil))
 ```
@@ -1157,15 +1180,15 @@ Create an instance: `(def three_d_secure_auth (api/three_d_secure_auth client ni
 | --- | --- | --- |
 | `browser` | `map` |  |
 | `card` | `map` |  |
-| `challenge` | `map` |  |
 | `customer` | `map` |  |
+| `form` | `any` |  |
 | `purchase` | `map` |  |
-| `server_transaction_id` | `string` |  |
+| `responseCode` | `string` |  |
+| `responseMessage` | `string` |  |
 | `shipping` | `map` |  |
-| `status` | `string` |  |
-| `three_d_secure_challenge_indicator` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureChallengeIndicator` | `string` |  |
 | `trace` | `map` |  |
+| `transactionID` | `string` |  |
 
 #### Example: Create
 
@@ -1175,6 +1198,10 @@ Create an instance: `(def three_d_secure_auth (api/three_d_secure_auth client ni
     (vs/jm
       "3_d_id" "example_3_d_id"  ;; string
       "account_id" "example_account_id"  ;; string
+      "browser" (vs/jm)  ;; map
+      "card" (vs/jm)  ;; map
+      "purchase" (vs/jm)  ;; map
+      "shipping" (vs/jm)  ;; map
       )
     nil))
 ```
@@ -1194,16 +1221,16 @@ Create an instance: `(def three_d_secure_browser_init (api/three_d_secure_browse
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `string` |  |
-| `acs_url` | `string` |  |
+| `acsResultUrl` | `string` |  |
+| `acsUrl` | `string` |  |
 | `cvv` | `string` |  |
 | `expiry` | `string` |  |
 | `pan` | `string` |  |
-| `payment_details_reference` | `string` |  |
-| `server_transaction_id` | `string` |  |
+| `paymentDetailsReference` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure_data` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureData` | `string` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Create
 
@@ -1212,6 +1239,8 @@ Create an instance: `(def three_d_secure_browser_init (api/three_d_secure_browse
   (e-three_d_secure_browser_init/create (api/three_d_secure_browser_init client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "expiry" "example_expiry"  ;; string
+      "pan" "example_pan"  ;; string
       )
     nil))
 ```
@@ -1233,10 +1262,10 @@ Create an instance: `(def three_d_secure_status (api/three_d_secure_status clien
 | --- | --- | --- |
 | `error` | `map` |  |
 | `info` | `map` |  |
-| `server_transaction_id` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure` | `map` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecure` | `map` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Load
 
@@ -1260,17 +1289,17 @@ Create an instance: `(def transaction_detail (api/transaction_detail client nil)
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `map` |  |
+| `amounts` | `map` |  |
 | `auth` | `map` |  |
 | `card` | `map` |  |
 | `customer` | `map` |  |
 | `description` | `string` |  |
 | `id` | `string` |  |
-| `item` | `vector` |  |
+| `items` | `vector` |  |
 | `level2` | `map` |  |
 | `level3` | `map` |  |
-| `override` | `map` |  |
-| `shipping_address` | `map` |  |
+| `overrides` | `map` |  |
+| `shippingAddress` | `map` |  |
 | `status` | `string` |  |
 | `timestamp` | `string` |  |
 | `trace` | `map` |  |
@@ -1323,6 +1352,8 @@ Create an instance: `(def webhook (api/webhook client nil))`
   (e-webhook/create (api/webhook client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "event" "example_event"  ;; string
+      "url" "example_url"  ;; string
       )
     nil))
 ```

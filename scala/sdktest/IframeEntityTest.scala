@@ -43,7 +43,7 @@ object IframeEntityTest {
           Struct.getpath(entityData, "new.iframe"), "iframe_ref01"))
       iframeRef01Data.put("account_id", idmap.get("account01"))
       val iframeRef01DataResult = iframeRef01Ent.create(iframeRef01Data, null)
-      iframeRef01Data = Helpers.toMapAny(iframeRef01DataResult)
+      iframeRef01Data = Helpers.toMapAny(iframeRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("iframe.create.map", iframeRef01Data != null, "expected create result to be a map")
       rep.check("iframe.create.id", iframeRef01Data != null && iframeRef01Data.get("id") != null, "expected created entity to have an id")
 
@@ -65,7 +65,7 @@ object IframeEntityTest {
       val iframeRef01MarkdefUp0Value = "Mark01-iframe_ref01_" + now
       iframeRef01DataUp0Up.put(iframeRef01MarkdefUp0Name, iframeRef01MarkdefUp0Value)
       val iframeRef01ResdataUp0Result = iframeRef01Ent.update(iframeRef01DataUp0Up, null)
-      val iframeRef01ResdataUp0 = Helpers.toMapAny(iframeRef01ResdataUp0Result)
+      val iframeRef01ResdataUp0 = Helpers.toMapAny(iframeRef01ResdataUp0Result match { case e: SdkEntity => e.data(); case o => o })
       rep.check("iframe.update.map", iframeRef01ResdataUp0 != null, "expected update result to be a map")
       rep.eq("iframe.update.id", iframeRef01DataUp0Up.get("id"), iframeRef01ResdataUp0.get("id"))
       rep.eq("iframe.update.mark", iframeRef01MarkdefUp0Value, iframeRef01ResdataUp0.get(iframeRef01MarkdefUp0Name))
@@ -74,7 +74,7 @@ object IframeEntityTest {
       val iframeRef01MatchDt0 = new LinkedHashMap[String, Object]()
       iframeRef01MatchDt0.put("id", iframeRef01Data.get("id"))
       val iframeRef01DataDt0Loaded = iframeRef01Ent.load(iframeRef01MatchDt0, null)
-      val iframeRef01DataDt0LoadResult = Helpers.toMapAny(iframeRef01DataDt0Loaded)
+      val iframeRef01DataDt0LoadResult = Helpers.toMapAny(iframeRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("iframe.load.map", iframeRef01DataDt0LoadResult != null, "expected load result to be a map")
       rep.eq("iframe.load.id", iframeRef01Data.get("id"), iframeRef01DataDt0LoadResult.get("id"))
     }

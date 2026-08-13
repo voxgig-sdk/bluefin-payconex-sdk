@@ -6,12 +6,12 @@ main: kit: entity: three_d_secure_browser_init: {
 
   fields: [
     {
-      name: "acs_result_url"
+      name: "acsResultUrl"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "acs_url"
+      name: "acsUrl"
       req: false
       type: "`$STRING`"
     }
@@ -31,12 +31,12 @@ main: kit: entity: three_d_secure_browser_init: {
       type: "`$STRING`"
     }
     {
-      name: "payment_details_reference"
+      name: "paymentDetailsReference"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "server_transaction_id"
+      name: "serverTransactionID"
       req: false
       type: "`$STRING`"
     }
@@ -46,12 +46,12 @@ main: kit: entity: three_d_secure_browser_init: {
       type: "`$STRING`"
     }
     {
-      name: "three_d_secure_data"
+      name: "threeDSecureData"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "three_d_secure_id"
+      name: "threeDSecureId"
       req: false
       type: "`$STRING`"
     }

@@ -16,14 +16,14 @@ main: kit: entity: three_d_secure_auth: {
       type: "`$OBJECT`"
     }
     {
-      name: "challenge"
+      name: "customer"
       req: false
       type: "`$OBJECT`"
     }
     {
-      name: "customer"
+      name: "form"
       req: false
-      type: "`$OBJECT`"
+      type: "`$ANY`"
     }
     {
       name: "purchase"
@@ -31,7 +31,12 @@ main: kit: entity: three_d_secure_auth: {
       type: "`$OBJECT`"
     }
     {
-      name: "server_transaction_id"
+      name: "responseCode"
+      req: false
+      type: "`$STRING`"
+    }
+    {
+      name: "responseMessage"
       req: false
       type: "`$STRING`"
     }
@@ -41,17 +46,7 @@ main: kit: entity: three_d_secure_auth: {
       type: "`$OBJECT`"
     }
     {
-      name: "status"
-      req: false
-      type: "`$STRING`"
-    }
-    {
-      name: "three_d_secure_challenge_indicator"
-      req: false
-      type: "`$STRING`"
-    }
-    {
-      name: "three_d_secure_id"
+      name: "threeDSecureChallengeIndicator"
       req: false
       type: "`$STRING`"
     }
@@ -59,6 +54,11 @@ main: kit: entity: three_d_secure_auth: {
       name: "trace"
       req: false
       type: "`$OBJECT`"
+    }
+    {
+      name: "transactionID"
+      req: false
+      type: "`$STRING`"
     }
   ]
 

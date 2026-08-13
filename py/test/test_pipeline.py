@@ -16,11 +16,11 @@
 import pytest
 
 from bluefinpayconex_sdk import BluefinPayconexSDK
-from core.error import BluefinPayconexError
-from core.result import BluefinPayconexResult
-from core.response import BluefinPayconexResponse
-from core.spec import BluefinPayconexSpec
-from feature.base_feature import BluefinPayconexBaseFeature
+from bluefinpayconex_sdk.core.error import BluefinPayconexError
+from bluefinpayconex_sdk.core.result import BluefinPayconexResult
+from bluefinpayconex_sdk.core.response import BluefinPayconexResponse
+from bluefinpayconex_sdk.core.spec import BluefinPayconexSpec
+from bluefinpayconex_sdk.feature.base_feature import BluefinPayconexBaseFeature
 
 
 def _client():

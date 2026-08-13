@@ -73,19 +73,19 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
   final calls = <Map<String, dynamic>>[];
 
   final env = envOverride({
-    'BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID': <String, dynamic>{},
-    'BLUEFINPAYCONEX_TEST_LIVE': 'FALSE',
-    'BLUEFINPAYCONEX_APIKEY': 'NONE',
+    'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID': <String, dynamic>{},
+    'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
+    'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
   });
 
-  final live = 'TRUE' == env['BLUEFINPAYCONEX_TEST_LIVE'];
+  final live = 'TRUE' == env['BLUEFIN_PAYCONEX_TEST_LIVE'];
 
   if (live) {
     final client = BluefinPayconexSDK({
-      'apikey': env['BLUEFINPAYCONEX_APIKEY'],
+      'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
     });
 
-    dynamic idmap = env['BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID'];
+    dynamic idmap = env['BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID'];
     if (idmap is String && idmap.startsWith('{')) {
       idmap = jsonDecode(idmap);
     }

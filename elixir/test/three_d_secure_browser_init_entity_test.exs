@@ -31,7 +31,8 @@ defmodule BluefinPayconex.ThreeDSecureBrowserInitEntityTest do
   test "should create then read back" do
     sdk = BluefinPayconex.test(S.jm(["entity", S.jm(["three_d_secure_browser_init", S.jm([])])]))
     ent = BluefinPayconex.three_d_secure_browser_init(sdk)
-    made = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(ent, S.jm(["name", "test-create"]))
+    created = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(ent, S.jm(["name", "test-create"]))
+    made = BluefinPayconex.EntityBase.data_get(created)
     assert S.ismap(made)
     assert S.getprop(made, "id") != nil
   end

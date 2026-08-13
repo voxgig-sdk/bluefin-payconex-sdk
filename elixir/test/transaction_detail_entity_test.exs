@@ -34,7 +34,8 @@ defmodule BluefinPayconex.TransactionDetailEntityTest do
     if id != nil do
       sdk = mk_sdk()
       ent = BluefinPayconex.transaction_detail(sdk)
-      rec = BluefinPayconex.Entity.TransactionDetail.load(ent, S.jm(["id", id]))
+      loaded = BluefinPayconex.Entity.TransactionDetail.load(ent, S.jm(["id", id]))
+      rec = BluefinPayconex.EntityBase.data_get(loaded)
       assert S.ismap(rec)
       assert S.getprop(rec, "id") == id
     end

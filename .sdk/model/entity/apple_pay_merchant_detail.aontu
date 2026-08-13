@@ -6,12 +6,12 @@ main: kit: entity: apple_pay_merchant_detail: {
 
   fields: [
     {
-      name: "domain"
+      name: "domains"
       req: true
       type: "`$ARRAY`"
     }
     {
-      name: "merchant_url"
+      name: "merchantUrl"
       op: {
         create: {
           req: false
@@ -22,12 +22,12 @@ main: kit: entity: apple_pay_merchant_detail: {
       type: "`$STRING`"
     }
     {
-      name: "partner_merchant_name"
+      name: "partnerMerchantName"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "payconex_account_id"
+      name: "payconexAccountId"
       req: true
       type: "`$STRING`"
     }

@@ -26,8 +26,8 @@ import {
 describe('PaymentIframeEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()

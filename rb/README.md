@@ -38,7 +38,7 @@ AccountUpdaterSubscriptionWithResult is nested under account, so provide the `ac
 
 ```ruby
 begin
-  # load returns the bare AccountUpdaterSubscriptionWithResult record (raises on error).
+  # load returns the ENTITY — call data_get for the AccountUpdaterSubscriptionWithResult record (raises on error).
   accountupdatersubscriptionwithresult = client.AccountUpdaterSubscriptionWithResult.load({ "account_id" => "example_account_id", "subscription_id" => "example_subscription_id" })
   puts accountupdatersubscriptionwithresult
 rescue => err
@@ -128,7 +128,8 @@ Create a mock client for unit testing — no server required:
 ```ruby
 client = BluefinPayconexSDK.test
 
-# Entity ops return the bare mock record (raises on error).
+# Entity ops return the ENTITY (raises on error);
+# call data_get for the mock record.
 threedsecurestatus = client.ThreeDSecureStatus.load({ "3_d_id" => "example", "account_id" => "example" })
 puts threedsecurestatus
 ```
@@ -280,10 +281,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -293,18 +294,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -314,15 +316,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -332,17 +334,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -352,14 +354,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -370,10 +372,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -383,16 +385,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -420,12 +423,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -444,11 +447,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -465,10 +468,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -504,15 +507,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -522,16 +525,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -543,10 +546,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -556,17 +559,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -618,16 +621,18 @@ Create an instance: `account_updater_schedule = client.AccountUpdaterSchedule`
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `Boolean` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `Array` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `tokens` | `Array` |  |
 
 #### Example: Create
 
 ```ruby
 account_updater_schedule = client.AccountUpdaterSchedule.create({
   "account_id" => "example_account_id", # String
+  "periodId" => "example_periodId", # String
+  "tokens" => [], # Array
 })
 ```
 
@@ -647,18 +652,19 @@ Create an instance: `account_updater_schedule_with_result = client.AccountUpdate
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `Array` |  |
-| `created_at` | `String` |  |
+| `cards` | `Array` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `Boolean` |  |
 | `expiry` | `String` |  |
 | `id` | `String` |  |
-| `most_recent_update` | `Hash` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `Array` |  |
+| `mostRecentUpdate` | `Hash` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `token` | `String` |  |
+| `tokens` | `Array` |  |
 | `type` | `String` |  |
-| `updated_at` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: List
 
@@ -672,6 +678,14 @@ account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult.
 ```ruby
 account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult.create({
   "account_id" => "example_account_id", # String
+  "cards" => [], # Array
+  "createdAt" => "example_createdAt", # String
+  "id" => "example_id", # String
+  "periodId" => "example_periodId", # String
+  "token" => "example_token", # String
+  "tokens" => [], # Array
+  "type" => "example_type", # String
+  "updatedAt" => "example_updatedAt", # String
 })
 ```
 
@@ -692,20 +706,20 @@ Create an instance: `account_updater_subscription_with_result = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `String` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `Boolean` |  |
 | `id` | `String` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `record` | `Array` |  |
-| `response_format` | `String` |  |
-| `template_ref` | `String` |  |
-| `updated_at` | `String` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `records` | `Array` |  |
+| `responseFormat` | `String` |  |
+| `templateRef` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
 ```ruby
-# load returns the bare AccountUpdaterSubscriptionWithResult record (raises on error).
+# load returns the ENTITY — call data_get for the AccountUpdaterSubscriptionWithResult record (raises on error).
 account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWithResult.load({ "account_id" => "account_id", "subscription_id" => "subscription_id" })
 ```
 
@@ -733,22 +747,22 @@ Create an instance: `account_updater_update = client.AccountUpdaterUpdate`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` |  |
+| `accountUpdaterScheduleRecordId` | `String` |  |
 | `format` | `String` |  |
 | `id` | `String` |  |
-| `new_expiry` | `String` |  |
-| `new_token` | `String` |  |
-| `old_expiry` | `String` |  |
-| `old_token` | `String` |  |
-| `recurring_schedule` | `Array` |  |
+| `newExpiry` | `String` |  |
+| `newToken` | `String` |  |
+| `oldExpiry` | `String` |  |
+| `oldToken` | `String` |  |
+| `recurringSchedules` | `Array` |  |
 | `status` | `String` |  |
-| `update_id` | `String` |  |
-| `updated_at` | `String` |  |
+| `updateId` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
 ```ruby
-# load returns the bare AccountUpdaterUpdate record (raises on error).
+# load returns the ENTITY — call data_get for the AccountUpdaterUpdate record (raises on error).
 account_updater_update = client.AccountUpdaterUpdate.load({ "id" => "account_updater_update_id", "account_id" => "account_id" })
 ```
 
@@ -771,20 +785,20 @@ Create an instance: `api_key = client.ApiKey`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `Array` |  |
+| `accounts` | `Array` |  |
 | `enabled` | `Boolean` |  |
-| `expires_at` | `String` |  |
-| `expires_in` | `String` |  |
+| `expiresAt` | `String` |  |
+| `expiresIn` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
-| `method` | `Array` |  |
-| `scope` | `Array` |  |
+| `methods` | `Array` |  |
+| `scopes` | `Array` |  |
 | `secret` | `String` |  |
 
 #### Example: Load
 
 ```ruby
-# load returns the bare ApiKey record (raises on error).
+# load returns the ENTITY — call data_get for the ApiKey record (raises on error).
 api_key = client.ApiKey.load({ "id" => "api_key_id", "account_id" => "account_id" })
 ```
 
@@ -819,10 +833,10 @@ Create an instance: `apple_pay_merchant_detail = client.ApplePayMerchantDetail`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `Array` |  |
-| `merchant_url` | `String` |  |
-| `partner_merchant_name` | `String` |  |
-| `payconex_account_id` | `String` |  |
+| `domains` | `Array` |  |
+| `merchantUrl` | `String` |  |
+| `partnerMerchantName` | `String` |  |
+| `payconexAccountId` | `String` |  |
 
 #### Example: List
 
@@ -836,6 +850,9 @@ apple_pay_merchant_details = client.ApplePayMerchantDetail.list
 ```ruby
 apple_pay_merchant_detail = client.ApplePayMerchantDetail.create({
   "account_id" => 1, # Integer
+  "domains" => [], # Array
+  "merchantUrl" => "example_merchantUrl", # String
+  "payconexAccountId" => "example_payconexAccountId", # String
 })
 ```
 
@@ -854,16 +871,17 @@ Create an instance: `apple_pay_session = client.ApplePaySession`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `String` |  |
 | `display_name` | `String` |  |
-| `domain_name` | `String` |  |
-| `epoch_timestamp` | `Integer` |  |
-| `expires_at` | `Integer` |  |
-| `merchant_identifier` | `String` |  |
-| `merchant_session_identifier` | `String` |  |
+| `domainName` | `String` |  |
+| `epochTimestamp` | `Integer` |  |
+| `expiresAt` | `Integer` |  |
+| `merchantIdentifier` | `String` |  |
+| `merchantSessionIdentifier` | `String` |  |
 | `nonce` | `Integer` |  |
-| `operational_analytics_identifier` | `String` |  |
+| `operationalAnalyticsIdentifier` | `String` |  |
 | `referrer` | `String` |  |
-| `retry` | `Integer` |  |
+| `retries` | `Integer` |  |
 | `signature` | `String` |  |
 
 #### Example: Create
@@ -871,6 +889,7 @@ Create an instance: `apple_pay_session = client.ApplePaySession`
 ```ruby
 apple_pay_session = client.ApplePaySession.create({
   "account_id" => 1, # Integer
+  "referrer" => "example_referrer", # String
 })
 ```
 
@@ -902,7 +921,7 @@ Create an instance: `dynamic_descriptor = client.DynamicDescriptor`
 #### Example: Load
 
 ```ruby
-# load returns the bare DynamicDescriptor record (raises on error).
+# load returns the ENTITY — call data_get for the DynamicDescriptor record (raises on error).
 dynamic_descriptor = client.DynamicDescriptor.load({ "id" => "dynamic_descriptor_id", "account_id" => "account_id" })
 ```
 
@@ -939,12 +958,12 @@ Create an instance: `i_frame_create_instance = client.IFrameCreateInstance`
 | `amount` | `String` |  |
 | `currency` | `String` |  |
 | `customer` | `Hash` |  |
-| `initialize_transaction` | `Boolean` |  |
+| `initializeTransaction` | `Boolean` |  |
 | `label` | `String` |  |
 | `language` | `String` |  |
 | `reference` | `String` |  |
 | `timeout` | `Float` |  |
-| `token` | `Array` |  |
+| `tokens` | `Array` |  |
 
 #### Example: Create
 
@@ -952,6 +971,7 @@ Create an instance: `i_frame_create_instance = client.IFrameCreateInstance`
 i_frame_create_instance = client.IFrameCreateInstance.create({
   "account_id" => "example_account_id", # String
   "payment_iframe_id" => "example_payment_iframe_id", # String
+  "label" => "example_label", # String
 })
 ```
 
@@ -969,7 +989,7 @@ Create an instance: `i_frame_instance = client.IFrameInstance`
 #### Example: Load
 
 ```ruby
-# load returns the bare IFrameInstance record (raises on error).
+# load returns the ENTITY — call data_get for the IFrameInstance record (raises on error).
 i_frame_instance = client.IFrameInstance.load({ "id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id" })
 ```
 
@@ -991,11 +1011,11 @@ Create an instance: `iframe = client.Iframe`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `Hash` |  |
-| `allowed_parent_domain` | `Array` |  |
-| `allowed_payment_method` | `Array` |  |
-| `card_setting` | `Hash` |  |
-| `click_to_pay_setting` | `Hash` |  |
+| `achSettings` | `Hash` |  |
+| `allowedParentDomains` | `Array` |  |
+| `allowedPaymentMethods` | `Array` |  |
+| `cardSettings` | `Hash` |  |
+| `clickToPaySettings` | `Hash` |  |
 | `currency` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
@@ -1005,7 +1025,7 @@ Create an instance: `iframe = client.Iframe`
 #### Example: Load
 
 ```ruby
-# load returns the bare Iframe record (raises on error).
+# load returns the ENTITY — call data_get for the Iframe record (raises on error).
 iframe = client.Iframe.load({ "account_id" => "account_id", "iframe_id" => "iframe_id" })
 ```
 
@@ -1021,6 +1041,9 @@ iframes = client.Iframe.list
 ```ruby
 iframe = client.Iframe.create({
   "account_id" => "example_account_id", # String
+  "allowedParentDomains" => [], # Array
+  "allowedPaymentMethods" => [], # Array
+  "label" => "example_label", # String
 })
 ```
 
@@ -1041,10 +1064,10 @@ Create an instance: `init = client.Init`
 | --- | --- | --- |
 | `customer` | `Hash` |  |
 | `description` | `String` |  |
-| `item` | `Array` |  |
+| `items` | `Array` |  |
 | `level2` | `Hash` |  |
 | `level3` | `Hash` |  |
-| `shipping_address` | `Hash` |  |
+| `shippingAddress` | `Hash` |  |
 | `trace` | `Hash` |  |
 
 #### Example: Create
@@ -1052,6 +1075,7 @@ Create an instance: `init = client.Init`
 ```ruby
 init = client.Init.create({
   "account_id" => "example_account_id", # String
+  "shippingAddress" => {}, # Hash
 })
 ```
 
@@ -1111,15 +1135,15 @@ Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth`
 | --- | --- | --- |
 | `browser` | `Hash` |  |
 | `card` | `Hash` |  |
-| `challenge` | `Hash` |  |
 | `customer` | `Hash` |  |
+| `form` | `Object` |  |
 | `purchase` | `Hash` |  |
-| `server_transaction_id` | `String` |  |
+| `responseCode` | `String` |  |
+| `responseMessage` | `String` |  |
 | `shipping` | `Hash` |  |
-| `status` | `String` |  |
-| `three_d_secure_challenge_indicator` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureChallengeIndicator` | `String` |  |
 | `trace` | `Hash` |  |
+| `transactionID` | `String` |  |
 
 #### Example: Create
 
@@ -1127,6 +1151,10 @@ Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth`
 three_d_secure_auth = client.ThreeDSecureAuth.create({
   "3_d_id" => "example_3_d_id", # String
   "account_id" => "example_account_id", # String
+  "browser" => {}, # Hash
+  "card" => {}, # Hash
+  "purchase" => {}, # Hash
+  "shipping" => {}, # Hash
 })
 ```
 
@@ -1145,22 +1173,24 @@ Create an instance: `three_d_secure_browser_init = client.ThreeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `String` |  |
-| `acs_url` | `String` |  |
+| `acsResultUrl` | `String` |  |
+| `acsUrl` | `String` |  |
 | `cvv` | `String` |  |
 | `expiry` | `String` |  |
 | `pan` | `String` |  |
-| `payment_details_reference` | `String` |  |
-| `server_transaction_id` | `String` |  |
+| `paymentDetailsReference` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure_data` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureData` | `String` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Create
 
 ```ruby
 three_d_secure_browser_init = client.ThreeDSecureBrowserInit.create({
   "account_id" => "example_account_id", # String
+  "expiry" => "example_expiry", # String
+  "pan" => "example_pan", # String
 })
 ```
 
@@ -1181,15 +1211,15 @@ Create an instance: `three_d_secure_status = client.ThreeDSecureStatus`
 | --- | --- | --- |
 | `error` | `Hash` |  |
 | `info` | `Hash` |  |
-| `server_transaction_id` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure` | `Hash` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecure` | `Hash` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Load
 
 ```ruby
-# load returns the bare ThreeDSecureStatus record (raises on error).
+# load returns the ENTITY — call data_get for the ThreeDSecureStatus record (raises on error).
 three_d_secure_status = client.ThreeDSecureStatus.load({ "3_d_id" => "3_d_id", "account_id" => "account_id" })
 ```
 
@@ -1209,17 +1239,17 @@ Create an instance: `transaction_detail = client.TransactionDetail`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `Hash` |  |
+| `amounts` | `Hash` |  |
 | `auth` | `Hash` |  |
 | `card` | `Hash` |  |
 | `customer` | `Hash` |  |
 | `description` | `String` |  |
 | `id` | `String` |  |
-| `item` | `Array` |  |
+| `items` | `Array` |  |
 | `level2` | `Hash` |  |
 | `level3` | `Hash` |  |
-| `override` | `Hash` |  |
-| `shipping_address` | `Hash` |  |
+| `overrides` | `Hash` |  |
+| `shippingAddress` | `Hash` |  |
 | `status` | `String` |  |
 | `timestamp` | `String` |  |
 | `trace` | `Hash` |  |
@@ -1227,7 +1257,7 @@ Create an instance: `transaction_detail = client.TransactionDetail`
 #### Example: Load
 
 ```ruby
-# load returns the bare TransactionDetail record (raises on error).
+# load returns the ENTITY — call data_get for the TransactionDetail record (raises on error).
 transaction_detail = client.TransactionDetail.load({ "account_id" => "account_id", "transaction_id" => "transaction_id" })
 ```
 
@@ -1257,7 +1287,7 @@ Create an instance: `webhook = client.Webhook`
 #### Example: Load
 
 ```ruby
-# load returns the bare Webhook record (raises on error).
+# load returns the ENTITY — call data_get for the Webhook record (raises on error).
 webhook = client.Webhook.load({ "id" => "webhook_id", "account_id" => "account_id" })
 ```
 
@@ -1273,6 +1303,8 @@ webhooks = client.Webhook.list
 ```ruby
 webhook = client.Webhook.create({
   "account_id" => "example_account_id", # String
+  "event" => "example_event", # String
+  "url" => "example_url", # String
 })
 ```
 

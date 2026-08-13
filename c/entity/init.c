@@ -14,6 +14,8 @@ typedef struct init_entity {
   voxgig_value* data;     // Map
   voxgig_value* mtch;     // Map
   Context* entctx;
+  // Set once a successful `remove` resolves on this instance.
+  bool deleted;
 } init_entity;
 
 typedef void (*init_postdone_fn)(init_entity* self, Context* ctx);
@@ -24,11 +26,14 @@ static const char* init_get_name(Entity* e);
 static Entity* init_make(Entity* e);
 static voxgig_value* init_data(Entity* e, voxgig_value* args);
 static voxgig_value* init_matchv(Entity* e, voxgig_value* args);
-static voxgig_value* init_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* init_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* init_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* init_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* init_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+// Ops resolve to the ENTITY (`list` to a NULL-terminated array of them).
+static Entity* init_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity** init_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity* init_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* init_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* init_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static void init_mark_deleted(Entity* e);
+static bool init_deleted(Entity* e);
 
 static Context* init_ent_ctx(init_entity* self) {
   return self->entctx;
@@ -236,13 +241,13 @@ static voxgig_value* init_matchv(Entity* e, voxgig_value* args) {
   return voxgig_clone(self->mtch);
 }
 
-static voxgig_value* init_load(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* init_load(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("load", "init");
   return NULL;
 }
 
-static voxgig_value* init_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity** init_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("list", "init");
   return NULL;
@@ -260,7 +265,7 @@ static void init_create_postdone(init_entity* self, Context* ctx) {
   }
 }
 
-static voxgig_value* init_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
+static Entity* init_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
   init_entity* self = (init_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -270,20 +275,38 @@ static voxgig_value* init_create(Entity* e, voxgig_value* reqdata, voxgig_value*
   cs.data = self->data;
   cs.reqdata = reqdata;
   Context* ctx = make_context_util(cs, init_ent_ctx(self));
-  return init_run_op(self, ctx, init_create_postdone, err);
+  init_run_op(self, ctx, init_create_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
-static voxgig_value* init_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* init_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("update", "init");
   return NULL;
 }
 
-static voxgig_value* init_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* init_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("remove", "init");
   return NULL;
+}
+
+// `remove` resolves to the entity, marked. The instance KEEPS the data it
+// held - a caller can still read what was deleted - but it is no longer a
+// live record.
+static void init_mark_deleted(Entity* e) {
+  ((init_entity*)e)->deleted = true;
+}
+
+static bool init_deleted(Entity* e) {
+  return ((init_entity*)e)->deleted;
 }
 
 static const EntityVT init_VT = {
@@ -291,6 +314,8 @@ static const EntityVT init_VT = {
   init_make,
   init_data,
   init_matchv,
+  init_mark_deleted,
+  init_deleted,
   init_load,
   init_list,
   init_create,

@@ -280,10 +280,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -293,18 +293,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -314,15 +315,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -332,17 +333,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -352,14 +353,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -370,10 +371,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -383,16 +384,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -420,12 +422,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -444,11 +446,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -465,10 +467,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -504,15 +506,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -522,16 +524,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -543,10 +545,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -556,17 +558,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -618,16 +620,18 @@ Create an instance: `let account_updater_schedule = client.account_updater_sched
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `bool` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `Vec<Value>` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `tokens` | `Vec<Value>` |  |
 
 #### Example: Create
 
 ```rust
 let account_updater_schedule = client.account_updater_schedule(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("periodId", Value::str("example_periodId")),  // String
+    ("tokens", Value::empty_list()),  // Vec<Value>
 ]), Value::Noval).unwrap();
 ```
 
@@ -647,18 +651,19 @@ Create an instance: `let account_updater_schedule_with_result = client.account_u
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `Vec<Value>` |  |
-| `created_at` | `String` |  |
+| `cards` | `Vec<Value>` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `bool` |  |
 | `expiry` | `String` |  |
 | `id` | `String` |  |
-| `most_recent_update` | `std::collections::HashMap<String, Value>` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `Vec<Value>` |  |
+| `mostRecentUpdate` | `std::collections::HashMap<String, Value>` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `token` | `String` |  |
+| `tokens` | `Vec<Value>` |  |
 | `type` | `String` |  |
-| `updated_at` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: List
 
@@ -671,6 +676,14 @@ let account_updater_schedule_with_results = client.account_updater_schedule_with
 ```rust
 let account_updater_schedule_with_result = client.account_updater_schedule_with_result(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("cards", Value::empty_list()),  // Vec<Value>
+    ("createdAt", Value::str("example_createdAt")),  // String
+    ("id", Value::str("example_id")),  // String
+    ("periodId", Value::str("example_periodId")),  // String
+    ("token", Value::str("example_token")),  // String
+    ("tokens", Value::empty_list()),  // Vec<Value>
+    ("type", Value::str("example_type")),  // String
+    ("updatedAt", Value::str("example_updatedAt")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -691,15 +704,15 @@ Create an instance: `let account_updater_subscription_with_result = client.accou
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `String` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `bool` |  |
 | `id` | `String` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `record` | `Vec<Value>` |  |
-| `response_format` | `String` |  |
-| `template_ref` | `String` |  |
-| `updated_at` | `String` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `records` | `Vec<Value>` |  |
+| `responseFormat` | `String` |  |
+| `templateRef` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -731,17 +744,17 @@ Create an instance: `let account_updater_update = client.account_updater_update(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` |  |
+| `accountUpdaterScheduleRecordId` | `String` |  |
 | `format` | `String` |  |
 | `id` | `String` |  |
-| `new_expiry` | `String` |  |
-| `new_token` | `String` |  |
-| `old_expiry` | `String` |  |
-| `old_token` | `String` |  |
-| `recurring_schedule` | `Vec<Value>` |  |
+| `newExpiry` | `String` |  |
+| `newToken` | `String` |  |
+| `oldExpiry` | `String` |  |
+| `oldToken` | `String` |  |
+| `recurringSchedules` | `Vec<Value>` |  |
 | `status` | `String` |  |
-| `update_id` | `String` |  |
-| `updated_at` | `String` |  |
+| `updateId` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -768,14 +781,14 @@ Create an instance: `let api_key = client.api_key(Value::Noval);`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `Vec<Value>` |  |
+| `accounts` | `Vec<Value>` |  |
 | `enabled` | `bool` |  |
-| `expires_at` | `String` |  |
-| `expires_in` | `String` |  |
+| `expiresAt` | `String` |  |
+| `expiresIn` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
-| `method` | `Vec<Value>` |  |
-| `scope` | `Vec<Value>` |  |
+| `methods` | `Vec<Value>` |  |
+| `scopes` | `Vec<Value>` |  |
 | `secret` | `String` |  |
 
 #### Example: Load
@@ -814,10 +827,10 @@ Create an instance: `let apple_pay_merchant_detail = client.apple_pay_merchant_d
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `Vec<Value>` |  |
-| `merchant_url` | `String` |  |
-| `partner_merchant_name` | `String` |  |
-| `payconex_account_id` | `String` |  |
+| `domains` | `Vec<Value>` |  |
+| `merchantUrl` | `String` |  |
+| `partnerMerchantName` | `String` |  |
+| `payconexAccountId` | `String` |  |
 
 #### Example: List
 
@@ -830,6 +843,9 @@ let apple_pay_merchant_details = client.apple_pay_merchant_detail(Value::Noval).
 ```rust
 let apple_pay_merchant_detail = client.apple_pay_merchant_detail(Value::Noval).create(jo(vec![
     ("account_id", Value::Num(1.0)),  // i64
+    ("domains", Value::empty_list()),  // Vec<Value>
+    ("merchantUrl", Value::str("example_merchantUrl")),  // String
+    ("payconexAccountId", Value::str("example_payconexAccountId")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -848,16 +864,17 @@ Create an instance: `let apple_pay_session = client.apple_pay_session(Value::Nov
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `String` |  |
 | `display_name` | `String` |  |
-| `domain_name` | `String` |  |
-| `epoch_timestamp` | `i64` |  |
-| `expires_at` | `i64` |  |
-| `merchant_identifier` | `String` |  |
-| `merchant_session_identifier` | `String` |  |
+| `domainName` | `String` |  |
+| `epochTimestamp` | `i64` |  |
+| `expiresAt` | `i64` |  |
+| `merchantIdentifier` | `String` |  |
+| `merchantSessionIdentifier` | `String` |  |
 | `nonce` | `i64` |  |
-| `operational_analytics_identifier` | `String` |  |
+| `operationalAnalyticsIdentifier` | `String` |  |
 | `referrer` | `String` |  |
-| `retry` | `i64` |  |
+| `retries` | `i64` |  |
 | `signature` | `String` |  |
 
 #### Example: Create
@@ -865,6 +882,7 @@ Create an instance: `let apple_pay_session = client.apple_pay_session(Value::Nov
 ```rust
 let apple_pay_session = client.apple_pay_session(Value::Noval).create(jo(vec![
     ("account_id", Value::Num(1.0)),  // i64
+    ("referrer", Value::str("example_referrer")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -931,12 +949,12 @@ Create an instance: `let i_frame_create_instance = client.i_frame_create_instanc
 | `amount` | `String` |  |
 | `currency` | `String` |  |
 | `customer` | `std::collections::HashMap<String, Value>` |  |
-| `initialize_transaction` | `bool` |  |
+| `initializeTransaction` | `bool` |  |
 | `label` | `String` |  |
 | `language` | `String` |  |
 | `reference` | `String` |  |
 | `timeout` | `f64` |  |
-| `token` | `Vec<Value>` |  |
+| `tokens` | `Vec<Value>` |  |
 
 #### Example: Create
 
@@ -944,6 +962,7 @@ Create an instance: `let i_frame_create_instance = client.i_frame_create_instanc
 let i_frame_create_instance = client.i_frame_create_instance(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
     ("payment_iframe_id", Value::str("example_payment_iframe_id")),  // String
+    ("label", Value::str("example_label")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -982,11 +1001,11 @@ Create an instance: `let iframe = client.iframe(Value::Noval);`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `std::collections::HashMap<String, Value>` |  |
-| `allowed_parent_domain` | `Vec<Value>` |  |
-| `allowed_payment_method` | `Vec<Value>` |  |
-| `card_setting` | `std::collections::HashMap<String, Value>` |  |
-| `click_to_pay_setting` | `std::collections::HashMap<String, Value>` |  |
+| `achSettings` | `std::collections::HashMap<String, Value>` |  |
+| `allowedParentDomains` | `Vec<Value>` |  |
+| `allowedPaymentMethods` | `Vec<Value>` |  |
+| `cardSettings` | `std::collections::HashMap<String, Value>` |  |
+| `clickToPaySettings` | `std::collections::HashMap<String, Value>` |  |
 | `currency` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
@@ -1010,6 +1029,9 @@ let iframes = client.iframe(Value::Noval).list(Value::Noval, Value::Noval).unwra
 ```rust
 let iframe = client.iframe(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("allowedParentDomains", Value::empty_list()),  // Vec<Value>
+    ("allowedPaymentMethods", Value::empty_list()),  // Vec<Value>
+    ("label", Value::str("example_label")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -1030,10 +1052,10 @@ Create an instance: `let init = client.init(Value::Noval);`
 | --- | --- | --- |
 | `customer` | `std::collections::HashMap<String, Value>` |  |
 | `description` | `String` |  |
-| `item` | `Vec<Value>` |  |
+| `items` | `Vec<Value>` |  |
 | `level2` | `std::collections::HashMap<String, Value>` |  |
 | `level3` | `std::collections::HashMap<String, Value>` |  |
-| `shipping_address` | `std::collections::HashMap<String, Value>` |  |
+| `shippingAddress` | `std::collections::HashMap<String, Value>` |  |
 | `trace` | `std::collections::HashMap<String, Value>` |  |
 
 #### Example: Create
@@ -1041,6 +1063,7 @@ Create an instance: `let init = client.init(Value::Noval);`
 ```rust
 let init = client.init(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("shippingAddress", Value::empty_map()),  // std::collections::HashMap<String, Value>
 ]), Value::Noval).unwrap();
 ```
 
@@ -1099,15 +1122,15 @@ Create an instance: `let three_d_secure_auth = client.three_d_secure_auth(Value:
 | --- | --- | --- |
 | `browser` | `std::collections::HashMap<String, Value>` |  |
 | `card` | `std::collections::HashMap<String, Value>` |  |
-| `challenge` | `std::collections::HashMap<String, Value>` |  |
 | `customer` | `std::collections::HashMap<String, Value>` |  |
+| `form` | `Value` |  |
 | `purchase` | `std::collections::HashMap<String, Value>` |  |
-| `server_transaction_id` | `String` |  |
+| `responseCode` | `String` |  |
+| `responseMessage` | `String` |  |
 | `shipping` | `std::collections::HashMap<String, Value>` |  |
-| `status` | `String` |  |
-| `three_d_secure_challenge_indicator` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureChallengeIndicator` | `String` |  |
 | `trace` | `std::collections::HashMap<String, Value>` |  |
+| `transactionID` | `String` |  |
 
 #### Example: Create
 
@@ -1115,6 +1138,10 @@ Create an instance: `let three_d_secure_auth = client.three_d_secure_auth(Value:
 let three_d_secure_auth = client.three_d_secure_auth(Value::Noval).create(jo(vec![
     ("3_d_id", Value::str("example_3_d_id")),  // String
     ("account_id", Value::str("example_account_id")),  // String
+    ("browser", Value::empty_map()),  // std::collections::HashMap<String, Value>
+    ("card", Value::empty_map()),  // std::collections::HashMap<String, Value>
+    ("purchase", Value::empty_map()),  // std::collections::HashMap<String, Value>
+    ("shipping", Value::empty_map()),  // std::collections::HashMap<String, Value>
 ]), Value::Noval).unwrap();
 ```
 
@@ -1133,22 +1160,24 @@ Create an instance: `let three_d_secure_browser_init = client.three_d_secure_bro
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `String` |  |
-| `acs_url` | `String` |  |
+| `acsResultUrl` | `String` |  |
+| `acsUrl` | `String` |  |
 | `cvv` | `String` |  |
 | `expiry` | `String` |  |
 | `pan` | `String` |  |
-| `payment_details_reference` | `String` |  |
-| `server_transaction_id` | `String` |  |
+| `paymentDetailsReference` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure_data` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureData` | `String` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Create
 
 ```rust
 let three_d_secure_browser_init = client.three_d_secure_browser_init(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("expiry", Value::str("example_expiry")),  // String
+    ("pan", Value::str("example_pan")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -1169,10 +1198,10 @@ Create an instance: `let three_d_secure_status = client.three_d_secure_status(Va
 | --- | --- | --- |
 | `error` | `std::collections::HashMap<String, Value>` |  |
 | `info` | `std::collections::HashMap<String, Value>` |  |
-| `server_transaction_id` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure` | `std::collections::HashMap<String, Value>` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecure` | `std::collections::HashMap<String, Value>` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Load
 
@@ -1196,17 +1225,17 @@ Create an instance: `let transaction_detail = client.transaction_detail(Value::N
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `std::collections::HashMap<String, Value>` |  |
+| `amounts` | `std::collections::HashMap<String, Value>` |  |
 | `auth` | `std::collections::HashMap<String, Value>` |  |
 | `card` | `std::collections::HashMap<String, Value>` |  |
 | `customer` | `std::collections::HashMap<String, Value>` |  |
 | `description` | `String` |  |
 | `id` | `String` |  |
-| `item` | `Vec<Value>` |  |
+| `items` | `Vec<Value>` |  |
 | `level2` | `std::collections::HashMap<String, Value>` |  |
 | `level3` | `std::collections::HashMap<String, Value>` |  |
-| `override` | `std::collections::HashMap<String, Value>` |  |
-| `shipping_address` | `std::collections::HashMap<String, Value>` |  |
+| `overrides` | `std::collections::HashMap<String, Value>` |  |
+| `shippingAddress` | `std::collections::HashMap<String, Value>` |  |
 | `status` | `String` |  |
 | `timestamp` | `String` |  |
 | `trace` | `std::collections::HashMap<String, Value>` |  |
@@ -1257,6 +1286,8 @@ let webhooks = client.webhook(Value::Noval).list(Value::Noval, Value::Noval).unw
 ```rust
 let webhook = client.webhook(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("event", Value::str("example_event")),  // String
+    ("url", Value::str("example_url")),  // String
 ]), Value::Noval).unwrap();
 ```
 

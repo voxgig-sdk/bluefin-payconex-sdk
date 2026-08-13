@@ -26,8 +26,8 @@ import {
 describe('ThreeDSecureBrowserInitEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -63,7 +63,7 @@ describe('ThreeDSecureBrowserInitEntity', async () => {
     let three_d_secure_browser_init_ref01_data = setup.data.new.three_d_secure_browser_init['three_d_secure_browser_init_ref01']
     three_d_secure_browser_init_ref01_data['account_id'] = setup.idmap['account01']
 
-    three_d_secure_browser_init_ref01_data = await three_d_secure_browser_init_ref01_ent.create(three_d_secure_browser_init_ref01_data)
+    three_d_secure_browser_init_ref01_data = (await three_d_secure_browser_init_ref01_ent.create(three_d_secure_browser_init_ref01_data)).data()
     assert(null != three_d_secure_browser_init_ref01_data)
 
 

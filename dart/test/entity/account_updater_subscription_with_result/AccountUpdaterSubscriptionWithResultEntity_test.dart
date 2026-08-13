@@ -49,7 +49,7 @@ void tests() {
       account_updater_subscription_with_result_ref01_data['account_id'] = setup['idmap']['account01'];
       account_updater_subscription_with_result_ref01_data['subscription_id'] = setup['idmap']['subscription01'];
 
-      account_updater_subscription_with_result_ref01_data = await account_updater_subscription_with_result_ref01_ent.create(account_updater_subscription_with_result_ref01_data);
+      account_updater_subscription_with_result_ref01_data = (await account_updater_subscription_with_result_ref01_ent.create(account_updater_subscription_with_result_ref01_data)).data();
       ok(null != account_updater_subscription_with_result_ref01_data['id']);
 
 
@@ -59,12 +59,12 @@ void tests() {
       account_updater_subscription_with_result_ref01_data_up0['account_id'] = setup['idmap']['account_id'];
 
       final account_updater_subscription_with_result_ref01_markdef_up0 = <String, dynamic>{
-        'name': 'created_at',
+        'name': 'createdAt',
         'value': 'Mark01-account_updater_subscription_with_result_ref01_' + setup['now'].toString(),
       };
       account_updater_subscription_with_result_ref01_data_up0[account_updater_subscription_with_result_ref01_markdef_up0['name']] = account_updater_subscription_with_result_ref01_markdef_up0['value'];
 
-      final account_updater_subscription_with_result_ref01_resdata_up0 = await account_updater_subscription_with_result_ref01_ent.update(account_updater_subscription_with_result_ref01_data_up0);
+      final account_updater_subscription_with_result_ref01_resdata_up0 = (await account_updater_subscription_with_result_ref01_ent.update(account_updater_subscription_with_result_ref01_data_up0)).data();
       ok(account_updater_subscription_with_result_ref01_resdata_up0['id'] == account_updater_subscription_with_result_ref01_data_up0['id']);
 
       ok(account_updater_subscription_with_result_ref01_resdata_up0[account_updater_subscription_with_result_ref01_markdef_up0['name']] == account_updater_subscription_with_result_ref01_markdef_up0['value']);
@@ -73,7 +73,7 @@ void tests() {
       // LOAD
       final account_updater_subscription_with_result_ref01_match_dt0 = <String, dynamic>{};
       account_updater_subscription_with_result_ref01_match_dt0['id'] = account_updater_subscription_with_result_ref01_data['id'];
-      final account_updater_subscription_with_result_ref01_data_dt0 = await account_updater_subscription_with_result_ref01_ent.load(account_updater_subscription_with_result_ref01_match_dt0);
+      final account_updater_subscription_with_result_ref01_data_dt0 = (await account_updater_subscription_with_result_ref01_ent.load(account_updater_subscription_with_result_ref01_match_dt0)).data();
       ok(account_updater_subscription_with_result_ref01_data_dt0['id'] == account_updater_subscription_with_result_ref01_data['id']);
 
 

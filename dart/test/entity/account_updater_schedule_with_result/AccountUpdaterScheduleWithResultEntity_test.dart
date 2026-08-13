@@ -89,7 +89,7 @@ test('stream', (t) async {
       account_updater_schedule_with_result_ref01_data['account_id'] = setup['idmap']['account01'];
       account_updater_schedule_with_result_ref01_data['schedule_id'] = setup['idmap']['schedule01'];
 
-      account_updater_schedule_with_result_ref01_data = await account_updater_schedule_with_result_ref01_ent.create(account_updater_schedule_with_result_ref01_data);
+      account_updater_schedule_with_result_ref01_data = (await account_updater_schedule_with_result_ref01_ent.create(account_updater_schedule_with_result_ref01_data)).data();
       ok(null != account_updater_schedule_with_result_ref01_data['id']);
 
 
@@ -98,7 +98,7 @@ test('stream', (t) async {
       account_updater_schedule_with_result_ref01_match['account_id'] = setup['idmap']['account01'];
       account_updater_schedule_with_result_ref01_match['schedule_id'] = setup['idmap']['schedule01'];
 
-      final account_updater_schedule_with_result_ref01_list = await account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match);
+      final account_updater_schedule_with_result_ref01_list = (await account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
           (account_updater_schedule_with_result_ref01_list as List).map((e) => e.data()).toList(),

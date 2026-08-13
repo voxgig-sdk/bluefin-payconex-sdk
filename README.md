@@ -33,9 +33,18 @@ network, and no credentials:
 ### TypeScript
 
 ```ts
-const client = BluefinPayconexSDK.test()
+// The offline mock starts EMPTY — seed it with the records the test needs.
+// Shape: { entity: { <entity-name>: { <id>: <record> } } }
+const client = BluefinPayconexSDK.test({
+  entity: {
+    three_d_secure_status: {
+      test01: { id: 'test01' },
+    },
+  },
+})
 const threedsecurestatus = await client.ThreeDSecureStatus().load({ '3_d_id': 'example_3_d_id', account_id: 'example_account_id' })
-// threedsecurestatus is a bare ThreeDSecureStatus populated with mock data
+// threedsecurestatus is the ThreeDSecureStatus entity, populated with mock data
+// — call threedsecurestatus.data() for the record itself
 console.log(threedsecurestatus)
 ```
 
@@ -176,7 +185,8 @@ System.out.println(threeDSecureStatus);
 ```js
 const client = BluefinPayconexSDK.test()
 const threedsecurestatus = await client.ThreeDSecureStatus().load({ '3_d_id': 'example_3_d_id', account_id: 'example_account_id' })
-// threedsecurestatus is a bare entity populated with mock data
+// threedsecurestatus is the entity, populated with mock data
+// — call threedsecurestatus.data() for the record itself
 console.log(threedsecurestatus)
 ```
 
@@ -194,7 +204,7 @@ println(threeDSecureStatus)
 let () =
   let client = Sdk_client.test () in
   let result = (Sdk_client.three_d_secure_status client Noval).e_load (jo [("3_d_id", (Str "example")); ("account_id", (Str "example"))]) Noval in
-  print_endline (stringify result)
+  print_endline (stringify (result.e_data_get ()))
 ```
 
 ### Perl
@@ -337,8 +347,8 @@ The API exposes 20 entities:
 | --- | --- | --- |
 | **AccountUpdater** | The AccountUpdater entity (remove). | `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}` |
 | **AccountUpdaterSchedule** | The AccountUpdaterSchedule entity (create). | `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe` |
-| **AccountUpdaterScheduleWithResult** | The AccountUpdaterScheduleWithResult entity (create, list). | `/api/v4/accounts/{accountId}/account-updater/pan/subscribe` |
-| **AccountUpdaterSubscriptionWithResult** | The AccountUpdaterSubscriptionWithResult entity (create, load, update). | `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan` |
+| **AccountUpdaterScheduleWithResult** | The AccountUpdaterScheduleWithResult entity (create, list). | `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results` |
+| **AccountUpdaterSubscriptionWithResult** | The AccountUpdaterSubscriptionWithResult entity (create, load, update). | `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}` |
 | **AccountUpdaterUpdate** | The AccountUpdaterUpdate entity (load). | `/api/v4/accounts/{account}/account-updater/updates/{updateId}` |
 | **ApiKey** | The ApiKey entity (create, list, load, remove, update). | `/api/v4/accounts/{accountId}/api-keys` |
 | **ApplePayMerchantDetail** | The ApplePayMerchantDetail entity (create, list). | `/api/v4/accounts/{accountId}/applePay/enrollment` |
@@ -910,6 +920,9 @@ Pass custom features via the `extend` option at construction time.
 
 This SDK is generated from the upstream OpenAPI specification. It is an
 unofficial client and is not affiliated with the API provider.
+
+The OpenAPI spec(s) this SDK was generated from are kept in the
+[`.sdk/def/`](.sdk/def/) folder.
 
 - Upstream API: [https://api.payconex.net/](https://api.payconex.net/)
 

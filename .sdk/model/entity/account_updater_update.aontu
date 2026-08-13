@@ -6,7 +6,7 @@ main: kit: entity: account_updater_update: {
 
   fields: [
     {
-      name: "account_updater_schedule_record_id"
+      name: "accountUpdaterScheduleRecordId"
       req: false
       type: "`$STRING`"
     }
@@ -21,27 +21,27 @@ main: kit: entity: account_updater_update: {
       type: "`$STRING`"
     }
     {
-      name: "new_expiry"
+      name: "newExpiry"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "new_token"
+      name: "newToken"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "old_expiry"
+      name: "oldExpiry"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "old_token"
+      name: "oldToken"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "recurring_schedule"
+      name: "recurringSchedules"
       req: false
       type: "`$ARRAY`"
     }
@@ -51,12 +51,12 @@ main: kit: entity: account_updater_update: {
       type: "`$STRING`"
     }
     {
-      name: "update_id"
+      name: "updateId"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "updated_at"
+      name: "updatedAt"
       req: false
       type: "`$STRING`"
     }

@@ -297,10 +297,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `"enabled"` |  |
-| `"period_date"` |  |
-| `"period_id"` |  |
-| `"response_format"` |  |
-| `"token"` |  |
+| `"periodDate"` |  |
+| `"periodId"` |  |
+| `"responseFormat"` |  |
+| `"tokens"` |  |
 
 Operations: Create.
 
@@ -310,18 +310,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `"card"` |  |
-| `"created_at"` |  |
+| `"cards"` |  |
+| `"createdAt"` |  |
 | `"enabled"` |  |
 | `"expiry"` |  |
 | `"id"` |  |
-| `"most_recent_update"` |  |
-| `"period_date"` |  |
-| `"period_id"` |  |
-| `"response_format"` |  |
+| `"mostRecentUpdate"` |  |
+| `"periodDate"` |  |
+| `"periodId"` |  |
+| `"responseFormat"` |  |
 | `"token"` |  |
+| `"tokens"` |  |
 | `"type"` |  |
-| `"updated_at"` |  |
+| `"updatedAt"` |  |
 
 Operations: Create, List.
 
@@ -331,15 +332,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `"created_at"` |  |
+| `"createdAt"` |  |
 | `"enabled"` |  |
 | `"id"` |  |
-| `"period_date"` |  |
-| `"period_id"` |  |
-| `"record"` |  |
-| `"response_format"` |  |
-| `"template_ref"` |  |
-| `"updated_at"` |  |
+| `"periodDate"` |  |
+| `"periodId"` |  |
+| `"records"` |  |
+| `"responseFormat"` |  |
+| `"templateRef"` |  |
+| `"updatedAt"` |  |
 
 Operations: Create, Load, Update.
 
@@ -349,17 +350,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `"account_updater_schedule_record_id"` |  |
+| `"accountUpdaterScheduleRecordId"` |  |
 | `"format"` |  |
 | `"id"` |  |
-| `"new_expiry"` |  |
-| `"new_token"` |  |
-| `"old_expiry"` |  |
-| `"old_token"` |  |
-| `"recurring_schedule"` |  |
+| `"newExpiry"` |  |
+| `"newToken"` |  |
+| `"oldExpiry"` |  |
+| `"oldToken"` |  |
+| `"recurringSchedules"` |  |
 | `"status"` |  |
-| `"update_id"` |  |
-| `"updated_at"` |  |
+| `"updateId"` |  |
+| `"updatedAt"` |  |
 
 Operations: Load.
 
@@ -369,14 +370,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `"account"` |  |
+| `"accounts"` |  |
 | `"enabled"` |  |
-| `"expires_at"` |  |
-| `"expires_in"` |  |
+| `"expiresAt"` |  |
+| `"expiresIn"` |  |
 | `"id"` |  |
 | `"label"` |  |
-| `"method"` |  |
-| `"scope"` |  |
+| `"methods"` |  |
+| `"scopes"` |  |
 | `"secret"` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -387,10 +388,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `"domain"` |  |
-| `"merchant_url"` |  |
-| `"partner_merchant_name"` |  |
-| `"payconex_account_id"` |  |
+| `"domains"` |  |
+| `"merchantUrl"` |  |
+| `"partnerMerchantName"` |  |
+| `"payconexAccountId"` |  |
 
 Operations: Create, List.
 
@@ -400,16 +401,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `"displayName"` |  |
 | `"display_name"` |  |
-| `"domain_name"` |  |
-| `"epoch_timestamp"` |  |
-| `"expires_at"` |  |
-| `"merchant_identifier"` |  |
-| `"merchant_session_identifier"` |  |
+| `"domainName"` |  |
+| `"epochTimestamp"` |  |
+| `"expiresAt"` |  |
+| `"merchantIdentifier"` |  |
+| `"merchantSessionIdentifier"` |  |
 | `"nonce"` |  |
-| `"operational_analytics_identifier"` |  |
+| `"operationalAnalyticsIdentifier"` |  |
 | `"referrer"` |  |
-| `"retry"` |  |
+| `"retries"` |  |
 | `"signature"` |  |
 
 Operations: Create.
@@ -437,12 +439,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `"amount"` |  |
 | `"currency"` |  |
 | `"customer"` |  |
-| `"initialize_transaction"` |  |
+| `"initializeTransaction"` |  |
 | `"label"` |  |
 | `"language"` |  |
 | `"reference"` |  |
 | `"timeout"` |  |
-| `"token"` |  |
+| `"tokens"` |  |
 
 Operations: Create.
 
@@ -461,11 +463,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `"ach_setting"` |  |
-| `"allowed_parent_domain"` |  |
-| `"allowed_payment_method"` |  |
-| `"card_setting"` |  |
-| `"click_to_pay_setting"` |  |
+| `"achSettings"` |  |
+| `"allowedParentDomains"` |  |
+| `"allowedPaymentMethods"` |  |
+| `"cardSettings"` |  |
+| `"clickToPaySettings"` |  |
 | `"currency"` |  |
 | `"id"` |  |
 | `"label"` |  |
@@ -482,10 +484,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `"customer"` |  |
 | `"description"` |  |
-| `"item"` |  |
+| `"items"` |  |
 | `"level2"` |  |
 | `"level3"` |  |
-| `"shipping_address"` |  |
+| `"shippingAddress"` |  |
 | `"trace"` |  |
 
 Operations: Create.
@@ -521,15 +523,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `"browser"` |  |
 | `"card"` |  |
-| `"challenge"` |  |
 | `"customer"` |  |
+| `"form"` |  |
 | `"purchase"` |  |
-| `"server_transaction_id"` |  |
+| `"responseCode"` |  |
+| `"responseMessage"` |  |
 | `"shipping"` |  |
-| `"status"` |  |
-| `"three_d_secure_challenge_indicator"` |  |
-| `"three_d_secure_id"` |  |
+| `"threeDSecureChallengeIndicator"` |  |
 | `"trace"` |  |
+| `"transactionID"` |  |
 
 Operations: Create.
 
@@ -539,16 +541,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `"acs_result_url"` |  |
-| `"acs_url"` |  |
+| `"acsResultUrl"` |  |
+| `"acsUrl"` |  |
 | `"cvv"` |  |
 | `"expiry"` |  |
 | `"pan"` |  |
-| `"payment_details_reference"` |  |
-| `"server_transaction_id"` |  |
+| `"paymentDetailsReference"` |  |
+| `"serverTransactionID"` |  |
 | `"status"` |  |
-| `"three_d_secure_data"` |  |
-| `"three_d_secure_id"` |  |
+| `"threeDSecureData"` |  |
+| `"threeDSecureId"` |  |
 
 Operations: Create.
 
@@ -560,10 +562,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `"error"` |  |
 | `"info"` |  |
-| `"server_transaction_id"` |  |
+| `"serverTransactionID"` |  |
 | `"status"` |  |
-| `"three_d_secure"` |  |
-| `"three_d_secure_id"` |  |
+| `"threeDSecure"` |  |
+| `"threeDSecureId"` |  |
 
 Operations: Load.
 
@@ -573,17 +575,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `"amount"` |  |
+| `"amounts"` |  |
 | `"auth"` |  |
 | `"card"` |  |
 | `"customer"` |  |
 | `"description"` |  |
 | `"id"` |  |
-| `"item"` |  |
+| `"items"` |  |
 | `"level2"` |  |
 | `"level3"` |  |
-| `"override"` |  |
-| `"shipping_address"` |  |
+| `"overrides"` |  |
+| `"shippingAddress"` |  |
 | `"status"` |  |
 | `"timestamp"` |  |
 | `"trace"` |  |
@@ -635,16 +637,18 @@ Create an instance: `accountUpdaterSchedule := client.AccountUpdaterSchedule(nil
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `bool` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `[]any` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `tokens` | `[]any` |  |
 
 #### Example: Create
 
 ```go
 result, err := client.AccountUpdaterSchedule(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "periodId": "example_periodId",
+    "tokens": []any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -668,18 +672,19 @@ Create an instance: `accountUpdaterScheduleWithResult := client.AccountUpdaterSc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `[]any` |  |
-| `created_at` | `string` |  |
+| `cards` | `[]any` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `bool` |  |
 | `expiry` | `string` |  |
 | `id` | `string` |  |
-| `most_recent_update` | `map[string]any` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `[]any` |  |
+| `mostRecentUpdate` | `map[string]any` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `token` | `string` |  |
+| `tokens` | `[]any` |  |
 | `type` | `string` |  |
-| `updated_at` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: List
 
@@ -696,6 +701,14 @@ fmt.Println(accountUpdaterScheduleWithResults) // the array of records
 ```go
 result, err := client.AccountUpdaterScheduleWithResult(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "cards": []any{},
+    "createdAt": "example_createdAt",
+    "id": "example_id",
+    "periodId": "example_periodId",
+    "token": "example_token",
+    "tokens": []any{},
+    "type": "example_type",
+    "updatedAt": "example_updatedAt",
 }, nil)
 if err != nil {
     panic(err)
@@ -720,15 +733,15 @@ Create an instance: `accountUpdaterSubscriptionWithResult := client.AccountUpdat
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `string` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `bool` |  |
 | `id` | `string` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `record` | `[]any` |  |
-| `response_format` | `string` |  |
-| `template_ref` | `string` |  |
-| `updated_at` | `string` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `records` | `[]any` |  |
+| `responseFormat` | `string` |  |
+| `templateRef` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -768,17 +781,17 @@ Create an instance: `accountUpdaterUpdate := client.AccountUpdaterUpdate(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` |  |
+| `accountUpdaterScheduleRecordId` | `string` |  |
 | `format` | `string` |  |
 | `id` | `string` |  |
-| `new_expiry` | `string` |  |
-| `new_token` | `string` |  |
-| `old_expiry` | `string` |  |
-| `old_token` | `string` |  |
-| `recurring_schedule` | `[]any` |  |
+| `newExpiry` | `string` |  |
+| `newToken` | `string` |  |
+| `oldExpiry` | `string` |  |
+| `oldToken` | `string` |  |
+| `recurringSchedules` | `[]any` |  |
 | `status` | `string` |  |
-| `update_id` | `string` |  |
-| `updated_at` | `string` |  |
+| `updateId` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -809,14 +822,14 @@ Create an instance: `apiKey := client.ApiKey(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `[]any` |  |
+| `accounts` | `[]any` |  |
 | `enabled` | `bool` |  |
-| `expires_at` | `string` |  |
-| `expires_in` | `string` |  |
+| `expiresAt` | `string` |  |
+| `expiresIn` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
-| `method` | `[]any` |  |
-| `scope` | `[]any` |  |
+| `methods` | `[]any` |  |
+| `scopes` | `[]any` |  |
 | `secret` | `string` |  |
 
 #### Example: Load
@@ -867,10 +880,10 @@ Create an instance: `applePayMerchantDetail := client.ApplePayMerchantDetail(nil
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `[]any` |  |
-| `merchant_url` | `string` |  |
-| `partner_merchant_name` | `string` |  |
-| `payconex_account_id` | `string` |  |
+| `domains` | `[]any` |  |
+| `merchantUrl` | `string` |  |
+| `partnerMerchantName` | `string` |  |
+| `payconexAccountId` | `string` |  |
 
 #### Example: List
 
@@ -887,6 +900,9 @@ fmt.Println(applePayMerchantDetails) // the array of records
 ```go
 result, err := client.ApplePayMerchantDetail(nil).Create(map[string]any{
     "account_id": 1,
+    "domains": []any{},
+    "merchantUrl": "example_merchantUrl",
+    "payconexAccountId": "example_payconexAccountId",
 }, nil)
 if err != nil {
     panic(err)
@@ -909,16 +925,17 @@ Create an instance: `applePaySession := client.ApplePaySession(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `string` |  |
 | `display_name` | `string` |  |
-| `domain_name` | `string` |  |
-| `epoch_timestamp` | `int` |  |
-| `expires_at` | `int` |  |
-| `merchant_identifier` | `string` |  |
-| `merchant_session_identifier` | `string` |  |
+| `domainName` | `string` |  |
+| `epochTimestamp` | `int` |  |
+| `expiresAt` | `int` |  |
+| `merchantIdentifier` | `string` |  |
+| `merchantSessionIdentifier` | `string` |  |
 | `nonce` | `int` |  |
-| `operational_analytics_identifier` | `string` |  |
+| `operationalAnalyticsIdentifier` | `string` |  |
 | `referrer` | `string` |  |
-| `retry` | `int` |  |
+| `retries` | `int` |  |
 | `signature` | `string` |  |
 
 #### Example: Create
@@ -926,6 +943,7 @@ Create an instance: `applePaySession := client.ApplePaySession(nil)`
 ```go
 result, err := client.ApplePaySession(nil).Create(map[string]any{
     "account_id": 1,
+    "referrer": "example_referrer",
 }, nil)
 if err != nil {
     panic(err)
@@ -1008,12 +1026,12 @@ Create an instance: `iFrameCreateInstance := client.IFrameCreateInstance(nil)`
 | `amount` | `string` |  |
 | `currency` | `string` |  |
 | `customer` | `map[string]any` |  |
-| `initialize_transaction` | `bool` |  |
+| `initializeTransaction` | `bool` |  |
 | `label` | `string` |  |
 | `language` | `string` |  |
 | `reference` | `string` |  |
 | `timeout` | `float64` |  |
-| `token` | `[]any` |  |
+| `tokens` | `[]any` |  |
 
 #### Example: Create
 
@@ -1021,6 +1039,7 @@ Create an instance: `iFrameCreateInstance := client.IFrameCreateInstance(nil)`
 result, err := client.IFrameCreateInstance(nil).Create(map[string]any{
     "account_id": "example_account_id",
     "payment_iframe_id": "example_payment_iframe_id",
+    "label": "example_label",
 }, nil)
 if err != nil {
     panic(err)
@@ -1067,11 +1086,11 @@ Create an instance: `iframe := client.Iframe(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `map[string]any` |  |
-| `allowed_parent_domain` | `[]any` |  |
-| `allowed_payment_method` | `[]any` |  |
-| `card_setting` | `map[string]any` |  |
-| `click_to_pay_setting` | `map[string]any` |  |
+| `achSettings` | `map[string]any` |  |
+| `allowedParentDomains` | `[]any` |  |
+| `allowedPaymentMethods` | `[]any` |  |
+| `cardSettings` | `map[string]any` |  |
+| `clickToPaySettings` | `map[string]any` |  |
 | `currency` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
@@ -1103,6 +1122,9 @@ fmt.Println(iframes) // the array of records
 ```go
 result, err := client.Iframe(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "allowedParentDomains": []any{},
+    "allowedPaymentMethods": []any{},
+    "label": "example_label",
 }, nil)
 if err != nil {
     panic(err)
@@ -1127,10 +1149,10 @@ Create an instance: `init := client.Init(nil)`
 | --- | --- | --- |
 | `customer` | `map[string]any` |  |
 | `description` | `string` |  |
-| `item` | `[]any` |  |
+| `items` | `[]any` |  |
 | `level2` | `map[string]any` |  |
 | `level3` | `map[string]any` |  |
-| `shipping_address` | `map[string]any` |  |
+| `shippingAddress` | `map[string]any` |  |
 | `trace` | `map[string]any` |  |
 
 #### Example: Create
@@ -1138,6 +1160,7 @@ Create an instance: `init := client.Init(nil)`
 ```go
 result, err := client.Init(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "shippingAddress": map[string]any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -1204,15 +1227,15 @@ Create an instance: `threeDSecureAuth := client.ThreeDSecureAuth(nil)`
 | --- | --- | --- |
 | `browser` | `map[string]any` |  |
 | `card` | `map[string]any` |  |
-| `challenge` | `map[string]any` |  |
 | `customer` | `map[string]any` |  |
+| `form` | `any` |  |
 | `purchase` | `map[string]any` |  |
-| `server_transaction_id` | `string` |  |
+| `responseCode` | `string` |  |
+| `responseMessage` | `string` |  |
 | `shipping` | `map[string]any` |  |
-| `status` | `string` |  |
-| `three_d_secure_challenge_indicator` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureChallengeIndicator` | `string` |  |
 | `trace` | `map[string]any` |  |
+| `transactionID` | `string` |  |
 
 #### Example: Create
 
@@ -1220,6 +1243,10 @@ Create an instance: `threeDSecureAuth := client.ThreeDSecureAuth(nil)`
 result, err := client.ThreeDSecureAuth(nil).Create(map[string]any{
     "3_d_id": "example_3_d_id",
     "account_id": "example_account_id",
+    "browser": map[string]any{},
+    "card": map[string]any{},
+    "purchase": map[string]any{},
+    "shipping": map[string]any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -1242,22 +1269,24 @@ Create an instance: `threeDSecureBrowserInit := client.ThreeDSecureBrowserInit(n
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `string` |  |
-| `acs_url` | `string` |  |
+| `acsResultUrl` | `string` |  |
+| `acsUrl` | `string` |  |
 | `cvv` | `string` |  |
 | `expiry` | `string` |  |
 | `pan` | `string` |  |
-| `payment_details_reference` | `string` |  |
-| `server_transaction_id` | `string` |  |
+| `paymentDetailsReference` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure_data` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureData` | `string` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Create
 
 ```go
 result, err := client.ThreeDSecureBrowserInit(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "expiry": "example_expiry",
+    "pan": "example_pan",
 }, nil)
 if err != nil {
     panic(err)
@@ -1282,10 +1311,10 @@ Create an instance: `threeDSecureStatus := client.ThreeDSecureStatus(nil)`
 | --- | --- | --- |
 | `error` | `map[string]any` |  |
 | `info` | `map[string]any` |  |
-| `server_transaction_id` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure` | `map[string]any` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecure` | `map[string]any` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Load
 
@@ -1313,17 +1342,17 @@ Create an instance: `transactionDetail := client.TransactionDetail(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `map[string]any` |  |
+| `amounts` | `map[string]any` |  |
 | `auth` | `map[string]any` |  |
 | `card` | `map[string]any` |  |
 | `customer` | `map[string]any` |  |
 | `description` | `string` |  |
 | `id` | `string` |  |
-| `item` | `[]any` |  |
+| `items` | `[]any` |  |
 | `level2` | `map[string]any` |  |
 | `level3` | `map[string]any` |  |
-| `override` | `map[string]any` |  |
-| `shipping_address` | `map[string]any` |  |
+| `overrides` | `map[string]any` |  |
+| `shippingAddress` | `map[string]any` |  |
 | `status` | `string` |  |
 | `timestamp` | `string` |  |
 | `trace` | `map[string]any` |  |
@@ -1386,6 +1415,8 @@ fmt.Println(webhooks) // the array of records
 ```go
 result, err := client.Webhook(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "event": "example_event",
+    "url": "example_url",
 }, nil)
 if err != nil {
     panic(err)

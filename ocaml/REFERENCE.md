@@ -161,12 +161,13 @@ let account_updater = Sdk_client.account_updater client Noval
 
 ### Operations
 
-#### `e_remove reqmatch ctrl : value`
+#### `e_remove reqmatch ctrl : entity_obj`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`e_deleted`); it keeps the data it held. Raises on error.
 
 ```ocaml
 let result = (Sdk_client.account_updater client Noval).e_remove (jo [("account_id", (Str "account_id")); ("subscription_id", (Str "subscription_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -209,21 +210,24 @@ let account_updater_schedule = Sdk_client.account_updater_schedule client Noval
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `value list` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `value list` | Yes |  |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.account_updater_schedule client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("periodId", (Str "example_periodId"));  (* string *)
+    ("tokens", (empty_list ()));  (* value list *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -265,57 +269,67 @@ let account_updater_schedule_with_result = Sdk_client.account_updater_schedule_w
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `value list` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `value list` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `value map` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `value list` | Yes |  |
+| `mostRecentUpdate` | `value map` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `value list` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.account_updater_schedule_with_result client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("cards", (empty_list ()));  (* value list *)
+    ("createdAt", (Str "example_createdAt"));  (* string *)
+    ("id", (Str "example_id"));  (* string *)
+    ("periodId", (Str "example_periodId"));  (* string *)
+    ("token", (Str "example_token"));  (* string *)
+    ("tokens", (empty_list ()));  (* value list *)
+    ("type", (Str "example_type"));  (* string *)
+    ("updatedAt", (Str "example_updatedAt"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_list reqmatch ctrl : value`
+#### `e_list reqmatch ctrl : entity_obj list`
 
-List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Returns a List and raises on error.
+List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```ocaml
+(* One ENTITY per record; the record is reached with e_data_get. *)
 let results = (Sdk_client.account_updater_schedule_with_result client Noval).e_list (empty_map ()) Noval in
-(match results with
- | List items -> List.iter (fun r -> print_endline (stringify r)) !items
- | _ -> ())
+List.iter (fun e -> print_endline (stringify (e.e_data_get ()))) results
 ```
 
 ### Common Fields
@@ -357,40 +371,42 @@ let account_updater_subscription_with_result = Sdk_client.account_updater_subscr
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `value list` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `value list` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.account_updater_subscription_with_result client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
     ("subscription_id", (Str "example_subscription_id"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.account_updater_subscription_with_result client Noval).e_load (jo [("account_id", (Str "account_id")); ("subscription_id", (Str "subscription_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_update reqdata ctrl : value`
+#### `e_update reqdata ctrl : entity_obj`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.account_updater_subscription_with_result client Noval).e_update (jo [
@@ -398,6 +414,7 @@ let result = (Sdk_client.account_updater_subscription_with_result client Noval).
     ("subscription_id", (Str "subscription_id"));
     (* Fields to update *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -439,26 +456,27 @@ let account_updater_update = Sdk_client.account_updater_update client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `value list` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `value list` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.account_updater_update client Noval).e_load (jo [("id", (Str "account_updater_update_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -500,72 +518,74 @@ let api_key = Sdk_client.api_key client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `value list` | No |  |
+| `accounts` | `value list` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `value list` | No |  |
-| `scope` | `value list` | No |  |
+| `methods` | `value list` | No |  |
+| `scopes` | `value list` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.api_key client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_list reqmatch ctrl : value`
+#### `e_list reqmatch ctrl : entity_obj list`
 
-List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Returns a List and raises on error.
+List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```ocaml
+(* One ENTITY per record; the record is reached with e_data_get. *)
 let results = (Sdk_client.api_key client Noval).e_list (empty_map ()) Noval in
-(match results with
- | List items -> List.iter (fun r -> print_endline (stringify r)) !items
- | _ -> ())
+List.iter (fun e -> print_endline (stringify (e.e_data_get ()))) results
 ```
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.api_key client Noval).e_load (jo [("id", (Str "api_key_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_remove reqmatch ctrl : value`
+#### `e_remove reqmatch ctrl : entity_obj`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`e_deleted`); it keeps the data it held. Raises on error.
 
 ```ocaml
 let result = (Sdk_client.api_key client Noval).e_remove (jo [("id", (Str "api_key_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_update reqdata ctrl : value`
+#### `e_update reqdata ctrl : entity_obj`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.api_key client Noval).e_update (jo [
@@ -573,6 +593,7 @@ let result = (Sdk_client.api_key client Noval).e_update (jo [
     ("account_id", (Str "account_id"));
     (* Fields to update *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -614,41 +635,44 @@ let apple_pay_merchant_detail = Sdk_client.apple_pay_merchant_detail client Nova
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `value list` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `value list` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.apple_pay_merchant_detail client Noval).e_create (jo [
     ("account_id", (Num 1.));  (* int *)
+    ("domains", (empty_list ()));  (* value list *)
+    ("merchantUrl", (Str "example_merchantUrl"));  (* string *)
+    ("payconexAccountId", (Str "example_payconexAccountId"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_list reqmatch ctrl : value`
+#### `e_list reqmatch ctrl : entity_obj list`
 
-List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Returns a List and raises on error.
+List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```ocaml
+(* One ENTITY per record; the record is reached with e_data_get. *)
 let results = (Sdk_client.apple_pay_merchant_detail client Noval).e_list (empty_map ()) Noval in
-(match results with
- | List items -> List.iter (fun r -> print_endline (stringify r)) !items
- | _ -> ())
+List.iter (fun e -> print_endline (stringify (e.e_data_get ()))) results
 ```
 
 ### Common Fields
@@ -690,28 +714,31 @@ let apple_pay_session = Sdk_client.apple_pay_session client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `int` | No |  |
-| `expires_at` | `int` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `int` | No |  |
+| `expiresAt` | `int` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `int` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `int` | No |  |
+| `retries` | `int` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.apple_pay_session client Noval).e_create (jo [
     ("account_id", (Num 1.));  (* int *)
+    ("referrer", (Str "example_referrer"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -761,46 +788,48 @@ let dynamic_descriptor = Sdk_client.dynamic_descriptor client Noval
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.dynamic_descriptor client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_list reqmatch ctrl : value`
+#### `e_list reqmatch ctrl : entity_obj list`
 
-List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Returns a List and raises on error.
+List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```ocaml
+(* One ENTITY per record; the record is reached with e_data_get. *)
 let results = (Sdk_client.dynamic_descriptor client Noval).e_list (empty_map ()) Noval in
-(match results with
- | List items -> List.iter (fun r -> print_endline (stringify r)) !items
- | _ -> ())
+List.iter (fun e -> print_endline (stringify (e.e_data_get ()))) results
 ```
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.dynamic_descriptor client Noval).e_load (jo [("id", (Str "dynamic_descriptor_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_remove reqmatch ctrl : value`
+#### `e_remove reqmatch ctrl : entity_obj`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`e_deleted`); it keeps the data it held. Raises on error.
 
 ```ocaml
 let result = (Sdk_client.dynamic_descriptor client Noval).e_remove (jo [("id", (Str "dynamic_descriptor_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_update reqdata ctrl : value`
+#### `e_update reqdata ctrl : entity_obj`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.dynamic_descriptor client Noval).e_update (jo [
@@ -808,6 +837,7 @@ let result = (Sdk_client.dynamic_descriptor client Noval).e_update (jo [
     ("account_id", (Str "account_id"));
     (* Fields to update *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -852,24 +882,26 @@ let i_frame_create_instance = Sdk_client.i_frame_create_instance client Noval
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `value map` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `float` | No |  |
-| `token` | `value list` | No |  |
+| `tokens` | `value list` | No |  |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.i_frame_create_instance client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
     ("payment_iframe_id", (Str "example_payment_iframe_id"));  (* string *)
+    ("label", (Str "example_label"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -909,12 +941,13 @@ let i_frame_instance = Sdk_client.i_frame_instance client Noval
 
 ### Operations
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.i_frame_instance client Noval).e_load (jo [("id", (Str "i_frame_instance_id")); ("account_id", (Str "account_id")); ("payment_iframe_id", (Str "payment_iframe_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -956,11 +989,11 @@ let iframe = Sdk_client.iframe client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `value map` | No |  |
-| `allowed_parent_domain` | `value list` | Yes |  |
-| `allowed_payment_method` | `value list` | Yes |  |
-| `card_setting` | `value map` | No |  |
-| `click_to_pay_setting` | `value map` | No |  |
+| `achSettings` | `value map` | No |  |
+| `allowedParentDomains` | `value list` | Yes |  |
+| `allowedPaymentMethods` | `value list` | Yes |  |
+| `cardSettings` | `value map` | No |  |
+| `clickToPaySettings` | `value map` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -971,11 +1004,11 @@ let iframe = Sdk_client.iframe client Noval
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -984,38 +1017,42 @@ let iframe = Sdk_client.iframe client Noval
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.iframe client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("allowedParentDomains", (empty_list ()));  (* value list *)
+    ("allowedPaymentMethods", (empty_list ()));  (* value list *)
+    ("label", (Str "example_label"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_list reqmatch ctrl : value`
+#### `e_list reqmatch ctrl : entity_obj list`
 
-List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Returns a List and raises on error.
+List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```ocaml
+(* One ENTITY per record; the record is reached with e_data_get. *)
 let results = (Sdk_client.iframe client Noval).e_list (empty_map ()) Noval in
-(match results with
- | List items -> List.iter (fun r -> print_endline (stringify r)) !items
- | _ -> ())
+List.iter (fun e -> print_endline (stringify (e.e_data_get ()))) results
 ```
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.iframe client Noval).e_load (jo [("account_id", (Str "account_id")); ("iframe_id", (Str "iframe_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_update reqdata ctrl : value`
+#### `e_update reqdata ctrl : entity_obj`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.iframe client Noval).e_update (jo [
@@ -1023,6 +1060,7 @@ let result = (Sdk_client.iframe client Noval).e_update (jo [
     ("iframe_id", (Str "iframe_id"));
     (* Fields to update *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -1066,22 +1104,24 @@ let init = Sdk_client.init client Noval
 | --- | --- | --- | --- |
 | `customer` | `value map` | No |  |
 | `description` | `string` | No |  |
-| `item` | `value list` | No |  |
+| `items` | `value list` | No |  |
 | `level2` | `value map` | No |  |
 | `level3` | `value map` | No |  |
-| `shipping_address` | `value map` | Yes |  |
+| `shippingAddress` | `value map` | Yes |  |
 | `trace` | `value map` | No |  |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.init client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("shippingAddress", (empty_map ()));  (* value map *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -1131,15 +1171,14 @@ let list_api_key_scopes_entry = Sdk_client.list_api_key_scopes_entry client Nova
 
 ### Operations
 
-#### `e_list reqmatch ctrl : value`
+#### `e_list reqmatch ctrl : entity_obj list`
 
-List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Returns a List and raises on error.
+List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```ocaml
+(* One ENTITY per record; the record is reached with e_data_get. *)
 let results = (Sdk_client.list_api_key_scopes_entry client Noval).e_list (empty_map ()) Noval in
-(match results with
- | List items -> List.iter (fun r -> print_endline (stringify r)) !items
- | _ -> ())
+List.iter (fun e -> print_endline (stringify (e.e_data_get ()))) results
 ```
 
 ### Common Fields
@@ -1179,12 +1218,13 @@ let payment_iframe = Sdk_client.payment_iframe client Noval
 
 ### Operations
 
-#### `e_remove reqmatch ctrl : value`
+#### `e_remove reqmatch ctrl : entity_obj`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`e_deleted`); it keeps the data it held. Raises on error.
 
 ```ocaml
 let result = (Sdk_client.payment_iframe client Noval).e_remove (jo [("account_id", (Str "account_id")); ("id", (Str "id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -1228,27 +1268,32 @@ let three_d_secure_auth = Sdk_client.three_d_secure_auth client Noval
 | --- | --- | --- | --- |
 | `browser` | `value map` | Yes |  |
 | `card` | `value map` | Yes |  |
-| `challenge` | `value map` | No |  |
 | `customer` | `value map` | No |  |
+| `form` | `value` | No |  |
 | `purchase` | `value map` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `value map` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `value map` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.three_d_secure_auth client Noval).e_create (jo [
     ("3_d_id", (Str "example_3_d_id"));  (* string *)
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("browser", (empty_map ()));  (* value map *)
+    ("card", (empty_map ()));  (* value map *)
+    ("purchase", (empty_map ()));  (* value map *)
+    ("shipping", (empty_map ()));  (* value map *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -1290,27 +1335,30 @@ let three_d_secure_browser_init = Sdk_client.three_d_secure_browser_init client 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.three_d_secure_browser_init client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("expiry", (Str "example_expiry"));  (* string *)
+    ("pan", (Str "example_pan"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -1354,19 +1402,20 @@ let three_d_secure_status = Sdk_client.three_d_secure_status client Noval
 | --- | --- | --- | --- |
 | `error` | `value map` | No |  |
 | `info` | `value map` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `value map` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `value map` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.three_d_secure_status client Noval).e_load (jo [("3_d_id", (Str "3_d_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -1408,17 +1457,17 @@ let transaction_detail = Sdk_client.transaction_detail client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `value map` | Yes |  |
+| `amounts` | `value map` | Yes |  |
 | `auth` | `value map` | Yes |  |
 | `card` | `value map` | No |  |
 | `customer` | `value map` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `value list` | No |  |
+| `items` | `value list` | No |  |
 | `level2` | `value map` | No |  |
 | `level3` | `value map` | No |  |
-| `override` | `value map` | No |  |
-| `shipping_address` | `value map` | Yes |  |
+| `overrides` | `value map` | No |  |
+| `shippingAddress` | `value map` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `value map` | No |  |
@@ -1427,34 +1476,35 @@ let transaction_detail = Sdk_client.transaction_detail client Noval
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
 
 ### Operations
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.transaction_detail client Noval).e_load (jo [("account_id", (Str "account_id")); ("transaction_id", (Str "transaction_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_update reqdata ctrl : value`
+#### `e_update reqdata ctrl : entity_obj`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.transaction_detail client Noval).e_update (jo [
@@ -1462,6 +1512,7 @@ let result = (Sdk_client.transaction_detail client Noval).e_update (jo [
     ("transaction_id", (Str "transaction_id"));
     (* Fields to update *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields
@@ -1509,46 +1560,50 @@ let webhook = Sdk_client.webhook client Noval
 
 ### Operations
 
-#### `e_create reqdata ctrl : value`
+#### `e_create reqdata ctrl : entity_obj`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.webhook client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("event", (Str "example_event"));  (* string *)
+    ("url", (Str "example_url"));  (* string *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_list reqmatch ctrl : value`
+#### `e_list reqmatch ctrl : entity_obj list`
 
-List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Returns a List and raises on error.
+List entities matching the given criteria. The match is optional — pass `(empty_map ())` to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```ocaml
+(* One ENTITY per record; the record is reached with e_data_get. *)
 let results = (Sdk_client.webhook client Noval).e_list (empty_map ()) Noval in
-(match results with
- | List items -> List.iter (fun r -> print_endline (stringify r)) !items
- | _ -> ())
+List.iter (fun e -> print_endline (stringify (e.e_data_get ()))) results
 ```
 
-#### `e_load reqmatch ctrl : value`
+#### `e_load reqmatch ctrl : entity_obj`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.webhook client Noval).e_load (jo [("id", (Str "webhook_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_remove reqmatch ctrl : value`
+#### `e_remove reqmatch ctrl : entity_obj`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`e_deleted`); it keeps the data it held. Raises on error.
 
 ```ocaml
 let result = (Sdk_client.webhook client Noval).e_remove (jo [("id", (Str "webhook_id")); ("account_id", (Str "account_id"))]) Noval
+let result_data = result.e_data_get ()
 ```
 
-#### `e_update reqdata ctrl : value`
+#### `e_update reqdata ctrl : entity_obj`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `e_data_get`) and raises on error.
 
 ```ocaml
 let result = (Sdk_client.webhook client Noval).e_update (jo [
@@ -1556,6 +1611,7 @@ let result = (Sdk_client.webhook client Noval).e_update (jo [
     ("account_id", (Str "account_id"));
     (* Fields to update *)
 ]) Noval
+let result_data = result.e_data_get ()
 ```
 
 ### Common Fields

@@ -26,8 +26,8 @@ import {
 describe('AccountUpdaterScheduleWithResultEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -64,7 +64,7 @@ describe('AccountUpdaterScheduleWithResultEntity', async () => {
     account_updater_schedule_with_result_ref01_data['account_id'] = setup.idmap['account01']
     account_updater_schedule_with_result_ref01_data['schedule_id'] = setup.idmap['schedule01']
 
-    account_updater_schedule_with_result_ref01_data = await account_updater_schedule_with_result_ref01_ent.create(account_updater_schedule_with_result_ref01_data)
+    account_updater_schedule_with_result_ref01_data = (await account_updater_schedule_with_result_ref01_ent.create(account_updater_schedule_with_result_ref01_data)).data()
     assert(null != account_updater_schedule_with_result_ref01_data.id)
 
 
@@ -73,7 +73,7 @@ describe('AccountUpdaterScheduleWithResultEntity', async () => {
     account_updater_schedule_with_result_ref01_match['account_id'] = setup.idmap['account01']
     account_updater_schedule_with_result_ref01_match['schedule_id'] = setup.idmap['schedule01']
 
-    const account_updater_schedule_with_result_ref01_list = await account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match)
+    const account_updater_schedule_with_result_ref01_list = (await account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match)).map((e: any) => e.data())
 
     assert(!isempty(select(account_updater_schedule_with_result_ref01_list, { id: account_updater_schedule_with_result_ref01_data.id })))
 

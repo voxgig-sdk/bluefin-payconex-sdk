@@ -40,7 +40,7 @@ class IframeEntityTest {
     }
     Assumptions.assumeFalse(
       setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_IFRAME_ENTID JSON to run live",
+      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live",
     )
     val client = setup.client
 
@@ -51,7 +51,7 @@ class IframeEntityTest {
     iframeRef01Data["account_id"] = setup.idmap!!["account01"]
 
     val iframeRef01DataResult = iframeRef01Ent.create(iframeRef01Data, null)
-    iframeRef01Data = Helpers.toMapAny(iframeRef01DataResult) ?: linkedMapOf()
+    iframeRef01Data = Helpers.toMapAny(if (iframeRef01DataResult is SdkEntity) iframeRef01DataResult.data() else iframeRef01DataResult) ?: linkedMapOf()
     assertNotNull(iframeRef01Data, "expected create result to be a map")
     assertNotNull(iframeRef01Data["id"], "expected created entity to have an id")
 
@@ -79,7 +79,7 @@ class IframeEntityTest {
     iframeRef01DataUp0Up[iframeRef01MarkdefUp0Name] = iframeRef01MarkdefUp0Value
 
     val iframeRef01ResdataUp0Result = iframeRef01Ent.update(iframeRef01DataUp0Up, null)
-    val iframeRef01ResdataUp0 = Helpers.toMapAny(iframeRef01ResdataUp0Result) ?: linkedMapOf()
+    val iframeRef01ResdataUp0 = Helpers.toMapAny(if (iframeRef01ResdataUp0Result is SdkEntity) iframeRef01ResdataUp0Result.data() else iframeRef01ResdataUp0Result) ?: linkedMapOf()
     assertNotNull(iframeRef01ResdataUp0, "expected update result to be a map")
     assertEquals(iframeRef01DataUp0Up["id"], iframeRef01ResdataUp0["id"],
         "expected update result id to match")
@@ -90,7 +90,7 @@ class IframeEntityTest {
     val iframeRef01MatchDt0 = linkedMapOf<String, Any?>()
     iframeRef01MatchDt0["id"] = iframeRef01Data["id"]
     val iframeRef01DataDt0Loaded = iframeRef01Ent.load(iframeRef01MatchDt0, null)
-    val iframeRef01DataDt0LoadResult = Helpers.toMapAny(iframeRef01DataDt0Loaded) ?: linkedMapOf()
+    val iframeRef01DataDt0LoadResult = Helpers.toMapAny(if (iframeRef01DataDt0Loaded is SdkEntity) iframeRef01DataDt0Loaded.data() else iframeRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(iframeRef01DataDt0LoadResult, "expected load result to be a map")
     assertEquals(iframeRef01Data["id"], iframeRef01DataDt0LoadResult["id"],
         "expected load result id to match")
@@ -166,17 +166,17 @@ class IframeEntityTest {
           "}]}"))
 
       // Detect ENTID env override before envOverride consumes it.
-      val entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_IFRAME_ENTID")
+      val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 
       val envm = linkedMapOf<String, Any?>()
-      envm["BLUEFINPAYCONEX_TEST_IFRAME_ENTID"] = idmap
-      envm["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFINPAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"] = idmap
+      envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
       val env = RunnerSupport.envOverride(envm)
 
-      var idmapResolved = Helpers.toMapAny(env["BLUEFINPAYCONEX_TEST_IFRAME_ENTID"])
+      var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
       }
@@ -185,10 +185,10 @@ class IframeEntityTest {
         idmapResolved["account_id"] = idmapResolved["account01"]
       }
 
-      val live = "TRUE" == env["BLUEFINPAYCONEX_TEST_LIVE"]
+      val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
         val liveOpts = linkedMapOf<String, Any?>()
-        liveOpts["apikey"] = env["BLUEFINPAYCONEX_APIKEY"]
+        liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
         val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
@@ -198,7 +198,7 @@ class IframeEntityTest {
       setup.data = entityData
       setup.idmap = idmapResolved
       setup.env = env
-      setup.explain = "TRUE" == env["BLUEFINPAYCONEX_TEST_EXPLAIN"]
+      setup.explain = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"]
       setup.live = live
       setup.syntheticOnly = live && !idmapOverridden
       setup.now = System.currentTimeMillis()

@@ -41,7 +41,7 @@ object AccountUpdaterUpdateEntityTest {
       val accountUpdaterUpdateRef01MatchDt0 = new LinkedHashMap[String, Object]()
       accountUpdaterUpdateRef01MatchDt0.put("id", accountUpdaterUpdateRef01Data.get("id"))
       val accountUpdaterUpdateRef01DataDt0Loaded = accountUpdaterUpdateRef01Ent.load(accountUpdaterUpdateRef01MatchDt0, null)
-      val accountUpdaterUpdateRef01DataDt0LoadResult = Helpers.toMapAny(accountUpdaterUpdateRef01DataDt0Loaded)
+      val accountUpdaterUpdateRef01DataDt0LoadResult = Helpers.toMapAny(accountUpdaterUpdateRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("account_updater_update.load.map", accountUpdaterUpdateRef01DataDt0LoadResult != null, "expected load result to be a map")
       rep.eq("account_updater_update.load.id", accountUpdaterUpdateRef01Data.get("id"), accountUpdaterUpdateRef01DataDt0LoadResult.get("id"))
     }

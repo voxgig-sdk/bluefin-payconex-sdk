@@ -316,10 +316,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -329,18 +329,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -350,15 +351,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -368,17 +369,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -388,14 +389,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -406,10 +407,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -419,16 +420,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -456,12 +458,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -480,11 +482,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -501,10 +503,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -540,15 +542,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -558,16 +560,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -579,10 +581,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -592,17 +594,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -657,10 +659,10 @@ Create a handle: `account_updater_schedule = BluefinPayconex.account_updater_sch
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `boolean()` |  |
-| `period_date` | `String.t()` |  |
-| `period_id` | `String.t()` |  |
-| `response_format` | `String.t()` |  |
-| `token` | `list()` |  |
+| `periodDate` | `String.t()` |  |
+| `periodId` | `String.t()` |  |
+| `responseFormat` | `String.t()` |  |
+| `tokens` | `list()` |  |
 
 #### Example: Create
 
@@ -668,6 +670,8 @@ Create a handle: `account_updater_schedule = BluefinPayconex.account_updater_sch
 account_updater_schedule = BluefinPayconex.account_updater_schedule(sdk)
 record = BluefinPayconex.Entity.AccountUpdaterSchedule.create(account_updater_schedule, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "periodId" => "example_periodId",  # String.t()
+  "tokens" => [],  # list()
 }))
 ```
 
@@ -687,18 +691,19 @@ Create a handle: `account_updater_schedule_with_result = BluefinPayconex.account
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `list()` |  |
-| `created_at` | `String.t()` |  |
+| `cards` | `list()` |  |
+| `createdAt` | `String.t()` |  |
 | `enabled` | `boolean()` |  |
 | `expiry` | `String.t()` |  |
 | `id` | `String.t()` |  |
-| `most_recent_update` | `map()` |  |
-| `period_date` | `String.t()` |  |
-| `period_id` | `String.t()` |  |
-| `response_format` | `String.t()` |  |
-| `token` | `list()` |  |
+| `mostRecentUpdate` | `map()` |  |
+| `periodDate` | `String.t()` |  |
+| `periodId` | `String.t()` |  |
+| `responseFormat` | `String.t()` |  |
+| `token` | `String.t()` |  |
+| `tokens` | `list()` |  |
 | `type` | `String.t()` |  |
-| `updated_at` | `String.t()` |  |
+| `updatedAt` | `String.t()` |  |
 
 #### Example: List
 
@@ -713,6 +718,14 @@ records = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(account_u
 account_updater_schedule_with_result = BluefinPayconex.account_updater_schedule_with_result(sdk)
 record = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "cards" => [],  # list()
+  "createdAt" => "example_createdAt",  # String.t()
+  "id" => "example_id",  # String.t()
+  "periodId" => "example_periodId",  # String.t()
+  "token" => "example_token",  # String.t()
+  "tokens" => [],  # list()
+  "type" => "example_type",  # String.t()
+  "updatedAt" => "example_updatedAt",  # String.t()
 }))
 ```
 
@@ -733,15 +746,15 @@ Create a handle: `account_updater_subscription_with_result = BluefinPayconex.acc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `String.t()` |  |
+| `createdAt` | `String.t()` |  |
 | `enabled` | `boolean()` |  |
 | `id` | `String.t()` |  |
-| `period_date` | `String.t()` |  |
-| `period_id` | `String.t()` |  |
-| `record` | `list()` |  |
-| `response_format` | `String.t()` |  |
-| `template_ref` | `String.t()` |  |
-| `updated_at` | `String.t()` |  |
+| `periodDate` | `String.t()` |  |
+| `periodId` | `String.t()` |  |
+| `records` | `list()` |  |
+| `responseFormat` | `String.t()` |  |
+| `templateRef` | `String.t()` |  |
+| `updatedAt` | `String.t()` |  |
 
 #### Example: Load
 
@@ -775,17 +788,17 @@ Create a handle: `account_updater_update = BluefinPayconex.account_updater_updat
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String.t()` |  |
+| `accountUpdaterScheduleRecordId` | `String.t()` |  |
 | `format` | `String.t()` |  |
 | `id` | `String.t()` |  |
-| `new_expiry` | `String.t()` |  |
-| `new_token` | `String.t()` |  |
-| `old_expiry` | `String.t()` |  |
-| `old_token` | `String.t()` |  |
-| `recurring_schedule` | `list()` |  |
+| `newExpiry` | `String.t()` |  |
+| `newToken` | `String.t()` |  |
+| `oldExpiry` | `String.t()` |  |
+| `oldToken` | `String.t()` |  |
+| `recurringSchedules` | `list()` |  |
 | `status` | `String.t()` |  |
-| `update_id` | `String.t()` |  |
-| `updated_at` | `String.t()` |  |
+| `updateId` | `String.t()` |  |
+| `updatedAt` | `String.t()` |  |
 
 #### Example: Load
 
@@ -813,14 +826,14 @@ Create a handle: `api_key = BluefinPayconex.api_key(sdk)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `list()` |  |
+| `accounts` | `list()` |  |
 | `enabled` | `boolean()` |  |
-| `expires_at` | `String.t()` |  |
-| `expires_in` | `String.t()` |  |
+| `expiresAt` | `String.t()` |  |
+| `expiresIn` | `String.t()` |  |
 | `id` | `String.t()` |  |
 | `label` | `String.t()` |  |
-| `method` | `list()` |  |
-| `scope` | `list()` |  |
+| `methods` | `list()` |  |
+| `scopes` | `list()` |  |
 | `secret` | `String.t()` |  |
 
 #### Example: Load
@@ -862,10 +875,10 @@ Create a handle: `apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `list()` |  |
-| `merchant_url` | `String.t()` |  |
-| `partner_merchant_name` | `String.t()` |  |
-| `payconex_account_id` | `String.t()` |  |
+| `domains` | `list()` |  |
+| `merchantUrl` | `String.t()` |  |
+| `partnerMerchantName` | `String.t()` |  |
+| `payconexAccountId` | `String.t()` |  |
 
 #### Example: List
 
@@ -880,6 +893,9 @@ records = BluefinPayconex.Entity.ApplePayMerchantDetail.list(apple_pay_merchant_
 apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant_detail(sdk)
 record = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
+  "domains" => [],  # list()
+  "merchantUrl" => "example_merchantUrl",  # String.t()
+  "payconexAccountId" => "example_payconexAccountId",  # String.t()
 }))
 ```
 
@@ -898,16 +914,17 @@ Create a handle: `apple_pay_session = BluefinPayconex.apple_pay_session(sdk)`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `String.t()` |  |
 | `display_name` | `String.t()` |  |
-| `domain_name` | `String.t()` |  |
-| `epoch_timestamp` | `integer()` |  |
-| `expires_at` | `integer()` |  |
-| `merchant_identifier` | `String.t()` |  |
-| `merchant_session_identifier` | `String.t()` |  |
+| `domainName` | `String.t()` |  |
+| `epochTimestamp` | `integer()` |  |
+| `expiresAt` | `integer()` |  |
+| `merchantIdentifier` | `String.t()` |  |
+| `merchantSessionIdentifier` | `String.t()` |  |
 | `nonce` | `integer()` |  |
-| `operational_analytics_identifier` | `String.t()` |  |
+| `operationalAnalyticsIdentifier` | `String.t()` |  |
 | `referrer` | `String.t()` |  |
-| `retry` | `integer()` |  |
+| `retries` | `integer()` |  |
 | `signature` | `String.t()` |  |
 
 #### Example: Create
@@ -916,6 +933,7 @@ Create a handle: `apple_pay_session = BluefinPayconex.apple_pay_session(sdk)`
 apple_pay_session = BluefinPayconex.apple_pay_session(sdk)
 record = BluefinPayconex.Entity.ApplePaySession.create(apple_pay_session, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
+  "referrer" => "example_referrer",  # String.t()
 }))
 ```
 
@@ -985,12 +1003,12 @@ Create a handle: `i_frame_create_instance = BluefinPayconex.i_frame_create_insta
 | `amount` | `String.t()` |  |
 | `currency` | `String.t()` |  |
 | `customer` | `map()` |  |
-| `initialize_transaction` | `boolean()` |  |
+| `initializeTransaction` | `boolean()` |  |
 | `label` | `String.t()` |  |
 | `language` | `String.t()` |  |
 | `reference` | `String.t()` |  |
 | `timeout` | `float()` |  |
-| `token` | `list()` |  |
+| `tokens` | `list()` |  |
 
 #### Example: Create
 
@@ -999,6 +1017,7 @@ i_frame_create_instance = BluefinPayconex.i_frame_create_instance(sdk)
 record = BluefinPayconex.Entity.IFrameCreateInstance.create(i_frame_create_instance, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "payment_iframe_id" => "example_payment_iframe_id",  # String.t()
+  "label" => "example_label",  # String.t()
 }))
 ```
 
@@ -1038,11 +1057,11 @@ Create a handle: `iframe = BluefinPayconex.iframe(sdk)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `map()` |  |
-| `allowed_parent_domain` | `list()` |  |
-| `allowed_payment_method` | `list()` |  |
-| `card_setting` | `map()` |  |
-| `click_to_pay_setting` | `map()` |  |
+| `achSettings` | `map()` |  |
+| `allowedParentDomains` | `list()` |  |
+| `allowedPaymentMethods` | `list()` |  |
+| `cardSettings` | `map()` |  |
+| `clickToPaySettings` | `map()` |  |
 | `currency` | `String.t()` |  |
 | `id` | `String.t()` |  |
 | `label` | `String.t()` |  |
@@ -1069,6 +1088,9 @@ records = BluefinPayconex.Entity.Iframe.list(iframe)
 iframe = BluefinPayconex.iframe(sdk)
 record = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "allowedParentDomains" => [],  # list()
+  "allowedPaymentMethods" => [],  # list()
+  "label" => "example_label",  # String.t()
 }))
 ```
 
@@ -1089,10 +1111,10 @@ Create a handle: `init = BluefinPayconex.init(sdk)`
 | --- | --- | --- |
 | `customer` | `map()` |  |
 | `description` | `String.t()` |  |
-| `item` | `list()` |  |
+| `items` | `list()` |  |
 | `level2` | `map()` |  |
 | `level3` | `map()` |  |
-| `shipping_address` | `map()` |  |
+| `shippingAddress` | `map()` |  |
 | `trace` | `map()` |  |
 
 #### Example: Create
@@ -1101,6 +1123,7 @@ Create a handle: `init = BluefinPayconex.init(sdk)`
 init = BluefinPayconex.init(sdk)
 record = BluefinPayconex.Entity.Init.create(init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "shippingAddress" => %{},  # map()
 }))
 ```
 
@@ -1160,15 +1183,15 @@ Create a handle: `three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 | --- | --- | --- |
 | `browser` | `map()` |  |
 | `card` | `map()` |  |
-| `challenge` | `map()` |  |
 | `customer` | `map()` |  |
+| `form` | `any()` |  |
 | `purchase` | `map()` |  |
-| `server_transaction_id` | `String.t()` |  |
+| `responseCode` | `String.t()` |  |
+| `responseMessage` | `String.t()` |  |
 | `shipping` | `map()` |  |
-| `status` | `String.t()` |  |
-| `three_d_secure_challenge_indicator` | `String.t()` |  |
-| `three_d_secure_id` | `String.t()` |  |
+| `threeDSecureChallengeIndicator` | `String.t()` |  |
 | `trace` | `map()` |  |
+| `transactionID` | `String.t()` |  |
 
 #### Example: Create
 
@@ -1177,6 +1200,10 @@ three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 record = BluefinPayconex.Entity.ThreeDSecureAuth.create(three_d_secure_auth, BluefinPayconex.Helpers.deep(%{
   "3_d_id" => "example_3_d_id",  # String.t()
   "account_id" => "example_account_id",  # String.t()
+  "browser" => %{},  # map()
+  "card" => %{},  # map()
+  "purchase" => %{},  # map()
+  "shipping" => %{},  # map()
 }))
 ```
 
@@ -1195,16 +1222,16 @@ Create a handle: `three_d_secure_browser_init = BluefinPayconex.three_d_secure_b
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `String.t()` |  |
-| `acs_url` | `String.t()` |  |
+| `acsResultUrl` | `String.t()` |  |
+| `acsUrl` | `String.t()` |  |
 | `cvv` | `String.t()` |  |
 | `expiry` | `String.t()` |  |
 | `pan` | `String.t()` |  |
-| `payment_details_reference` | `String.t()` |  |
-| `server_transaction_id` | `String.t()` |  |
+| `paymentDetailsReference` | `String.t()` |  |
+| `serverTransactionID` | `String.t()` |  |
 | `status` | `String.t()` |  |
-| `three_d_secure_data` | `String.t()` |  |
-| `three_d_secure_id` | `String.t()` |  |
+| `threeDSecureData` | `String.t()` |  |
+| `threeDSecureId` | `String.t()` |  |
 
 #### Example: Create
 
@@ -1212,6 +1239,8 @@ Create a handle: `three_d_secure_browser_init = BluefinPayconex.three_d_secure_b
 three_d_secure_browser_init = BluefinPayconex.three_d_secure_browser_init(sdk)
 record = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(three_d_secure_browser_init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "expiry" => "example_expiry",  # String.t()
+  "pan" => "example_pan",  # String.t()
 }))
 ```
 
@@ -1232,10 +1261,10 @@ Create a handle: `three_d_secure_status = BluefinPayconex.three_d_secure_status(
 | --- | --- | --- |
 | `error` | `map()` |  |
 | `info` | `map()` |  |
-| `server_transaction_id` | `String.t()` |  |
+| `serverTransactionID` | `String.t()` |  |
 | `status` | `String.t()` |  |
-| `three_d_secure` | `map()` |  |
-| `three_d_secure_id` | `String.t()` |  |
+| `threeDSecure` | `map()` |  |
+| `threeDSecureId` | `String.t()` |  |
 
 #### Example: Load
 
@@ -1260,17 +1289,17 @@ Create a handle: `transaction_detail = BluefinPayconex.transaction_detail(sdk)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `map()` |  |
+| `amounts` | `map()` |  |
 | `auth` | `map()` |  |
 | `card` | `map()` |  |
 | `customer` | `map()` |  |
 | `description` | `String.t()` |  |
 | `id` | `String.t()` |  |
-| `item` | `list()` |  |
+| `items` | `list()` |  |
 | `level2` | `map()` |  |
 | `level3` | `map()` |  |
-| `override` | `map()` |  |
-| `shipping_address` | `map()` |  |
+| `overrides` | `map()` |  |
+| `shippingAddress` | `map()` |  |
 | `status` | `String.t()` |  |
 | `timestamp` | `String.t()` |  |
 | `trace` | `map()` |  |
@@ -1325,6 +1354,8 @@ records = BluefinPayconex.Entity.Webhook.list(webhook)
 webhook = BluefinPayconex.webhook(sdk)
 record = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "event" => "example_event",  # String.t()
+  "url" => "example_url",  # String.t()
 }))
 ```
 

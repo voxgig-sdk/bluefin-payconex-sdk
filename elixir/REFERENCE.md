@@ -209,10 +209,10 @@ account_updater_schedule = BluefinPayconex.account_updater_schedule(sdk)
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean()` | No |  |
-| `period_date` | `String.t()` | No |  |
-| `period_id` | `String.t()` | Yes |  |
-| `response_format` | `String.t()` | No |  |
-| `token` | `list()` | Yes |  |
+| `periodDate` | `String.t()` | No |  |
+| `periodId` | `String.t()` | Yes |  |
+| `responseFormat` | `String.t()` | No |  |
+| `tokens` | `list()` | Yes |  |
 
 ### Operations
 
@@ -223,6 +223,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.AccountUpdaterSchedule.create(account_updater_schedule, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "periodId" => "example_periodId",  # String.t()
+  "tokens" => [],  # list()
 }))
 ```
 
@@ -265,18 +267,19 @@ account_updater_schedule_with_result = BluefinPayconex.account_updater_schedule_
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `list()` | Yes |  |
-| `created_at` | `String.t()` | Yes |  |
+| `cards` | `list()` | Yes |  |
+| `createdAt` | `String.t()` | Yes |  |
 | `enabled` | `boolean()` | No |  |
 | `expiry` | `String.t()` | No |  |
 | `id` | `String.t()` | Yes |  |
-| `most_recent_update` | `map()` | No |  |
-| `period_date` | `String.t()` | No |  |
-| `period_id` | `String.t()` | Yes |  |
-| `response_format` | `String.t()` | No |  |
-| `token` | `list()` | Yes |  |
+| `mostRecentUpdate` | `map()` | No |  |
+| `periodDate` | `String.t()` | No |  |
+| `periodId` | `String.t()` | Yes |  |
+| `responseFormat` | `String.t()` | No |  |
+| `token` | `String.t()` | Yes |  |
+| `tokens` | `list()` | Yes |  |
 | `type` | `String.t()` | Yes |  |
-| `updated_at` | `String.t()` | Yes |  |
+| `updatedAt` | `String.t()` | Yes |  |
 
 ### Operations
 
@@ -287,6 +290,14 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "cards" => [],  # list()
+  "createdAt" => "example_createdAt",  # String.t()
+  "id" => "example_id",  # String.t()
+  "periodId" => "example_periodId",  # String.t()
+  "token" => "example_token",  # String.t()
+  "tokens" => [],  # list()
+  "type" => "example_type",  # String.t()
+  "updatedAt" => "example_updatedAt",  # String.t()
 }))
 ```
 
@@ -337,15 +348,15 @@ account_updater_subscription_with_result = BluefinPayconex.account_updater_subsc
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String.t()` | No |  |
+| `createdAt` | `String.t()` | No |  |
 | `enabled` | `boolean()` | No |  |
 | `id` | `String.t()` | No |  |
-| `period_date` | `String.t()` | No |  |
-| `period_id` | `String.t()` | No |  |
-| `record` | `list()` | No |  |
-| `response_format` | `String.t()` | No |  |
-| `template_ref` | `String.t()` | No |  |
-| `updated_at` | `String.t()` | No |  |
+| `periodDate` | `String.t()` | No |  |
+| `periodId` | `String.t()` | No |  |
+| `records` | `list()` | No |  |
+| `responseFormat` | `String.t()` | No |  |
+| `templateRef` | `String.t()` | No |  |
+| `updatedAt` | `String.t()` | No |  |
 
 ### Operations
 
@@ -419,17 +430,17 @@ account_updater_update = BluefinPayconex.account_updater_update(sdk)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String.t()` | No |  |
+| `accountUpdaterScheduleRecordId` | `String.t()` | No |  |
 | `format` | `String.t()` | No |  |
 | `id` | `String.t()` | No |  |
-| `new_expiry` | `String.t()` | No |  |
-| `new_token` | `String.t()` | No |  |
-| `old_expiry` | `String.t()` | No |  |
-| `old_token` | `String.t()` | No |  |
-| `recurring_schedule` | `list()` | No |  |
+| `newExpiry` | `String.t()` | No |  |
+| `newToken` | `String.t()` | No |  |
+| `oldExpiry` | `String.t()` | No |  |
+| `oldToken` | `String.t()` | No |  |
+| `recurringSchedules` | `list()` | No |  |
 | `status` | `String.t()` | No |  |
-| `update_id` | `String.t()` | No |  |
-| `updated_at` | `String.t()` | No |  |
+| `updateId` | `String.t()` | No |  |
+| `updatedAt` | `String.t()` | No |  |
 
 ### Operations
 
@@ -480,14 +491,14 @@ api_key = BluefinPayconex.api_key(sdk)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `list()` | No |  |
+| `accounts` | `list()` | No |  |
 | `enabled` | `boolean()` | No |  |
-| `expires_at` | `String.t()` | No |  |
-| `expires_in` | `String.t()` | No |  |
+| `expiresAt` | `String.t()` | No |  |
+| `expiresIn` | `String.t()` | No |  |
 | `id` | `String.t()` | No |  |
 | `label` | `String.t()` | No |  |
-| `method` | `list()` | No |  |
-| `scope` | `list()` | No |  |
+| `methods` | `list()` | No |  |
+| `scopes` | `list()` | No |  |
 | `secret` | `String.t()` | No |  |
 
 ### Operations
@@ -577,10 +588,10 @@ apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant_detail(sdk)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `list()` | Yes |  |
-| `merchant_url` | `String.t()` | Yes |  |
-| `partner_merchant_name` | `String.t()` | No |  |
-| `payconex_account_id` | `String.t()` | Yes |  |
+| `domains` | `list()` | Yes |  |
+| `merchantUrl` | `String.t()` | Yes |  |
+| `partnerMerchantName` | `String.t()` | No |  |
+| `payconexAccountId` | `String.t()` | Yes |  |
 
 ### Operations
 
@@ -591,6 +602,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
+  "domains" => [],  # list()
+  "merchantUrl" => "example_merchantUrl",  # String.t()
+  "payconexAccountId" => "example_payconexAccountId",  # String.t()
 }))
 ```
 
@@ -641,16 +655,17 @@ apple_pay_session = BluefinPayconex.apple_pay_session(sdk)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String.t()` | No |  |
 | `display_name` | `String.t()` | No |  |
-| `domain_name` | `String.t()` | No |  |
-| `epoch_timestamp` | `integer()` | No |  |
-| `expires_at` | `integer()` | No |  |
-| `merchant_identifier` | `String.t()` | No |  |
-| `merchant_session_identifier` | `String.t()` | No |  |
+| `domainName` | `String.t()` | No |  |
+| `epochTimestamp` | `integer()` | No |  |
+| `expiresAt` | `integer()` | No |  |
+| `merchantIdentifier` | `String.t()` | No |  |
+| `merchantSessionIdentifier` | `String.t()` | No |  |
 | `nonce` | `integer()` | No |  |
-| `operational_analytics_identifier` | `String.t()` | No |  |
+| `operationalAnalyticsIdentifier` | `String.t()` | No |  |
 | `referrer` | `String.t()` | Yes |  |
-| `retry` | `integer()` | No |  |
+| `retries` | `integer()` | No |  |
 | `signature` | `String.t()` | No |  |
 
 ### Operations
@@ -662,6 +677,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.ApplePaySession.create(apple_pay_session, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
+  "referrer" => "example_referrer",  # String.t()
 }))
 ```
 
@@ -800,12 +816,12 @@ i_frame_create_instance = BluefinPayconex.i_frame_create_instance(sdk)
 | `amount` | `String.t()` | No |  |
 | `currency` | `String.t()` | No |  |
 | `customer` | `map()` | No |  |
-| `initialize_transaction` | `boolean()` | No |  |
+| `initializeTransaction` | `boolean()` | No |  |
 | `label` | `String.t()` | Yes |  |
 | `language` | `String.t()` | No |  |
 | `reference` | `String.t()` | No |  |
 | `timeout` | `float()` | No |  |
-| `token` | `list()` | No |  |
+| `tokens` | `list()` | No |  |
 
 ### Operations
 
@@ -817,6 +833,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 record = BluefinPayconex.Entity.IFrameCreateInstance.create(i_frame_create_instance, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "payment_iframe_id" => "example_payment_iframe_id",  # String.t()
+  "label" => "example_label",  # String.t()
 }))
 ```
 
@@ -904,11 +921,11 @@ iframe = BluefinPayconex.iframe(sdk)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `map()` | No |  |
-| `allowed_parent_domain` | `list()` | Yes |  |
-| `allowed_payment_method` | `list()` | Yes |  |
-| `card_setting` | `map()` | No |  |
-| `click_to_pay_setting` | `map()` | No |  |
+| `achSettings` | `map()` | No |  |
+| `allowedParentDomains` | `list()` | Yes |  |
+| `allowedPaymentMethods` | `list()` | Yes |  |
+| `cardSettings` | `map()` | No |  |
+| `clickToPaySettings` | `map()` | No |  |
 | `currency` | `String.t()` | No |  |
 | `id` | `String.t()` | No |  |
 | `label` | `String.t()` | Yes |  |
@@ -924,6 +941,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "allowedParentDomains" => [],  # list()
+  "allowedPaymentMethods" => [],  # list()
+  "label" => "example_label",  # String.t()
 }))
 ```
 
@@ -996,10 +1016,10 @@ init = BluefinPayconex.init(sdk)
 | --- | --- | --- | --- |
 | `customer` | `map()` | No |  |
 | `description` | `String.t()` | No |  |
-| `item` | `list()` | No |  |
+| `items` | `list()` | No |  |
 | `level2` | `map()` | No |  |
 | `level3` | `map()` | No |  |
-| `shipping_address` | `map()` | Yes |  |
+| `shippingAddress` | `map()` | Yes |  |
 | `trace` | `map()` | No |  |
 
 ### Operations
@@ -1011,6 +1031,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.Init.create(init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "shippingAddress" => %{},  # map()
 }))
 ```
 
@@ -1155,15 +1176,15 @@ three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 | --- | --- | --- | --- |
 | `browser` | `map()` | Yes |  |
 | `card` | `map()` | Yes |  |
-| `challenge` | `map()` | No |  |
 | `customer` | `map()` | No |  |
+| `form` | `any()` | No |  |
 | `purchase` | `map()` | Yes |  |
-| `server_transaction_id` | `String.t()` | No |  |
+| `responseCode` | `String.t()` | No |  |
+| `responseMessage` | `String.t()` | No |  |
 | `shipping` | `map()` | Yes |  |
-| `status` | `String.t()` | No |  |
-| `three_d_secure_challenge_indicator` | `String.t()` | No |  |
-| `three_d_secure_id` | `String.t()` | No |  |
+| `threeDSecureChallengeIndicator` | `String.t()` | No |  |
 | `trace` | `map()` | No |  |
+| `transactionID` | `String.t()` | No |  |
 
 ### Operations
 
@@ -1175,6 +1196,10 @@ Create a new entity with the given data. Returns the created entity data and rai
 record = BluefinPayconex.Entity.ThreeDSecureAuth.create(three_d_secure_auth, BluefinPayconex.Helpers.deep(%{
   "3_d_id" => "example_3_d_id",  # String.t()
   "account_id" => "example_account_id",  # String.t()
+  "browser" => %{},  # map()
+  "card" => %{},  # map()
+  "purchase" => %{},  # map()
+  "shipping" => %{},  # map()
 }))
 ```
 
@@ -1217,16 +1242,16 @@ three_d_secure_browser_init = BluefinPayconex.three_d_secure_browser_init(sdk)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String.t()` | No |  |
-| `acs_url` | `String.t()` | No |  |
+| `acsResultUrl` | `String.t()` | No |  |
+| `acsUrl` | `String.t()` | No |  |
 | `cvv` | `String.t()` | No |  |
 | `expiry` | `String.t()` | Yes |  |
 | `pan` | `String.t()` | Yes |  |
-| `payment_details_reference` | `String.t()` | No |  |
-| `server_transaction_id` | `String.t()` | No |  |
+| `paymentDetailsReference` | `String.t()` | No |  |
+| `serverTransactionID` | `String.t()` | No |  |
 | `status` | `String.t()` | No |  |
-| `three_d_secure_data` | `String.t()` | No |  |
-| `three_d_secure_id` | `String.t()` | No |  |
+| `threeDSecureData` | `String.t()` | No |  |
+| `threeDSecureId` | `String.t()` | No |  |
 
 ### Operations
 
@@ -1237,6 +1262,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(three_d_secure_browser_init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "expiry" => "example_expiry",  # String.t()
+  "pan" => "example_pan",  # String.t()
 }))
 ```
 
@@ -1281,10 +1308,10 @@ three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)
 | --- | --- | --- | --- |
 | `error` | `map()` | No |  |
 | `info` | `map()` | No |  |
-| `server_transaction_id` | `String.t()` | No |  |
+| `serverTransactionID` | `String.t()` | No |  |
 | `status` | `String.t()` | No |  |
-| `three_d_secure` | `map()` | No |  |
-| `three_d_secure_id` | `String.t()` | No |  |
+| `threeDSecure` | `map()` | No |  |
+| `threeDSecureId` | `String.t()` | No |  |
 
 ### Operations
 
@@ -1335,17 +1362,17 @@ transaction_detail = BluefinPayconex.transaction_detail(sdk)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `map()` | Yes |  |
+| `amounts` | `map()` | Yes |  |
 | `auth` | `map()` | Yes |  |
 | `card` | `map()` | No |  |
 | `customer` | `map()` | No |  |
 | `description` | `String.t()` | No |  |
 | `id` | `String.t()` | No |  |
-| `item` | `list()` | No |  |
+| `items` | `list()` | No |  |
 | `level2` | `map()` | No |  |
 | `level3` | `map()` | No |  |
-| `override` | `map()` | No |  |
-| `shipping_address` | `map()` | Yes |  |
+| `overrides` | `map()` | No |  |
+| `shippingAddress` | `map()` | Yes |  |
 | `status` | `String.t()` | Yes |  |
 | `timestamp` | `String.t()` | No |  |
 | `trace` | `map()` | No |  |
@@ -1424,6 +1451,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```elixir
 record = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "event" => "example_event",  # String.t()
+  "url" => "example_url",  # String.t()
 }))
 ```
 

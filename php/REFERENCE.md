@@ -216,10 +216,10 @@ $account_updater_schedule = $client->AccountUpdaterSchedule();
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `array` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `array` | Yes |  |
 
 ### Operations
 
@@ -230,6 +230,8 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->AccountUpdaterSchedule()->create([
   "account_id" => null, // string
+  "periodId" => null, // string
+  "tokens" => null, // array
 ]);
 ```
 
@@ -273,35 +275,37 @@ $account_updater_schedule_with_result = $client->AccountUpdaterScheduleWithResul
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `array` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `array` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `array` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `array` | Yes |  |
+| `mostRecentUpdate` | `array` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `array` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -312,6 +316,14 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->AccountUpdaterScheduleWithResult()->create([
   "account_id" => null, // string
+  "cards" => null, // array
+  "createdAt" => null, // string
+  "id" => null, // string
+  "periodId" => null, // string
+  "token" => null, // string
+  "tokens" => null, // array
+  "type" => null, // string
+  "updatedAt" => null, // string
 ]);
 ```
 
@@ -363,15 +375,15 @@ $account_updater_subscription_with_result = $client->AccountUpdaterSubscriptionW
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `array` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `array` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -446,17 +458,17 @@ $account_updater_update = $client->AccountUpdaterUpdate();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `array` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `array` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -508,28 +520,28 @@ $api_key = $client->ApiKey();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `array` | No |  |
+| `accounts` | `array` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `array` | No |  |
-| `scope` | `array` | No |  |
+| `methods` | `array` | No |  |
+| `scopes` | `array` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -620,19 +632,19 @@ $apple_pay_merchant_detail = $client->ApplePayMerchantDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `array` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `array` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -643,6 +655,9 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->ApplePayMerchantDetail()->create([
   "account_id" => null, // int
+  "domains" => null, // array
+  "merchantUrl" => null, // string
+  "payconexAccountId" => null, // string
 ]);
 ```
 
@@ -694,16 +709,17 @@ $apple_pay_session = $client->ApplePaySession();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `int` | No |  |
-| `expires_at` | `int` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `int` | No |  |
+| `expiresAt` | `int` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `int` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `int` | No |  |
+| `retries` | `int` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
@@ -715,6 +731,7 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->ApplePaySession()->create([
   "account_id" => null, // int
+  "referrer" => null, // string
 ]);
 ```
 
@@ -855,12 +872,12 @@ $i_frame_create_instance = $client->IFrameCreateInstance();
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `array` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `float` | No |  |
-| `token` | `array` | No |  |
+| `tokens` | `array` | No |  |
 
 ### Operations
 
@@ -872,6 +889,7 @@ Create a new entity with the given data. Throws on error.
 $result = $client->IFrameCreateInstance()->create([
   "account_id" => null, // string
   "payment_iframe_id" => null, // string
+  "label" => null, // string
 ]);
 ```
 
@@ -961,11 +979,11 @@ $iframe = $client->Iframe();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `array` | No |  |
-| `allowed_parent_domain` | `array` | Yes |  |
-| `allowed_payment_method` | `array` | Yes |  |
-| `card_setting` | `array` | No |  |
-| `click_to_pay_setting` | `array` | No |  |
+| `achSettings` | `array` | No |  |
+| `allowedParentDomains` | `array` | Yes |  |
+| `allowedPaymentMethods` | `array` | Yes |  |
+| `cardSettings` | `array` | No |  |
+| `clickToPaySettings` | `array` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -976,11 +994,11 @@ $iframe = $client->Iframe();
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -996,6 +1014,9 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->Iframe()->create([
   "account_id" => null, // string
+  "allowedParentDomains" => null, // array
+  "allowedPaymentMethods" => null, // array
+  "label" => null, // string
 ]);
 ```
 
@@ -1069,10 +1090,10 @@ $init = $client->Init();
 | --- | --- | --- | --- |
 | `customer` | `array` | No |  |
 | `description` | `string` | No |  |
-| `item` | `array` | No |  |
+| `items` | `array` | No |  |
 | `level2` | `array` | No |  |
 | `level3` | `array` | No |  |
-| `shipping_address` | `array` | Yes |  |
+| `shippingAddress` | `array` | Yes |  |
 | `trace` | `array` | No |  |
 
 ### Operations
@@ -1084,6 +1105,7 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->Init()->create([
   "account_id" => null, // string
+  "shippingAddress" => null, // array
 ]);
 ```
 
@@ -1231,15 +1253,15 @@ $three_d_secure_auth = $client->ThreeDSecureAuth();
 | --- | --- | --- | --- |
 | `browser` | `array` | Yes |  |
 | `card` | `array` | Yes |  |
-| `challenge` | `array` | No |  |
 | `customer` | `array` | No |  |
+| `form` | `mixed` | No |  |
 | `purchase` | `array` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `array` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `array` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
@@ -1251,6 +1273,10 @@ Create a new entity with the given data. Throws on error.
 $result = $client->ThreeDSecureAuth()->create([
   "3_d_id" => null, // string
   "account_id" => null, // string
+  "browser" => null, // array
+  "card" => null, // array
+  "purchase" => null, // array
+  "shipping" => null, // array
 ]);
 ```
 
@@ -1294,16 +1320,16 @@ $three_d_secure_browser_init = $client->ThreeDSecureBrowserInit();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1314,6 +1340,8 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->ThreeDSecureBrowserInit()->create([
   "account_id" => null, // string
+  "expiry" => null, // string
+  "pan" => null, // string
 ]);
 ```
 
@@ -1359,10 +1387,10 @@ $three_d_secure_status = $client->ThreeDSecureStatus();
 | --- | --- | --- | --- |
 | `error` | `array` | No |  |
 | `info` | `array` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `array` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `array` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1414,17 +1442,17 @@ $transaction_detail = $client->TransactionDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `array` | Yes |  |
+| `amounts` | `array` | Yes |  |
 | `auth` | `array` | Yes |  |
 | `card` | `array` | No |  |
 | `customer` | `array` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `array` | No |  |
+| `items` | `array` | No |  |
 | `level2` | `array` | No |  |
 | `level3` | `array` | No |  |
-| `override` | `array` | No |  |
-| `shipping_address` | `array` | Yes |  |
+| `overrides` | `array` | No |  |
+| `shippingAddress` | `array` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `array` | No |  |
@@ -1433,17 +1461,17 @@ $transaction_detail = $client->TransactionDetail();
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1523,6 +1551,8 @@ Create a new entity with the given data. Throws on error.
 ```php
 $result = $client->Webhook()->create([
   "account_id" => null, // string
+  "event" => null, // string
+  "url" => null, // string
 ]);
 ```
 

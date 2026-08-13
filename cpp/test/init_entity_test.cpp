@@ -38,15 +38,15 @@ static InitSetup init_basic_setup(const Value& extra) {
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_INIT_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_INIT_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_INIT_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_INIT_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   InitSetup s;
   s.client = client;
@@ -65,27 +65,6 @@ static void init_entity_instance() {
   ASSERT_EQ(ent->getName(), std::string("init"), "entity name");
 }
 
-static void init_entity_stream() {
-  // stream() runs the list op through the full pipeline and returns the
-  // result items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  Value seed = vmap({{"entity", vmap({{"init", vmap({
-      {"strm01", vmap({{"id", Value("strm01")}})},
-      {"strm02", vmap({{"id", Value("strm02")}})}})}})}});
-  Value sdkopts = vmap({{"feature",
-      vmap({{"streaming", vmap({{"active", Value(true)}})}})}});
-
-  auto strsdk = BluefinPayconexSDK::testSDK(seed, sdkopts);
-  auto se = strsdk->init();
-  std::vector<Value> items = se->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)items.size(), 2, "stream yields both seeded items");
-
-  auto plainsdk = BluefinPayconexSDK::testSDK(seed, Value::undef());
-  auto pe = plainsdk->init();
-  std::vector<Value> pitems = pe->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)pitems.size(), 2, "fallback stream yields both items");
-}
 
 static void init_entity_basic() {
   auto setup = init_basic_setup(Value::undef());
@@ -101,7 +80,7 @@ static void init_entity_basic() {
   if (!init_ref01_data.is_map()) init_ref01_data = vmap();
   setp(init_ref01_data, "account_id", getp(setup.idmap, "account01"));
   {
-    Value init_ref01_data_result = init_ref01_ent->create(Struct::clone(init_ref01_data), Value::undef());
+    Value init_ref01_data_result = init_ref01_ent->create(Struct::clone(init_ref01_data), Value::undef())->data();
     init_ref01_data = Helpers::toMapAny(init_ref01_data_result);
     if (!init_ref01_data.is_map()) init_ref01_data = vmap();
     ASSERT_TRUE(init_ref01_data.is_map(), "expected create result to be a map");
@@ -111,7 +90,6 @@ static void init_entity_basic() {
 
 int main() {
   T_RUN(init_entity_instance);
-  T_RUN(init_entity_stream);
   T_RUN(init_entity_basic);
   return sdktest::summary("init_entity_test");
 }

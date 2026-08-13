@@ -38,15 +38,15 @@ static AccountUpdaterScheduleWithResultSetup account_updater_schedule_with_resul
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   AccountUpdaterScheduleWithResultSetup s;
   s.client = client;
@@ -64,6 +64,7 @@ static void account_updater_schedule_with_result_entity_instance() {
   auto ent = testsdk->account_updater_schedule_with_result();
   ASSERT_EQ(ent->getName(), std::string("account_updater_schedule_with_result"), "entity name");
 }
+
 
 static void account_updater_schedule_with_result_entity_stream() {
   // stream() runs the list op through the full pipeline and returns the
@@ -102,7 +103,7 @@ static void account_updater_schedule_with_result_entity_basic() {
   setp(account_updater_schedule_with_result_ref01_data, "account_id", getp(setup.idmap, "account01"));
   setp(account_updater_schedule_with_result_ref01_data, "schedule_id", getp(setup.idmap, "schedule01"));
   {
-    Value account_updater_schedule_with_result_ref01_data_result = account_updater_schedule_with_result_ref01_ent->create(Struct::clone(account_updater_schedule_with_result_ref01_data), Value::undef());
+    Value account_updater_schedule_with_result_ref01_data_result = account_updater_schedule_with_result_ref01_ent->create(Struct::clone(account_updater_schedule_with_result_ref01_data), Value::undef())->data();
     account_updater_schedule_with_result_ref01_data = Helpers::toMapAny(account_updater_schedule_with_result_ref01_data_result);
     if (!account_updater_schedule_with_result_ref01_data.is_map()) account_updater_schedule_with_result_ref01_data = vmap();
     ASSERT_TRUE(account_updater_schedule_with_result_ref01_data.is_map(), "expected create result to be a map");
@@ -113,7 +114,10 @@ static void account_updater_schedule_with_result_entity_basic() {
   Value account_updater_schedule_with_result_ref01_match = vmap();
   setp(account_updater_schedule_with_result_ref01_match, "account_id", getp(setup.idmap, "account01"));
   setp(account_updater_schedule_with_result_ref01_match, "schedule_id", getp(setup.idmap, "schedule01"));
-  Value account_updater_schedule_with_result_ref01_list = account_updater_schedule_with_result_ref01_ent->list(Struct::clone(account_updater_schedule_with_result_ref01_match), Value::undef());
+  auto account_updater_schedule_with_result_ref01_list_ents = account_updater_schedule_with_result_ref01_ent->list(Struct::clone(account_updater_schedule_with_result_ref01_match), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value account_updater_schedule_with_result_ref01_list = vlist();
+  for (const auto& e : account_updater_schedule_with_result_ref01_list_ents) { account_updater_schedule_with_result_ref01_list.as_list()->push_back(e->data()); }
   ASSERT_TRUE(account_updater_schedule_with_result_ref01_list.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(account_updater_schedule_with_result_ref01_list), vmap({{"id", getp(account_updater_schedule_with_result_ref01_data, "id")}}));

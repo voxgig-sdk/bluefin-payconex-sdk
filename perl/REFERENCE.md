@@ -211,10 +211,10 @@ my $account_updater_schedule = $client->AccountUpdaterSchedule;
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `arrayref` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `arrayref` | Yes |  |
 
 ### Operations
 
@@ -225,6 +225,8 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->AccountUpdaterSchedule->create({
     'account_id' => 'example_account_id',  # string
+    'periodId' => 'example_periodId',  # string
+    'tokens' => [],  # arrayref
 });
 ```
 
@@ -267,35 +269,37 @@ my $account_updater_schedule_with_result = $client->AccountUpdaterScheduleWithRe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `arrayref` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `arrayref` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `boolean` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `hashref` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `arrayref` | Yes |  |
+| `mostRecentUpdate` | `hashref` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `arrayref` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -306,6 +310,14 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->AccountUpdaterScheduleWithResult->create({
     'account_id' => 'example_account_id',  # string
+    'cards' => [],  # arrayref
+    'createdAt' => 'example_createdAt',  # string
+    'id' => 'example_id',  # string
+    'periodId' => 'example_periodId',  # string
+    'token' => 'example_token',  # string
+    'tokens' => [],  # arrayref
+    'type' => 'example_type',  # string
+    'updatedAt' => 'example_updatedAt',  # string
 });
 ```
 
@@ -359,15 +371,15 @@ my $account_updater_subscription_with_result = $client->AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `boolean` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `arrayref` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `arrayref` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -441,17 +453,17 @@ my $account_updater_update = $client->AccountUpdaterUpdate;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `arrayref` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `arrayref` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -502,28 +514,28 @@ my $api_key = $client->ApiKey;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `arrayref` | No |  |
+| `accounts` | `arrayref` | No |  |
 | `enabled` | `boolean` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `arrayref` | No |  |
-| `scope` | `arrayref` | No |  |
+| `methods` | `arrayref` | No |  |
+| `scopes` | `arrayref` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -616,19 +628,19 @@ my $apple_pay_merchant_detail = $client->ApplePayMerchantDetail;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `arrayref` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `arrayref` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -639,6 +651,9 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->ApplePayMerchantDetail->create({
     'account_id' => 1,  # integer
+    'domains' => [],  # arrayref
+    'merchantUrl' => 'example_merchantUrl',  # string
+    'payconexAccountId' => 'example_payconexAccountId',  # string
 });
 ```
 
@@ -692,16 +707,17 @@ my $apple_pay_session = $client->ApplePaySession;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `integer` | No |  |
-| `expires_at` | `integer` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `integer` | No |  |
+| `expiresAt` | `integer` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `integer` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `integer` | No |  |
+| `retries` | `integer` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
@@ -713,6 +729,7 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->ApplePaySession->create({
     'account_id' => 1,  # integer
+    'referrer' => 'example_referrer',  # string
 });
 ```
 
@@ -854,12 +871,12 @@ my $i_frame_create_instance = $client->IFrameCreateInstance;
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `hashref` | No |  |
-| `initialize_transaction` | `boolean` | No |  |
+| `initializeTransaction` | `boolean` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `number` | No |  |
-| `token` | `arrayref` | No |  |
+| `tokens` | `arrayref` | No |  |
 
 ### Operations
 
@@ -871,6 +888,7 @@ Create a new entity with the given data. Returns the created entity data and die
 my $result = $client->IFrameCreateInstance->create({
     'account_id' => 'example_account_id',  # string
     'payment_iframe_id' => 'example_payment_iframe_id',  # string
+    'label' => 'example_label',  # string
 });
 ```
 
@@ -958,11 +976,11 @@ my $iframe = $client->Iframe;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `hashref` | No |  |
-| `allowed_parent_domain` | `arrayref` | Yes |  |
-| `allowed_payment_method` | `arrayref` | Yes |  |
-| `card_setting` | `hashref` | No |  |
-| `click_to_pay_setting` | `hashref` | No |  |
+| `achSettings` | `hashref` | No |  |
+| `allowedParentDomains` | `arrayref` | Yes |  |
+| `allowedPaymentMethods` | `arrayref` | Yes |  |
+| `cardSettings` | `hashref` | No |  |
+| `clickToPaySettings` | `hashref` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -973,11 +991,11 @@ my $iframe = $client->Iframe;
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -993,6 +1011,9 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->Iframe->create({
     'account_id' => 'example_account_id',  # string
+    'allowedParentDomains' => [],  # arrayref
+    'allowedPaymentMethods' => [],  # arrayref
+    'label' => 'example_label',  # string
 });
 ```
 
@@ -1068,10 +1089,10 @@ my $init = $client->Init;
 | --- | --- | --- | --- |
 | `customer` | `hashref` | No |  |
 | `description` | `string` | No |  |
-| `item` | `arrayref` | No |  |
+| `items` | `arrayref` | No |  |
 | `level2` | `hashref` | No |  |
 | `level3` | `hashref` | No |  |
-| `shipping_address` | `hashref` | Yes |  |
+| `shippingAddress` | `hashref` | Yes |  |
 | `trace` | `hashref` | No |  |
 
 ### Operations
@@ -1083,6 +1104,7 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->Init->create({
     'account_id' => 'example_account_id',  # string
+    'shippingAddress' => {},  # hashref
 });
 ```
 
@@ -1230,15 +1252,15 @@ my $three_d_secure_auth = $client->ThreeDSecureAuth;
 | --- | --- | --- | --- |
 | `browser` | `hashref` | Yes |  |
 | `card` | `hashref` | Yes |  |
-| `challenge` | `hashref` | No |  |
 | `customer` | `hashref` | No |  |
+| `form` | `scalar` | No |  |
 | `purchase` | `hashref` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `hashref` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `hashref` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
@@ -1250,6 +1272,10 @@ Create a new entity with the given data. Returns the created entity data and die
 my $result = $client->ThreeDSecureAuth->create({
     '3_d_id' => 'example_3_d_id',  # string
     'account_id' => 'example_account_id',  # string
+    'browser' => {},  # hashref
+    'card' => {},  # hashref
+    'purchase' => {},  # hashref
+    'shipping' => {},  # hashref
 });
 ```
 
@@ -1292,16 +1318,16 @@ my $three_d_secure_browser_init = $client->ThreeDSecureBrowserInit;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1312,6 +1338,8 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->ThreeDSecureBrowserInit->create({
     'account_id' => 'example_account_id',  # string
+    'expiry' => 'example_expiry',  # string
+    'pan' => 'example_pan',  # string
 });
 ```
 
@@ -1356,10 +1384,10 @@ my $three_d_secure_status = $client->ThreeDSecureStatus;
 | --- | --- | --- | --- |
 | `error` | `hashref` | No |  |
 | `info` | `hashref` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `hashref` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `hashref` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1410,17 +1438,17 @@ my $transaction_detail = $client->TransactionDetail;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `hashref` | Yes |  |
+| `amounts` | `hashref` | Yes |  |
 | `auth` | `hashref` | Yes |  |
 | `card` | `hashref` | No |  |
 | `customer` | `hashref` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `arrayref` | No |  |
+| `items` | `arrayref` | No |  |
 | `level2` | `hashref` | No |  |
 | `level3` | `hashref` | No |  |
-| `override` | `hashref` | No |  |
-| `shipping_address` | `hashref` | Yes |  |
+| `overrides` | `hashref` | No |  |
+| `shippingAddress` | `hashref` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `hashref` | No |  |
@@ -1429,17 +1457,17 @@ my $transaction_detail = $client->TransactionDetail;
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1518,6 +1546,8 @@ Create a new entity with the given data. Returns the created entity data and die
 ```perl
 my $result = $client->Webhook->create({
     'account_id' => 'example_account_id',  # string
+    'event' => 'example_event',  # string
+    'url' => 'example_url',  # string
 });
 ```
 

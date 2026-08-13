@@ -167,9 +167,9 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and raises on
 
 ### Operations
 
-#### `eRemove ent match ctrl :: IO Value`
+#### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.account_updater sdk VNoval
@@ -214,24 +214,27 @@ The entity name.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `Bool` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `[Value]` | Yes |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `tokens` | `[Value]` | Yes |  |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_schedule sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("periodId", VStr "example_periodId")   -- String
+    , ("tokens", VNoval)   -- [Value]
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -269,60 +272,72 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `[Value]` | Yes |  |
-| `created_at` | `String` | Yes |  |
+| `cards` | `[Value]` | Yes |  |
+| `createdAt` | `String` | Yes |  |
 | `enabled` | `Bool` | No |  |
 | `expiry` | `String` | No |  |
 | `id` | `String` | Yes |  |
-| `most_recent_update` | `Value` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `[Value]` | Yes |  |
+| `mostRecentUpdate` | `Value` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `token` | `String` | Yes |  |
+| `tokens` | `[Value]` | Yes |  |
 | `type` | `String` | Yes |  |
-| `updated_at` | `String` | Yes |  |
+| `updatedAt` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_schedule_with_result sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("cards", VNoval)   -- [Value]
+    , ("createdAt", VStr "example_createdAt")   -- String
+    , ("id", VStr "example_id")   -- String
+    , ("periodId", VStr "example_periodId")   -- String
+    , ("token", VStr "example_token")   -- String
+    , ("tokens", VNoval)   -- [Value]
+    , ("type", VStr "example_type")   -- String
+    , ("updatedAt", VStr "example_updatedAt")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
-#### `eList ent match ctrl :: IO Value`
+#### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Returns a list `Value` and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_schedule_with_result sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
-  results <- Sdk.eList ent match ctrl
+  results <- Sdk.eList ent match ctrl   -- one ENTITY per record
+  datas <- mapM Sdk.eDataGet results
 ```
 
 ### Common Fields
@@ -360,21 +375,21 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String` | No |  |
+| `createdAt` | `String` | No |  |
 | `enabled` | `Bool` | No |  |
 | `id` | `String` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | No |  |
-| `record` | `[Value]` | No |  |
-| `response_format` | `String` | No |  |
-| `template_ref` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | No |  |
+| `records` | `[Value]` | No |  |
+| `responseFormat` | `String` | No |  |
+| `templateRef` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_subscription_with_result sdk VNoval
@@ -383,12 +398,13 @@ Create a new entity with the given data. Returns the created entity data and rai
     , ("subscription_id", VStr "example_subscription_id")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_subscription_with_result sdk VNoval
@@ -397,9 +413,9 @@ Load a single entity matching the given criteria. Returns the entity data and ra
   result <- Sdk.eLoad ent match ctrl
 ```
 
-#### `eUpdate ent data ctrl :: IO Value`
+#### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_subscription_with_result sdk VNoval
@@ -408,7 +424,8 @@ Update an existing entity. The data must include the entity `id`. Returns the up
     , ("subscription_id", VStr "subscription_id")
     ]  -- fields to update
   ctrl <- emptyMap
-  result <- Sdk.eUpdate ent d ctrl
+  result <- Sdk.eUpdate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -446,23 +463,23 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No |  |
 | `format` | `String` | No |  |
 | `id` | `String` | No |  |
-| `new_expiry` | `String` | No |  |
-| `new_token` | `String` | No |  |
-| `old_expiry` | `String` | No |  |
-| `old_token` | `String` | No |  |
-| `recurring_schedule` | `[Value]` | No |  |
+| `newExpiry` | `String` | No |  |
+| `newToken` | `String` | No |  |
+| `oldExpiry` | `String` | No |  |
+| `oldToken` | `String` | No |  |
+| `recurringSchedules` | `[Value]` | No |  |
 | `status` | `String` | No |  |
-| `update_id` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `updateId` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_update sdk VNoval
@@ -506,35 +523,35 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `[Value]` | No |  |
+| `accounts` | `[Value]` | No |  |
 | `enabled` | `Bool` | No |  |
-| `expires_at` | `String` | No |  |
-| `expires_in` | `String` | No |  |
+| `expiresAt` | `String` | No |  |
+| `expiresIn` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | No |  |
-| `method` | `[Value]` | No |  |
-| `scope` | `[Value]` | No |  |
+| `methods` | `[Value]` | No |  |
+| `scopes` | `[Value]` | No |  |
 | `secret` | `String` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -542,23 +559,25 @@ Create a new entity with the given data. Returns the created entity data and rai
     [ ("account_id", VStr "example_account_id")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
-#### `eList ent match ctrl :: IO Value`
+#### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Returns a list `Value` and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
-  results <- Sdk.eList ent match ctrl
+  results <- Sdk.eList ent match ctrl   -- one ENTITY per record
+  datas <- mapM Sdk.eDataGet results
 ```
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -567,9 +586,9 @@ Load a single entity matching the given criteria. Returns the entity data and ra
   result <- Sdk.eLoad ent match ctrl
 ```
 
-#### `eRemove ent match ctrl :: IO Value`
+#### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -578,9 +597,9 @@ Remove the entity matching the given criteria. Raises on error.
   result <- Sdk.eRemove ent match ctrl
 ```
 
-#### `eUpdate ent data ctrl :: IO Value`
+#### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -589,7 +608,8 @@ Update an existing entity. The data must include the entity `id`. Returns the up
     , ("account_id", VStr "account_id")
     ]  -- fields to update
   ctrl <- emptyMap
-  result <- Sdk.eUpdate ent d ctrl
+  result <- Sdk.eUpdate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -627,44 +647,49 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `[Value]` | Yes |  |
-| `merchant_url` | `String` | Yes |  |
-| `partner_merchant_name` | `String` | No |  |
-| `payconex_account_id` | `String` | Yes |  |
+| `domains` | `[Value]` | Yes |  |
+| `merchantUrl` | `String` | Yes |  |
+| `partnerMerchantName` | `String` | No |  |
+| `payconexAccountId` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.apple_pay_merchant_detail sdk VNoval
   d <- jo
     [ ("account_id", VNum 1)   -- Int
+    , ("domains", VNoval)   -- [Value]
+    , ("merchantUrl", VStr "example_merchantUrl")   -- String
+    , ("payconexAccountId", VStr "example_payconexAccountId")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
-#### `eList ent match ctrl :: IO Value`
+#### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Returns a list `Value` and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```haskell
   ent <- Sdk.apple_pay_merchant_detail sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
-  results <- Sdk.eList ent match ctrl
+  results <- Sdk.eList ent match ctrl   -- one ENTITY per record
+  datas <- mapM Sdk.eDataGet results
 ```
 
 ### Common Fields
@@ -702,31 +727,34 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String` | No |  |
 | `display_name` | `String` | No |  |
-| `domain_name` | `String` | No |  |
-| `epoch_timestamp` | `Int` | No |  |
-| `expires_at` | `Int` | No |  |
-| `merchant_identifier` | `String` | No |  |
-| `merchant_session_identifier` | `String` | No |  |
+| `domainName` | `String` | No |  |
+| `epochTimestamp` | `Int` | No |  |
+| `expiresAt` | `Int` | No |  |
+| `merchantIdentifier` | `String` | No |  |
+| `merchantSessionIdentifier` | `String` | No |  |
 | `nonce` | `Int` | No |  |
-| `operational_analytics_identifier` | `String` | No |  |
+| `operationalAnalyticsIdentifier` | `String` | No |  |
 | `referrer` | `String` | Yes |  |
-| `retry` | `Int` | No |  |
+| `retries` | `Int` | No |  |
 | `signature` | `String` | No |  |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.apple_pay_session sdk VNoval
   d <- jo
     [ ("account_id", VNum 1)   -- Int
+    , ("referrer", VStr "example_referrer")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -772,9 +800,9 @@ The entity name.
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -782,23 +810,25 @@ Create a new entity with the given data. Returns the created entity data and rai
     [ ("account_id", VStr "example_account_id")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
-#### `eList ent match ctrl :: IO Value`
+#### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Returns a list `Value` and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
-  results <- Sdk.eList ent match ctrl
+  results <- Sdk.eList ent match ctrl   -- one ENTITY per record
+  datas <- mapM Sdk.eDataGet results
 ```
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -807,9 +837,9 @@ Load a single entity matching the given criteria. Returns the entity data and ra
   result <- Sdk.eLoad ent match ctrl
 ```
 
-#### `eRemove ent match ctrl :: IO Value`
+#### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -818,9 +848,9 @@ Remove the entity matching the given criteria. Raises on error.
   result <- Sdk.eRemove ent match ctrl
 ```
 
-#### `eUpdate ent data ctrl :: IO Value`
+#### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -829,7 +859,8 @@ Update an existing entity. The data must include the entity `id`. Returns the up
     , ("account_id", VStr "account_id")
     ]  -- fields to update
   ctrl <- emptyMap
-  result <- Sdk.eUpdate ent d ctrl
+  result <- Sdk.eUpdate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -870,27 +901,29 @@ The entity name.
 | `amount` | `String` | No |  |
 | `currency` | `String` | No |  |
 | `customer` | `Value` | No |  |
-| `initialize_transaction` | `Bool` | No |  |
+| `initializeTransaction` | `Bool` | No |  |
 | `label` | `String` | Yes |  |
 | `language` | `String` | No |  |
 | `reference` | `String` | No |  |
 | `timeout` | `Double` | No |  |
-| `token` | `[Value]` | No |  |
+| `tokens` | `[Value]` | No |  |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.i_frame_create_instance sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
     , ("payment_iframe_id", VStr "example_payment_iframe_id")   -- String
+    , ("label", VStr "example_label")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -926,9 +959,9 @@ The entity name.
 
 ### Operations
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.i_frame_instance sdk VNoval
@@ -972,11 +1005,11 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `Value` | No |  |
-| `allowed_parent_domain` | `[Value]` | Yes |  |
-| `allowed_payment_method` | `[Value]` | Yes |  |
-| `card_setting` | `Value` | No |  |
-| `click_to_pay_setting` | `Value` | No |  |
+| `achSettings` | `Value` | No |  |
+| `allowedParentDomains` | `[Value]` | Yes |  |
+| `allowedPaymentMethods` | `[Value]` | Yes |  |
+| `cardSettings` | `Value` | No |  |
+| `clickToPaySettings` | `Value` | No |  |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | Yes |  |
@@ -987,11 +1020,11 @@ The entity name.
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -1000,33 +1033,38 @@ The entity name.
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("allowedParentDomains", VNoval)   -- [Value]
+    , ("allowedPaymentMethods", VNoval)   -- [Value]
+    , ("label", VStr "example_label")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
-#### `eList ent match ctrl :: IO Value`
+#### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Returns a list `Value` and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
-  results <- Sdk.eList ent match ctrl
+  results <- Sdk.eList ent match ctrl   -- one ENTITY per record
+  datas <- mapM Sdk.eDataGet results
 ```
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
@@ -1035,9 +1073,9 @@ Load a single entity matching the given criteria. Returns the entity data and ra
   result <- Sdk.eLoad ent match ctrl
 ```
 
-#### `eUpdate ent data ctrl :: IO Value`
+#### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
@@ -1046,7 +1084,8 @@ Update an existing entity. The data must include the entity `id`. Returns the up
     , ("iframe_id", VStr "iframe_id")
     ]  -- fields to update
   ctrl <- emptyMap
-  result <- Sdk.eUpdate ent d ctrl
+  result <- Sdk.eUpdate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -1086,25 +1125,27 @@ The entity name.
 | --- | --- | --- | --- |
 | `customer` | `Value` | No |  |
 | `description` | `String` | No |  |
-| `item` | `[Value]` | No |  |
+| `items` | `[Value]` | No |  |
 | `level2` | `Value` | No |  |
 | `level3` | `Value` | No |  |
-| `shipping_address` | `Value` | Yes |  |
+| `shippingAddress` | `Value` | Yes |  |
 | `trace` | `Value` | No |  |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.init sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("shippingAddress", VNoval)   -- Value
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -1150,15 +1191,16 @@ The entity name.
 
 ### Operations
 
-#### `eList ent match ctrl :: IO Value`
+#### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Returns a list `Value` and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```haskell
   ent <- Sdk.list_api_key_scopes_entry sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
-  results <- Sdk.eList ent match ctrl
+  results <- Sdk.eList ent match ctrl   -- one ENTITY per record
+  datas <- mapM Sdk.eDataGet results
 ```
 
 ### Common Fields
@@ -1194,9 +1236,9 @@ The entity name.
 
 ### Operations
 
-#### `eRemove ent match ctrl :: IO Value`
+#### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.payment_iframe sdk VNoval
@@ -1242,30 +1284,35 @@ The entity name.
 | --- | --- | --- | --- |
 | `browser` | `Value` | Yes |  |
 | `card` | `Value` | Yes |  |
-| `challenge` | `Value` | No |  |
 | `customer` | `Value` | No |  |
+| `form` | `Value` | No |  |
 | `purchase` | `Value` | Yes |  |
-| `server_transaction_id` | `String` | No |  |
+| `responseCode` | `String` | No |  |
+| `responseMessage` | `String` | No |  |
 | `shipping` | `Value` | Yes |  |
-| `status` | `String` | No |  |
-| `three_d_secure_challenge_indicator` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `Value` | No |  |
+| `transactionID` | `String` | No |  |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.three_d_secure_auth sdk VNoval
   d <- jo
     [ ("3_d_id", VStr "example_3_d_id")   -- String
     , ("account_id", VStr "example_account_id")   -- String
+    , ("browser", VNoval)   -- Value
+    , ("card", VNoval)   -- Value
+    , ("purchase", VNoval)   -- Value
+    , ("shipping", VNoval)   -- Value
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -1303,30 +1350,33 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String` | No |  |
-| `acs_url` | `String` | No |  |
+| `acsResultUrl` | `String` | No |  |
+| `acsUrl` | `String` | No |  |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes |  |
 | `pan` | `String` | Yes |  |
-| `payment_details_reference` | `String` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure_data` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureData` | `String` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.three_d_secure_browser_init sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("expiry", VStr "example_expiry")   -- String
+    , ("pan", VStr "example_pan")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -1366,16 +1416,16 @@ The entity name.
 | --- | --- | --- | --- |
 | `error` | `Value` | No |  |
 | `info` | `Value` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure` | `Value` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecure` | `Value` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.three_d_secure_status sdk VNoval
@@ -1419,17 +1469,17 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `Value` | Yes |  |
+| `amounts` | `Value` | Yes |  |
 | `auth` | `Value` | Yes |  |
 | `card` | `Value` | No |  |
 | `customer` | `Value` | No |  |
 | `description` | `String` | No |  |
 | `id` | `String` | No |  |
-| `item` | `[Value]` | No |  |
+| `items` | `[Value]` | No |  |
 | `level2` | `Value` | No |  |
 | `level3` | `Value` | No |  |
-| `override` | `Value` | No |  |
-| `shipping_address` | `Value` | Yes |  |
+| `overrides` | `Value` | No |  |
+| `shippingAddress` | `Value` | Yes |  |
 | `status` | `String` | Yes |  |
 | `timestamp` | `String` | No |  |
 | `trace` | `Value` | No |  |
@@ -1438,26 +1488,26 @@ The entity name.
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
 
 ### Operations
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.transaction_detail sdk VNoval
@@ -1466,9 +1516,9 @@ Load a single entity matching the given criteria. Returns the entity data and ra
   result <- Sdk.eLoad ent match ctrl
 ```
 
-#### `eUpdate ent data ctrl :: IO Value`
+#### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.transaction_detail sdk VNoval
@@ -1477,7 +1527,8 @@ Update an existing entity. The data must include the entity `id`. Returns the up
     , ("transaction_id", VStr "transaction_id")
     ]  -- fields to update
   ctrl <- emptyMap
-  result <- Sdk.eUpdate ent d ctrl
+  result <- Sdk.eUpdate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields
@@ -1521,33 +1572,37 @@ The entity name.
 
 ### Operations
 
-#### `eCreate ent data ctrl :: IO Value`
+#### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("event", VStr "example_event")   -- String
+    , ("url", VStr "example_url")   -- String
     ]
   ctrl <- emptyMap
-  result <- Sdk.eCreate ent d ctrl
+  result <- Sdk.eCreate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
-#### `eList ent match ctrl :: IO Value`
+#### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Returns a list `Value` and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
   match <- emptyMap
   ctrl <- emptyMap
-  results <- Sdk.eList ent match ctrl
+  results <- Sdk.eList ent match ctrl   -- one ENTITY per record
+  datas <- mapM Sdk.eDataGet results
 ```
 
-#### `eLoad ent match ctrl :: IO Value`
+#### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
@@ -1556,9 +1611,9 @@ Load a single entity matching the given criteria. Returns the entity data and ra
   result <- Sdk.eLoad ent match ctrl
 ```
 
-#### `eRemove ent match ctrl :: IO Value`
+#### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
@@ -1567,9 +1622,9 @@ Remove the entity matching the given criteria. Raises on error.
   result <- Sdk.eRemove ent match ctrl
 ```
 
-#### `eUpdate ent data ctrl :: IO Value`
+#### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
@@ -1578,7 +1633,8 @@ Update an existing entity. The data must include the entity `id`. Returns the up
     , ("account_id", VStr "account_id")
     ]  -- fields to update
   ctrl <- emptyMap
-  result <- Sdk.eUpdate ent d ctrl
+  result <- Sdk.eUpdate ent d ctrl   -- the ENTITY
+  d2 <- Sdk.eDataGet result
 ```
 
 ### Common Fields

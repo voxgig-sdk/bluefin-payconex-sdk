@@ -226,10 +226,10 @@ var accountUpdaterSchedule = client.AccountUpdaterSchedule();
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `List<object?>` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `List<object?>` | Yes |  |
 
 ### Operations
 
@@ -241,6 +241,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.AccountUpdaterSchedule().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["periodId"] = "example_periodId",  // string
+    ["tokens"] = new List<object?>(),  // List<object?>
 });
 ```
 
@@ -275,35 +277,37 @@ var accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `List<object?>` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `List<object?>` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `Dictionary<string, object?>` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `List<object?>` | Yes |  |
+| `mostRecentUpdate` | `Dictionary<string, object?>` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `List<object?>` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -315,6 +319,14 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.AccountUpdaterScheduleWithResult().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["cards"] = new List<object?>(),  // List<object?>
+    ["createdAt"] = "example_createdAt",  // string
+    ["id"] = "example_id",  // string
+    ["periodId"] = "example_periodId",  // string
+    ["token"] = "example_token",  // string
+    ["tokens"] = new List<object?>(),  // List<object?>
+    ["type"] = "example_type",  // string
+    ["updatedAt"] = "example_updatedAt",  // string
 });
 ```
 
@@ -358,15 +370,15 @@ var accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `List<object?>` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `List<object?>` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -434,17 +446,17 @@ var accountUpdaterUpdate = client.AccountUpdaterUpdate();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `List<object?>` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `List<object?>` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -487,28 +499,28 @@ var apiKey = client.ApiKey();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `List<object?>` | No |  |
+| `accounts` | `List<object?>` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `List<object?>` | No |  |
-| `scope` | `List<object?>` | No |  |
+| `methods` | `List<object?>` | No |  |
+| `scopes` | `List<object?>` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -593,19 +605,19 @@ var applePayMerchantDetail = client.ApplePayMerchantDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `List<object?>` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `List<object?>` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -617,6 +629,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.ApplePayMerchantDetail().Create(new Dictionary<string, object?>
 {
     ["account_id"] = 1L,  // long
+    ["domains"] = new List<object?>(),  // List<object?>
+    ["merchantUrl"] = "example_merchantUrl",  // string
+    ["payconexAccountId"] = "example_payconexAccountId",  // string
 });
 ```
 
@@ -660,16 +675,17 @@ var applePaySession = client.ApplePaySession();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `long` | No |  |
-| `expires_at` | `long` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `long` | No |  |
+| `expiresAt` | `long` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `long` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `long` | No |  |
+| `retries` | `long` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
@@ -682,6 +698,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.ApplePaySession().Create(new Dictionary<string, object?>
 {
     ["account_id"] = 1L,  // long
+    ["referrer"] = "example_referrer",  // string
 });
 ```
 
@@ -807,12 +824,12 @@ var iFrameCreateInstance = client.IFrameCreateInstance();
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `Dictionary<string, object?>` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `double` | No |  |
-| `token` | `List<object?>` | No |  |
+| `tokens` | `List<object?>` | No |  |
 
 ### Operations
 
@@ -825,6 +842,7 @@ var result = client.IFrameCreateInstance().Create(new Dictionary<string, object?
 {
     ["account_id"] = "example_account_id",  // string
     ["payment_iframe_id"] = "example_payment_iframe_id",  // string
+    ["label"] = "example_label",  // string
 });
 ```
 
@@ -896,11 +914,11 @@ var iframe = client.Iframe();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `Dictionary<string, object?>` | No |  |
-| `allowed_parent_domain` | `List<object?>` | Yes |  |
-| `allowed_payment_method` | `List<object?>` | Yes |  |
-| `card_setting` | `Dictionary<string, object?>` | No |  |
-| `click_to_pay_setting` | `Dictionary<string, object?>` | No |  |
+| `achSettings` | `Dictionary<string, object?>` | No |  |
+| `allowedParentDomains` | `List<object?>` | Yes |  |
+| `allowedPaymentMethods` | `List<object?>` | Yes |  |
+| `cardSettings` | `Dictionary<string, object?>` | No |  |
+| `clickToPaySettings` | `Dictionary<string, object?>` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -911,11 +929,11 @@ var iframe = client.Iframe();
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -932,6 +950,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.Iframe().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["allowedParentDomains"] = new List<object?>(),  // List<object?>
+    ["allowedPaymentMethods"] = new List<object?>(),  // List<object?>
+    ["label"] = "example_label",  // string
 });
 ```
 
@@ -998,10 +1019,10 @@ var init = client.Init();
 | --- | --- | --- | --- |
 | `customer` | `Dictionary<string, object?>` | No |  |
 | `description` | `string` | No |  |
-| `item` | `List<object?>` | No |  |
+| `items` | `List<object?>` | No |  |
 | `level2` | `Dictionary<string, object?>` | No |  |
 | `level3` | `Dictionary<string, object?>` | No |  |
-| `shipping_address` | `Dictionary<string, object?>` | Yes |  |
+| `shippingAddress` | `Dictionary<string, object?>` | Yes |  |
 | `trace` | `Dictionary<string, object?>` | No |  |
 
 ### Operations
@@ -1014,6 +1035,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.Init().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["shippingAddress"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
 });
 ```
 
@@ -1135,15 +1157,15 @@ var threeDSecureAuth = client.ThreeDSecureAuth();
 | --- | --- | --- | --- |
 | `browser` | `Dictionary<string, object?>` | Yes |  |
 | `card` | `Dictionary<string, object?>` | Yes |  |
-| `challenge` | `Dictionary<string, object?>` | No |  |
 | `customer` | `Dictionary<string, object?>` | No |  |
+| `form` | `object?` | No |  |
 | `purchase` | `Dictionary<string, object?>` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `Dictionary<string, object?>` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `Dictionary<string, object?>` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
@@ -1156,6 +1178,10 @@ var result = client.ThreeDSecureAuth().Create(new Dictionary<string, object?>
 {
     ["3_d_id"] = "example_3_d_id",  // string
     ["account_id"] = "example_account_id",  // string
+    ["browser"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["card"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["purchase"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["shipping"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
 });
 ```
 
@@ -1190,16 +1216,16 @@ var threeDSecureBrowserInit = client.ThreeDSecureBrowserInit();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1211,6 +1237,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.ThreeDSecureBrowserInit().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["expiry"] = "example_expiry",  // string
+    ["pan"] = "example_pan",  // string
 });
 ```
 
@@ -1247,10 +1275,10 @@ var threeDSecureStatus = client.ThreeDSecureStatus();
 | --- | --- | --- | --- |
 | `error` | `Dictionary<string, object?>` | No |  |
 | `info` | `Dictionary<string, object?>` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `Dictionary<string, object?>` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `Dictionary<string, object?>` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1293,17 +1321,17 @@ var transactionDetail = client.TransactionDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `Dictionary<string, object?>` | Yes |  |
+| `amounts` | `Dictionary<string, object?>` | Yes |  |
 | `auth` | `Dictionary<string, object?>` | Yes |  |
 | `card` | `Dictionary<string, object?>` | No |  |
 | `customer` | `Dictionary<string, object?>` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `List<object?>` | No |  |
+| `items` | `List<object?>` | No |  |
 | `level2` | `Dictionary<string, object?>` | No |  |
 | `level3` | `Dictionary<string, object?>` | No |  |
-| `override` | `Dictionary<string, object?>` | No |  |
-| `shipping_address` | `Dictionary<string, object?>` | Yes |  |
+| `overrides` | `Dictionary<string, object?>` | No |  |
+| `shippingAddress` | `Dictionary<string, object?>` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `Dictionary<string, object?>` | No |  |
@@ -1312,17 +1340,17 @@ var transactionDetail = client.TransactionDetail();
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1395,6 +1423,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 var result = client.Webhook().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["event"] = "example_event",  // string
+    ["url"] = "example_url",  // string
 });
 ```
 

@@ -390,10 +390,10 @@ const account_updater_schedule = client.AccountUpdaterSchedule()
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `any[]` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `any[]` | Yes |  |
 
 ### Operations
 
@@ -404,6 +404,8 @@ Create a new entity with the given data.
 ```ts
 const result = await client.AccountUpdaterSchedule().create({
   account_id: 'example_account_id',
+  periodId: 'example_periodId',
+  tokens: [],
 })
 ```
 
@@ -445,35 +447,37 @@ const account_updater_schedule_with_result = client.AccountUpdaterScheduleWithRe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `any[]` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `any[]` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `boolean` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `Record<string, any>` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `any[]` | Yes |  |
+| `mostRecentUpdate` | `Record<string, any>` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `any[]` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -484,6 +488,14 @@ Create a new entity with the given data.
 ```ts
 const result = await client.AccountUpdaterScheduleWithResult().create({
   account_id: 'example_account_id',
+  cards: [],
+  createdAt: 'example_createdAt',
+  id: 'example_id',
+  periodId: 'example_periodId',
+  token: 'example_token',
+  tokens: [],
+  type: 'example_type',
+  updatedAt: 'example_updatedAt',
 })
 ```
 
@@ -492,7 +504,7 @@ const result = await client.AccountUpdaterScheduleWithResult().create({
 List entities matching the given criteria. Returns an array.
 
 ```ts
-const results = await client.AccountUpdaterScheduleWithResult().list()
+const results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" })
 ```
 
 ### Common Methods
@@ -533,15 +545,15 @@ const account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `boolean` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `any[]` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `any[]` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -614,17 +626,17 @@ const account_updater_update = client.AccountUpdaterUpdate()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `any[]` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `any[]` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -674,28 +686,28 @@ const api_key = client.ApiKey()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `any[]` | No |  |
+| `accounts` | `any[]` | No |  |
 | `enabled` | `boolean` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `any[]` | No |  |
-| `scope` | `any[]` | No |  |
+| `methods` | `any[]` | No |  |
+| `scopes` | `any[]` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -715,7 +727,7 @@ const result = await client.ApiKey().create({
 List entities matching the given criteria. Returns an array.
 
 ```ts
-const results = await client.ApiKey().list()
+const results = await client.ApiKey().list({ account_id: "example" })
 ```
 
 #### `load(match: object, ctrl?: object)`
@@ -784,19 +796,19 @@ const apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `any[]` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `any[]` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -807,6 +819,9 @@ Create a new entity with the given data.
 ```ts
 const result = await client.ApplePayMerchantDetail().create({
   account_id: 1,
+  domains: [],
+  merchantUrl: 'example_merchantUrl',
+  payconexAccountId: 'example_payconexAccountId',
 })
 ```
 
@@ -815,7 +830,7 @@ const result = await client.ApplePayMerchantDetail().create({
 List entities matching the given criteria. Returns an array.
 
 ```ts
-const results = await client.ApplePayMerchantDetail().list()
+const results = await client.ApplePayMerchantDetail().list({ account_id: 1 })
 ```
 
 ### Common Methods
@@ -856,16 +871,17 @@ const apple_pay_session = client.ApplePaySession()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `number` | No |  |
-| `expires_at` | `number` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `number` | No |  |
+| `expiresAt` | `number` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `number` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `number` | No |  |
+| `retries` | `number` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
@@ -877,6 +893,7 @@ Create a new entity with the given data.
 ```ts
 const result = await client.ApplePaySession().create({
   account_id: 1,
+  referrer: 'example_referrer',
 })
 ```
 
@@ -941,7 +958,7 @@ const result = await client.DynamicDescriptor().create({
 List entities matching the given criteria. Returns an array.
 
 ```ts
-const results = await client.DynamicDescriptor().list()
+const results = await client.DynamicDescriptor().list({ account_id: "example" })
 ```
 
 #### `load(match: object, ctrl?: object)`
@@ -1013,12 +1030,12 @@ const i_frame_create_instance = client.IFrameCreateInstance()
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `Record<string, any>` | No |  |
-| `initialize_transaction` | `boolean` | No |  |
+| `initializeTransaction` | `boolean` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `number` | No |  |
-| `token` | `any[]` | No |  |
+| `tokens` | `any[]` | No |  |
 
 ### Operations
 
@@ -1030,6 +1047,7 @@ Create a new entity with the given data.
 const result = await client.IFrameCreateInstance().create({
   account_id: 'example_account_id',
   payment_iframe_id: 'example_payment_iframe_id',
+  label: 'example_label',
 })
 ```
 
@@ -1115,11 +1133,11 @@ const iframe = client.Iframe()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `Record<string, any>` | No |  |
-| `allowed_parent_domain` | `any[]` | Yes |  |
-| `allowed_payment_method` | `any[]` | Yes |  |
-| `card_setting` | `Record<string, any>` | No |  |
-| `click_to_pay_setting` | `Record<string, any>` | No |  |
+| `achSettings` | `Record<string, any>` | No |  |
+| `allowedParentDomains` | `any[]` | Yes |  |
+| `allowedPaymentMethods` | `any[]` | Yes |  |
+| `cardSettings` | `Record<string, any>` | No |  |
+| `clickToPaySettings` | `Record<string, any>` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -1130,11 +1148,11 @@ const iframe = client.Iframe()
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -1150,6 +1168,9 @@ Create a new entity with the given data.
 ```ts
 const result = await client.Iframe().create({
   account_id: 'example_account_id',
+  allowedParentDomains: [],
+  allowedPaymentMethods: [],
+  label: 'example_label',
 })
 ```
 
@@ -1158,7 +1179,7 @@ const result = await client.Iframe().create({
 List entities matching the given criteria. Returns an array.
 
 ```ts
-const results = await client.Iframe().list()
+const results = await client.Iframe().list({ account_id: "example" })
 ```
 
 #### `load(match: object, ctrl?: object)`
@@ -1221,10 +1242,10 @@ const init = client.Init()
 | --- | --- | --- | --- |
 | `customer` | `Record<string, any>` | No |  |
 | `description` | `string` | No |  |
-| `item` | `any[]` | No |  |
+| `items` | `any[]` | No |  |
 | `level2` | `Record<string, any>` | No |  |
 | `level3` | `Record<string, any>` | No |  |
-| `shipping_address` | `Record<string, any>` | Yes |  |
+| `shippingAddress` | `Record<string, any>` | Yes |  |
 | `trace` | `Record<string, any>` | No |  |
 
 ### Operations
@@ -1236,6 +1257,7 @@ Create a new entity with the given data.
 ```ts
 const result = await client.Init().create({
   account_id: 'example_account_id',
+  shippingAddress: {},
 })
 ```
 
@@ -1377,15 +1399,15 @@ const three_d_secure_auth = client.ThreeDSecureAuth()
 | --- | --- | --- | --- |
 | `browser` | `Record<string, any>` | Yes |  |
 | `card` | `Record<string, any>` | Yes |  |
-| `challenge` | `Record<string, any>` | No |  |
 | `customer` | `Record<string, any>` | No |  |
+| `form` | `any` | No |  |
 | `purchase` | `Record<string, any>` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `Record<string, any>` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `Record<string, any>` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
@@ -1397,6 +1419,10 @@ Create a new entity with the given data.
 const result = await client.ThreeDSecureAuth().create({
   '3_d_id': 'example_3_d_id',
   account_id: 'example_account_id',
+  browser: {},
+  card: {},
+  purchase: {},
+  shipping: {},
 })
 ```
 
@@ -1438,16 +1464,16 @@ const three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1458,6 +1484,8 @@ Create a new entity with the given data.
 ```ts
 const result = await client.ThreeDSecureBrowserInit().create({
   account_id: 'example_account_id',
+  expiry: 'example_expiry',
+  pan: 'example_pan',
 })
 ```
 
@@ -1501,10 +1529,10 @@ const three_d_secure_status = client.ThreeDSecureStatus()
 | --- | --- | --- | --- |
 | `error` | `Record<string, any>` | No |  |
 | `info` | `Record<string, any>` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `Record<string, any>` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `Record<string, any>` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1554,17 +1582,17 @@ const transaction_detail = client.TransactionDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `Record<string, any>` | Yes |  |
+| `amounts` | `Record<string, any>` | Yes |  |
 | `auth` | `Record<string, any>` | Yes |  |
 | `card` | `Record<string, any>` | No |  |
 | `customer` | `Record<string, any>` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `any[]` | No |  |
+| `items` | `any[]` | No |  |
 | `level2` | `Record<string, any>` | No |  |
 | `level3` | `Record<string, any>` | No |  |
-| `override` | `Record<string, any>` | No |  |
-| `shipping_address` | `Record<string, any>` | Yes |  |
+| `overrides` | `Record<string, any>` | No |  |
+| `shippingAddress` | `Record<string, any>` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `Record<string, any>` | No |  |
@@ -1573,17 +1601,17 @@ const transaction_detail = client.TransactionDetail()
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1661,6 +1689,8 @@ Create a new entity with the given data.
 ```ts
 const result = await client.Webhook().create({
   account_id: 'example_account_id',
+  event: 'example_event',
+  url: 'example_url',
 })
 ```
 
@@ -1669,7 +1699,7 @@ const result = await client.Webhook().create({
 List entities matching the given criteria. Returns an array.
 
 ```ts
-const results = await client.Webhook().list()
+const results = await client.Webhook().list({ account_id: "example" })
 ```
 
 #### `load(match: object, ctrl?: object)`

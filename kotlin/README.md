@@ -41,7 +41,7 @@ val client = BluefinPayconexSDK(mutableMapOf<String, Any?>(
 ### 3. Load an accountupdatersubscriptionwithresult
 
 AccountUpdaterSubscriptionWithResult is nested under account, so provide the `account_id`.
-`load()` returns the bare record (as `Any?`) and raises on error.
+`load()` returns the ENTITY — call data() for the record — and raises on error.
 
 ```kotlin
 try {
@@ -135,7 +135,8 @@ Create a mock client for unit testing — no server required:
 ```kotlin
 val client = BluefinPayconexSDK.testSDK(null, null)
 
-// Entity ops return the bare record and raise on error.
+// Entity ops return the ENTITY and raises on error;
+// call data() for the record.
 val threeDSecureStatus = client.threeDSecureStatus(null).load(null, null)
 // threeDSecureStatus holds the mock response record
 println(threeDSecureStatus)
@@ -252,7 +253,7 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a `Map` for single-entity
+Entity operations return the ENTITY (call data() for the record) (a `Map` for single-entity
 ops, an aggregate `List` for `list`) as `Any?` and raise on error. Wrap
 calls in `try`/`catch` to handle failures.
 
@@ -284,10 +285,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: create.
 
@@ -297,18 +298,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: create, list.
 
@@ -318,15 +320,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: create, load, update.
 
@@ -336,17 +338,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: load.
 
@@ -356,14 +358,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: create, list, load, remove, update.
@@ -374,10 +376,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: create, list.
 
@@ -387,16 +389,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: create.
@@ -424,12 +427,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: create.
 
@@ -448,11 +451,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -469,10 +472,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: create.
@@ -508,15 +511,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: create.
 
@@ -526,16 +529,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: create.
 
@@ -547,10 +550,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: load.
 
@@ -560,17 +563,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -622,16 +625,18 @@ Create an instance: `val accountUpdaterSchedule = client.accountUpdaterSchedule(
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `Boolean?` |  |
-| `period_date` | `String?` |  |
-| `period_id` | `String?` |  |
-| `response_format` | `String?` |  |
-| `token` | `List<Any?>?` |  |
+| `periodDate` | `String?` |  |
+| `periodId` | `String?` |  |
+| `responseFormat` | `String?` |  |
+| `tokens` | `List<Any?>?` |  |
 
 #### Example: Create
 
 ```kotlin
 val accountUpdaterSchedule = client.accountUpdaterSchedule(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "periodId" to "example_periodId",  // String?
+    "tokens" to listOf<Any?>()  // List<Any?>?
 ), null)
 ```
 
@@ -651,18 +656,19 @@ Create an instance: `val accountUpdaterScheduleWithResult = client.accountUpdate
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `List<Any?>?` |  |
-| `created_at` | `String?` |  |
+| `cards` | `List<Any?>?` |  |
+| `createdAt` | `String?` |  |
 | `enabled` | `Boolean?` |  |
 | `expiry` | `String?` |  |
 | `id` | `String?` |  |
-| `most_recent_update` | `Map<String, Any?>?` |  |
-| `period_date` | `String?` |  |
-| `period_id` | `String?` |  |
-| `response_format` | `String?` |  |
-| `token` | `List<Any?>?` |  |
+| `mostRecentUpdate` | `Map<String, Any?>?` |  |
+| `periodDate` | `String?` |  |
+| `periodId` | `String?` |  |
+| `responseFormat` | `String?` |  |
+| `token` | `String?` |  |
+| `tokens` | `List<Any?>?` |  |
 | `type` | `String?` |  |
-| `updated_at` | `String?` |  |
+| `updatedAt` | `String?` |  |
 
 #### Example: List
 
@@ -674,7 +680,15 @@ val accountUpdaterScheduleWithResultList = client.accountUpdaterScheduleWithResu
 
 ```kotlin
 val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "cards" to listOf<Any?>(),  // List<Any?>?
+    "createdAt" to "example_createdAt",  // String?
+    "id" to "example_id",  // String?
+    "periodId" to "example_periodId",  // String?
+    "token" to "example_token",  // String?
+    "tokens" to listOf<Any?>(),  // List<Any?>?
+    "type" to "example_type",  // String?
+    "updatedAt" to "example_updatedAt"  // String?
 ), null)
 ```
 
@@ -695,15 +709,15 @@ Create an instance: `val accountUpdaterSubscriptionWithResult = client.accountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `String?` |  |
+| `createdAt` | `String?` |  |
 | `enabled` | `Boolean?` |  |
 | `id` | `String?` |  |
-| `period_date` | `String?` |  |
-| `period_id` | `String?` |  |
-| `record` | `List<Any?>?` |  |
-| `response_format` | `String?` |  |
-| `template_ref` | `String?` |  |
-| `updated_at` | `String?` |  |
+| `periodDate` | `String?` |  |
+| `periodId` | `String?` |  |
+| `records` | `List<Any?>?` |  |
+| `responseFormat` | `String?` |  |
+| `templateRef` | `String?` |  |
+| `updatedAt` | `String?` |  |
 
 #### Example: Load
 
@@ -735,17 +749,17 @@ Create an instance: `val accountUpdaterUpdate = client.accountUpdaterUpdate(null
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String?` |  |
+| `accountUpdaterScheduleRecordId` | `String?` |  |
 | `format` | `String?` |  |
 | `id` | `String?` |  |
-| `new_expiry` | `String?` |  |
-| `new_token` | `String?` |  |
-| `old_expiry` | `String?` |  |
-| `old_token` | `String?` |  |
-| `recurring_schedule` | `List<Any?>?` |  |
+| `newExpiry` | `String?` |  |
+| `newToken` | `String?` |  |
+| `oldExpiry` | `String?` |  |
+| `oldToken` | `String?` |  |
+| `recurringSchedules` | `List<Any?>?` |  |
 | `status` | `String?` |  |
-| `update_id` | `String?` |  |
-| `updated_at` | `String?` |  |
+| `updateId` | `String?` |  |
+| `updatedAt` | `String?` |  |
 
 #### Example: Load
 
@@ -772,14 +786,14 @@ Create an instance: `val apiKey = client.apiKey(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `List<Any?>?` |  |
+| `accounts` | `List<Any?>?` |  |
 | `enabled` | `Boolean?` |  |
-| `expires_at` | `String?` |  |
-| `expires_in` | `String?` |  |
+| `expiresAt` | `String?` |  |
+| `expiresIn` | `String?` |  |
 | `id` | `String?` |  |
 | `label` | `String?` |  |
-| `method` | `List<Any?>?` |  |
-| `scope` | `List<Any?>?` |  |
+| `methods` | `List<Any?>?` |  |
+| `scopes` | `List<Any?>?` |  |
 | `secret` | `String?` |  |
 
 #### Example: Load
@@ -818,10 +832,10 @@ Create an instance: `val applePayMerchantDetail = client.applePayMerchantDetail(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `List<Any?>?` |  |
-| `merchant_url` | `String?` |  |
-| `partner_merchant_name` | `String?` |  |
-| `payconex_account_id` | `String?` |  |
+| `domains` | `List<Any?>?` |  |
+| `merchantUrl` | `String?` |  |
+| `partnerMerchantName` | `String?` |  |
+| `payconexAccountId` | `String?` |  |
 
 #### Example: List
 
@@ -833,7 +847,10 @@ val applePayMerchantDetailList = client.applePayMerchantDetail(null).list(null, 
 
 ```kotlin
 val applePayMerchantDetail = client.applePayMerchantDetail(null).create(mutableMapOf<String, Any?>(
-    "account_id" to 1L  // Long?
+    "account_id" to 1L,  // Long?
+    "domains" to listOf<Any?>(),  // List<Any?>?
+    "merchantUrl" to "example_merchantUrl",  // String?
+    "payconexAccountId" to "example_payconexAccountId"  // String?
 ), null)
 ```
 
@@ -852,23 +869,25 @@ Create an instance: `val applePaySession = client.applePaySession(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `String?` |  |
 | `display_name` | `String?` |  |
-| `domain_name` | `String?` |  |
-| `epoch_timestamp` | `Long?` |  |
-| `expires_at` | `Long?` |  |
-| `merchant_identifier` | `String?` |  |
-| `merchant_session_identifier` | `String?` |  |
+| `domainName` | `String?` |  |
+| `epochTimestamp` | `Long?` |  |
+| `expiresAt` | `Long?` |  |
+| `merchantIdentifier` | `String?` |  |
+| `merchantSessionIdentifier` | `String?` |  |
 | `nonce` | `Long?` |  |
-| `operational_analytics_identifier` | `String?` |  |
+| `operationalAnalyticsIdentifier` | `String?` |  |
 | `referrer` | `String?` |  |
-| `retry` | `Long?` |  |
+| `retries` | `Long?` |  |
 | `signature` | `String?` |  |
 
 #### Example: Create
 
 ```kotlin
 val applePaySession = client.applePaySession(null).create(mutableMapOf<String, Any?>(
-    "account_id" to 1L  // Long?
+    "account_id" to 1L,  // Long?
+    "referrer" to "example_referrer"  // String?
 ), null)
 ```
 
@@ -935,19 +954,20 @@ Create an instance: `val iFrameCreateInstance = client.iFrameCreateInstance(null
 | `amount` | `String?` |  |
 | `currency` | `String?` |  |
 | `customer` | `Map<String, Any?>?` |  |
-| `initialize_transaction` | `Boolean?` |  |
+| `initializeTransaction` | `Boolean?` |  |
 | `label` | `String?` |  |
 | `language` | `String?` |  |
 | `reference` | `String?` |  |
 | `timeout` | `Double?` |  |
-| `token` | `List<Any?>?` |  |
+| `tokens` | `List<Any?>?` |  |
 
 #### Example: Create
 
 ```kotlin
 val iFrameCreateInstance = client.iFrameCreateInstance(null).create(mutableMapOf<String, Any?>(
     "account_id" to "example_account_id",  // String?
-    "payment_iframe_id" to "example_payment_iframe_id"  // String?
+    "payment_iframe_id" to "example_payment_iframe_id",  // String?
+    "label" to "example_label"  // String?
 ), null)
 ```
 
@@ -986,11 +1006,11 @@ Create an instance: `val iframe = client.iframe(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `Map<String, Any?>?` |  |
-| `allowed_parent_domain` | `List<Any?>?` |  |
-| `allowed_payment_method` | `List<Any?>?` |  |
-| `card_setting` | `Map<String, Any?>?` |  |
-| `click_to_pay_setting` | `Map<String, Any?>?` |  |
+| `achSettings` | `Map<String, Any?>?` |  |
+| `allowedParentDomains` | `List<Any?>?` |  |
+| `allowedPaymentMethods` | `List<Any?>?` |  |
+| `cardSettings` | `Map<String, Any?>?` |  |
+| `clickToPaySettings` | `Map<String, Any?>?` |  |
 | `currency` | `String?` |  |
 | `id` | `String?` |  |
 | `label` | `String?` |  |
@@ -1013,7 +1033,10 @@ val iframeList = client.iframe(null).list(null, null)
 
 ```kotlin
 val iframe = client.iframe(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "allowedParentDomains" to listOf<Any?>(),  // List<Any?>?
+    "allowedPaymentMethods" to listOf<Any?>(),  // List<Any?>?
+    "label" to "example_label"  // String?
 ), null)
 ```
 
@@ -1034,17 +1057,18 @@ Create an instance: `val init = client.init(null)`
 | --- | --- | --- |
 | `customer` | `Map<String, Any?>?` |  |
 | `description` | `String?` |  |
-| `item` | `List<Any?>?` |  |
+| `items` | `List<Any?>?` |  |
 | `level2` | `Map<String, Any?>?` |  |
 | `level3` | `Map<String, Any?>?` |  |
-| `shipping_address` | `Map<String, Any?>?` |  |
+| `shippingAddress` | `Map<String, Any?>?` |  |
 | `trace` | `Map<String, Any?>?` |  |
 
 #### Example: Create
 
 ```kotlin
 val init = client.init(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "shippingAddress" to mapOf<String, Any?>()  // Map<String, Any?>?
 ), null)
 ```
 
@@ -1103,22 +1127,26 @@ Create an instance: `val threeDSecureAuth = client.threeDSecureAuth(null)`
 | --- | --- | --- |
 | `browser` | `Map<String, Any?>?` |  |
 | `card` | `Map<String, Any?>?` |  |
-| `challenge` | `Map<String, Any?>?` |  |
 | `customer` | `Map<String, Any?>?` |  |
+| `form` | `Any?` |  |
 | `purchase` | `Map<String, Any?>?` |  |
-| `server_transaction_id` | `String?` |  |
+| `responseCode` | `String?` |  |
+| `responseMessage` | `String?` |  |
 | `shipping` | `Map<String, Any?>?` |  |
-| `status` | `String?` |  |
-| `three_d_secure_challenge_indicator` | `String?` |  |
-| `three_d_secure_id` | `String?` |  |
+| `threeDSecureChallengeIndicator` | `String?` |  |
 | `trace` | `Map<String, Any?>?` |  |
+| `transactionID` | `String?` |  |
 
 #### Example: Create
 
 ```kotlin
 val threeDSecureAuth = client.threeDSecureAuth(null).create(mutableMapOf<String, Any?>(
     "3_d_id" to "example_3_d_id",  // String?
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "browser" to mapOf<String, Any?>(),  // Map<String, Any?>?
+    "card" to mapOf<String, Any?>(),  // Map<String, Any?>?
+    "purchase" to mapOf<String, Any?>(),  // Map<String, Any?>?
+    "shipping" to mapOf<String, Any?>()  // Map<String, Any?>?
 ), null)
 ```
 
@@ -1137,22 +1165,24 @@ Create an instance: `val threeDSecureBrowserInit = client.threeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `String?` |  |
-| `acs_url` | `String?` |  |
+| `acsResultUrl` | `String?` |  |
+| `acsUrl` | `String?` |  |
 | `cvv` | `String?` |  |
 | `expiry` | `String?` |  |
 | `pan` | `String?` |  |
-| `payment_details_reference` | `String?` |  |
-| `server_transaction_id` | `String?` |  |
+| `paymentDetailsReference` | `String?` |  |
+| `serverTransactionID` | `String?` |  |
 | `status` | `String?` |  |
-| `three_d_secure_data` | `String?` |  |
-| `three_d_secure_id` | `String?` |  |
+| `threeDSecureData` | `String?` |  |
+| `threeDSecureId` | `String?` |  |
 
 #### Example: Create
 
 ```kotlin
 val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "expiry" to "example_expiry",  // String?
+    "pan" to "example_pan"  // String?
 ), null)
 ```
 
@@ -1173,10 +1203,10 @@ Create an instance: `val threeDSecureStatus = client.threeDSecureStatus(null)`
 | --- | --- | --- |
 | `error` | `Map<String, Any?>?` |  |
 | `info` | `Map<String, Any?>?` |  |
-| `server_transaction_id` | `String?` |  |
+| `serverTransactionID` | `String?` |  |
 | `status` | `String?` |  |
-| `three_d_secure` | `Map<String, Any?>?` |  |
-| `three_d_secure_id` | `String?` |  |
+| `threeDSecure` | `Map<String, Any?>?` |  |
+| `threeDSecureId` | `String?` |  |
 
 #### Example: Load
 
@@ -1200,17 +1230,17 @@ Create an instance: `val transactionDetail = client.transactionDetail(null)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `Map<String, Any?>?` |  |
+| `amounts` | `Map<String, Any?>?` |  |
 | `auth` | `Map<String, Any?>?` |  |
 | `card` | `Map<String, Any?>?` |  |
 | `customer` | `Map<String, Any?>?` |  |
 | `description` | `String?` |  |
 | `id` | `String?` |  |
-| `item` | `List<Any?>?` |  |
+| `items` | `List<Any?>?` |  |
 | `level2` | `Map<String, Any?>?` |  |
 | `level3` | `Map<String, Any?>?` |  |
-| `override` | `Map<String, Any?>?` |  |
-| `shipping_address` | `Map<String, Any?>?` |  |
+| `overrides` | `Map<String, Any?>?` |  |
+| `shippingAddress` | `Map<String, Any?>?` |  |
 | `status` | `String?` |  |
 | `timestamp` | `String?` |  |
 | `trace` | `Map<String, Any?>?` |  |
@@ -1260,7 +1290,9 @@ val webhookList = client.webhook(null).list(null, null)
 
 ```kotlin
 val webhook = client.webhook(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
+    "account_id" to "example_account_id",  // String?
+    "event" to "example_event",  // String?
+    "url" to "example_url"  // String?
 ), null)
 ```
 

@@ -14,6 +14,8 @@ typedef struct payment_iframe_entity {
   voxgig_value* data;     // Map
   voxgig_value* mtch;     // Map
   Context* entctx;
+  // Set once a successful `remove` resolves on this instance.
+  bool deleted;
 } payment_iframe_entity;
 
 typedef void (*payment_iframe_postdone_fn)(payment_iframe_entity* self, Context* ctx);
@@ -24,11 +26,14 @@ static const char* payment_iframe_get_name(Entity* e);
 static Entity* payment_iframe_make(Entity* e);
 static voxgig_value* payment_iframe_data(Entity* e, voxgig_value* args);
 static voxgig_value* payment_iframe_matchv(Entity* e, voxgig_value* args);
-static voxgig_value* payment_iframe_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* payment_iframe_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* payment_iframe_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* payment_iframe_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* payment_iframe_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+// Ops resolve to the ENTITY (`list` to a NULL-terminated array of them).
+static Entity* payment_iframe_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity** payment_iframe_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity* payment_iframe_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* payment_iframe_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* payment_iframe_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static void payment_iframe_mark_deleted(Entity* e);
+static bool payment_iframe_deleted(Entity* e);
 
 static Context* payment_iframe_ent_ctx(payment_iframe_entity* self) {
   return self->entctx;
@@ -236,25 +241,25 @@ static voxgig_value* payment_iframe_matchv(Entity* e, voxgig_value* args) {
   return voxgig_clone(self->mtch);
 }
 
-static voxgig_value* payment_iframe_load(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* payment_iframe_load(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("load", "payment_iframe");
   return NULL;
 }
 
-static voxgig_value* payment_iframe_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity** payment_iframe_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("list", "payment_iframe");
   return NULL;
 }
 
-static voxgig_value* payment_iframe_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* payment_iframe_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("create", "payment_iframe");
   return NULL;
 }
 
-static voxgig_value* payment_iframe_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* payment_iframe_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("update", "payment_iframe");
   return NULL;
@@ -274,7 +279,7 @@ static void payment_iframe_remove_postdone(payment_iframe_entity* self, Context*
   }
 }
 
-static voxgig_value* payment_iframe_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity* payment_iframe_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   payment_iframe_entity* self = (payment_iframe_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -284,15 +289,38 @@ static voxgig_value* payment_iframe_remove(Entity* e, voxgig_value* reqmatch, vo
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, payment_iframe_ent_ctx(self));
-  return payment_iframe_run_op(self, ctx, payment_iframe_remove_postdone, err);
+  payment_iframe_run_op(self, ctx, payment_iframe_remove_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  // A removed entity keeps its data but is no longer a live record.
+  self->deleted = true;
+
+  return e;
 }
 
+
+// `remove` resolves to the entity, marked. The instance KEEPS the data it
+// held - a caller can still read what was deleted - but it is no longer a
+// live record.
+static void payment_iframe_mark_deleted(Entity* e) {
+  ((payment_iframe_entity*)e)->deleted = true;
+}
+
+static bool payment_iframe_deleted(Entity* e) {
+  return ((payment_iframe_entity*)e)->deleted;
+}
 
 static const EntityVT payment_iframe_VT = {
   payment_iframe_get_name,
   payment_iframe_make,
   payment_iframe_data,
   payment_iframe_matchv,
+  payment_iframe_mark_deleted,
+  payment_iframe_deleted,
   payment_iframe_load,
   payment_iframe_list,
   payment_iframe_create,

@@ -1,4 +1,4 @@
-# ProjectName SDK exists test
+# BluefinPayconex SDK exists test
 
 import pytest
 from bluefinpayconex_sdk import BluefinPayconexSDK

@@ -35,10 +35,10 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"enabled"` — boolean() (optional)
-    * `"period_date"` — String.t() (optional)
-    * `"period_id"` — String.t() (required)
-    * `"response_format"` — String.t() (optional)
-    * `"token"` — list() (required)
+    * `"periodDate"` — String.t() (optional)
+    * `"periodId"` — String.t() (required)
+    * `"responseFormat"` — String.t() (optional)
+    * `"tokens"` — list() (required)
   """
   @type account_updater_schedule :: %{optional(String.t()) => any()}
 
@@ -47,6 +47,11 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"enabled"` — boolean() (optional)
+    * `"periodDate"` — String.t() (optional)
+    * `"periodId"` — String.t() (required)
+    * `"responseFormat"` — String.t() (optional)
+    * `"tokens"` — list() (required)
   """
   @type account_updater_schedule_create_data :: %{optional(String.t()) => any()}
 
@@ -54,18 +59,19 @@ defmodule BluefinPayconex.Types do
   AccountUpdaterScheduleWithResult entity data model.
 
   Members:
-    * `"card"` — list() (required)
-    * `"created_at"` — String.t() (required)
+    * `"cards"` — list() (required)
+    * `"createdAt"` — String.t() (required)
     * `"enabled"` — boolean() (optional)
     * `"expiry"` — String.t() (optional)
     * `"id"` — String.t() (required)
-    * `"most_recent_update"` — map() (optional)
-    * `"period_date"` — String.t() (optional)
-    * `"period_id"` — String.t() (required)
-    * `"response_format"` — String.t() (optional)
-    * `"token"` — list() (required)
+    * `"mostRecentUpdate"` — map() (optional)
+    * `"periodDate"` — String.t() (optional)
+    * `"periodId"` — String.t() (required)
+    * `"responseFormat"` — String.t() (optional)
+    * `"token"` — String.t() (required)
+    * `"tokens"` — list() (required)
     * `"type"` — String.t() (required)
-    * `"updated_at"` — String.t() (required)
+    * `"updatedAt"` — String.t() (required)
   """
   @type account_updater_schedule_with_result :: %{optional(String.t()) => any()}
 
@@ -83,6 +89,19 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"cards"` — list() (required)
+    * `"createdAt"` — String.t() (required)
+    * `"enabled"` — boolean() (optional)
+    * `"expiry"` — String.t() (optional)
+    * `"id"` — String.t() (required)
+    * `"mostRecentUpdate"` — map() (optional)
+    * `"periodDate"` — String.t() (optional)
+    * `"periodId"` — String.t() (required)
+    * `"responseFormat"` — String.t() (optional)
+    * `"token"` — String.t() (required)
+    * `"tokens"` — list() (required)
+    * `"type"` — String.t() (required)
+    * `"updatedAt"` — String.t() (required)
   """
   @type account_updater_schedule_with_result_create_data :: %{optional(String.t()) => any()}
 
@@ -90,15 +109,15 @@ defmodule BluefinPayconex.Types do
   AccountUpdaterSubscriptionWithResult entity data model.
 
   Members:
-    * `"created_at"` — String.t() (optional)
+    * `"createdAt"` — String.t() (optional)
     * `"enabled"` — boolean() (optional)
     * `"id"` — String.t() (optional)
-    * `"period_date"` — String.t() (optional)
-    * `"period_id"` — String.t() (optional)
-    * `"record"` — list() (optional)
-    * `"response_format"` — String.t() (optional)
-    * `"template_ref"` — String.t() (optional)
-    * `"updated_at"` — String.t() (optional)
+    * `"periodDate"` — String.t() (optional)
+    * `"periodId"` — String.t() (optional)
+    * `"records"` — list() (optional)
+    * `"responseFormat"` — String.t() (optional)
+    * `"templateRef"` — String.t() (optional)
+    * `"updatedAt"` — String.t() (optional)
   """
   @type account_updater_subscription_with_result :: %{optional(String.t()) => any()}
 
@@ -117,6 +136,15 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"subscription_id"` — String.t() (required)
+    * `"createdAt"` — String.t() (optional)
+    * `"enabled"` — boolean() (optional)
+    * `"id"` — String.t() (optional)
+    * `"periodDate"` — String.t() (optional)
+    * `"periodId"` — String.t() (optional)
+    * `"records"` — list() (optional)
+    * `"responseFormat"` — String.t() (optional)
+    * `"templateRef"` — String.t() (optional)
+    * `"updatedAt"` — String.t() (optional)
   """
   @type account_updater_subscription_with_result_create_data :: %{optional(String.t()) => any()}
 
@@ -126,6 +154,15 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"subscription_id"` — String.t() (required)
+    * `"createdAt"` — String.t() (optional)
+    * `"enabled"` — boolean() (optional)
+    * `"id"` — String.t() (optional)
+    * `"periodDate"` — String.t() (optional)
+    * `"periodId"` — String.t() (optional)
+    * `"records"` — list() (optional)
+    * `"responseFormat"` — String.t() (optional)
+    * `"templateRef"` — String.t() (optional)
+    * `"updatedAt"` — String.t() (optional)
   """
   @type account_updater_subscription_with_result_update_data :: %{optional(String.t()) => any()}
 
@@ -133,17 +170,17 @@ defmodule BluefinPayconex.Types do
   AccountUpdaterUpdate entity data model.
 
   Members:
-    * `"account_updater_schedule_record_id"` — String.t() (optional)
+    * `"accountUpdaterScheduleRecordId"` — String.t() (optional)
     * `"format"` — String.t() (optional)
     * `"id"` — String.t() (optional)
-    * `"new_expiry"` — String.t() (optional)
-    * `"new_token"` — String.t() (optional)
-    * `"old_expiry"` — String.t() (optional)
-    * `"old_token"` — String.t() (optional)
-    * `"recurring_schedule"` — list() (optional)
+    * `"newExpiry"` — String.t() (optional)
+    * `"newToken"` — String.t() (optional)
+    * `"oldExpiry"` — String.t() (optional)
+    * `"oldToken"` — String.t() (optional)
+    * `"recurringSchedules"` — list() (optional)
     * `"status"` — String.t() (optional)
-    * `"update_id"` — String.t() (optional)
-    * `"updated_at"` — String.t() (optional)
+    * `"updateId"` — String.t() (optional)
+    * `"updatedAt"` — String.t() (optional)
   """
   @type account_updater_update :: %{optional(String.t()) => any()}
 
@@ -160,14 +197,14 @@ defmodule BluefinPayconex.Types do
   ApiKey entity data model.
 
   Members:
-    * `"account"` — list() (optional)
+    * `"accounts"` — list() (optional)
     * `"enabled"` — boolean() (optional)
-    * `"expires_at"` — String.t() (optional)
-    * `"expires_in"` — String.t() (optional)
+    * `"expiresAt"` — String.t() (optional)
+    * `"expiresIn"` — String.t() (optional)
     * `"id"` — String.t() (optional)
     * `"label"` — String.t() (optional)
-    * `"method"` — list() (optional)
-    * `"scope"` — list() (optional)
+    * `"methods"` — list() (optional)
+    * `"scopes"` — list() (optional)
     * `"secret"` — String.t() (optional)
   """
   @type api_key :: %{optional(String.t()) => any()}
@@ -194,6 +231,15 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"accounts"` — list() (optional)
+    * `"enabled"` — boolean() (optional)
+    * `"expiresAt"` — String.t() (optional)
+    * `"expiresIn"` — String.t() (optional)
+    * `"id"` — String.t() (optional)
+    * `"label"` — String.t() (optional)
+    * `"methods"` — list() (optional)
+    * `"scopes"` — list() (optional)
+    * `"secret"` — String.t() (optional)
   """
   @type api_key_create_data :: %{optional(String.t()) => any()}
 
@@ -203,6 +249,14 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"id"` — String.t() (required)
+    * `"accounts"` — list() (optional)
+    * `"enabled"` — boolean() (optional)
+    * `"expiresAt"` — String.t() (optional)
+    * `"expiresIn"` — String.t() (optional)
+    * `"label"` — String.t() (optional)
+    * `"methods"` — list() (optional)
+    * `"scopes"` — list() (optional)
+    * `"secret"` — String.t() (optional)
   """
   @type api_key_update_data :: %{optional(String.t()) => any()}
 
@@ -219,10 +273,10 @@ defmodule BluefinPayconex.Types do
   ApplePayMerchantDetail entity data model.
 
   Members:
-    * `"domain"` — list() (required)
-    * `"merchant_url"` — String.t() (required)
-    * `"partner_merchant_name"` — String.t() (optional)
-    * `"payconex_account_id"` — String.t() (required)
+    * `"domains"` — list() (required)
+    * `"merchantUrl"` — String.t() (required)
+    * `"partnerMerchantName"` — String.t() (optional)
+    * `"payconexAccountId"` — String.t() (required)
   """
   @type apple_pay_merchant_detail :: %{optional(String.t()) => any()}
 
@@ -239,6 +293,10 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — integer() (required)
+    * `"domains"` — list() (required)
+    * `"merchantUrl"` — String.t() (required)
+    * `"partnerMerchantName"` — String.t() (optional)
+    * `"payconexAccountId"` — String.t() (required)
   """
   @type apple_pay_merchant_detail_create_data :: %{optional(String.t()) => any()}
 
@@ -246,16 +304,17 @@ defmodule BluefinPayconex.Types do
   ApplePaySession entity data model.
 
   Members:
+    * `"displayName"` — String.t() (optional)
     * `"display_name"` — String.t() (optional)
-    * `"domain_name"` — String.t() (optional)
-    * `"epoch_timestamp"` — integer() (optional)
-    * `"expires_at"` — integer() (optional)
-    * `"merchant_identifier"` — String.t() (optional)
-    * `"merchant_session_identifier"` — String.t() (optional)
+    * `"domainName"` — String.t() (optional)
+    * `"epochTimestamp"` — integer() (optional)
+    * `"expiresAt"` — integer() (optional)
+    * `"merchantIdentifier"` — String.t() (optional)
+    * `"merchantSessionIdentifier"` — String.t() (optional)
     * `"nonce"` — integer() (optional)
-    * `"operational_analytics_identifier"` — String.t() (optional)
+    * `"operationalAnalyticsIdentifier"` — String.t() (optional)
     * `"referrer"` — String.t() (required)
-    * `"retry"` — integer() (optional)
+    * `"retries"` — integer() (optional)
     * `"signature"` — String.t() (optional)
   """
   @type apple_pay_session :: %{optional(String.t()) => any()}
@@ -265,6 +324,18 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — integer() (required)
+    * `"displayName"` — String.t() (optional)
+    * `"display_name"` — String.t() (optional)
+    * `"domainName"` — String.t() (optional)
+    * `"epochTimestamp"` — integer() (optional)
+    * `"expiresAt"` — integer() (optional)
+    * `"merchantIdentifier"` — String.t() (optional)
+    * `"merchantSessionIdentifier"` — String.t() (optional)
+    * `"nonce"` — integer() (optional)
+    * `"operationalAnalyticsIdentifier"` — String.t() (optional)
+    * `"referrer"` — String.t() (required)
+    * `"retries"` — integer() (optional)
+    * `"signature"` — String.t() (optional)
   """
   @type apple_pay_session_create_data :: %{optional(String.t()) => any()}
 
@@ -302,6 +373,11 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"city"` — String.t() (optional)
+    * `"descriptor"` — String.t() (optional)
+    * `"id"` — String.t() (optional)
+    * `"name"` — String.t() (optional)
+    * `"state"` — String.t() (optional)
   """
   @type dynamic_descriptor_create_data :: %{optional(String.t()) => any()}
 
@@ -311,6 +387,10 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"id"` — String.t() (required)
+    * `"city"` — String.t() (optional)
+    * `"descriptor"` — String.t() (optional)
+    * `"name"` — String.t() (optional)
+    * `"state"` — String.t() (optional)
   """
   @type dynamic_descriptor_update_data :: %{optional(String.t()) => any()}
 
@@ -330,12 +410,12 @@ defmodule BluefinPayconex.Types do
     * `"amount"` — String.t() (optional)
     * `"currency"` — String.t() (optional)
     * `"customer"` — map() (optional)
-    * `"initialize_transaction"` — boolean() (optional)
+    * `"initializeTransaction"` — boolean() (optional)
     * `"label"` — String.t() (required)
     * `"language"` — String.t() (optional)
     * `"reference"` — String.t() (optional)
     * `"timeout"` — float() (optional)
-    * `"token"` — list() (optional)
+    * `"tokens"` — list() (optional)
   """
   @type i_frame_create_instance :: %{optional(String.t()) => any()}
 
@@ -345,6 +425,15 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"payment_iframe_id"` — String.t() (required)
+    * `"amount"` — String.t() (optional)
+    * `"currency"` — String.t() (optional)
+    * `"customer"` — map() (optional)
+    * `"initializeTransaction"` — boolean() (optional)
+    * `"label"` — String.t() (required)
+    * `"language"` — String.t() (optional)
+    * `"reference"` — String.t() (optional)
+    * `"timeout"` — float() (optional)
+    * `"tokens"` — list() (optional)
   """
   @type i_frame_create_instance_create_data :: %{optional(String.t()) => any()}
 
@@ -367,11 +456,11 @@ defmodule BluefinPayconex.Types do
   Iframe entity data model.
 
   Members:
-    * `"ach_setting"` — map() (optional)
-    * `"allowed_parent_domain"` — list() (required)
-    * `"allowed_payment_method"` — list() (required)
-    * `"card_setting"` — map() (optional)
-    * `"click_to_pay_setting"` — map() (optional)
+    * `"achSettings"` — map() (optional)
+    * `"allowedParentDomains"` — list() (required)
+    * `"allowedPaymentMethods"` — list() (required)
+    * `"cardSettings"` — map() (optional)
+    * `"clickToPaySettings"` — map() (optional)
     * `"currency"` — String.t() (optional)
     * `"id"` — String.t() (optional)
     * `"label"` — String.t() (required)
@@ -402,6 +491,16 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"achSettings"` — map() (optional)
+    * `"allowedParentDomains"` — list() (required)
+    * `"allowedPaymentMethods"` — list() (required)
+    * `"cardSettings"` — map() (optional)
+    * `"clickToPaySettings"` — map() (optional)
+    * `"currency"` — String.t() (optional)
+    * `"id"` — String.t() (optional)
+    * `"label"` — String.t() (required)
+    * `"language"` — String.t() (optional)
+    * `"timeout"` — float() (optional)
   """
   @type iframe_create_data :: %{optional(String.t()) => any()}
 
@@ -411,6 +510,16 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"iframe_id"` — String.t() (required)
+    * `"achSettings"` — map() (optional)
+    * `"allowedParentDomains"` — list() (optional)
+    * `"allowedPaymentMethods"` — list() (optional)
+    * `"cardSettings"` — map() (optional)
+    * `"clickToPaySettings"` — map() (optional)
+    * `"currency"` — String.t() (optional)
+    * `"id"` — String.t() (optional)
+    * `"label"` — String.t() (optional)
+    * `"language"` — String.t() (optional)
+    * `"timeout"` — float() (optional)
   """
   @type iframe_update_data :: %{optional(String.t()) => any()}
 
@@ -420,10 +529,10 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"customer"` — map() (optional)
     * `"description"` — String.t() (optional)
-    * `"item"` — list() (optional)
+    * `"items"` — list() (optional)
     * `"level2"` — map() (optional)
     * `"level3"` — map() (optional)
-    * `"shipping_address"` — map() (required)
+    * `"shippingAddress"` — map() (required)
     * `"trace"` — map() (optional)
   """
   @type init :: %{optional(String.t()) => any()}
@@ -433,6 +542,13 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"customer"` — map() (optional)
+    * `"description"` — String.t() (optional)
+    * `"items"` — list() (optional)
+    * `"level2"` — map() (optional)
+    * `"level3"` — map() (optional)
+    * `"shippingAddress"` — map() (required)
+    * `"trace"` — map() (optional)
   """
   @type init_create_data :: %{optional(String.t()) => any()}
 
@@ -480,15 +596,15 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"browser"` — map() (required)
     * `"card"` — map() (required)
-    * `"challenge"` — map() (optional)
     * `"customer"` — map() (optional)
+    * `"form"` — any() (optional)
     * `"purchase"` — map() (required)
-    * `"server_transaction_id"` — String.t() (optional)
+    * `"responseCode"` — String.t() (optional)
+    * `"responseMessage"` — String.t() (optional)
     * `"shipping"` — map() (required)
-    * `"status"` — String.t() (optional)
-    * `"three_d_secure_challenge_indicator"` — String.t() (optional)
-    * `"three_d_secure_id"` — String.t() (optional)
+    * `"threeDSecureChallengeIndicator"` — String.t() (optional)
     * `"trace"` — map() (optional)
+    * `"transactionID"` — String.t() (optional)
   """
   @type three_d_secure_auth :: %{optional(String.t()) => any()}
 
@@ -498,6 +614,17 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"3_d_id"` — String.t() (required)
     * `"account_id"` — String.t() (required)
+    * `"browser"` — map() (required)
+    * `"card"` — map() (required)
+    * `"customer"` — map() (optional)
+    * `"form"` — any() (optional)
+    * `"purchase"` — map() (required)
+    * `"responseCode"` — String.t() (optional)
+    * `"responseMessage"` — String.t() (optional)
+    * `"shipping"` — map() (required)
+    * `"threeDSecureChallengeIndicator"` — String.t() (optional)
+    * `"trace"` — map() (optional)
+    * `"transactionID"` — String.t() (optional)
   """
   @type three_d_secure_auth_create_data :: %{optional(String.t()) => any()}
 
@@ -505,16 +632,16 @@ defmodule BluefinPayconex.Types do
   ThreeDSecureBrowserInit entity data model.
 
   Members:
-    * `"acs_result_url"` — String.t() (optional)
-    * `"acs_url"` — String.t() (optional)
+    * `"acsResultUrl"` — String.t() (optional)
+    * `"acsUrl"` — String.t() (optional)
     * `"cvv"` — String.t() (optional)
     * `"expiry"` — String.t() (required)
     * `"pan"` — String.t() (required)
-    * `"payment_details_reference"` — String.t() (optional)
-    * `"server_transaction_id"` — String.t() (optional)
+    * `"paymentDetailsReference"` — String.t() (optional)
+    * `"serverTransactionID"` — String.t() (optional)
     * `"status"` — String.t() (optional)
-    * `"three_d_secure_data"` — String.t() (optional)
-    * `"three_d_secure_id"` — String.t() (optional)
+    * `"threeDSecureData"` — String.t() (optional)
+    * `"threeDSecureId"` — String.t() (optional)
   """
   @type three_d_secure_browser_init :: %{optional(String.t()) => any()}
 
@@ -523,6 +650,16 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"acsResultUrl"` — String.t() (optional)
+    * `"acsUrl"` — String.t() (optional)
+    * `"cvv"` — String.t() (optional)
+    * `"expiry"` — String.t() (required)
+    * `"pan"` — String.t() (required)
+    * `"paymentDetailsReference"` — String.t() (optional)
+    * `"serverTransactionID"` — String.t() (optional)
+    * `"status"` — String.t() (optional)
+    * `"threeDSecureData"` — String.t() (optional)
+    * `"threeDSecureId"` — String.t() (optional)
   """
   @type three_d_secure_browser_init_create_data :: %{optional(String.t()) => any()}
 
@@ -532,10 +669,10 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"error"` — map() (optional)
     * `"info"` — map() (optional)
-    * `"server_transaction_id"` — String.t() (optional)
+    * `"serverTransactionID"` — String.t() (optional)
     * `"status"` — String.t() (optional)
-    * `"three_d_secure"` — map() (optional)
-    * `"three_d_secure_id"` — String.t() (optional)
+    * `"threeDSecure"` — map() (optional)
+    * `"threeDSecureId"` — String.t() (optional)
   """
   @type three_d_secure_status :: %{optional(String.t()) => any()}
 
@@ -552,17 +689,17 @@ defmodule BluefinPayconex.Types do
   TransactionDetail entity data model.
 
   Members:
-    * `"amount"` — map() (required)
+    * `"amounts"` — map() (required)
     * `"auth"` — map() (required)
     * `"card"` — map() (optional)
     * `"customer"` — map() (optional)
     * `"description"` — String.t() (optional)
     * `"id"` — String.t() (optional)
-    * `"item"` — list() (optional)
+    * `"items"` — list() (optional)
     * `"level2"` — map() (optional)
     * `"level3"` — map() (optional)
-    * `"override"` — map() (optional)
-    * `"shipping_address"` — map() (required)
+    * `"overrides"` — map() (optional)
+    * `"shippingAddress"` — map() (required)
     * `"status"` — String.t() (required)
     * `"timestamp"` — String.t() (optional)
     * `"trace"` — map() (optional)
@@ -584,6 +721,20 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"transaction_id"` — String.t() (required)
+    * `"amounts"` — map() (optional)
+    * `"auth"` — map() (optional)
+    * `"card"` — map() (optional)
+    * `"customer"` — map() (optional)
+    * `"description"` — String.t() (optional)
+    * `"id"` — String.t() (optional)
+    * `"items"` — list() (optional)
+    * `"level2"` — map() (optional)
+    * `"level3"` — map() (optional)
+    * `"overrides"` — map() (optional)
+    * `"shippingAddress"` — map() (optional)
+    * `"status"` — String.t() (optional)
+    * `"timestamp"` — String.t() (optional)
+    * `"trace"` — map() (optional)
   """
   @type transaction_detail_update_data :: %{optional(String.t()) => any()}
 
@@ -619,6 +770,9 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"event"` — String.t() (required)
+    * `"id"` — String.t() (optional)
+    * `"url"` — String.t() (required)
   """
   @type webhook_create_data :: %{optional(String.t()) => any()}
 
@@ -628,6 +782,8 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"id"` — String.t() (required)
+    * `"event"` — String.t() (optional)
+    * `"url"` — String.t() (optional)
   """
   @type webhook_update_data :: %{optional(String.t()) => any()}
 

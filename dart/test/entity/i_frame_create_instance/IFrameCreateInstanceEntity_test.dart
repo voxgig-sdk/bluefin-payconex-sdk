@@ -49,7 +49,7 @@ void tests() {
       i_frame_create_instance_ref01_data['account_id'] = setup['idmap']['account01'];
       i_frame_create_instance_ref01_data['payment_iframe_id'] = setup['idmap']['payment_iframe01'];
 
-      i_frame_create_instance_ref01_data = await i_frame_create_instance_ref01_ent.create(i_frame_create_instance_ref01_data);
+      i_frame_create_instance_ref01_data = (await i_frame_create_instance_ref01_ent.create(i_frame_create_instance_ref01_data)).data();
       ok(null != i_frame_create_instance_ref01_data);
 
 

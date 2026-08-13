@@ -38,19 +38,19 @@ static DynamicDescriptorSetup dynamic_descriptor_basic_setup(const Value& extra)
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   if (getp(idmap_resolved, "account_id").is_undef()) {
     setp(idmap_resolved, "account_id", getp(idmap_resolved, "account01"));
   }
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   DynamicDescriptorSetup s;
   s.client = client;
@@ -68,6 +68,7 @@ static void dynamic_descriptor_entity_instance() {
   auto ent = testsdk->dynamic_descriptor();
   ASSERT_EQ(ent->getName(), std::string("dynamic_descriptor"), "entity name");
 }
+
 
 static void dynamic_descriptor_entity_stream() {
   // stream() runs the list op through the full pipeline and returns the
@@ -105,7 +106,7 @@ static void dynamic_descriptor_entity_basic() {
   if (!dynamic_descriptor_ref01_data.is_map()) dynamic_descriptor_ref01_data = vmap();
   setp(dynamic_descriptor_ref01_data, "account_id", getp(setup.idmap, "account01"));
   {
-    Value dynamic_descriptor_ref01_data_result = dynamic_descriptor_ref01_ent->create(Struct::clone(dynamic_descriptor_ref01_data), Value::undef());
+    Value dynamic_descriptor_ref01_data_result = dynamic_descriptor_ref01_ent->create(Struct::clone(dynamic_descriptor_ref01_data), Value::undef())->data();
     dynamic_descriptor_ref01_data = Helpers::toMapAny(dynamic_descriptor_ref01_data_result);
     if (!dynamic_descriptor_ref01_data.is_map()) dynamic_descriptor_ref01_data = vmap();
     ASSERT_TRUE(dynamic_descriptor_ref01_data.is_map(), "expected create result to be a map");
@@ -115,7 +116,10 @@ static void dynamic_descriptor_entity_basic() {
   // LIST
   Value dynamic_descriptor_ref01_match = vmap();
   setp(dynamic_descriptor_ref01_match, "account_id", getp(setup.idmap, "account01"));
-  Value dynamic_descriptor_ref01_list = dynamic_descriptor_ref01_ent->list(Struct::clone(dynamic_descriptor_ref01_match), Value::undef());
+  auto dynamic_descriptor_ref01_list_ents = dynamic_descriptor_ref01_ent->list(Struct::clone(dynamic_descriptor_ref01_match), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value dynamic_descriptor_ref01_list = vlist();
+  for (const auto& e : dynamic_descriptor_ref01_list_ents) { dynamic_descriptor_ref01_list.as_list()->push_back(e->data()); }
   ASSERT_TRUE(dynamic_descriptor_ref01_list.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(dynamic_descriptor_ref01_list), vmap({{"id", getp(dynamic_descriptor_ref01_data, "id")}}));
@@ -128,7 +132,7 @@ static void dynamic_descriptor_entity_basic() {
   setp(dynamic_descriptor_ref01_data_up0_up, "account_id", getp(setup.idmap, "account_id"));
   std::string dynamic_descriptor_ref01_data_up0_markval = std::string("Mark01-dynamic_descriptor_ref01_") + std::to_string(setup.now);
   setp(dynamic_descriptor_ref01_data_up0_up, "city", Value(dynamic_descriptor_ref01_data_up0_markval));
-  Value dynamic_descriptor_ref01_resdata_up0_result = dynamic_descriptor_ref01_ent->update(Struct::clone(dynamic_descriptor_ref01_data_up0_up), Value::undef());
+  Value dynamic_descriptor_ref01_resdata_up0_result = dynamic_descriptor_ref01_ent->update(Struct::clone(dynamic_descriptor_ref01_data_up0_up), Value::undef())->data();
   Value dynamic_descriptor_ref01_resdata_up0 = Helpers::toMapAny(dynamic_descriptor_ref01_resdata_up0_result);
   if (!dynamic_descriptor_ref01_resdata_up0.is_map()) dynamic_descriptor_ref01_resdata_up0 = vmap();
   ASSERT_TRUE(dynamic_descriptor_ref01_resdata_up0.is_map(), "expected update result to be a map");
@@ -137,7 +141,7 @@ static void dynamic_descriptor_entity_basic() {
 
   // LOAD
   Value dynamic_descriptor_ref01_match_dt0 = vmap({{"id", getp(dynamic_descriptor_ref01_data, "id")}});
-  Value dynamic_descriptor_ref01_data_dt0_loaded = dynamic_descriptor_ref01_ent->load(Struct::clone(dynamic_descriptor_ref01_match_dt0), Value::undef());
+  Value dynamic_descriptor_ref01_data_dt0_loaded = dynamic_descriptor_ref01_ent->load(Struct::clone(dynamic_descriptor_ref01_match_dt0), Value::undef())->data();
   Value dynamic_descriptor_ref01_data_dt0_load_result = Helpers::toMapAny(dynamic_descriptor_ref01_data_dt0_loaded);
   ASSERT_TRUE(dynamic_descriptor_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
   ASSERT_EQ_VAL(getp(dynamic_descriptor_ref01_data_dt0_load_result, "id"), getp(dynamic_descriptor_ref01_data, "id"), "expected load result id to match");
@@ -151,7 +155,10 @@ static void dynamic_descriptor_entity_basic() {
   // LIST
   Value dynamic_descriptor_ref01_match_rt0 = vmap();
   setp(dynamic_descriptor_ref01_match_rt0, "account_id", getp(setup.idmap, "account01"));
-  Value dynamic_descriptor_ref01_list_rt0 = dynamic_descriptor_ref01_ent->list(Struct::clone(dynamic_descriptor_ref01_match_rt0), Value::undef());
+  auto dynamic_descriptor_ref01_list_rt0_ents = dynamic_descriptor_ref01_ent->list(Struct::clone(dynamic_descriptor_ref01_match_rt0), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value dynamic_descriptor_ref01_list_rt0 = vlist();
+  for (const auto& e : dynamic_descriptor_ref01_list_rt0_ents) { dynamic_descriptor_ref01_list_rt0.as_list()->push_back(e->data()); }
   ASSERT_TRUE(dynamic_descriptor_ref01_list_rt0.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(dynamic_descriptor_ref01_list_rt0), vmap({{"id", getp(dynamic_descriptor_ref01_data, "id")}}));

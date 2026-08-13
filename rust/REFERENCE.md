@@ -226,10 +226,10 @@ let account_updater_schedule = client.account_updater_schedule(Value::Noval);
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `Vec<Value>` | Yes |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `tokens` | `Vec<Value>` | Yes |  |
 
 ### Operations
 
@@ -240,6 +240,8 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.account_updater_schedule(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("periodId", Value::str("example_periodId")),  // String
+    ("tokens", Value::empty_list()),  // Vec<Value>
 ]), Value::Noval).unwrap();
 ```
 
@@ -274,35 +276,37 @@ let account_updater_schedule_with_result = client.account_updater_schedule_with_
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `Vec<Value>` | Yes |  |
-| `created_at` | `String` | Yes |  |
+| `cards` | `Vec<Value>` | Yes |  |
+| `createdAt` | `String` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `String` | No |  |
 | `id` | `String` | Yes |  |
-| `most_recent_update` | `std::collections::HashMap<String, Value>` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `Vec<Value>` | Yes |  |
+| `mostRecentUpdate` | `std::collections::HashMap<String, Value>` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `token` | `String` | Yes |  |
+| `tokens` | `Vec<Value>` | Yes |  |
 | `type` | `String` | Yes |  |
-| `updated_at` | `String` | Yes |  |
+| `updatedAt` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -313,6 +317,14 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.account_updater_schedule_with_result(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("cards", Value::empty_list()),  // Vec<Value>
+    ("createdAt", Value::str("example_createdAt")),  // String
+    ("id", Value::str("example_id")),  // String
+    ("periodId", Value::str("example_periodId")),  // String
+    ("token", Value::str("example_token")),  // String
+    ("tokens", Value::empty_list()),  // Vec<Value>
+    ("type", Value::str("example_type")),  // String
+    ("updatedAt", Value::str("example_updatedAt")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -360,15 +372,15 @@ let account_updater_subscription_with_result = client.account_updater_subscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String` | No |  |
+| `createdAt` | `String` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `String` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | No |  |
-| `record` | `Vec<Value>` | No |  |
-| `response_format` | `String` | No |  |
-| `template_ref` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | No |  |
+| `records` | `Vec<Value>` | No |  |
+| `responseFormat` | `String` | No |  |
+| `templateRef` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -434,17 +446,17 @@ let account_updater_update = client.account_updater_update(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No |  |
 | `format` | `String` | No |  |
 | `id` | `String` | No |  |
-| `new_expiry` | `String` | No |  |
-| `new_token` | `String` | No |  |
-| `old_expiry` | `String` | No |  |
-| `old_token` | `String` | No |  |
-| `recurring_schedule` | `Vec<Value>` | No |  |
+| `newExpiry` | `String` | No |  |
+| `newToken` | `String` | No |  |
+| `oldExpiry` | `String` | No |  |
+| `oldToken` | `String` | No |  |
+| `recurringSchedules` | `Vec<Value>` | No |  |
 | `status` | `String` | No |  |
-| `update_id` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `updateId` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -487,28 +499,28 @@ let api_key = client.api_key(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `Vec<Value>` | No |  |
+| `accounts` | `Vec<Value>` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `String` | No |  |
-| `expires_in` | `String` | No |  |
+| `expiresAt` | `String` | No |  |
+| `expiresIn` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | No |  |
-| `method` | `Vec<Value>` | No |  |
-| `scope` | `Vec<Value>` | No |  |
+| `methods` | `Vec<Value>` | No |  |
+| `scopes` | `Vec<Value>` | No |  |
 | `secret` | `String` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -595,19 +607,19 @@ let apple_pay_merchant_detail = client.apple_pay_merchant_detail(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `Vec<Value>` | Yes |  |
-| `merchant_url` | `String` | Yes |  |
-| `partner_merchant_name` | `String` | No |  |
-| `payconex_account_id` | `String` | Yes |  |
+| `domains` | `Vec<Value>` | Yes |  |
+| `merchantUrl` | `String` | Yes |  |
+| `partnerMerchantName` | `String` | No |  |
+| `payconexAccountId` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -618,6 +630,9 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.apple_pay_merchant_detail(Value::Noval).create(jo(vec![
     ("account_id", Value::Num(1.0)),  // i64
+    ("domains", Value::empty_list()),  // Vec<Value>
+    ("merchantUrl", Value::str("example_merchantUrl")),  // String
+    ("payconexAccountId", Value::str("example_payconexAccountId")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -665,16 +680,17 @@ let apple_pay_session = client.apple_pay_session(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String` | No |  |
 | `display_name` | `String` | No |  |
-| `domain_name` | `String` | No |  |
-| `epoch_timestamp` | `i64` | No |  |
-| `expires_at` | `i64` | No |  |
-| `merchant_identifier` | `String` | No |  |
-| `merchant_session_identifier` | `String` | No |  |
+| `domainName` | `String` | No |  |
+| `epochTimestamp` | `i64` | No |  |
+| `expiresAt` | `i64` | No |  |
+| `merchantIdentifier` | `String` | No |  |
+| `merchantSessionIdentifier` | `String` | No |  |
 | `nonce` | `i64` | No |  |
-| `operational_analytics_identifier` | `String` | No |  |
+| `operationalAnalyticsIdentifier` | `String` | No |  |
 | `referrer` | `String` | Yes |  |
-| `retry` | `i64` | No |  |
+| `retries` | `i64` | No |  |
 | `signature` | `String` | No |  |
 
 ### Operations
@@ -686,6 +702,7 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.apple_pay_session(Value::Noval).create(jo(vec![
     ("account_id", Value::Num(1.0)),  // i64
+    ("referrer", Value::str("example_referrer")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -813,12 +830,12 @@ let i_frame_create_instance = client.i_frame_create_instance(Value::Noval);
 | `amount` | `String` | No |  |
 | `currency` | `String` | No |  |
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `String` | Yes |  |
 | `language` | `String` | No |  |
 | `reference` | `String` | No |  |
 | `timeout` | `f64` | No |  |
-| `token` | `Vec<Value>` | No |  |
+| `tokens` | `Vec<Value>` | No |  |
 
 ### Operations
 
@@ -830,6 +847,7 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 let result = client.i_frame_create_instance(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
     ("payment_iframe_id", Value::str("example_payment_iframe_id")),  // String
+    ("label", Value::str("example_label")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -901,11 +919,11 @@ let iframe = client.iframe(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `std::collections::HashMap<String, Value>` | No |  |
-| `allowed_parent_domain` | `Vec<Value>` | Yes |  |
-| `allowed_payment_method` | `Vec<Value>` | Yes |  |
-| `card_setting` | `std::collections::HashMap<String, Value>` | No |  |
-| `click_to_pay_setting` | `std::collections::HashMap<String, Value>` | No |  |
+| `achSettings` | `std::collections::HashMap<String, Value>` | No |  |
+| `allowedParentDomains` | `Vec<Value>` | Yes |  |
+| `allowedPaymentMethods` | `Vec<Value>` | Yes |  |
+| `cardSettings` | `std::collections::HashMap<String, Value>` | No |  |
+| `clickToPaySettings` | `std::collections::HashMap<String, Value>` | No |  |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | Yes |  |
@@ -916,11 +934,11 @@ let iframe = client.iframe(Value::Noval);
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -936,6 +954,9 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.iframe(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("allowedParentDomains", Value::empty_list()),  // Vec<Value>
+    ("allowedPaymentMethods", Value::empty_list()),  // Vec<Value>
+    ("label", Value::str("example_label")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -1005,10 +1026,10 @@ let init = client.init(Value::Noval);
 | --- | --- | --- | --- |
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
 | `description` | `String` | No |  |
-| `item` | `Vec<Value>` | No |  |
+| `items` | `Vec<Value>` | No |  |
 | `level2` | `std::collections::HashMap<String, Value>` | No |  |
 | `level3` | `std::collections::HashMap<String, Value>` | No |  |
-| `shipping_address` | `std::collections::HashMap<String, Value>` | Yes |  |
+| `shippingAddress` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `trace` | `std::collections::HashMap<String, Value>` | No |  |
 
 ### Operations
@@ -1020,6 +1041,7 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.init(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("shippingAddress", Value::empty_map()),  // std::collections::HashMap<String, Value>
 ]), Value::Noval).unwrap();
 ```
 
@@ -1145,15 +1167,15 @@ let three_d_secure_auth = client.three_d_secure_auth(Value::Noval);
 | --- | --- | --- | --- |
 | `browser` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `card` | `std::collections::HashMap<String, Value>` | Yes |  |
-| `challenge` | `std::collections::HashMap<String, Value>` | No |  |
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
+| `form` | `Value` | No |  |
 | `purchase` | `std::collections::HashMap<String, Value>` | Yes |  |
-| `server_transaction_id` | `String` | No |  |
+| `responseCode` | `String` | No |  |
+| `responseMessage` | `String` | No |  |
 | `shipping` | `std::collections::HashMap<String, Value>` | Yes |  |
-| `status` | `String` | No |  |
-| `three_d_secure_challenge_indicator` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `std::collections::HashMap<String, Value>` | No |  |
+| `transactionID` | `String` | No |  |
 
 ### Operations
 
@@ -1165,6 +1187,10 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 let result = client.three_d_secure_auth(Value::Noval).create(jo(vec![
     ("3_d_id", Value::str("example_3_d_id")),  // String
     ("account_id", Value::str("example_account_id")),  // String
+    ("browser", Value::empty_map()),  // std::collections::HashMap<String, Value>
+    ("card", Value::empty_map()),  // std::collections::HashMap<String, Value>
+    ("purchase", Value::empty_map()),  // std::collections::HashMap<String, Value>
+    ("shipping", Value::empty_map()),  // std::collections::HashMap<String, Value>
 ]), Value::Noval).unwrap();
 ```
 
@@ -1199,16 +1225,16 @@ let three_d_secure_browser_init = client.three_d_secure_browser_init(Value::Nova
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String` | No |  |
-| `acs_url` | `String` | No |  |
+| `acsResultUrl` | `String` | No |  |
+| `acsUrl` | `String` | No |  |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes |  |
 | `pan` | `String` | Yes |  |
-| `payment_details_reference` | `String` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure_data` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureData` | `String` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1219,6 +1245,8 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.three_d_secure_browser_init(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("expiry", Value::str("example_expiry")),  // String
+    ("pan", Value::str("example_pan")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -1255,10 +1283,10 @@ let three_d_secure_status = client.three_d_secure_status(Value::Noval);
 | --- | --- | --- | --- |
 | `error` | `std::collections::HashMap<String, Value>` | No |  |
 | `info` | `std::collections::HashMap<String, Value>` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure` | `std::collections::HashMap<String, Value>` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecure` | `std::collections::HashMap<String, Value>` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1301,17 +1329,17 @@ let transaction_detail = client.transaction_detail(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `std::collections::HashMap<String, Value>` | Yes |  |
+| `amounts` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `auth` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `card` | `std::collections::HashMap<String, Value>` | No |  |
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
 | `description` | `String` | No |  |
 | `id` | `String` | No |  |
-| `item` | `Vec<Value>` | No |  |
+| `items` | `Vec<Value>` | No |  |
 | `level2` | `std::collections::HashMap<String, Value>` | No |  |
 | `level3` | `std::collections::HashMap<String, Value>` | No |  |
-| `override` | `std::collections::HashMap<String, Value>` | No |  |
-| `shipping_address` | `std::collections::HashMap<String, Value>` | Yes |  |
+| `overrides` | `std::collections::HashMap<String, Value>` | No |  |
+| `shippingAddress` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `status` | `String` | Yes |  |
 | `timestamp` | `String` | No |  |
 | `trace` | `std::collections::HashMap<String, Value>` | No |  |
@@ -1320,17 +1348,17 @@ let transaction_detail = client.transaction_detail(Value::Noval);
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1401,6 +1429,8 @@ Create a new entity with the given data. Returns the created entity data on `Ok`
 ```rust
 let result = client.webhook(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("event", Value::str("example_event")),  // String
+    ("url", Value::str("example_url")),  // String
 ]), Value::Noval).unwrap();
 ```
 

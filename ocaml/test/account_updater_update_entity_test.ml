@@ -20,6 +20,7 @@ let () =
       let ent = Sdk_client.account_updater_update client Noval in
       ignore ent;
       let loaded = ent.e_load (jo [("id", Str "account_updater_update01")]) Noval in
-      check "load is a map" (ismap loaded);
-      check_vstr "load id" (getp loaded "id") "account_updater_update01";
+      let loaded_data = loaded.e_data_get () in
+      check "load data is a map" (ismap loaded_data);
+      check_vstr "load id" (getp loaded_data "id") "account_updater_update01";
       ())

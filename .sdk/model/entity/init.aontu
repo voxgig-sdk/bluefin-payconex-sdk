@@ -16,7 +16,7 @@ main: kit: entity: init: {
       type: "`$STRING`"
     }
     {
-      name: "item"
+      name: "items"
       req: false
       type: "`$ARRAY`"
     }
@@ -31,7 +31,7 @@ main: kit: entity: init: {
       type: "`$OBJECT`"
     }
     {
-      name: "shipping_address"
+      name: "shippingAddress"
       req: true
       type: "`$OBJECT`"
     }

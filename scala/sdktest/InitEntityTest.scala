@@ -39,7 +39,7 @@ object InitEntityTest {
           Struct.getpath(entityData, "new.init"), "init_ref01"))
       initRef01Data.put("account_id", idmap.get("account01"))
       val initRef01DataResult = initRef01Ent.create(initRef01Data, null)
-      initRef01Data = Helpers.toMapAny(initRef01DataResult)
+      initRef01Data = Helpers.toMapAny(initRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("init.create.map", initRef01Data != null, "expected create result to be a map")
     }
   }

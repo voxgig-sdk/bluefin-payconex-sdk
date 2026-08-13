@@ -6,32 +6,37 @@ main: kit: entity: apple_pay_session: {
 
   fields: [
     {
+      name: "displayName"
+      req: false
+      type: "`$STRING`"
+    }
+    {
       name: "display_name"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "domain_name"
+      name: "domainName"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "epoch_timestamp"
+      name: "epochTimestamp"
       req: false
       type: "`$INTEGER`"
     }
     {
-      name: "expires_at"
+      name: "expiresAt"
       req: false
       type: "`$INTEGER`"
     }
     {
-      name: "merchant_identifier"
+      name: "merchantIdentifier"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "merchant_session_identifier"
+      name: "merchantSessionIdentifier"
       req: false
       type: "`$STRING`"
     }
@@ -41,7 +46,7 @@ main: kit: entity: apple_pay_session: {
       type: "`$INTEGER`"
     }
     {
-      name: "operational_analytics_identifier"
+      name: "operationalAnalyticsIdentifier"
       req: false
       type: "`$STRING`"
     }
@@ -51,7 +56,7 @@ main: kit: entity: apple_pay_session: {
       type: "`$STRING`"
     }
     {
-      name: "retry"
+      name: "retries"
       req: false
       type: "`$INTEGER`"
     }

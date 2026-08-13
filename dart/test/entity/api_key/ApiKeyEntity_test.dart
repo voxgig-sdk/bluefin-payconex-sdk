@@ -88,7 +88,7 @@ test('stream', (t) async {
       dynamic api_key_ref01_data = setup['data']['new']['api_key']['api_key_ref01'];
       api_key_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      api_key_ref01_data = await api_key_ref01_ent.create(api_key_ref01_data);
+      api_key_ref01_data = (await api_key_ref01_ent.create(api_key_ref01_data)).data();
       ok(null != api_key_ref01_data['id']);
 
 
@@ -96,7 +96,7 @@ test('stream', (t) async {
       final api_key_ref01_match = <String, dynamic>{};
       api_key_ref01_match['account_id'] = setup['idmap']['account01'];
 
-      final api_key_ref01_list = await api_key_ref01_ent.list(api_key_ref01_match);
+      final api_key_ref01_list = (await api_key_ref01_ent.list(api_key_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
           (api_key_ref01_list as List).map((e) => e.data()).toList(),
@@ -109,12 +109,12 @@ test('stream', (t) async {
       api_key_ref01_data_up0['account_id'] = setup['idmap']['account_id'];
 
       final api_key_ref01_markdef_up0 = <String, dynamic>{
-        'name': 'expires_at',
+        'name': 'expiresAt',
         'value': 'Mark01-api_key_ref01_' + setup['now'].toString(),
       };
       api_key_ref01_data_up0[api_key_ref01_markdef_up0['name']] = api_key_ref01_markdef_up0['value'];
 
-      final api_key_ref01_resdata_up0 = await api_key_ref01_ent.update(api_key_ref01_data_up0);
+      final api_key_ref01_resdata_up0 = (await api_key_ref01_ent.update(api_key_ref01_data_up0)).data();
       ok(api_key_ref01_resdata_up0['id'] == api_key_ref01_data_up0['id']);
 
       ok(api_key_ref01_resdata_up0[api_key_ref01_markdef_up0['name']] == api_key_ref01_markdef_up0['value']);
@@ -123,7 +123,7 @@ test('stream', (t) async {
       // LOAD
       final api_key_ref01_match_dt0 = <String, dynamic>{};
       api_key_ref01_match_dt0['id'] = api_key_ref01_data['id'];
-      final api_key_ref01_data_dt0 = await api_key_ref01_ent.load(api_key_ref01_match_dt0);
+      final api_key_ref01_data_dt0 = (await api_key_ref01_ent.load(api_key_ref01_match_dt0)).data();
       ok(api_key_ref01_data_dt0['id'] == api_key_ref01_data['id']);
 
 
@@ -136,7 +136,7 @@ test('stream', (t) async {
       final api_key_ref01_match_rt0 = <String, dynamic>{};
       api_key_ref01_match_rt0['account_id'] = setup['idmap']['account01'];
 
-      final api_key_ref01_list_rt0 = await api_key_ref01_ent.list(api_key_ref01_match_rt0);
+      final api_key_ref01_list_rt0 = (await api_key_ref01_ent.list(api_key_ref01_match_rt0)).map((e) => e.data()).toList();
 
       ok(isempty(select(
           (api_key_ref01_list_rt0 as List).map((e) => e.data()).toList(),

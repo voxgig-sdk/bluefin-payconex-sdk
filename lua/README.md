@@ -249,9 +249,9 @@ data **directly** — there is no wrapper:
 
 Check `err` first (it is non-`nil` on failure), then use `value`:
 
-    local account_updater, err = client:AccountUpdater():load()
+    local account_updater_subscription_with_result, err = client:AccountUpdaterSubscriptionWithResult():load()
     if err then error(err) end
-    -- account_updater is the loaded record
+    -- account_updater_subscription_with_result is the loaded record
 
 Only `direct()` returns a response envelope — a `table` with `ok`,
 `status`, `headers`, and `data` keys.
@@ -272,10 +272,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -285,18 +285,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -306,15 +307,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -324,17 +325,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -344,14 +345,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -362,10 +363,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -375,16 +376,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -412,12 +414,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -436,11 +438,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -457,10 +459,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -496,15 +498,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -514,16 +516,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -535,10 +537,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -548,17 +550,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -610,16 +612,18 @@ Create an instance: `local account_updater_schedule = client:AccountUpdaterSched
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `boolean` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `table` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `tokens` | `table` |  |
 
 #### Example: Create
 
 ```lua
 local account_updater_schedule, err = client:AccountUpdaterSchedule():create({
   account_id = "example_account_id", -- string
+  periodId = "example_periodId", -- string
+  tokens = {}, -- table
 })
 ```
 
@@ -639,18 +643,19 @@ Create an instance: `local account_updater_schedule_with_result = client:Account
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `table` |  |
-| `created_at` | `string` |  |
+| `cards` | `table` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `expiry` | `string` |  |
 | `id` | `string` |  |
-| `most_recent_update` | `table` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `table` |  |
+| `mostRecentUpdate` | `table` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `token` | `string` |  |
+| `tokens` | `table` |  |
 | `type` | `string` |  |
-| `updated_at` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: List
 
@@ -663,6 +668,14 @@ local account_updater_schedule_with_results, err = client:AccountUpdaterSchedule
 ```lua
 local account_updater_schedule_with_result, err = client:AccountUpdaterScheduleWithResult():create({
   account_id = "example_account_id", -- string
+  cards = {}, -- table
+  createdAt = "example_createdAt", -- string
+  id = "example_id", -- string
+  periodId = "example_periodId", -- string
+  token = "example_token", -- string
+  tokens = {}, -- table
+  type = "example_type", -- string
+  updatedAt = "example_updatedAt", -- string
 })
 ```
 
@@ -683,15 +696,15 @@ Create an instance: `local account_updater_subscription_with_result = client:Acc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `string` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `id` | `string` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `record` | `table` |  |
-| `response_format` | `string` |  |
-| `template_ref` | `string` |  |
-| `updated_at` | `string` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `records` | `table` |  |
+| `responseFormat` | `string` |  |
+| `templateRef` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -723,17 +736,17 @@ Create an instance: `local account_updater_update = client:AccountUpdaterUpdate(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` |  |
+| `accountUpdaterScheduleRecordId` | `string` |  |
 | `format` | `string` |  |
 | `id` | `string` |  |
-| `new_expiry` | `string` |  |
-| `new_token` | `string` |  |
-| `old_expiry` | `string` |  |
-| `old_token` | `string` |  |
-| `recurring_schedule` | `table` |  |
+| `newExpiry` | `string` |  |
+| `newToken` | `string` |  |
+| `oldExpiry` | `string` |  |
+| `oldToken` | `string` |  |
+| `recurringSchedules` | `table` |  |
 | `status` | `string` |  |
-| `update_id` | `string` |  |
-| `updated_at` | `string` |  |
+| `updateId` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -760,14 +773,14 @@ Create an instance: `local api_key = client:ApiKey(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `table` |  |
+| `accounts` | `table` |  |
 | `enabled` | `boolean` |  |
-| `expires_at` | `string` |  |
-| `expires_in` | `string` |  |
+| `expiresAt` | `string` |  |
+| `expiresIn` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
-| `method` | `table` |  |
-| `scope` | `table` |  |
+| `methods` | `table` |  |
+| `scopes` | `table` |  |
 | `secret` | `string` |  |
 
 #### Example: Load
@@ -806,10 +819,10 @@ Create an instance: `local apple_pay_merchant_detail = client:ApplePayMerchantDe
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `table` |  |
-| `merchant_url` | `string` |  |
-| `partner_merchant_name` | `string` |  |
-| `payconex_account_id` | `string` |  |
+| `domains` | `table` |  |
+| `merchantUrl` | `string` |  |
+| `partnerMerchantName` | `string` |  |
+| `payconexAccountId` | `string` |  |
 
 #### Example: List
 
@@ -822,6 +835,9 @@ local apple_pay_merchant_details, err = client:ApplePayMerchantDetail():list()
 ```lua
 local apple_pay_merchant_detail, err = client:ApplePayMerchantDetail():create({
   account_id = 1, -- number
+  domains = {}, -- table
+  merchantUrl = "example_merchantUrl", -- string
+  payconexAccountId = "example_payconexAccountId", -- string
 })
 ```
 
@@ -840,16 +856,17 @@ Create an instance: `local apple_pay_session = client:ApplePaySession(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `string` |  |
 | `display_name` | `string` |  |
-| `domain_name` | `string` |  |
-| `epoch_timestamp` | `number` |  |
-| `expires_at` | `number` |  |
-| `merchant_identifier` | `string` |  |
-| `merchant_session_identifier` | `string` |  |
+| `domainName` | `string` |  |
+| `epochTimestamp` | `number` |  |
+| `expiresAt` | `number` |  |
+| `merchantIdentifier` | `string` |  |
+| `merchantSessionIdentifier` | `string` |  |
 | `nonce` | `number` |  |
-| `operational_analytics_identifier` | `string` |  |
+| `operationalAnalyticsIdentifier` | `string` |  |
 | `referrer` | `string` |  |
-| `retry` | `number` |  |
+| `retries` | `number` |  |
 | `signature` | `string` |  |
 
 #### Example: Create
@@ -857,6 +874,7 @@ Create an instance: `local apple_pay_session = client:ApplePaySession(nil)`
 ```lua
 local apple_pay_session, err = client:ApplePaySession():create({
   account_id = 1, -- number
+  referrer = "example_referrer", -- string
 })
 ```
 
@@ -923,12 +941,12 @@ Create an instance: `local i_frame_create_instance = client:IFrameCreateInstance
 | `amount` | `string` |  |
 | `currency` | `string` |  |
 | `customer` | `table` |  |
-| `initialize_transaction` | `boolean` |  |
+| `initializeTransaction` | `boolean` |  |
 | `label` | `string` |  |
 | `language` | `string` |  |
 | `reference` | `string` |  |
 | `timeout` | `number` |  |
-| `token` | `table` |  |
+| `tokens` | `table` |  |
 
 #### Example: Create
 
@@ -936,6 +954,7 @@ Create an instance: `local i_frame_create_instance = client:IFrameCreateInstance
 local i_frame_create_instance, err = client:IFrameCreateInstance():create({
   account_id = "example_account_id", -- string
   payment_iframe_id = "example_payment_iframe_id", -- string
+  label = "example_label", -- string
 })
 ```
 
@@ -974,11 +993,11 @@ Create an instance: `local iframe = client:Iframe(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `table` |  |
-| `allowed_parent_domain` | `table` |  |
-| `allowed_payment_method` | `table` |  |
-| `card_setting` | `table` |  |
-| `click_to_pay_setting` | `table` |  |
+| `achSettings` | `table` |  |
+| `allowedParentDomains` | `table` |  |
+| `allowedPaymentMethods` | `table` |  |
+| `cardSettings` | `table` |  |
+| `clickToPaySettings` | `table` |  |
 | `currency` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
@@ -1002,6 +1021,9 @@ local iframes, err = client:Iframe():list()
 ```lua
 local iframe, err = client:Iframe():create({
   account_id = "example_account_id", -- string
+  allowedParentDomains = {}, -- table
+  allowedPaymentMethods = {}, -- table
+  label = "example_label", -- string
 })
 ```
 
@@ -1022,10 +1044,10 @@ Create an instance: `local init = client:Init(nil)`
 | --- | --- | --- |
 | `customer` | `table` |  |
 | `description` | `string` |  |
-| `item` | `table` |  |
+| `items` | `table` |  |
 | `level2` | `table` |  |
 | `level3` | `table` |  |
-| `shipping_address` | `table` |  |
+| `shippingAddress` | `table` |  |
 | `trace` | `table` |  |
 
 #### Example: Create
@@ -1033,6 +1055,7 @@ Create an instance: `local init = client:Init(nil)`
 ```lua
 local init, err = client:Init():create({
   account_id = "example_account_id", -- string
+  shippingAddress = {}, -- table
 })
 ```
 
@@ -1091,15 +1114,15 @@ Create an instance: `local three_d_secure_auth = client:ThreeDSecureAuth(nil)`
 | --- | --- | --- |
 | `browser` | `table` |  |
 | `card` | `table` |  |
-| `challenge` | `table` |  |
 | `customer` | `table` |  |
+| `form` | `any` |  |
 | `purchase` | `table` |  |
-| `server_transaction_id` | `string` |  |
+| `responseCode` | `string` |  |
+| `responseMessage` | `string` |  |
 | `shipping` | `table` |  |
-| `status` | `string` |  |
-| `three_d_secure_challenge_indicator` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureChallengeIndicator` | `string` |  |
 | `trace` | `table` |  |
+| `transactionID` | `string` |  |
 
 #### Example: Create
 
@@ -1107,6 +1130,10 @@ Create an instance: `local three_d_secure_auth = client:ThreeDSecureAuth(nil)`
 local three_d_secure_auth, err = client:ThreeDSecureAuth():create({
   ["3_d_id"] = "example_3_d_id", -- string
   account_id = "example_account_id", -- string
+  browser = {}, -- table
+  card = {}, -- table
+  purchase = {}, -- table
+  shipping = {}, -- table
 })
 ```
 
@@ -1125,22 +1152,24 @@ Create an instance: `local three_d_secure_browser_init = client:ThreeDSecureBrow
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `string` |  |
-| `acs_url` | `string` |  |
+| `acsResultUrl` | `string` |  |
+| `acsUrl` | `string` |  |
 | `cvv` | `string` |  |
 | `expiry` | `string` |  |
 | `pan` | `string` |  |
-| `payment_details_reference` | `string` |  |
-| `server_transaction_id` | `string` |  |
+| `paymentDetailsReference` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure_data` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureData` | `string` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Create
 
 ```lua
 local three_d_secure_browser_init, err = client:ThreeDSecureBrowserInit():create({
   account_id = "example_account_id", -- string
+  expiry = "example_expiry", -- string
+  pan = "example_pan", -- string
 })
 ```
 
@@ -1161,10 +1190,10 @@ Create an instance: `local three_d_secure_status = client:ThreeDSecureStatus(nil
 | --- | --- | --- |
 | `error` | `table` |  |
 | `info` | `table` |  |
-| `server_transaction_id` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure` | `table` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecure` | `table` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Load
 
@@ -1188,17 +1217,17 @@ Create an instance: `local transaction_detail = client:TransactionDetail(nil)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `table` |  |
+| `amounts` | `table` |  |
 | `auth` | `table` |  |
 | `card` | `table` |  |
 | `customer` | `table` |  |
 | `description` | `string` |  |
 | `id` | `string` |  |
-| `item` | `table` |  |
+| `items` | `table` |  |
 | `level2` | `table` |  |
 | `level3` | `table` |  |
-| `override` | `table` |  |
-| `shipping_address` | `table` |  |
+| `overrides` | `table` |  |
+| `shippingAddress` | `table` |  |
 | `status` | `string` |  |
 | `timestamp` | `string` |  |
 | `trace` | `table` |  |
@@ -1249,6 +1278,8 @@ local webhooks, err = client:Webhook():list()
 ```lua
 local webhook, err = client:Webhook():create({
   account_id = "example_account_id", -- string
+  event = "example_event", -- string
+  url = "example_url", -- string
 })
 ```
 

@@ -34,23 +34,23 @@ AccountUpdaterRemoveMatch = Struct.new(
 # @!attribute [rw] enabled
 #   @return [Boolean, nil]
 #
-# @!attribute [rw] period_date
+# @!attribute [rw] periodDate
 #   @return [String, nil]
 #
-# @!attribute [rw] period_id
+# @!attribute [rw] periodId
 #   @return [String]
 #
-# @!attribute [rw] response_format
+# @!attribute [rw] responseFormat
 #   @return [String, nil]
 #
-# @!attribute [rw] token
+# @!attribute [rw] tokens
 #   @return [Array]
 AccountUpdaterSchedule = Struct.new(
   :enabled,
-  :period_date,
-  :period_id,
-  :response_format,
-  :token,
+  :periodDate,
+  :periodId,
+  :responseFormat,
+  :tokens,
   keyword_init: true
 )
 
@@ -58,17 +58,37 @@ AccountUpdaterSchedule = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] enabled
+#   @return [Boolean, nil]
+#
+# @!attribute [rw] periodDate
+#   @return [String, nil]
+#
+# @!attribute [rw] periodId
+#   @return [String]
+#
+# @!attribute [rw] responseFormat
+#   @return [String, nil]
+#
+# @!attribute [rw] tokens
+#   @return [Array]
 AccountUpdaterScheduleCreateData = Struct.new(
   :account_id,
+  :enabled,
+  :periodDate,
+  :periodId,
+  :responseFormat,
+  :tokens,
   keyword_init: true
 )
 
 # AccountUpdaterScheduleWithResult entity data model.
 #
-# @!attribute [rw] card
+# @!attribute [rw] cards
 #   @return [Array]
 #
-# @!attribute [rw] created_at
+# @!attribute [rw] createdAt
 #   @return [String]
 #
 # @!attribute [rw] enabled
@@ -80,39 +100,43 @@ AccountUpdaterScheduleCreateData = Struct.new(
 # @!attribute [rw] id
 #   @return [String]
 #
-# @!attribute [rw] most_recent_update
+# @!attribute [rw] mostRecentUpdate
 #   @return [Hash, nil]
 #
-# @!attribute [rw] period_date
+# @!attribute [rw] periodDate
 #   @return [String, nil]
 #
-# @!attribute [rw] period_id
+# @!attribute [rw] periodId
 #   @return [String]
 #
-# @!attribute [rw] response_format
+# @!attribute [rw] responseFormat
 #   @return [String, nil]
 #
 # @!attribute [rw] token
+#   @return [String]
+#
+# @!attribute [rw] tokens
 #   @return [Array]
 #
 # @!attribute [rw] type
 #   @return [String]
 #
-# @!attribute [rw] updated_at
+# @!attribute [rw] updatedAt
 #   @return [String]
 AccountUpdaterScheduleWithResult = Struct.new(
-  :card,
-  :created_at,
+  :cards,
+  :createdAt,
   :enabled,
   :expiry,
   :id,
-  :most_recent_update,
-  :period_date,
-  :period_id,
-  :response_format,
+  :mostRecentUpdate,
+  :periodDate,
+  :periodId,
+  :responseFormat,
   :token,
+  :tokens,
   :type,
-  :updated_at,
+  :updatedAt,
   keyword_init: true
 )
 
@@ -133,14 +157,66 @@ AccountUpdaterScheduleWithResultListMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] cards
+#   @return [Array]
+#
+# @!attribute [rw] createdAt
+#   @return [String]
+#
+# @!attribute [rw] enabled
+#   @return [Boolean, nil]
+#
+# @!attribute [rw] expiry
+#   @return [String, nil]
+#
+# @!attribute [rw] id
+#   @return [String]
+#
+# @!attribute [rw] mostRecentUpdate
+#   @return [Hash, nil]
+#
+# @!attribute [rw] periodDate
+#   @return [String, nil]
+#
+# @!attribute [rw] periodId
+#   @return [String]
+#
+# @!attribute [rw] responseFormat
+#   @return [String, nil]
+#
+# @!attribute [rw] token
+#   @return [String]
+#
+# @!attribute [rw] tokens
+#   @return [Array]
+#
+# @!attribute [rw] type
+#   @return [String]
+#
+# @!attribute [rw] updatedAt
+#   @return [String]
 AccountUpdaterScheduleWithResultCreateData = Struct.new(
   :account_id,
+  :cards,
+  :createdAt,
+  :enabled,
+  :expiry,
+  :id,
+  :mostRecentUpdate,
+  :periodDate,
+  :periodId,
+  :responseFormat,
+  :token,
+  :tokens,
+  :type,
+  :updatedAt,
   keyword_init: true
 )
 
 # AccountUpdaterSubscriptionWithResult entity data model.
 #
-# @!attribute [rw] created_at
+# @!attribute [rw] createdAt
 #   @return [String, nil]
 #
 # @!attribute [rw] enabled
@@ -149,33 +225,33 @@ AccountUpdaterScheduleWithResultCreateData = Struct.new(
 # @!attribute [rw] id
 #   @return [String, nil]
 #
-# @!attribute [rw] period_date
+# @!attribute [rw] periodDate
 #   @return [String, nil]
 #
-# @!attribute [rw] period_id
+# @!attribute [rw] periodId
 #   @return [String, nil]
 #
-# @!attribute [rw] record
+# @!attribute [rw] records
 #   @return [Array, nil]
 #
-# @!attribute [rw] response_format
+# @!attribute [rw] responseFormat
 #   @return [String, nil]
 #
-# @!attribute [rw] template_ref
+# @!attribute [rw] templateRef
 #   @return [String, nil]
 #
-# @!attribute [rw] updated_at
+# @!attribute [rw] updatedAt
 #   @return [String, nil]
 AccountUpdaterSubscriptionWithResult = Struct.new(
-  :created_at,
+  :createdAt,
   :enabled,
   :id,
-  :period_date,
-  :period_id,
-  :record,
-  :response_format,
-  :template_ref,
-  :updated_at,
+  :periodDate,
+  :periodId,
+  :records,
+  :responseFormat,
+  :templateRef,
+  :updatedAt,
   keyword_init: true
 )
 
@@ -199,9 +275,45 @@ AccountUpdaterSubscriptionWithResultLoadMatch = Struct.new(
 #
 # @!attribute [rw] subscription_id
 #   @return [String]
+#
+# @!attribute [rw] createdAt
+#   @return [String, nil]
+#
+# @!attribute [rw] enabled
+#   @return [Boolean, nil]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] periodDate
+#   @return [String, nil]
+#
+# @!attribute [rw] periodId
+#   @return [String, nil]
+#
+# @!attribute [rw] records
+#   @return [Array, nil]
+#
+# @!attribute [rw] responseFormat
+#   @return [String, nil]
+#
+# @!attribute [rw] templateRef
+#   @return [String, nil]
+#
+# @!attribute [rw] updatedAt
+#   @return [String, nil]
 AccountUpdaterSubscriptionWithResultCreateData = Struct.new(
   :account_id,
   :subscription_id,
+  :createdAt,
+  :enabled,
+  :id,
+  :periodDate,
+  :periodId,
+  :records,
+  :responseFormat,
+  :templateRef,
+  :updatedAt,
   keyword_init: true
 )
 
@@ -212,15 +324,51 @@ AccountUpdaterSubscriptionWithResultCreateData = Struct.new(
 #
 # @!attribute [rw] subscription_id
 #   @return [String]
+#
+# @!attribute [rw] createdAt
+#   @return [String, nil]
+#
+# @!attribute [rw] enabled
+#   @return [Boolean, nil]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] periodDate
+#   @return [String, nil]
+#
+# @!attribute [rw] periodId
+#   @return [String, nil]
+#
+# @!attribute [rw] records
+#   @return [Array, nil]
+#
+# @!attribute [rw] responseFormat
+#   @return [String, nil]
+#
+# @!attribute [rw] templateRef
+#   @return [String, nil]
+#
+# @!attribute [rw] updatedAt
+#   @return [String, nil]
 AccountUpdaterSubscriptionWithResultUpdateData = Struct.new(
   :account_id,
   :subscription_id,
+  :createdAt,
+  :enabled,
+  :id,
+  :periodDate,
+  :periodId,
+  :records,
+  :responseFormat,
+  :templateRef,
+  :updatedAt,
   keyword_init: true
 )
 
 # AccountUpdaterUpdate entity data model.
 #
-# @!attribute [rw] account_updater_schedule_record_id
+# @!attribute [rw] accountUpdaterScheduleRecordId
 #   @return [String, nil]
 #
 # @!attribute [rw] format
@@ -229,41 +377,41 @@ AccountUpdaterSubscriptionWithResultUpdateData = Struct.new(
 # @!attribute [rw] id
 #   @return [String, nil]
 #
-# @!attribute [rw] new_expiry
+# @!attribute [rw] newExpiry
 #   @return [String, nil]
 #
-# @!attribute [rw] new_token
+# @!attribute [rw] newToken
 #   @return [String, nil]
 #
-# @!attribute [rw] old_expiry
+# @!attribute [rw] oldExpiry
 #   @return [String, nil]
 #
-# @!attribute [rw] old_token
+# @!attribute [rw] oldToken
 #   @return [String, nil]
 #
-# @!attribute [rw] recurring_schedule
+# @!attribute [rw] recurringSchedules
 #   @return [Array, nil]
 #
 # @!attribute [rw] status
 #   @return [String, nil]
 #
-# @!attribute [rw] update_id
+# @!attribute [rw] updateId
 #   @return [String, nil]
 #
-# @!attribute [rw] updated_at
+# @!attribute [rw] updatedAt
 #   @return [String, nil]
 AccountUpdaterUpdate = Struct.new(
-  :account_updater_schedule_record_id,
+  :accountUpdaterScheduleRecordId,
   :format,
   :id,
-  :new_expiry,
-  :new_token,
-  :old_expiry,
-  :old_token,
-  :recurring_schedule,
+  :newExpiry,
+  :newToken,
+  :oldExpiry,
+  :oldToken,
+  :recurringSchedules,
   :status,
-  :update_id,
-  :updated_at,
+  :updateId,
+  :updatedAt,
   keyword_init: true
 )
 
@@ -282,16 +430,16 @@ AccountUpdaterUpdateLoadMatch = Struct.new(
 
 # ApiKey entity data model.
 #
-# @!attribute [rw] account
+# @!attribute [rw] accounts
 #   @return [Array, nil]
 #
 # @!attribute [rw] enabled
 #   @return [Boolean, nil]
 #
-# @!attribute [rw] expires_at
+# @!attribute [rw] expiresAt
 #   @return [String, nil]
 #
-# @!attribute [rw] expires_in
+# @!attribute [rw] expiresIn
 #   @return [String, nil]
 #
 # @!attribute [rw] id
@@ -300,23 +448,23 @@ AccountUpdaterUpdateLoadMatch = Struct.new(
 # @!attribute [rw] label
 #   @return [String, nil]
 #
-# @!attribute [rw] method
+# @!attribute [rw] methods
 #   @return [Array, nil]
 #
-# @!attribute [rw] scope
+# @!attribute [rw] scopes
 #   @return [Array, nil]
 #
 # @!attribute [rw] secret
 #   @return [String, nil]
 ApiKey = Struct.new(
-  :account,
+  :accounts,
   :enabled,
-  :expires_at,
-  :expires_in,
+  :expiresAt,
+  :expiresIn,
   :id,
   :label,
-  :method,
-  :scope,
+  :methods,
+  :scopes,
   :secret,
   keyword_init: true
 )
@@ -347,8 +495,44 @@ ApiKeyListMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] accounts
+#   @return [Array, nil]
+#
+# @!attribute [rw] enabled
+#   @return [Boolean, nil]
+#
+# @!attribute [rw] expiresAt
+#   @return [String, nil]
+#
+# @!attribute [rw] expiresIn
+#   @return [String, nil]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] label
+#   @return [String, nil]
+#
+# @!attribute [rw] methods
+#   @return [Array, nil]
+#
+# @!attribute [rw] scopes
+#   @return [Array, nil]
+#
+# @!attribute [rw] secret
+#   @return [String, nil]
 ApiKeyCreateData = Struct.new(
   :account_id,
+  :accounts,
+  :enabled,
+  :expiresAt,
+  :expiresIn,
+  :id,
+  :label,
+  :methods,
+  :scopes,
+  :secret,
   keyword_init: true
 )
 
@@ -359,9 +543,41 @@ ApiKeyCreateData = Struct.new(
 #
 # @!attribute [rw] id
 #   @return [String]
+#
+# @!attribute [rw] accounts
+#   @return [Array, nil]
+#
+# @!attribute [rw] enabled
+#   @return [Boolean, nil]
+#
+# @!attribute [rw] expiresAt
+#   @return [String, nil]
+#
+# @!attribute [rw] expiresIn
+#   @return [String, nil]
+#
+# @!attribute [rw] label
+#   @return [String, nil]
+#
+# @!attribute [rw] methods
+#   @return [Array, nil]
+#
+# @!attribute [rw] scopes
+#   @return [Array, nil]
+#
+# @!attribute [rw] secret
+#   @return [String, nil]
 ApiKeyUpdateData = Struct.new(
   :account_id,
   :id,
+  :accounts,
+  :enabled,
+  :expiresAt,
+  :expiresIn,
+  :label,
+  :methods,
+  :scopes,
+  :secret,
   keyword_init: true
 )
 
@@ -380,22 +596,22 @@ ApiKeyRemoveMatch = Struct.new(
 
 # ApplePayMerchantDetail entity data model.
 #
-# @!attribute [rw] domain
+# @!attribute [rw] domains
 #   @return [Array]
 #
-# @!attribute [rw] merchant_url
+# @!attribute [rw] merchantUrl
 #   @return [String]
 #
-# @!attribute [rw] partner_merchant_name
+# @!attribute [rw] partnerMerchantName
 #   @return [String, nil]
 #
-# @!attribute [rw] payconex_account_id
+# @!attribute [rw] payconexAccountId
 #   @return [String]
 ApplePayMerchantDetail = Struct.new(
-  :domain,
-  :merchant_url,
-  :partner_merchant_name,
-  :payconex_account_id,
+  :domains,
+  :merchantUrl,
+  :partnerMerchantName,
+  :payconexAccountId,
   keyword_init: true
 )
 
@@ -412,56 +628,76 @@ ApplePayMerchantDetailListMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [Integer]
+#
+# @!attribute [rw] domains
+#   @return [Array]
+#
+# @!attribute [rw] merchantUrl
+#   @return [String]
+#
+# @!attribute [rw] partnerMerchantName
+#   @return [String, nil]
+#
+# @!attribute [rw] payconexAccountId
+#   @return [String]
 ApplePayMerchantDetailCreateData = Struct.new(
   :account_id,
+  :domains,
+  :merchantUrl,
+  :partnerMerchantName,
+  :payconexAccountId,
   keyword_init: true
 )
 
 # ApplePaySession entity data model.
 #
+# @!attribute [rw] displayName
+#   @return [String, nil]
+#
 # @!attribute [rw] display_name
 #   @return [String, nil]
 #
-# @!attribute [rw] domain_name
+# @!attribute [rw] domainName
 #   @return [String, nil]
 #
-# @!attribute [rw] epoch_timestamp
+# @!attribute [rw] epochTimestamp
 #   @return [Integer, nil]
 #
-# @!attribute [rw] expires_at
+# @!attribute [rw] expiresAt
 #   @return [Integer, nil]
 #
-# @!attribute [rw] merchant_identifier
+# @!attribute [rw] merchantIdentifier
 #   @return [String, nil]
 #
-# @!attribute [rw] merchant_session_identifier
+# @!attribute [rw] merchantSessionIdentifier
 #   @return [String, nil]
 #
 # @!attribute [rw] nonce
 #   @return [Integer, nil]
 #
-# @!attribute [rw] operational_analytics_identifier
+# @!attribute [rw] operationalAnalyticsIdentifier
 #   @return [String, nil]
 #
 # @!attribute [rw] referrer
 #   @return [String]
 #
-# @!attribute [rw] retry
+# @!attribute [rw] retries
 #   @return [Integer, nil]
 #
 # @!attribute [rw] signature
 #   @return [String, nil]
 ApplePaySession = Struct.new(
+  :displayName,
   :display_name,
-  :domain_name,
-  :epoch_timestamp,
-  :expires_at,
-  :merchant_identifier,
-  :merchant_session_identifier,
+  :domainName,
+  :epochTimestamp,
+  :expiresAt,
+  :merchantIdentifier,
+  :merchantSessionIdentifier,
   :nonce,
-  :operational_analytics_identifier,
+  :operationalAnalyticsIdentifier,
   :referrer,
-  :retry,
+  :retries,
   :signature,
   keyword_init: true
 )
@@ -470,8 +706,56 @@ ApplePaySession = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [Integer]
+#
+# @!attribute [rw] displayName
+#   @return [String, nil]
+#
+# @!attribute [rw] display_name
+#   @return [String, nil]
+#
+# @!attribute [rw] domainName
+#   @return [String, nil]
+#
+# @!attribute [rw] epochTimestamp
+#   @return [Integer, nil]
+#
+# @!attribute [rw] expiresAt
+#   @return [Integer, nil]
+#
+# @!attribute [rw] merchantIdentifier
+#   @return [String, nil]
+#
+# @!attribute [rw] merchantSessionIdentifier
+#   @return [String, nil]
+#
+# @!attribute [rw] nonce
+#   @return [Integer, nil]
+#
+# @!attribute [rw] operationalAnalyticsIdentifier
+#   @return [String, nil]
+#
+# @!attribute [rw] referrer
+#   @return [String]
+#
+# @!attribute [rw] retries
+#   @return [Integer, nil]
+#
+# @!attribute [rw] signature
+#   @return [String, nil]
 ApplePaySessionCreateData = Struct.new(
   :account_id,
+  :displayName,
+  :display_name,
+  :domainName,
+  :epochTimestamp,
+  :expiresAt,
+  :merchantIdentifier,
+  :merchantSessionIdentifier,
+  :nonce,
+  :operationalAnalyticsIdentifier,
+  :referrer,
+  :retries,
+  :signature,
   keyword_init: true
 )
 
@@ -526,8 +810,28 @@ DynamicDescriptorListMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] city
+#   @return [String, nil]
+#
+# @!attribute [rw] descriptor
+#   @return [String, nil]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] name
+#   @return [String, nil]
+#
+# @!attribute [rw] state
+#   @return [String, nil]
 DynamicDescriptorCreateData = Struct.new(
   :account_id,
+  :city,
+  :descriptor,
+  :id,
+  :name,
+  :state,
   keyword_init: true
 )
 
@@ -538,9 +842,25 @@ DynamicDescriptorCreateData = Struct.new(
 #
 # @!attribute [rw] id
 #   @return [String]
+#
+# @!attribute [rw] city
+#   @return [String, nil]
+#
+# @!attribute [rw] descriptor
+#   @return [String, nil]
+#
+# @!attribute [rw] name
+#   @return [String, nil]
+#
+# @!attribute [rw] state
+#   @return [String, nil]
 DynamicDescriptorUpdateData = Struct.new(
   :account_id,
   :id,
+  :city,
+  :descriptor,
+  :name,
+  :state,
   keyword_init: true
 )
 
@@ -568,7 +888,7 @@ DynamicDescriptorRemoveMatch = Struct.new(
 # @!attribute [rw] customer
 #   @return [Hash, nil]
 #
-# @!attribute [rw] initialize_transaction
+# @!attribute [rw] initializeTransaction
 #   @return [Boolean, nil]
 #
 # @!attribute [rw] label
@@ -583,18 +903,18 @@ DynamicDescriptorRemoveMatch = Struct.new(
 # @!attribute [rw] timeout
 #   @return [Float, nil]
 #
-# @!attribute [rw] token
+# @!attribute [rw] tokens
 #   @return [Array, nil]
 IFrameCreateInstance = Struct.new(
   :amount,
   :currency,
   :customer,
-  :initialize_transaction,
+  :initializeTransaction,
   :label,
   :language,
   :reference,
   :timeout,
-  :token,
+  :tokens,
   keyword_init: true
 )
 
@@ -605,9 +925,45 @@ IFrameCreateInstance = Struct.new(
 #
 # @!attribute [rw] payment_iframe_id
 #   @return [String]
+#
+# @!attribute [rw] amount
+#   @return [String, nil]
+#
+# @!attribute [rw] currency
+#   @return [String, nil]
+#
+# @!attribute [rw] customer
+#   @return [Hash, nil]
+#
+# @!attribute [rw] initializeTransaction
+#   @return [Boolean, nil]
+#
+# @!attribute [rw] label
+#   @return [String]
+#
+# @!attribute [rw] language
+#   @return [String, nil]
+#
+# @!attribute [rw] reference
+#   @return [String, nil]
+#
+# @!attribute [rw] timeout
+#   @return [Float, nil]
+#
+# @!attribute [rw] tokens
+#   @return [Array, nil]
 IFrameCreateInstanceCreateData = Struct.new(
   :account_id,
   :payment_iframe_id,
+  :amount,
+  :currency,
+  :customer,
+  :initializeTransaction,
+  :label,
+  :language,
+  :reference,
+  :timeout,
+  :tokens,
   keyword_init: true
 )
 
@@ -634,19 +990,19 @@ IFrameInstanceLoadMatch = Struct.new(
 
 # Iframe entity data model.
 #
-# @!attribute [rw] ach_setting
+# @!attribute [rw] achSettings
 #   @return [Hash, nil]
 #
-# @!attribute [rw] allowed_parent_domain
+# @!attribute [rw] allowedParentDomains
 #   @return [Array]
 #
-# @!attribute [rw] allowed_payment_method
+# @!attribute [rw] allowedPaymentMethods
 #   @return [Array]
 #
-# @!attribute [rw] card_setting
+# @!attribute [rw] cardSettings
 #   @return [Hash, nil]
 #
-# @!attribute [rw] click_to_pay_setting
+# @!attribute [rw] clickToPaySettings
 #   @return [Hash, nil]
 #
 # @!attribute [rw] currency
@@ -664,11 +1020,11 @@ IFrameInstanceLoadMatch = Struct.new(
 # @!attribute [rw] timeout
 #   @return [Float, nil]
 Iframe = Struct.new(
-  :ach_setting,
-  :allowed_parent_domain,
-  :allowed_payment_method,
-  :card_setting,
-  :click_to_pay_setting,
+  :achSettings,
+  :allowedParentDomains,
+  :allowedPaymentMethods,
+  :cardSettings,
+  :clickToPaySettings,
   :currency,
   :id,
   :label,
@@ -703,8 +1059,48 @@ IframeListMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] achSettings
+#   @return [Hash, nil]
+#
+# @!attribute [rw] allowedParentDomains
+#   @return [Array]
+#
+# @!attribute [rw] allowedPaymentMethods
+#   @return [Array]
+#
+# @!attribute [rw] cardSettings
+#   @return [Hash, nil]
+#
+# @!attribute [rw] clickToPaySettings
+#   @return [Hash, nil]
+#
+# @!attribute [rw] currency
+#   @return [String, nil]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] label
+#   @return [String]
+#
+# @!attribute [rw] language
+#   @return [String, nil]
+#
+# @!attribute [rw] timeout
+#   @return [Float, nil]
 IframeCreateData = Struct.new(
   :account_id,
+  :achSettings,
+  :allowedParentDomains,
+  :allowedPaymentMethods,
+  :cardSettings,
+  :clickToPaySettings,
+  :currency,
+  :id,
+  :label,
+  :language,
+  :timeout,
   keyword_init: true
 )
 
@@ -715,9 +1111,49 @@ IframeCreateData = Struct.new(
 #
 # @!attribute [rw] iframe_id
 #   @return [String]
+#
+# @!attribute [rw] achSettings
+#   @return [Hash, nil]
+#
+# @!attribute [rw] allowedParentDomains
+#   @return [Array, nil]
+#
+# @!attribute [rw] allowedPaymentMethods
+#   @return [Array, nil]
+#
+# @!attribute [rw] cardSettings
+#   @return [Hash, nil]
+#
+# @!attribute [rw] clickToPaySettings
+#   @return [Hash, nil]
+#
+# @!attribute [rw] currency
+#   @return [String, nil]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] label
+#   @return [String, nil]
+#
+# @!attribute [rw] language
+#   @return [String, nil]
+#
+# @!attribute [rw] timeout
+#   @return [Float, nil]
 IframeUpdateData = Struct.new(
   :account_id,
   :iframe_id,
+  :achSettings,
+  :allowedParentDomains,
+  :allowedPaymentMethods,
+  :cardSettings,
+  :clickToPaySettings,
+  :currency,
+  :id,
+  :label,
+  :language,
+  :timeout,
   keyword_init: true
 )
 
@@ -729,7 +1165,7 @@ IframeUpdateData = Struct.new(
 # @!attribute [rw] description
 #   @return [String, nil]
 #
-# @!attribute [rw] item
+# @!attribute [rw] items
 #   @return [Array, nil]
 #
 # @!attribute [rw] level2
@@ -738,7 +1174,7 @@ IframeUpdateData = Struct.new(
 # @!attribute [rw] level3
 #   @return [Hash, nil]
 #
-# @!attribute [rw] shipping_address
+# @!attribute [rw] shippingAddress
 #   @return [Hash]
 #
 # @!attribute [rw] trace
@@ -746,10 +1182,10 @@ IframeUpdateData = Struct.new(
 Init = Struct.new(
   :customer,
   :description,
-  :item,
+  :items,
   :level2,
   :level3,
-  :shipping_address,
+  :shippingAddress,
   :trace,
   keyword_init: true
 )
@@ -758,8 +1194,36 @@ Init = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] customer
+#   @return [Hash, nil]
+#
+# @!attribute [rw] description
+#   @return [String, nil]
+#
+# @!attribute [rw] items
+#   @return [Array, nil]
+#
+# @!attribute [rw] level2
+#   @return [Hash, nil]
+#
+# @!attribute [rw] level3
+#   @return [Hash, nil]
+#
+# @!attribute [rw] shippingAddress
+#   @return [Hash]
+#
+# @!attribute [rw] trace
+#   @return [Hash, nil]
 InitCreateData = Struct.new(
   :account_id,
+  :customer,
+  :description,
+  :items,
+  :level2,
+  :level3,
+  :shippingAddress,
+  :trace,
   keyword_init: true
 )
 
@@ -838,44 +1302,44 @@ PaymentIframeRemoveMatch = Struct.new(
 # @!attribute [rw] card
 #   @return [Hash]
 #
-# @!attribute [rw] challenge
-#   @return [Hash, nil]
-#
 # @!attribute [rw] customer
 #   @return [Hash, nil]
+#
+# @!attribute [rw] form
+#   @return [Object, nil]
 #
 # @!attribute [rw] purchase
 #   @return [Hash]
 #
-# @!attribute [rw] server_transaction_id
+# @!attribute [rw] responseCode
+#   @return [String, nil]
+#
+# @!attribute [rw] responseMessage
 #   @return [String, nil]
 #
 # @!attribute [rw] shipping
 #   @return [Hash]
 #
-# @!attribute [rw] status
-#   @return [String, nil]
-#
-# @!attribute [rw] three_d_secure_challenge_indicator
-#   @return [String, nil]
-#
-# @!attribute [rw] three_d_secure_id
+# @!attribute [rw] threeDSecureChallengeIndicator
 #   @return [String, nil]
 #
 # @!attribute [rw] trace
 #   @return [Hash, nil]
+#
+# @!attribute [rw] transactionID
+#   @return [String, nil]
 ThreeDSecureAuth = Struct.new(
   :browser,
   :card,
-  :challenge,
   :customer,
+  :form,
   :purchase,
-  :server_transaction_id,
+  :responseCode,
+  :responseMessage,
   :shipping,
-  :status,
-  :three_d_secure_challenge_indicator,
-  :three_d_secure_id,
+  :threeDSecureChallengeIndicator,
   :trace,
+  :transactionID,
   keyword_init: true
 )
 
@@ -886,18 +1350,62 @@ ThreeDSecureAuth = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] browser
+#   @return [Hash]
+#
+# @!attribute [rw] card
+#   @return [Hash]
+#
+# @!attribute [rw] customer
+#   @return [Hash, nil]
+#
+# @!attribute [rw] form
+#   @return [Object, nil]
+#
+# @!attribute [rw] purchase
+#   @return [Hash]
+#
+# @!attribute [rw] responseCode
+#   @return [String, nil]
+#
+# @!attribute [rw] responseMessage
+#   @return [String, nil]
+#
+# @!attribute [rw] shipping
+#   @return [Hash]
+#
+# @!attribute [rw] threeDSecureChallengeIndicator
+#   @return [String, nil]
+#
+# @!attribute [rw] trace
+#   @return [Hash, nil]
+#
+# @!attribute [rw] transactionID
+#   @return [String, nil]
 ThreeDSecureAuthCreateData = Struct.new(
   :"3_d_id",
   :account_id,
+  :browser,
+  :card,
+  :customer,
+  :form,
+  :purchase,
+  :responseCode,
+  :responseMessage,
+  :shipping,
+  :threeDSecureChallengeIndicator,
+  :trace,
+  :transactionID,
   keyword_init: true
 )
 
 # ThreeDSecureBrowserInit entity data model.
 #
-# @!attribute [rw] acs_result_url
+# @!attribute [rw] acsResultUrl
 #   @return [String, nil]
 #
-# @!attribute [rw] acs_url
+# @!attribute [rw] acsUrl
 #   @return [String, nil]
 #
 # @!attribute [rw] cvv
@@ -909,31 +1417,31 @@ ThreeDSecureAuthCreateData = Struct.new(
 # @!attribute [rw] pan
 #   @return [String]
 #
-# @!attribute [rw] payment_details_reference
+# @!attribute [rw] paymentDetailsReference
 #   @return [String, nil]
 #
-# @!attribute [rw] server_transaction_id
+# @!attribute [rw] serverTransactionID
 #   @return [String, nil]
 #
 # @!attribute [rw] status
 #   @return [String, nil]
 #
-# @!attribute [rw] three_d_secure_data
+# @!attribute [rw] threeDSecureData
 #   @return [String, nil]
 #
-# @!attribute [rw] three_d_secure_id
+# @!attribute [rw] threeDSecureId
 #   @return [String, nil]
 ThreeDSecureBrowserInit = Struct.new(
-  :acs_result_url,
-  :acs_url,
+  :acsResultUrl,
+  :acsUrl,
   :cvv,
   :expiry,
   :pan,
-  :payment_details_reference,
-  :server_transaction_id,
+  :paymentDetailsReference,
+  :serverTransactionID,
   :status,
-  :three_d_secure_data,
-  :three_d_secure_id,
+  :threeDSecureData,
+  :threeDSecureId,
   keyword_init: true
 )
 
@@ -941,8 +1449,48 @@ ThreeDSecureBrowserInit = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] acsResultUrl
+#   @return [String, nil]
+#
+# @!attribute [rw] acsUrl
+#   @return [String, nil]
+#
+# @!attribute [rw] cvv
+#   @return [String, nil]
+#
+# @!attribute [rw] expiry
+#   @return [String]
+#
+# @!attribute [rw] pan
+#   @return [String]
+#
+# @!attribute [rw] paymentDetailsReference
+#   @return [String, nil]
+#
+# @!attribute [rw] serverTransactionID
+#   @return [String, nil]
+#
+# @!attribute [rw] status
+#   @return [String, nil]
+#
+# @!attribute [rw] threeDSecureData
+#   @return [String, nil]
+#
+# @!attribute [rw] threeDSecureId
+#   @return [String, nil]
 ThreeDSecureBrowserInitCreateData = Struct.new(
   :account_id,
+  :acsResultUrl,
+  :acsUrl,
+  :cvv,
+  :expiry,
+  :pan,
+  :paymentDetailsReference,
+  :serverTransactionID,
+  :status,
+  :threeDSecureData,
+  :threeDSecureId,
   keyword_init: true
 )
 
@@ -954,24 +1502,24 @@ ThreeDSecureBrowserInitCreateData = Struct.new(
 # @!attribute [rw] info
 #   @return [Hash, nil]
 #
-# @!attribute [rw] server_transaction_id
+# @!attribute [rw] serverTransactionID
 #   @return [String, nil]
 #
 # @!attribute [rw] status
 #   @return [String, nil]
 #
-# @!attribute [rw] three_d_secure
+# @!attribute [rw] threeDSecure
 #   @return [Hash, nil]
 #
-# @!attribute [rw] three_d_secure_id
+# @!attribute [rw] threeDSecureId
 #   @return [String, nil]
 ThreeDSecureStatus = Struct.new(
   :error,
   :info,
-  :server_transaction_id,
+  :serverTransactionID,
   :status,
-  :three_d_secure,
-  :three_d_secure_id,
+  :threeDSecure,
+  :threeDSecureId,
   keyword_init: true
 )
 
@@ -990,7 +1538,7 @@ ThreeDSecureStatusLoadMatch = Struct.new(
 
 # TransactionDetail entity data model.
 #
-# @!attribute [rw] amount
+# @!attribute [rw] amounts
 #   @return [Hash]
 #
 # @!attribute [rw] auth
@@ -1008,7 +1556,7 @@ ThreeDSecureStatusLoadMatch = Struct.new(
 # @!attribute [rw] id
 #   @return [String, nil]
 #
-# @!attribute [rw] item
+# @!attribute [rw] items
 #   @return [Array, nil]
 #
 # @!attribute [rw] level2
@@ -1017,10 +1565,10 @@ ThreeDSecureStatusLoadMatch = Struct.new(
 # @!attribute [rw] level3
 #   @return [Hash, nil]
 #
-# @!attribute [rw] override
+# @!attribute [rw] overrides
 #   @return [Hash, nil]
 #
-# @!attribute [rw] shipping_address
+# @!attribute [rw] shippingAddress
 #   @return [Hash]
 #
 # @!attribute [rw] status
@@ -1032,17 +1580,17 @@ ThreeDSecureStatusLoadMatch = Struct.new(
 # @!attribute [rw] trace
 #   @return [Hash, nil]
 TransactionDetail = Struct.new(
-  :amount,
+  :amounts,
   :auth,
   :card,
   :customer,
   :description,
   :id,
-  :item,
+  :items,
   :level2,
   :level3,
-  :override,
-  :shipping_address,
+  :overrides,
+  :shippingAddress,
   :status,
   :timestamp,
   :trace,
@@ -1069,9 +1617,65 @@ TransactionDetailLoadMatch = Struct.new(
 #
 # @!attribute [rw] transaction_id
 #   @return [String]
+#
+# @!attribute [rw] amounts
+#   @return [Hash, nil]
+#
+# @!attribute [rw] auth
+#   @return [Hash, nil]
+#
+# @!attribute [rw] card
+#   @return [Hash, nil]
+#
+# @!attribute [rw] customer
+#   @return [Hash, nil]
+#
+# @!attribute [rw] description
+#   @return [String, nil]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] items
+#   @return [Array, nil]
+#
+# @!attribute [rw] level2
+#   @return [Hash, nil]
+#
+# @!attribute [rw] level3
+#   @return [Hash, nil]
+#
+# @!attribute [rw] overrides
+#   @return [Hash, nil]
+#
+# @!attribute [rw] shippingAddress
+#   @return [Hash, nil]
+#
+# @!attribute [rw] status
+#   @return [String, nil]
+#
+# @!attribute [rw] timestamp
+#   @return [String, nil]
+#
+# @!attribute [rw] trace
+#   @return [Hash, nil]
 TransactionDetailUpdateData = Struct.new(
   :account_id,
   :transaction_id,
+  :amounts,
+  :auth,
+  :card,
+  :customer,
+  :description,
+  :id,
+  :items,
+  :level2,
+  :level3,
+  :overrides,
+  :shippingAddress,
+  :status,
+  :timestamp,
+  :trace,
   keyword_init: true
 )
 
@@ -1118,8 +1722,20 @@ WebhookListMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] event
+#   @return [String]
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+#
+# @!attribute [rw] url
+#   @return [String]
 WebhookCreateData = Struct.new(
   :account_id,
+  :event,
+  :id,
+  :url,
   keyword_init: true
 )
 
@@ -1130,9 +1746,17 @@ WebhookCreateData = Struct.new(
 #
 # @!attribute [rw] id
 #   @return [String]
+#
+# @!attribute [rw] event
+#   @return [String, nil]
+#
+# @!attribute [rw] url
+#   @return [String, nil]
 WebhookUpdateData = Struct.new(
   :account_id,
   :id,
+  :event,
+  :url,
   keyword_init: true
 )
 

@@ -26,8 +26,8 @@ import {
 describe('DynamicDescriptorEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -63,7 +63,7 @@ describe('DynamicDescriptorEntity', async () => {
     let dynamic_descriptor_ref01_data = setup.data.new.dynamic_descriptor['dynamic_descriptor_ref01']
     dynamic_descriptor_ref01_data['account_id'] = setup.idmap['account01']
 
-    dynamic_descriptor_ref01_data = await dynamic_descriptor_ref01_ent.create(dynamic_descriptor_ref01_data)
+    dynamic_descriptor_ref01_data = (await dynamic_descriptor_ref01_ent.create(dynamic_descriptor_ref01_data)).data()
     assert(null != dynamic_descriptor_ref01_data.id)
 
 
@@ -71,7 +71,7 @@ describe('DynamicDescriptorEntity', async () => {
     const dynamic_descriptor_ref01_match: any = {}
     dynamic_descriptor_ref01_match['account_id'] = setup.idmap['account01']
 
-    const dynamic_descriptor_ref01_list = await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match)
+    const dynamic_descriptor_ref01_list = (await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match)).map((e: any) => e.data())
 
     assert(!isempty(select(dynamic_descriptor_ref01_list, { id: dynamic_descriptor_ref01_data.id })))
 
@@ -84,7 +84,7 @@ describe('DynamicDescriptorEntity', async () => {
     const dynamic_descriptor_ref01_markdef_up0 = { name: 'city', value: 'Mark01-dynamic_descriptor_ref01_' + setup.now }
     ;(dynamic_descriptor_ref01_data_up0 as any)[dynamic_descriptor_ref01_markdef_up0.name] = dynamic_descriptor_ref01_markdef_up0.value
 
-    const dynamic_descriptor_ref01_resdata_up0 = await dynamic_descriptor_ref01_ent.update(dynamic_descriptor_ref01_data_up0)
+    const dynamic_descriptor_ref01_resdata_up0 = (await dynamic_descriptor_ref01_ent.update(dynamic_descriptor_ref01_data_up0)).data()
     assert(dynamic_descriptor_ref01_resdata_up0.id === dynamic_descriptor_ref01_data_up0.id)
 
     assert((dynamic_descriptor_ref01_resdata_up0 as any)[dynamic_descriptor_ref01_markdef_up0.name] === dynamic_descriptor_ref01_markdef_up0.value)
@@ -93,7 +93,7 @@ describe('DynamicDescriptorEntity', async () => {
     // LOAD
     const dynamic_descriptor_ref01_match_dt0: any = {}
     dynamic_descriptor_ref01_match_dt0.id = dynamic_descriptor_ref01_data.id
-    const dynamic_descriptor_ref01_data_dt0 = await dynamic_descriptor_ref01_ent.load(dynamic_descriptor_ref01_match_dt0)
+    const dynamic_descriptor_ref01_data_dt0 = (await dynamic_descriptor_ref01_ent.load(dynamic_descriptor_ref01_match_dt0)).data()
     assert(dynamic_descriptor_ref01_data_dt0.id === dynamic_descriptor_ref01_data.id)
 
 
@@ -106,7 +106,7 @@ describe('DynamicDescriptorEntity', async () => {
     const dynamic_descriptor_ref01_match_rt0: any = {}
     dynamic_descriptor_ref01_match_rt0['account_id'] = setup.idmap['account01']
 
-    const dynamic_descriptor_ref01_list_rt0 = await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match_rt0)
+    const dynamic_descriptor_ref01_list_rt0 = (await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match_rt0)).map((e: any) => e.data())
 
     assert(isempty(select(dynamic_descriptor_ref01_list_rt0, { id: dynamic_descriptor_ref01_data.id })))
 

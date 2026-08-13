@@ -17,6 +17,10 @@ describe('ApiKeyDirect', async () => {
 
   test('direct-exists', async () => {
     const sdk = new BluefinPayconexSDK({
+      // Concrete base: a live construction must satisfy any server
+      // variables a templated base URL declares; overriding base with a
+      // literal (as the direct flow tests do) sidesteps the requirement.
+      base: 'http://localhost:8080',
       system: { fetch: async () => ({}) }
     })
     assert('function' === typeof sdk.direct)
@@ -105,19 +109,19 @@ function directSetup(mockres) {
   const calls = []
 
   const env = envOverride({
-    'BLUEFINPAYCONEX_TEST_API_KEY_ENTID': {},
-    'BLUEFINPAYCONEX_TEST_LIVE': 'FALSE',
-    'BLUEFINPAYCONEX_APIKEY': 'NONE',
+    'BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID': {},
+    'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
+    'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
   })
 
-  const live = 'TRUE' === env.BLUEFINPAYCONEX_TEST_LIVE
+  const live = 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_LIVE
 
   if (live) {
     const client = new BluefinPayconexSDK({
-      apikey: env.BLUEFINPAYCONEX_APIKEY,
+      apikey: env.BLUEFIN_PAYCONEX_APIKEY,
     })
 
-    let idmap = env['BLUEFINPAYCONEX_TEST_API_KEY_ENTID']
+    let idmap = env['BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID']
     if ('string' === typeof idmap && idmap.startsWith('{')) {
       idmap = JSON.parse(idmap)
     }

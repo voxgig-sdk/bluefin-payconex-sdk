@@ -57,7 +57,7 @@ void tests() {
       };
       transaction_detail_ref01_data_up0[transaction_detail_ref01_markdef_up0['name']] = transaction_detail_ref01_markdef_up0['value'];
 
-      final transaction_detail_ref01_resdata_up0 = await transaction_detail_ref01_ent.update(transaction_detail_ref01_data_up0);
+      final transaction_detail_ref01_resdata_up0 = (await transaction_detail_ref01_ent.update(transaction_detail_ref01_data_up0)).data();
       ok(transaction_detail_ref01_resdata_up0['id'] == transaction_detail_ref01_data_up0['id']);
 
       ok(transaction_detail_ref01_resdata_up0[transaction_detail_ref01_markdef_up0['name']] == transaction_detail_ref01_markdef_up0['value']);
@@ -66,7 +66,7 @@ void tests() {
       // LOAD
       final transaction_detail_ref01_match_dt0 = <String, dynamic>{};
       transaction_detail_ref01_match_dt0['id'] = transaction_detail_ref01_data['id'];
-      final transaction_detail_ref01_data_dt0 = await transaction_detail_ref01_ent.load(transaction_detail_ref01_match_dt0);
+      final transaction_detail_ref01_data_dt0 = (await transaction_detail_ref01_ent.load(transaction_detail_ref01_match_dt0)).data();
       ok(transaction_detail_ref01_data_dt0['id'] == transaction_detail_ref01_data['id']);
 
 

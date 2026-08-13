@@ -210,10 +210,10 @@ account_updater_schedule = client.AccountUpdaterSchedule()
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | No |  |
-| `period_date` | `str` | No |  |
-| `period_id` | `str` | Yes |  |
-| `response_format` | `str` | No |  |
-| `token` | `list` | Yes |  |
+| `periodDate` | `str` | No |  |
+| `periodId` | `str` | Yes |  |
+| `responseFormat` | `str` | No |  |
+| `tokens` | `list` | Yes |  |
 
 ### Operations
 
@@ -224,6 +224,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.AccountUpdaterSchedule().create({
     "account_id": "example_account_id",  # str
+    "periodId": "example_periodId",  # str
+    "tokens": [],  # list
 })
 ```
 
@@ -266,35 +268,37 @@ account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `list` | Yes |  |
-| `created_at` | `str` | Yes |  |
+| `cards` | `list` | Yes |  |
+| `createdAt` | `str` | Yes |  |
 | `enabled` | `bool` | No |  |
 | `expiry` | `str` | No |  |
 | `id` | `str` | Yes |  |
-| `most_recent_update` | `dict` | No |  |
-| `period_date` | `str` | No |  |
-| `period_id` | `str` | Yes |  |
-| `response_format` | `str` | No |  |
-| `token` | `list` | Yes |  |
+| `mostRecentUpdate` | `dict` | No |  |
+| `periodDate` | `str` | No |  |
+| `periodId` | `str` | Yes |  |
+| `responseFormat` | `str` | No |  |
+| `token` | `str` | Yes |  |
+| `tokens` | `list` | Yes |  |
 | `type` | `str` | Yes |  |
-| `updated_at` | `str` | Yes |  |
+| `updatedAt` | `str` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -305,6 +309,14 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.AccountUpdaterScheduleWithResult().create({
     "account_id": "example_account_id",  # str
+    "cards": [],  # list
+    "createdAt": "example_createdAt",  # str
+    "id": "example_id",  # str
+    "periodId": "example_periodId",  # str
+    "token": "example_token",  # str
+    "tokens": [],  # list
+    "type": "example_type",  # str
+    "updatedAt": "example_updatedAt",  # str
 })
 ```
 
@@ -313,7 +325,7 @@ result = client.AccountUpdaterScheduleWithResult().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
 
 ```python
-results = client.AccountUpdaterScheduleWithResult().list()
+results = client.AccountUpdaterScheduleWithResult().list({"account_id": "example", "schedule_id": "example"})
 for account_updater_schedule_with_result in results:
     print(account_updater_schedule_with_result)
 ```
@@ -357,15 +369,15 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `str` | No |  |
+| `createdAt` | `str` | No |  |
 | `enabled` | `bool` | No |  |
 | `id` | `str` | No |  |
-| `period_date` | `str` | No |  |
-| `period_id` | `str` | No |  |
-| `record` | `list` | No |  |
-| `response_format` | `str` | No |  |
-| `template_ref` | `str` | No |  |
-| `updated_at` | `str` | No |  |
+| `periodDate` | `str` | No |  |
+| `periodId` | `str` | No |  |
+| `records` | `list` | No |  |
+| `responseFormat` | `str` | No |  |
+| `templateRef` | `str` | No |  |
+| `updatedAt` | `str` | No |  |
 
 ### Operations
 
@@ -439,17 +451,17 @@ account_updater_update = client.AccountUpdaterUpdate()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `str` | No |  |
+| `accountUpdaterScheduleRecordId` | `str` | No |  |
 | `format` | `str` | No |  |
 | `id` | `str` | No |  |
-| `new_expiry` | `str` | No |  |
-| `new_token` | `str` | No |  |
-| `old_expiry` | `str` | No |  |
-| `old_token` | `str` | No |  |
-| `recurring_schedule` | `list` | No |  |
+| `newExpiry` | `str` | No |  |
+| `newToken` | `str` | No |  |
+| `oldExpiry` | `str` | No |  |
+| `oldToken` | `str` | No |  |
+| `recurringSchedules` | `list` | No |  |
 | `status` | `str` | No |  |
-| `update_id` | `str` | No |  |
-| `updated_at` | `str` | No |  |
+| `updateId` | `str` | No |  |
+| `updatedAt` | `str` | No |  |
 
 ### Operations
 
@@ -500,28 +512,28 @@ api_key = client.ApiKey()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `list` | No |  |
+| `accounts` | `list` | No |  |
 | `enabled` | `bool` | No |  |
-| `expires_at` | `str` | No |  |
-| `expires_in` | `str` | No |  |
+| `expiresAt` | `str` | No |  |
+| `expiresIn` | `str` | No |  |
 | `id` | `str` | No |  |
 | `label` | `str` | No |  |
-| `method` | `list` | No |  |
-| `scope` | `list` | No |  |
+| `methods` | `list` | No |  |
+| `scopes` | `list` | No |  |
 | `secret` | `str` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -541,7 +553,7 @@ result = client.ApiKey().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
 
 ```python
-results = client.ApiKey().list()
+results = client.ApiKey().list({"account_id": "example"})
 for api_key in results:
     print(api_key)
 ```
@@ -613,19 +625,19 @@ apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `list` | Yes |  |
-| `merchant_url` | `str` | Yes |  |
-| `partner_merchant_name` | `str` | No |  |
-| `payconex_account_id` | `str` | Yes |  |
+| `domains` | `list` | Yes |  |
+| `merchantUrl` | `str` | Yes |  |
+| `partnerMerchantName` | `str` | No |  |
+| `payconexAccountId` | `str` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -636,6 +648,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.ApplePayMerchantDetail().create({
     "account_id": 1,  # int
+    "domains": [],  # list
+    "merchantUrl": "example_merchantUrl",  # str
+    "payconexAccountId": "example_payconexAccountId",  # str
 })
 ```
 
@@ -644,7 +659,7 @@ result = client.ApplePayMerchantDetail().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
 
 ```python
-results = client.ApplePayMerchantDetail().list()
+results = client.ApplePayMerchantDetail().list({"account_id": 1})
 for apple_pay_merchant_detail in results:
     print(apple_pay_merchant_detail)
 ```
@@ -688,16 +703,17 @@ apple_pay_session = client.ApplePaySession()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `str` | No |  |
 | `display_name` | `str` | No |  |
-| `domain_name` | `str` | No |  |
-| `epoch_timestamp` | `int` | No |  |
-| `expires_at` | `int` | No |  |
-| `merchant_identifier` | `str` | No |  |
-| `merchant_session_identifier` | `str` | No |  |
+| `domainName` | `str` | No |  |
+| `epochTimestamp` | `int` | No |  |
+| `expiresAt` | `int` | No |  |
+| `merchantIdentifier` | `str` | No |  |
+| `merchantSessionIdentifier` | `str` | No |  |
 | `nonce` | `int` | No |  |
-| `operational_analytics_identifier` | `str` | No |  |
+| `operationalAnalyticsIdentifier` | `str` | No |  |
 | `referrer` | `str` | Yes |  |
-| `retry` | `int` | No |  |
+| `retries` | `int` | No |  |
 | `signature` | `str` | No |  |
 
 ### Operations
@@ -709,6 +725,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.ApplePaySession().create({
     "account_id": 1,  # int
+    "referrer": "example_referrer",  # str
 })
 ```
 
@@ -774,7 +791,7 @@ result = client.DynamicDescriptor().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
 
 ```python
-results = client.DynamicDescriptor().list()
+results = client.DynamicDescriptor().list({"account_id": "example"})
 for dynamic_descriptor in results:
     print(dynamic_descriptor)
 ```
@@ -849,12 +866,12 @@ i_frame_create_instance = client.IFrameCreateInstance()
 | `amount` | `str` | No |  |
 | `currency` | `str` | No |  |
 | `customer` | `dict` | No |  |
-| `initialize_transaction` | `bool` | No |  |
+| `initializeTransaction` | `bool` | No |  |
 | `label` | `str` | Yes |  |
 | `language` | `str` | No |  |
 | `reference` | `str` | No |  |
 | `timeout` | `float` | No |  |
-| `token` | `list` | No |  |
+| `tokens` | `list` | No |  |
 
 ### Operations
 
@@ -866,6 +883,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 result = client.IFrameCreateInstance().create({
     "account_id": "example_account_id",  # str
     "payment_iframe_id": "example_payment_iframe_id",  # str
+    "label": "example_label",  # str
 })
 ```
 
@@ -953,11 +971,11 @@ iframe = client.Iframe()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `dict` | No |  |
-| `allowed_parent_domain` | `list` | Yes |  |
-| `allowed_payment_method` | `list` | Yes |  |
-| `card_setting` | `dict` | No |  |
-| `click_to_pay_setting` | `dict` | No |  |
+| `achSettings` | `dict` | No |  |
+| `allowedParentDomains` | `list` | Yes |  |
+| `allowedPaymentMethods` | `list` | Yes |  |
+| `cardSettings` | `dict` | No |  |
+| `clickToPaySettings` | `dict` | No |  |
 | `currency` | `str` | No |  |
 | `id` | `str` | No |  |
 | `label` | `str` | Yes |  |
@@ -968,11 +986,11 @@ iframe = client.Iframe()
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -988,6 +1006,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.Iframe().create({
     "account_id": "example_account_id",  # str
+    "allowedParentDomains": [],  # list
+    "allowedPaymentMethods": [],  # list
+    "label": "example_label",  # str
 })
 ```
 
@@ -996,7 +1017,7 @@ result = client.Iframe().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
 
 ```python
-results = client.Iframe().list()
+results = client.Iframe().list({"account_id": "example"})
 for iframe in results:
     print(iframe)
 ```
@@ -1062,10 +1083,10 @@ init = client.Init()
 | --- | --- | --- | --- |
 | `customer` | `dict` | No |  |
 | `description` | `str` | No |  |
-| `item` | `list` | No |  |
+| `items` | `list` | No |  |
 | `level2` | `dict` | No |  |
 | `level3` | `dict` | No |  |
-| `shipping_address` | `dict` | Yes |  |
+| `shippingAddress` | `dict` | Yes |  |
 | `trace` | `dict` | No |  |
 
 ### Operations
@@ -1077,6 +1098,7 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.Init().create({
     "account_id": "example_account_id",  # str
+    "shippingAddress": {},  # dict
 })
 ```
 
@@ -1223,15 +1245,15 @@ three_d_secure_auth = client.ThreeDSecureAuth()
 | --- | --- | --- | --- |
 | `browser` | `dict` | Yes |  |
 | `card` | `dict` | Yes |  |
-| `challenge` | `dict` | No |  |
 | `customer` | `dict` | No |  |
+| `form` | `Any` | No |  |
 | `purchase` | `dict` | Yes |  |
-| `server_transaction_id` | `str` | No |  |
+| `responseCode` | `str` | No |  |
+| `responseMessage` | `str` | No |  |
 | `shipping` | `dict` | Yes |  |
-| `status` | `str` | No |  |
-| `three_d_secure_challenge_indicator` | `str` | No |  |
-| `three_d_secure_id` | `str` | No |  |
+| `threeDSecureChallengeIndicator` | `str` | No |  |
 | `trace` | `dict` | No |  |
+| `transactionID` | `str` | No |  |
 
 ### Operations
 
@@ -1243,6 +1265,10 @@ Create a new entity with the given data. Returns the created entity data and rai
 result = client.ThreeDSecureAuth().create({
     "3_d_id": "example_3_d_id",  # str
     "account_id": "example_account_id",  # str
+    "browser": {},  # dict
+    "card": {},  # dict
+    "purchase": {},  # dict
+    "shipping": {},  # dict
 })
 ```
 
@@ -1285,16 +1311,16 @@ three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `str` | No |  |
-| `acs_url` | `str` | No |  |
+| `acsResultUrl` | `str` | No |  |
+| `acsUrl` | `str` | No |  |
 | `cvv` | `str` | No |  |
 | `expiry` | `str` | Yes |  |
 | `pan` | `str` | Yes |  |
-| `payment_details_reference` | `str` | No |  |
-| `server_transaction_id` | `str` | No |  |
+| `paymentDetailsReference` | `str` | No |  |
+| `serverTransactionID` | `str` | No |  |
 | `status` | `str` | No |  |
-| `three_d_secure_data` | `str` | No |  |
-| `three_d_secure_id` | `str` | No |  |
+| `threeDSecureData` | `str` | No |  |
+| `threeDSecureId` | `str` | No |  |
 
 ### Operations
 
@@ -1305,6 +1331,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.ThreeDSecureBrowserInit().create({
     "account_id": "example_account_id",  # str
+    "expiry": "example_expiry",  # str
+    "pan": "example_pan",  # str
 })
 ```
 
@@ -1349,10 +1377,10 @@ three_d_secure_status = client.ThreeDSecureStatus()
 | --- | --- | --- | --- |
 | `error` | `dict` | No |  |
 | `info` | `dict` | No |  |
-| `server_transaction_id` | `str` | No |  |
+| `serverTransactionID` | `str` | No |  |
 | `status` | `str` | No |  |
-| `three_d_secure` | `dict` | No |  |
-| `three_d_secure_id` | `str` | No |  |
+| `threeDSecure` | `dict` | No |  |
+| `threeDSecureId` | `str` | No |  |
 
 ### Operations
 
@@ -1403,17 +1431,17 @@ transaction_detail = client.TransactionDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `dict` | Yes |  |
+| `amounts` | `dict` | Yes |  |
 | `auth` | `dict` | Yes |  |
 | `card` | `dict` | No |  |
 | `customer` | `dict` | No |  |
 | `description` | `str` | No |  |
 | `id` | `str` | No |  |
-| `item` | `list` | No |  |
+| `items` | `list` | No |  |
 | `level2` | `dict` | No |  |
 | `level3` | `dict` | No |  |
-| `override` | `dict` | No |  |
-| `shipping_address` | `dict` | Yes |  |
+| `overrides` | `dict` | No |  |
+| `shippingAddress` | `dict` | Yes |  |
 | `status` | `str` | Yes |  |
 | `timestamp` | `str` | No |  |
 | `trace` | `dict` | No |  |
@@ -1422,17 +1450,17 @@ transaction_detail = client.TransactionDetail()
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1511,6 +1539,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```python
 result = client.Webhook().create({
     "account_id": "example_account_id",  # str
+    "event": "example_event",  # str
+    "url": "example_url",  # str
 })
 ```
 
@@ -1519,7 +1549,7 @@ result = client.Webhook().create({
 List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
 
 ```python
-results = client.Webhook().list()
+results = client.Webhook().list({"account_id": "example"})
 for webhook in results:
     print(webhook)
 ```

@@ -39,7 +39,7 @@ object ApplePaySessionEntityTest {
           Struct.getpath(entityData, "new.apple_pay_session"), "apple_pay_session_ref01"))
       applePaySessionRef01Data.put("account_id", idmap.get("account01"))
       val applePaySessionRef01DataResult = applePaySessionRef01Ent.create(applePaySessionRef01Data, null)
-      applePaySessionRef01Data = Helpers.toMapAny(applePaySessionRef01DataResult)
+      applePaySessionRef01Data = Helpers.toMapAny(applePaySessionRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("apple_pay_session.create.map", applePaySessionRef01Data != null, "expected create result to be a map")
     }
   }

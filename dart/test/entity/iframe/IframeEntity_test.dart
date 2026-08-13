@@ -88,7 +88,7 @@ test('stream', (t) async {
       dynamic iframe_ref01_data = setup['data']['new']['iframe']['iframe_ref01'];
       iframe_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      iframe_ref01_data = await iframe_ref01_ent.create(iframe_ref01_data);
+      iframe_ref01_data = (await iframe_ref01_ent.create(iframe_ref01_data)).data();
       ok(null != iframe_ref01_data['id']);
 
 
@@ -96,7 +96,7 @@ test('stream', (t) async {
       final iframe_ref01_match = <String, dynamic>{};
       iframe_ref01_match['account_id'] = setup['idmap']['account01'];
 
-      final iframe_ref01_list = await iframe_ref01_ent.list(iframe_ref01_match);
+      final iframe_ref01_list = (await iframe_ref01_ent.list(iframe_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
           (iframe_ref01_list as List).map((e) => e.data()).toList(),
@@ -114,7 +114,7 @@ test('stream', (t) async {
       };
       iframe_ref01_data_up0[iframe_ref01_markdef_up0['name']] = iframe_ref01_markdef_up0['value'];
 
-      final iframe_ref01_resdata_up0 = await iframe_ref01_ent.update(iframe_ref01_data_up0);
+      final iframe_ref01_resdata_up0 = (await iframe_ref01_ent.update(iframe_ref01_data_up0)).data();
       ok(iframe_ref01_resdata_up0['id'] == iframe_ref01_data_up0['id']);
 
       ok(iframe_ref01_resdata_up0[iframe_ref01_markdef_up0['name']] == iframe_ref01_markdef_up0['value']);
@@ -123,7 +123,7 @@ test('stream', (t) async {
       // LOAD
       final iframe_ref01_match_dt0 = <String, dynamic>{};
       iframe_ref01_match_dt0['id'] = iframe_ref01_data['id'];
-      final iframe_ref01_data_dt0 = await iframe_ref01_ent.load(iframe_ref01_match_dt0);
+      final iframe_ref01_data_dt0 = (await iframe_ref01_ent.load(iframe_ref01_match_dt0)).data();
       ok(iframe_ref01_data_dt0['id'] == iframe_ref01_data['id']);
 
 

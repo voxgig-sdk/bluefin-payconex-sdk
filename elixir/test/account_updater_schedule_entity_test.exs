@@ -31,7 +31,8 @@ defmodule BluefinPayconex.AccountUpdaterScheduleEntityTest do
   test "should create then read back" do
     sdk = BluefinPayconex.test(S.jm(["entity", S.jm(["account_updater_schedule", S.jm([])])]))
     ent = BluefinPayconex.account_updater_schedule(sdk)
-    made = BluefinPayconex.Entity.AccountUpdaterSchedule.create(ent, S.jm(["name", "test-create"]))
+    created = BluefinPayconex.Entity.AccountUpdaterSchedule.create(ent, S.jm(["name", "test-create"]))
+    made = BluefinPayconex.EntityBase.data_get(created)
     assert S.ismap(made)
     assert S.getprop(made, "id") != nil
   end

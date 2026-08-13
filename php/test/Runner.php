@@ -43,8 +43,8 @@ class BluefinPayconexTestRunner
 
     public static function env_override(array $m): array
     {
-        $live = self::getenv('BLUEFINPAYCONEX_TEST_LIVE');
-        $override = self::getenv('BLUEFINPAYCONEX_TEST_OVERRIDE');
+        $live = self::getenv('BLUEFIN_PAYCONEX_TEST_LIVE');
+        $override = self::getenv('BLUEFIN_PAYCONEX_TEST_OVERRIDE');
 
         if ($live === 'TRUE' || $override === 'TRUE') {
             foreach (array_keys($m) as $key) {
@@ -63,9 +63,9 @@ class BluefinPayconexTestRunner
             }
         }
 
-        $explain = self::getenv('BLUEFINPAYCONEX_TEST_EXPLAIN');
+        $explain = self::getenv('BLUEFIN_PAYCONEX_TEST_EXPLAIN');
         if ($explain !== null && $explain !== '') {
-            $m['BLUEFINPAYCONEX_TEST_EXPLAIN'] = $explain;
+            $m['BLUEFIN_PAYCONEX_TEST_EXPLAIN'] = $explain;
         }
 
         return $m;

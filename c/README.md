@@ -309,10 +309,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -322,18 +322,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -343,15 +344,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -361,17 +362,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -381,14 +382,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -399,10 +400,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -412,16 +413,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -449,12 +451,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -473,11 +475,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -494,10 +496,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -533,15 +535,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -551,16 +553,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -572,10 +574,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -585,17 +587,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -647,17 +649,19 @@ Create an instance: `Entity* account_updater_schedule = bluefinpayconex_account_
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `bool` |  |
-| `period_date` | `char*` |  |
-| `period_id` | `char*` |  |
-| `response_format` | `char*` |  |
-| `token` | `voxgig_value* (list)` |  |
+| `periodDate` | `char*` |  |
+| `periodId` | `char*` |  |
+| `responseFormat` | `char*` |  |
+| `tokens` | `voxgig_value* (list)` |  |
 
 #### Example: Create
 
 ```c
 Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(client, NULL);
-voxgig_value* account_updater_schedule_rec = account_updater_schedule->vt->create(account_updater_schedule, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* account_updater_schedule_rec = account_updater_schedule->vt->create(account_updater_schedule, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "periodId", v_str("example_periodId"),  // char*
+    "tokens", v_list())  // voxgig_value* (list)
 , NULL, &err);
 ```
 
@@ -677,18 +681,19 @@ Create an instance: `Entity* account_updater_schedule_with_result = bluefinpayco
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `voxgig_value* (list)` |  |
-| `created_at` | `char*` |  |
+| `cards` | `voxgig_value* (list)` |  |
+| `createdAt` | `char*` |  |
 | `enabled` | `bool` |  |
 | `expiry` | `char*` |  |
 | `id` | `char*` |  |
-| `most_recent_update` | `voxgig_value* (map)` |  |
-| `period_date` | `char*` |  |
-| `period_id` | `char*` |  |
-| `response_format` | `char*` |  |
-| `token` | `voxgig_value* (list)` |  |
+| `mostRecentUpdate` | `voxgig_value* (map)` |  |
+| `periodDate` | `char*` |  |
+| `periodId` | `char*` |  |
+| `responseFormat` | `char*` |  |
+| `token` | `char*` |  |
+| `tokens` | `voxgig_value* (list)` |  |
 | `type` | `char*` |  |
-| `updated_at` | `char*` |  |
+| `updatedAt` | `char*` |  |
 
 #### Example: List
 
@@ -701,8 +706,16 @@ voxgig_value* account_updater_schedule_with_results = account_updater_schedule_w
 
 ```c
 Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
-voxgig_value* account_updater_schedule_with_result_rec = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* account_updater_schedule_with_result_rec = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(9,
+    "account_id", v_str("example_account_id"),  // char*
+    "cards", v_list(),  // voxgig_value* (list)
+    "createdAt", v_str("example_createdAt"),  // char*
+    "id", v_str("example_id"),  // char*
+    "periodId", v_str("example_periodId"),  // char*
+    "token", v_str("example_token"),  // char*
+    "tokens", v_list(),  // voxgig_value* (list)
+    "type", v_str("example_type"),  // char*
+    "updatedAt", v_str("example_updatedAt"))  // char*
 , NULL, &err);
 ```
 
@@ -723,15 +736,15 @@ Create an instance: `Entity* account_updater_subscription_with_result = bluefinp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `char*` |  |
+| `createdAt` | `char*` |  |
 | `enabled` | `bool` |  |
 | `id` | `char*` |  |
-| `period_date` | `char*` |  |
-| `period_id` | `char*` |  |
-| `record` | `voxgig_value* (list)` |  |
-| `response_format` | `char*` |  |
-| `template_ref` | `char*` |  |
-| `updated_at` | `char*` |  |
+| `periodDate` | `char*` |  |
+| `periodId` | `char*` |  |
+| `records` | `voxgig_value* (list)` |  |
+| `responseFormat` | `char*` |  |
+| `templateRef` | `char*` |  |
+| `updatedAt` | `char*` |  |
 
 #### Example: Load
 
@@ -765,17 +778,17 @@ Create an instance: `Entity* account_updater_update = bluefinpayconex_account_up
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `char*` |  |
+| `accountUpdaterScheduleRecordId` | `char*` |  |
 | `format` | `char*` |  |
 | `id` | `char*` |  |
-| `new_expiry` | `char*` |  |
-| `new_token` | `char*` |  |
-| `old_expiry` | `char*` |  |
-| `old_token` | `char*` |  |
-| `recurring_schedule` | `voxgig_value* (list)` |  |
+| `newExpiry` | `char*` |  |
+| `newToken` | `char*` |  |
+| `oldExpiry` | `char*` |  |
+| `oldToken` | `char*` |  |
+| `recurringSchedules` | `voxgig_value* (list)` |  |
 | `status` | `char*` |  |
-| `update_id` | `char*` |  |
-| `updated_at` | `char*` |  |
+| `updateId` | `char*` |  |
+| `updatedAt` | `char*` |  |
 
 #### Example: Load
 
@@ -803,14 +816,14 @@ Create an instance: `Entity* api_key = bluefinpayconex_api_key(client, NULL);`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `voxgig_value* (list)` |  |
+| `accounts` | `voxgig_value* (list)` |  |
 | `enabled` | `bool` |  |
-| `expires_at` | `char*` |  |
-| `expires_in` | `char*` |  |
+| `expiresAt` | `char*` |  |
+| `expiresIn` | `char*` |  |
 | `id` | `char*` |  |
 | `label` | `char*` |  |
-| `method` | `voxgig_value* (list)` |  |
-| `scope` | `voxgig_value* (list)` |  |
+| `methods` | `voxgig_value* (list)` |  |
+| `scopes` | `voxgig_value* (list)` |  |
 | `secret` | `char*` |  |
 
 #### Example: Load
@@ -852,10 +865,10 @@ Create an instance: `Entity* apple_pay_merchant_detail = bluefinpayconex_apple_p
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `voxgig_value* (list)` |  |
-| `merchant_url` | `char*` |  |
-| `partner_merchant_name` | `char*` |  |
-| `payconex_account_id` | `char*` |  |
+| `domains` | `voxgig_value* (list)` |  |
+| `merchantUrl` | `char*` |  |
+| `partnerMerchantName` | `char*` |  |
+| `payconexAccountId` | `char*` |  |
 
 #### Example: List
 
@@ -868,8 +881,11 @@ voxgig_value* apple_pay_merchant_details = apple_pay_merchant_detail->vt->list(a
 
 ```c
 Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-voxgig_value* apple_pay_merchant_detail_rec = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(1,
-    "account_id", v_num(1))  // int64_t
+voxgig_value* apple_pay_merchant_detail_rec = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(4,
+    "account_id", v_num(1),  // int64_t
+    "domains", v_list(),  // voxgig_value* (list)
+    "merchantUrl", v_str("example_merchantUrl"),  // char*
+    "payconexAccountId", v_str("example_payconexAccountId"))  // char*
 , NULL, &err);
 ```
 
@@ -888,24 +904,26 @@ Create an instance: `Entity* apple_pay_session = bluefinpayconex_apple_pay_sessi
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `char*` |  |
 | `display_name` | `char*` |  |
-| `domain_name` | `char*` |  |
-| `epoch_timestamp` | `int64_t` |  |
-| `expires_at` | `int64_t` |  |
-| `merchant_identifier` | `char*` |  |
-| `merchant_session_identifier` | `char*` |  |
+| `domainName` | `char*` |  |
+| `epochTimestamp` | `int64_t` |  |
+| `expiresAt` | `int64_t` |  |
+| `merchantIdentifier` | `char*` |  |
+| `merchantSessionIdentifier` | `char*` |  |
 | `nonce` | `int64_t` |  |
-| `operational_analytics_identifier` | `char*` |  |
+| `operationalAnalyticsIdentifier` | `char*` |  |
 | `referrer` | `char*` |  |
-| `retry` | `int64_t` |  |
+| `retries` | `int64_t` |  |
 | `signature` | `char*` |  |
 
 #### Example: Create
 
 ```c
 Entity* apple_pay_session = bluefinpayconex_apple_pay_session(client, NULL);
-voxgig_value* apple_pay_session_rec = apple_pay_session->vt->create(apple_pay_session, cmap(1,
-    "account_id", v_num(1))  // int64_t
+voxgig_value* apple_pay_session_rec = apple_pay_session->vt->create(apple_pay_session, cmap(2,
+    "account_id", v_num(1),  // int64_t
+    "referrer", v_str("example_referrer"))  // char*
 , NULL, &err);
 ```
 
@@ -975,20 +993,21 @@ Create an instance: `Entity* i_frame_create_instance = bluefinpayconex_i_frame_c
 | `amount` | `char*` |  |
 | `currency` | `char*` |  |
 | `customer` | `voxgig_value* (map)` |  |
-| `initialize_transaction` | `bool` |  |
+| `initializeTransaction` | `bool` |  |
 | `label` | `char*` |  |
 | `language` | `char*` |  |
 | `reference` | `char*` |  |
 | `timeout` | `double` |  |
-| `token` | `voxgig_value* (list)` |  |
+| `tokens` | `voxgig_value* (list)` |  |
 
 #### Example: Create
 
 ```c
 Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client, NULL);
-voxgig_value* i_frame_create_instance_rec = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(2,
+voxgig_value* i_frame_create_instance_rec = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
-    "payment_iframe_id", v_str("example_payment_iframe_id"))  // char*
+    "payment_iframe_id", v_str("example_payment_iframe_id"),  // char*
+    "label", v_str("example_label"))  // char*
 , NULL, &err);
 ```
 
@@ -1028,11 +1047,11 @@ Create an instance: `Entity* iframe = bluefinpayconex_iframe(client, NULL);`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `voxgig_value* (map)` |  |
-| `allowed_parent_domain` | `voxgig_value* (list)` |  |
-| `allowed_payment_method` | `voxgig_value* (list)` |  |
-| `card_setting` | `voxgig_value* (map)` |  |
-| `click_to_pay_setting` | `voxgig_value* (map)` |  |
+| `achSettings` | `voxgig_value* (map)` |  |
+| `allowedParentDomains` | `voxgig_value* (list)` |  |
+| `allowedPaymentMethods` | `voxgig_value* (list)` |  |
+| `cardSettings` | `voxgig_value* (map)` |  |
+| `clickToPaySettings` | `voxgig_value* (map)` |  |
 | `currency` | `char*` |  |
 | `id` | `char*` |  |
 | `label` | `char*` |  |
@@ -1057,8 +1076,11 @@ voxgig_value* iframes = iframe->vt->list(iframe, NULL, NULL, &err);
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
-voxgig_value* iframe_rec = iframe->vt->create(iframe, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* iframe_rec = iframe->vt->create(iframe, cmap(4,
+    "account_id", v_str("example_account_id"),  // char*
+    "allowedParentDomains", v_list(),  // voxgig_value* (list)
+    "allowedPaymentMethods", v_list(),  // voxgig_value* (list)
+    "label", v_str("example_label"))  // char*
 , NULL, &err);
 ```
 
@@ -1079,18 +1101,19 @@ Create an instance: `Entity* init = bluefinpayconex_init(client, NULL);`
 | --- | --- | --- |
 | `customer` | `voxgig_value* (map)` |  |
 | `description` | `char*` |  |
-| `item` | `voxgig_value* (list)` |  |
+| `items` | `voxgig_value* (list)` |  |
 | `level2` | `voxgig_value* (map)` |  |
 | `level3` | `voxgig_value* (map)` |  |
-| `shipping_address` | `voxgig_value* (map)` |  |
+| `shippingAddress` | `voxgig_value* (map)` |  |
 | `trace` | `voxgig_value* (map)` |  |
 
 #### Example: Create
 
 ```c
 Entity* init = bluefinpayconex_init(client, NULL);
-voxgig_value* init_rec = init->vt->create(init, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* init_rec = init->vt->create(init, cmap(2,
+    "account_id", v_str("example_account_id"),  // char*
+    "shippingAddress", v_map())  // voxgig_value* (map)
 , NULL, &err);
 ```
 
@@ -1150,23 +1173,27 @@ Create an instance: `Entity* three_d_secure_auth = bluefinpayconex_three_d_secur
 | --- | --- | --- |
 | `browser` | `voxgig_value* (map)` |  |
 | `card` | `voxgig_value* (map)` |  |
-| `challenge` | `voxgig_value* (map)` |  |
 | `customer` | `voxgig_value* (map)` |  |
+| `form` | `voxgig_value*` |  |
 | `purchase` | `voxgig_value* (map)` |  |
-| `server_transaction_id` | `char*` |  |
+| `responseCode` | `char*` |  |
+| `responseMessage` | `char*` |  |
 | `shipping` | `voxgig_value* (map)` |  |
-| `status` | `char*` |  |
-| `three_d_secure_challenge_indicator` | `char*` |  |
-| `three_d_secure_id` | `char*` |  |
+| `threeDSecureChallengeIndicator` | `char*` |  |
 | `trace` | `voxgig_value* (map)` |  |
+| `transactionID` | `char*` |  |
 
 #### Example: Create
 
 ```c
 Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
-voxgig_value* three_d_secure_auth_rec = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(2,
+voxgig_value* three_d_secure_auth_rec = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(6,
     "3_d_id", v_str("example_3_d_id"),  // char*
-    "account_id", v_str("example_account_id"))  // char*
+    "account_id", v_str("example_account_id"),  // char*
+    "browser", v_map(),  // voxgig_value* (map)
+    "card", v_map(),  // voxgig_value* (map)
+    "purchase", v_map(),  // voxgig_value* (map)
+    "shipping", v_map())  // voxgig_value* (map)
 , NULL, &err);
 ```
 
@@ -1185,23 +1212,25 @@ Create an instance: `Entity* three_d_secure_browser_init = bluefinpayconex_three
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `char*` |  |
-| `acs_url` | `char*` |  |
+| `acsResultUrl` | `char*` |  |
+| `acsUrl` | `char*` |  |
 | `cvv` | `char*` |  |
 | `expiry` | `char*` |  |
 | `pan` | `char*` |  |
-| `payment_details_reference` | `char*` |  |
-| `server_transaction_id` | `char*` |  |
+| `paymentDetailsReference` | `char*` |  |
+| `serverTransactionID` | `char*` |  |
 | `status` | `char*` |  |
-| `three_d_secure_data` | `char*` |  |
-| `three_d_secure_id` | `char*` |  |
+| `threeDSecureData` | `char*` |  |
+| `threeDSecureId` | `char*` |  |
 
 #### Example: Create
 
 ```c
 Entity* three_d_secure_browser_init = bluefinpayconex_three_d_secure_browser_init(client, NULL);
-voxgig_value* three_d_secure_browser_init_rec = three_d_secure_browser_init->vt->create(three_d_secure_browser_init, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* three_d_secure_browser_init_rec = three_d_secure_browser_init->vt->create(three_d_secure_browser_init, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "expiry", v_str("example_expiry"),  // char*
+    "pan", v_str("example_pan"))  // char*
 , NULL, &err);
 ```
 
@@ -1222,10 +1251,10 @@ Create an instance: `Entity* three_d_secure_status = bluefinpayconex_three_d_sec
 | --- | --- | --- |
 | `error` | `voxgig_value* (map)` |  |
 | `info` | `voxgig_value* (map)` |  |
-| `server_transaction_id` | `char*` |  |
+| `serverTransactionID` | `char*` |  |
 | `status` | `char*` |  |
-| `three_d_secure` | `voxgig_value* (map)` |  |
-| `three_d_secure_id` | `char*` |  |
+| `threeDSecure` | `voxgig_value* (map)` |  |
+| `threeDSecureId` | `char*` |  |
 
 #### Example: Load
 
@@ -1250,17 +1279,17 @@ Create an instance: `Entity* transaction_detail = bluefinpayconex_transaction_de
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `voxgig_value* (map)` |  |
+| `amounts` | `voxgig_value* (map)` |  |
 | `auth` | `voxgig_value* (map)` |  |
 | `card` | `voxgig_value* (map)` |  |
 | `customer` | `voxgig_value* (map)` |  |
 | `description` | `char*` |  |
 | `id` | `char*` |  |
-| `item` | `voxgig_value* (list)` |  |
+| `items` | `voxgig_value* (list)` |  |
 | `level2` | `voxgig_value* (map)` |  |
 | `level3` | `voxgig_value* (map)` |  |
-| `override` | `voxgig_value* (map)` |  |
-| `shipping_address` | `voxgig_value* (map)` |  |
+| `overrides` | `voxgig_value* (map)` |  |
+| `shippingAddress` | `voxgig_value* (map)` |  |
 | `status` | `char*` |  |
 | `timestamp` | `char*` |  |
 | `trace` | `voxgig_value* (map)` |  |
@@ -1313,8 +1342,10 @@ voxgig_value* webhooks = webhook->vt->list(webhook, NULL, NULL, &err);
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-voxgig_value* webhook_rec = webhook->vt->create(webhook, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+voxgig_value* webhook_rec = webhook->vt->create(webhook, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "event", v_str("example_event"),  // char*
+    "url", v_str("example_url"))  // char*
 , NULL, &err);
 ```
 

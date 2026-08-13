@@ -31,7 +31,8 @@ defmodule BluefinPayconex.IFrameCreateInstanceEntityTest do
   test "should create then read back" do
     sdk = BluefinPayconex.test(S.jm(["entity", S.jm(["i_frame_create_instance", S.jm([])])]))
     ent = BluefinPayconex.i_frame_create_instance(sdk)
-    made = BluefinPayconex.Entity.IFrameCreateInstance.create(ent, S.jm(["name", "test-create"]))
+    created = BluefinPayconex.Entity.IFrameCreateInstance.create(ent, S.jm(["name", "test-create"]))
+    made = BluefinPayconex.EntityBase.data_get(created)
     assert S.ismap(made)
     assert S.getprop(made, "id") != nil
   end

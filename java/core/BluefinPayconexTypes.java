@@ -24,49 +24,49 @@ public final class BluefinPayconexTypes {
 
   public record AccountUpdaterRemoveMatch(String account_id, String record_id, String subscription_id) {}
 
-  public record AccountUpdaterSchedule(Boolean enabled, String period_date, String period_id, String response_format, List<Object> token) {}
+  public record AccountUpdaterSchedule(Boolean enabled, String periodDate, String periodId, String responseFormat, List<Object> tokens) {}
 
-  public record AccountUpdaterScheduleCreateData(String account_id) {}
+  public record AccountUpdaterScheduleCreateData(String account_id, Boolean enabled, String periodDate, String periodId, String responseFormat, List<Object> tokens) {}
 
-  public record AccountUpdaterScheduleWithResult(List<Object> card, String created_at, Boolean enabled, String expiry, String id, Map<String, Object> most_recent_update, String period_date, String period_id, String response_format, List<Object> token, String type, String updated_at) {}
+  public record AccountUpdaterScheduleWithResult(List<Object> cards, String createdAt, Boolean enabled, String expiry, String id, Map<String, Object> mostRecentUpdate, String periodDate, String periodId, String responseFormat, String token, List<Object> tokens, String type, String updatedAt) {}
 
   public record AccountUpdaterScheduleWithResultListMatch(String account_id, String schedule_id) {}
 
-  public record AccountUpdaterScheduleWithResultCreateData(String account_id) {}
+  public record AccountUpdaterScheduleWithResultCreateData(String account_id, List<Object> cards, String createdAt, Boolean enabled, String expiry, String id, Map<String, Object> mostRecentUpdate, String periodDate, String periodId, String responseFormat, String token, List<Object> tokens, String type, String updatedAt) {}
 
-  public record AccountUpdaterSubscriptionWithResult(String created_at, Boolean enabled, String id, String period_date, String period_id, String response_format, String template_ref, String updated_at) {}
+  public record AccountUpdaterSubscriptionWithResult(String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
 
   public record AccountUpdaterSubscriptionWithResultLoadMatch(String account_id, String subscription_id) {}
 
-  public record AccountUpdaterSubscriptionWithResultCreateData(String account_id, String subscription_id) {}
+  public record AccountUpdaterSubscriptionWithResultCreateData(String account_id, String subscription_id, String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
 
-  public record AccountUpdaterSubscriptionWithResultUpdateData(String account_id, String subscription_id) {}
+  public record AccountUpdaterSubscriptionWithResultUpdateData(String account_id, String subscription_id, String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
 
-  public record AccountUpdaterUpdate(String account_updater_schedule_record_id, String format, String id, String new_expiry, String new_token, String old_expiry, String old_token, List<Object> recurring_schedule, String status, String update_id, String updated_at) {}
+  public record AccountUpdaterUpdate(String accountUpdaterScheduleRecordId, String format, String id, String newExpiry, String newToken, String oldExpiry, String oldToken, List<Object> recurringSchedules, String status, String updateId, String updatedAt) {}
 
   public record AccountUpdaterUpdateLoadMatch(String account_id, String id) {}
 
-  public record ApiKey(List<Object> account, Boolean enabled, String expires_at, String expires_in, String id, String label, List<Object> method, List<Object> scope, String secret) {}
+  public record ApiKey(List<Object> accounts, Boolean enabled, String expiresAt, String expiresIn, String id, String label, List<Object> methods, List<Object> scopes, String secret) {}
 
   public record ApiKeyLoadMatch(String account_id, String id) {}
 
   public record ApiKeyListMatch(String account_id) {}
 
-  public record ApiKeyCreateData(String account_id) {}
+  public record ApiKeyCreateData(String account_id, List<Object> accounts, Boolean enabled, String expiresAt, String expiresIn, String id, String label, List<Object> methods, List<Object> scopes, String secret) {}
 
-  public record ApiKeyUpdateData(String account_id, String id) {}
+  public record ApiKeyUpdateData(String account_id, String id, List<Object> accounts, Boolean enabled, String expiresAt, String expiresIn, String label, List<Object> methods, List<Object> scopes, String secret) {}
 
   public record ApiKeyRemoveMatch(String account_id, String id) {}
 
-  public record ApplePayMerchantDetail(List<Object> domain, String merchant_url, String partner_merchant_name, String payconex_account_id) {}
+  public record ApplePayMerchantDetail(List<Object> domains, String merchantUrl, String partnerMerchantName, String payconexAccountId) {}
 
   public record ApplePayMerchantDetailListMatch(Long account_id) {}
 
-  public record ApplePayMerchantDetailCreateData(Long account_id) {}
+  public record ApplePayMerchantDetailCreateData(Long account_id, List<Object> domains, String merchantUrl, String partnerMerchantName, String payconexAccountId) {}
 
-  public record ApplePaySession(String display_name, String domain_name, Long epoch_timestamp, Long expires_at, String merchant_identifier, String merchant_session_identifier, Long nonce, String operational_analytics_identifier, String referrer, Long retry, String signature) {}
+  public record ApplePaySession(String displayName, String display_name, String domainName, Long epochTimestamp, Long expiresAt, String merchantIdentifier, String merchantSessionIdentifier, Long nonce, String operationalAnalyticsIdentifier, String referrer, Long retries, String signature) {}
 
-  public record ApplePaySessionCreateData(Long account_id) {}
+  public record ApplePaySessionCreateData(Long account_id, String displayName, String display_name, String domainName, Long epochTimestamp, Long expiresAt, String merchantIdentifier, String merchantSessionIdentifier, Long nonce, String operationalAnalyticsIdentifier, String referrer, Long retries, String signature) {}
 
   public record DynamicDescriptor(String city, String descriptor, String id, String name, String state) {}
 
@@ -74,33 +74,33 @@ public final class BluefinPayconexTypes {
 
   public record DynamicDescriptorListMatch(String account_id) {}
 
-  public record DynamicDescriptorCreateData(String account_id) {}
+  public record DynamicDescriptorCreateData(String account_id, String city, String descriptor, String id, String name, String state) {}
 
-  public record DynamicDescriptorUpdateData(String account_id, String id) {}
+  public record DynamicDescriptorUpdateData(String account_id, String id, String city, String descriptor, String name, String state) {}
 
   public record DynamicDescriptorRemoveMatch(String account_id, String id) {}
 
-  public record IFrameCreateInstance(String amount, String currency, Map<String, Object> customer, Boolean initialize_transaction, String label, String language, String reference, Double timeout, List<Object> token) {}
+  public record IFrameCreateInstance(String amount, String currency, Map<String, Object> customer, Boolean initializeTransaction, String label, String language, String reference, Double timeout, List<Object> tokens) {}
 
-  public record IFrameCreateInstanceCreateData(String account_id, String payment_iframe_id) {}
+  public record IFrameCreateInstanceCreateData(String account_id, String payment_iframe_id, String amount, String currency, Map<String, Object> customer, Boolean initializeTransaction, String label, String language, String reference, Double timeout, List<Object> tokens) {}
 
   public record IFrameInstance() {}
 
   public record IFrameInstanceLoadMatch(String account_id, String id, String payment_iframe_id) {}
 
-  public record Iframe(Map<String, Object> ach_setting, List<Object> allowed_parent_domain, List<Object> allowed_payment_method, Map<String, Object> card_setting, Map<String, Object> click_to_pay_setting, String currency, String id, String label, String language, Double timeout) {}
+  public record Iframe(Map<String, Object> achSettings, List<Object> allowedParentDomains, List<Object> allowedPaymentMethods, Map<String, Object> cardSettings, Map<String, Object> clickToPaySettings, String currency, String id, String label, String language, Double timeout) {}
 
   public record IframeLoadMatch(String account_id, String iframe_id) {}
 
   public record IframeListMatch(String account_id) {}
 
-  public record IframeCreateData(String account_id) {}
+  public record IframeCreateData(String account_id, Map<String, Object> achSettings, List<Object> allowedParentDomains, List<Object> allowedPaymentMethods, Map<String, Object> cardSettings, Map<String, Object> clickToPaySettings, String currency, String id, String label, String language, Double timeout) {}
 
-  public record IframeUpdateData(String account_id, String iframe_id) {}
+  public record IframeUpdateData(String account_id, String iframe_id, Map<String, Object> achSettings, List<Object> allowedParentDomains, List<Object> allowedPaymentMethods, Map<String, Object> cardSettings, Map<String, Object> clickToPaySettings, String currency, String id, String label, String language, Double timeout) {}
 
-  public record Init(Map<String, Object> customer, String description, List<Object> item, Map<String, Object> level2, Map<String, Object> level3, Map<String, Object> shipping_address, Map<String, Object> trace) {}
+  public record Init(Map<String, Object> customer, String description, List<Object> items, Map<String, Object> level2, Map<String, Object> level3, Map<String, Object> shippingAddress, Map<String, Object> trace) {}
 
-  public record InitCreateData(String account_id) {}
+  public record InitCreateData(String account_id, Map<String, Object> customer, String description, List<Object> items, Map<String, Object> level2, Map<String, Object> level3, Map<String, Object> shippingAddress, Map<String, Object> trace) {}
 
   public record ListApiKeyScopesEntry(String category, String description, Boolean enabled, Long level, String scope) {}
 
@@ -110,23 +110,23 @@ public final class BluefinPayconexTypes {
 
   public record PaymentIframeRemoveMatch(String account_id, String id) {}
 
-  public record ThreeDSecureAuth(Map<String, Object> browser, Map<String, Object> card, Map<String, Object> challenge, Map<String, Object> customer, Map<String, Object> purchase, String server_transaction_id, Map<String, Object> shipping, String status, String three_d_secure_challenge_indicator, String three_d_secure_id, Map<String, Object> trace) {}
+  public record ThreeDSecureAuth(Map<String, Object> browser, Map<String, Object> card, Map<String, Object> customer, Object form, Map<String, Object> purchase, String responseCode, String responseMessage, Map<String, Object> shipping, String threeDSecureChallengeIndicator, Map<String, Object> trace, String transactionID) {}
 
-  public record ThreeDSecureAuthCreateData(String account_id) {}
+  public record ThreeDSecureAuthCreateData(String account_id, Map<String, Object> browser, Map<String, Object> card, Map<String, Object> customer, Object form, Map<String, Object> purchase, String responseCode, String responseMessage, Map<String, Object> shipping, String threeDSecureChallengeIndicator, Map<String, Object> trace, String transactionID) {}
 
-  public record ThreeDSecureBrowserInit(String acs_result_url, String acs_url, String cvv, String expiry, String pan, String payment_details_reference, String server_transaction_id, String status, String three_d_secure_data, String three_d_secure_id) {}
+  public record ThreeDSecureBrowserInit(String acsResultUrl, String acsUrl, String cvv, String expiry, String pan, String paymentDetailsReference, String serverTransactionID, String status, String threeDSecureData, String threeDSecureId) {}
 
-  public record ThreeDSecureBrowserInitCreateData(String account_id) {}
+  public record ThreeDSecureBrowserInitCreateData(String account_id, String acsResultUrl, String acsUrl, String cvv, String expiry, String pan, String paymentDetailsReference, String serverTransactionID, String status, String threeDSecureData, String threeDSecureId) {}
 
-  public record ThreeDSecureStatus(Map<String, Object> error, Map<String, Object> info, String server_transaction_id, String status, Map<String, Object> three_d_secure, String three_d_secure_id) {}
+  public record ThreeDSecureStatus(Map<String, Object> error, Map<String, Object> info, String serverTransactionID, String status, Map<String, Object> threeDSecure, String threeDSecureId) {}
 
   public record ThreeDSecureStatusLoadMatch(String account_id) {}
 
-  public record TransactionDetail(Map<String, Object> amount, Map<String, Object> auth, Map<String, Object> card, Map<String, Object> customer, String description, String id, List<Object> item, Map<String, Object> level2, Map<String, Object> level3, Map<String, Object> override, Map<String, Object> shipping_address, String status, String timestamp, Map<String, Object> trace) {}
+  public record TransactionDetail(Map<String, Object> amounts, Map<String, Object> auth, Map<String, Object> card, Map<String, Object> customer, String description, String id, List<Object> items, Map<String, Object> level2, Map<String, Object> level3, Map<String, Object> overrides, Map<String, Object> shippingAddress, String status, String timestamp, Map<String, Object> trace) {}
 
   public record TransactionDetailLoadMatch(String account_id, String transaction_id) {}
 
-  public record TransactionDetailUpdateData(String account_id, String transaction_id) {}
+  public record TransactionDetailUpdateData(String account_id, String transaction_id, Map<String, Object> amounts, Map<String, Object> auth, Map<String, Object> card, Map<String, Object> customer, String description, String id, List<Object> items, Map<String, Object> level2, Map<String, Object> level3, Map<String, Object> overrides, Map<String, Object> shippingAddress, String status, String timestamp, Map<String, Object> trace) {}
 
   public record Webhook(String event, String id, String url) {}
 
@@ -134,9 +134,9 @@ public final class BluefinPayconexTypes {
 
   public record WebhookListMatch(String account_id) {}
 
-  public record WebhookCreateData(String account_id) {}
+  public record WebhookCreateData(String account_id, String event, String id, String url) {}
 
-  public record WebhookUpdateData(String account_id, String id) {}
+  public record WebhookUpdateData(String account_id, String id, String event, String url) {}
 
   public record WebhookRemoveMatch(String account_id, String id) {}
 

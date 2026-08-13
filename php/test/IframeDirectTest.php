@@ -135,16 +135,16 @@ function iframe_direct_setup($mockres)
     $calls = new \ArrayObject();
 
     $env = Runner::env_override([
-        "BLUEFINPAYCONEX_TEST_IFRAME_ENTID" => [],
-        "BLUEFINPAYCONEX_TEST_LIVE" => "FALSE",
-        "BLUEFINPAYCONEX_APIKEY" => "NONE",
+        "BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID" => [],
+        "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
+        "BLUEFIN_PAYCONEX_APIKEY" => "NONE",
     ]);
 
-    $live = $env["BLUEFINPAYCONEX_TEST_LIVE"] === "TRUE";
+    $live = $env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE";
 
     if ($live) {
         $merged_opts = [
-            "apikey" => $env["BLUEFINPAYCONEX_APIKEY"],
+            "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
         ];
         $client = new BluefinPayconexSDK($merged_opts);
         return [

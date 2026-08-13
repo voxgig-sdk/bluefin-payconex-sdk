@@ -49,7 +49,7 @@ void tests() {
       final account_updater_update_ref01_ent = client.AccountUpdaterUpdate();
       final account_updater_update_ref01_match_dt0 = <String, dynamic>{};
       account_updater_update_ref01_match_dt0['id'] = account_updater_update_ref01_data['id'];
-      final account_updater_update_ref01_data_dt0 = await account_updater_update_ref01_ent.load(account_updater_update_ref01_match_dt0);
+      final account_updater_update_ref01_data_dt0 = (await account_updater_update_ref01_ent.load(account_updater_update_ref01_match_dt0)).data();
       ok(account_updater_update_ref01_data_dt0['id'] == account_updater_update_ref01_data['id']);
 
 

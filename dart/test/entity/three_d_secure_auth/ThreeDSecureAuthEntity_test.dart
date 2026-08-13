@@ -49,7 +49,7 @@ void tests() {
       three_d_secure_auth_ref01_data['3_d_id'] = setup['idmap']['3_d01'];
       three_d_secure_auth_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      three_d_secure_auth_ref01_data = await three_d_secure_auth_ref01_ent.create(three_d_secure_auth_ref01_data);
+      three_d_secure_auth_ref01_data = (await three_d_secure_auth_ref01_ent.create(three_d_secure_auth_ref01_data)).data();
       ok(null != three_d_secure_auth_ref01_data);
 
 

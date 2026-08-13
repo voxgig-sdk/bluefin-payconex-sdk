@@ -31,8 +31,15 @@ defmodule BluefinPayconex.WebhookEntityTest do
   test "should list records" do
     sdk = mk_sdk()
     ent = BluefinPayconex.webhook(sdk)
+    # The op resolves to one ENTITY per record; the record is reached with
+    # data_get. See AGENTS.md "Entity operations return ENTITIES".
     result = BluefinPayconex.Entity.Webhook.list(ent, S.jm([]))
     assert S.islist(result)
+    if S.size(result) > 0 do
+      Enum.each(0..(S.size(result) - 1), fn i ->
+        assert S.ismap(BluefinPayconex.EntityBase.data_get(S.getelem(result, i)))
+      end)
+    end
   end
 
   test "should load an existing record" do
@@ -41,7 +48,8 @@ defmodule BluefinPayconex.WebhookEntityTest do
     if id != nil do
       sdk = mk_sdk()
       ent = BluefinPayconex.webhook(sdk)
-      rec = BluefinPayconex.Entity.Webhook.load(ent, S.jm(["id", id]))
+      loaded = BluefinPayconex.Entity.Webhook.load(ent, S.jm(["id", id]))
+      rec = BluefinPayconex.EntityBase.data_get(loaded)
       assert S.ismap(rec)
       assert S.getprop(rec, "id") == id
     end
@@ -50,7 +58,8 @@ defmodule BluefinPayconex.WebhookEntityTest do
   test "should create then read back" do
     sdk = BluefinPayconex.test(S.jm(["entity", S.jm(["webhook", S.jm([])])]))
     ent = BluefinPayconex.webhook(sdk)
-    made = BluefinPayconex.Entity.Webhook.create(ent, S.jm(["name", "test-create"]))
+    created = BluefinPayconex.Entity.Webhook.create(ent, S.jm(["name", "test-create"]))
+    made = BluefinPayconex.EntityBase.data_get(created)
     assert S.ismap(made)
     assert S.getprop(made, "id") != nil
   end

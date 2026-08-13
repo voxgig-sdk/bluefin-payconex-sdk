@@ -37,7 +37,7 @@ class ListApiKeyScopesEntryEntity extends BluefinPayconexEntityBase<ListApiKeySc
 
 
 
-  async list(this: any, reqmatch?: ListApiKeyScopesEntryListMatch, ctrl?: Control): Promise<ListApiKeyScopesEntry[]> {
+  async list(this: any, reqmatch?: ListApiKeyScopesEntryListMatch, ctrl?: Control): Promise<ListApiKeyScopesEntryEntity[]> {
 
     const utility = this._utility
 

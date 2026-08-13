@@ -26,8 +26,8 @@ import {
 describe('ListApiKeyScopesEntryEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -63,7 +63,7 @@ describe('ListApiKeyScopesEntryEntity', async () => {
     const list_api_key_scopes_entry_ref01_ent = client.ListApiKeyScopesEntry()
     const list_api_key_scopes_entry_ref01_match: any = {}
 
-    const list_api_key_scopes_entry_ref01_list = await list_api_key_scopes_entry_ref01_ent.list(list_api_key_scopes_entry_ref01_match)
+    const list_api_key_scopes_entry_ref01_list = (await list_api_key_scopes_entry_ref01_ent.list(list_api_key_scopes_entry_ref01_match)).map((e: any) => e.data())
 
 
   })

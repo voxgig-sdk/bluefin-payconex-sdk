@@ -294,10 +294,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -307,18 +307,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -328,15 +329,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -346,17 +347,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -366,14 +367,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -384,10 +385,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -397,16 +398,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -434,12 +436,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -458,11 +460,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -479,10 +481,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -518,15 +520,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -536,16 +538,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -557,10 +559,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -570,17 +572,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -638,16 +640,18 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `bool` |  |
-| `period_date` | `[]const u8` |  |
-| `period_id` | `[]const u8` |  |
-| `response_format` | `[]const u8` |  |
-| `token` | `Value (array)` |  |
+| `periodDate` | `[]const u8` |  |
+| `periodId` | `[]const u8` |  |
+| `responseFormat` | `[]const u8` |  |
+| `tokens` | `Value (array)` |  |
 
 #### Example: Create
 
 ```zig
 switch (client.account_updater_schedule(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "periodId", h.vstr("example_periodId") }, // []const u8
+    .{ "tokens", h.olist() }, // Value (array)
 }), h.vnull())) {
     .ok => |account_updater_schedule| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -673,18 +677,19 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `Value (array)` |  |
-| `created_at` | `[]const u8` |  |
+| `cards` | `Value (array)` |  |
+| `createdAt` | `[]const u8` |  |
 | `enabled` | `bool` |  |
 | `expiry` | `[]const u8` |  |
 | `id` | `[]const u8` |  |
-| `most_recent_update` | `Value (object)` |  |
-| `period_date` | `[]const u8` |  |
-| `period_id` | `[]const u8` |  |
-| `response_format` | `[]const u8` |  |
-| `token` | `Value (array)` |  |
+| `mostRecentUpdate` | `Value (object)` |  |
+| `periodDate` | `[]const u8` |  |
+| `periodId` | `[]const u8` |  |
+| `responseFormat` | `[]const u8` |  |
+| `token` | `[]const u8` |  |
+| `tokens` | `Value (array)` |  |
 | `type` | `[]const u8` |  |
-| `updated_at` | `[]const u8` |  |
+| `updatedAt` | `[]const u8` |  |
 
 #### Example: List
 
@@ -700,6 +705,14 @@ switch (client.account_updater_schedule_with_result(h.vnull()).list(h.vnull(), h
 ```zig
 switch (client.account_updater_schedule_with_result(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "cards", h.olist() }, // Value (array)
+    .{ "createdAt", h.vstr("example_createdAt") }, // []const u8
+    .{ "id", h.vstr("example_id") }, // []const u8
+    .{ "periodId", h.vstr("example_periodId") }, // []const u8
+    .{ "token", h.vstr("example_token") }, // []const u8
+    .{ "tokens", h.olist() }, // Value (array)
+    .{ "type", h.vstr("example_type") }, // []const u8
+    .{ "updatedAt", h.vstr("example_updatedAt") }, // []const u8
 }), h.vnull())) {
     .ok => |account_updater_schedule_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule_with_result)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -726,15 +739,15 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `[]const u8` |  |
+| `createdAt` | `[]const u8` |  |
 | `enabled` | `bool` |  |
 | `id` | `[]const u8` |  |
-| `period_date` | `[]const u8` |  |
-| `period_id` | `[]const u8` |  |
-| `record` | `Value (array)` |  |
-| `response_format` | `[]const u8` |  |
-| `template_ref` | `[]const u8` |  |
-| `updated_at` | `[]const u8` |  |
+| `periodDate` | `[]const u8` |  |
+| `periodId` | `[]const u8` |  |
+| `records` | `Value (array)` |  |
+| `responseFormat` | `[]const u8` |  |
+| `templateRef` | `[]const u8` |  |
+| `updatedAt` | `[]const u8` |  |
 
 #### Example: Load
 
@@ -775,17 +788,17 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `[]const u8` |  |
+| `accountUpdaterScheduleRecordId` | `[]const u8` |  |
 | `format` | `[]const u8` |  |
 | `id` | `[]const u8` |  |
-| `new_expiry` | `[]const u8` |  |
-| `new_token` | `[]const u8` |  |
-| `old_expiry` | `[]const u8` |  |
-| `old_token` | `[]const u8` |  |
-| `recurring_schedule` | `Value (array)` |  |
+| `newExpiry` | `[]const u8` |  |
+| `newToken` | `[]const u8` |  |
+| `oldExpiry` | `[]const u8` |  |
+| `oldToken` | `[]const u8` |  |
+| `recurringSchedules` | `Value (array)` |  |
 | `status` | `[]const u8` |  |
-| `update_id` | `[]const u8` |  |
-| `updated_at` | `[]const u8` |  |
+| `updateId` | `[]const u8` |  |
+| `updatedAt` | `[]const u8` |  |
 
 #### Example: Load
 
@@ -818,14 +831,14 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `Value (array)` |  |
+| `accounts` | `Value (array)` |  |
 | `enabled` | `bool` |  |
-| `expires_at` | `[]const u8` |  |
-| `expires_in` | `[]const u8` |  |
+| `expiresAt` | `[]const u8` |  |
+| `expiresIn` | `[]const u8` |  |
 | `id` | `[]const u8` |  |
 | `label` | `[]const u8` |  |
-| `method` | `Value (array)` |  |
-| `scope` | `Value (array)` |  |
+| `methods` | `Value (array)` |  |
+| `scopes` | `Value (array)` |  |
 | `secret` | `[]const u8` |  |
 
 #### Example: Load
@@ -876,10 +889,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `Value (array)` |  |
-| `merchant_url` | `[]const u8` |  |
-| `partner_merchant_name` | `[]const u8` |  |
-| `payconex_account_id` | `[]const u8` |  |
+| `domains` | `Value (array)` |  |
+| `merchantUrl` | `[]const u8` |  |
+| `partnerMerchantName` | `[]const u8` |  |
+| `payconexAccountId` | `[]const u8` |  |
 
 #### Example: List
 
@@ -895,6 +908,9 @@ switch (client.apple_pay_merchant_detail(h.vnull()).list(h.vnull(), h.vnull())) 
 ```zig
 switch (client.apple_pay_merchant_detail(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vnum(1) }, // i64
+    .{ "domains", h.olist() }, // Value (array)
+    .{ "merchantUrl", h.vstr("example_merchantUrl") }, // []const u8
+    .{ "payconexAccountId", h.vstr("example_payconexAccountId") }, // []const u8
 }), h.vnull())) {
     .ok => |apple_pay_merchant_detail| std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_detail)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -919,16 +935,17 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `[]const u8` |  |
 | `display_name` | `[]const u8` |  |
-| `domain_name` | `[]const u8` |  |
-| `epoch_timestamp` | `i64` |  |
-| `expires_at` | `i64` |  |
-| `merchant_identifier` | `[]const u8` |  |
-| `merchant_session_identifier` | `[]const u8` |  |
+| `domainName` | `[]const u8` |  |
+| `epochTimestamp` | `i64` |  |
+| `expiresAt` | `i64` |  |
+| `merchantIdentifier` | `[]const u8` |  |
+| `merchantSessionIdentifier` | `[]const u8` |  |
 | `nonce` | `i64` |  |
-| `operational_analytics_identifier` | `[]const u8` |  |
+| `operationalAnalyticsIdentifier` | `[]const u8` |  |
 | `referrer` | `[]const u8` |  |
-| `retry` | `i64` |  |
+| `retries` | `i64` |  |
 | `signature` | `[]const u8` |  |
 
 #### Example: Create
@@ -936,6 +953,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 ```zig
 switch (client.apple_pay_session(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vnum(1) }, // i64
+    .{ "referrer", h.vstr("example_referrer") }, // []const u8
 }), h.vnull())) {
     .ok => |apple_pay_session| std.debug.print("{s}\n", .{h.stringify(apple_pay_session)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1020,12 +1038,12 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | `amount` | `[]const u8` |  |
 | `currency` | `[]const u8` |  |
 | `customer` | `Value (object)` |  |
-| `initialize_transaction` | `bool` |  |
+| `initializeTransaction` | `bool` |  |
 | `label` | `[]const u8` |  |
 | `language` | `[]const u8` |  |
 | `reference` | `[]const u8` |  |
 | `timeout` | `f64` |  |
-| `token` | `Value (array)` |  |
+| `tokens` | `Value (array)` |  |
 
 #### Example: Create
 
@@ -1033,6 +1051,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 switch (client.i_frame_create_instance(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
     .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, // []const u8
+    .{ "label", h.vstr("example_label") }, // []const u8
 }), h.vnull())) {
     .ok => |i_frame_create_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_create_instance)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1083,11 +1102,11 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `Value (object)` |  |
-| `allowed_parent_domain` | `Value (array)` |  |
-| `allowed_payment_method` | `Value (array)` |  |
-| `card_setting` | `Value (object)` |  |
-| `click_to_pay_setting` | `Value (object)` |  |
+| `achSettings` | `Value (object)` |  |
+| `allowedParentDomains` | `Value (array)` |  |
+| `allowedPaymentMethods` | `Value (array)` |  |
+| `cardSettings` | `Value (object)` |  |
+| `clickToPaySettings` | `Value (object)` |  |
 | `currency` | `[]const u8` |  |
 | `id` | `[]const u8` |  |
 | `label` | `[]const u8` |  |
@@ -1117,6 +1136,9 @@ switch (client.iframe(h.vnull()).list(h.vnull(), h.vnull())) {
 ```zig
 switch (client.iframe(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "allowedParentDomains", h.olist() }, // Value (array)
+    .{ "allowedPaymentMethods", h.olist() }, // Value (array)
+    .{ "label", h.vstr("example_label") }, // []const u8
 }), h.vnull())) {
     .ok => |iframe| std.debug.print("{s}\n", .{h.stringify(iframe)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1143,10 +1165,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | --- | --- | --- |
 | `customer` | `Value (object)` |  |
 | `description` | `[]const u8` |  |
-| `item` | `Value (array)` |  |
+| `items` | `Value (array)` |  |
 | `level2` | `Value (object)` |  |
 | `level3` | `Value (object)` |  |
-| `shipping_address` | `Value (object)` |  |
+| `shippingAddress` | `Value (object)` |  |
 | `trace` | `Value (object)` |  |
 
 #### Example: Create
@@ -1154,6 +1176,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 ```zig
 switch (client.init(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "shippingAddress", h.omap() }, // Value (object)
 }), h.vnull())) {
     .ok => |init| std.debug.print("{s}\n", .{h.stringify(init)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1227,15 +1250,15 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | --- | --- | --- |
 | `browser` | `Value (object)` |  |
 | `card` | `Value (object)` |  |
-| `challenge` | `Value (object)` |  |
 | `customer` | `Value (object)` |  |
+| `form` | `Value` |  |
 | `purchase` | `Value (object)` |  |
-| `server_transaction_id` | `[]const u8` |  |
+| `responseCode` | `[]const u8` |  |
+| `responseMessage` | `[]const u8` |  |
 | `shipping` | `Value (object)` |  |
-| `status` | `[]const u8` |  |
-| `three_d_secure_challenge_indicator` | `[]const u8` |  |
-| `three_d_secure_id` | `[]const u8` |  |
+| `threeDSecureChallengeIndicator` | `[]const u8` |  |
 | `trace` | `Value (object)` |  |
+| `transactionID` | `[]const u8` |  |
 
 #### Example: Create
 
@@ -1243,6 +1266,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 switch (client.three_d_secure_auth(h.vnull()).create(h.jo(&.{
     .{ "3_d_id", h.vstr("example_3_d_id") }, // []const u8
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "browser", h.omap() }, // Value (object)
+    .{ "card", h.omap() }, // Value (object)
+    .{ "purchase", h.omap() }, // Value (object)
+    .{ "shipping", h.omap() }, // Value (object)
 }), h.vnull())) {
     .ok => |three_d_secure_auth| std.debug.print("{s}\n", .{h.stringify(three_d_secure_auth)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1267,22 +1294,24 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `[]const u8` |  |
-| `acs_url` | `[]const u8` |  |
+| `acsResultUrl` | `[]const u8` |  |
+| `acsUrl` | `[]const u8` |  |
 | `cvv` | `[]const u8` |  |
 | `expiry` | `[]const u8` |  |
 | `pan` | `[]const u8` |  |
-| `payment_details_reference` | `[]const u8` |  |
-| `server_transaction_id` | `[]const u8` |  |
+| `paymentDetailsReference` | `[]const u8` |  |
+| `serverTransactionID` | `[]const u8` |  |
 | `status` | `[]const u8` |  |
-| `three_d_secure_data` | `[]const u8` |  |
-| `three_d_secure_id` | `[]const u8` |  |
+| `threeDSecureData` | `[]const u8` |  |
+| `threeDSecureId` | `[]const u8` |  |
 
 #### Example: Create
 
 ```zig
 switch (client.three_d_secure_browser_init(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "expiry", h.vstr("example_expiry") }, // []const u8
+    .{ "pan", h.vstr("example_pan") }, // []const u8
 }), h.vnull())) {
     .ok => |three_d_secure_browser_init| std.debug.print("{s}\n", .{h.stringify(three_d_secure_browser_init)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1309,10 +1338,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | --- | --- | --- |
 | `error` | `Value (object)` |  |
 | `info` | `Value (object)` |  |
-| `server_transaction_id` | `[]const u8` |  |
+| `serverTransactionID` | `[]const u8` |  |
 | `status` | `[]const u8` |  |
-| `three_d_secure` | `Value (object)` |  |
-| `three_d_secure_id` | `[]const u8` |  |
+| `threeDSecure` | `Value (object)` |  |
+| `threeDSecureId` | `[]const u8` |  |
 
 #### Example: Load
 
@@ -1342,17 +1371,17 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `Value (object)` |  |
+| `amounts` | `Value (object)` |  |
 | `auth` | `Value (object)` |  |
 | `card` | `Value (object)` |  |
 | `customer` | `Value (object)` |  |
 | `description` | `[]const u8` |  |
 | `id` | `[]const u8` |  |
-| `item` | `Value (array)` |  |
+| `items` | `Value (array)` |  |
 | `level2` | `Value (object)` |  |
 | `level3` | `Value (object)` |  |
-| `override` | `Value (object)` |  |
-| `shipping_address` | `Value (object)` |  |
+| `overrides` | `Value (object)` |  |
+| `shippingAddress` | `Value (object)` |  |
 | `status` | `[]const u8` |  |
 | `timestamp` | `[]const u8` |  |
 | `trace` | `Value (object)` |  |
@@ -1415,6 +1444,8 @@ switch (client.webhook(h.vnull()).list(h.vnull(), h.vnull())) {
 ```zig
 switch (client.webhook(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "event", h.vstr("example_event") }, // []const u8
+    .{ "url", h.vstr("example_url") }, // []const u8
 }), h.vnull())) {
     .ok => |webhook| std.debug.print("{s}\n", .{h.stringify(webhook)}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),

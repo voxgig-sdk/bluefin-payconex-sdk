@@ -40,7 +40,7 @@ class WebhookEntityTest {
     }
     Assumptions.assumeFalse(
       setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_WEBHOOK_ENTID JSON to run live",
+      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID JSON to run live",
     )
     val client = setup.client
 
@@ -51,7 +51,7 @@ class WebhookEntityTest {
     webhookRef01Data["account_id"] = setup.idmap!!["account01"]
 
     val webhookRef01DataResult = webhookRef01Ent.create(webhookRef01Data, null)
-    webhookRef01Data = Helpers.toMapAny(webhookRef01DataResult) ?: linkedMapOf()
+    webhookRef01Data = Helpers.toMapAny(if (webhookRef01DataResult is SdkEntity) webhookRef01DataResult.data() else webhookRef01DataResult) ?: linkedMapOf()
     assertNotNull(webhookRef01Data, "expected create result to be a map")
     assertNotNull(webhookRef01Data["id"], "expected created entity to have an id")
 
@@ -79,7 +79,7 @@ class WebhookEntityTest {
     webhookRef01DataUp0Up[webhookRef01MarkdefUp0Name] = webhookRef01MarkdefUp0Value
 
     val webhookRef01ResdataUp0Result = webhookRef01Ent.update(webhookRef01DataUp0Up, null)
-    val webhookRef01ResdataUp0 = Helpers.toMapAny(webhookRef01ResdataUp0Result) ?: linkedMapOf()
+    val webhookRef01ResdataUp0 = Helpers.toMapAny(if (webhookRef01ResdataUp0Result is SdkEntity) webhookRef01ResdataUp0Result.data() else webhookRef01ResdataUp0Result) ?: linkedMapOf()
     assertNotNull(webhookRef01ResdataUp0, "expected update result to be a map")
     assertEquals(webhookRef01DataUp0Up["id"], webhookRef01ResdataUp0["id"],
         "expected update result id to match")
@@ -90,7 +90,7 @@ class WebhookEntityTest {
     val webhookRef01MatchDt0 = linkedMapOf<String, Any?>()
     webhookRef01MatchDt0["id"] = webhookRef01Data["id"]
     val webhookRef01DataDt0Loaded = webhookRef01Ent.load(webhookRef01MatchDt0, null)
-    val webhookRef01DataDt0LoadResult = Helpers.toMapAny(webhookRef01DataDt0Loaded) ?: linkedMapOf()
+    val webhookRef01DataDt0LoadResult = Helpers.toMapAny(if (webhookRef01DataDt0Loaded is SdkEntity) webhookRef01DataDt0Loaded.data() else webhookRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(webhookRef01DataDt0LoadResult, "expected load result to be a map")
     assertEquals(webhookRef01Data["id"], webhookRef01DataDt0LoadResult["id"],
         "expected load result id to match")
@@ -182,17 +182,17 @@ class WebhookEntityTest {
           "}]}"))
 
       // Detect ENTID env override before envOverride consumes it.
-      val entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_WEBHOOK_ENTID")
+      val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 
       val envm = linkedMapOf<String, Any?>()
-      envm["BLUEFINPAYCONEX_TEST_WEBHOOK_ENTID"] = idmap
-      envm["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFINPAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"] = idmap
+      envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
       val env = RunnerSupport.envOverride(envm)
 
-      var idmapResolved = Helpers.toMapAny(env["BLUEFINPAYCONEX_TEST_WEBHOOK_ENTID"])
+      var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
       }
@@ -201,10 +201,10 @@ class WebhookEntityTest {
         idmapResolved["account_id"] = idmapResolved["account01"]
       }
 
-      val live = "TRUE" == env["BLUEFINPAYCONEX_TEST_LIVE"]
+      val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
         val liveOpts = linkedMapOf<String, Any?>()
-        liveOpts["apikey"] = env["BLUEFINPAYCONEX_APIKEY"]
+        liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
         val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
@@ -214,7 +214,7 @@ class WebhookEntityTest {
       setup.data = entityData
       setup.idmap = idmapResolved
       setup.env = env
-      setup.explain = "TRUE" == env["BLUEFINPAYCONEX_TEST_EXPLAIN"]
+      setup.explain = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"]
       setup.live = live
       setup.syntheticOnly = live && !idmapOverridden
       setup.now = System.currentTimeMillis()

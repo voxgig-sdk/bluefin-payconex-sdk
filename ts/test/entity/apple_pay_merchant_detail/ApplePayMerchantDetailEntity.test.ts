@@ -26,8 +26,8 @@ import {
 describe('ApplePayMerchantDetailEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -63,7 +63,7 @@ describe('ApplePayMerchantDetailEntity', async () => {
     let apple_pay_merchant_detail_ref01_data = setup.data.new.apple_pay_merchant_detail['apple_pay_merchant_detail_ref01']
     apple_pay_merchant_detail_ref01_data['account_id'] = setup.idmap['account01']
 
-    apple_pay_merchant_detail_ref01_data = await apple_pay_merchant_detail_ref01_ent.create(apple_pay_merchant_detail_ref01_data)
+    apple_pay_merchant_detail_ref01_data = (await apple_pay_merchant_detail_ref01_ent.create(apple_pay_merchant_detail_ref01_data)).data()
     assert(null != apple_pay_merchant_detail_ref01_data)
 
 
@@ -71,7 +71,7 @@ describe('ApplePayMerchantDetailEntity', async () => {
     const apple_pay_merchant_detail_ref01_match: any = {}
     apple_pay_merchant_detail_ref01_match['account_id'] = setup.idmap['account01']
 
-    const apple_pay_merchant_detail_ref01_list = await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match)
+    const apple_pay_merchant_detail_ref01_list = (await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match)).map((e: any) => e.data())
 
 
   })

@@ -222,10 +222,10 @@ let accountUpdaterSchedule = client.AccountUpdaterSchedule()
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `Bool` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `[Value]` | Yes |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `tokens` | `[Value]` | Yes |  |
 
 ### Operations
 
@@ -235,7 +235,9 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.AccountUpdaterSchedule().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("periodId", .string("example_periodId")),  // String
+    ("tokens", .list([]))  // [Value]
 ]), nil)
 ```
 
@@ -270,35 +272,37 @@ let accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `[Value]` | Yes |  |
-| `created_at` | `String` | Yes |  |
+| `cards` | `[Value]` | Yes |  |
+| `createdAt` | `String` | Yes |  |
 | `enabled` | `Bool` | No |  |
 | `expiry` | `String` | No |  |
 | `id` | `String` | Yes |  |
-| `most_recent_update` | `VMap` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `[Value]` | Yes |  |
+| `mostRecentUpdate` | `VMap` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `token` | `String` | Yes |  |
+| `tokens` | `[Value]` | Yes |  |
 | `type` | `String` | Yes |  |
-| `updated_at` | `String` | Yes |  |
+| `updatedAt` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -308,7 +312,15 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.AccountUpdaterScheduleWithResult().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("cards", .list([])),  // [Value]
+    ("createdAt", .string("example_createdAt")),  // String
+    ("id", .string("example_id")),  // String
+    ("periodId", .string("example_periodId")),  // String
+    ("token", .string("example_token")),  // String
+    ("tokens", .list([])),  // [Value]
+    ("type", .string("example_type")),  // String
+    ("updatedAt", .string("example_updatedAt"))  // String
 ]), nil)
 ```
 
@@ -352,15 +364,15 @@ let accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String` | No |  |
+| `createdAt` | `String` | No |  |
 | `enabled` | `Bool` | No |  |
 | `id` | `String` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | No |  |
-| `record` | `[Value]` | No |  |
-| `response_format` | `String` | No |  |
-| `template_ref` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | No |  |
+| `records` | `[Value]` | No |  |
+| `responseFormat` | `String` | No |  |
+| `templateRef` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -425,17 +437,17 @@ let accountUpdaterUpdate = client.AccountUpdaterUpdate()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No |  |
 | `format` | `String` | No |  |
 | `id` | `String` | No |  |
-| `new_expiry` | `String` | No |  |
-| `new_token` | `String` | No |  |
-| `old_expiry` | `String` | No |  |
-| `old_token` | `String` | No |  |
-| `recurring_schedule` | `[Value]` | No |  |
+| `newExpiry` | `String` | No |  |
+| `newToken` | `String` | No |  |
+| `oldExpiry` | `String` | No |  |
+| `oldToken` | `String` | No |  |
+| `recurringSchedules` | `[Value]` | No |  |
 | `status` | `String` | No |  |
-| `update_id` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `updateId` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -478,28 +490,28 @@ let apiKey = client.ApiKey()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `[Value]` | No |  |
+| `accounts` | `[Value]` | No |  |
 | `enabled` | `Bool` | No |  |
-| `expires_at` | `String` | No |  |
-| `expires_in` | `String` | No |  |
+| `expiresAt` | `String` | No |  |
+| `expiresIn` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | No |  |
-| `method` | `[Value]` | No |  |
-| `scope` | `[Value]` | No |  |
+| `methods` | `[Value]` | No |  |
+| `scopes` | `[Value]` | No |  |
 | `secret` | `String` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -581,19 +593,19 @@ let applePayMerchantDetail = client.ApplePayMerchantDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `[Value]` | Yes |  |
-| `merchant_url` | `String` | Yes |  |
-| `partner_merchant_name` | `String` | No |  |
-| `payconex_account_id` | `String` | Yes |  |
+| `domains` | `[Value]` | Yes |  |
+| `merchantUrl` | `String` | Yes |  |
+| `partnerMerchantName` | `String` | No |  |
+| `payconexAccountId` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -603,7 +615,10 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.ApplePayMerchantDetail().create(VMap([
-    ("account_id", .int(1))  // Int
+    ("account_id", .int(1)),  // Int
+    ("domains", .list([])),  // [Value]
+    ("merchantUrl", .string("example_merchantUrl")),  // String
+    ("payconexAccountId", .string("example_payconexAccountId"))  // String
 ]), nil)
 ```
 
@@ -647,16 +662,17 @@ let applePaySession = client.ApplePaySession()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String` | No |  |
 | `display_name` | `String` | No |  |
-| `domain_name` | `String` | No |  |
-| `epoch_timestamp` | `Int` | No |  |
-| `expires_at` | `Int` | No |  |
-| `merchant_identifier` | `String` | No |  |
-| `merchant_session_identifier` | `String` | No |  |
+| `domainName` | `String` | No |  |
+| `epochTimestamp` | `Int` | No |  |
+| `expiresAt` | `Int` | No |  |
+| `merchantIdentifier` | `String` | No |  |
+| `merchantSessionIdentifier` | `String` | No |  |
 | `nonce` | `Int` | No |  |
-| `operational_analytics_identifier` | `String` | No |  |
+| `operationalAnalyticsIdentifier` | `String` | No |  |
 | `referrer` | `String` | Yes |  |
-| `retry` | `Int` | No |  |
+| `retries` | `Int` | No |  |
 | `signature` | `String` | No |  |
 
 ### Operations
@@ -667,7 +683,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.ApplePaySession().create(VMap([
-    ("account_id", .int(1))  // Int
+    ("account_id", .int(1)),  // Int
+    ("referrer", .string("example_referrer"))  // String
 ]), nil)
 ```
 
@@ -790,12 +807,12 @@ let iFrameCreateInstance = client.IFrameCreateInstance()
 | `amount` | `String` | No |  |
 | `currency` | `String` | No |  |
 | `customer` | `VMap` | No |  |
-| `initialize_transaction` | `Bool` | No |  |
+| `initializeTransaction` | `Bool` | No |  |
 | `label` | `String` | Yes |  |
 | `language` | `String` | No |  |
 | `reference` | `String` | No |  |
 | `timeout` | `Double` | No |  |
-| `token` | `[Value]` | No |  |
+| `tokens` | `[Value]` | No |  |
 
 ### Operations
 
@@ -806,7 +823,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```swift
 let result = try client.IFrameCreateInstance().create(VMap([
     ("account_id", .string("example_account_id")),  // String
-    ("payment_iframe_id", .string("example_payment_iframe_id"))  // String
+    ("payment_iframe_id", .string("example_payment_iframe_id")),  // String
+    ("label", .string("example_label"))  // String
 ]), nil)
 ```
 
@@ -878,11 +896,11 @@ let iframe = client.Iframe()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `VMap` | No |  |
-| `allowed_parent_domain` | `[Value]` | Yes |  |
-| `allowed_payment_method` | `[Value]` | Yes |  |
-| `card_setting` | `VMap` | No |  |
-| `click_to_pay_setting` | `VMap` | No |  |
+| `achSettings` | `VMap` | No |  |
+| `allowedParentDomains` | `[Value]` | Yes |  |
+| `allowedPaymentMethods` | `[Value]` | Yes |  |
+| `cardSettings` | `VMap` | No |  |
+| `clickToPaySettings` | `VMap` | No |  |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | Yes |  |
@@ -893,11 +911,11 @@ let iframe = client.Iframe()
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -912,7 +930,10 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.Iframe().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("allowedParentDomains", .list([])),  // [Value]
+    ("allowedPaymentMethods", .list([])),  // [Value]
+    ("label", .string("example_label"))  // String
 ]), nil)
 ```
 
@@ -977,10 +998,10 @@ let init_ = client.Init()
 | --- | --- | --- | --- |
 | `customer` | `VMap` | No |  |
 | `description` | `String` | No |  |
-| `item` | `[Value]` | No |  |
+| `items` | `[Value]` | No |  |
 | `level2` | `VMap` | No |  |
 | `level3` | `VMap` | No |  |
-| `shipping_address` | `VMap` | Yes |  |
+| `shippingAddress` | `VMap` | Yes |  |
 | `trace` | `VMap` | No |  |
 
 ### Operations
@@ -991,7 +1012,8 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.Init().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("shippingAddress", .map(VMap()))  // VMap
 ]), nil)
 ```
 
@@ -1113,15 +1135,15 @@ let threeDSecureAuth = client.ThreeDSecureAuth()
 | --- | --- | --- | --- |
 | `browser` | `VMap` | Yes |  |
 | `card` | `VMap` | Yes |  |
-| `challenge` | `VMap` | No |  |
 | `customer` | `VMap` | No |  |
+| `form` | `Value` | No |  |
 | `purchase` | `VMap` | Yes |  |
-| `server_transaction_id` | `String` | No |  |
+| `responseCode` | `String` | No |  |
+| `responseMessage` | `String` | No |  |
 | `shipping` | `VMap` | Yes |  |
-| `status` | `String` | No |  |
-| `three_d_secure_challenge_indicator` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `VMap` | No |  |
+| `transactionID` | `String` | No |  |
 
 ### Operations
 
@@ -1132,7 +1154,11 @@ Create a new entity with the given data. Returns the created entity data and thr
 ```swift
 let result = try client.ThreeDSecureAuth().create(VMap([
     ("3_d_id", .string("example_3_d_id")),  // String
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("browser", .map(VMap())),  // VMap
+    ("card", .map(VMap())),  // VMap
+    ("purchase", .map(VMap())),  // VMap
+    ("shipping", .map(VMap()))  // VMap
 ]), nil)
 ```
 
@@ -1167,16 +1193,16 @@ let threeDSecureBrowserInit = client.ThreeDSecureBrowserInit()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String` | No |  |
-| `acs_url` | `String` | No |  |
+| `acsResultUrl` | `String` | No |  |
+| `acsUrl` | `String` | No |  |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes |  |
 | `pan` | `String` | Yes |  |
-| `payment_details_reference` | `String` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure_data` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureData` | `String` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1186,7 +1212,9 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.ThreeDSecureBrowserInit().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("expiry", .string("example_expiry")),  // String
+    ("pan", .string("example_pan"))  // String
 ]), nil)
 ```
 
@@ -1223,10 +1251,10 @@ let threeDSecureStatus = client.ThreeDSecureStatus()
 | --- | --- | --- | --- |
 | `error` | `VMap` | No |  |
 | `info` | `VMap` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure` | `VMap` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecure` | `VMap` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1269,17 +1297,17 @@ let transactionDetail = client.TransactionDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `VMap` | Yes |  |
+| `amounts` | `VMap` | Yes |  |
 | `auth` | `VMap` | Yes |  |
 | `card` | `VMap` | No |  |
 | `customer` | `VMap` | No |  |
 | `description` | `String` | No |  |
 | `id` | `String` | No |  |
-| `item` | `[Value]` | No |  |
+| `items` | `[Value]` | No |  |
 | `level2` | `VMap` | No |  |
 | `level3` | `VMap` | No |  |
-| `override` | `VMap` | No |  |
-| `shipping_address` | `VMap` | Yes |  |
+| `overrides` | `VMap` | No |  |
+| `shippingAddress` | `VMap` | Yes |  |
 | `status` | `String` | Yes |  |
 | `timestamp` | `String` | No |  |
 | `trace` | `VMap` | No |  |
@@ -1288,17 +1316,17 @@ let transactionDetail = client.TransactionDetail()
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1367,7 +1395,9 @@ Create a new entity with the given data. Returns the created entity data and thr
 
 ```swift
 let result = try client.Webhook().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("event", .string("example_event")),  // String
+    ("url", .string("example_url"))  // String
 ]), nil)
 ```
 

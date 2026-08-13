@@ -62,8 +62,8 @@ function makeCtrl(explain: boolean) {
 // Overrides configuration values with environment variables if available
 function envOverride(m: Record<string, any>) {
   if (
-    'TRUE' === process.env.BLUEFINPAYCONEX_TEST_LIVE ||
-    'TRUE' === process.env.BLUEFINPAYCONEX_TEST_OVERRIDE
+    'TRUE' === process.env.BLUEFIN_PAYCONEX_TEST_LIVE ||
+    'TRUE' === process.env.BLUEFIN_PAYCONEX_TEST_OVERRIDE
   ) {
     Object.entries(m).map(n => {
       let envval = process.env[n[0]]
@@ -74,7 +74,7 @@ function envOverride(m: Record<string, any>) {
     })
   }
 
-  m.BLUEFINPAYCONEX_TEST_EXPLAIN = process.env.BLUEFINPAYCONEX_TEST_EXPLAIN || m.BLUEFINPAYCONEX_TEST_EXPLAIN
+  m.BLUEFIN_PAYCONEX_TEST_EXPLAIN = process.env.BLUEFIN_PAYCONEX_TEST_EXPLAIN || m.BLUEFIN_PAYCONEX_TEST_EXPLAIN
 
   return m
 }

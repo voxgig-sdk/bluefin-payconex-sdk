@@ -3,9 +3,9 @@
 import json
 import pytest
 
-from utility.voxgig_struct import voxgig_struct as vs
+from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
 from bluefinpayconex_sdk import BluefinPayconexSDK
-from core import helpers
+from bluefinpayconex_sdk.core import helpers
 from test import runner
 
 
@@ -70,16 +70,16 @@ def _apple_pay_merchant_detail_direct_setup(mockres):
     calls = []
 
     env = runner.env_override({
-        "BLUEFINPAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID": {},
-        "BLUEFINPAYCONEX_TEST_LIVE": "FALSE",
-        "BLUEFINPAYCONEX_APIKEY": "NONE",
+        "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID": {},
+        "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
+        "BLUEFIN_PAYCONEX_APIKEY": "NONE",
     })
 
-    live = env.get("BLUEFINPAYCONEX_TEST_LIVE") == "TRUE"
+    live = env.get("BLUEFIN_PAYCONEX_TEST_LIVE") == "TRUE"
 
     if live:
         merged_opts = {
-            "apikey": env.get("BLUEFINPAYCONEX_APIKEY"),
+            "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
         }
         client = BluefinPayconexSDK(merged_opts)
         return {

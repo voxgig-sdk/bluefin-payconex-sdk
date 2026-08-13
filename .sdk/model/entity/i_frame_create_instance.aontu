@@ -21,7 +21,7 @@ main: kit: entity: i_frame_create_instance: {
       type: "`$OBJECT`"
     }
     {
-      name: "initialize_transaction"
+      name: "initializeTransaction"
       req: false
       type: "`$BOOLEAN`"
     }
@@ -46,7 +46,7 @@ main: kit: entity: i_frame_create_instance: {
       type: "`$NUMBER`"
     }
     {
-      name: "token"
+      name: "tokens"
       req: false
       type: "`$ARRAY`"
     }

@@ -88,7 +88,7 @@ test('stream', (t) async {
       dynamic webhook_ref01_data = setup['data']['new']['webhook']['webhook_ref01'];
       webhook_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      webhook_ref01_data = await webhook_ref01_ent.create(webhook_ref01_data);
+      webhook_ref01_data = (await webhook_ref01_ent.create(webhook_ref01_data)).data();
       ok(null != webhook_ref01_data['id']);
 
 
@@ -96,7 +96,7 @@ test('stream', (t) async {
       final webhook_ref01_match = <String, dynamic>{};
       webhook_ref01_match['account_id'] = setup['idmap']['account01'];
 
-      final webhook_ref01_list = await webhook_ref01_ent.list(webhook_ref01_match);
+      final webhook_ref01_list = (await webhook_ref01_ent.list(webhook_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
           (webhook_ref01_list as List).map((e) => e.data()).toList(),
@@ -114,7 +114,7 @@ test('stream', (t) async {
       };
       webhook_ref01_data_up0[webhook_ref01_markdef_up0['name']] = webhook_ref01_markdef_up0['value'];
 
-      final webhook_ref01_resdata_up0 = await webhook_ref01_ent.update(webhook_ref01_data_up0);
+      final webhook_ref01_resdata_up0 = (await webhook_ref01_ent.update(webhook_ref01_data_up0)).data();
       ok(webhook_ref01_resdata_up0['id'] == webhook_ref01_data_up0['id']);
 
       ok(webhook_ref01_resdata_up0[webhook_ref01_markdef_up0['name']] == webhook_ref01_markdef_up0['value']);
@@ -123,7 +123,7 @@ test('stream', (t) async {
       // LOAD
       final webhook_ref01_match_dt0 = <String, dynamic>{};
       webhook_ref01_match_dt0['id'] = webhook_ref01_data['id'];
-      final webhook_ref01_data_dt0 = await webhook_ref01_ent.load(webhook_ref01_match_dt0);
+      final webhook_ref01_data_dt0 = (await webhook_ref01_ent.load(webhook_ref01_match_dt0)).data();
       ok(webhook_ref01_data_dt0['id'] == webhook_ref01_data['id']);
 
 
@@ -136,7 +136,7 @@ test('stream', (t) async {
       final webhook_ref01_match_rt0 = <String, dynamic>{};
       webhook_ref01_match_rt0['account_id'] = setup['idmap']['account01'];
 
-      final webhook_ref01_list_rt0 = await webhook_ref01_ent.list(webhook_ref01_match_rt0);
+      final webhook_ref01_list_rt0 = (await webhook_ref01_ent.list(webhook_ref01_match_rt0)).map((e) => e.data()).toList();
 
       ok(isempty(select(
           (webhook_ref01_list_rt0 as List).map((e) => e.data()).toList(),

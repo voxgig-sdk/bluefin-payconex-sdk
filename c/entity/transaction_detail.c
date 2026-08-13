@@ -14,6 +14,8 @@ typedef struct transaction_detail_entity {
   voxgig_value* data;     // Map
   voxgig_value* mtch;     // Map
   Context* entctx;
+  // Set once a successful `remove` resolves on this instance.
+  bool deleted;
 } transaction_detail_entity;
 
 typedef void (*transaction_detail_postdone_fn)(transaction_detail_entity* self, Context* ctx);
@@ -24,11 +26,14 @@ static const char* transaction_detail_get_name(Entity* e);
 static Entity* transaction_detail_make(Entity* e);
 static voxgig_value* transaction_detail_data(Entity* e, voxgig_value* args);
 static voxgig_value* transaction_detail_matchv(Entity* e, voxgig_value* args);
-static voxgig_value* transaction_detail_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* transaction_detail_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* transaction_detail_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* transaction_detail_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* transaction_detail_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+// Ops resolve to the ENTITY (`list` to a NULL-terminated array of them).
+static Entity* transaction_detail_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity** transaction_detail_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity* transaction_detail_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* transaction_detail_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* transaction_detail_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static void transaction_detail_mark_deleted(Entity* e);
+static bool transaction_detail_deleted(Entity* e);
 
 static Context* transaction_detail_ent_ctx(transaction_detail_entity* self) {
   return self->entctx;
@@ -250,7 +255,7 @@ static void transaction_detail_load_postdone(transaction_detail_entity* self, Co
   }
 }
 
-static voxgig_value* transaction_detail_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity* transaction_detail_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   transaction_detail_entity* self = (transaction_detail_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -260,17 +265,24 @@ static voxgig_value* transaction_detail_load(Entity* e, voxgig_value* reqmatch, 
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, transaction_detail_ent_ctx(self));
-  return transaction_detail_run_op(self, ctx, transaction_detail_load_postdone, err);
+  transaction_detail_run_op(self, ctx, transaction_detail_load_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
-static voxgig_value* transaction_detail_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity** transaction_detail_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("list", "transaction_detail");
   return NULL;
 }
 
-static voxgig_value* transaction_detail_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* transaction_detail_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("create", "transaction_detail");
   return NULL;
@@ -290,7 +302,7 @@ static void transaction_detail_update_postdone(transaction_detail_entity* self, 
   }
 }
 
-static voxgig_value* transaction_detail_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
+static Entity* transaction_detail_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err) {
   transaction_detail_entity* self = (transaction_detail_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -300,14 +312,32 @@ static voxgig_value* transaction_detail_update(Entity* e, voxgig_value* reqdata,
   cs.data = self->data;
   cs.reqdata = reqdata;
   Context* ctx = make_context_util(cs, transaction_detail_ent_ctx(self));
-  return transaction_detail_run_op(self, ctx, transaction_detail_update_postdone, err);
+  transaction_detail_run_op(self, ctx, transaction_detail_update_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
-static voxgig_value* transaction_detail_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* transaction_detail_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("remove", "transaction_detail");
   return NULL;
+}
+
+// `remove` resolves to the entity, marked. The instance KEEPS the data it
+// held - a caller can still read what was deleted - but it is no longer a
+// live record.
+static void transaction_detail_mark_deleted(Entity* e) {
+  ((transaction_detail_entity*)e)->deleted = true;
+}
+
+static bool transaction_detail_deleted(Entity* e) {
+  return ((transaction_detail_entity*)e)->deleted;
 }
 
 static const EntityVT transaction_detail_VT = {
@@ -315,6 +345,8 @@ static const EntityVT transaction_detail_VT = {
   transaction_detail_make,
   transaction_detail_data,
   transaction_detail_matchv,
+  transaction_detail_mark_deleted,
+  transaction_detail_deleted,
   transaction_detail_load,
   transaction_detail_list,
   transaction_detail_create,

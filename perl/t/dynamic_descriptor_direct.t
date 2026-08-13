@@ -149,16 +149,16 @@ sub dynamic_descriptor_direct_setup {
   my $calls = [];
 
   my $env = BluefinPayconexTestRunner::env_override({
-    'BLUEFINPAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID' => {},
-    'BLUEFINPAYCONEX_TEST_LIVE' => 'FALSE',
-    'BLUEFINPAYCONEX_APIKEY' => 'NONE',
+    'BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID' => {},
+    'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
+    'BLUEFIN_PAYCONEX_APIKEY' => 'NONE',
   });
 
-  my $live = ((($env->{'BLUEFINPAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
+  my $live = ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
 
   if ($live) {
     my $client = BluefinPayconexSDK->new({
-      'apikey' => $env->{'BLUEFINPAYCONEX_APIKEY'},
+      'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
     });
     return {
       'client' => $client,

@@ -24,6 +24,7 @@ require_relative 'prepare_method'
 require_relative 'prepare_params'
 require_relative 'prepare_path'
 require_relative 'prepare_query'
+require_relative 'graphql'
 require_relative 'result_basic'
 require_relative 'result_body'
 require_relative 'result_headers'
@@ -55,6 +56,8 @@ BluefinPayconexUtility.registrar = ->(u) {
   u.prepare_params = BluefinPayconexUtilities::PrepareParams
   u.prepare_path = BluefinPayconexUtilities::PreparePath
   u.prepare_query = BluefinPayconexUtilities::PrepareQuery
+  u.graphql_body = BluefinPayconexUtilities::GraphqlBody
+  u.graphql_errors = BluefinPayconexUtilities::GraphqlErrors
   u.result_basic = BluefinPayconexUtilities::ResultBasic
   u.result_body = BluefinPayconexUtilities::ResultBody
   u.result_headers = BluefinPayconexUtilities::ResultHeaders

@@ -104,24 +104,24 @@ public class AccountUpdaterSubscriptionWithResultDirectTest {
     final List<Map<String, Object>> calls = new ArrayList<>();
 
     Map<String, Object> envm = new LinkedHashMap<>();
-    envm.put("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID", new LinkedHashMap<>());
-    envm.put("BLUEFINPAYCONEX_TEST_LIVE", "FALSE");
-    envm.put("BLUEFINPAYCONEX_APIKEY", "NONE");
+    envm.put("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID", new LinkedHashMap<>());
+    envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
+    envm.put("BLUEFIN_PAYCONEX_APIKEY", "NONE");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
-    boolean live = "TRUE".equals(env.get("BLUEFINPAYCONEX_TEST_LIVE"));
+    boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));
 
     DirectSetup setup = new DirectSetup();
     setup.calls = calls;
 
     if (live) {
       Map<String, Object> mergedOpts = new LinkedHashMap<>();
-      mergedOpts.put("apikey", env.get("BLUEFINPAYCONEX_APIKEY"));
+      mergedOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
       setup.client = new BluefinPayconexSDK(mergedOpts);
       setup.live = true;
 
       Map<String, Object> idmap = new LinkedHashMap<>();
-      Object entidRaw = env.get("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
+      Object entidRaw = env.get("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
       if (entidRaw instanceof String && ((String) entidRaw).startsWith("{")) {
         Map<String, Object> parsed = Helpers.toMapAny(Json.parseOrNull((String) entidRaw));
         if (parsed != null) {

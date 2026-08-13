@@ -88,7 +88,7 @@ test('stream', (t) async {
       dynamic apple_pay_merchant_detail_ref01_data = setup['data']['new']['apple_pay_merchant_detail']['apple_pay_merchant_detail_ref01'];
       apple_pay_merchant_detail_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      apple_pay_merchant_detail_ref01_data = await apple_pay_merchant_detail_ref01_ent.create(apple_pay_merchant_detail_ref01_data);
+      apple_pay_merchant_detail_ref01_data = (await apple_pay_merchant_detail_ref01_ent.create(apple_pay_merchant_detail_ref01_data)).data();
       ok(null != apple_pay_merchant_detail_ref01_data);
 
 
@@ -96,7 +96,7 @@ test('stream', (t) async {
       final apple_pay_merchant_detail_ref01_match = <String, dynamic>{};
       apple_pay_merchant_detail_ref01_match['account_id'] = setup['idmap']['account01'];
 
-      final apple_pay_merchant_detail_ref01_list = await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match);
+      final apple_pay_merchant_detail_ref01_list = (await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
           (apple_pay_merchant_detail_ref01_list as List).map((e) => e.data()).toList(),

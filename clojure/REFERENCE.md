@@ -216,10 +216,10 @@ Return the entity name.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `vector` | Yes |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `tokens` | `vector` | Yes |  |
 
 ### Operations
 
@@ -232,6 +232,8 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-account_updater_schedule/create (api/account_updater_schedule client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "periodId" "example_periodId"  ;; string
+      "tokens" (vs/jt)  ;; vector
       )
     nil))
 ```
@@ -279,35 +281,37 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `vector` | Yes |  |
-| `created_at` | `string` | Yes |  |
+| `cards` | `vector` | Yes |  |
+| `createdAt` | `string` | Yes |  |
 | `enabled` | `boolean` | No |  |
 | `expiry` | `string` | No |  |
 | `id` | `string` | Yes |  |
-| `most_recent_update` | `map` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | Yes |  |
-| `response_format` | `string` | No |  |
-| `token` | `vector` | Yes |  |
+| `mostRecentUpdate` | `map` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | Yes |  |
+| `responseFormat` | `string` | No |  |
+| `token` | `string` | Yes |  |
+| `tokens` | `vector` | Yes |  |
 | `type` | `string` | Yes |  |
-| `updated_at` | `string` | Yes |  |
+| `updatedAt` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -320,6 +324,14 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-account_updater_schedule_with_result/create (api/account_updater_schedule_with_result client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "cards" (vs/jt)  ;; vector
+      "createdAt" "example_createdAt"  ;; string
+      "id" "example_id"  ;; string
+      "periodId" "example_periodId"  ;; string
+      "token" "example_token"  ;; string
+      "tokens" (vs/jt)  ;; vector
+      "type" "example_type"  ;; string
+      "updatedAt" "example_updatedAt"  ;; string
       )
     nil))
 ```
@@ -376,15 +388,15 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `string` | No |  |
+| `createdAt` | `string` | No |  |
 | `enabled` | `boolean` | No |  |
 | `id` | `string` | No |  |
-| `period_date` | `string` | No |  |
-| `period_id` | `string` | No |  |
-| `record` | `vector` | No |  |
-| `response_format` | `string` | No |  |
-| `template_ref` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `periodDate` | `string` | No |  |
+| `periodId` | `string` | No |  |
+| `records` | `vector` | No |  |
+| `responseFormat` | `string` | No |  |
+| `templateRef` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -468,17 +480,17 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No |  |
 | `format` | `string` | No |  |
 | `id` | `string` | No |  |
-| `new_expiry` | `string` | No |  |
-| `new_token` | `string` | No |  |
-| `old_expiry` | `string` | No |  |
-| `old_token` | `string` | No |  |
-| `recurring_schedule` | `vector` | No |  |
+| `newExpiry` | `string` | No |  |
+| `newToken` | `string` | No |  |
+| `oldExpiry` | `string` | No |  |
+| `oldToken` | `string` | No |  |
+| `recurringSchedules` | `vector` | No |  |
 | `status` | `string` | No |  |
-| `update_id` | `string` | No |  |
-| `updated_at` | `string` | No |  |
+| `updateId` | `string` | No |  |
+| `updatedAt` | `string` | No |  |
 
 ### Operations
 
@@ -533,28 +545,28 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `vector` | No |  |
+| `accounts` | `vector` | No |  |
 | `enabled` | `boolean` | No |  |
-| `expires_at` | `string` | No |  |
-| `expires_in` | `string` | No |  |
+| `expiresAt` | `string` | No |  |
+| `expiresIn` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | No |  |
-| `method` | `vector` | No |  |
-| `scope` | `vector` | No |  |
+| `methods` | `vector` | No |  |
+| `scopes` | `vector` | No |  |
 | `secret` | `string` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -655,19 +667,19 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `vector` | Yes |  |
-| `merchant_url` | `string` | Yes |  |
-| `partner_merchant_name` | `string` | No |  |
-| `payconex_account_id` | `string` | Yes |  |
+| `domains` | `vector` | Yes |  |
+| `merchantUrl` | `string` | Yes |  |
+| `partnerMerchantName` | `string` | No |  |
+| `payconexAccountId` | `string` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -680,6 +692,9 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-apple_pay_merchant_detail/create (api/apple_pay_merchant_detail client nil)
     (vs/jm
       "account_id" 1  ;; long
+      "domains" (vs/jt)  ;; vector
+      "merchantUrl" "example_merchantUrl"  ;; string
+      "payconexAccountId" "example_payconexAccountId"  ;; string
       )
     nil))
 ```
@@ -736,16 +751,17 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `string` | No |  |
 | `display_name` | `string` | No |  |
-| `domain_name` | `string` | No |  |
-| `epoch_timestamp` | `long` | No |  |
-| `expires_at` | `long` | No |  |
-| `merchant_identifier` | `string` | No |  |
-| `merchant_session_identifier` | `string` | No |  |
+| `domainName` | `string` | No |  |
+| `epochTimestamp` | `long` | No |  |
+| `expiresAt` | `long` | No |  |
+| `merchantIdentifier` | `string` | No |  |
+| `merchantSessionIdentifier` | `string` | No |  |
 | `nonce` | `long` | No |  |
-| `operational_analytics_identifier` | `string` | No |  |
+| `operationalAnalyticsIdentifier` | `string` | No |  |
 | `referrer` | `string` | Yes |  |
-| `retry` | `long` | No |  |
+| `retries` | `long` | No |  |
 | `signature` | `string` | No |  |
 
 ### Operations
@@ -759,6 +775,7 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-apple_pay_session/create (api/apple_pay_session client nil)
     (vs/jm
       "account_id" 1  ;; long
+      "referrer" "example_referrer"  ;; string
       )
     nil))
 ```
@@ -913,12 +930,12 @@ Return the entity name.
 | `amount` | `string` | No |  |
 | `currency` | `string` | No |  |
 | `customer` | `map` | No |  |
-| `initialize_transaction` | `boolean` | No |  |
+| `initializeTransaction` | `boolean` | No |  |
 | `label` | `string` | Yes |  |
 | `language` | `string` | No |  |
 | `reference` | `string` | No |  |
 | `timeout` | `double` | No |  |
-| `token` | `vector` | No |  |
+| `tokens` | `vector` | No |  |
 
 ### Operations
 
@@ -932,6 +949,7 @@ Create a new entity with the given data. Returns the created entity data and rai
     (vs/jm
       "account_id" "example_account_id"  ;; string
       "payment_iframe_id" "example_payment_iframe_id"  ;; string
+      "label" "example_label"  ;; string
       )
     nil))
 ```
@@ -1028,11 +1046,11 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `map` | No |  |
-| `allowed_parent_domain` | `vector` | Yes |  |
-| `allowed_payment_method` | `vector` | Yes |  |
-| `card_setting` | `map` | No |  |
-| `click_to_pay_setting` | `map` | No |  |
+| `achSettings` | `map` | No |  |
+| `allowedParentDomains` | `vector` | Yes |  |
+| `allowedPaymentMethods` | `vector` | Yes |  |
+| `cardSettings` | `map` | No |  |
+| `clickToPaySettings` | `map` | No |  |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
 | `label` | `string` | Yes |  |
@@ -1043,11 +1061,11 @@ Return the entity name.
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -1065,6 +1083,9 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-iframe/create (api/iframe client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "allowedParentDomains" (vs/jt)  ;; vector
+      "allowedPaymentMethods" (vs/jt)  ;; vector
+      "label" "example_label"  ;; string
       )
     nil))
 ```
@@ -1146,10 +1167,10 @@ Return the entity name.
 | --- | --- | --- | --- |
 | `customer` | `map` | No |  |
 | `description` | `string` | No |  |
-| `item` | `vector` | No |  |
+| `items` | `vector` | No |  |
 | `level2` | `map` | No |  |
 | `level3` | `map` | No |  |
-| `shipping_address` | `map` | Yes |  |
+| `shippingAddress` | `map` | Yes |  |
 | `trace` | `map` | No |  |
 
 ### Operations
@@ -1163,6 +1184,7 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-init/create (api/init client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "shippingAddress" (vs/jm)  ;; map
       )
     nil))
 ```
@@ -1321,15 +1343,15 @@ Return the entity name.
 | --- | --- | --- | --- |
 | `browser` | `map` | Yes |  |
 | `card` | `map` | Yes |  |
-| `challenge` | `map` | No |  |
 | `customer` | `map` | No |  |
+| `form` | `any` | No |  |
 | `purchase` | `map` | Yes |  |
-| `server_transaction_id` | `string` | No |  |
+| `responseCode` | `string` | No |  |
+| `responseMessage` | `string` | No |  |
 | `shipping` | `map` | Yes |  |
-| `status` | `string` | No |  |
-| `three_d_secure_challenge_indicator` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `map` | No |  |
+| `transactionID` | `string` | No |  |
 
 ### Operations
 
@@ -1343,6 +1365,10 @@ Create a new entity with the given data. Returns the created entity data and rai
     (vs/jm
       "3_d_id" "example_3_d_id"  ;; string
       "account_id" "example_account_id"  ;; string
+      "browser" (vs/jm)  ;; map
+      "card" (vs/jm)  ;; map
+      "purchase" (vs/jm)  ;; map
+      "shipping" (vs/jm)  ;; map
       )
     nil))
 ```
@@ -1390,16 +1416,16 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `string` | No |  |
-| `acs_url` | `string` | No |  |
+| `acsResultUrl` | `string` | No |  |
+| `acsUrl` | `string` | No |  |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes |  |
 | `pan` | `string` | Yes |  |
-| `payment_details_reference` | `string` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure_data` | `string` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecureData` | `string` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1412,6 +1438,8 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-three_d_secure_browser_init/create (api/three_d_secure_browser_init client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "expiry" "example_expiry"  ;; string
+      "pan" "example_pan"  ;; string
       )
     nil))
 ```
@@ -1461,10 +1489,10 @@ Return the entity name.
 | --- | --- | --- | --- |
 | `error` | `map` | No |  |
 | `info` | `map` | No |  |
-| `server_transaction_id` | `string` | No |  |
+| `serverTransactionID` | `string` | No |  |
 | `status` | `string` | No |  |
-| `three_d_secure` | `map` | No |  |
-| `three_d_secure_id` | `string` | No |  |
+| `threeDSecure` | `map` | No |  |
+| `threeDSecureId` | `string` | No |  |
 
 ### Operations
 
@@ -1519,17 +1547,17 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `map` | Yes |  |
+| `amounts` | `map` | Yes |  |
 | `auth` | `map` | Yes |  |
 | `card` | `map` | No |  |
 | `customer` | `map` | No |  |
 | `description` | `string` | No |  |
 | `id` | `string` | No |  |
-| `item` | `vector` | No |  |
+| `items` | `vector` | No |  |
 | `level2` | `map` | No |  |
 | `level3` | `map` | No |  |
-| `override` | `map` | No |  |
-| `shipping_address` | `map` | Yes |  |
+| `overrides` | `map` | No |  |
+| `shippingAddress` | `map` | Yes |  |
 | `status` | `string` | Yes |  |
 | `timestamp` | `string` | No |  |
 | `trace` | `map` | No |  |
@@ -1538,17 +1566,17 @@ Return the entity name.
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1636,6 +1664,8 @@ Create a new entity with the given data. Returns the created entity data and rai
   (e-webhook/create (api/webhook client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
+      "event" "example_event"  ;; string
+      "url" "example_url"  ;; string
       )
     nil))
 ```

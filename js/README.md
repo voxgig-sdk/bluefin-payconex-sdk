@@ -130,7 +130,8 @@ Create a mock client for unit testing — no server required:
 const client = BluefinPayconexSDK.test()
 
 const threedsecurestatus = await client.ThreeDSecureStatus().load({ '3_d_id': 'example_3_d_id', account_id: 'example_account_id' })
-// threedsecurestatus is a bare entity populated with mock response data
+// threedsecurestatus is the entity, populated with mock response data
+// — call threedsecurestatus.data() for the record itself
 console.log(threedsecurestatus)
 ```
 
@@ -326,10 +327,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: create.
 
@@ -339,18 +340,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: create, list.
 
@@ -360,15 +362,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: create, load, update.
 
@@ -378,17 +380,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: load.
 
@@ -398,14 +400,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: create, list, load, remove, update.
@@ -416,10 +418,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: create, list.
 
@@ -429,16 +431,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: create.
@@ -466,12 +469,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: create.
 
@@ -490,11 +493,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -511,10 +514,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: create.
@@ -550,15 +553,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: create.
 
@@ -568,16 +571,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: create.
 
@@ -589,10 +592,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: load.
 
@@ -602,17 +605,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -664,16 +667,18 @@ Create an instance: `const account_updater_schedule = client.AccountUpdaterSched
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `boolean` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `Array` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `tokens` | `Array` |  |
 
 #### Example: Create
 
 ```ts
 const account_updater_schedule = await client.AccountUpdaterSchedule().create({
   account_id: 'example_account_id',
+  periodId: 'example_periodId',
+  tokens: [],
 })
 ```
 
@@ -693,23 +698,24 @@ Create an instance: `const account_updater_schedule_with_result = client.Account
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `Array` |  |
-| `created_at` | `string` |  |
+| `cards` | `Array` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `expiry` | `string` |  |
 | `id` | `string` |  |
-| `most_recent_update` | `Object` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `Array` |  |
+| `mostRecentUpdate` | `Object` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `token` | `string` |  |
+| `tokens` | `Array` |  |
 | `type` | `string` |  |
-| `updated_at` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: List
 
 ```ts
-const account_updater_schedule_with_results = await client.AccountUpdaterScheduleWithResult().list()
+const account_updater_schedule_with_results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" })
 ```
 
 #### Example: Create
@@ -717,6 +723,14 @@ const account_updater_schedule_with_results = await client.AccountUpdaterSchedul
 ```ts
 const account_updater_schedule_with_result = await client.AccountUpdaterScheduleWithResult().create({
   account_id: 'example_account_id',
+  cards: [],
+  createdAt: 'example_createdAt',
+  id: 'example_id',
+  periodId: 'example_periodId',
+  token: 'example_token',
+  tokens: [],
+  type: 'example_type',
+  updatedAt: 'example_updatedAt',
 })
 ```
 
@@ -737,15 +751,15 @@ Create an instance: `const account_updater_subscription_with_result = client.Acc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `string` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `id` | `string` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `record` | `Array` |  |
-| `response_format` | `string` |  |
-| `template_ref` | `string` |  |
-| `updated_at` | `string` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `records` | `Array` |  |
+| `responseFormat` | `string` |  |
+| `templateRef` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -777,17 +791,17 @@ Create an instance: `const account_updater_update = client.AccountUpdaterUpdate(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` |  |
+| `accountUpdaterScheduleRecordId` | `string` |  |
 | `format` | `string` |  |
 | `id` | `string` |  |
-| `new_expiry` | `string` |  |
-| `new_token` | `string` |  |
-| `old_expiry` | `string` |  |
-| `old_token` | `string` |  |
-| `recurring_schedule` | `Array` |  |
+| `newExpiry` | `string` |  |
+| `newToken` | `string` |  |
+| `oldExpiry` | `string` |  |
+| `oldToken` | `string` |  |
+| `recurringSchedules` | `Array` |  |
 | `status` | `string` |  |
-| `update_id` | `string` |  |
-| `updated_at` | `string` |  |
+| `updateId` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -814,14 +828,14 @@ Create an instance: `const api_key = client.ApiKey()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `Array` |  |
+| `accounts` | `Array` |  |
 | `enabled` | `boolean` |  |
-| `expires_at` | `string` |  |
-| `expires_in` | `string` |  |
+| `expiresAt` | `string` |  |
+| `expiresIn` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
-| `method` | `Array` |  |
-| `scope` | `Array` |  |
+| `methods` | `Array` |  |
+| `scopes` | `Array` |  |
 | `secret` | `string` |  |
 
 #### Example: Load
@@ -833,7 +847,7 @@ const api_key = await client.ApiKey().load({ id: 'api_key_id', account_id: 'acco
 #### Example: List
 
 ```ts
-const api_keys = await client.ApiKey().list()
+const api_keys = await client.ApiKey().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -860,15 +874,15 @@ Create an instance: `const apple_pay_merchant_detail = client.ApplePayMerchantDe
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `Array` |  |
-| `merchant_url` | `string` |  |
-| `partner_merchant_name` | `string` |  |
-| `payconex_account_id` | `string` |  |
+| `domains` | `Array` |  |
+| `merchantUrl` | `string` |  |
+| `partnerMerchantName` | `string` |  |
+| `payconexAccountId` | `string` |  |
 
 #### Example: List
 
 ```ts
-const apple_pay_merchant_details = await client.ApplePayMerchantDetail().list()
+const apple_pay_merchant_details = await client.ApplePayMerchantDetail().list({ account_id: 1 })
 ```
 
 #### Example: Create
@@ -876,6 +890,9 @@ const apple_pay_merchant_details = await client.ApplePayMerchantDetail().list()
 ```ts
 const apple_pay_merchant_detail = await client.ApplePayMerchantDetail().create({
   account_id: 1,
+  domains: [],
+  merchantUrl: 'example_merchantUrl',
+  payconexAccountId: 'example_payconexAccountId',
 })
 ```
 
@@ -894,16 +911,17 @@ Create an instance: `const apple_pay_session = client.ApplePaySession()`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `string` |  |
 | `display_name` | `string` |  |
-| `domain_name` | `string` |  |
-| `epoch_timestamp` | `number` |  |
-| `expires_at` | `number` |  |
-| `merchant_identifier` | `string` |  |
-| `merchant_session_identifier` | `string` |  |
+| `domainName` | `string` |  |
+| `epochTimestamp` | `number` |  |
+| `expiresAt` | `number` |  |
+| `merchantIdentifier` | `string` |  |
+| `merchantSessionIdentifier` | `string` |  |
 | `nonce` | `number` |  |
-| `operational_analytics_identifier` | `string` |  |
+| `operationalAnalyticsIdentifier` | `string` |  |
 | `referrer` | `string` |  |
-| `retry` | `number` |  |
+| `retries` | `number` |  |
 | `signature` | `string` |  |
 
 #### Example: Create
@@ -911,6 +929,7 @@ Create an instance: `const apple_pay_session = client.ApplePaySession()`
 ```ts
 const apple_pay_session = await client.ApplePaySession().create({
   account_id: 1,
+  referrer: 'example_referrer',
 })
 ```
 
@@ -948,7 +967,7 @@ const dynamic_descriptor = await client.DynamicDescriptor().load({ id: 'dynamic_
 #### Example: List
 
 ```ts
-const dynamic_descriptors = await client.DynamicDescriptor().list()
+const dynamic_descriptors = await client.DynamicDescriptor().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -977,12 +996,12 @@ Create an instance: `const i_frame_create_instance = client.IFrameCreateInstance
 | `amount` | `string` |  |
 | `currency` | `string` |  |
 | `customer` | `Object` |  |
-| `initialize_transaction` | `boolean` |  |
+| `initializeTransaction` | `boolean` |  |
 | `label` | `string` |  |
 | `language` | `string` |  |
 | `reference` | `string` |  |
 | `timeout` | `number` |  |
-| `token` | `Array` |  |
+| `tokens` | `Array` |  |
 
 #### Example: Create
 
@@ -990,6 +1009,7 @@ Create an instance: `const i_frame_create_instance = client.IFrameCreateInstance
 const i_frame_create_instance = await client.IFrameCreateInstance().create({
   account_id: 'example_account_id',
   payment_iframe_id: 'example_payment_iframe_id',
+  label: 'example_label',
 })
 ```
 
@@ -1028,11 +1048,11 @@ Create an instance: `const iframe = client.Iframe()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `Object` |  |
-| `allowed_parent_domain` | `Array` |  |
-| `allowed_payment_method` | `Array` |  |
-| `card_setting` | `Object` |  |
-| `click_to_pay_setting` | `Object` |  |
+| `achSettings` | `Object` |  |
+| `allowedParentDomains` | `Array` |  |
+| `allowedPaymentMethods` | `Array` |  |
+| `cardSettings` | `Object` |  |
+| `clickToPaySettings` | `Object` |  |
 | `currency` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
@@ -1048,7 +1068,7 @@ const iframe = await client.Iframe().load({ account_id: 'account_id', iframe_id:
 #### Example: List
 
 ```ts
-const iframes = await client.Iframe().list()
+const iframes = await client.Iframe().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -1056,6 +1076,9 @@ const iframes = await client.Iframe().list()
 ```ts
 const iframe = await client.Iframe().create({
   account_id: 'example_account_id',
+  allowedParentDomains: [],
+  allowedPaymentMethods: [],
+  label: 'example_label',
 })
 ```
 
@@ -1076,10 +1099,10 @@ Create an instance: `const init = client.Init()`
 | --- | --- | --- |
 | `customer` | `Object` |  |
 | `description` | `string` |  |
-| `item` | `Array` |  |
+| `items` | `Array` |  |
 | `level2` | `Object` |  |
 | `level3` | `Object` |  |
-| `shipping_address` | `Object` |  |
+| `shippingAddress` | `Object` |  |
 | `trace` | `Object` |  |
 
 #### Example: Create
@@ -1087,6 +1110,7 @@ Create an instance: `const init = client.Init()`
 ```ts
 const init = await client.Init().create({
   account_id: 'example_account_id',
+  shippingAddress: {},
 })
 ```
 
@@ -1145,15 +1169,15 @@ Create an instance: `const three_d_secure_auth = client.ThreeDSecureAuth()`
 | --- | --- | --- |
 | `browser` | `Object` |  |
 | `card` | `Object` |  |
-| `challenge` | `Object` |  |
 | `customer` | `Object` |  |
+| `form` | `*` |  |
 | `purchase` | `Object` |  |
-| `server_transaction_id` | `string` |  |
+| `responseCode` | `string` |  |
+| `responseMessage` | `string` |  |
 | `shipping` | `Object` |  |
-| `status` | `string` |  |
-| `three_d_secure_challenge_indicator` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureChallengeIndicator` | `string` |  |
 | `trace` | `Object` |  |
+| `transactionID` | `string` |  |
 
 #### Example: Create
 
@@ -1161,6 +1185,10 @@ Create an instance: `const three_d_secure_auth = client.ThreeDSecureAuth()`
 const three_d_secure_auth = await client.ThreeDSecureAuth().create({
   '3_d_id': 'example_3_d_id',
   account_id: 'example_account_id',
+  browser: {},
+  card: {},
+  purchase: {},
+  shipping: {},
 })
 ```
 
@@ -1179,22 +1207,24 @@ Create an instance: `const three_d_secure_browser_init = client.ThreeDSecureBrow
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `string` |  |
-| `acs_url` | `string` |  |
+| `acsResultUrl` | `string` |  |
+| `acsUrl` | `string` |  |
 | `cvv` | `string` |  |
 | `expiry` | `string` |  |
 | `pan` | `string` |  |
-| `payment_details_reference` | `string` |  |
-| `server_transaction_id` | `string` |  |
+| `paymentDetailsReference` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure_data` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureData` | `string` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Create
 
 ```ts
 const three_d_secure_browser_init = await client.ThreeDSecureBrowserInit().create({
   account_id: 'example_account_id',
+  expiry: 'example_expiry',
+  pan: 'example_pan',
 })
 ```
 
@@ -1215,10 +1245,10 @@ Create an instance: `const three_d_secure_status = client.ThreeDSecureStatus()`
 | --- | --- | --- |
 | `error` | `Object` |  |
 | `info` | `Object` |  |
-| `server_transaction_id` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure` | `Object` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecure` | `Object` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Load
 
@@ -1242,17 +1272,17 @@ Create an instance: `const transaction_detail = client.TransactionDetail()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `Object` |  |
+| `amounts` | `Object` |  |
 | `auth` | `Object` |  |
 | `card` | `Object` |  |
 | `customer` | `Object` |  |
 | `description` | `string` |  |
 | `id` | `string` |  |
-| `item` | `Array` |  |
+| `items` | `Array` |  |
 | `level2` | `Object` |  |
 | `level3` | `Object` |  |
-| `override` | `Object` |  |
-| `shipping_address` | `Object` |  |
+| `overrides` | `Object` |  |
+| `shippingAddress` | `Object` |  |
 | `status` | `string` |  |
 | `timestamp` | `string` |  |
 | `trace` | `Object` |  |
@@ -1295,7 +1325,7 @@ const webhook = await client.Webhook().load({ id: 'webhook_id', account_id: 'acc
 #### Example: List
 
 ```ts
-const webhooks = await client.Webhook().list()
+const webhooks = await client.Webhook().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -1303,6 +1333,8 @@ const webhooks = await client.Webhook().list()
 ```ts
 const webhook = await client.Webhook().create({
   account_id: 'example_account_id',
+  event: 'example_event',
+  url: 'example_url',
 })
 ```
 

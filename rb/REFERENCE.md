@@ -217,10 +217,10 @@ account_updater_schedule = client.AccountUpdaterSchedule
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `Boolean` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `Array` | Yes |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `tokens` | `Array` | Yes |  |
 
 ### Operations
 
@@ -231,6 +231,8 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.AccountUpdaterSchedule.create({
   "account_id" => "example_account_id", # String
+  "periodId" => "example_periodId", # String
+  "tokens" => [], # Array
 })
 ```
 
@@ -274,35 +276,37 @@ account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `Array` | Yes |  |
-| `created_at` | `String` | Yes |  |
+| `cards` | `Array` | Yes |  |
+| `createdAt` | `String` | Yes |  |
 | `enabled` | `Boolean` | No |  |
 | `expiry` | `String` | No |  |
 | `id` | `String` | Yes |  |
-| `most_recent_update` | `Hash` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `Array` | Yes |  |
+| `mostRecentUpdate` | `Hash` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `token` | `String` | Yes |  |
+| `tokens` | `Array` | Yes |  |
 | `type` | `String` | Yes |  |
-| `updated_at` | `String` | Yes |  |
+| `updatedAt` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -313,6 +317,14 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.AccountUpdaterScheduleWithResult.create({
   "account_id" => "example_account_id", # String
+  "cards" => [], # Array
+  "createdAt" => "example_createdAt", # String
+  "id" => "example_id", # String
+  "periodId" => "example_periodId", # String
+  "token" => "example_token", # String
+  "tokens" => [], # Array
+  "type" => "example_type", # String
+  "updatedAt" => "example_updatedAt", # String
 })
 ```
 
@@ -364,15 +376,15 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String` | No |  |
+| `createdAt` | `String` | No |  |
 | `enabled` | `Boolean` | No |  |
 | `id` | `String` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | No |  |
-| `record` | `Array` | No |  |
-| `response_format` | `String` | No |  |
-| `template_ref` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | No |  |
+| `records` | `Array` | No |  |
+| `responseFormat` | `String` | No |  |
+| `templateRef` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -447,17 +459,17 @@ account_updater_update = client.AccountUpdaterUpdate
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No |  |
 | `format` | `String` | No |  |
 | `id` | `String` | No |  |
-| `new_expiry` | `String` | No |  |
-| `new_token` | `String` | No |  |
-| `old_expiry` | `String` | No |  |
-| `old_token` | `String` | No |  |
-| `recurring_schedule` | `Array` | No |  |
+| `newExpiry` | `String` | No |  |
+| `newToken` | `String` | No |  |
+| `oldExpiry` | `String` | No |  |
+| `oldToken` | `String` | No |  |
+| `recurringSchedules` | `Array` | No |  |
 | `status` | `String` | No |  |
-| `update_id` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `updateId` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -509,28 +521,28 @@ api_key = client.ApiKey
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `Array` | No |  |
+| `accounts` | `Array` | No |  |
 | `enabled` | `Boolean` | No |  |
-| `expires_at` | `String` | No |  |
-| `expires_in` | `String` | No |  |
+| `expiresAt` | `String` | No |  |
+| `expiresIn` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | No |  |
-| `method` | `Array` | No |  |
-| `scope` | `Array` | No |  |
+| `methods` | `Array` | No |  |
+| `scopes` | `Array` | No |  |
 | `secret` | `String` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -621,19 +633,19 @@ apple_pay_merchant_detail = client.ApplePayMerchantDetail
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `Array` | Yes |  |
-| `merchant_url` | `String` | Yes |  |
-| `partner_merchant_name` | `String` | No |  |
-| `payconex_account_id` | `String` | Yes |  |
+| `domains` | `Array` | Yes |  |
+| `merchantUrl` | `String` | Yes |  |
+| `partnerMerchantName` | `String` | No |  |
+| `payconexAccountId` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -644,6 +656,9 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.ApplePayMerchantDetail.create({
   "account_id" => 1, # Integer
+  "domains" => [], # Array
+  "merchantUrl" => "example_merchantUrl", # String
+  "payconexAccountId" => "example_payconexAccountId", # String
 })
 ```
 
@@ -695,16 +710,17 @@ apple_pay_session = client.ApplePaySession
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String` | No |  |
 | `display_name` | `String` | No |  |
-| `domain_name` | `String` | No |  |
-| `epoch_timestamp` | `Integer` | No |  |
-| `expires_at` | `Integer` | No |  |
-| `merchant_identifier` | `String` | No |  |
-| `merchant_session_identifier` | `String` | No |  |
+| `domainName` | `String` | No |  |
+| `epochTimestamp` | `Integer` | No |  |
+| `expiresAt` | `Integer` | No |  |
+| `merchantIdentifier` | `String` | No |  |
+| `merchantSessionIdentifier` | `String` | No |  |
 | `nonce` | `Integer` | No |  |
-| `operational_analytics_identifier` | `String` | No |  |
+| `operationalAnalyticsIdentifier` | `String` | No |  |
 | `referrer` | `String` | Yes |  |
-| `retry` | `Integer` | No |  |
+| `retries` | `Integer` | No |  |
 | `signature` | `String` | No |  |
 
 ### Operations
@@ -716,6 +732,7 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.ApplePaySession.create({
   "account_id" => 1, # Integer
+  "referrer" => "example_referrer", # String
 })
 ```
 
@@ -856,12 +873,12 @@ i_frame_create_instance = client.IFrameCreateInstance
 | `amount` | `String` | No |  |
 | `currency` | `String` | No |  |
 | `customer` | `Hash` | No |  |
-| `initialize_transaction` | `Boolean` | No |  |
+| `initializeTransaction` | `Boolean` | No |  |
 | `label` | `String` | Yes |  |
 | `language` | `String` | No |  |
 | `reference` | `String` | No |  |
 | `timeout` | `Float` | No |  |
-| `token` | `Array` | No |  |
+| `tokens` | `Array` | No |  |
 
 ### Operations
 
@@ -873,6 +890,7 @@ Create a new entity with the given data. Raises on error.
 result = client.IFrameCreateInstance.create({
   "account_id" => "example_account_id", # String
   "payment_iframe_id" => "example_payment_iframe_id", # String
+  "label" => "example_label", # String
 })
 ```
 
@@ -962,11 +980,11 @@ iframe = client.Iframe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `Hash` | No |  |
-| `allowed_parent_domain` | `Array` | Yes |  |
-| `allowed_payment_method` | `Array` | Yes |  |
-| `card_setting` | `Hash` | No |  |
-| `click_to_pay_setting` | `Hash` | No |  |
+| `achSettings` | `Hash` | No |  |
+| `allowedParentDomains` | `Array` | Yes |  |
+| `allowedPaymentMethods` | `Array` | Yes |  |
+| `cardSettings` | `Hash` | No |  |
+| `clickToPaySettings` | `Hash` | No |  |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | Yes |  |
@@ -977,11 +995,11 @@ iframe = client.Iframe
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -997,6 +1015,9 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.Iframe.create({
   "account_id" => "example_account_id", # String
+  "allowedParentDomains" => [], # Array
+  "allowedPaymentMethods" => [], # Array
+  "label" => "example_label", # String
 })
 ```
 
@@ -1070,10 +1091,10 @@ init = client.Init
 | --- | --- | --- | --- |
 | `customer` | `Hash` | No |  |
 | `description` | `String` | No |  |
-| `item` | `Array` | No |  |
+| `items` | `Array` | No |  |
 | `level2` | `Hash` | No |  |
 | `level3` | `Hash` | No |  |
-| `shipping_address` | `Hash` | Yes |  |
+| `shippingAddress` | `Hash` | Yes |  |
 | `trace` | `Hash` | No |  |
 
 ### Operations
@@ -1085,6 +1106,7 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.Init.create({
   "account_id" => "example_account_id", # String
+  "shippingAddress" => {}, # Hash
 })
 ```
 
@@ -1232,15 +1254,15 @@ three_d_secure_auth = client.ThreeDSecureAuth
 | --- | --- | --- | --- |
 | `browser` | `Hash` | Yes |  |
 | `card` | `Hash` | Yes |  |
-| `challenge` | `Hash` | No |  |
 | `customer` | `Hash` | No |  |
+| `form` | `Object` | No |  |
 | `purchase` | `Hash` | Yes |  |
-| `server_transaction_id` | `String` | No |  |
+| `responseCode` | `String` | No |  |
+| `responseMessage` | `String` | No |  |
 | `shipping` | `Hash` | Yes |  |
-| `status` | `String` | No |  |
-| `three_d_secure_challenge_indicator` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `Hash` | No |  |
+| `transactionID` | `String` | No |  |
 
 ### Operations
 
@@ -1252,6 +1274,10 @@ Create a new entity with the given data. Raises on error.
 result = client.ThreeDSecureAuth.create({
   "3_d_id" => "example_3_d_id", # String
   "account_id" => "example_account_id", # String
+  "browser" => {}, # Hash
+  "card" => {}, # Hash
+  "purchase" => {}, # Hash
+  "shipping" => {}, # Hash
 })
 ```
 
@@ -1295,16 +1321,16 @@ three_d_secure_browser_init = client.ThreeDSecureBrowserInit
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String` | No |  |
-| `acs_url` | `String` | No |  |
+| `acsResultUrl` | `String` | No |  |
+| `acsUrl` | `String` | No |  |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes |  |
 | `pan` | `String` | Yes |  |
-| `payment_details_reference` | `String` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure_data` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureData` | `String` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1315,6 +1341,8 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.ThreeDSecureBrowserInit.create({
   "account_id" => "example_account_id", # String
+  "expiry" => "example_expiry", # String
+  "pan" => "example_pan", # String
 })
 ```
 
@@ -1360,10 +1388,10 @@ three_d_secure_status = client.ThreeDSecureStatus
 | --- | --- | --- | --- |
 | `error` | `Hash` | No |  |
 | `info` | `Hash` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure` | `Hash` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecure` | `Hash` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1415,17 +1443,17 @@ transaction_detail = client.TransactionDetail
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `Hash` | Yes |  |
+| `amounts` | `Hash` | Yes |  |
 | `auth` | `Hash` | Yes |  |
 | `card` | `Hash` | No |  |
 | `customer` | `Hash` | No |  |
 | `description` | `String` | No |  |
 | `id` | `String` | No |  |
-| `item` | `Array` | No |  |
+| `items` | `Array` | No |  |
 | `level2` | `Hash` | No |  |
 | `level3` | `Hash` | No |  |
-| `override` | `Hash` | No |  |
-| `shipping_address` | `Hash` | Yes |  |
+| `overrides` | `Hash` | No |  |
+| `shippingAddress` | `Hash` | Yes |  |
 | `status` | `String` | Yes |  |
 | `timestamp` | `String` | No |  |
 | `trace` | `Hash` | No |  |
@@ -1434,17 +1462,17 @@ transaction_detail = client.TransactionDetail
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1524,6 +1552,8 @@ Create a new entity with the given data. Raises on error.
 ```ruby
 result = client.Webhook.create({
   "account_id" => "example_account_id", # String
+  "event" => "example_event", # String
+  "url" => "example_url", # String
 })
 ```
 

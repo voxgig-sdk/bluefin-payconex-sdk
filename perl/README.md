@@ -47,7 +47,7 @@ my $client = BluefinPayconexSDK->new({
 ### 3. Load an accountupdatersubscriptionwithresult
 
 AccountUpdaterSubscriptionWithResult is nested under account, so provide the `account_id`.
-`load()` returns the bare record (a `hashref`) and dies on error.
+`load()` returns the ENTITY — call data_get for the record — and dies on error.
 
 ```perl
 my $accountupdatersubscriptionwithresult = eval { $client->AccountUpdaterSubscriptionWithResult->load({ 'account_id' => 'example_account_id', 'subscription_id' => 'example_subscription_id' }) };
@@ -143,7 +143,8 @@ Create a mock client for unit testing — no server required:
 ```perl
 my $client = BluefinPayconexSDK->test(undef, undef);
 
-# Entity ops return the bare record and die on error.
+# Entity ops return the ENTITY and dies on error;
+# call data_get for the record.
 my $threedsecurestatus = $client->ThreeDSecureStatus->load();
 # $threedsecurestatus contains the mock response record
 ```
@@ -265,7 +266,7 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a `hashref` for single-entity
+Entity operations return the ENTITY (call data_get for the record) (a `hashref` for single-entity
 ops, an `arrayref` for `list`) and die on error. Wrap calls in
 `eval { ... }` and inspect `$@` to handle failures.
 
@@ -297,10 +298,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -310,18 +311,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -331,15 +333,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -349,17 +351,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -369,14 +371,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -387,10 +389,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -400,16 +402,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -437,12 +440,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -461,11 +464,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -482,10 +485,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -521,15 +524,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -539,16 +542,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -560,10 +563,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -573,17 +576,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -635,16 +638,18 @@ Create an instance: `my $account_updater_schedule = $client->AccountUpdaterSched
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `boolean` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `arrayref` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `tokens` | `arrayref` |  |
 
 #### Example: Create
 
 ```perl
 my $account_updater_schedule = $client->AccountUpdaterSchedule->create({
     'account_id' => 'example_account_id',  # string
+    'periodId' => 'example_periodId',  # string
+    'tokens' => [],  # arrayref
 });
 ```
 
@@ -664,18 +669,19 @@ Create an instance: `my $account_updater_schedule_with_result = $client->Account
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `arrayref` |  |
-| `created_at` | `string` |  |
+| `cards` | `arrayref` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `expiry` | `string` |  |
 | `id` | `string` |  |
-| `most_recent_update` | `hashref` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `response_format` | `string` |  |
-| `token` | `arrayref` |  |
+| `mostRecentUpdate` | `hashref` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `responseFormat` | `string` |  |
+| `token` | `string` |  |
+| `tokens` | `arrayref` |  |
 | `type` | `string` |  |
-| `updated_at` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: List
 
@@ -688,6 +694,14 @@ my $account_updater_schedule_with_results = $client->AccountUpdaterScheduleWithR
 ```perl
 my $account_updater_schedule_with_result = $client->AccountUpdaterScheduleWithResult->create({
     'account_id' => 'example_account_id',  # string
+    'cards' => [],  # arrayref
+    'createdAt' => 'example_createdAt',  # string
+    'id' => 'example_id',  # string
+    'periodId' => 'example_periodId',  # string
+    'token' => 'example_token',  # string
+    'tokens' => [],  # arrayref
+    'type' => 'example_type',  # string
+    'updatedAt' => 'example_updatedAt',  # string
 });
 ```
 
@@ -708,15 +722,15 @@ Create an instance: `my $account_updater_subscription_with_result = $client->Acc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `string` |  |
+| `createdAt` | `string` |  |
 | `enabled` | `boolean` |  |
 | `id` | `string` |  |
-| `period_date` | `string` |  |
-| `period_id` | `string` |  |
-| `record` | `arrayref` |  |
-| `response_format` | `string` |  |
-| `template_ref` | `string` |  |
-| `updated_at` | `string` |  |
+| `periodDate` | `string` |  |
+| `periodId` | `string` |  |
+| `records` | `arrayref` |  |
+| `responseFormat` | `string` |  |
+| `templateRef` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -748,17 +762,17 @@ Create an instance: `my $account_updater_update = $client->AccountUpdaterUpdate;
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `string` |  |
+| `accountUpdaterScheduleRecordId` | `string` |  |
 | `format` | `string` |  |
 | `id` | `string` |  |
-| `new_expiry` | `string` |  |
-| `new_token` | `string` |  |
-| `old_expiry` | `string` |  |
-| `old_token` | `string` |  |
-| `recurring_schedule` | `arrayref` |  |
+| `newExpiry` | `string` |  |
+| `newToken` | `string` |  |
+| `oldExpiry` | `string` |  |
+| `oldToken` | `string` |  |
+| `recurringSchedules` | `arrayref` |  |
 | `status` | `string` |  |
-| `update_id` | `string` |  |
-| `updated_at` | `string` |  |
+| `updateId` | `string` |  |
+| `updatedAt` | `string` |  |
 
 #### Example: Load
 
@@ -785,14 +799,14 @@ Create an instance: `my $api_key = $client->ApiKey;`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `arrayref` |  |
+| `accounts` | `arrayref` |  |
 | `enabled` | `boolean` |  |
-| `expires_at` | `string` |  |
-| `expires_in` | `string` |  |
+| `expiresAt` | `string` |  |
+| `expiresIn` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
-| `method` | `arrayref` |  |
-| `scope` | `arrayref` |  |
+| `methods` | `arrayref` |  |
+| `scopes` | `arrayref` |  |
 | `secret` | `string` |  |
 
 #### Example: Load
@@ -831,10 +845,10 @@ Create an instance: `my $apple_pay_merchant_detail = $client->ApplePayMerchantDe
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `arrayref` |  |
-| `merchant_url` | `string` |  |
-| `partner_merchant_name` | `string` |  |
-| `payconex_account_id` | `string` |  |
+| `domains` | `arrayref` |  |
+| `merchantUrl` | `string` |  |
+| `partnerMerchantName` | `string` |  |
+| `payconexAccountId` | `string` |  |
 
 #### Example: List
 
@@ -847,6 +861,9 @@ my $apple_pay_merchant_details = $client->ApplePayMerchantDetail->list;
 ```perl
 my $apple_pay_merchant_detail = $client->ApplePayMerchantDetail->create({
     'account_id' => 1,  # integer
+    'domains' => [],  # arrayref
+    'merchantUrl' => 'example_merchantUrl',  # string
+    'payconexAccountId' => 'example_payconexAccountId',  # string
 });
 ```
 
@@ -865,16 +882,17 @@ Create an instance: `my $apple_pay_session = $client->ApplePaySession;`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `string` |  |
 | `display_name` | `string` |  |
-| `domain_name` | `string` |  |
-| `epoch_timestamp` | `integer` |  |
-| `expires_at` | `integer` |  |
-| `merchant_identifier` | `string` |  |
-| `merchant_session_identifier` | `string` |  |
+| `domainName` | `string` |  |
+| `epochTimestamp` | `integer` |  |
+| `expiresAt` | `integer` |  |
+| `merchantIdentifier` | `string` |  |
+| `merchantSessionIdentifier` | `string` |  |
 | `nonce` | `integer` |  |
-| `operational_analytics_identifier` | `string` |  |
+| `operationalAnalyticsIdentifier` | `string` |  |
 | `referrer` | `string` |  |
-| `retry` | `integer` |  |
+| `retries` | `integer` |  |
 | `signature` | `string` |  |
 
 #### Example: Create
@@ -882,6 +900,7 @@ Create an instance: `my $apple_pay_session = $client->ApplePaySession;`
 ```perl
 my $apple_pay_session = $client->ApplePaySession->create({
     'account_id' => 1,  # integer
+    'referrer' => 'example_referrer',  # string
 });
 ```
 
@@ -948,12 +967,12 @@ Create an instance: `my $i_frame_create_instance = $client->IFrameCreateInstance
 | `amount` | `string` |  |
 | `currency` | `string` |  |
 | `customer` | `hashref` |  |
-| `initialize_transaction` | `boolean` |  |
+| `initializeTransaction` | `boolean` |  |
 | `label` | `string` |  |
 | `language` | `string` |  |
 | `reference` | `string` |  |
 | `timeout` | `number` |  |
-| `token` | `arrayref` |  |
+| `tokens` | `arrayref` |  |
 
 #### Example: Create
 
@@ -961,6 +980,7 @@ Create an instance: `my $i_frame_create_instance = $client->IFrameCreateInstance
 my $i_frame_create_instance = $client->IFrameCreateInstance->create({
     'account_id' => 'example_account_id',  # string
     'payment_iframe_id' => 'example_payment_iframe_id',  # string
+    'label' => 'example_label',  # string
 });
 ```
 
@@ -999,11 +1019,11 @@ Create an instance: `my $iframe = $client->Iframe;`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `hashref` |  |
-| `allowed_parent_domain` | `arrayref` |  |
-| `allowed_payment_method` | `arrayref` |  |
-| `card_setting` | `hashref` |  |
-| `click_to_pay_setting` | `hashref` |  |
+| `achSettings` | `hashref` |  |
+| `allowedParentDomains` | `arrayref` |  |
+| `allowedPaymentMethods` | `arrayref` |  |
+| `cardSettings` | `hashref` |  |
+| `clickToPaySettings` | `hashref` |  |
 | `currency` | `string` |  |
 | `id` | `string` |  |
 | `label` | `string` |  |
@@ -1027,6 +1047,9 @@ my $iframes = $client->Iframe->list;
 ```perl
 my $iframe = $client->Iframe->create({
     'account_id' => 'example_account_id',  # string
+    'allowedParentDomains' => [],  # arrayref
+    'allowedPaymentMethods' => [],  # arrayref
+    'label' => 'example_label',  # string
 });
 ```
 
@@ -1047,10 +1070,10 @@ Create an instance: `my $init = $client->Init;`
 | --- | --- | --- |
 | `customer` | `hashref` |  |
 | `description` | `string` |  |
-| `item` | `arrayref` |  |
+| `items` | `arrayref` |  |
 | `level2` | `hashref` |  |
 | `level3` | `hashref` |  |
-| `shipping_address` | `hashref` |  |
+| `shippingAddress` | `hashref` |  |
 | `trace` | `hashref` |  |
 
 #### Example: Create
@@ -1058,6 +1081,7 @@ Create an instance: `my $init = $client->Init;`
 ```perl
 my $init = $client->Init->create({
     'account_id' => 'example_account_id',  # string
+    'shippingAddress' => {},  # hashref
 });
 ```
 
@@ -1116,15 +1140,15 @@ Create an instance: `my $three_d_secure_auth = $client->ThreeDSecureAuth;`
 | --- | --- | --- |
 | `browser` | `hashref` |  |
 | `card` | `hashref` |  |
-| `challenge` | `hashref` |  |
 | `customer` | `hashref` |  |
+| `form` | `scalar` |  |
 | `purchase` | `hashref` |  |
-| `server_transaction_id` | `string` |  |
+| `responseCode` | `string` |  |
+| `responseMessage` | `string` |  |
 | `shipping` | `hashref` |  |
-| `status` | `string` |  |
-| `three_d_secure_challenge_indicator` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureChallengeIndicator` | `string` |  |
 | `trace` | `hashref` |  |
+| `transactionID` | `string` |  |
 
 #### Example: Create
 
@@ -1132,6 +1156,10 @@ Create an instance: `my $three_d_secure_auth = $client->ThreeDSecureAuth;`
 my $three_d_secure_auth = $client->ThreeDSecureAuth->create({
     '3_d_id' => 'example_3_d_id',  # string
     'account_id' => 'example_account_id',  # string
+    'browser' => {},  # hashref
+    'card' => {},  # hashref
+    'purchase' => {},  # hashref
+    'shipping' => {},  # hashref
 });
 ```
 
@@ -1150,22 +1178,24 @@ Create an instance: `my $three_d_secure_browser_init = $client->ThreeDSecureBrow
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `string` |  |
-| `acs_url` | `string` |  |
+| `acsResultUrl` | `string` |  |
+| `acsUrl` | `string` |  |
 | `cvv` | `string` |  |
 | `expiry` | `string` |  |
 | `pan` | `string` |  |
-| `payment_details_reference` | `string` |  |
-| `server_transaction_id` | `string` |  |
+| `paymentDetailsReference` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure_data` | `string` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecureData` | `string` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Create
 
 ```perl
 my $three_d_secure_browser_init = $client->ThreeDSecureBrowserInit->create({
     'account_id' => 'example_account_id',  # string
+    'expiry' => 'example_expiry',  # string
+    'pan' => 'example_pan',  # string
 });
 ```
 
@@ -1186,10 +1216,10 @@ Create an instance: `my $three_d_secure_status = $client->ThreeDSecureStatus;`
 | --- | --- | --- |
 | `error` | `hashref` |  |
 | `info` | `hashref` |  |
-| `server_transaction_id` | `string` |  |
+| `serverTransactionID` | `string` |  |
 | `status` | `string` |  |
-| `three_d_secure` | `hashref` |  |
-| `three_d_secure_id` | `string` |  |
+| `threeDSecure` | `hashref` |  |
+| `threeDSecureId` | `string` |  |
 
 #### Example: Load
 
@@ -1213,17 +1243,17 @@ Create an instance: `my $transaction_detail = $client->TransactionDetail;`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `hashref` |  |
+| `amounts` | `hashref` |  |
 | `auth` | `hashref` |  |
 | `card` | `hashref` |  |
 | `customer` | `hashref` |  |
 | `description` | `string` |  |
 | `id` | `string` |  |
-| `item` | `arrayref` |  |
+| `items` | `arrayref` |  |
 | `level2` | `hashref` |  |
 | `level3` | `hashref` |  |
-| `override` | `hashref` |  |
-| `shipping_address` | `hashref` |  |
+| `overrides` | `hashref` |  |
+| `shippingAddress` | `hashref` |  |
 | `status` | `string` |  |
 | `timestamp` | `string` |  |
 | `trace` | `hashref` |  |
@@ -1274,6 +1304,8 @@ my $webhooks = $client->Webhook->list;
 ```perl
 my $webhook = $client->Webhook->create({
     'account_id' => 'example_account_id',  # string
+    'event' => 'example_event',  # string
+    'url' => 'example_url',  # string
 });
 ```
 

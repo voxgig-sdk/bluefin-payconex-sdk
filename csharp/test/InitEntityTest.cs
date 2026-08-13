@@ -35,7 +35,7 @@ public class InitEntityTest
         }
         // The basic flow consumes synthetic IDs from the fixture. In live
         // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFINPAYCONEX_TEST_INIT_ENTID JSON to run live.
+        // and 4xx; set BLUEFIN_PAYCONEX_TEST_INIT_ENTID JSON to run live.
         if (setup.SyntheticOnly)
         {
             return;
@@ -50,7 +50,7 @@ public class InitEntityTest
         initRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var initRef01DataResult = initRef01Ent.Create(initRef01Data, null);
-        initRef01Data = Helpers.ToMapAny(initRef01DataResult);
+        initRef01Data = Helpers.ToMapAny(initRef01DataResult is IEntity ce ? ce.Data() : initRef01DataResult);
         Assert.True(initRef01Data != null, "expected create result to be a map");
 
     }
@@ -98,43 +98,43 @@ public class InitEntityTest
         // live mode is on without a real override, the basic test runs
         // against synthetic IDs from the fixture and 4xx's.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
-            "BLUEFINPAYCONEX_TEST_INIT_ENTID") ?? "";
+            "BLUEFIN_PAYCONEX_TEST_INIT_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&
             entidEnvRaw.Trim().StartsWith("{");
 
         var env = TestRunner.EnvOverride(new Dictionary<string, object?>
         {
-            ["BLUEFINPAYCONEX_TEST_INIT_ENTID"] = idmap,
-            ["BLUEFINPAYCONEX_TEST_LIVE"] = "FALSE",
-            ["BLUEFINPAYCONEX_TEST_EXPLAIN"] = "FALSE",
-            ["BLUEFINPAYCONEX_APIKEY"] = "NONE",
+            ["BLUEFIN_PAYCONEX_TEST_INIT_ENTID"] = idmap,
+            ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
+            ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
+            ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
         });
 
-        var idmapResolved = Helpers.ToMapAny(env["BLUEFINPAYCONEX_TEST_INIT_ENTID"])
+        var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_INIT_ENTID"])
             ?? Helpers.ToMapAny(idmap)
             ?? new Dictionary<string, object?>();
 
-        if (Equals(env["BLUEFINPAYCONEX_TEST_LIVE"], "TRUE"))
+        if (Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE"))
         {
             var mergedOpts = StructUtils.Merge(new List<object?>
             {
                 new Dictionary<string, object?>
                 {
-                    ["apikey"] = env["BLUEFINPAYCONEX_APIKEY"],
+                    ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
                 },
                 extra,
             });
             client = new BluefinPayconexSDK(Helpers.ToMapAny(mergedOpts));
         }
 
-        var live = Equals(env["BLUEFINPAYCONEX_TEST_LIVE"], "TRUE");
+        var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
         return new EntityTestSetup
         {
             Client = client,
             Data = entityData,
             Idmap = idmapResolved,
             Env = env,
-            Explain = Equals(env["BLUEFINPAYCONEX_TEST_EXPLAIN"], "TRUE"),
+            Explain = Equals(env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"], "TRUE"),
             Live = live,
             SyntheticOnly = live && !idmapOverridden,
             Now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),

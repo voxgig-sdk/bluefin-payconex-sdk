@@ -38,19 +38,19 @@ static WebhookSetup webhook_basic_setup(const Value& extra) {
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_WEBHOOK_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_WEBHOOK_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   if (getp(idmap_resolved, "account_id").is_undef()) {
     setp(idmap_resolved, "account_id", getp(idmap_resolved, "account01"));
   }
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   WebhookSetup s;
   s.client = client;
@@ -68,6 +68,7 @@ static void webhook_entity_instance() {
   auto ent = testsdk->webhook();
   ASSERT_EQ(ent->getName(), std::string("webhook"), "entity name");
 }
+
 
 static void webhook_entity_stream() {
   // stream() runs the list op through the full pipeline and returns the
@@ -105,7 +106,7 @@ static void webhook_entity_basic() {
   if (!webhook_ref01_data.is_map()) webhook_ref01_data = vmap();
   setp(webhook_ref01_data, "account_id", getp(setup.idmap, "account01"));
   {
-    Value webhook_ref01_data_result = webhook_ref01_ent->create(Struct::clone(webhook_ref01_data), Value::undef());
+    Value webhook_ref01_data_result = webhook_ref01_ent->create(Struct::clone(webhook_ref01_data), Value::undef())->data();
     webhook_ref01_data = Helpers::toMapAny(webhook_ref01_data_result);
     if (!webhook_ref01_data.is_map()) webhook_ref01_data = vmap();
     ASSERT_TRUE(webhook_ref01_data.is_map(), "expected create result to be a map");
@@ -115,7 +116,10 @@ static void webhook_entity_basic() {
   // LIST
   Value webhook_ref01_match = vmap();
   setp(webhook_ref01_match, "account_id", getp(setup.idmap, "account01"));
-  Value webhook_ref01_list = webhook_ref01_ent->list(Struct::clone(webhook_ref01_match), Value::undef());
+  auto webhook_ref01_list_ents = webhook_ref01_ent->list(Struct::clone(webhook_ref01_match), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value webhook_ref01_list = vlist();
+  for (const auto& e : webhook_ref01_list_ents) { webhook_ref01_list.as_list()->push_back(e->data()); }
   ASSERT_TRUE(webhook_ref01_list.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(webhook_ref01_list), vmap({{"id", getp(webhook_ref01_data, "id")}}));
@@ -128,7 +132,7 @@ static void webhook_entity_basic() {
   setp(webhook_ref01_data_up0_up, "account_id", getp(setup.idmap, "account_id"));
   std::string webhook_ref01_data_up0_markval = std::string("Mark01-webhook_ref01_") + std::to_string(setup.now);
   setp(webhook_ref01_data_up0_up, "event", Value(webhook_ref01_data_up0_markval));
-  Value webhook_ref01_resdata_up0_result = webhook_ref01_ent->update(Struct::clone(webhook_ref01_data_up0_up), Value::undef());
+  Value webhook_ref01_resdata_up0_result = webhook_ref01_ent->update(Struct::clone(webhook_ref01_data_up0_up), Value::undef())->data();
   Value webhook_ref01_resdata_up0 = Helpers::toMapAny(webhook_ref01_resdata_up0_result);
   if (!webhook_ref01_resdata_up0.is_map()) webhook_ref01_resdata_up0 = vmap();
   ASSERT_TRUE(webhook_ref01_resdata_up0.is_map(), "expected update result to be a map");
@@ -137,7 +141,7 @@ static void webhook_entity_basic() {
 
   // LOAD
   Value webhook_ref01_match_dt0 = vmap({{"id", getp(webhook_ref01_data, "id")}});
-  Value webhook_ref01_data_dt0_loaded = webhook_ref01_ent->load(Struct::clone(webhook_ref01_match_dt0), Value::undef());
+  Value webhook_ref01_data_dt0_loaded = webhook_ref01_ent->load(Struct::clone(webhook_ref01_match_dt0), Value::undef())->data();
   Value webhook_ref01_data_dt0_load_result = Helpers::toMapAny(webhook_ref01_data_dt0_loaded);
   ASSERT_TRUE(webhook_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
   ASSERT_EQ_VAL(getp(webhook_ref01_data_dt0_load_result, "id"), getp(webhook_ref01_data, "id"), "expected load result id to match");
@@ -151,7 +155,10 @@ static void webhook_entity_basic() {
   // LIST
   Value webhook_ref01_match_rt0 = vmap();
   setp(webhook_ref01_match_rt0, "account_id", getp(setup.idmap, "account01"));
-  Value webhook_ref01_list_rt0 = webhook_ref01_ent->list(Struct::clone(webhook_ref01_match_rt0), Value::undef());
+  auto webhook_ref01_list_rt0_ents = webhook_ref01_ent->list(Struct::clone(webhook_ref01_match_rt0), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value webhook_ref01_list_rt0 = vlist();
+  for (const auto& e : webhook_ref01_list_rt0_ents) { webhook_ref01_list_rt0.as_list()->push_back(e->data()); }
   ASSERT_TRUE(webhook_ref01_list_rt0.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(webhook_ref01_list_rt0), vmap({{"id", getp(webhook_ref01_data, "id")}}));

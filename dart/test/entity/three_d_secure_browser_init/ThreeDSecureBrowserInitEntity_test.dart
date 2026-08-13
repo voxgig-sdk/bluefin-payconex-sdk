@@ -48,7 +48,7 @@ void tests() {
       dynamic three_d_secure_browser_init_ref01_data = setup['data']['new']['three_d_secure_browser_init']['three_d_secure_browser_init_ref01'];
       three_d_secure_browser_init_ref01_data['account_id'] = setup['idmap']['account01'];
 
-      three_d_secure_browser_init_ref01_data = await three_d_secure_browser_init_ref01_ent.create(three_d_secure_browser_init_ref01_data);
+      three_d_secure_browser_init_ref01_data = (await three_d_secure_browser_init_ref01_ent.create(three_d_secure_browser_init_ref01_data)).data();
       ok(null != three_d_secure_browser_init_ref01_data);
 
 

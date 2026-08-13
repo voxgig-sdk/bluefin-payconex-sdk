@@ -16,7 +16,7 @@ main: kit: entity: three_d_secure_status: {
       type: "`$OBJECT`"
     }
     {
-      name: "server_transaction_id"
+      name: "serverTransactionID"
       req: false
       type: "`$STRING`"
     }
@@ -26,12 +26,12 @@ main: kit: entity: three_d_secure_status: {
       type: "`$STRING`"
     }
     {
-      name: "three_d_secure"
+      name: "threeDSecure"
       req: false
       type: "`$OBJECT`"
     }
     {
-      name: "three_d_secure_id"
+      name: "threeDSecureId"
       req: false
       type: "`$STRING`"
     }

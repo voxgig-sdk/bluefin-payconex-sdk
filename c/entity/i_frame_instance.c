@@ -14,6 +14,8 @@ typedef struct i_frame_instance_entity {
   voxgig_value* data;     // Map
   voxgig_value* mtch;     // Map
   Context* entctx;
+  // Set once a successful `remove` resolves on this instance.
+  bool deleted;
 } i_frame_instance_entity;
 
 typedef void (*i_frame_instance_postdone_fn)(i_frame_instance_entity* self, Context* ctx);
@@ -24,11 +26,14 @@ static const char* i_frame_instance_get_name(Entity* e);
 static Entity* i_frame_instance_make(Entity* e);
 static voxgig_value* i_frame_instance_data(Entity* e, voxgig_value* args);
 static voxgig_value* i_frame_instance_matchv(Entity* e, voxgig_value* args);
-static voxgig_value* i_frame_instance_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* i_frame_instance_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
-static voxgig_value* i_frame_instance_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* i_frame_instance_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
-static voxgig_value* i_frame_instance_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+// Ops resolve to the ENTITY (`list` to a NULL-terminated array of them).
+static Entity* i_frame_instance_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity** i_frame_instance_list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static Entity* i_frame_instance_create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* i_frame_instance_update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err);
+static Entity* i_frame_instance_remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err);
+static void i_frame_instance_mark_deleted(Entity* e);
+static bool i_frame_instance_deleted(Entity* e);
 
 static Context* i_frame_instance_ent_ctx(i_frame_instance_entity* self) {
   return self->entctx;
@@ -250,7 +255,7 @@ static void i_frame_instance_load_postdone(i_frame_instance_entity* self, Contex
   }
 }
 
-static voxgig_value* i_frame_instance_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
+static Entity* i_frame_instance_load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err) {
   i_frame_instance_entity* self = (i_frame_instance_entity*)e;
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -260,32 +265,50 @@ static voxgig_value* i_frame_instance_load(Entity* e, voxgig_value* reqmatch, vo
   cs.data = self->data;
   cs.reqmatch = reqmatch;
   Context* ctx = make_context_util(cs, i_frame_instance_ent_ctx(self));
-  return i_frame_instance_run_op(self, ctx, i_frame_instance_load_postdone, err);
+  i_frame_instance_run_op(self, ctx, i_frame_instance_load_postdone, err);
+  if (*err) return NULL;
+
+  // The operation resolves to THIS entity: run_op has just absorbed the
+  // result into it, and the caller reaches the record through vt->data.
+  // See AGENTS.md "Entity operations return ENTITIES".
+
+  return e;
 }
 
 
-static voxgig_value* i_frame_instance_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity** i_frame_instance_list(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("list", "i_frame_instance");
   return NULL;
 }
 
-static voxgig_value* i_frame_instance_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* i_frame_instance_create(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("create", "i_frame_instance");
   return NULL;
 }
 
-static voxgig_value* i_frame_instance_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* i_frame_instance_update(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("update", "i_frame_instance");
   return NULL;
 }
 
-static voxgig_value* i_frame_instance_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
+static Entity* i_frame_instance_remove(Entity* e, voxgig_value* reqarg, voxgig_value* ctrl, PNError** err) {
   (void)e; (void)reqarg; (void)ctrl;
   *err = unsupported_op("remove", "i_frame_instance");
   return NULL;
+}
+
+// `remove` resolves to the entity, marked. The instance KEEPS the data it
+// held - a caller can still read what was deleted - but it is no longer a
+// live record.
+static void i_frame_instance_mark_deleted(Entity* e) {
+  ((i_frame_instance_entity*)e)->deleted = true;
+}
+
+static bool i_frame_instance_deleted(Entity* e) {
+  return ((i_frame_instance_entity*)e)->deleted;
 }
 
 static const EntityVT i_frame_instance_VT = {
@@ -293,6 +316,8 @@ static const EntityVT i_frame_instance_VT = {
   i_frame_instance_make,
   i_frame_instance_data,
   i_frame_instance_matchv,
+  i_frame_instance_mark_deleted,
+  i_frame_instance_deleted,
   i_frame_instance_load,
   i_frame_instance_list,
   i_frame_instance_create,

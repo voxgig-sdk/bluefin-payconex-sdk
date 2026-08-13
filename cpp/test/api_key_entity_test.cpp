@@ -38,19 +38,19 @@ static ApiKeySetup api_key_basic_setup(const Value& extra) {
   if (!idmap.is_map()) idmap = vmap();
 
   Value env = env_override(vmap({
-    {"BLUEFINPAYCONEX_TEST_API_KEY_ENTID", idmap},
-    {"BLUEFINPAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFINPAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID", idmap},
+    {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
   }));
 
-  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFINPAYCONEX_TEST_API_KEY_ENTID"));
+  Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   if (getp(idmap_resolved, "account_id").is_undef()) {
     setp(idmap_resolved, "account_id", getp(idmap_resolved, "account01"));
   }
 
-  bool live = getp(env, "BLUEFINPAYCONEX_TEST_LIVE") == Value("TRUE");
+  bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   ApiKeySetup s;
   s.client = client;
@@ -68,6 +68,7 @@ static void api_key_entity_instance() {
   auto ent = testsdk->api_key();
   ASSERT_EQ(ent->getName(), std::string("api_key"), "entity name");
 }
+
 
 static void api_key_entity_stream() {
   // stream() runs the list op through the full pipeline and returns the
@@ -105,7 +106,7 @@ static void api_key_entity_basic() {
   if (!api_key_ref01_data.is_map()) api_key_ref01_data = vmap();
   setp(api_key_ref01_data, "account_id", getp(setup.idmap, "account01"));
   {
-    Value api_key_ref01_data_result = api_key_ref01_ent->create(Struct::clone(api_key_ref01_data), Value::undef());
+    Value api_key_ref01_data_result = api_key_ref01_ent->create(Struct::clone(api_key_ref01_data), Value::undef())->data();
     api_key_ref01_data = Helpers::toMapAny(api_key_ref01_data_result);
     if (!api_key_ref01_data.is_map()) api_key_ref01_data = vmap();
     ASSERT_TRUE(api_key_ref01_data.is_map(), "expected create result to be a map");
@@ -115,7 +116,10 @@ static void api_key_entity_basic() {
   // LIST
   Value api_key_ref01_match = vmap();
   setp(api_key_ref01_match, "account_id", getp(setup.idmap, "account01"));
-  Value api_key_ref01_list = api_key_ref01_ent->list(Struct::clone(api_key_ref01_match), Value::undef());
+  auto api_key_ref01_list_ents = api_key_ref01_ent->list(Struct::clone(api_key_ref01_match), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value api_key_ref01_list = vlist();
+  for (const auto& e : api_key_ref01_list_ents) { api_key_ref01_list.as_list()->push_back(e->data()); }
   ASSERT_TRUE(api_key_ref01_list.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(api_key_ref01_list), vmap({{"id", getp(api_key_ref01_data, "id")}}));
@@ -127,17 +131,17 @@ static void api_key_entity_basic() {
   setp(api_key_ref01_data_up0_up, "id", getp(api_key_ref01_data, "id"));
   setp(api_key_ref01_data_up0_up, "account_id", getp(setup.idmap, "account_id"));
   std::string api_key_ref01_data_up0_markval = std::string("Mark01-api_key_ref01_") + std::to_string(setup.now);
-  setp(api_key_ref01_data_up0_up, "expires_at", Value(api_key_ref01_data_up0_markval));
-  Value api_key_ref01_resdata_up0_result = api_key_ref01_ent->update(Struct::clone(api_key_ref01_data_up0_up), Value::undef());
+  setp(api_key_ref01_data_up0_up, "expiresAt", Value(api_key_ref01_data_up0_markval));
+  Value api_key_ref01_resdata_up0_result = api_key_ref01_ent->update(Struct::clone(api_key_ref01_data_up0_up), Value::undef())->data();
   Value api_key_ref01_resdata_up0 = Helpers::toMapAny(api_key_ref01_resdata_up0_result);
   if (!api_key_ref01_resdata_up0.is_map()) api_key_ref01_resdata_up0 = vmap();
   ASSERT_TRUE(api_key_ref01_resdata_up0.is_map(), "expected update result to be a map");
   ASSERT_EQ_VAL(getp(api_key_ref01_resdata_up0, "id"), getp(api_key_ref01_data_up0_up, "id"), "expected update result id to match");
-  ASSERT_EQ_VAL(getp(api_key_ref01_resdata_up0, "expires_at"), Value(api_key_ref01_data_up0_markval), "expected expires_at to be updated");
+  ASSERT_EQ_VAL(getp(api_key_ref01_resdata_up0, "expiresAt"), Value(api_key_ref01_data_up0_markval), "expected expiresAt to be updated");
 
   // LOAD
   Value api_key_ref01_match_dt0 = vmap({{"id", getp(api_key_ref01_data, "id")}});
-  Value api_key_ref01_data_dt0_loaded = api_key_ref01_ent->load(Struct::clone(api_key_ref01_match_dt0), Value::undef());
+  Value api_key_ref01_data_dt0_loaded = api_key_ref01_ent->load(Struct::clone(api_key_ref01_match_dt0), Value::undef())->data();
   Value api_key_ref01_data_dt0_load_result = Helpers::toMapAny(api_key_ref01_data_dt0_loaded);
   ASSERT_TRUE(api_key_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
   ASSERT_EQ_VAL(getp(api_key_ref01_data_dt0_load_result, "id"), getp(api_key_ref01_data, "id"), "expected load result id to match");
@@ -151,7 +155,10 @@ static void api_key_entity_basic() {
   // LIST
   Value api_key_ref01_match_rt0 = vmap();
   setp(api_key_ref01_match_rt0, "account_id", getp(setup.idmap, "account01"));
-  Value api_key_ref01_list_rt0 = api_key_ref01_ent->list(Struct::clone(api_key_ref01_match_rt0), Value::undef());
+  auto api_key_ref01_list_rt0_ents = api_key_ref01_ent->list(Struct::clone(api_key_ref01_match_rt0), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value api_key_ref01_list_rt0 = vlist();
+  for (const auto& e : api_key_ref01_list_rt0_ents) { api_key_ref01_list_rt0.as_list()->push_back(e->data()); }
   ASSERT_TRUE(api_key_ref01_list_rt0.is_list(), "expected list result to be an array");
   {
     std::vector<Value> found = Struct::select(entity_list_to_data(api_key_ref01_list_rt0), vmap({{"id", getp(api_key_ref01_data, "id")}}));

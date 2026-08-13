@@ -94,6 +94,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("DELETE") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}") },
                                 .{ "parts", h.ja(&.{
@@ -153,6 +154,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("DELETE") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}") },
                                 .{ "parts", h.ja(&.{
@@ -211,28 +213,28 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("period_date") },
+                        .{ "name", h.vstr("periodDate") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(1) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("period_id") },
+                        .{ "name", h.vstr("periodId") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(2) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("response_format") },
+                        .{ "name", h.vstr("responseFormat") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(3) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("token") },
+                        .{ "name", h.vstr("tokens") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(4) },
@@ -260,6 +262,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/account-updater/payconex/subscribe") },
                                 .{ "parts", h.ja(&.{
@@ -303,14 +306,14 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("card") },
+                        .{ "name", h.vstr("cards") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(0) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("created_at") },
+                        .{ "name", h.vstr("createdAt") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(1) },
@@ -344,28 +347,28 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("most_recent_update") },
+                        .{ "name", h.vstr("mostRecentUpdate") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(5) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("period_date") },
+                        .{ "name", h.vstr("periodDate") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(6) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("period_id") },
+                        .{ "name", h.vstr("periodId") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(7) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("response_format") },
+                        .{ "name", h.vstr("responseFormat") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(8) },
@@ -374,22 +377,29 @@ pub fn make_config() Value {
                         .{ "active", h.vbool(true) },
                         .{ "name", h.vstr("token") },
                         .{ "req", h.vbool(true) },
-                        .{ "type", h.vstr("`$ARRAY`") },
+                        .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(9) },
+                    }),
+                    h.jo(&.{
+                        .{ "active", h.vbool(true) },
+                        .{ "name", h.vstr("tokens") },
+                        .{ "req", h.vbool(true) },
+                        .{ "type", h.vstr("`$ARRAY`") },
+                        .{ "index$", h.vnum(10) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
                         .{ "name", h.vstr("type") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$STRING`") },
-                        .{ "index$", h.vnum(10) },
+                        .{ "index$", h.vnum(11) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("updated_at") },
+                        .{ "name", h.vstr("updatedAt") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$STRING`") },
-                        .{ "index$", h.vnum(11) },
+                        .{ "index$", h.vnum(12) },
                     }),
                 }) },
                 .{ "name", h.vstr("account_updater_schedule_with_result") },
@@ -414,6 +424,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/account-updater/pan/subscribe") },
                                 .{ "parts", h.ja(&.{
@@ -457,6 +468,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe") },
                                 .{ "parts", h.ja(&.{
@@ -517,6 +529,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results") },
                                 .{ "parts", h.ja(&.{
@@ -567,7 +580,7 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("created_at") },
+                        .{ "name", h.vstr("createdAt") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(0) },
@@ -588,42 +601,42 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("period_date") },
+                        .{ "name", h.vstr("periodDate") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(3) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("period_id") },
+                        .{ "name", h.vstr("periodId") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(4) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("record") },
+                        .{ "name", h.vstr("records") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(5) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("response_format") },
+                        .{ "name", h.vstr("responseFormat") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(6) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("template_ref") },
+                        .{ "name", h.vstr("templateRef") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(7) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("updated_at") },
+                        .{ "name", h.vstr("updatedAt") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(8) },
@@ -661,6 +674,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan") },
                                 .{ "parts", h.ja(&.{
@@ -717,6 +731,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex") },
                                 .{ "parts", h.ja(&.{
@@ -773,6 +788,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex") },
                                 .{ "parts", h.ja(&.{
@@ -836,6 +852,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}") },
                                 .{ "parts", h.ja(&.{
@@ -898,6 +915,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("PATCH") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}") },
                                 .{ "parts", h.ja(&.{
@@ -944,7 +962,7 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("account_updater_schedule_record_id") },
+                        .{ "name", h.vstr("accountUpdaterScheduleRecordId") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(0) },
@@ -965,35 +983,35 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("new_expiry") },
+                        .{ "name", h.vstr("newExpiry") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(3) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("new_token") },
+                        .{ "name", h.vstr("newToken") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(4) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("old_expiry") },
+                        .{ "name", h.vstr("oldExpiry") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(5) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("old_token") },
+                        .{ "name", h.vstr("oldToken") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(6) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("recurring_schedule") },
+                        .{ "name", h.vstr("recurringSchedules") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(7) },
@@ -1007,14 +1025,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("update_id") },
+                        .{ "name", h.vstr("updateId") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(9) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("updated_at") },
+                        .{ "name", h.vstr("updatedAt") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(10) },
@@ -1052,6 +1070,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{account}/account-updater/updates/{updateId}") },
                                 .{ "parts", h.ja(&.{
@@ -1097,7 +1116,7 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("account") },
+                        .{ "name", h.vstr("accounts") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(0) },
@@ -1111,14 +1130,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("expires_at") },
+                        .{ "name", h.vstr("expiresAt") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(2) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("expires_in") },
+                        .{ "name", h.vstr("expiresIn") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(3) },
@@ -1145,14 +1164,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("method") },
+                        .{ "name", h.vstr("methods") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(6) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("scope") },
+                        .{ "name", h.vstr("scopes") },
                         .{ "op", h.jo(&.{
                             .{ "create", h.jo(&.{
                                 .{ "req", h.vbool(true) },
@@ -1193,6 +1212,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/api-keys") },
                                 .{ "parts", h.ja(&.{
@@ -1270,6 +1290,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/api-keys") },
                                 .{ "parts", h.ja(&.{
@@ -1331,6 +1352,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/api-keys/{resourceId}") },
                                 .{ "parts", h.ja(&.{
@@ -1392,6 +1414,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("DELETE") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/api-keys/{resourceId}") },
                                 .{ "parts", h.ja(&.{
@@ -1453,6 +1476,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("PATCH") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/api-keys/{resourceId}") },
                                 .{ "parts", h.ja(&.{
@@ -1497,14 +1521,14 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("domain") },
+                        .{ "name", h.vstr("domains") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(0) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("merchant_url") },
+                        .{ "name", h.vstr("merchantUrl") },
                         .{ "op", h.jo(&.{
                             .{ "create", h.jo(&.{
                                 .{ "req", h.vbool(false) },
@@ -1517,14 +1541,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("partner_merchant_name") },
+                        .{ "name", h.vstr("partnerMerchantName") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(2) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("payconex_account_id") },
+                        .{ "name", h.vstr("payconexAccountId") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(3) },
@@ -1551,6 +1575,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/applePay/enrollment") },
                                 .{ "parts", h.ja(&.{
@@ -1599,6 +1624,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/applePay/enrollment") },
                                 .{ "parts", h.ja(&.{
@@ -1641,80 +1667,87 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("display_name") },
+                        .{ "name", h.vstr("displayName") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(0) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("domain_name") },
+                        .{ "name", h.vstr("display_name") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(1) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("epoch_timestamp") },
+                        .{ "name", h.vstr("domainName") },
                         .{ "req", h.vbool(false) },
-                        .{ "type", h.vstr("`$INTEGER`") },
+                        .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(2) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("expires_at") },
+                        .{ "name", h.vstr("epochTimestamp") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$INTEGER`") },
                         .{ "index$", h.vnum(3) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("merchant_identifier") },
+                        .{ "name", h.vstr("expiresAt") },
                         .{ "req", h.vbool(false) },
-                        .{ "type", h.vstr("`$STRING`") },
+                        .{ "type", h.vstr("`$INTEGER`") },
                         .{ "index$", h.vnum(4) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("merchant_session_identifier") },
+                        .{ "name", h.vstr("merchantIdentifier") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(5) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("nonce") },
+                        .{ "name", h.vstr("merchantSessionIdentifier") },
                         .{ "req", h.vbool(false) },
-                        .{ "type", h.vstr("`$INTEGER`") },
+                        .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(6) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("operational_analytics_identifier") },
+                        .{ "name", h.vstr("nonce") },
+                        .{ "req", h.vbool(false) },
+                        .{ "type", h.vstr("`$INTEGER`") },
+                        .{ "index$", h.vnum(7) },
+                    }),
+                    h.jo(&.{
+                        .{ "active", h.vbool(true) },
+                        .{ "name", h.vstr("operationalAnalyticsIdentifier") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
-                        .{ "index$", h.vnum(7) },
+                        .{ "index$", h.vnum(8) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
                         .{ "name", h.vstr("referrer") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$STRING`") },
-                        .{ "index$", h.vnum(8) },
+                        .{ "index$", h.vnum(9) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("retry") },
+                        .{ "name", h.vstr("retries") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$INTEGER`") },
-                        .{ "index$", h.vnum(9) },
+                        .{ "index$", h.vnum(10) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
                         .{ "name", h.vstr("signature") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
-                        .{ "index$", h.vnum(10) },
+                        .{ "index$", h.vnum(11) },
                     }),
                 }) },
                 .{ "name", h.vstr("apple_pay_session") },
@@ -1738,6 +1771,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/applePay/session") },
                                 .{ "parts", h.ja(&.{
@@ -1836,6 +1870,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/dynamic_descriptors") },
                                 .{ "parts", h.ja(&.{
@@ -1913,6 +1948,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/dynamic_descriptors") },
                                 .{ "parts", h.ja(&.{
@@ -1974,6 +2010,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/dynamic_descriptors/{id}") },
                                 .{ "parts", h.ja(&.{
@@ -2034,6 +2071,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("DELETE") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/dynamic_descriptors/{id}") },
                                 .{ "parts", h.ja(&.{
@@ -2094,6 +2132,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("PATCH") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/dynamic_descriptors/{id}") },
                                 .{ "parts", h.ja(&.{
@@ -2158,7 +2197,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("initialize_transaction") },
+                        .{ "name", h.vstr("initializeTransaction") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$BOOLEAN`") },
                         .{ "index$", h.vnum(3) },
@@ -2193,7 +2232,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("token") },
+                        .{ "name", h.vstr("tokens") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(8) },
@@ -2231,6 +2270,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init") },
                                 .{ "parts", h.ja(&.{
@@ -2318,6 +2358,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}") },
                                 .{ "parts", h.ja(&.{
@@ -2367,14 +2408,14 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("ach_setting") },
+                        .{ "name", h.vstr("achSettings") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(0) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("allowed_parent_domain") },
+                        .{ "name", h.vstr("allowedParentDomains") },
                         .{ "op", h.jo(&.{
                             .{ "list", h.jo(&.{
                                 .{ "req", h.vbool(false) },
@@ -2391,7 +2432,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("allowed_payment_method") },
+                        .{ "name", h.vstr("allowedPaymentMethods") },
                         .{ "op", h.jo(&.{
                             .{ "list", h.jo(&.{
                                 .{ "req", h.vbool(false) },
@@ -2408,14 +2449,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("card_setting") },
+                        .{ "name", h.vstr("cardSettings") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(3) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("click_to_pay_setting") },
+                        .{ "name", h.vstr("clickToPaySettings") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(4) },
@@ -2488,6 +2529,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payment-iframe") },
                                 .{ "parts", h.ja(&.{
@@ -2536,6 +2578,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payment-iframe") },
                                 .{ "parts", h.ja(&.{
@@ -2594,6 +2637,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}") },
                                 .{ "parts", h.ja(&.{
@@ -2655,6 +2699,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("PATCH") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}") },
                                 .{ "parts", h.ja(&.{
@@ -2717,7 +2762,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("item") },
+                        .{ "name", h.vstr("items") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(2) },
@@ -2738,7 +2783,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("shipping_address") },
+                        .{ "name", h.vstr("shippingAddress") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(5) },
@@ -2773,6 +2818,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payments/init") },
                                 .{ "parts", h.ja(&.{
@@ -2858,6 +2904,7 @@ pub fn make_config() Value {
                             h.jo(&.{
                                 .{ "active", h.vbool(true) },
                                 .{ "args", h.omap() },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/api-key-scopes") },
                                 .{ "parts", h.ja(&.{
@@ -2914,6 +2961,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("DELETE") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}") },
                                 .{ "parts", h.ja(&.{
@@ -2972,16 +3020,16 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("challenge") },
+                        .{ "name", h.vstr("customer") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(2) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("customer") },
+                        .{ "name", h.vstr("form") },
                         .{ "req", h.vbool(false) },
-                        .{ "type", h.vstr("`$OBJECT`") },
+                        .{ "type", h.vstr("`$ANY`") },
                         .{ "index$", h.vnum(3) },
                     }),
                     h.jo(&.{
@@ -2993,44 +3041,44 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("server_transaction_id") },
+                        .{ "name", h.vstr("responseCode") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(5) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("shipping") },
-                        .{ "req", h.vbool(true) },
-                        .{ "type", h.vstr("`$OBJECT`") },
+                        .{ "name", h.vstr("responseMessage") },
+                        .{ "req", h.vbool(false) },
+                        .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(6) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("status") },
-                        .{ "req", h.vbool(false) },
-                        .{ "type", h.vstr("`$STRING`") },
+                        .{ "name", h.vstr("shipping") },
+                        .{ "req", h.vbool(true) },
+                        .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(7) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("three_d_secure_challenge_indicator") },
+                        .{ "name", h.vstr("threeDSecureChallengeIndicator") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(8) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("three_d_secure_id") },
+                        .{ "name", h.vstr("trace") },
                         .{ "req", h.vbool(false) },
-                        .{ "type", h.vstr("`$STRING`") },
+                        .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(9) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("trace") },
+                        .{ "name", h.vstr("transactionID") },
                         .{ "req", h.vbool(false) },
-                        .{ "type", h.vstr("`$OBJECT`") },
+                        .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(10) },
                     }),
                 }) },
@@ -3066,6 +3114,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate") },
                                 .{ "parts", h.ja(&.{
@@ -3112,14 +3161,14 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("acs_result_url") },
+                        .{ "name", h.vstr("acsResultUrl") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(0) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("acs_url") },
+                        .{ "name", h.vstr("acsUrl") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(1) },
@@ -3147,14 +3196,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("payment_details_reference") },
+                        .{ "name", h.vstr("paymentDetailsReference") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(5) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("server_transaction_id") },
+                        .{ "name", h.vstr("serverTransactionID") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(6) },
@@ -3168,14 +3217,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("three_d_secure_data") },
+                        .{ "name", h.vstr("threeDSecureData") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(8) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("three_d_secure_id") },
+                        .{ "name", h.vstr("threeDSecureId") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(9) },
@@ -3203,6 +3252,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/3DS/init-card-details") },
                                 .{ "parts", h.ja(&.{
@@ -3259,7 +3309,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("server_transaction_id") },
+                        .{ "name", h.vstr("serverTransactionID") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(2) },
@@ -3273,14 +3323,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("three_d_secure") },
+                        .{ "name", h.vstr("threeDSecure") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(4) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("three_d_secure_id") },
+                        .{ "name", h.vstr("threeDSecureId") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$STRING`") },
                         .{ "index$", h.vnum(5) },
@@ -3318,6 +3368,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/3DS/{resourceId}/status") },
                                 .{ "parts", h.ja(&.{
@@ -3364,7 +3415,7 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("amount") },
+                        .{ "name", h.vstr("amounts") },
                         .{ "req", h.vbool(true) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(0) },
@@ -3406,7 +3457,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("item") },
+                        .{ "name", h.vstr("items") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$ARRAY`") },
                         .{ "index$", h.vnum(6) },
@@ -3427,14 +3478,14 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("override") },
+                        .{ "name", h.vstr("overrides") },
                         .{ "req", h.vbool(false) },
                         .{ "type", h.vstr("`$OBJECT`") },
                         .{ "index$", h.vnum(9) },
                     }),
                     h.jo(&.{
                         .{ "active", h.vbool(true) },
-                        .{ "name", h.vstr("shipping_address") },
+                        .{ "name", h.vstr("shippingAddress") },
                         .{ "op", h.jo(&.{
                             .{ "update", h.jo(&.{
                                 .{ "req", h.vbool(false) },
@@ -3499,6 +3550,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payments/{transactionId}") },
                                 .{ "parts", h.ja(&.{
@@ -3560,6 +3612,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("PATCH") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/payments/{transactionId}") },
                                 .{ "parts", h.ja(&.{
@@ -3647,6 +3700,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("POST") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/webhooks") },
                                 .{ "parts", h.ja(&.{
@@ -3695,6 +3749,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/webhooks") },
                                 .{ "parts", h.ja(&.{
@@ -3753,6 +3808,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("GET") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/webhooks/{webhookID}") },
                                 .{ "parts", h.ja(&.{
@@ -3814,6 +3870,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("DELETE") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/webhooks/{webhookID}") },
                                 .{ "parts", h.ja(&.{
@@ -3875,6 +3932,7 @@ pub fn make_config() Value {
                                         }),
                                     }) },
                                 }) },
+                                .{ "kind", h.vstr("http") },
                                 .{ "method", h.vstr("PATCH") },
                                 .{ "orig", h.vstr("/api/v4/accounts/{accountId}/webhooks/{webhookID}") },
                                 .{ "parts", h.ja(&.{

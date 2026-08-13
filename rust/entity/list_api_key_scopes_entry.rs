@@ -24,6 +24,8 @@ pub struct ListApiKeyScopesEntryEntity {
     data: RefCell<Value>,
     mtch: RefCell<Value>,
     entctx: RefCell<Option<Rc<Context>>>,
+    // Set once a successful `remove` resolves on this instance.
+    deleted: RefCell<bool>,
 }
 
 impl ListApiKeyScopesEntryEntity {
@@ -46,6 +48,7 @@ impl ListApiKeyScopesEntryEntity {
             data: RefCell::new(Value::empty_map()),
             mtch: RefCell::new(Value::empty_map()),
             entctx: RefCell::new(None),
+            deleted: RefCell::new(false),
         });
 
         let entctx = e.utility.make_context(
@@ -71,6 +74,10 @@ impl ListApiKeyScopesEntryEntity {
             .expect("entity context not initialised")
     }
 
+    // Runs the pipeline and returns the terminal result VALUE. The entity
+    // contract lives one level up, in the op methods below: they call this,
+    // then hand back the entity (see AGENTS.md). It is split that way because
+    // `Value` is a closed data union that cannot carry an entity.
     fn run_op(
         &self,
         ctx: &Rc<Context>,
@@ -226,6 +233,17 @@ impl Entity for ListApiKeyScopesEntryEntity {
         self.name.clone()
     }
 
+    // `remove` resolves to the entity, marked. The instance KEEPS the data
+    // it held — a caller can still read what was deleted — but it is no
+    // longer a live record.
+    fn mark_deleted(&self) {
+        *self.deleted.borrow_mut() = true;
+    }
+
+    fn deleted(&self) -> bool {
+        *self.deleted.borrow()
+    }
+
     fn make(&self) -> Rc<dyn Entity> {
         let opts = Value::empty_map();
         if let Value::Map(m) = &self.entopts {
@@ -270,12 +288,12 @@ impl Entity for ListApiKeyScopesEntryEntity {
 }
 
 impl BluefinPayconexEntity for ListApiKeyScopesEntryEntity {
-    fn load(&self, _reqmatch: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn load(self: &Rc<Self>, _reqmatch: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("load", &self.name))
     }
 
 
-    fn list(&self, reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn list(self: &Rc<Self>, reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError> {
         let ctx = self.utility.make_context(
             CtxSpec {
                 opname: Some("list".to_string()),
@@ -288,26 +306,43 @@ impl BluefinPayconexEntity for ListApiKeyScopesEntryEntity {
             Some(&self.ent_ctx()),
         );
     
-        self.run_op(&ctx, &|ctx| {
+        let out = self.run_op(&ctx, &|ctx| {
             if let Some(result) = ctx.result.borrow().clone() {
                 let resmatch = result.borrow().resmatch.clone();
                 if let Value::Map(_) = resmatch {
                     *self.mtch.borrow_mut() = resmatch;
                 }
             }
-        })
+        })?;
+    
+        // `list` resolves to one ENTITY per record. makeResult cannot build them
+        // here — it works in `Value`, which is a closed data union with no slot
+        // for an entity — so the op does, mirroring what the dynamic targets get
+        // from makeResult. See AGENTS.md "Entity operations return ENTITIES".
+        let mut items: Vec<Rc<Self>> = Vec::new();
+        if let Value::List(list) = &out {
+            for entry in list.borrow().iter() {
+                let ent = ListApiKeyScopesEntryEntity::new(&self.client, vs::clone(&self.entopts));
+                if let Value::Map(_) = entry {
+                    ent.data(Some(entry));
+                }
+                items.push(ent);
+            }
+        }
+    
+        Ok(items)
     }
     
 
-    fn create(&self, _reqdata: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn create(self: &Rc<Self>, _reqdata: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("create", &self.name))
     }
 
-    fn update(&self, _reqdata: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn update(self: &Rc<Self>, _reqdata: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("update", &self.name))
     }
 
-    fn remove(&self, _reqmatch: Value, _ctrl: Value) -> Result<Value, BluefinPayconexError> {
+    fn remove(self: &Rc<Self>, _reqmatch: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("remove", &self.name))
     }
 }

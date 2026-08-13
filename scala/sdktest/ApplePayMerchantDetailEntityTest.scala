@@ -39,7 +39,7 @@ object ApplePayMerchantDetailEntityTest {
           Struct.getpath(entityData, "new.apple_pay_merchant_detail"), "apple_pay_merchant_detail_ref01"))
       applePayMerchantDetailRef01Data.put("account_id", idmap.get("account01"))
       val applePayMerchantDetailRef01DataResult = applePayMerchantDetailRef01Ent.create(applePayMerchantDetailRef01Data, null)
-      applePayMerchantDetailRef01Data = Helpers.toMapAny(applePayMerchantDetailRef01DataResult)
+      applePayMerchantDetailRef01Data = Helpers.toMapAny(applePayMerchantDetailRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("apple_pay_merchant_detail.create.map", applePayMerchantDetailRef01Data != null, "expected create result to be a map")
 
       // LIST

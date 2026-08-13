@@ -47,7 +47,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
     // The basic flow consumes synthetic IDs from the fixture. In live mode
     // without an *_ENTID env override, those IDs hit the live API and 4xx.
     Assumptions.assumeFalse(setup.syntheticOnly,
-        "live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live");
+        "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live");
     BluefinPayconexSDK client = setup.client;
 
     // CREATE
@@ -58,7 +58,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
     accountUpdaterSubscriptionWithResultRef01Data.put("subscription_id", setup.idmap.get("subscription01"));
 
     Object accountUpdaterSubscriptionWithResultRef01DataResult = accountUpdaterSubscriptionWithResultRef01Ent.create(accountUpdaterSubscriptionWithResultRef01Data, null);
-    accountUpdaterSubscriptionWithResultRef01Data = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataResult);
+    accountUpdaterSubscriptionWithResultRef01Data = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataResult instanceof SdkEntity ? ((SdkEntity) accountUpdaterSubscriptionWithResultRef01DataResult).data() : accountUpdaterSubscriptionWithResultRef01DataResult);
     assertNotNull(accountUpdaterSubscriptionWithResultRef01Data, "expected create result to be a map");
     assertNotNull(accountUpdaterSubscriptionWithResultRef01Data.get("id"), "expected created entity to have an id");
 
@@ -67,12 +67,12 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
     accountUpdaterSubscriptionWithResultRef01DataUp0Up.put("id", accountUpdaterSubscriptionWithResultRef01Data.get("id"));
     accountUpdaterSubscriptionWithResultRef01DataUp0Up.put("account_id", setup.idmap.get("account_id"));
 
-    String accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name = "created_at";
+    String accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name = "createdAt";
     String accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value = "Mark01-account_updater_subscription_with_result_ref01_" + setup.now;
     accountUpdaterSubscriptionWithResultRef01DataUp0Up.put(accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name, accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value);
 
     Object accountUpdaterSubscriptionWithResultRef01ResdataUp0Result = accountUpdaterSubscriptionWithResultRef01Ent.update(accountUpdaterSubscriptionWithResultRef01DataUp0Up, null);
-    Map<String, Object> accountUpdaterSubscriptionWithResultRef01ResdataUp0 = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01ResdataUp0Result);
+    Map<String, Object> accountUpdaterSubscriptionWithResultRef01ResdataUp0 = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01ResdataUp0Result instanceof SdkEntity ? ((SdkEntity) accountUpdaterSubscriptionWithResultRef01ResdataUp0Result).data() : accountUpdaterSubscriptionWithResultRef01ResdataUp0Result);
     assertNotNull(accountUpdaterSubscriptionWithResultRef01ResdataUp0, "expected update result to be a map");
     assertEquals(accountUpdaterSubscriptionWithResultRef01DataUp0Up.get("id"), accountUpdaterSubscriptionWithResultRef01ResdataUp0.get("id"),
         "expected update result id to match");
@@ -83,7 +83,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
     Map<String, Object> accountUpdaterSubscriptionWithResultRef01MatchDt0 = new LinkedHashMap<>();
     accountUpdaterSubscriptionWithResultRef01MatchDt0.put("id", accountUpdaterSubscriptionWithResultRef01Data.get("id"));
     Object accountUpdaterSubscriptionWithResultRef01DataDt0Loaded = accountUpdaterSubscriptionWithResultRef01Ent.load(accountUpdaterSubscriptionWithResultRef01MatchDt0, null);
-    Map<String, Object> accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataDt0Loaded);
+    Map<String, Object> accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult = Helpers.toMapAny(accountUpdaterSubscriptionWithResultRef01DataDt0Loaded instanceof SdkEntity ? ((SdkEntity) accountUpdaterSubscriptionWithResultRef01DataDt0Loaded).data() : accountUpdaterSubscriptionWithResultRef01DataDt0Loaded);
     assertNotNull(accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult, "expected load result to be a map");
     assertEquals(accountUpdaterSubscriptionWithResultRef01Data.get("id"), accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult.get("id"),
         "expected load result id to match");
@@ -129,18 +129,18 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
     // mode is on without a real override, the basic test runs against
     // synthetic IDs from the fixture and 4xx's. Surface this so the test
     // can skip.
-    String entidEnvRaw = RunnerSupport.getenv("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
+    String entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
     boolean idmapOverridden = entidEnvRaw != null
         && entidEnvRaw.trim().startsWith("{");
 
     Map<String, Object> envm = new LinkedHashMap<>();
-    envm.put("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID", idmap);
-    envm.put("BLUEFINPAYCONEX_TEST_LIVE", "FALSE");
-    envm.put("BLUEFINPAYCONEX_TEST_EXPLAIN", "FALSE");
-    envm.put("BLUEFINPAYCONEX_APIKEY", "NONE");
+    envm.put("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID", idmap);
+    envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
+    envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
+    envm.put("BLUEFIN_PAYCONEX_APIKEY", "NONE");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
-    Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFINPAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"));
+    Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"));
     if (idmapResolved == null) {
       idmapResolved = Helpers.toMapAny(idmap);
     }
@@ -149,10 +149,10 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
       idmapResolved.put("account_id", idmapResolved.get("account01"));
     }
 
-    boolean live = "TRUE".equals(env.get("BLUEFINPAYCONEX_TEST_LIVE"));
+    boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));
     if (live) {
       Map<String, Object> liveOpts = new LinkedHashMap<>();
-      liveOpts.put("apikey", env.get("BLUEFINPAYCONEX_APIKEY"));
+      liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
       Object mergedOpts = Struct.merge(Struct.jt(liveOpts, extra));
       client = new BluefinPayconexSDK(Helpers.toMapAny(mergedOpts));
     }
@@ -162,7 +162,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
     setup.data = entityData;
     setup.idmap = idmapResolved;
     setup.env = env;
-    setup.explain = "TRUE".equals(env.get("BLUEFINPAYCONEX_TEST_EXPLAIN"));
+    setup.explain = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_EXPLAIN"));
     setup.live = live;
     setup.syntheticOnly = live && !idmapOverridden;
     setup.now = System.currentTimeMillis();

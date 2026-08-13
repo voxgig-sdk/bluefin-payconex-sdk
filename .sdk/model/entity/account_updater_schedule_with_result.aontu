@@ -6,12 +6,12 @@ main: kit: entity: account_updater_schedule_with_result: {
 
   fields: [
     {
-      name: "card"
+      name: "cards"
       req: true
       type: "`$ARRAY`"
     }
     {
-      name: "created_at"
+      name: "createdAt"
       req: true
       type: "`$STRING`"
     }
@@ -37,27 +37,32 @@ main: kit: entity: account_updater_schedule_with_result: {
       type: "`$STRING`"
     }
     {
-      name: "most_recent_update"
+      name: "mostRecentUpdate"
       req: false
       type: "`$OBJECT`"
     }
     {
-      name: "period_date"
+      name: "periodDate"
       req: false
       type: "`$STRING`"
     }
     {
-      name: "period_id"
+      name: "periodId"
       req: true
       type: "`$STRING`"
     }
     {
-      name: "response_format"
+      name: "responseFormat"
       req: false
       type: "`$STRING`"
     }
     {
       name: "token"
+      req: true
+      type: "`$STRING`"
+    }
+    {
+      name: "tokens"
       req: true
       type: "`$ARRAY`"
     }
@@ -67,7 +72,7 @@ main: kit: entity: account_updater_schedule_with_result: {
       type: "`$STRING`"
     }
     {
-      name: "updated_at"
+      name: "updatedAt"
       req: true
       type: "`$STRING`"
     }

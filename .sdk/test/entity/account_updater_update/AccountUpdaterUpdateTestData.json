@@ -2,45 +2,45 @@
   "existing": {
     "account_updater_update": {
       "ACCOUNT_UPDATER_UPDATE00": {
-        "account_updater_schedule_record_id": "ACCOUNT_UPDATER_SCHEDULE_RECORD01",
+        "accountUpdaterScheduleRecordId": "s6e",
         "format": "s6f",
         "id": "ACCOUNT_UPDATER_UPDATE00",
-        "new_expiry": "s71",
-        "new_token": "s72",
-        "old_expiry": "s73",
-        "old_token": "s74",
-        "recurring_schedule": [],
+        "newExpiry": "s71",
+        "newToken": "s72",
+        "oldExpiry": "s73",
+        "oldToken": "s74",
+        "recurringSchedules": [],
         "status": "s76",
-        "update_id": "UPDATE01",
-        "updated_at": "s78",
+        "updateId": "s77",
+        "updatedAt": "s78",
         "account_id": "ACCOUNT01"
       },
       "ACCOUNT_UPDATER_UPDATE01": {
-        "account_updater_schedule_record_id": "ACCOUNT_UPDATER_SCHEDULE_RECORD01",
+        "accountUpdaterScheduleRecordId": "sdc",
         "format": "sdd",
         "id": "ACCOUNT_UPDATER_UPDATE01",
-        "new_expiry": "sdf",
-        "new_token": "se0",
-        "old_expiry": "se1",
-        "old_token": "se2",
-        "recurring_schedule": [],
+        "newExpiry": "sdf",
+        "newToken": "se0",
+        "oldExpiry": "se1",
+        "oldToken": "se2",
+        "recurringSchedules": [],
         "status": "se4",
-        "update_id": "UPDATE01",
-        "updated_at": "se6",
+        "updateId": "se5",
+        "updatedAt": "se6",
         "account_id": "ACCOUNT01"
       },
       "ACCOUNT_UPDATER_UPDATE02": {
-        "account_updater_schedule_record_id": "ACCOUNT_UPDATER_SCHEDULE_RECORD01",
+        "accountUpdaterScheduleRecordId": "s14a",
         "format": "s14b",
         "id": "ACCOUNT_UPDATER_UPDATE02",
-        "new_expiry": "s14d",
-        "new_token": "s14e",
-        "old_expiry": "s14f",
-        "old_token": "s150",
-        "recurring_schedule": [],
+        "newExpiry": "s14d",
+        "newToken": "s14e",
+        "oldExpiry": "s14f",
+        "oldToken": "s150",
+        "recurringSchedules": [],
         "status": "s152",
-        "update_id": "UPDATE01",
-        "updated_at": "s154",
+        "updateId": "s153",
+        "updatedAt": "s154",
         "account_id": "ACCOUNT01"
       }
     }
@@ -48,16 +48,16 @@
   "new": {
     "account_updater_update": {
       "account_updater_update_ref01": {
-        "account_updater_schedule_record_id": "ACCOUNT_UPDATER_SCHEDULE_RECORD01",
+        "accountUpdaterScheduleRecordId": "s1b8",
         "format": "s1b9",
-        "new_expiry": "s1bb",
-        "new_token": "s1bc",
-        "old_expiry": "s1bd",
-        "old_token": "s1be",
-        "recurring_schedule": [],
+        "newExpiry": "s1bb",
+        "newToken": "s1bc",
+        "oldExpiry": "s1bd",
+        "oldToken": "s1be",
+        "recurringSchedules": [],
         "status": "s1c0",
-        "update_id": "UPDATE01",
-        "updated_at": "s1c2"
+        "updateId": "s1c1",
+        "updatedAt": "s1c2"
       }
     }
   }

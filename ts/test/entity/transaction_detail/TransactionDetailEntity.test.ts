@@ -26,8 +26,8 @@ import {
 describe('TransactionDetailEntity', async () => {
 
   // Per-test live pacing. Delay is read from sdk-test-control.json's
-  // `test.live.delayMs`; only sleeps when BLUEFINPAYCONEX_TEST_LIVE=TRUE.
-  afterEach(liveDelay('BLUEFINPAYCONEX_TEST_LIVE'))
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('instance', async () => {
     const testsdk = BluefinPayconexSDK.test()
@@ -68,7 +68,7 @@ describe('TransactionDetailEntity', async () => {
     const transaction_detail_ref01_markdef_up0 = { name: 'description', value: 'Mark01-transaction_detail_ref01_' + setup.now }
     ;(transaction_detail_ref01_data_up0 as any)[transaction_detail_ref01_markdef_up0.name] = transaction_detail_ref01_markdef_up0.value
 
-    const transaction_detail_ref01_resdata_up0 = await transaction_detail_ref01_ent.update(transaction_detail_ref01_data_up0)
+    const transaction_detail_ref01_resdata_up0 = (await transaction_detail_ref01_ent.update(transaction_detail_ref01_data_up0)).data()
     assert(transaction_detail_ref01_resdata_up0.id === transaction_detail_ref01_data_up0.id)
 
     assert((transaction_detail_ref01_resdata_up0 as any)[transaction_detail_ref01_markdef_up0.name] === transaction_detail_ref01_markdef_up0.value)
@@ -77,7 +77,7 @@ describe('TransactionDetailEntity', async () => {
     // LOAD
     const transaction_detail_ref01_match_dt0: any = {}
     transaction_detail_ref01_match_dt0.id = transaction_detail_ref01_data.id
-    const transaction_detail_ref01_data_dt0 = await transaction_detail_ref01_ent.load(transaction_detail_ref01_match_dt0)
+    const transaction_detail_ref01_data_dt0 = (await transaction_detail_ref01_ent.load(transaction_detail_ref01_match_dt0)).data()
     assert(transaction_detail_ref01_data_dt0.id === transaction_detail_ref01_data.id)
 
 

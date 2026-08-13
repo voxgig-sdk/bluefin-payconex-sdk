@@ -81,7 +81,7 @@ fn list_api_key_scopes_entry_entity_basic() {
     // The basic flow consumes synthetic IDs from the fixture. In live mode
     // without an *_ENTID env override, those IDs hit the live API and 4xx.
     if setup.synthetic_only {
-        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID JSON to run live");
+        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID JSON to run live");
         return;
     }
     let client = setup.client.clone();
@@ -100,10 +100,9 @@ fn list_api_key_scopes_entry_entity_basic() {
     let list_api_key_scopes_entry_ref01_list = list_api_key_scopes_entry_ref01_ent
         .list(list_api_key_scopes_entry_ref01_match.clone(), Value::Noval)
         .expect("list failed");
-    assert!(
-        matches!(list_api_key_scopes_entry_ref01_list, Value::List(_)),
-        "expected list result to be an array"
-    );
+    // list resolves to one ENTITY per record; the flow asserts on the
+    // records, so map each through data().
+    let list_api_key_scopes_entry_ref01_list = ja(list_api_key_scopes_entry_ref01_list.iter().map(|e| e.data(None)).collect::<Vec<Value>>());
 
 }
 
@@ -151,27 +150,27 @@ fn list_api_key_scopes_entry_basic_setup(extra: Value) -> EntityTestSetup {
     // Detect ENTID env override before env_override consumes it. When live
     // mode is on without a real override, the basic test runs against
     // synthetic IDs from the fixture and 4xx's.
-    let entid_env_raw = std::env::var("BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID").unwrap_or_default();
+    let entid_env_raw = std::env::var("BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID").unwrap_or_default();
     let idmap_overridden =
         !entid_env_raw.trim().is_empty() && entid_env_raw.trim().starts_with('{');
 
     let env = env_override(jo(vec![
-        ("BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID", idmap.clone()),
-        ("BLUEFINPAYCONEX_TEST_LIVE", Value::str("FALSE")),
-        ("BLUEFINPAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
-        ("BLUEFINPAYCONEX_APIKEY", Value::str("NONE")),
+        ("BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID", idmap.clone()),
+        ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
+        ("BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
+        ("BLUEFIN_PAYCONEX_APIKEY", Value::str("NONE")),
     ]));
 
-    let idmap_resolved = match to_map(&getp(&env, "BLUEFINPAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID")) {
+    let idmap_resolved = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID")) {
         Value::Map(m) => Value::Map(m),
         _ => to_map(&idmap),
     };
 
-    let live = getp(&env, "BLUEFINPAYCONEX_TEST_LIVE") == Value::str("TRUE");
+    let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
 
     let client = if live {
         let merged = vs::merge(
-            &ja(vec![jo(vec![("apikey", getp(&env, "BLUEFINPAYCONEX_APIKEY"))]), extra]),
+            &ja(vec![jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]), extra]),
             None,
         );
         BluefinPayconexSDK::new(to_map(&merged))
@@ -184,7 +183,7 @@ fn list_api_key_scopes_entry_basic_setup(extra: Value) -> EntityTestSetup {
         data: entity_data,
         idmap: idmap_resolved,
         env: env.clone(),
-        explain: getp(&env, "BLUEFINPAYCONEX_TEST_EXPLAIN") == Value::str("TRUE"),
+        explain: getp(&env, "BLUEFIN_PAYCONEX_TEST_EXPLAIN") == Value::str("TRUE"),
         live,
         synthetic_only: live && !idmap_overridden,
         now: now_ms(),

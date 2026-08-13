@@ -223,10 +223,10 @@ val accountUpdaterSchedule = client.accountUpdaterSchedule(null)
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | `java.lang.Boolean` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `java.util.List[Object]` | Yes |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `tokens` | `java.util.List[Object]` | Yes |  |
 
 ### Operations
 
@@ -236,7 +236,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.accountUpdaterSchedule(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "periodId", "example_periodId",  // String
+    "tokens", java.util.List.of()  // java.util.List[Object]
 ), null)
 ```
 
@@ -271,35 +273,37 @@ val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(n
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | `java.util.List[Object]` | Yes |  |
-| `created_at` | `String` | Yes |  |
+| `cards` | `java.util.List[Object]` | Yes |  |
+| `createdAt` | `String` | Yes |  |
 | `enabled` | `java.lang.Boolean` | No |  |
 | `expiry` | `String` | No |  |
 | `id` | `String` | Yes |  |
-| `most_recent_update` | `java.util.Map[String, Object]` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | Yes |  |
-| `response_format` | `String` | No |  |
-| `token` | `java.util.List[Object]` | Yes |  |
+| `mostRecentUpdate` | `java.util.Map[String, Object]` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | Yes |  |
+| `responseFormat` | `String` | No |  |
+| `token` | `String` | Yes |  |
+| `tokens` | `java.util.List[Object]` | Yes |  |
 | `type` | `String` | Yes |  |
-| `updated_at` | `String` | Yes |  |
+| `updatedAt` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `card` | - | - |
-| `created_at` | - | - |
+| `cards` | - | - |
+| `createdAt` | - | - |
 | `enabled` | Yes | - |
 | `expiry` | - | - |
 | `id` | - | - |
-| `most_recent_update` | - | - |
-| `period_date` | - | - |
-| `period_id` | - | - |
-| `response_format` | - | - |
+| `mostRecentUpdate` | - | - |
+| `periodDate` | - | - |
+| `periodId` | - | - |
+| `responseFormat` | - | - |
 | `token` | - | - |
+| `tokens` | - | - |
 | `type` | - | - |
-| `updated_at` | - | - |
+| `updatedAt` | - | - |
 
 ### Operations
 
@@ -309,7 +313,15 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.accountUpdaterScheduleWithResult(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "cards", java.util.List.of(),  // java.util.List[Object]
+    "createdAt", "example_createdAt",  // String
+    "id", "example_id",  // String
+    "periodId", "example_periodId",  // String
+    "token", "example_token",  // String
+    "tokens", java.util.List.of(),  // java.util.List[Object]
+    "type", "example_type",  // String
+    "updatedAt", "example_updatedAt"  // String
 ), null)
 ```
 
@@ -353,15 +365,15 @@ val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `created_at` | `String` | No |  |
+| `createdAt` | `String` | No |  |
 | `enabled` | `java.lang.Boolean` | No |  |
 | `id` | `String` | No |  |
-| `period_date` | `String` | No |  |
-| `period_id` | `String` | No |  |
-| `record` | `java.util.List[Object]` | No |  |
-| `response_format` | `String` | No |  |
-| `template_ref` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `periodDate` | `String` | No |  |
+| `periodId` | `String` | No |  |
+| `records` | `java.util.List[Object]` | No |  |
+| `responseFormat` | `String` | No |  |
+| `templateRef` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -426,17 +438,17 @@ val accountUpdaterUpdate = client.accountUpdaterUpdate(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No |  |
 | `format` | `String` | No |  |
 | `id` | `String` | No |  |
-| `new_expiry` | `String` | No |  |
-| `new_token` | `String` | No |  |
-| `old_expiry` | `String` | No |  |
-| `old_token` | `String` | No |  |
-| `recurring_schedule` | `java.util.List[Object]` | No |  |
+| `newExpiry` | `String` | No |  |
+| `newToken` | `String` | No |  |
+| `oldExpiry` | `String` | No |  |
+| `oldToken` | `String` | No |  |
+| `recurringSchedules` | `java.util.List[Object]` | No |  |
 | `status` | `String` | No |  |
-| `update_id` | `String` | No |  |
-| `updated_at` | `String` | No |  |
+| `updateId` | `String` | No |  |
+| `updatedAt` | `String` | No |  |
 
 ### Operations
 
@@ -479,28 +491,28 @@ val apiKey = client.apiKey(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `account` | `java.util.List[Object]` | No |  |
+| `accounts` | `java.util.List[Object]` | No |  |
 | `enabled` | `java.lang.Boolean` | No |  |
-| `expires_at` | `String` | No |  |
-| `expires_in` | `String` | No |  |
+| `expiresAt` | `String` | No |  |
+| `expiresIn` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | No |  |
-| `method` | `java.util.List[Object]` | No |  |
-| `scope` | `java.util.List[Object]` | No |  |
+| `methods` | `java.util.List[Object]` | No |  |
+| `scopes` | `java.util.List[Object]` | No |  |
 | `secret` | `String` | No |  |
 
 ### Field Usage by Operation
 
 | Field | load | list | create | update | remove |
 | --- | --- | --- | --- | --- | --- |
-| `account` | - | - | - | - | - |
+| `accounts` | - | - | - | - | - |
 | `enabled` | - | - | - | - | - |
-| `expires_at` | - | - | - | - | - |
-| `expires_in` | - | - | - | - | - |
+| `expiresAt` | - | - | - | - | - |
+| `expiresIn` | - | - | - | - | - |
 | `id` | - | - | - | - | - |
 | `label` | - | - | Yes | - | - |
-| `method` | - | - | - | - | - |
-| `scope` | - | - | Yes | - | - |
+| `methods` | - | - | - | - | - |
+| `scopes` | - | - | Yes | - | - |
 | `secret` | - | - | - | - | - |
 
 ### Operations
@@ -582,19 +594,19 @@ val applePayMerchantDetail = client.applePayMerchantDetail(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domain` | `java.util.List[Object]` | Yes |  |
-| `merchant_url` | `String` | Yes |  |
-| `partner_merchant_name` | `String` | No |  |
-| `payconex_account_id` | `String` | Yes |  |
+| `domains` | `java.util.List[Object]` | Yes |  |
+| `merchantUrl` | `String` | Yes |  |
+| `partnerMerchantName` | `String` | No |  |
+| `payconexAccountId` | `String` | Yes |  |
 
 ### Field Usage by Operation
 
 | Field | list | create |
 | --- | --- | --- |
-| `domain` | - | - |
-| `merchant_url` | - | Yes |
-| `partner_merchant_name` | - | - |
-| `payconex_account_id` | - | - |
+| `domains` | - | - |
+| `merchantUrl` | - | Yes |
+| `partnerMerchantName` | - | - |
+| `payconexAccountId` | - | - |
 
 ### Operations
 
@@ -604,7 +616,10 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.applePayMerchantDetail(null).create(java.util.Map.of(
-    "account_id", 1L  // java.lang.Long
+    "account_id", 1L,  // java.lang.Long
+    "domains", java.util.List.of(),  // java.util.List[Object]
+    "merchantUrl", "example_merchantUrl",  // String
+    "payconexAccountId", "example_payconexAccountId"  // String
 ), null)
 ```
 
@@ -648,16 +663,17 @@ val applePaySession = client.applePaySession(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `displayName` | `String` | No |  |
 | `display_name` | `String` | No |  |
-| `domain_name` | `String` | No |  |
-| `epoch_timestamp` | `java.lang.Long` | No |  |
-| `expires_at` | `java.lang.Long` | No |  |
-| `merchant_identifier` | `String` | No |  |
-| `merchant_session_identifier` | `String` | No |  |
+| `domainName` | `String` | No |  |
+| `epochTimestamp` | `java.lang.Long` | No |  |
+| `expiresAt` | `java.lang.Long` | No |  |
+| `merchantIdentifier` | `String` | No |  |
+| `merchantSessionIdentifier` | `String` | No |  |
 | `nonce` | `java.lang.Long` | No |  |
-| `operational_analytics_identifier` | `String` | No |  |
+| `operationalAnalyticsIdentifier` | `String` | No |  |
 | `referrer` | `String` | Yes |  |
-| `retry` | `java.lang.Long` | No |  |
+| `retries` | `java.lang.Long` | No |  |
 | `signature` | `String` | No |  |
 
 ### Operations
@@ -668,7 +684,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.applePaySession(null).create(java.util.Map.of(
-    "account_id", 1L  // java.lang.Long
+    "account_id", 1L,  // java.lang.Long
+    "referrer", "example_referrer"  // String
 ), null)
 ```
 
@@ -791,12 +808,12 @@ val iFrameCreateInstance = client.iFrameCreateInstance(null)
 | `amount` | `String` | No |  |
 | `currency` | `String` | No |  |
 | `customer` | `java.util.Map[String, Object]` | No |  |
-| `initialize_transaction` | `java.lang.Boolean` | No |  |
+| `initializeTransaction` | `java.lang.Boolean` | No |  |
 | `label` | `String` | Yes |  |
 | `language` | `String` | No |  |
 | `reference` | `String` | No |  |
 | `timeout` | `java.lang.Double` | No |  |
-| `token` | `java.util.List[Object]` | No |  |
+| `tokens` | `java.util.List[Object]` | No |  |
 
 ### Operations
 
@@ -807,7 +824,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```scala
 val result = client.iFrameCreateInstance(null).create(java.util.Map.of(
     "account_id", "example_account_id",  // String
-    "payment_iframe_id", "example_payment_iframe_id"  // String
+    "payment_iframe_id", "example_payment_iframe_id",  // String
+    "label", "example_label"  // String
 ), null)
 ```
 
@@ -879,11 +897,11 @@ val iframe = client.iframe(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `ach_setting` | `java.util.Map[String, Object]` | No |  |
-| `allowed_parent_domain` | `java.util.List[Object]` | Yes |  |
-| `allowed_payment_method` | `java.util.List[Object]` | Yes |  |
-| `card_setting` | `java.util.Map[String, Object]` | No |  |
-| `click_to_pay_setting` | `java.util.Map[String, Object]` | No |  |
+| `achSettings` | `java.util.Map[String, Object]` | No |  |
+| `allowedParentDomains` | `java.util.List[Object]` | Yes |  |
+| `allowedPaymentMethods` | `java.util.List[Object]` | Yes |  |
+| `cardSettings` | `java.util.Map[String, Object]` | No |  |
+| `clickToPaySettings` | `java.util.Map[String, Object]` | No |  |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
 | `label` | `String` | Yes |  |
@@ -894,11 +912,11 @@ val iframe = client.iframe(null)
 
 | Field | load | list | create | update |
 | --- | --- | --- | --- | --- |
-| `ach_setting` | - | - | - | - |
-| `allowed_parent_domain` | - | Yes | - | Yes |
-| `allowed_payment_method` | - | Yes | - | Yes |
-| `card_setting` | - | - | - | - |
-| `click_to_pay_setting` | - | - | - | - |
+| `achSettings` | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes |
+| `allowedPaymentMethods` | - | Yes | - | Yes |
+| `cardSettings` | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - |
 | `currency` | - | - | - | - |
 | `id` | - | - | - | - |
 | `label` | - | Yes | - | Yes |
@@ -913,7 +931,10 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.iframe(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "allowedParentDomains", java.util.List.of(),  // java.util.List[Object]
+    "allowedPaymentMethods", java.util.List.of(),  // java.util.List[Object]
+    "label", "example_label"  // String
 ), null)
 ```
 
@@ -978,10 +999,10 @@ val init = client.init(null)
 | --- | --- | --- | --- |
 | `customer` | `java.util.Map[String, Object]` | No |  |
 | `description` | `String` | No |  |
-| `item` | `java.util.List[Object]` | No |  |
+| `items` | `java.util.List[Object]` | No |  |
 | `level2` | `java.util.Map[String, Object]` | No |  |
 | `level3` | `java.util.Map[String, Object]` | No |  |
-| `shipping_address` | `java.util.Map[String, Object]` | Yes |  |
+| `shippingAddress` | `java.util.Map[String, Object]` | Yes |  |
 | `trace` | `java.util.Map[String, Object]` | No |  |
 
 ### Operations
@@ -992,7 +1013,8 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.init(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "shippingAddress", java.util.Map.of()  // java.util.Map[String, Object]
 ), null)
 ```
 
@@ -1114,15 +1136,15 @@ val threeDSecureAuth = client.threeDSecureAuth(null)
 | --- | --- | --- | --- |
 | `browser` | `java.util.Map[String, Object]` | Yes |  |
 | `card` | `java.util.Map[String, Object]` | Yes |  |
-| `challenge` | `java.util.Map[String, Object]` | No |  |
 | `customer` | `java.util.Map[String, Object]` | No |  |
+| `form` | `Object` | No |  |
 | `purchase` | `java.util.Map[String, Object]` | Yes |  |
-| `server_transaction_id` | `String` | No |  |
+| `responseCode` | `String` | No |  |
+| `responseMessage` | `String` | No |  |
 | `shipping` | `java.util.Map[String, Object]` | Yes |  |
-| `status` | `String` | No |  |
-| `three_d_secure_challenge_indicator` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `java.util.Map[String, Object]` | No |  |
+| `transactionID` | `String` | No |  |
 
 ### Operations
 
@@ -1133,7 +1155,11 @@ Create a new entity with the given data. Returns the created entity data and rai
 ```scala
 val result = client.threeDSecureAuth(null).create(java.util.Map.of(
     "3_d_id", "example_3_d_id",  // String
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "browser", java.util.Map.of(),  // java.util.Map[String, Object]
+    "card", java.util.Map.of(),  // java.util.Map[String, Object]
+    "purchase", java.util.Map.of(),  // java.util.Map[String, Object]
+    "shipping", java.util.Map.of()  // java.util.Map[String, Object]
 ), null)
 ```
 
@@ -1168,16 +1194,16 @@ val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acs_result_url` | `String` | No |  |
-| `acs_url` | `String` | No |  |
+| `acsResultUrl` | `String` | No |  |
+| `acsUrl` | `String` | No |  |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes |  |
 | `pan` | `String` | Yes |  |
-| `payment_details_reference` | `String` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure_data` | `String` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecureData` | `String` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1187,7 +1213,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.threeDSecureBrowserInit(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "expiry", "example_expiry",  // String
+    "pan", "example_pan"  // String
 ), null)
 ```
 
@@ -1224,10 +1252,10 @@ val threeDSecureStatus = client.threeDSecureStatus(null)
 | --- | --- | --- | --- |
 | `error` | `java.util.Map[String, Object]` | No |  |
 | `info` | `java.util.Map[String, Object]` | No |  |
-| `server_transaction_id` | `String` | No |  |
+| `serverTransactionID` | `String` | No |  |
 | `status` | `String` | No |  |
-| `three_d_secure` | `java.util.Map[String, Object]` | No |  |
-| `three_d_secure_id` | `String` | No |  |
+| `threeDSecure` | `java.util.Map[String, Object]` | No |  |
+| `threeDSecureId` | `String` | No |  |
 
 ### Operations
 
@@ -1270,17 +1298,17 @@ val transactionDetail = client.transactionDetail(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `java.util.Map[String, Object]` | Yes |  |
+| `amounts` | `java.util.Map[String, Object]` | Yes |  |
 | `auth` | `java.util.Map[String, Object]` | Yes |  |
 | `card` | `java.util.Map[String, Object]` | No |  |
 | `customer` | `java.util.Map[String, Object]` | No |  |
 | `description` | `String` | No |  |
 | `id` | `String` | No |  |
-| `item` | `java.util.List[Object]` | No |  |
+| `items` | `java.util.List[Object]` | No |  |
 | `level2` | `java.util.Map[String, Object]` | No |  |
 | `level3` | `java.util.Map[String, Object]` | No |  |
-| `override` | `java.util.Map[String, Object]` | No |  |
-| `shipping_address` | `java.util.Map[String, Object]` | Yes |  |
+| `overrides` | `java.util.Map[String, Object]` | No |  |
+| `shippingAddress` | `java.util.Map[String, Object]` | Yes |  |
 | `status` | `String` | Yes |  |
 | `timestamp` | `String` | No |  |
 | `trace` | `java.util.Map[String, Object]` | No |  |
@@ -1289,17 +1317,17 @@ val transactionDetail = client.transactionDetail(null)
 
 | Field | load | update |
 | --- | --- | --- |
-| `amount` | - | - |
+| `amounts` | - | - |
 | `auth` | - | - |
 | `card` | - | - |
 | `customer` | - | - |
 | `description` | - | - |
 | `id` | - | - |
-| `item` | - | - |
+| `items` | - | - |
 | `level2` | - | - |
 | `level3` | - | - |
-| `override` | - | - |
-| `shipping_address` | - | Yes |
+| `overrides` | - | - |
+| `shippingAddress` | - | Yes |
 | `status` | - | - |
 | `timestamp` | - | - |
 | `trace` | - | - |
@@ -1368,7 +1396,9 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 ```scala
 val result = client.webhook(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "event", "example_event",  // String
+    "url", "example_url"  // String
 ), null)
 ```
 

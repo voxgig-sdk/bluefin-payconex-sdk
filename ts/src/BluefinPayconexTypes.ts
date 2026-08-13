@@ -16,29 +16,35 @@ export interface AccountUpdaterRemoveMatch {
 
 export interface AccountUpdaterSchedule {
   enabled?: boolean
-  period_date?: string
-  period_id: string
-  response_format?: string
-  token: any[]
+  periodDate?: string
+  periodId: string
+  responseFormat?: string
+  tokens: any[]
 }
 
 export interface AccountUpdaterScheduleCreateData {
   account_id: string
+  enabled?: boolean
+  periodDate?: string
+  periodId: string
+  responseFormat?: string
+  tokens: any[]
 }
 
 export interface AccountUpdaterScheduleWithResult {
-  card: any[]
-  created_at: string
+  cards: any[]
+  createdAt: string
   enabled?: boolean
   expiry?: string
   id: string
-  most_recent_update?: Record<string, any>
-  period_date?: string
-  period_id: string
-  response_format?: string
-  token: any[]
+  mostRecentUpdate?: Record<string, any>
+  periodDate?: string
+  periodId: string
+  responseFormat?: string
+  token: string
+  tokens: any[]
   type: string
-  updated_at: string
+  updatedAt: string
 }
 
 export interface AccountUpdaterScheduleWithResultListMatch {
@@ -48,18 +54,31 @@ export interface AccountUpdaterScheduleWithResultListMatch {
 
 export interface AccountUpdaterScheduleWithResultCreateData {
   account_id: string
+  cards: any[]
+  createdAt: string
+  enabled?: boolean
+  expiry?: string
+  id: string
+  mostRecentUpdate?: Record<string, any>
+  periodDate?: string
+  periodId: string
+  responseFormat?: string
+  token: string
+  tokens: any[]
+  type: string
+  updatedAt: string
 }
 
 export interface AccountUpdaterSubscriptionWithResult {
-  created_at?: string
+  createdAt?: string
   enabled?: boolean
   id?: string
-  period_date?: string
-  period_id?: string
-  record?: any[]
-  response_format?: string
-  template_ref?: string
-  updated_at?: string
+  periodDate?: string
+  periodId?: string
+  records?: any[]
+  responseFormat?: string
+  templateRef?: string
+  updatedAt?: string
 }
 
 export interface AccountUpdaterSubscriptionWithResultLoadMatch {
@@ -70,25 +89,43 @@ export interface AccountUpdaterSubscriptionWithResultLoadMatch {
 export interface AccountUpdaterSubscriptionWithResultCreateData {
   account_id: string
   subscription_id: string
+  createdAt?: string
+  enabled?: boolean
+  id?: string
+  periodDate?: string
+  periodId?: string
+  records?: any[]
+  responseFormat?: string
+  templateRef?: string
+  updatedAt?: string
 }
 
 export interface AccountUpdaterSubscriptionWithResultUpdateData {
   account_id: string
   subscription_id: string
+  createdAt?: string
+  enabled?: boolean
+  id?: string
+  periodDate?: string
+  periodId?: string
+  records?: any[]
+  responseFormat?: string
+  templateRef?: string
+  updatedAt?: string
 }
 
 export interface AccountUpdaterUpdate {
-  account_updater_schedule_record_id?: string
+  accountUpdaterScheduleRecordId?: string
   format?: string
   id?: string
-  new_expiry?: string
-  new_token?: string
-  old_expiry?: string
-  old_token?: string
-  recurring_schedule?: any[]
+  newExpiry?: string
+  newToken?: string
+  oldExpiry?: string
+  oldToken?: string
+  recurringSchedules?: any[]
   status?: string
-  update_id?: string
-  updated_at?: string
+  updateId?: string
+  updatedAt?: string
 }
 
 export interface AccountUpdaterUpdateLoadMatch {
@@ -97,14 +134,14 @@ export interface AccountUpdaterUpdateLoadMatch {
 }
 
 export interface ApiKey {
-  account?: any[]
+  accounts?: any[]
   enabled?: boolean
-  expires_at?: string
-  expires_in?: string
+  expiresAt?: string
+  expiresIn?: string
   id?: string
   label?: string
-  method?: any[]
-  scope?: any[]
+  methods?: any[]
+  scopes?: any[]
   secret?: string
 }
 
@@ -119,11 +156,28 @@ export interface ApiKeyListMatch {
 
 export interface ApiKeyCreateData {
   account_id: string
+  accounts?: any[]
+  enabled?: boolean
+  expiresAt?: string
+  expiresIn?: string
+  id?: string
+  label?: string
+  methods?: any[]
+  scopes?: any[]
+  secret?: string
 }
 
 export interface ApiKeyUpdateData {
   account_id: string
   id: string
+  accounts?: any[]
+  enabled?: boolean
+  expiresAt?: string
+  expiresIn?: string
+  label?: string
+  methods?: any[]
+  scopes?: any[]
+  secret?: string
 }
 
 export interface ApiKeyRemoveMatch {
@@ -132,10 +186,10 @@ export interface ApiKeyRemoveMatch {
 }
 
 export interface ApplePayMerchantDetail {
-  domain: any[]
-  merchant_url: string
-  partner_merchant_name?: string
-  payconex_account_id: string
+  domains: any[]
+  merchantUrl: string
+  partnerMerchantName?: string
+  payconexAccountId: string
 }
 
 export interface ApplePayMerchantDetailListMatch {
@@ -144,24 +198,41 @@ export interface ApplePayMerchantDetailListMatch {
 
 export interface ApplePayMerchantDetailCreateData {
   account_id: number
+  domains: any[]
+  merchantUrl: string
+  partnerMerchantName?: string
+  payconexAccountId: string
 }
 
 export interface ApplePaySession {
+  displayName?: string
   display_name?: string
-  domain_name?: string
-  epoch_timestamp?: number
-  expires_at?: number
-  merchant_identifier?: string
-  merchant_session_identifier?: string
+  domainName?: string
+  epochTimestamp?: number
+  expiresAt?: number
+  merchantIdentifier?: string
+  merchantSessionIdentifier?: string
   nonce?: number
-  operational_analytics_identifier?: string
+  operationalAnalyticsIdentifier?: string
   referrer: string
-  retry?: number
+  retries?: number
   signature?: string
 }
 
 export interface ApplePaySessionCreateData {
   account_id: number
+  displayName?: string
+  display_name?: string
+  domainName?: string
+  epochTimestamp?: number
+  expiresAt?: number
+  merchantIdentifier?: string
+  merchantSessionIdentifier?: string
+  nonce?: number
+  operationalAnalyticsIdentifier?: string
+  referrer: string
+  retries?: number
+  signature?: string
 }
 
 export interface DynamicDescriptor {
@@ -183,11 +254,20 @@ export interface DynamicDescriptorListMatch {
 
 export interface DynamicDescriptorCreateData {
   account_id: string
+  city?: string
+  descriptor?: string
+  id?: string
+  name?: string
+  state?: string
 }
 
 export interface DynamicDescriptorUpdateData {
   account_id: string
   id: string
+  city?: string
+  descriptor?: string
+  name?: string
+  state?: string
 }
 
 export interface DynamicDescriptorRemoveMatch {
@@ -199,17 +279,26 @@ export interface IFrameCreateInstance {
   amount?: string
   currency?: string
   customer?: Record<string, any>
-  initialize_transaction?: boolean
+  initializeTransaction?: boolean
   label: string
   language?: string
   reference?: string
   timeout?: number
-  token?: any[]
+  tokens?: any[]
 }
 
 export interface IFrameCreateInstanceCreateData {
   account_id: string
   payment_iframe_id: string
+  amount?: string
+  currency?: string
+  customer?: Record<string, any>
+  initializeTransaction?: boolean
+  label: string
+  language?: string
+  reference?: string
+  timeout?: number
+  tokens?: any[]
 }
 
 export interface IFrameInstance {
@@ -222,11 +311,11 @@ export interface IFrameInstanceLoadMatch {
 }
 
 export interface Iframe {
-  ach_setting?: Record<string, any>
-  allowed_parent_domain: any[]
-  allowed_payment_method: any[]
-  card_setting?: Record<string, any>
-  click_to_pay_setting?: Record<string, any>
+  achSettings?: Record<string, any>
+  allowedParentDomains: any[]
+  allowedPaymentMethods: any[]
+  cardSettings?: Record<string, any>
+  clickToPaySettings?: Record<string, any>
   currency?: string
   id?: string
   label: string
@@ -245,25 +334,52 @@ export interface IframeListMatch {
 
 export interface IframeCreateData {
   account_id: string
+  achSettings?: Record<string, any>
+  allowedParentDomains: any[]
+  allowedPaymentMethods: any[]
+  cardSettings?: Record<string, any>
+  clickToPaySettings?: Record<string, any>
+  currency?: string
+  id?: string
+  label: string
+  language?: string
+  timeout?: number
 }
 
 export interface IframeUpdateData {
   account_id: string
   iframe_id: string
+  achSettings?: Record<string, any>
+  allowedParentDomains?: any[]
+  allowedPaymentMethods?: any[]
+  cardSettings?: Record<string, any>
+  clickToPaySettings?: Record<string, any>
+  currency?: string
+  id?: string
+  label?: string
+  language?: string
+  timeout?: number
 }
 
 export interface Init {
   customer?: Record<string, any>
   description?: string
-  item?: any[]
+  items?: any[]
   level2?: Record<string, any>
   level3?: Record<string, any>
-  shipping_address: Record<string, any>
+  shippingAddress: Record<string, any>
   trace?: Record<string, any>
 }
 
 export interface InitCreateData {
   account_id: string
+  customer?: Record<string, any>
+  description?: string
+  items?: any[]
+  level2?: Record<string, any>
+  level3?: Record<string, any>
+  shippingAddress: Record<string, any>
+  trace?: Record<string, any>
 }
 
 export interface ListApiKeyScopesEntry {
@@ -293,46 +409,67 @@ export interface PaymentIframeRemoveMatch {
 export interface ThreeDSecureAuth {
   browser: Record<string, any>
   card: Record<string, any>
-  challenge?: Record<string, any>
   customer?: Record<string, any>
+  form?: any
   purchase: Record<string, any>
-  server_transaction_id?: string
+  responseCode?: string
+  responseMessage?: string
   shipping: Record<string, any>
-  status?: string
-  three_d_secure_challenge_indicator?: string
-  three_d_secure_id?: string
+  threeDSecureChallengeIndicator?: string
   trace?: Record<string, any>
+  transactionID?: string
 }
 
 export interface ThreeDSecureAuthCreateData {
   "3_d_id": string
   account_id: string
+  browser: Record<string, any>
+  card: Record<string, any>
+  customer?: Record<string, any>
+  form?: any
+  purchase: Record<string, any>
+  responseCode?: string
+  responseMessage?: string
+  shipping: Record<string, any>
+  threeDSecureChallengeIndicator?: string
+  trace?: Record<string, any>
+  transactionID?: string
 }
 
 export interface ThreeDSecureBrowserInit {
-  acs_result_url?: string
-  acs_url?: string
+  acsResultUrl?: string
+  acsUrl?: string
   cvv?: string
   expiry: string
   pan: string
-  payment_details_reference?: string
-  server_transaction_id?: string
+  paymentDetailsReference?: string
+  serverTransactionID?: string
   status?: string
-  three_d_secure_data?: string
-  three_d_secure_id?: string
+  threeDSecureData?: string
+  threeDSecureId?: string
 }
 
 export interface ThreeDSecureBrowserInitCreateData {
   account_id: string
+  acsResultUrl?: string
+  acsUrl?: string
+  cvv?: string
+  expiry: string
+  pan: string
+  paymentDetailsReference?: string
+  serverTransactionID?: string
+  status?: string
+  threeDSecureData?: string
+  threeDSecureId?: string
 }
 
 export interface ThreeDSecureStatus {
   error?: Record<string, any>
   info?: Record<string, any>
-  server_transaction_id?: string
+  serverTransactionID?: string
   status?: string
-  three_d_secure?: Record<string, any>
-  three_d_secure_id?: string
+  threeDSecure?: Record<string, any>
+  threeDSecureId?: string
 }
 
 export interface ThreeDSecureStatusLoadMatch {
@@ -341,17 +478,17 @@ export interface ThreeDSecureStatusLoadMatch {
 }
 
 export interface TransactionDetail {
-  amount: Record<string, any>
+  amounts: Record<string, any>
   auth: Record<string, any>
   card?: Record<string, any>
   customer?: Record<string, any>
   description?: string
   id?: string
-  item?: any[]
+  items?: any[]
   level2?: Record<string, any>
   level3?: Record<string, any>
-  override?: Record<string, any>
-  shipping_address: Record<string, any>
+  overrides?: Record<string, any>
+  shippingAddress: Record<string, any>
   status: string
   timestamp?: string
   trace?: Record<string, any>
@@ -365,6 +502,20 @@ export interface TransactionDetailLoadMatch {
 export interface TransactionDetailUpdateData {
   account_id: string
   transaction_id: string
+  amounts?: Record<string, any>
+  auth?: Record<string, any>
+  card?: Record<string, any>
+  customer?: Record<string, any>
+  description?: string
+  id?: string
+  items?: any[]
+  level2?: Record<string, any>
+  level3?: Record<string, any>
+  overrides?: Record<string, any>
+  shippingAddress?: Record<string, any>
+  status?: string
+  timestamp?: string
+  trace?: Record<string, any>
 }
 
 export interface Webhook {
@@ -384,11 +535,16 @@ export interface WebhookListMatch {
 
 export interface WebhookCreateData {
   account_id: string
+  event: string
+  id?: string
+  url: string
 }
 
 export interface WebhookUpdateData {
   account_id: string
   id: string
+  event?: string
+  url?: string
 }
 
 export interface WebhookRemoveMatch {

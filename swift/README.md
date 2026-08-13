@@ -53,7 +53,7 @@ let client = BluefinPayconexSDK(options)
 ### 3. Load an accountupdatersubscriptionwithresult
 
 AccountUpdaterSubscriptionWithResult is nested under account, so provide the `account_id`.
-`load()` returns the bare record (a `Value`) and throws on error.
+`load()` returns the ENTITY — call data() for the record — and throws on error.
 
 ```swift
 do {
@@ -149,7 +149,8 @@ Create a mock client for unit testing — no server required:
 ```swift
 let client = BluefinPayconexSDK.testSDK(nil, nil)
 
-// Entity ops return the bare record and throw on error.
+// Entity ops return the ENTITY and throws on error;
+// call data() for the record.
 let threeDSecureStatus = try client.ThreeDSecureStatus().load(nil, nil)
 // threeDSecureStatus holds the mock response record
 print(threeDSecureStatus)
@@ -268,7 +269,7 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a `Value` map for
+Entity operations return the ENTITY (call data() for the record) (a `Value` map for
 single-entity ops, a `Value` list for `list`) and throw on error. Wrap
 calls in `do`/`catch` to handle failures.
 
@@ -300,10 +301,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | Field | Description |
 | --- | --- |
 | `enabled` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
-| `token` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -313,18 +314,19 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `card` |  |
-| `created_at` |  |
+| `cards` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `expiry` |  |
 | `id` |  |
-| `most_recent_update` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `response_format` |  |
+| `mostRecentUpdate` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `responseFormat` |  |
 | `token` |  |
+| `tokens` |  |
 | `type` |  |
-| `updated_at` |  |
+| `updatedAt` |  |
 
 Operations: Create, List.
 
@@ -334,15 +336,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `created_at` |  |
+| `createdAt` |  |
 | `enabled` |  |
 | `id` |  |
-| `period_date` |  |
-| `period_id` |  |
-| `record` |  |
-| `response_format` |  |
-| `template_ref` |  |
-| `updated_at` |  |
+| `periodDate` |  |
+| `periodId` |  |
+| `records` |  |
+| `responseFormat` |  |
+| `templateRef` |  |
+| `updatedAt` |  |
 
 Operations: Create, Load, Update.
 
@@ -352,17 +354,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `account_updater_schedule_record_id` |  |
+| `accountUpdaterScheduleRecordId` |  |
 | `format` |  |
 | `id` |  |
-| `new_expiry` |  |
-| `new_token` |  |
-| `old_expiry` |  |
-| `old_token` |  |
-| `recurring_schedule` |  |
+| `newExpiry` |  |
+| `newToken` |  |
+| `oldExpiry` |  |
+| `oldToken` |  |
+| `recurringSchedules` |  |
 | `status` |  |
-| `update_id` |  |
-| `updated_at` |  |
+| `updateId` |  |
+| `updatedAt` |  |
 
 Operations: Load.
 
@@ -372,14 +374,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
 | Field | Description |
 | --- | --- |
-| `account` |  |
+| `accounts` |  |
 | `enabled` |  |
-| `expires_at` |  |
-| `expires_in` |  |
+| `expiresAt` |  |
+| `expiresIn` |  |
 | `id` |  |
 | `label` |  |
-| `method` |  |
-| `scope` |  |
+| `methods` |  |
+| `scopes` |  |
 | `secret` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -390,10 +392,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domain` |  |
-| `merchant_url` |  |
-| `partner_merchant_name` |  |
-| `payconex_account_id` |  |
+| `domains` |  |
+| `merchantUrl` |  |
+| `partnerMerchantName` |  |
+| `payconexAccountId` |  |
 
 Operations: Create, List.
 
@@ -403,16 +405,17 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
+| `displayName` |  |
 | `display_name` |  |
-| `domain_name` |  |
-| `epoch_timestamp` |  |
-| `expires_at` |  |
-| `merchant_identifier` |  |
-| `merchant_session_identifier` |  |
+| `domainName` |  |
+| `epochTimestamp` |  |
+| `expiresAt` |  |
+| `merchantIdentifier` |  |
+| `merchantSessionIdentifier` |  |
 | `nonce` |  |
-| `operational_analytics_identifier` |  |
+| `operationalAnalyticsIdentifier` |  |
 | `referrer` |  |
-| `retry` |  |
+| `retries` |  |
 | `signature` |  |
 
 Operations: Create.
@@ -440,12 +443,12 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 | `amount` |  |
 | `currency` |  |
 | `customer` |  |
-| `initialize_transaction` |  |
+| `initializeTransaction` |  |
 | `label` |  |
 | `language` |  |
 | `reference` |  |
 | `timeout` |  |
-| `token` |  |
+| `tokens` |  |
 
 Operations: Create.
 
@@ -464,11 +467,11 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 
 | Field | Description |
 | --- | --- |
-| `ach_setting` |  |
-| `allowed_parent_domain` |  |
-| `allowed_payment_method` |  |
-| `card_setting` |  |
-| `click_to_pay_setting` |  |
+| `achSettings` |  |
+| `allowedParentDomains` |  |
+| `allowedPaymentMethods` |  |
+| `cardSettings` |  |
+| `clickToPaySettings` |  |
 | `currency` |  |
 | `id` |  |
 | `label` |  |
@@ -485,10 +488,10 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe`
 | --- | --- |
 | `customer` |  |
 | `description` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `shipping_address` |  |
+| `shippingAddress` |  |
 | `trace` |  |
 
 Operations: Create.
@@ -524,15 +527,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
-| `challenge` |  |
 | `customer` |  |
+| `form` |  |
 | `purchase` |  |
-| `server_transaction_id` |  |
+| `responseCode` |  |
+| `responseMessage` |  |
 | `shipping` |  |
-| `status` |  |
-| `three_d_secure_challenge_indicator` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
+| `transactionID` |  |
 
 Operations: Create.
 
@@ -542,16 +545,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acs_result_url` |  |
-| `acs_url` |  |
+| `acsResultUrl` |  |
+| `acsUrl` |  |
 | `cvv` |  |
 | `expiry` |  |
 | `pan` |  |
-| `payment_details_reference` |  |
-| `server_transaction_id` |  |
+| `paymentDetailsReference` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure_data` |  |
-| `three_d_secure_id` |  |
+| `threeDSecureData` |  |
+| `threeDSecureId` |  |
 
 Operations: Create.
 
@@ -563,10 +566,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `server_transaction_id` |  |
+| `serverTransactionID` |  |
 | `status` |  |
-| `three_d_secure` |  |
-| `three_d_secure_id` |  |
+| `threeDSecure` |  |
+| `threeDSecureId` |  |
 
 Operations: Load.
 
@@ -576,17 +579,17 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amounts` |  |
 | `auth` |  |
 | `card` |  |
 | `customer` |  |
 | `description` |  |
 | `id` |  |
-| `item` |  |
+| `items` |  |
 | `level2` |  |
 | `level3` |  |
-| `override` |  |
-| `shipping_address` |  |
+| `overrides` |  |
+| `shippingAddress` |  |
 | `status` |  |
 | `timestamp` |  |
 | `trace` |  |
@@ -638,16 +641,18 @@ Create an instance: `let accountUpdaterSchedule = client.AccountUpdaterSchedule(
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | `Bool` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `[Value]` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `tokens` | `[Value]` |  |
 
 #### Example: Create
 
 ```swift
 let accountUpdaterSchedule = try client.AccountUpdaterSchedule().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("periodId", .string("example_periodId")),  // String
+    ("tokens", .list([]))  // [Value]
 ]), nil)
 ```
 
@@ -667,18 +672,19 @@ Create an instance: `let accountUpdaterScheduleWithResult = client.AccountUpdate
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `card` | `[Value]` |  |
-| `created_at` | `String` |  |
+| `cards` | `[Value]` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `Bool` |  |
 | `expiry` | `String` |  |
 | `id` | `String` |  |
-| `most_recent_update` | `VMap` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `response_format` | `String` |  |
-| `token` | `[Value]` |  |
+| `mostRecentUpdate` | `VMap` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `responseFormat` | `String` |  |
+| `token` | `String` |  |
+| `tokens` | `[Value]` |  |
 | `type` | `String` |  |
-| `updated_at` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: List
 
@@ -690,7 +696,15 @@ let accountUpdaterScheduleWithResultList = try client.AccountUpdaterScheduleWith
 
 ```swift
 let accountUpdaterScheduleWithResult = try client.AccountUpdaterScheduleWithResult().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("cards", .list([])),  // [Value]
+    ("createdAt", .string("example_createdAt")),  // String
+    ("id", .string("example_id")),  // String
+    ("periodId", .string("example_periodId")),  // String
+    ("token", .string("example_token")),  // String
+    ("tokens", .list([])),  // [Value]
+    ("type", .string("example_type")),  // String
+    ("updatedAt", .string("example_updatedAt"))  // String
 ]), nil)
 ```
 
@@ -711,15 +725,15 @@ Create an instance: `let accountUpdaterSubscriptionWithResult = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `created_at` | `String` |  |
+| `createdAt` | `String` |  |
 | `enabled` | `Bool` |  |
 | `id` | `String` |  |
-| `period_date` | `String` |  |
-| `period_id` | `String` |  |
-| `record` | `[Value]` |  |
-| `response_format` | `String` |  |
-| `template_ref` | `String` |  |
-| `updated_at` | `String` |  |
+| `periodDate` | `String` |  |
+| `periodId` | `String` |  |
+| `records` | `[Value]` |  |
+| `responseFormat` | `String` |  |
+| `templateRef` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -751,17 +765,17 @@ Create an instance: `let accountUpdaterUpdate = client.AccountUpdaterUpdate()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account_updater_schedule_record_id` | `String` |  |
+| `accountUpdaterScheduleRecordId` | `String` |  |
 | `format` | `String` |  |
 | `id` | `String` |  |
-| `new_expiry` | `String` |  |
-| `new_token` | `String` |  |
-| `old_expiry` | `String` |  |
-| `old_token` | `String` |  |
-| `recurring_schedule` | `[Value]` |  |
+| `newExpiry` | `String` |  |
+| `newToken` | `String` |  |
+| `oldExpiry` | `String` |  |
+| `oldToken` | `String` |  |
+| `recurringSchedules` | `[Value]` |  |
 | `status` | `String` |  |
-| `update_id` | `String` |  |
-| `updated_at` | `String` |  |
+| `updateId` | `String` |  |
+| `updatedAt` | `String` |  |
 
 #### Example: Load
 
@@ -788,14 +802,14 @@ Create an instance: `let apiKey = client.ApiKey()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `account` | `[Value]` |  |
+| `accounts` | `[Value]` |  |
 | `enabled` | `Bool` |  |
-| `expires_at` | `String` |  |
-| `expires_in` | `String` |  |
+| `expiresAt` | `String` |  |
+| `expiresIn` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
-| `method` | `[Value]` |  |
-| `scope` | `[Value]` |  |
+| `methods` | `[Value]` |  |
+| `scopes` | `[Value]` |  |
 | `secret` | `String` |  |
 
 #### Example: Load
@@ -834,10 +848,10 @@ Create an instance: `let applePayMerchantDetail = client.ApplePayMerchantDetail(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domain` | `[Value]` |  |
-| `merchant_url` | `String` |  |
-| `partner_merchant_name` | `String` |  |
-| `payconex_account_id` | `String` |  |
+| `domains` | `[Value]` |  |
+| `merchantUrl` | `String` |  |
+| `partnerMerchantName` | `String` |  |
+| `payconexAccountId` | `String` |  |
 
 #### Example: List
 
@@ -849,7 +863,10 @@ let applePayMerchantDetailList = try client.ApplePayMerchantDetail().list(nil, n
 
 ```swift
 let applePayMerchantDetail = try client.ApplePayMerchantDetail().create(VMap([
-    ("account_id", .int(1))  // Int
+    ("account_id", .int(1)),  // Int
+    ("domains", .list([])),  // [Value]
+    ("merchantUrl", .string("example_merchantUrl")),  // String
+    ("payconexAccountId", .string("example_payconexAccountId"))  // String
 ]), nil)
 ```
 
@@ -868,23 +885,25 @@ Create an instance: `let applePaySession = client.ApplePaySession()`
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `displayName` | `String` |  |
 | `display_name` | `String` |  |
-| `domain_name` | `String` |  |
-| `epoch_timestamp` | `Int` |  |
-| `expires_at` | `Int` |  |
-| `merchant_identifier` | `String` |  |
-| `merchant_session_identifier` | `String` |  |
+| `domainName` | `String` |  |
+| `epochTimestamp` | `Int` |  |
+| `expiresAt` | `Int` |  |
+| `merchantIdentifier` | `String` |  |
+| `merchantSessionIdentifier` | `String` |  |
 | `nonce` | `Int` |  |
-| `operational_analytics_identifier` | `String` |  |
+| `operationalAnalyticsIdentifier` | `String` |  |
 | `referrer` | `String` |  |
-| `retry` | `Int` |  |
+| `retries` | `Int` |  |
 | `signature` | `String` |  |
 
 #### Example: Create
 
 ```swift
 let applePaySession = try client.ApplePaySession().create(VMap([
-    ("account_id", .int(1))  // Int
+    ("account_id", .int(1)),  // Int
+    ("referrer", .string("example_referrer"))  // String
 ]), nil)
 ```
 
@@ -951,19 +970,20 @@ Create an instance: `let iFrameCreateInstance = client.IFrameCreateInstance()`
 | `amount` | `String` |  |
 | `currency` | `String` |  |
 | `customer` | `VMap` |  |
-| `initialize_transaction` | `Bool` |  |
+| `initializeTransaction` | `Bool` |  |
 | `label` | `String` |  |
 | `language` | `String` |  |
 | `reference` | `String` |  |
 | `timeout` | `Double` |  |
-| `token` | `[Value]` |  |
+| `tokens` | `[Value]` |  |
 
 #### Example: Create
 
 ```swift
 let iFrameCreateInstance = try client.IFrameCreateInstance().create(VMap([
     ("account_id", .string("example_account_id")),  // String
-    ("payment_iframe_id", .string("example_payment_iframe_id"))  // String
+    ("payment_iframe_id", .string("example_payment_iframe_id")),  // String
+    ("label", .string("example_label"))  // String
 ]), nil)
 ```
 
@@ -1002,11 +1022,11 @@ Create an instance: `let iframe = client.Iframe()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `ach_setting` | `VMap` |  |
-| `allowed_parent_domain` | `[Value]` |  |
-| `allowed_payment_method` | `[Value]` |  |
-| `card_setting` | `VMap` |  |
-| `click_to_pay_setting` | `VMap` |  |
+| `achSettings` | `VMap` |  |
+| `allowedParentDomains` | `[Value]` |  |
+| `allowedPaymentMethods` | `[Value]` |  |
+| `cardSettings` | `VMap` |  |
+| `clickToPaySettings` | `VMap` |  |
 | `currency` | `String` |  |
 | `id` | `String` |  |
 | `label` | `String` |  |
@@ -1029,7 +1049,10 @@ let iframeList = try client.Iframe().list(nil, nil)
 
 ```swift
 let iframe = try client.Iframe().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("allowedParentDomains", .list([])),  // [Value]
+    ("allowedPaymentMethods", .list([])),  // [Value]
+    ("label", .string("example_label"))  // String
 ]), nil)
 ```
 
@@ -1050,17 +1073,18 @@ Create an instance: `let init_ = client.Init()`
 | --- | --- | --- |
 | `customer` | `VMap` |  |
 | `description` | `String` |  |
-| `item` | `[Value]` |  |
+| `items` | `[Value]` |  |
 | `level2` | `VMap` |  |
 | `level3` | `VMap` |  |
-| `shipping_address` | `VMap` |  |
+| `shippingAddress` | `VMap` |  |
 | `trace` | `VMap` |  |
 
 #### Example: Create
 
 ```swift
 let init_ = try client.Init().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("shippingAddress", .map(VMap()))  // VMap
 ]), nil)
 ```
 
@@ -1119,22 +1143,26 @@ Create an instance: `let threeDSecureAuth = client.ThreeDSecureAuth()`
 | --- | --- | --- |
 | `browser` | `VMap` |  |
 | `card` | `VMap` |  |
-| `challenge` | `VMap` |  |
 | `customer` | `VMap` |  |
+| `form` | `Value` |  |
 | `purchase` | `VMap` |  |
-| `server_transaction_id` | `String` |  |
+| `responseCode` | `String` |  |
+| `responseMessage` | `String` |  |
 | `shipping` | `VMap` |  |
-| `status` | `String` |  |
-| `three_d_secure_challenge_indicator` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureChallengeIndicator` | `String` |  |
 | `trace` | `VMap` |  |
+| `transactionID` | `String` |  |
 
 #### Example: Create
 
 ```swift
 let threeDSecureAuth = try client.ThreeDSecureAuth().create(VMap([
     ("3_d_id", .string("example_3_d_id")),  // String
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("browser", .map(VMap())),  // VMap
+    ("card", .map(VMap())),  // VMap
+    ("purchase", .map(VMap())),  // VMap
+    ("shipping", .map(VMap()))  // VMap
 ]), nil)
 ```
 
@@ -1153,22 +1181,24 @@ Create an instance: `let threeDSecureBrowserInit = client.ThreeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acs_result_url` | `String` |  |
-| `acs_url` | `String` |  |
+| `acsResultUrl` | `String` |  |
+| `acsUrl` | `String` |  |
 | `cvv` | `String` |  |
 | `expiry` | `String` |  |
 | `pan` | `String` |  |
-| `payment_details_reference` | `String` |  |
-| `server_transaction_id` | `String` |  |
+| `paymentDetailsReference` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure_data` | `String` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecureData` | `String` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Create
 
 ```swift
 let threeDSecureBrowserInit = try client.ThreeDSecureBrowserInit().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("expiry", .string("example_expiry")),  // String
+    ("pan", .string("example_pan"))  // String
 ]), nil)
 ```
 
@@ -1189,10 +1219,10 @@ Create an instance: `let threeDSecureStatus = client.ThreeDSecureStatus()`
 | --- | --- | --- |
 | `error` | `VMap` |  |
 | `info` | `VMap` |  |
-| `server_transaction_id` | `String` |  |
+| `serverTransactionID` | `String` |  |
 | `status` | `String` |  |
-| `three_d_secure` | `VMap` |  |
-| `three_d_secure_id` | `String` |  |
+| `threeDSecure` | `VMap` |  |
+| `threeDSecureId` | `String` |  |
 
 #### Example: Load
 
@@ -1216,17 +1246,17 @@ Create an instance: `let transactionDetail = client.TransactionDetail()`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `VMap` |  |
+| `amounts` | `VMap` |  |
 | `auth` | `VMap` |  |
 | `card` | `VMap` |  |
 | `customer` | `VMap` |  |
 | `description` | `String` |  |
 | `id` | `String` |  |
-| `item` | `[Value]` |  |
+| `items` | `[Value]` |  |
 | `level2` | `VMap` |  |
 | `level3` | `VMap` |  |
-| `override` | `VMap` |  |
-| `shipping_address` | `VMap` |  |
+| `overrides` | `VMap` |  |
+| `shippingAddress` | `VMap` |  |
 | `status` | `String` |  |
 | `timestamp` | `String` |  |
 | `trace` | `VMap` |  |
@@ -1276,7 +1306,9 @@ let webhookList = try client.Webhook().list(nil, nil)
 
 ```swift
 let webhook = try client.Webhook().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
+    ("account_id", .string("example_account_id")),  // String
+    ("event", .string("example_event")),  // String
+    ("url", .string("example_url"))  // String
 ]), nil)
 ```
 
