@@ -11,41 +11,32 @@
         "op" (vs/jm
           "remove" (vs/jm
             "input" "data"
-            "key$" "remove"
             "name" "remove"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 1
                       "kind" "param"
                       "name" "record_id"
                       "orig" "record_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 2
                       "kind" "param"
                       "name" "subscription_id"
                       "orig" "subscription_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"
@@ -73,28 +64,22 @@
                   "req" "`reqdata`"
                   "res" "`body`"))
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 1
                       "kind" "param"
                       "name" "subscription_id"
                       "orig" "subscription_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 1
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
@@ -129,56 +114,42 @@
       "account_updater_schedule" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "enabled"
-            "req" false
             "type" "`$BOOLEAN`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "periodDate"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "periodId"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "responseFormat"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "tokens"
             "req" true
-            "type" "`$ARRAY`"))
+            "type" "`$ARRAY`"
+            "union" (vs/jm
+              "branches" 2
+              "count" 1
+              "depth" 3)))
         "name" "account_updater_schedule"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe"
@@ -206,84 +177,57 @@
       "account_updater_schedule_with_result" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "cards"
             "req" true
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "createdAt"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "enabled"
             "op" (vs/jm
               "list" (vs/jm
                 "req" true
                 "type" "`$BOOLEAN`"))
-            "req" false
             "type" "`$BOOLEAN`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "expiry"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "id"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "mostRecentUpdate"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "periodDate"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "periodId"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "responseFormat"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 9
             "name" "token"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 10
             "name" "tokens"
             "req" true
-            "type" "`$ARRAY`")
+            "type" "`$ARRAY`"
+            "union" (vs/jm
+              "branches" 2
+              "count" 1
+              "depth" 3))
           (vs/jm
-            "active" true
-            "index$" 11
             "name" "type"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 12
             "name" "updatedAt"
             "req" true
             "type" "`$STRING`"))
@@ -291,23 +235,18 @@
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"
@@ -329,19 +268,15 @@
                   "req" "`reqdata`"
                   "res" "`body`"))
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 1
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"
@@ -364,32 +299,25 @@
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
-            "key$" "list"
             "name" "list"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "index$" 1
                       "kind" "param"
                       "name" "schedule_id"
                       "orig" "schedule_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results"
@@ -423,89 +351,55 @@
       "account_updater_subscription_with_result" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "createdAt"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "enabled"
-            "req" false
             "type" "`$BOOLEAN`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "id"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "periodDate"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "periodId"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "records"
-            "req" false
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "responseFormat"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "templateRef"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "updatedAt"
-            "req" false
             "type" "`$STRING`"))
         "name" "account_updater_subscription_with_result"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "index$" 1
                       "kind" "param"
                       "name" "subscription_id"
                       "orig" "subscription_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan"
@@ -530,28 +424,22 @@
                   "req" "`reqdata`"
                   "res" "`body`"))
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "index$" 1
                       "kind" "param"
                       "name" "subscription_id"
                       "orig" "subscription_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 1
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
@@ -576,28 +464,22 @@
                   "req" "`reqdata`"
                   "res" "`body`"))
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "index$" 1
                       "kind" "param"
                       "name" "subscription_id"
                       "orig" "subscription_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 2
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
@@ -623,32 +505,25 @@
                   "res" "`body`"))))
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "index$" 1
                       "kind" "param"
                       "name" "subscription_id"
                       "orig" "subscription_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
@@ -673,32 +548,25 @@
                   "res" "`body`"))))
           "update" (vs/jm
             "input" "data"
-            "key$" "update"
             "name" "update"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "index$" 1
                       "kind" "param"
                       "name" "subscription_id"
                       "orig" "subscription_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
@@ -729,101 +597,61 @@
       "account_updater_update" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "accountUpdaterScheduleRecordId"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "format"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "id"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "newExpiry"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "newToken"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "oldExpiry"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "oldToken"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "recurringSchedules"
-            "req" false
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "status"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 9
             "name" "updateId"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 10
             "name" "updatedAt"
-            "req" false
             "type" "`$STRING`"))
         "name" "account_updater_update"
         "op" (vs/jm
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "update_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{account}/account-updater/updates/{updateId}"
@@ -853,88 +681,56 @@
       "api_key" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "accounts"
-            "req" false
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "enabled"
-            "req" false
             "type" "`$BOOLEAN`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "expiresAt"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "expiresIn"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "id"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "label"
             "op" (vs/jm
               "create" (vs/jm
                 "req" true
                 "type" "`$STRING`"))
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "methods"
-            "req" false
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "scopes"
             "op" (vs/jm
               "create" (vs/jm
                 "req" true
                 "type" "`$ARRAY`"))
-            "req" false
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "secret"
-            "req" false
             "type" "`$STRING`"))
         "name" "api_key"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/api-keys"
@@ -955,17 +751,13 @@
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
-            "key$" "list"
             "name" "list"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
@@ -973,30 +765,23 @@
                       "type" "`$STRING`"))
                   "query" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 25
                       "kind" "query"
                       "name" "limit"
                       "orig" "limit"
-                      "reqd" false
                       "type" "`$INTEGER`")
                     (vs/jm
-                      "active" true
                       "example" 5
                       "kind" "query"
                       "name" "page"
                       "orig" "page"
-                      "reqd" false
                       "type" "`$INTEGER`")
                     (vs/jm
-                      "active" true
                       "example" "words to search"
                       "kind" "query"
                       "name" "query"
                       "orig" "query"
-                      "reqd" false
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/api-keys"
@@ -1020,32 +805,25 @@
                   "res" "`body`"))))
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "api_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "resource_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
@@ -1069,32 +847,25 @@
                   "res" "`body`"))))
           "remove" (vs/jm
             "input" "data"
-            "key$" "remove"
             "name" "remove"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "api_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "resource_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
@@ -1118,32 +889,25 @@
                   "res" "`body`"))))
           "update" (vs/jm
             "input" "data"
-            "key$" "update"
             "name" "update"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "api_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "resource_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
@@ -1172,30 +936,20 @@
       "apple_pay_merchant_detail" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "domains"
             "req" true
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "merchantUrl"
             "op" (vs/jm
               "create" (vs/jm
-                "req" false
                 "type" "`$STRING`"))
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "partnerMerchantName"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "payconexAccountId"
             "req" true
             "type" "`$STRING`"))
@@ -1203,22 +957,17 @@
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$INTEGER`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/applePay/enrollment"
@@ -1240,22 +989,17 @@
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
-            "key$" "list"
             "name" "list"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$INTEGER`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/applePay/enrollment"
@@ -1282,97 +1026,57 @@
       "apple_pay_session" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "displayName"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "display_name"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "domainName"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "epochTimestamp"
-            "req" false
             "type" "`$INTEGER`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "expiresAt"
-            "req" false
             "type" "`$INTEGER`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "merchantIdentifier"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "merchantSessionIdentifier"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "nonce"
-            "req" false
             "type" "`$INTEGER`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "operationalAnalyticsIdentifier"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 9
             "name" "referrer"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 10
             "name" "retries"
-            "req" false
             "type" "`$INTEGER`")
           (vs/jm
-            "active" true
-            "index$" 11
             "name" "signature"
-            "req" false
             "type" "`$STRING`"))
         "name" "apple_pay_session"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$INTEGER`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/applePay/session"
@@ -1399,56 +1103,36 @@
       "dynamic_descriptor" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "city"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "descriptor"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "id"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "name"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "state"
-            "req" false
             "type" "`$STRING`"))
         "name" "dynamic_descriptor"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors"
@@ -1469,17 +1153,13 @@
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
-            "key$" "list"
             "name" "list"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
@@ -1487,30 +1167,23 @@
                       "type" "`$STRING`"))
                   "query" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 25
                       "kind" "query"
                       "name" "limit"
                       "orig" "limit"
-                      "reqd" false
                       "type" "`$INTEGER`")
                     (vs/jm
-                      "active" true
                       "example" 5
                       "kind" "query"
                       "name" "page"
                       "orig" "page"
-                      "reqd" false
                       "type" "`$INTEGER`")
                     (vs/jm
-                      "active" true
                       "example" "words to search"
                       "kind" "query"
                       "name" "query"
                       "orig" "query"
-                      "reqd" false
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors"
@@ -1534,32 +1207,25 @@
                   "res" "`body`"))))
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ddesc_1669911404412ae74cd5eef8f463495d6b"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"
@@ -1582,32 +1248,25 @@
                   "res" "`body`"))))
           "remove" (vs/jm
             "input" "data"
-            "key$" "remove"
             "name" "remove"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ddesc_1669911404412ae74cd5eef8f463495d6b"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"
@@ -1630,32 +1289,25 @@
                   "res" "`body`"))))
           "update" (vs/jm
             "input" "data"
-            "key$" "update"
             "name" "update"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 180000027666
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ddesc_1669911404412ae74cd5eef8f463495d6b"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"
@@ -1683,89 +1335,56 @@
       "i_frame_create_instance" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "amount"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "currency"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "customer"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "initializeTransaction"
-            "req" false
             "type" "`$BOOLEAN`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "label"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "language"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "reference"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "timeout"
-            "req" false
             "type" "`$NUMBER`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "tokens"
-            "req" false
             "type" "`$ARRAY`"))
         "name" "i_frame_create_instance"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
-                      "index$" 1
                       "kind" "param"
                       "name" "payment_iframe_id"
                       "orig" "iframe_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"
@@ -1800,41 +1419,32 @@
         "op" (vs/jm
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "iframe_instance_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
-                      "index$" 2
                       "kind" "param"
                       "name" "payment_iframe_id"
                       "orig" "iframe_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"
@@ -1868,107 +1478,69 @@
       "iframe" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "achSettings"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "allowedParentDomains"
             "op" (vs/jm
               "list" (vs/jm
-                "req" false
                 "type" "`$ARRAY`")
               "update" (vs/jm
-                "req" false
                 "type" "`$ARRAY`"))
             "req" true
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "allowedPaymentMethods"
             "op" (vs/jm
               "list" (vs/jm
-                "req" false
                 "type" "`$ARRAY`")
               "update" (vs/jm
-                "req" false
                 "type" "`$ARRAY`"))
             "req" true
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "cardSettings"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "clickToPaySettings"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "currency"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "id"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "label"
             "op" (vs/jm
               "list" (vs/jm
-                "req" false
                 "type" "`$STRING`")
               "update" (vs/jm
-                "req" false
                 "type" "`$STRING`"))
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "language"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 9
             "name" "timeout"
-            "req" false
             "type" "`$NUMBER`"))
         "name" "iframe"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe"
@@ -1989,23 +1561,18 @@
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
-            "key$" "list"
             "name" "list"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe"
@@ -2026,32 +1593,25 @@
                   "res" "`body`"))))
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ifr_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "iframe_id"
                       "orig" "iframe_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
@@ -2075,32 +1635,25 @@
                   "res" "`body`"))))
           "update" (vs/jm
             "input" "data"
-            "key$" "update"
             "name" "update"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ifr_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "iframe_id"
                       "orig" "iframe_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
@@ -2132,68 +1685,43 @@
       "init" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "customer"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "description"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "items"
-            "req" false
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "level2"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "level3"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "shippingAddress"
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "trace"
-            "req" false
             "type" "`$OBJECT`"))
         "name" "init"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/payments/init"
@@ -2220,46 +1748,28 @@
       "list_api_key_scopes_entry" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "category"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "description"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "enabled"
-            "req" false
             "type" "`$BOOLEAN`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "level"
-            "req" false
             "type" "`$INTEGER`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "scope"
-            "req" false
             "type" "`$STRING`"))
         "name" "list_api_key_scopes_entry"
         "op" (vs/jm
           "list" (vs/jm
             "input" "data"
-            "key$" "list"
             "name" "list"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm)
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/api-key-scopes"
@@ -2279,32 +1789,25 @@
         "op" (vs/jm
           "remove" (vs/jm
             "input" "data"
-            "key$" "remove"
             "name" "remove"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "ifr_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "iframe_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
@@ -2333,101 +1836,65 @@
       "three_d_secure_auth" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "browser"
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "card"
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "customer"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "form"
-            "req" false
             "type" "`$ANY`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "purchase"
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "responseCode"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "responseMessage"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "shipping"
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "threeDSecureChallengeIndicator"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 9
             "name" "trace"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 10
             "name" "transactionID"
-            "req" false
             "type" "`$STRING`"))
         "name" "three_d_secure_auth"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "tds_23d0e53de3c64e94887116da65abc8ce"
-                      "index$" 0
                       "kind" "param"
                       "name" "3_d_id"
                       "orig" "resource_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 1
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate"
@@ -2458,86 +1925,53 @@
       "three_d_secure_browser_init" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "acsResultUrl"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "acsUrl"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "cvv"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "expiry"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "pan"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "paymentDetailsReference"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "serverTransactionID"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "status"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "threeDSecureData"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 9
             "name" "threeDSecureId"
-            "req" false
             "type" "`$STRING`"))
         "name" "three_d_secure_browser_init"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/3DS/init-card-details"
@@ -2564,71 +1998,46 @@
       "three_d_secure_status" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "error"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "info"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "serverTransactionID"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "status"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "threeDSecure"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "threeDSecureId"
-            "req" false
             "type" "`$STRING`"))
         "name" "three_d_secure_status"
         "op" (vs/jm
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "tds_23d0e53de3c64e94887116da65abc8ce"
-                      "index$" 0
                       "kind" "param"
                       "name" "3_d_id"
                       "orig" "resource_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 1
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"
@@ -2659,123 +2068,77 @@
       "transaction_detail" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "amounts"
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "auth"
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "card"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 3
             "name" "customer"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 4
             "name" "description"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 5
             "name" "id"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 6
             "name" "items"
-            "req" false
             "type" "`$ARRAY`")
           (vs/jm
-            "active" true
-            "index$" 7
             "name" "level2"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 8
             "name" "level3"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 9
             "name" "overrides"
-            "req" false
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 10
             "name" "shippingAddress"
             "op" (vs/jm
               "update" (vs/jm
-                "req" false
                 "type" "`$OBJECT`"))
             "req" true
             "type" "`$OBJECT`")
           (vs/jm
-            "active" true
-            "index$" 11
             "name" "status"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 12
             "name" "timestamp"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 13
             "name" "trace"
-            "req" false
             "type" "`$OBJECT`"))
         "name" "transaction_detail"
         "op" (vs/jm
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" 1861
-                      "index$" 1
                       "kind" "param"
                       "name" "transaction_id"
                       "orig" "transaction_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payments/{transactionId}"
@@ -2799,32 +2162,25 @@
                   "res" "`body`"))))
           "update" (vs/jm
             "input" "data"
-            "key$" "update"
             "name" "update"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" 1861
-                      "index$" 1
                       "kind" "param"
                       "name" "transaction_id"
                       "orig" "transaction_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/payments/{transactionId}"
@@ -2854,20 +2210,13 @@
       "webhook" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "active" true
-            "index$" 0
             "name" "event"
             "req" true
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 1
             "name" "id"
-            "req" false
             "type" "`$STRING`")
           (vs/jm
-            "active" true
-            "index$" 2
             "name" "url"
             "req" true
             "type" "`$STRING`"))
@@ -2875,23 +2224,18 @@
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
-            "key$" "create"
             "name" "create"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/webhooks"
@@ -2912,23 +2256,18 @@
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
-            "key$" "list"
             "name" "list"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" "120615523104"
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/webhooks"
@@ -2949,32 +2288,25 @@
                   "res" "`body`"))))
           "load" (vs/jm
             "input" "data"
-            "key$" "load"
             "name" "load"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "wbh_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "webhook_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/webhooks/{webhookID}"
@@ -2998,32 +2330,25 @@
                   "res" "`body`"))))
           "remove" (vs/jm
             "input" "data"
-            "key$" "remove"
             "name" "remove"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "wbh_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "webhook_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/webhooks/{webhookID}"
@@ -3047,32 +2372,25 @@
                   "res" "`body`"))))
           "update" (vs/jm
             "input" "data"
-            "key$" "update"
             "name" "update"
             "points" (vs/jt
               (vs/jm
-                "active" true
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "active" true
                       "example" 120615523104
-                      "index$" 0
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "active" true
                       "example" "wbh_d193148ac2624de7b43a191682a8822f"
-                      "index$" 1
                       "kind" "param"
                       "name" "id"
                       "orig" "webhook_id"
                       "reqd" true
                       "type" "`$STRING`")))
-                "index$" 0
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/webhooks/{webhookID}"

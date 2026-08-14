@@ -206,7 +206,12 @@
               "active": true,
               "name": "tokens",
               "req": true,
-              "type": "`$ARRAY`"
+              "type": "`$ARRAY`",
+              "union": {
+                "branches": 2,
+                "count": 1,
+                "depth": 3
+              }
             }
           ],
           "name": "account_updater_schedule",
@@ -344,7 +349,12 @@
               "active": true,
               "name": "tokens",
               "req": true,
-              "type": "`$ARRAY`"
+              "type": "`$ARRAY`",
+              "union": {
+                "branches": 2,
+                "count": 1,
+                "depth": 3
+              }
             },
             {
               "active": true,

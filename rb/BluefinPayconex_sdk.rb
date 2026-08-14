@@ -28,7 +28,7 @@ class BluefinPayconexSDK
     utility = BluefinPayconexUtility.new
     @_utility = utility
 
-    config = BluefinPayconexConfig.make_config
+    config = BluefinPayconexConfig.shared_config
 
     @_rootctx = utility.make_context.call({
       "client" => self,

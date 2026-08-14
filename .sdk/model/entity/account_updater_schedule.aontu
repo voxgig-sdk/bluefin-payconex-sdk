@@ -29,6 +29,11 @@ main: kit: entity: account_updater_schedule: {
       name: "tokens"
       req: true
       type: "`$ARRAY`"
+      union: {
+        branches: 2
+        count: 1
+        depth: 3
+      }
     }
   ]
 

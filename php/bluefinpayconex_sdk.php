@@ -40,7 +40,7 @@ class BluefinPayconexSDK
         $utility = new BluefinPayconexUtility();
         $this->_utility = $utility;
 
-        $config = BluefinPayconexConfig::make_config();
+        $config = BluefinPayconexConfig::shared_config();
 
         $this->_rootctx = ($utility->make_context)([
             "client" => $this,

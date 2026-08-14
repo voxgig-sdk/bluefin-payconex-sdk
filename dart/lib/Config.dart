@@ -77,38 +77,31 @@ class Config {
           'name': 'remove',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'record_id',
                     'orig': 'record_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'subscription_id',
                     'orig': 'subscription_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 2,
                   },
                 ],
               },
@@ -144,31 +137,25 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'subscription_id',
                     'orig': 'subscription_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -200,10 +187,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 1,
             },
           ],
-          'key\$': 'remove',
         },
       },
       'relations': <String, dynamic>{
@@ -223,39 +208,31 @@ class Config {
     'account_updater_schedule': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'enabled',
-          'req': false,
           'type': '`\$BOOLEAN`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'periodDate',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'periodId',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'responseFormat',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'tokens',
           'req': true,
           'type': '`\$ARRAY`',
-          'index\$': 4,
+          'union': <String, dynamic>{
+            'branches': 2,
+            'count': 1,
+            'depth': 3,
+          },
         },
       ],
       'name': 'account_updater_schedule',
@@ -265,18 +242,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -306,10 +280,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
       },
       'relations': <String, dynamic>{
@@ -323,21 +295,16 @@ class Config {
     'account_updater_schedule_with_result': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'cards',
           'req': true,
           'type': '`\$ARRAY`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'createdAt',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'enabled',
           'op': <String, dynamic>{
             'list': <String, dynamic>{
@@ -345,79 +312,58 @@ class Config {
               'type': '`\$BOOLEAN`',
             },
           },
-          'req': false,
           'type': '`\$BOOLEAN`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'expiry',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'mostRecentUpdate',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'periodDate',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'periodId',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'responseFormat',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'token',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 9,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'tokens',
           'req': true,
           'type': '`\$ARRAY`',
-          'index\$': 10,
+          'union': <String, dynamic>{
+            'branches': 2,
+            'count': 1,
+            'depth': 3,
+          },
         },
         <String, dynamic>{
-          'active': true,
           'name': 'type',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 11,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'updatedAt',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 12,
         },
       ],
       'name': 'account_updater_schedule_with_result',
@@ -427,18 +373,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -468,21 +411,17 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -512,38 +451,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 1,
             },
           ],
-          'key\$': 'create',
         },
         'list': <String, dynamic>{
           'input': 'data',
           'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'css_42ffe2fd59e74d719970f1c966430323',
                     'kind': 'param',
                     'name': 'schedule_id',
                     'orig': 'schedule_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -576,10 +508,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'list',
         },
       },
       'relations': <String, dynamic>{
@@ -597,67 +527,40 @@ class Config {
     'account_updater_subscription_with_result': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'createdAt',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'enabled',
-          'req': false,
           'type': '`\$BOOLEAN`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'periodDate',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'periodId',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'records',
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'responseFormat',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'templateRef',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'updatedAt',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
       ],
       'name': 'account_updater_subscription_with_result',
@@ -667,28 +570,23 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'css_42ffe2fd59e74d719970f1c966430323',
                     'kind': 'param',
                     'name': 'subscription_id',
                     'orig': 'subscription_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -721,31 +619,25 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'css_42ffe2fd59e74d719970f1c966430323',
                     'kind': 'param',
                     'name': 'subscription_id',
                     'orig': 'subscription_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -778,31 +670,25 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 1,
             },
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'css_42ffe2fd59e74d719970f1c966430323',
                     'kind': 'param',
                     'name': 'subscription_id',
                     'orig': 'subscription_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -835,38 +721,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 2,
             },
           ],
-          'key\$': 'create',
         },
         'load': <String, dynamic>{
           'input': 'data',
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'css_42ffe2fd59e74d719970f1c966430323',
                     'kind': 'param',
                     'name': 'subscription_id',
                     'orig': 'subscription_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -898,38 +777,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
         'update': <String, dynamic>{
           'input': 'data',
           'name': 'update',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'css_42ffe2fd59e74d719970f1c966430323',
                     'kind': 'param',
                     'name': 'subscription_id',
                     'orig': 'subscription_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -961,10 +833,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'update',
         },
       },
       'relations': <String, dynamic>{
@@ -979,81 +849,48 @@ class Config {
     'account_updater_update': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'accountUpdaterScheduleRecordId',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'format',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'newExpiry',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'newToken',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'oldExpiry',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'oldToken',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'recurringSchedules',
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'status',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'updateId',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 9,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'updatedAt',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 10,
         },
       ],
       'name': 'account_updater_update',
@@ -1063,28 +900,23 @@ class Config {
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'update_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -1116,10 +948,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
       },
       'relations': <String, dynamic>{
@@ -1133,42 +963,26 @@ class Config {
     'api_key': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'accounts',
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'enabled',
-          'req': false,
           'type': '`\$BOOLEAN`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'expiresAt',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'expiresIn',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'label',
           'op': <String, dynamic>{
             'create': <String, dynamic>{
@@ -1176,19 +990,13 @@ class Config {
               'type': '`\$STRING`',
             },
           },
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'methods',
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'scopes',
           'op': <String, dynamic>{
             'create': <String, dynamic>{
@@ -1196,16 +1004,11 @@ class Config {
               'type': '`\$ARRAY`',
             },
           },
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'secret',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
       ],
       'name': 'api_key',
@@ -1215,18 +1018,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -1254,56 +1054,45 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
         'list': <String, dynamic>{
           'input': 'data',
           'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
                 'query': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 25,
                     'kind': 'query',
                     'name': 'limit',
                     'orig': 'limit',
-                    'reqd': false,
                     'type': '`\$INTEGER`',
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 5,
                     'kind': 'query',
                     'name': 'page',
                     'orig': 'page',
-                    'reqd': false,
                     'type': '`\$INTEGER`',
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'words to search',
                     'kind': 'query',
                     'name': 'query',
                     'orig': 'query',
-                    'reqd': false,
                     'type': '`\$STRING`',
                   },
                 ],
@@ -1335,38 +1124,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'list',
         },
         'load': <String, dynamic>{
           'input': 'data',
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'api_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'resource_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -1397,38 +1179,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
         'remove': <String, dynamic>{
           'input': 'data',
           'name': 'remove',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'api_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'resource_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -1459,38 +1234,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'remove',
         },
         'update': <String, dynamic>{
           'input': 'data',
           'name': 'update',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'api_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'resource_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -1521,10 +1289,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'update',
         },
       },
       'relations': <String, dynamic>{
@@ -1538,38 +1304,28 @@ class Config {
     'apple_pay_merchant_detail': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'domains',
           'req': true,
           'type': '`\$ARRAY`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'merchantUrl',
           'op': <String, dynamic>{
             'create': <String, dynamic>{
-              'req': false,
               'type': '`\$STRING`',
             },
           },
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'partnerMerchantName',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'payconexAccountId',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
       ],
       'name': 'apple_pay_merchant_detail',
@@ -1579,17 +1335,14 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$INTEGER`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -1618,27 +1371,22 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
         'list': <String, dynamic>{
           'input': 'data',
           'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$INTEGER`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -1667,10 +1415,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'list',
         },
       },
       'relations': <String, dynamic>{
@@ -1684,88 +1430,53 @@ class Config {
     'apple_pay_session': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'displayName',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'display_name',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'domainName',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'epochTimestamp',
-          'req': false,
           'type': '`\$INTEGER`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'expiresAt',
-          'req': false,
           'type': '`\$INTEGER`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'merchantIdentifier',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'merchantSessionIdentifier',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'nonce',
-          'req': false,
           'type': '`\$INTEGER`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'operationalAnalyticsIdentifier',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'referrer',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 9,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'retries',
-          'req': false,
           'type': '`\$INTEGER`',
-          'index\$': 10,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'signature',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 11,
         },
       ],
       'name': 'apple_pay_session',
@@ -1775,17 +1486,14 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$INTEGER`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -1814,10 +1522,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
       },
       'relations': <String, dynamic>{
@@ -1831,39 +1537,24 @@ class Config {
     'dynamic_descriptor': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'city',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'descriptor',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'name',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'state',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
       ],
       'name': 'dynamic_descriptor',
@@ -1873,18 +1564,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -1912,56 +1600,45 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
         'list': <String, dynamic>{
           'input': 'data',
           'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
                 'query': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 25,
                     'kind': 'query',
                     'name': 'limit',
                     'orig': 'limit',
-                    'reqd': false,
                     'type': '`\$INTEGER`',
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 5,
                     'kind': 'query',
                     'name': 'page',
                     'orig': 'page',
-                    'reqd': false,
                     'type': '`\$INTEGER`',
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'words to search',
                     'kind': 'query',
                     'name': 'query',
                     'orig': 'query',
-                    'reqd': false,
                     'type': '`\$STRING`',
                   },
                 ],
@@ -1993,38 +1670,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'list',
         },
         'load': <String, dynamic>{
           'input': 'data',
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ddesc_1669911404412ae74cd5eef8f463495d6b',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -2054,38 +1724,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
         'remove': <String, dynamic>{
           'input': 'data',
           'name': 'remove',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ddesc_1669911404412ae74cd5eef8f463495d6b',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -2115,38 +1778,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'remove',
         },
         'update': <String, dynamic>{
           'input': 'data',
           'name': 'update',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 180000027666,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ddesc_1669911404412ae74cd5eef8f463495d6b',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -2176,10 +1832,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'update',
         },
       },
       'relations': <String, dynamic>{
@@ -2193,67 +1847,41 @@ class Config {
     'i_frame_create_instance': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'amount',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'currency',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'customer',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'initializeTransaction',
-          'req': false,
           'type': '`\$BOOLEAN`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'label',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'language',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'reference',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'timeout',
-          'req': false,
           'type': '`\$NUMBER`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'tokens',
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 8,
         },
       ],
       'name': 'i_frame_create_instance',
@@ -2263,28 +1891,23 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
                     'kind': 'param',
                     'name': 'payment_iframe_id',
                     'orig': 'iframe_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -2317,10 +1940,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
       },
       'relations': <String, dynamic>{
@@ -2341,38 +1962,31 @@ class Config {
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'iframe_instance_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
                     'kind': 'param',
                     'name': 'payment_iframe_id',
                     'orig': 'iframe_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 2,
                   },
                 ],
               },
@@ -2407,10 +2021,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
       },
       'relations': <String, dynamic>{
@@ -2425,104 +2037,71 @@ class Config {
     'iframe': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'achSettings',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'allowedParentDomains',
           'op': <String, dynamic>{
             'list': <String, dynamic>{
-              'req': false,
               'type': '`\$ARRAY`',
             },
             'update': <String, dynamic>{
-              'req': false,
               'type': '`\$ARRAY`',
             },
           },
           'req': true,
           'type': '`\$ARRAY`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'allowedPaymentMethods',
           'op': <String, dynamic>{
             'list': <String, dynamic>{
-              'req': false,
               'type': '`\$ARRAY`',
             },
             'update': <String, dynamic>{
-              'req': false,
               'type': '`\$ARRAY`',
             },
           },
           'req': true,
           'type': '`\$ARRAY`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'cardSettings',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'clickToPaySettings',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'currency',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'label',
           'op': <String, dynamic>{
             'list': <String, dynamic>{
-              'req': false,
               'type': '`\$STRING`',
             },
             'update': <String, dynamic>{
-              'req': false,
               'type': '`\$STRING`',
             },
           },
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'language',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'timeout',
-          'req': false,
           'type': '`\$NUMBER`',
-          'index\$': 9,
         },
       ],
       'name': 'iframe',
@@ -2532,18 +2111,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -2571,28 +2147,23 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
         'list': <String, dynamic>{
           'input': 'data',
           'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -2620,38 +2191,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'list',
         },
         'load': <String, dynamic>{
           'input': 'data',
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ifr_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'iframe_id',
                     'orig': 'iframe_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -2682,38 +2246,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
         'update': <String, dynamic>{
           'input': 'data',
           'name': 'update',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ifr_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'iframe_id',
                     'orig': 'iframe_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -2744,10 +2301,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'update',
         },
       },
       'relations': <String, dynamic>{
@@ -2765,53 +2320,33 @@ class Config {
     'init': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'customer',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'description',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'items',
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'level2',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'level3',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'shippingAddress',
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'trace',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 6,
         },
       ],
       'name': 'init',
@@ -2821,18 +2356,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -2861,10 +2393,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
       },
       'relations': <String, dynamic>{
@@ -2878,39 +2408,24 @@ class Config {
     'list_api_key_scopes_entry': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'category',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'description',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'enabled',
-          'req': false,
           'type': '`\$BOOLEAN`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'level',
-          'req': false,
           'type': '`\$INTEGER`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'scope',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
       ],
       'name': 'list_api_key_scopes_entry',
@@ -2920,7 +2435,6 @@ class Config {
           'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{},
               'kind': 'http',
               'method': 'GET',
@@ -2935,10 +2449,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'list',
         },
       },
       'relations': <String, dynamic>{
@@ -2954,28 +2466,23 @@ class Config {
           'name': 'remove',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'ifr_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'iframe_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3006,10 +2513,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'remove',
         },
       },
       'relations': <String, dynamic>{
@@ -3023,81 +2528,52 @@ class Config {
     'three_d_secure_auth': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'browser',
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'card',
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'customer',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'form',
-          'req': false,
           'type': '`\$ANY`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'purchase',
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'responseCode',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'responseMessage',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'shipping',
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'threeDSecureChallengeIndicator',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'trace',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 9,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'transactionID',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 10,
         },
       ],
       'name': 'three_d_secure_auth',
@@ -3107,28 +2583,23 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 'tds_23d0e53de3c64e94887116da65abc8ce',
                     'kind': 'param',
                     'name': '3_d_id',
                     'orig': 'resource_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3160,10 +2631,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
       },
       'relations': <String, dynamic>{
@@ -3178,74 +2647,46 @@ class Config {
     'three_d_secure_browser_init': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'acsResultUrl',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'acsUrl',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'cvv',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'expiry',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'pan',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'paymentDetailsReference',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'serverTransactionID',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'status',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'threeDSecureData',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 8,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'threeDSecureId',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 9,
         },
       ],
       'name': 'three_d_secure_browser_init',
@@ -3255,18 +2696,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -3295,10 +2733,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
       },
       'relations': <String, dynamic>{
@@ -3312,46 +2748,28 @@ class Config {
     'three_d_secure_status': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'error',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'info',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'serverTransactionID',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'status',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'threeDSecure',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'threeDSecureId',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
       ],
       'name': 'three_d_secure_status',
@@ -3361,28 +2779,23 @@ class Config {
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 'tds_23d0e53de3c64e94887116da65abc8ce',
                     'kind': 'param',
                     'name': '3_d_id',
                     'orig': 'resource_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3414,10 +2827,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
       },
       'relations': <String, dynamic>{
@@ -3432,108 +2843,69 @@ class Config {
     'transaction_detail': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'amounts',
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'auth',
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'card',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 2,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'customer',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 3,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'description',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 4,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 5,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'items',
-          'req': false,
           'type': '`\$ARRAY`',
-          'index\$': 6,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'level2',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 7,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'level3',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 8,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'overrides',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 9,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'shippingAddress',
           'op': <String, dynamic>{
             'update': <String, dynamic>{
-              'req': false,
               'type': '`\$OBJECT`',
             },
           },
           'req': true,
           'type': '`\$OBJECT`',
-          'index\$': 10,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'status',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 11,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'timestamp',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 12,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'trace',
-          'req': false,
           'type': '`\$OBJECT`',
-          'index\$': 13,
         },
       ],
       'name': 'transaction_detail',
@@ -3543,28 +2915,23 @@ class Config {
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 1861,
                     'kind': 'param',
                     'name': 'transaction_id',
                     'orig': 'transaction_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3595,38 +2962,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
         'update': <String, dynamic>{
           'input': 'data',
           'name': 'update',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 1861,
                     'kind': 'param',
                     'name': 'transaction_id',
                     'orig': 'transaction_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3657,10 +3017,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'update',
         },
       },
       'relations': <String, dynamic>{
@@ -3675,25 +3033,18 @@ class Config {
     'webhook': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'active': true,
           'name': 'event',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 0,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'id',
-          'req': false,
           'type': '`\$STRING`',
-          'index\$': 1,
         },
         <String, dynamic>{
-          'active': true,
           'name': 'url',
           'req': true,
           'type': '`\$STRING`',
-          'index\$': 2,
         },
       ],
       'name': 'webhook',
@@ -3703,18 +3054,15 @@ class Config {
           'name': 'create',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -3742,28 +3090,23 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'create',
         },
         'list': <String, dynamic>{
           'input': 'data',
           'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': '120615523104',
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                 ],
               },
@@ -3791,38 +3134,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'list',
         },
         'load': <String, dynamic>{
           'input': 'data',
           'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'wbh_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'webhook_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3853,38 +3189,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'load',
         },
         'remove': <String, dynamic>{
           'input': 'data',
           'name': 'remove',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'wbh_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'webhook_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3915,38 +3244,31 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'remove',
         },
         'update': <String, dynamic>{
           'input': 'data',
           'name': 'update',
           'points': <dynamic>[
             <String, dynamic>{
-              'active': true,
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'active': true,
                     'example': 120615523104,
                     'kind': 'param',
                     'name': 'account_id',
                     'orig': 'account_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 0,
                   },
                   <String, dynamic>{
-                    'active': true,
                     'example': 'wbh_d193148ac2624de7b43a191682a8822f',
                     'kind': 'param',
                     'name': 'id',
                     'orig': 'webhook_id',
                     'reqd': true,
                     'type': '`\$STRING`',
-                    'index\$': 1,
                   },
                 ],
               },
@@ -3977,10 +3299,8 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
-              'index\$': 0,
             },
           ],
-          'key\$': 'update',
         },
       },
       'relations': <String, dynamic>{

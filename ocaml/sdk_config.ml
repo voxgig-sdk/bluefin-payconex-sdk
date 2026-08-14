@@ -53,36 +53,29 @@ let make_config () : value =
             ("name", (Str "remove"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "record_id"));
                       ("orig", (Str "record_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "subscription_id"));
                       ("orig", (Str "subscription_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (2.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"));
@@ -108,30 +101,24 @@ let make_config () : value =
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]);
+                  ("res", (Str "`body`")) ])) ]);
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "subscription_id"));
                       ("orig", (Str "subscription_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
@@ -153,9 +140,7 @@ let make_config () : value =
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (1.))) ]) ]));
-            ("key$", (Str "remove")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -168,35 +153,26 @@ let make_config () : value =
       ("account_updater_schedule", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "enabled"));
-            ("req", (Bool false));
-            ("type", (Str "`$BOOLEAN`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "periodDate"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "periodId"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "responseFormat"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "tokens"));
             ("req", (Bool true));
             ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (4.))) ]) ]));
+            ("union", (jo [
+              ("branches", (Num (2.)));
+              ("count", (Num (1.)));
+              ("depth", (Num (3.))) ])) ]) ]));
         ("name", (Str "account_updater_schedule"));
         ("op", (jo [
           ("create", (jo [
@@ -204,18 +180,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe"));
@@ -235,9 +208,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -245,87 +216,60 @@ let make_config () : value =
       ("account_updater_schedule_with_result", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "cards"));
             ("req", (Bool true));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "createdAt"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "enabled"));
             ("op", (jo [
               ("list", (jo [
                 ("req", (Bool true));
                 ("type", (Str "`$BOOLEAN`")) ])) ]));
-            ("req", (Bool false));
-            ("type", (Str "`$BOOLEAN`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "expiry"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "mostRecentUpdate"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "periodDate"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "periodId"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "responseFormat"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "token"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (9.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "tokens"));
             ("req", (Bool true));
             ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (10.))) ]);
+            ("union", (jo [
+              ("branches", (Num (2.)));
+              ("count", (Num (1.)));
+              ("depth", (Num (3.))) ])) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "type"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (11.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "updatedAt"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (12.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "account_updater_schedule_with_result"));
         ("op", (jo [
           ("create", (jo [
@@ -333,18 +277,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"));
@@ -364,21 +305,17 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]);
+                  ("res", (Str "`body`")) ])) ]);
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"));
@@ -398,35 +335,28 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (1.))) ]) ]));
-            ("key$", (Str "create")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323"));
                       ("kind", (Str "param"));
                       ("name", (Str "schedule_id"));
                       ("orig", (Str "schedule_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results"));
@@ -449,9 +379,7 @@ let make_config () : value =
                     (Str "schedule_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "list")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -462,59 +390,32 @@ let make_config () : value =
       ("account_updater_subscription_with_result", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "createdAt"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "enabled"));
-            ("req", (Bool false));
-            ("type", (Str "`$BOOLEAN`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "periodDate"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "periodId"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "records"));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "responseFormat"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "templateRef"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "updatedAt"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "account_updater_subscription_with_result"));
         ("op", (jo [
           ("create", (jo [
@@ -522,27 +423,22 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323"));
                       ("kind", (Str "param"));
                       ("name", (Str "subscription_id"));
                       ("orig", (Str "subscription_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan"));
@@ -565,30 +461,24 @@ let make_config () : value =
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]);
+                  ("res", (Str "`body`")) ])) ]);
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323"));
                       ("kind", (Str "param"));
                       ("name", (Str "subscription_id"));
                       ("orig", (Str "subscription_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"));
@@ -611,30 +501,24 @@ let make_config () : value =
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (1.))) ]);
+                  ("res", (Str "`body`")) ])) ]);
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323"));
                       ("kind", (Str "param"));
                       ("name", (Str "subscription_id"));
                       ("orig", (Str "subscription_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"));
@@ -657,35 +541,28 @@ let make_config () : value =
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (2.))) ]) ]));
-            ("key$", (Str "create")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323"));
                       ("kind", (Str "param"));
                       ("name", (Str "subscription_id"));
                       ("orig", (Str "subscription_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
@@ -707,35 +584,28 @@ let make_config () : value =
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323"));
                       ("kind", (Str "param"));
                       ("name", (Str "subscription_id"));
                       ("orig", (Str "subscription_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
@@ -757,9 +627,7 @@ let make_config () : value =
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "update")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -768,71 +636,38 @@ let make_config () : value =
       ("account_updater_update", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "accountUpdaterScheduleRecordId"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "format"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "newExpiry"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "newToken"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "oldExpiry"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "oldToken"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "recurringSchedules"));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "status"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "updateId"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (9.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "updatedAt"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (10.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "account_updater_update"));
         ("op", (jo [
           ("load", (jo [
@@ -840,27 +675,22 @@ let make_config () : value =
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "update_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/updates/{updateId}"));
@@ -882,9 +712,7 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -892,67 +720,40 @@ let make_config () : value =
       ("api_key", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "accounts"));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "enabled"));
-            ("req", (Bool false));
-            ("type", (Str "`$BOOLEAN`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "expiresAt"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "expiresIn"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "label"));
             ("op", (jo [
               ("create", (jo [
                 ("req", (Bool true));
                 ("type", (Str "`$STRING`")) ])) ]));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "methods"));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "scopes"));
             ("op", (jo [
               ("create", (jo [
                 ("req", (Bool true));
                 ("type", (Str "`$ARRAY`")) ])) ]));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "secret"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "api_key"));
         ("op", (jo [
           ("create", (jo [
@@ -960,18 +761,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys"));
@@ -989,50 +787,39 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ]));
+                      ("type", (Str "`$STRING`")) ]) ]));
                   ("query", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (25.)));
                       ("kind", (Str "query"));
                       ("name", (Str "limit"));
                       ("orig", (Str "limit"));
-                      ("reqd", (Bool false));
                       ("type", (Str "`$INTEGER`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (5.)));
                       ("kind", (Str "query"));
                       ("name", (Str "page"));
                       ("orig", (Str "page"));
-                      ("reqd", (Bool false));
                       ("type", (Str "`$INTEGER`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "words to search"));
                       ("kind", (Str "query"));
                       ("name", (Str "query"));
                       ("orig", (Str "query"));
-                      ("reqd", (Bool false));
                       ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
@@ -1054,35 +841,28 @@ let make_config () : value =
                     (Str "query") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "list")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "api_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "resource_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys/{resourceId}"));
@@ -1103,35 +883,28 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "api_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "resource_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys/{resourceId}"));
@@ -1152,35 +925,28 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "remove")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "api_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "resource_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys/{resourceId}"));
@@ -1201,9 +967,7 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "update")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1211,33 +975,23 @@ let make_config () : value =
       ("apple_pay_merchant_detail", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "domains"));
             ("req", (Bool true));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "merchantUrl"));
             ("op", (jo [
               ("create", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$STRING`")) ])) ]));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "partnerMerchantName"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "payconexAccountId"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "apple_pay_merchant_detail"));
         ("op", (jo [
           ("create", (jo [
@@ -1245,17 +999,14 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$INTEGER`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$INTEGER`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/applePay/enrollment"));
@@ -1274,25 +1025,20 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$INTEGER`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$INTEGER`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/applePay/enrollment"));
@@ -1311,9 +1057,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "list")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1321,77 +1065,42 @@ let make_config () : value =
       ("apple_pay_session", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "displayName"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "display_name"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "domainName"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "epochTimestamp"));
-            ("req", (Bool false));
-            ("type", (Str "`$INTEGER`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$INTEGER`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "expiresAt"));
-            ("req", (Bool false));
-            ("type", (Str "`$INTEGER`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$INTEGER`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "merchantIdentifier"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "merchantSessionIdentifier"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "nonce"));
-            ("req", (Bool false));
-            ("type", (Str "`$INTEGER`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$INTEGER`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "operationalAnalyticsIdentifier"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "referrer"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (9.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "retries"));
-            ("req", (Bool false));
-            ("type", (Str "`$INTEGER`"));
-            ("index$", (Num (10.))) ]);
+            ("type", (Str "`$INTEGER`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "signature"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (11.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "apple_pay_session"));
         ("op", (jo [
           ("create", (jo [
@@ -1399,17 +1108,14 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$INTEGER`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$INTEGER`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/applePay/session"));
@@ -1428,9 +1134,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1438,35 +1142,20 @@ let make_config () : value =
       ("dynamic_descriptor", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "city"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "descriptor"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "name"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "state"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "dynamic_descriptor"));
         ("op", (jo [
           ("create", (jo [
@@ -1474,18 +1163,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors"));
@@ -1503,50 +1189,39 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ]));
+                      ("type", (Str "`$STRING`")) ]) ]));
                   ("query", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (25.)));
                       ("kind", (Str "query"));
                       ("name", (Str "limit"));
                       ("orig", (Str "limit"));
-                      ("reqd", (Bool false));
                       ("type", (Str "`$INTEGER`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (5.)));
                       ("kind", (Str "query"));
                       ("name", (Str "page"));
                       ("orig", (Str "page"));
-                      ("reqd", (Bool false));
                       ("type", (Str "`$INTEGER`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "words to search"));
                       ("kind", (Str "query"));
                       ("name", (Str "query"));
                       ("orig", (Str "query"));
-                      ("reqd", (Bool false));
                       ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
@@ -1568,35 +1243,28 @@ let make_config () : value =
                     (Str "query") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "list")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ddesc_1669911404412ae74cd5eef8f463495d6b"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"));
@@ -1616,35 +1284,28 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ddesc_1669911404412ae74cd5eef8f463495d6b"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"));
@@ -1664,35 +1325,28 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "remove")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (180000027666.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ddesc_1669911404412ae74cd5eef8f463495d6b"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"));
@@ -1712,9 +1366,7 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "update")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1722,59 +1374,33 @@ let make_config () : value =
       ("i_frame_create_instance", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "amount"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "currency"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "customer"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "initializeTransaction"));
-            ("req", (Bool false));
-            ("type", (Str "`$BOOLEAN`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "label"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "language"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "reference"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "timeout"));
-            ("req", (Bool false));
-            ("type", (Str "`$NUMBER`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$NUMBER`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "tokens"));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (8.))) ]) ]));
+            ("type", (Str "`$ARRAY`")) ]) ]));
         ("name", (Str "i_frame_create_instance"));
         ("op", (jo [
           ("create", (jo [
@@ -1782,27 +1408,22 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"));
                       ("kind", (Str "param"));
                       ("name", (Str "payment_iframe_id"));
                       ("orig", (Str "iframe_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"));
@@ -1825,9 +1446,7 @@ let make_config () : value =
                     (Str "payment_iframe_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1842,36 +1461,29 @@ let make_config () : value =
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "iframe_instance_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"));
                       ("kind", (Str "param"));
                       ("name", (Str "payment_iframe_id"));
                       ("orig", (Str "iframe_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (2.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"));
@@ -1896,9 +1508,7 @@ let make_config () : value =
                     (Str "payment_iframe_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1907,86 +1517,53 @@ let make_config () : value =
       ("iframe", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "achSettings"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "allowedParentDomains"));
             ("op", (jo [
               ("list", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$ARRAY`")) ]));
               ("update", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$ARRAY`")) ])) ]));
             ("req", (Bool true));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "allowedPaymentMethods"));
             ("op", (jo [
               ("list", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$ARRAY`")) ]));
               ("update", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$ARRAY`")) ])) ]));
             ("req", (Bool true));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "cardSettings"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "clickToPaySettings"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "currency"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "label"));
             ("op", (jo [
               ("list", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$STRING`")) ]));
               ("update", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$STRING`")) ])) ]));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "language"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "timeout"));
-            ("req", (Bool false));
-            ("type", (Str "`$NUMBER`"));
-            ("index$", (Num (9.))) ]) ]));
+            ("type", (Str "`$NUMBER`")) ]) ]));
         ("name", (Str "iframe"));
         ("op", (jo [
           ("create", (jo [
@@ -1994,18 +1571,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe"));
@@ -2023,26 +1597,21 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe"));
@@ -2060,35 +1629,28 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "list")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ifr_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "iframe_id"));
                       ("orig", (Str "iframe_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
@@ -2109,35 +1671,28 @@ let make_config () : value =
                     (Str "iframe_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ifr_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "iframe_id"));
                       ("orig", (Str "iframe_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
@@ -2158,9 +1713,7 @@ let make_config () : value =
                     (Str "iframe_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "update")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2171,47 +1724,27 @@ let make_config () : value =
       ("init", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "customer"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "description"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "items"));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "level2"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "level3"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "shippingAddress"));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "trace"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (6.))) ]) ]));
+            ("type", (Str "`$OBJECT`")) ]) ]));
         ("name", (Str "init"));
         ("op", (jo [
           ("create", (jo [
@@ -2219,18 +1752,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payments/init"));
@@ -2249,9 +1779,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2259,35 +1787,20 @@ let make_config () : value =
       ("list_api_key_scopes_entry", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "category"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "description"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "enabled"));
-            ("req", (Bool false));
-            ("type", (Str "`$BOOLEAN`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "level"));
-            ("req", (Bool false));
-            ("type", (Str "`$INTEGER`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$INTEGER`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "scope"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "list_api_key_scopes_entry"));
         ("op", (jo [
           ("list", (jo [
@@ -2295,7 +1808,6 @@ let make_config () : value =
             ("name", (Str "list"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (empty_map ()));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
@@ -2307,9 +1819,7 @@ let make_config () : value =
                 ("select", (empty_map ()));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "list")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("payment_iframe", (jo [
@@ -2321,27 +1831,22 @@ let make_config () : value =
             ("name", (Str "remove"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "ifr_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "iframe_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
@@ -2362,9 +1867,7 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "remove")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2372,71 +1875,42 @@ let make_config () : value =
       ("three_d_secure_auth", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "browser"));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "card"));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "customer"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "form"));
-            ("req", (Bool false));
-            ("type", (Str "`$ANY`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$ANY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "purchase"));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "responseCode"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "responseMessage"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "shipping"));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "threeDSecureChallengeIndicator"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "trace"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (9.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "transactionID"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (10.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "three_d_secure_auth"));
         ("op", (jo [
           ("create", (jo [
@@ -2444,27 +1918,22 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "tds_23d0e53de3c64e94887116da65abc8ce"));
                       ("kind", (Str "param"));
                       ("name", (Str "3_d_id"));
                       ("orig", (Str "resource_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate"));
@@ -2486,9 +1955,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2497,65 +1964,37 @@ let make_config () : value =
       ("three_d_secure_browser_init", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "acsResultUrl"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "acsUrl"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "cvv"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "expiry"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "pan"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "paymentDetailsReference"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "serverTransactionID"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "status"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "threeDSecureData"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (8.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "threeDSecureId"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (9.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "three_d_secure_browser_init"));
         ("op", (jo [
           ("create", (jo [
@@ -2563,18 +2002,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/3DS/init-card-details"));
@@ -2593,9 +2029,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2603,41 +2037,23 @@ let make_config () : value =
       ("three_d_secure_status", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "error"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "info"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "serverTransactionID"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "status"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "threeDSecure"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "threeDSecureId"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "three_d_secure_status"));
         ("op", (jo [
           ("load", (jo [
@@ -2645,27 +2061,22 @@ let make_config () : value =
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "tds_23d0e53de3c64e94887116da65abc8ce"));
                       ("kind", (Str "param"));
                       ("name", (Str "3_d_id"));
                       ("orig", (Str "resource_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"));
@@ -2687,9 +2098,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2698,93 +2107,54 @@ let make_config () : value =
       ("transaction_detail", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "amounts"));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "auth"));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "card"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (2.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "customer"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (3.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "description"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (4.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (5.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "items"));
-            ("req", (Bool false));
-            ("type", (Str "`$ARRAY`"));
-            ("index$", (Num (6.))) ]);
+            ("type", (Str "`$ARRAY`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "level2"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (7.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "level3"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (8.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "overrides"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (9.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "shippingAddress"));
             ("op", (jo [
               ("update", (jo [
-                ("req", (Bool false));
                 ("type", (Str "`$OBJECT`")) ])) ]));
             ("req", (Bool true));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (10.))) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "status"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (11.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "timestamp"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (12.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "trace"));
-            ("req", (Bool false));
-            ("type", (Str "`$OBJECT`"));
-            ("index$", (Num (13.))) ]) ]));
+            ("type", (Str "`$OBJECT`")) ]) ]));
         ("name", (Str "transaction_detail"));
         ("op", (jo [
           ("load", (jo [
@@ -2792,27 +2162,22 @@ let make_config () : value =
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (1861.)));
                       ("kind", (Str "param"));
                       ("name", (Str "transaction_id"));
                       ("orig", (Str "transaction_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payments/{transactionId}"));
@@ -2833,35 +2198,28 @@ let make_config () : value =
                     (Str "transaction_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (1861.)));
                       ("kind", (Str "param"));
                       ("name", (Str "transaction_id"));
                       ("orig", (Str "transaction_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payments/{transactionId}"));
@@ -2882,9 +2240,7 @@ let make_config () : value =
                     (Str "transaction_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "update")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2893,23 +2249,16 @@ let make_config () : value =
       ("webhook", (jo [
         ("fields", (ja [
           (jo [
-            ("active", (Bool true));
             ("name", (Str "event"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (0.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "id"));
-            ("req", (Bool false));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (1.))) ]);
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("active", (Bool true));
             ("name", (Str "url"));
             ("req", (Bool true));
-            ("type", (Str "`$STRING`"));
-            ("index$", (Num (2.))) ]) ]));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "webhook"));
         ("op", (jo [
           ("create", (jo [
@@ -2917,18 +2266,15 @@ let make_config () : value =
             ("name", (Str "create"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks"));
@@ -2946,26 +2292,21 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "create")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "120615523104"));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks"));
@@ -2983,35 +2324,28 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "list")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "wbh_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "webhook_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks/{webhookID}"));
@@ -3032,35 +2366,28 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "load")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "wbh_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "webhook_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks/{webhookID}"));
@@ -3081,35 +2408,28 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "remove")) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
             ("points", (ja [
               (jo [
-                ("active", (Bool true));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Num (120615523104.)));
                       ("kind", (Str "param"));
                       ("name", (Str "account_id"));
                       ("orig", (Str "account_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (0.))) ]);
+                      ("type", (Str "`$STRING`")) ]);
                     (jo [
-                      ("active", (Bool true));
                       ("example", (Str "wbh_d193148ac2624de7b43a191682a8822f"));
                       ("kind", (Str "param"));
                       ("name", (Str "id"));
                       ("orig", (Str "webhook_id"));
                       ("reqd", (Bool true));
-                      ("type", (Str "`$STRING`"));
-                      ("index$", (Num (1.))) ]) ])) ]));
+                      ("type", (Str "`$STRING`")) ]) ])) ]));
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks/{webhookID}"));
@@ -3130,9 +2450,7 @@ let make_config () : value =
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("index$", (Num (0.))) ]) ]));
-            ("key$", (Str "update")) ])) ]));
+                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
