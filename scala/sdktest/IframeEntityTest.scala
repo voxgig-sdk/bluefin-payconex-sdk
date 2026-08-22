@@ -5,7 +5,7 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object IframeEntityTest {
