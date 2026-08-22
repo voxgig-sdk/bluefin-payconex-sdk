@@ -8,21 +8,25 @@ main: kit: entity: dynamic_descriptor: {
     {
       name: "city"
       req: false
+      short: "City for the dynamic descriptor"
       type: "`$STRING`"
     }
     {
       name: "descriptor"
       req: false
+      short: "Descriptor content"
       type: "`$STRING`"
     }
     {
       name: "id"
       req: false
+      short: "The Alphanumeric ID of the dynamic descriptor"
       type: "`$STRING`"
     }
     {
       name: "name"
       req: false
+      short: "Name of the dynamic descriptor"
       type: "`$STRING`"
     }
     {

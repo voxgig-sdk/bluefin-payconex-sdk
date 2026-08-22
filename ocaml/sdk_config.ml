@@ -18,6 +18,8 @@ let make_config () : value =
           ("active", (Bool false)) ])) ])) ]));
     ("options", (jo [
       ("base", (Str "https://api.payconex.net/"));
+      ("auth", (jo [
+        ("prefix", (Str "Basic")) ]));
       ("headers", (jo [
         ("content-type", (Str "application/json")) ]));
       ("entity", (jo [
@@ -40,9 +42,7 @@ let make_config () : value =
         ("three_d_secure_browser_init", (empty_map ()));
         ("three_d_secure_status", (empty_map ()));
         ("transaction_detail", (empty_map ()));
-        ("webhook", (empty_map ())) ]));
-      ("auth", (jo [
-        ("prefix", (Str "Basic")) ])) ]));
+        ("webhook", (empty_map ())) ])) ]));
     ("entity", (jo [
       ("account_updater", (jo [
         ("fields", (empty_list ()));
@@ -154,16 +154,20 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "enabled"));
+            ("short", (Str "Whether the schedule is enabled or disabled"));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
             ("name", (Str "periodDate"));
+            ("short", (Str "The date that should be used for calculating when a token should be sent to card_sync"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "periodId"));
             ("req", (Bool true));
+            ("short", (Str "How often a specified action should happen."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "responseFormat"));
+            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "tokens"));
@@ -222,6 +226,7 @@ let make_config () : value =
           (jo [
             ("name", (Str "createdAt"));
             ("req", (Bool true));
+            ("short", (Str "When this record was created"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "enabled"));
@@ -229,30 +234,37 @@ let make_config () : value =
               ("list", (jo [
                 ("req", (Bool true));
                 ("type", (Str "`$BOOLEAN`")) ])) ]));
+            ("short", (Str "Whether the schedule is enabled or disabled"));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
             ("name", (Str "expiry"));
+            ("short", (Str "The card expiration of the record"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "id"));
             ("req", (Bool true));
+            ("short", (Str "The ID of this record"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "mostRecentUpdate"));
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "periodDate"));
+            ("short", (Str "The date that should be used for calculating when a token should be sent to card_sync"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "periodId"));
             ("req", (Bool true));
+            ("short", (Str "How often a specified action should happen."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "responseFormat"));
+            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "token"));
             ("req", (Bool true));
+            ("short", (Str "The token that can be used to fetch the real PAN to be updated"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "tokens"));
@@ -265,10 +277,12 @@ let make_config () : value =
           (jo [
             ("name", (Str "type"));
             ("req", (Bool true));
+            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "updatedAt"));
             ("req", (Bool true));
+            ("short", (Str "When this record was updated"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "account_updater_schedule_with_result"));
         ("op", (jo [
@@ -391,30 +405,38 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "createdAt"));
+            ("short", (Str "When this schedule was created"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "enabled"));
+            ("short", (Str "Whether this schedule is enabled or not"));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
             ("name", (Str "id"));
+            ("short", (Str "The ID of the schedule"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "periodDate"));
+            ("short", (Str "The date that should be used to calculate when a schedule should run"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "periodId"));
+            ("short", (Str "How often a specified action should happen."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "records"));
             ("type", (Str "`$ARRAY`")) ]);
           (jo [
             ("name", (Str "responseFormat"));
+            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "templateRef"));
+            ("short", (Str "The ShieldConex template reference"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "updatedAt"));
+            ("short", (Str "When this record was last updated"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "account_updater_subscription_with_result"));
         ("op", (jo [
@@ -637,36 +659,47 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "accountUpdaterScheduleRecordId"));
+            ("short", (Str "The Account Updater Schedule record associated with this update"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "format"));
+            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "id"));
+            ("short", (Str "The ID of this specific update"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "newExpiry"));
+            ("short", (Str "The new expiry that was fetched from the Account Updater"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "newToken"));
+            ("short", (Str "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "oldExpiry"));
+            ("short", (Str "The old expiry from before the update happened"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "oldToken"));
+            ("short", (Str "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "recurringSchedules"));
+            ("short", (Str "The list of PayConex recurring schedules associated with this update"));
             ("type", (Str "`$ARRAY`")) ]);
           (jo [
             ("name", (Str "status"));
+            ("short", (Str "The status that was returned for a specific update request from the AccountUpdater Service."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "updateId"));
+            ("short", (Str "The ID linking updates together"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "updatedAt"));
+            ("short", (Str "The time that the record was updated at"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "account_updater_update"));
         ("op", (jo [
@@ -724,15 +757,19 @@ let make_config () : value =
             ("type", (Str "`$ARRAY`")) ]);
           (jo [
             ("name", (Str "enabled"));
+            ("short", (Str "Indicates if the key is enabled."));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
             ("name", (Str "expiresAt"));
+            ("short", (Str "Timestamp at which point this API Key will expire."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "expiresIn"));
+            ("short", (Str "How long this key should live for."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "id"));
+            ("short", (Str "The ID of this APIKey"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "label"));
@@ -740,6 +777,7 @@ let make_config () : value =
               ("create", (jo [
                 ("req", (Bool true));
                 ("type", (Str "`$STRING`")) ])) ]));
+            ("short", (Str "A word or short phrase that describes an API Key."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "methods"));
@@ -753,6 +791,7 @@ let make_config () : value =
             ("type", (Str "`$ARRAY`")) ]);
           (jo [
             ("name", (Str "secret"));
+            ("short", (Str "Secret Key."));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "api_key"));
         ("op", (jo [
@@ -977,6 +1016,7 @@ let make_config () : value =
           (jo [
             ("name", (Str "domains"));
             ("req", (Bool true));
+            ("short", (Str "The list of domains registered with ApplePay"));
             ("type", (Str "`$ARRAY`")) ]);
           (jo [
             ("name", (Str "merchantUrl"));
@@ -984,13 +1024,16 @@ let make_config () : value =
               ("create", (jo [
                 ("type", (Str "`$STRING`")) ])) ]));
             ("req", (Bool true));
+            ("short", (Str "The Merchant URL"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "partnerMerchantName"));
+            ("short", (Str "The display name of the merchant"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "payconexAccountId"));
             ("req", (Bool true));
+            ("short", (Str "The Account ID of the account that made the request"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "apple_pay_merchant_detail"));
         ("op", (jo [
@@ -1066,40 +1109,52 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "displayName"));
+            ("short", (Str "The name that will be printed on the button"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "display_name"));
+            ("short", (Str "The name to be displayed on the payment sheet"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "domainName"));
+            ("short", (Str "The domain that requested the payment session"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "epochTimestamp"));
+            ("short", (Str "The timestamp for when the session was requested"));
             ("type", (Str "`$INTEGER`")) ]);
           (jo [
             ("name", (Str "expiresAt"));
+            ("short", (Str "When the session expires"));
             ("type", (Str "`$INTEGER`")) ]);
           (jo [
             ("name", (Str "merchantIdentifier"));
+            ("short", (Str "The Base64 representation of the merhchant identifier"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "merchantSessionIdentifier"));
+            ("short", (Str "The identifier for the current session"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "nonce"));
+            ("short", (Str "A unique nonce"));
             ("type", (Str "`$INTEGER`")) ]);
           (jo [
             ("name", (Str "operationalAnalyticsIdentifier"));
+            ("short", (Str "Identifier for Apple Analytics"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "referrer"));
             ("req", (Bool true));
+            ("short", (Str "The domain that the button will be loaded on"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "retries"));
+            ("short", (Str "The number of retries"));
             ("type", (Str "`$INTEGER`")) ]);
           (jo [
             ("name", (Str "signature"));
+            ("short", (Str "The signature returned by Apple"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "apple_pay_session"));
         ("op", (jo [
@@ -1143,15 +1198,19 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "city"));
+            ("short", (Str "City for the dynamic descriptor"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "descriptor"));
+            ("short", (Str "Descriptor content"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "id"));
+            ("short", (Str "The Alphanumeric ID of the dynamic descriptor"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "name"));
+            ("short", (Str "Name of the dynamic descriptor"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "state"));
@@ -1375,6 +1434,7 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "amount"));
+            ("short", (Str "The amount that the payment iFrame is for"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "currency"));
@@ -1384,19 +1444,23 @@ let make_config () : value =
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "initializeTransaction"));
+            ("short", (Str "Make a tranaction init in the background"));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
             ("name", (Str "label"));
             ("req", (Bool true));
+            ("short", (Str "A word or short phrase that describes the iframe instance."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "language"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "reference"));
+            ("short", (Str "Merchant reference."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "timeout"));
+            ("short", (Str "timeout in seconds"));
             ("type", (Str "`$NUMBER`")) ]);
           (jo [
             ("name", (Str "tokens"));
@@ -1527,6 +1591,7 @@ let make_config () : value =
               ("update", (jo [
                 ("type", (Str "`$ARRAY`")) ])) ]));
             ("req", (Bool true));
+            ("short", (Str "Only load the iframe if the parent page's domain matches one of the values."));
             ("type", (Str "`$ARRAY`")) ]);
           (jo [
             ("name", (Str "allowedPaymentMethods"));
@@ -1542,6 +1607,7 @@ let make_config () : value =
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "clickToPaySettings"));
+            ("short", (Str "Settings for Click to Pay"));
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "currency"));
@@ -1557,12 +1623,15 @@ let make_config () : value =
               ("update", (jo [
                 ("type", (Str "`$STRING`")) ])) ]));
             ("req", (Bool true));
+            ("short", (Str "A word or short phrase that describes the iframe instance."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "language"));
+            ("short", (Str "The language to render the payment form in"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "timeout"));
+            ("short", (Str "timeout in seconds"));
             ("type", (Str "`$NUMBER`")) ]) ]));
         ("name", (Str "iframe"));
         ("op", (jo [
@@ -1788,18 +1857,23 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "category"));
+            ("short", (Str "Scoped category"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "description"));
+            ("short", (Str "A short description for the scope"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "enabled"));
+            ("short", (Str "Indicates if the scope is enabled."));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
             ("name", (Str "level"));
+            ("short", (Str "The scopes level."));
             ("type", (Str "`$INTEGER`")) ]);
           (jo [
             ("name", (Str "scope"));
+            ("short", (Str "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "list_api_key_scopes_entry"));
         ("op", (jo [
@@ -1894,9 +1968,11 @@ let make_config () : value =
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "responseCode"));
+            ("short", (Str "Response code"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "responseMessage"));
+            ("short", (Str "Response Message"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "shipping"));
@@ -1910,6 +1986,7 @@ let make_config () : value =
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "transactionID"));
+            ("short", (Str "3D Secure Id"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "three_d_secure_auth"));
         ("op", (jo [
@@ -1965,9 +2042,11 @@ let make_config () : value =
         ("fields", (ja [
           (jo [
             ("name", (Str "acsResultUrl"));
+            ("short", (Str "acs result checker url"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "acsUrl"));
+            ("short", (Str "acs url"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "cvv"));
@@ -1975,6 +2054,7 @@ let make_config () : value =
           (jo [
             ("name", (Str "expiry"));
             ("req", (Bool true));
+            ("short", (Str "The expiration date of the card"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "pan"));
@@ -1982,18 +2062,23 @@ let make_config () : value =
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "paymentDetailsReference"));
+            ("short", (Str "This is a reference to your payment details, separate to your Bluefin Payment token reference"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "serverTransactionID"));
+            ("short", (Str "server transaction id"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "status"));
+            ("short", (Str "3DS Internal status"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "threeDSecureData"));
+            ("short", (Str "Acs method base 64 encoded url and token"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "threeDSecureId"));
+            ("short", (Str "3DSecure transaction id"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "three_d_secure_browser_init"));
         ("op", (jo [
@@ -2044,15 +2129,18 @@ let make_config () : value =
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "serverTransactionID"));
+            ("short", (Str "server transaction id"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "status"));
+            ("short", (Str "3DS Internal status"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "threeDSecure"));
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "threeDSecureId"));
+            ("short", (Str "3DSecure transaction id"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "three_d_secure_status"));
         ("op", (jo [
@@ -2116,6 +2204,7 @@ let make_config () : value =
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "card"));
+            ("short", (Str "Details about the card used for the transaction"));
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "customer"));
@@ -2125,6 +2214,7 @@ let make_config () : value =
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "id"));
+            ("short", (Str "Transaction id."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "items"));
@@ -2148,6 +2238,7 @@ let make_config () : value =
           (jo [
             ("name", (Str "status"));
             ("req", (Bool true));
+            ("short", (Str "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "timestamp"));
@@ -2258,6 +2349,7 @@ let make_config () : value =
           (jo [
             ("name", (Str "url"));
             ("req", (Bool true));
+            ("short", (Str "Where we should sent a notification about updates"));
             ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "webhook"));
         ("op", (jo [

@@ -8,6 +8,7 @@ main: kit: entity: apple_pay_merchant_detail: {
     {
       name: "domains"
       req: true
+      short: "The list of domains registered with ApplePay"
       type: "`$ARRAY`"
     }
     {
@@ -19,16 +20,19 @@ main: kit: entity: apple_pay_merchant_detail: {
         }
       }
       req: true
+      short: "The Merchant URL"
       type: "`$STRING`"
     }
     {
       name: "partnerMerchantName"
       req: false
+      short: "The display name of the merchant"
       type: "`$STRING`"
     }
     {
       name: "payconexAccountId"
       req: true
+      short: "The Account ID of the account that made the request"
       type: "`$STRING`"
     }
   ]

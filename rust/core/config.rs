@@ -10,6 +10,9 @@ pub fn make_config() -> Value {
     Value::map_of([
         ("main".to_string(), Value::map_of([
             ("name".to_string(), Value::str("BluefinPayconex")),
+            ("slug".to_string(), Value::str("bluefin-payconex")),
+            ("version".to_string(), Value::str("0.0.1")),
+            ("target".to_string(), Value::str("rust")),
         ])),
         ("feature".to_string(), Value::map_of([
             ("test".to_string(), Value::map_of([
@@ -20,6 +23,9 @@ pub fn make_config() -> Value {
         ])),
         ("options".to_string(), Value::map_of([
             ("base".to_string(), Value::str("https://api.payconex.net/")),
+            ("auth".to_string(), Value::map_of([
+                ("prefix".to_string(), Value::str("Basic")),
+            ])),
             ("headers".to_string(), Value::map_of([
                 ("content-type".to_string(), Value::str("application/json")),
             ])),
@@ -44,9 +50,6 @@ pub fn make_config() -> Value {
                 ("three_d_secure_status".to_string(), Value::empty_map()),
                 ("transaction_detail".to_string(), Value::empty_map()),
                 ("webhook".to_string(), Value::empty_map()),
-            ])),
-            ("auth".to_string(), Value::map_of([
-                ("prefix".to_string(), Value::str("Basic")),
             ])),
         ])),
         ("entity".to_string(), Value::map_of([
@@ -191,19 +194,23 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("enabled")),
+                        ("short".to_string(), Value::str("Whether the schedule is enabled or disabled")),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("periodDate")),
+                        ("short".to_string(), Value::str("The date that should be used for calculating when a token should be sent to card_sync")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("periodId")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("How often a specified action should happen.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("responseFormat")),
+                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -284,6 +291,7 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("createdAt")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("When this record was created")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -294,15 +302,18 @@ pub fn make_config() -> Value {
                                 ("type".to_string(), Value::str("`$BOOLEAN`")),
                             ])),
                         ])),
+                        ("short".to_string(), Value::str("Whether the schedule is enabled or disabled")),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("expiry")),
+                        ("short".to_string(), Value::str("The card expiration of the record")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("id")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The ID of this record")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -311,20 +322,24 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("periodDate")),
+                        ("short".to_string(), Value::str("The date that should be used for calculating when a token should be sent to card_sync")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("periodId")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("How often a specified action should happen.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("responseFormat")),
+                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("token")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The token that can be used to fetch the real PAN to be updated")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -340,11 +355,13 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("type")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("updatedAt")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("When this record was updated")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -510,22 +527,27 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("createdAt")),
+                        ("short".to_string(), Value::str("When this schedule was created")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("enabled")),
+                        ("short".to_string(), Value::str("Whether this schedule is enabled or not")),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("id")),
+                        ("short".to_string(), Value::str("The ID of the schedule")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("periodDate")),
+                        ("short".to_string(), Value::str("The date that should be used to calculate when a schedule should run")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("periodId")),
+                        ("short".to_string(), Value::str("How often a specified action should happen.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -534,14 +556,17 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("responseFormat")),
+                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("templateRef")),
+                        ("short".to_string(), Value::str("The ShieldConex template reference")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("updatedAt")),
+                        ("short".to_string(), Value::str("When this record was last updated")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -832,46 +857,57 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("accountUpdaterScheduleRecordId")),
+                        ("short".to_string(), Value::str("The Account Updater Schedule record associated with this update")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("format")),
+                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("id")),
+                        ("short".to_string(), Value::str("The ID of this specific update")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("newExpiry")),
+                        ("short".to_string(), Value::str("The new expiry that was fetched from the Account Updater")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("newToken")),
+                        ("short".to_string(), Value::str("The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("oldExpiry")),
+                        ("short".to_string(), Value::str("The old expiry from before the update happened")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("oldToken")),
+                        ("short".to_string(), Value::str("The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("recurringSchedules")),
+                        ("short".to_string(), Value::str("The list of PayConex recurring schedules associated with this update")),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("status")),
+                        ("short".to_string(), Value::str("The status that was returned for a specific update request from the AccountUpdater Service.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("updateId")),
+                        ("short".to_string(), Value::str("The ID linking updates together")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("updatedAt")),
+                        ("short".to_string(), Value::str("The time that the record was updated at")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -950,18 +986,22 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("enabled")),
+                        ("short".to_string(), Value::str("Indicates if the key is enabled.")),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("expiresAt")),
+                        ("short".to_string(), Value::str("Timestamp at which point this API Key will expire.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("expiresIn")),
+                        ("short".to_string(), Value::str("How long this key should live for.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("id")),
+                        ("short".to_string(), Value::str("The ID of this APIKey")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -972,6 +1012,7 @@ pub fn make_config() -> Value {
                                 ("type".to_string(), Value::str("`$STRING`")),
                             ])),
                         ])),
+                        ("short".to_string(), Value::str("A word or short phrase that describes an API Key.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -990,6 +1031,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("secret")),
+                        ("short".to_string(), Value::str("Secret Key.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -1288,6 +1330,7 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("domains")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The list of domains registered with ApplePay")),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                     ]),
                     Value::map_of([
@@ -1298,15 +1341,18 @@ pub fn make_config() -> Value {
                             ])),
                         ])),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The Merchant URL")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("partnerMerchantName")),
+                        ("short".to_string(), Value::str("The display name of the merchant")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("payconexAccountId")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The Account ID of the account that made the request")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -1413,51 +1459,63 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("displayName")),
+                        ("short".to_string(), Value::str("The name that will be printed on the button")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("display_name")),
+                        ("short".to_string(), Value::str("The name to be displayed on the payment sheet")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("domainName")),
+                        ("short".to_string(), Value::str("The domain that requested the payment session")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("epochTimestamp")),
+                        ("short".to_string(), Value::str("The timestamp for when the session was requested")),
                         ("type".to_string(), Value::str("`$INTEGER`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("expiresAt")),
+                        ("short".to_string(), Value::str("When the session expires")),
                         ("type".to_string(), Value::str("`$INTEGER`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("merchantIdentifier")),
+                        ("short".to_string(), Value::str("The Base64 representation of the merhchant identifier")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("merchantSessionIdentifier")),
+                        ("short".to_string(), Value::str("The identifier for the current session")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("nonce")),
+                        ("short".to_string(), Value::str("A unique nonce")),
                         ("type".to_string(), Value::str("`$INTEGER`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("operationalAnalyticsIdentifier")),
+                        ("short".to_string(), Value::str("Identifier for Apple Analytics")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("referrer")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The domain that the button will be loaded on")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("retries")),
+                        ("short".to_string(), Value::str("The number of retries")),
                         ("type".to_string(), Value::str("`$INTEGER`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("signature")),
+                        ("short".to_string(), Value::str("The signature returned by Apple")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -1520,18 +1578,22 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("city")),
+                        ("short".to_string(), Value::str("City for the dynamic descriptor")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("descriptor")),
+                        ("short".to_string(), Value::str("Descriptor content")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("id")),
+                        ("short".to_string(), Value::str("The Alphanumeric ID of the dynamic descriptor")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("name")),
+                        ("short".to_string(), Value::str("Name of the dynamic descriptor")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -1830,6 +1892,7 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("amount")),
+                        ("short".to_string(), Value::str("The amount that the payment iFrame is for")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -1842,11 +1905,13 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("initializeTransaction")),
+                        ("short".to_string(), Value::str("Make a tranaction init in the background")),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("label")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("A word or short phrase that describes the iframe instance.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -1855,10 +1920,12 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("reference")),
+                        ("short".to_string(), Value::str("Merchant reference.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("timeout")),
+                        ("short".to_string(), Value::str("timeout in seconds")),
                         ("type".to_string(), Value::str("`$NUMBER`")),
                     ]),
                     Value::map_of([
@@ -2033,6 +2100,7 @@ pub fn make_config() -> Value {
                             ])),
                         ])),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("Only load the iframe if the parent page's domain matches one of the values.")),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                     ]),
                     Value::map_of([
@@ -2054,6 +2122,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("clickToPaySettings")),
+                        ("short".to_string(), Value::str("Settings for Click to Pay")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                     ]),
                     Value::map_of([
@@ -2075,14 +2144,17 @@ pub fn make_config() -> Value {
                             ])),
                         ])),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("A word or short phrase that describes the iframe instance.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("language")),
+                        ("short".to_string(), Value::str("The language to render the payment form in")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("timeout")),
+                        ("short".to_string(), Value::str("timeout in seconds")),
                         ("type".to_string(), Value::str("`$NUMBER`")),
                     ]),
                 ])),
@@ -2391,22 +2463,27 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("category")),
+                        ("short".to_string(), Value::str("Scoped category")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("description")),
+                        ("short".to_string(), Value::str("A short description for the scope")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("enabled")),
+                        ("short".to_string(), Value::str("Indicates if the scope is enabled.")),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("level")),
+                        ("short".to_string(), Value::str("The scopes level.")),
                         ("type".to_string(), Value::str("`$INTEGER`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("scope")),
+                        ("short".to_string(), Value::str("| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -2534,10 +2611,12 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("responseCode")),
+                        ("short".to_string(), Value::str("Response code")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("responseMessage")),
+                        ("short".to_string(), Value::str("Response Message")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -2555,6 +2634,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("transactionID")),
+                        ("short".to_string(), Value::str("3D Secure Id")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -2630,10 +2710,12 @@ pub fn make_config() -> Value {
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("acsResultUrl")),
+                        ("short".to_string(), Value::str("acs result checker url")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("acsUrl")),
+                        ("short".to_string(), Value::str("acs url")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -2643,6 +2725,7 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("expiry")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The expiration date of the card")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -2652,22 +2735,27 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("paymentDetailsReference")),
+                        ("short".to_string(), Value::str("This is a reference to your payment details, separate to your Bluefin Payment token reference")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("serverTransactionID")),
+                        ("short".to_string(), Value::str("server transaction id")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("status")),
+                        ("short".to_string(), Value::str("3DS Internal status")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("threeDSecureData")),
+                        ("short".to_string(), Value::str("Acs method base 64 encoded url and token")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("threeDSecureId")),
+                        ("short".to_string(), Value::str("3DSecure transaction id")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -2739,10 +2827,12 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("serverTransactionID")),
+                        ("short".to_string(), Value::str("server transaction id")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("status")),
+                        ("short".to_string(), Value::str("3DS Internal status")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -2751,6 +2841,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("threeDSecureId")),
+                        ("short".to_string(), Value::str("3DSecure transaction id")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -2836,6 +2927,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("card")),
+                        ("short".to_string(), Value::str("Details about the card used for the transaction")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                     ]),
                     Value::map_of([
@@ -2848,6 +2940,7 @@ pub fn make_config() -> Value {
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("id")),
+                        ("short".to_string(), Value::str("Transaction id.")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -2879,6 +2972,7 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("status")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
@@ -3026,6 +3120,7 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("url")),
                         ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("Where we should sent a notification about updates")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                 ])),
@@ -3295,6 +3390,28 @@ pub fn make_config() -> Value {
             ])),
         ])),
     ])
+}
+
+// SHARED CONFIG (sdkgen rung L2).
+//
+// The SDK reads the config on every request and never writes to it, so one
+// instance is shared by every client rather than rebuilt per client. Above the
+// size threshold make_config re-parses the whole embedded JSON, so this is the
+// difference between parsing the model once and once per client.
+//
+// THREAD-LOCAL, not a global: Value is Rc/RefCell-backed and so is neither
+// Send nor Sync. One config per thread is the widest scope that is sound here,
+// and the clone is an Rc bump, not a deep copy.
+thread_local! {
+    static SHARED_CONFIG: Value = make_config();
+}
+
+/// The per-thread config, built once on first use.
+///
+/// The returned Value SHARES its nodes: treat it as read-only. Callers that
+/// need to mutate should use make_config, which always returns a fresh copy.
+pub fn shared_config() -> Value {
+    SHARED_CONFIG.with(|c| c.clone())
 }
 
 pub fn make_feature(name: &str) -> FeatureRef {

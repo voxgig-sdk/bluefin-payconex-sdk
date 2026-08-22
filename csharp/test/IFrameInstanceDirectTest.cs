@@ -27,7 +27,7 @@ public class IFrameInstanceDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = 120615523104;
+            pathParams["account_id"] = 120615523104L;
             pathParams["id"] = "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9";
             pathParams["payment_iframe_id"] = "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9";
         }

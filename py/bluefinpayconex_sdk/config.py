@@ -28,6 +28,9 @@ def make_config():
     return {
         "main": {
             "name": "BluefinPayconex",
+            "slug": "bluefin-payconex",
+            "version": "0.0.1",
+            "target": "py",
         },
         "feature": {
             "test": {
@@ -209,19 +212,23 @@ def make_config():
         "fields": [
           {
             "name": "enabled",
+            "short": "Whether the schedule is enabled or disabled",
             "type": "`$BOOLEAN`",
           },
           {
             "name": "periodDate",
+            "short": "The date that should be used for calculating when a token should be sent to card_sync",
             "type": "`$STRING`",
           },
           {
             "name": "periodId",
             "req": True,
+            "short": "How often a specified action should happen.",
             "type": "`$STRING`",
           },
           {
             "name": "responseFormat",
+            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
             "type": "`$STRING`",
           },
           {
@@ -302,6 +309,7 @@ def make_config():
           {
             "name": "createdAt",
             "req": True,
+            "short": "When this record was created",
             "type": "`$STRING`",
           },
           {
@@ -312,15 +320,18 @@ def make_config():
                 "type": "`$BOOLEAN`",
               },
             },
+            "short": "Whether the schedule is enabled or disabled",
             "type": "`$BOOLEAN`",
           },
           {
             "name": "expiry",
+            "short": "The card expiration of the record",
             "type": "`$STRING`",
           },
           {
             "name": "id",
             "req": True,
+            "short": "The ID of this record",
             "type": "`$STRING`",
           },
           {
@@ -329,20 +340,24 @@ def make_config():
           },
           {
             "name": "periodDate",
+            "short": "The date that should be used for calculating when a token should be sent to card_sync",
             "type": "`$STRING`",
           },
           {
             "name": "periodId",
             "req": True,
+            "short": "How often a specified action should happen.",
             "type": "`$STRING`",
           },
           {
             "name": "responseFormat",
+            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
             "type": "`$STRING`",
           },
           {
             "name": "token",
             "req": True,
+            "short": "The token that can be used to fetch the real PAN to be updated",
             "type": "`$STRING`",
           },
           {
@@ -358,11 +373,13 @@ def make_config():
           {
             "name": "type",
             "req": True,
+            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
             "type": "`$STRING`",
           },
           {
             "name": "updatedAt",
             "req": True,
+            "short": "When this record was updated",
             "type": "`$STRING`",
           },
         ],
@@ -528,22 +545,27 @@ def make_config():
         "fields": [
           {
             "name": "createdAt",
+            "short": "When this schedule was created",
             "type": "`$STRING`",
           },
           {
             "name": "enabled",
+            "short": "Whether this schedule is enabled or not",
             "type": "`$BOOLEAN`",
           },
           {
             "name": "id",
+            "short": "The ID of the schedule",
             "type": "`$STRING`",
           },
           {
             "name": "periodDate",
+            "short": "The date that should be used to calculate when a schedule should run",
             "type": "`$STRING`",
           },
           {
             "name": "periodId",
+            "short": "How often a specified action should happen.",
             "type": "`$STRING`",
           },
           {
@@ -552,14 +574,17 @@ def make_config():
           },
           {
             "name": "responseFormat",
+            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
             "type": "`$STRING`",
           },
           {
             "name": "templateRef",
+            "short": "The ShieldConex template reference",
             "type": "`$STRING`",
           },
           {
             "name": "updatedAt",
+            "short": "When this record was last updated",
             "type": "`$STRING`",
           },
         ],
@@ -850,46 +875,57 @@ def make_config():
         "fields": [
           {
             "name": "accountUpdaterScheduleRecordId",
+            "short": "The Account Updater Schedule record associated with this update",
             "type": "`$STRING`",
           },
           {
             "name": "format",
+            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
             "type": "`$STRING`",
           },
           {
             "name": "id",
+            "short": "The ID of this specific update",
             "type": "`$STRING`",
           },
           {
             "name": "newExpiry",
+            "short": "The new expiry that was fetched from the Account Updater",
             "type": "`$STRING`",
           },
           {
             "name": "newToken",
+            "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
             "type": "`$STRING`",
           },
           {
             "name": "oldExpiry",
+            "short": "The old expiry from before the update happened",
             "type": "`$STRING`",
           },
           {
             "name": "oldToken",
+            "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
             "type": "`$STRING`",
           },
           {
             "name": "recurringSchedules",
+            "short": "The list of PayConex recurring schedules associated with this update",
             "type": "`$ARRAY`",
           },
           {
             "name": "status",
+            "short": "The status that was returned for a specific update request from the AccountUpdater Service.",
             "type": "`$STRING`",
           },
           {
             "name": "updateId",
+            "short": "The ID linking updates together",
             "type": "`$STRING`",
           },
           {
             "name": "updatedAt",
+            "short": "The time that the record was updated at",
             "type": "`$STRING`",
           },
         ],
@@ -968,18 +1004,22 @@ def make_config():
           },
           {
             "name": "enabled",
+            "short": "Indicates if the key is enabled.",
             "type": "`$BOOLEAN`",
           },
           {
             "name": "expiresAt",
+            "short": "Timestamp at which point this API Key will expire.",
             "type": "`$STRING`",
           },
           {
             "name": "expiresIn",
+            "short": "How long this key should live for.",
             "type": "`$STRING`",
           },
           {
             "name": "id",
+            "short": "The ID of this APIKey",
             "type": "`$STRING`",
           },
           {
@@ -990,6 +1030,7 @@ def make_config():
                 "type": "`$STRING`",
               },
             },
+            "short": "A word or short phrase that describes an API Key.",
             "type": "`$STRING`",
           },
           {
@@ -1008,6 +1049,7 @@ def make_config():
           },
           {
             "name": "secret",
+            "short": "Secret Key.",
             "type": "`$STRING`",
           },
         ],
@@ -1306,6 +1348,7 @@ def make_config():
           {
             "name": "domains",
             "req": True,
+            "short": "The list of domains registered with ApplePay",
             "type": "`$ARRAY`",
           },
           {
@@ -1316,15 +1359,18 @@ def make_config():
               },
             },
             "req": True,
+            "short": "The Merchant URL",
             "type": "`$STRING`",
           },
           {
             "name": "partnerMerchantName",
+            "short": "The display name of the merchant",
             "type": "`$STRING`",
           },
           {
             "name": "payconexAccountId",
             "req": True,
+            "short": "The Account ID of the account that made the request",
             "type": "`$STRING`",
           },
         ],
@@ -1431,51 +1477,63 @@ def make_config():
         "fields": [
           {
             "name": "displayName",
+            "short": "The name that will be printed on the button",
             "type": "`$STRING`",
           },
           {
             "name": "display_name",
+            "short": "The name to be displayed on the payment sheet",
             "type": "`$STRING`",
           },
           {
             "name": "domainName",
+            "short": "The domain that requested the payment session",
             "type": "`$STRING`",
           },
           {
             "name": "epochTimestamp",
+            "short": "The timestamp for when the session was requested",
             "type": "`$INTEGER`",
           },
           {
             "name": "expiresAt",
+            "short": "When the session expires",
             "type": "`$INTEGER`",
           },
           {
             "name": "merchantIdentifier",
+            "short": "The Base64 representation of the merhchant identifier",
             "type": "`$STRING`",
           },
           {
             "name": "merchantSessionIdentifier",
+            "short": "The identifier for the current session",
             "type": "`$STRING`",
           },
           {
             "name": "nonce",
+            "short": "A unique nonce",
             "type": "`$INTEGER`",
           },
           {
             "name": "operationalAnalyticsIdentifier",
+            "short": "Identifier for Apple Analytics",
             "type": "`$STRING`",
           },
           {
             "name": "referrer",
             "req": True,
+            "short": "The domain that the button will be loaded on",
             "type": "`$STRING`",
           },
           {
             "name": "retries",
+            "short": "The number of retries",
             "type": "`$INTEGER`",
           },
           {
             "name": "signature",
+            "short": "The signature returned by Apple",
             "type": "`$STRING`",
           },
         ],
@@ -1538,18 +1596,22 @@ def make_config():
         "fields": [
           {
             "name": "city",
+            "short": "City for the dynamic descriptor",
             "type": "`$STRING`",
           },
           {
             "name": "descriptor",
+            "short": "Descriptor content",
             "type": "`$STRING`",
           },
           {
             "name": "id",
+            "short": "The Alphanumeric ID of the dynamic descriptor",
             "type": "`$STRING`",
           },
           {
             "name": "name",
+            "short": "Name of the dynamic descriptor",
             "type": "`$STRING`",
           },
           {
@@ -1848,6 +1910,7 @@ def make_config():
         "fields": [
           {
             "name": "amount",
+            "short": "The amount that the payment iFrame is for",
             "type": "`$STRING`",
           },
           {
@@ -1860,11 +1923,13 @@ def make_config():
           },
           {
             "name": "initializeTransaction",
+            "short": "Make a tranaction init in the background",
             "type": "`$BOOLEAN`",
           },
           {
             "name": "label",
             "req": True,
+            "short": "A word or short phrase that describes the iframe instance.",
             "type": "`$STRING`",
           },
           {
@@ -1873,10 +1938,12 @@ def make_config():
           },
           {
             "name": "reference",
+            "short": "Merchant reference.",
             "type": "`$STRING`",
           },
           {
             "name": "timeout",
+            "short": "timeout in seconds",
             "type": "`$NUMBER`",
           },
           {
@@ -2051,6 +2118,7 @@ def make_config():
               },
             },
             "req": True,
+            "short": "Only load the iframe if the parent page's domain matches one of the values.",
             "type": "`$ARRAY`",
           },
           {
@@ -2072,6 +2140,7 @@ def make_config():
           },
           {
             "name": "clickToPaySettings",
+            "short": "Settings for Click to Pay",
             "type": "`$OBJECT`",
           },
           {
@@ -2093,14 +2162,17 @@ def make_config():
               },
             },
             "req": True,
+            "short": "A word or short phrase that describes the iframe instance.",
             "type": "`$STRING`",
           },
           {
             "name": "language",
+            "short": "The language to render the payment form in",
             "type": "`$STRING`",
           },
           {
             "name": "timeout",
+            "short": "timeout in seconds",
             "type": "`$NUMBER`",
           },
         ],
@@ -2409,22 +2481,27 @@ def make_config():
         "fields": [
           {
             "name": "category",
+            "short": "Scoped category",
             "type": "`$STRING`",
           },
           {
             "name": "description",
+            "short": "A short description for the scope",
             "type": "`$STRING`",
           },
           {
             "name": "enabled",
+            "short": "Indicates if the scope is enabled.",
             "type": "`$BOOLEAN`",
           },
           {
             "name": "level",
+            "short": "The scopes level.",
             "type": "`$INTEGER`",
           },
           {
             "name": "scope",
+            "short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
             "type": "`$STRING`",
           },
         ],
@@ -2552,10 +2629,12 @@ def make_config():
           },
           {
             "name": "responseCode",
+            "short": "Response code",
             "type": "`$STRING`",
           },
           {
             "name": "responseMessage",
+            "short": "Response Message",
             "type": "`$STRING`",
           },
           {
@@ -2573,6 +2652,7 @@ def make_config():
           },
           {
             "name": "transactionID",
+            "short": "3D Secure Id",
             "type": "`$STRING`",
           },
         ],
@@ -2648,10 +2728,12 @@ def make_config():
         "fields": [
           {
             "name": "acsResultUrl",
+            "short": "acs result checker url",
             "type": "`$STRING`",
           },
           {
             "name": "acsUrl",
+            "short": "acs url",
             "type": "`$STRING`",
           },
           {
@@ -2661,6 +2743,7 @@ def make_config():
           {
             "name": "expiry",
             "req": True,
+            "short": "The expiration date of the card",
             "type": "`$STRING`",
           },
           {
@@ -2670,22 +2753,27 @@ def make_config():
           },
           {
             "name": "paymentDetailsReference",
+            "short": "This is a reference to your payment details, separate to your Bluefin Payment token reference",
             "type": "`$STRING`",
           },
           {
             "name": "serverTransactionID",
+            "short": "server transaction id",
             "type": "`$STRING`",
           },
           {
             "name": "status",
+            "short": "3DS Internal status",
             "type": "`$STRING`",
           },
           {
             "name": "threeDSecureData",
+            "short": "Acs method base 64 encoded url and token",
             "type": "`$STRING`",
           },
           {
             "name": "threeDSecureId",
+            "short": "3DSecure transaction id",
             "type": "`$STRING`",
           },
         ],
@@ -2757,10 +2845,12 @@ def make_config():
           },
           {
             "name": "serverTransactionID",
+            "short": "server transaction id",
             "type": "`$STRING`",
           },
           {
             "name": "status",
+            "short": "3DS Internal status",
             "type": "`$STRING`",
           },
           {
@@ -2769,6 +2859,7 @@ def make_config():
           },
           {
             "name": "threeDSecureId",
+            "short": "3DSecure transaction id",
             "type": "`$STRING`",
           },
         ],
@@ -2854,6 +2945,7 @@ def make_config():
           },
           {
             "name": "card",
+            "short": "Details about the card used for the transaction",
             "type": "`$OBJECT`",
           },
           {
@@ -2866,6 +2958,7 @@ def make_config():
           },
           {
             "name": "id",
+            "short": "Transaction id.",
             "type": "`$STRING`",
           },
           {
@@ -2897,6 +2990,7 @@ def make_config():
           {
             "name": "status",
             "req": True,
+            "short": "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???",
             "type": "`$STRING`",
           },
           {
@@ -3044,6 +3138,7 @@ def make_config():
           {
             "name": "url",
             "req": True,
+            "short": "Where we should sent a notification about updates",
             "type": "`$STRING`",
           },
         ],

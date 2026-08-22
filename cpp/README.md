@@ -296,10 +296,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `enabled` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` |  |
 
 Operations: Create.
@@ -311,18 +311,18 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 | Field | Description |
 | --- | --- |
 | `cards` |  |
-| `createdAt` |  |
-| `enabled` |  |
-| `expiry` |  |
-| `id` |  |
+| `createdAt` | When this record was created |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `expiry` | The card expiration of the record |
+| `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
-| `token` |  |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` |  |
-| `type` |  |
-| `updatedAt` |  |
+| `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | When this record was updated |
 
 Operations: Create, List.
 
@@ -332,15 +332,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `createdAt` |  |
-| `enabled` |  |
-| `id` |  |
-| `periodDate` |  |
-| `periodId` |  |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
 | `records` |  |
-| `responseFormat` |  |
-| `templateRef` |  |
-| `updatedAt` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
 
 Operations: Create, Load, Update.
 
@@ -350,17 +350,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `accountUpdaterScheduleRecordId` |  |
-| `format` |  |
-| `id` |  |
-| `newExpiry` |  |
-| `newToken` |  |
-| `oldExpiry` |  |
-| `oldToken` |  |
-| `recurringSchedules` |  |
-| `status` |  |
-| `updateId` |  |
-| `updatedAt` |  |
+| `accountUpdaterScheduleRecordId` | The Account Updater Schedule record associated with this update |
+| `format` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | The ID of this specific update |
+| `newExpiry` | The new expiry that was fetched from the Account Updater |
+| `newToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | The old expiry from before the update happened |
+| `oldToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | The list of PayConex recurring schedules associated with this update |
+| `status` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | The ID linking updates together |
+| `updatedAt` | The time that the record was updated at |
 
 Operations: Load.
 
@@ -371,14 +371,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | Field | Description |
 | --- | --- |
 | `accounts` |  |
-| `enabled` |  |
-| `expiresAt` |  |
-| `expiresIn` |  |
-| `id` |  |
-| `label` |  |
+| `enabled` | Indicates if the key is enabled. |
+| `expiresAt` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | How long this key should live for. |
+| `id` | The ID of this APIKey |
+| `label` | A word or short phrase that describes an API Key. |
 | `methods` |  |
 | `scopes` |  |
-| `secret` |  |
+| `secret` | Secret Key. |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -388,10 +388,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domains` |  |
-| `merchantUrl` |  |
-| `partnerMerchantName` |  |
-| `payconexAccountId` |  |
+| `domains` | The list of domains registered with ApplePay |
+| `merchantUrl` | The Merchant URL |
+| `partnerMerchantName` | The display name of the merchant |
+| `payconexAccountId` | The Account ID of the account that made the request |
 
 Operations: Create, List.
 
@@ -401,18 +401,18 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
-| `displayName` |  |
-| `display_name` |  |
-| `domainName` |  |
-| `epochTimestamp` |  |
-| `expiresAt` |  |
-| `merchantIdentifier` |  |
-| `merchantSessionIdentifier` |  |
-| `nonce` |  |
-| `operationalAnalyticsIdentifier` |  |
-| `referrer` |  |
-| `retries` |  |
-| `signature` |  |
+| `displayName` | The name that will be printed on the button |
+| `display_name` | The name to be displayed on the payment sheet |
+| `domainName` | The domain that requested the payment session |
+| `epochTimestamp` | The timestamp for when the session was requested |
+| `expiresAt` | When the session expires |
+| `merchantIdentifier` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | The identifier for the current session |
+| `nonce` | A unique nonce |
+| `operationalAnalyticsIdentifier` | Identifier for Apple Analytics |
+| `referrer` | The domain that the button will be loaded on |
+| `retries` | The number of retries |
+| `signature` | The signature returned by Apple |
 
 Operations: Create.
 
@@ -422,10 +422,10 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 
 | Field | Description |
 | --- | --- |
-| `city` |  |
-| `descriptor` |  |
-| `id` |  |
-| `name` |  |
+| `city` | City for the dynamic descriptor |
+| `descriptor` | Descriptor content |
+| `id` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | Name of the dynamic descriptor |
 | `state` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -436,14 +436,14 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amount` | The amount that the payment iFrame is for |
 | `currency` |  |
 | `customer` |  |
-| `initializeTransaction` |  |
-| `label` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
 | `language` |  |
-| `reference` |  |
-| `timeout` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
 | `tokens` |  |
 
 Operations: Create.
@@ -464,15 +464,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | Field | Description |
 | --- | --- |
 | `achSettings` |  |
-| `allowedParentDomains` |  |
+| `allowedParentDomains` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` |  |
 | `cardSettings` |  |
-| `clickToPaySettings` |  |
+| `clickToPaySettings` | Settings for Click to Pay |
 | `currency` |  |
 | `id` |  |
-| `label` |  |
-| `language` |  |
-| `timeout` |  |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` | The language to render the payment form in |
+| `timeout` | timeout in seconds |
 
 Operations: Create, List, Load, Update.
 
@@ -498,11 +498,11 @@ API path: `/api/v4/accounts/{accountId}/payments/init`
 
 | Field | Description |
 | --- | --- |
-| `category` |  |
-| `description` |  |
-| `enabled` |  |
-| `level` |  |
-| `scope` |  |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 Operations: List.
 
@@ -526,12 +526,12 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `customer` |  |
 | `form` |  |
 | `purchase` |  |
-| `responseCode` |  |
-| `responseMessage` |  |
+| `responseCode` | Response code |
+| `responseMessage` | Response Message |
 | `shipping` |  |
 | `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
-| `transactionID` |  |
+| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -541,16 +541,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acsResultUrl` |  |
-| `acsUrl` |  |
+| `acsResultUrl` | acs result checker url |
+| `acsUrl` | acs url |
 | `cvv` |  |
-| `expiry` |  |
+| `expiry` | The expiration date of the card |
 | `pan` |  |
-| `paymentDetailsReference` |  |
-| `serverTransactionID` |  |
-| `status` |  |
-| `threeDSecureData` |  |
-| `threeDSecureId` |  |
+| `paymentDetailsReference` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
+| `threeDSecureData` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Create.
 
@@ -562,10 +562,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `serverTransactionID` |  |
-| `status` |  |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
 | `threeDSecure` |  |
-| `threeDSecureId` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Load.
 
@@ -577,16 +577,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | --- | --- |
 | `amounts` |  |
 | `auth` |  |
-| `card` |  |
+| `card` | Details about the card used for the transaction |
 | `customer` |  |
 | `description` |  |
-| `id` |  |
+| `id` | Transaction id. |
 | `items` |  |
 | `level2` |  |
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` |  |
+| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` |  |
 | `trace` |  |
 
@@ -600,7 +600,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | --- | --- |
 | `event` |  |
 | `id` |  |
-| `url` |  |
+| `url` | Where we should sent a notification about updates |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -636,10 +636,10 @@ Create an instance: `auto account_updater_schedule = client->account_updater_sch
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` |  |
-| `periodDate` | `std::string` |  |
-| `periodId` | `std::string` |  |
-| `responseFormat` | `std::string` |  |
+| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `periodDate` | `std::string` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `std::string` | How often a specified action should happen. |
+| `responseFormat` | `std::string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `std::vector<Value>` |  |
 
 #### Example: Create
@@ -669,18 +669,18 @@ Create an instance: `auto account_updater_schedule_with_result = client->account
 | Field | Type | Description |
 | --- | --- | --- |
 | `cards` | `std::vector<Value>` |  |
-| `createdAt` | `std::string` |  |
-| `enabled` | `bool` |  |
-| `expiry` | `std::string` |  |
-| `id` | `std::string` |  |
+| `createdAt` | `std::string` | When this record was created |
+| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `expiry` | `std::string` | The card expiration of the record |
+| `id` | `std::string` | The ID of this record |
 | `mostRecentUpdate` | `std::map<std::string, Value>` |  |
-| `periodDate` | `std::string` |  |
-| `periodId` | `std::string` |  |
-| `responseFormat` | `std::string` |  |
-| `token` | `std::string` |  |
+| `periodDate` | `std::string` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `std::string` | How often a specified action should happen. |
+| `responseFormat` | `std::string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `std::string` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `std::vector<Value>` |  |
-| `type` | `std::string` |  |
-| `updatedAt` | `std::string` |  |
+| `type` | `std::string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `std::string` | When this record was updated |
 
 #### Example: List
 
@@ -721,15 +721,15 @@ Create an instance: `auto account_updater_subscription_with_result = client->acc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `createdAt` | `std::string` |  |
-| `enabled` | `bool` |  |
-| `id` | `std::string` |  |
-| `periodDate` | `std::string` |  |
-| `periodId` | `std::string` |  |
+| `createdAt` | `std::string` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `std::string` | The ID of the schedule |
+| `periodDate` | `std::string` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `std::string` | How often a specified action should happen. |
 | `records` | `std::vector<Value>` |  |
-| `responseFormat` | `std::string` |  |
-| `templateRef` | `std::string` |  |
-| `updatedAt` | `std::string` |  |
+| `responseFormat` | `std::string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `std::string` | The ShieldConex template reference |
+| `updatedAt` | `std::string` | When this record was last updated |
 
 #### Example: Load
 
@@ -761,17 +761,17 @@ Create an instance: `auto account_updater_update = client->account_updater_updat
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `std::string` |  |
-| `format` | `std::string` |  |
-| `id` | `std::string` |  |
-| `newExpiry` | `std::string` |  |
-| `newToken` | `std::string` |  |
-| `oldExpiry` | `std::string` |  |
-| `oldToken` | `std::string` |  |
-| `recurringSchedules` | `std::vector<Value>` |  |
-| `status` | `std::string` |  |
-| `updateId` | `std::string` |  |
-| `updatedAt` | `std::string` |  |
+| `accountUpdaterScheduleRecordId` | `std::string` | The Account Updater Schedule record associated with this update |
+| `format` | `std::string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `std::string` | The ID of this specific update |
+| `newExpiry` | `std::string` | The new expiry that was fetched from the Account Updater |
+| `newToken` | `std::string` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `std::string` | The old expiry from before the update happened |
+| `oldToken` | `std::string` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `std::vector<Value>` | The list of PayConex recurring schedules associated with this update |
+| `status` | `std::string` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `std::string` | The ID linking updates together |
+| `updatedAt` | `std::string` | The time that the record was updated at |
 
 #### Example: Load
 
@@ -799,14 +799,14 @@ Create an instance: `auto api_key = client->api_key();`
 | Field | Type | Description |
 | --- | --- | --- |
 | `accounts` | `std::vector<Value>` |  |
-| `enabled` | `bool` |  |
-| `expiresAt` | `std::string` |  |
-| `expiresIn` | `std::string` |  |
-| `id` | `std::string` |  |
-| `label` | `std::string` |  |
+| `enabled` | `bool` | Indicates if the key is enabled. |
+| `expiresAt` | `std::string` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `std::string` | How long this key should live for. |
+| `id` | `std::string` | The ID of this APIKey |
+| `label` | `std::string` | A word or short phrase that describes an API Key. |
 | `methods` | `std::vector<Value>` |  |
 | `scopes` | `std::vector<Value>` |  |
-| `secret` | `std::string` |  |
+| `secret` | `std::string` | Secret Key. |
 
 #### Example: Load
 
@@ -844,10 +844,10 @@ Create an instance: `auto apple_pay_merchant_detail = client->apple_pay_merchant
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domains` | `std::vector<Value>` |  |
-| `merchantUrl` | `std::string` |  |
-| `partnerMerchantName` | `std::string` |  |
-| `payconexAccountId` | `std::string` |  |
+| `domains` | `std::vector<Value>` | The list of domains registered with ApplePay |
+| `merchantUrl` | `std::string` | The Merchant URL |
+| `partnerMerchantName` | `std::string` | The display name of the merchant |
+| `payconexAccountId` | `std::string` | The Account ID of the account that made the request |
 
 #### Example: List
 
@@ -881,18 +881,18 @@ Create an instance: `auto apple_pay_session = client->apple_pay_session();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `displayName` | `std::string` |  |
-| `display_name` | `std::string` |  |
-| `domainName` | `std::string` |  |
-| `epochTimestamp` | `int64_t` |  |
-| `expiresAt` | `int64_t` |  |
-| `merchantIdentifier` | `std::string` |  |
-| `merchantSessionIdentifier` | `std::string` |  |
-| `nonce` | `int64_t` |  |
-| `operationalAnalyticsIdentifier` | `std::string` |  |
-| `referrer` | `std::string` |  |
-| `retries` | `int64_t` |  |
-| `signature` | `std::string` |  |
+| `displayName` | `std::string` | The name that will be printed on the button |
+| `display_name` | `std::string` | The name to be displayed on the payment sheet |
+| `domainName` | `std::string` | The domain that requested the payment session |
+| `epochTimestamp` | `int64_t` | The timestamp for when the session was requested |
+| `expiresAt` | `int64_t` | When the session expires |
+| `merchantIdentifier` | `std::string` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `std::string` | The identifier for the current session |
+| `nonce` | `int64_t` | A unique nonce |
+| `operationalAnalyticsIdentifier` | `std::string` | Identifier for Apple Analytics |
+| `referrer` | `std::string` | The domain that the button will be loaded on |
+| `retries` | `int64_t` | The number of retries |
+| `signature` | `std::string` | The signature returned by Apple |
 
 #### Example: Create
 
@@ -922,10 +922,10 @@ Create an instance: `auto dynamic_descriptor = client->dynamic_descriptor();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `city` | `std::string` |  |
-| `descriptor` | `std::string` |  |
-| `id` | `std::string` |  |
-| `name` | `std::string` |  |
+| `city` | `std::string` | City for the dynamic descriptor |
+| `descriptor` | `std::string` | Descriptor content |
+| `id` | `std::string` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `std::string` | Name of the dynamic descriptor |
 | `state` | `std::string` |  |
 
 #### Example: Load
@@ -963,14 +963,14 @@ Create an instance: `auto i_frame_create_instance = client->i_frame_create_insta
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `std::string` |  |
+| `amount` | `std::string` | The amount that the payment iFrame is for |
 | `currency` | `std::string` |  |
 | `customer` | `std::map<std::string, Value>` |  |
-| `initializeTransaction` | `bool` |  |
-| `label` | `std::string` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `std::string` | A word or short phrase that describes the iframe instance. |
 | `language` | `std::string` |  |
-| `reference` | `std::string` |  |
-| `timeout` | `double` |  |
+| `reference` | `std::string` | Merchant reference. |
+| `timeout` | `double` | timeout in seconds |
 | `tokens` | `std::vector<Value>` |  |
 
 #### Example: Create
@@ -1019,15 +1019,15 @@ Create an instance: `auto iframe = client->iframe();`
 | Field | Type | Description |
 | --- | --- | --- |
 | `achSettings` | `std::map<std::string, Value>` |  |
-| `allowedParentDomains` | `std::vector<Value>` |  |
+| `allowedParentDomains` | `std::vector<Value>` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `std::vector<Value>` |  |
 | `cardSettings` | `std::map<std::string, Value>` |  |
-| `clickToPaySettings` | `std::map<std::string, Value>` |  |
+| `clickToPaySettings` | `std::map<std::string, Value>` | Settings for Click to Pay |
 | `currency` | `std::string` |  |
 | `id` | `std::string` |  |
-| `label` | `std::string` |  |
-| `language` | `std::string` |  |
-| `timeout` | `double` |  |
+| `label` | `std::string` | A word or short phrase that describes the iframe instance. |
+| `language` | `std::string` | The language to render the payment form in |
+| `timeout` | `double` | timeout in seconds |
 
 #### Example: Load
 
@@ -1099,11 +1099,11 @@ Create an instance: `auto list_api_key_scopes_entry = client->list_api_key_scope
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `category` | `std::string` |  |
-| `description` | `std::string` |  |
-| `enabled` | `bool` |  |
-| `level` | `int64_t` |  |
-| `scope` | `std::string` |  |
+| `category` | `std::string` | Scoped category |
+| `description` | `std::string` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `int64_t` | The scopes level. |
+| `scope` | `std::string` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 #### Example: List
 
@@ -1142,12 +1142,12 @@ Create an instance: `auto three_d_secure_auth = client->three_d_secure_auth();`
 | `customer` | `std::map<std::string, Value>` |  |
 | `form` | `Value` |  |
 | `purchase` | `std::map<std::string, Value>` |  |
-| `responseCode` | `std::string` |  |
-| `responseMessage` | `std::string` |  |
+| `responseCode` | `std::string` | Response code |
+| `responseMessage` | `std::string` | Response Message |
 | `shipping` | `std::map<std::string, Value>` |  |
 | `threeDSecureChallengeIndicator` | `std::string` |  |
 | `trace` | `std::map<std::string, Value>` |  |
-| `transactionID` | `std::string` |  |
+| `transactionID` | `std::string` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1177,16 +1177,16 @@ Create an instance: `auto three_d_secure_browser_init = client->three_d_secure_b
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `std::string` |  |
-| `acsUrl` | `std::string` |  |
+| `acsResultUrl` | `std::string` | acs result checker url |
+| `acsUrl` | `std::string` | acs url |
 | `cvv` | `std::string` |  |
-| `expiry` | `std::string` |  |
+| `expiry` | `std::string` | The expiration date of the card |
 | `pan` | `std::string` |  |
-| `paymentDetailsReference` | `std::string` |  |
-| `serverTransactionID` | `std::string` |  |
-| `status` | `std::string` |  |
-| `threeDSecureData` | `std::string` |  |
-| `threeDSecureId` | `std::string` |  |
+| `paymentDetailsReference` | `std::string` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `std::string` | server transaction id |
+| `status` | `std::string` | 3DS Internal status |
+| `threeDSecureData` | `std::string` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `std::string` | 3DSecure transaction id |
 
 #### Example: Create
 
@@ -1215,10 +1215,10 @@ Create an instance: `auto three_d_secure_status = client->three_d_secure_status(
 | --- | --- | --- |
 | `error` | `std::map<std::string, Value>` |  |
 | `info` | `std::map<std::string, Value>` |  |
-| `serverTransactionID` | `std::string` |  |
-| `status` | `std::string` |  |
+| `serverTransactionID` | `std::string` | server transaction id |
+| `status` | `std::string` | 3DS Internal status |
 | `threeDSecure` | `std::map<std::string, Value>` |  |
-| `threeDSecureId` | `std::string` |  |
+| `threeDSecureId` | `std::string` | 3DSecure transaction id |
 
 #### Example: Load
 
@@ -1244,16 +1244,16 @@ Create an instance: `auto transaction_detail = client->transaction_detail();`
 | --- | --- | --- |
 | `amounts` | `std::map<std::string, Value>` |  |
 | `auth` | `std::map<std::string, Value>` |  |
-| `card` | `std::map<std::string, Value>` |  |
+| `card` | `std::map<std::string, Value>` | Details about the card used for the transaction |
 | `customer` | `std::map<std::string, Value>` |  |
 | `description` | `std::string` |  |
-| `id` | `std::string` |  |
+| `id` | `std::string` | Transaction id. |
 | `items` | `std::vector<Value>` |  |
 | `level2` | `std::map<std::string, Value>` |  |
 | `level3` | `std::map<std::string, Value>` |  |
 | `overrides` | `std::map<std::string, Value>` |  |
 | `shippingAddress` | `std::map<std::string, Value>` |  |
-| `status` | `std::string` |  |
+| `status` | `std::string` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `std::string` |  |
 | `trace` | `std::map<std::string, Value>` |  |
 
@@ -1284,7 +1284,7 @@ Create an instance: `auto webhook = client->webhook();`
 | --- | --- | --- |
 | `event` | `std::string` |  |
 | `id` | `std::string` |  |
-| `url` | `std::string` |  |
+| `url` | `std::string` | Where we should sent a notification about updates |
 
 #### Example: Load
 

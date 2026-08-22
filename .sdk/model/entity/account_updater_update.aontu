@@ -8,56 +8,67 @@ main: kit: entity: account_updater_update: {
     {
       name: "accountUpdaterScheduleRecordId"
       req: false
+      short: "The Account Updater Schedule record associated with this update"
       type: "`$STRING`"
     }
     {
       name: "format"
       req: false
+      short: "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
       type: "`$STRING`"
     }
     {
       name: "id"
       req: false
+      short: "The ID of this specific update"
       type: "`$STRING`"
     }
     {
       name: "newExpiry"
       req: false
+      short: "The new expiry that was fetched from the Account Updater"
       type: "`$STRING`"
     }
     {
       name: "newToken"
       req: false
+      short: "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)"
       type: "`$STRING`"
     }
     {
       name: "oldExpiry"
       req: false
+      short: "The old expiry from before the update happened"
       type: "`$STRING`"
     }
     {
       name: "oldToken"
       req: false
+      short: "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)"
       type: "`$STRING`"
     }
     {
       name: "recurringSchedules"
       req: false
+      short: "The list of PayConex recurring schedules associated with this update"
       type: "`$ARRAY`"
     }
     {
       name: "status"
       req: false
+      short: "The status that was returned for a specific update request from the AccountUpdater Service."
       type: "`$STRING`"
     }
     {
       name: "updateId"
       req: false
+      short: "The ID linking updates together"
       type: "`$STRING`"
     }
     {
       name: "updatedAt"
       req: false
+      short: "The time that the record was updated at"
       type: "`$STRING`"
     }
   ]

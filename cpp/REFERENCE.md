@@ -204,10 +204,10 @@ auto account_updater_schedule = client->account_updater_schedule();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No |  |
-| `periodDate` | `std::string` | No |  |
-| `periodId` | `std::string` | Yes |  |
-| `responseFormat` | `std::string` | No |  |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `std::string` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `std::string` | Yes | How often a specified action should happen. |
+| `responseFormat` | `std::string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `std::vector<Value>` | Yes |  |
 
 ### Operations
@@ -256,18 +256,18 @@ auto account_updater_schedule_with_result = client->account_updater_schedule_wit
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `std::vector<Value>` | Yes |  |
-| `createdAt` | `std::string` | Yes |  |
-| `enabled` | `bool` | No |  |
-| `expiry` | `std::string` | No |  |
-| `id` | `std::string` | Yes |  |
+| `createdAt` | `std::string` | Yes | When this record was created |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `std::string` | No | The card expiration of the record |
+| `id` | `std::string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `std::map<std::string, Value>` | No |  |
-| `periodDate` | `std::string` | No |  |
-| `periodId` | `std::string` | Yes |  |
-| `responseFormat` | `std::string` | No |  |
-| `token` | `std::string` | Yes |  |
+| `periodDate` | `std::string` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `std::string` | Yes | How often a specified action should happen. |
+| `responseFormat` | `std::string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `std::string` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `std::vector<Value>` | Yes |  |
-| `type` | `std::string` | Yes |  |
-| `updatedAt` | `std::string` | Yes |  |
+| `type` | `std::string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `std::string` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -349,15 +349,15 @@ auto account_updater_subscription_with_result = client->account_updater_subscrip
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `std::string` | No |  |
-| `enabled` | `bool` | No |  |
-| `id` | `std::string` | No |  |
-| `periodDate` | `std::string` | No |  |
-| `periodId` | `std::string` | No |  |
+| `createdAt` | `std::string` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `std::string` | No | The ID of the schedule |
+| `periodDate` | `std::string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `std::string` | No | How often a specified action should happen. |
 | `records` | `std::vector<Value>` | No |  |
-| `responseFormat` | `std::string` | No |  |
-| `templateRef` | `std::string` | No |  |
-| `updatedAt` | `std::string` | No |  |
+| `responseFormat` | `std::string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `std::string` | No | The ShieldConex template reference |
+| `updatedAt` | `std::string` | No | When this record was last updated |
 
 ### Operations
 
@@ -423,17 +423,17 @@ auto account_updater_update = client->account_updater_update();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `std::string` | No |  |
-| `format` | `std::string` | No |  |
-| `id` | `std::string` | No |  |
-| `newExpiry` | `std::string` | No |  |
-| `newToken` | `std::string` | No |  |
-| `oldExpiry` | `std::string` | No |  |
-| `oldToken` | `std::string` | No |  |
-| `recurringSchedules` | `std::vector<Value>` | No |  |
-| `status` | `std::string` | No |  |
-| `updateId` | `std::string` | No |  |
-| `updatedAt` | `std::string` | No |  |
+| `accountUpdaterScheduleRecordId` | `std::string` | No | The Account Updater Schedule record associated with this update |
+| `format` | `std::string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `std::string` | No | The ID of this specific update |
+| `newExpiry` | `std::string` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `std::string` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `std::string` | No | The old expiry from before the update happened |
+| `oldToken` | `std::string` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `std::vector<Value>` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `std::string` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `std::string` | No | The ID linking updates together |
+| `updatedAt` | `std::string` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -477,14 +477,14 @@ auto api_key = client->api_key();
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `std::vector<Value>` | No |  |
-| `enabled` | `bool` | No |  |
-| `expiresAt` | `std::string` | No |  |
-| `expiresIn` | `std::string` | No |  |
-| `id` | `std::string` | No |  |
-| `label` | `std::string` | No |  |
+| `enabled` | `bool` | No | Indicates if the key is enabled. |
+| `expiresAt` | `std::string` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `std::string` | No | How long this key should live for. |
+| `id` | `std::string` | No | The ID of this APIKey |
+| `label` | `std::string` | No | A word or short phrase that describes an API Key. |
 | `methods` | `std::vector<Value>` | No |  |
 | `scopes` | `std::vector<Value>` | No |  |
-| `secret` | `std::string` | No |  |
+| `secret` | `std::string` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -582,10 +582,10 @@ auto apple_pay_merchant_detail = client->apple_pay_merchant_detail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `std::vector<Value>` | Yes |  |
-| `merchantUrl` | `std::string` | Yes |  |
-| `partnerMerchantName` | `std::string` | No |  |
-| `payconexAccountId` | `std::string` | Yes |  |
+| `domains` | `std::vector<Value>` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `std::string` | Yes | The Merchant URL |
+| `partnerMerchantName` | `std::string` | No | The display name of the merchant |
+| `payconexAccountId` | `std::string` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -653,18 +653,18 @@ auto apple_pay_session = client->apple_pay_session();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `std::string` | No |  |
-| `display_name` | `std::string` | No |  |
-| `domainName` | `std::string` | No |  |
-| `epochTimestamp` | `int64_t` | No |  |
-| `expiresAt` | `int64_t` | No |  |
-| `merchantIdentifier` | `std::string` | No |  |
-| `merchantSessionIdentifier` | `std::string` | No |  |
-| `nonce` | `int64_t` | No |  |
-| `operationalAnalyticsIdentifier` | `std::string` | No |  |
-| `referrer` | `std::string` | Yes |  |
-| `retries` | `int64_t` | No |  |
-| `signature` | `std::string` | No |  |
+| `displayName` | `std::string` | No | The name that will be printed on the button |
+| `display_name` | `std::string` | No | The name to be displayed on the payment sheet |
+| `domainName` | `std::string` | No | The domain that requested the payment session |
+| `epochTimestamp` | `int64_t` | No | The timestamp for when the session was requested |
+| `expiresAt` | `int64_t` | No | When the session expires |
+| `merchantIdentifier` | `std::string` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `std::string` | No | The identifier for the current session |
+| `nonce` | `int64_t` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `std::string` | No | Identifier for Apple Analytics |
+| `referrer` | `std::string` | Yes | The domain that the button will be loaded on |
+| `retries` | `int64_t` | No | The number of retries |
+| `signature` | `std::string` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -710,10 +710,10 @@ auto dynamic_descriptor = client->dynamic_descriptor();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `std::string` | No |  |
-| `descriptor` | `std::string` | No |  |
-| `id` | `std::string` | No |  |
-| `name` | `std::string` | No |  |
+| `city` | `std::string` | No | City for the dynamic descriptor |
+| `descriptor` | `std::string` | No | Descriptor content |
+| `id` | `std::string` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `std::string` | No | Name of the dynamic descriptor |
 | `state` | `std::string` | No |  |
 
 ### Operations
@@ -798,14 +798,14 @@ auto i_frame_create_instance = client->i_frame_create_instance();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `std::string` | No |  |
+| `amount` | `std::string` | No | The amount that the payment iFrame is for |
 | `currency` | `std::string` | No |  |
 | `customer` | `std::map<std::string, Value>` | No |  |
-| `initializeTransaction` | `bool` | No |  |
-| `label` | `std::string` | Yes |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `std::string` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `std::string` | No |  |
-| `reference` | `std::string` | No |  |
-| `timeout` | `double` | No |  |
+| `reference` | `std::string` | No | Merchant reference. |
+| `timeout` | `double` | No | timeout in seconds |
 | `tokens` | `std::vector<Value>` | No |  |
 
 ### Operations
@@ -891,15 +891,15 @@ auto iframe = client->iframe();
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `std::map<std::string, Value>` | No |  |
-| `allowedParentDomains` | `std::vector<Value>` | Yes |  |
+| `allowedParentDomains` | `std::vector<Value>` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `std::vector<Value>` | Yes |  |
 | `cardSettings` | `std::map<std::string, Value>` | No |  |
-| `clickToPaySettings` | `std::map<std::string, Value>` | No |  |
+| `clickToPaySettings` | `std::map<std::string, Value>` | No | Settings for Click to Pay |
 | `currency` | `std::string` | No |  |
 | `id` | `std::string` | No |  |
-| `label` | `std::string` | Yes |  |
-| `language` | `std::string` | No |  |
-| `timeout` | `double` | No |  |
+| `label` | `std::string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `std::string` | No | The language to render the payment form in |
+| `timeout` | `double` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1045,11 +1045,11 @@ auto list_api_key_scopes_entry = client->list_api_key_scopes_entry();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `std::string` | No |  |
-| `description` | `std::string` | No |  |
-| `enabled` | `bool` | No |  |
-| `level` | `int64_t` | No |  |
-| `scope` | `std::string` | No |  |
+| `category` | `std::string` | No | Scoped category |
+| `description` | `std::string` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int64_t` | No | The scopes level. |
+| `scope` | `std::string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1137,12 +1137,12 @@ auto three_d_secure_auth = client->three_d_secure_auth();
 | `customer` | `std::map<std::string, Value>` | No |  |
 | `form` | `Value` | No |  |
 | `purchase` | `std::map<std::string, Value>` | Yes |  |
-| `responseCode` | `std::string` | No |  |
-| `responseMessage` | `std::string` | No |  |
+| `responseCode` | `std::string` | No | Response code |
+| `responseMessage` | `std::string` | No | Response Message |
 | `shipping` | `std::map<std::string, Value>` | Yes |  |
 | `threeDSecureChallengeIndicator` | `std::string` | No |  |
 | `trace` | `std::map<std::string, Value>` | No |  |
-| `transactionID` | `std::string` | No |  |
+| `transactionID` | `std::string` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1192,16 +1192,16 @@ auto three_d_secure_browser_init = client->three_d_secure_browser_init();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `std::string` | No |  |
-| `acsUrl` | `std::string` | No |  |
+| `acsResultUrl` | `std::string` | No | acs result checker url |
+| `acsUrl` | `std::string` | No | acs url |
 | `cvv` | `std::string` | No |  |
-| `expiry` | `std::string` | Yes |  |
+| `expiry` | `std::string` | Yes | The expiration date of the card |
 | `pan` | `std::string` | Yes |  |
-| `paymentDetailsReference` | `std::string` | No |  |
-| `serverTransactionID` | `std::string` | No |  |
-| `status` | `std::string` | No |  |
-| `threeDSecureData` | `std::string` | No |  |
-| `threeDSecureId` | `std::string` | No |  |
+| `paymentDetailsReference` | `std::string` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `std::string` | No | server transaction id |
+| `status` | `std::string` | No | 3DS Internal status |
+| `threeDSecureData` | `std::string` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `std::string` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1250,10 +1250,10 @@ auto three_d_secure_status = client->three_d_secure_status();
 | --- | --- | --- | --- |
 | `error` | `std::map<std::string, Value>` | No |  |
 | `info` | `std::map<std::string, Value>` | No |  |
-| `serverTransactionID` | `std::string` | No |  |
-| `status` | `std::string` | No |  |
+| `serverTransactionID` | `std::string` | No | server transaction id |
+| `status` | `std::string` | No | 3DS Internal status |
 | `threeDSecure` | `std::map<std::string, Value>` | No |  |
-| `threeDSecureId` | `std::string` | No |  |
+| `threeDSecureId` | `std::string` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1298,16 +1298,16 @@ auto transaction_detail = client->transaction_detail();
 | --- | --- | --- | --- |
 | `amounts` | `std::map<std::string, Value>` | Yes |  |
 | `auth` | `std::map<std::string, Value>` | Yes |  |
-| `card` | `std::map<std::string, Value>` | No |  |
+| `card` | `std::map<std::string, Value>` | No | Details about the card used for the transaction |
 | `customer` | `std::map<std::string, Value>` | No |  |
 | `description` | `std::string` | No |  |
-| `id` | `std::string` | No |  |
+| `id` | `std::string` | No | Transaction id. |
 | `items` | `std::vector<Value>` | No |  |
 | `level2` | `std::map<std::string, Value>` | No |  |
 | `level3` | `std::map<std::string, Value>` | No |  |
 | `overrides` | `std::map<std::string, Value>` | No |  |
 | `shippingAddress` | `std::map<std::string, Value>` | Yes |  |
-| `status` | `std::string` | Yes |  |
+| `status` | `std::string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `std::string` | No |  |
 | `trace` | `std::map<std::string, Value>` | No |  |
 
@@ -1385,7 +1385,7 @@ auto webhook = client->webhook();
 | --- | --- | --- | --- |
 | `event` | `std::string` | Yes |  |
 | `id` | `std::string` | No |  |
-| `url` | `std::string` | Yes |  |
+| `url` | `std::string` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 

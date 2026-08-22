@@ -11,6 +11,9 @@ func MakeConfig() map[string]any {
 	return map[string]any{
 		"main": map[string]any{
 			"name": "BluefinPayconex",
+			"slug": "bluefin-payconex",
+			"version": "0.0.1",
+			"target": "go",
 		},
 		"feature": map[string]any{
 			"test": map[string]any{
@@ -192,19 +195,23 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "enabled",
+						"short": "Whether the schedule is enabled or disabled",
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
 						"name": "periodDate",
+						"short": "The date that should be used for calculating when a token should be sent to card_sync",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "periodId",
 						"req": true,
+						"short": "How often a specified action should happen.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "responseFormat",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -285,6 +292,7 @@ func MakeConfig() map[string]any {
 					map[string]any{
 						"name": "createdAt",
 						"req": true,
+						"short": "When this record was created",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -295,15 +303,18 @@ func MakeConfig() map[string]any {
 								"type": "`$BOOLEAN`",
 							},
 						},
+						"short": "Whether the schedule is enabled or disabled",
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
 						"name": "expiry",
+						"short": "The card expiration of the record",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "id",
 						"req": true,
+						"short": "The ID of this record",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -312,20 +323,24 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "periodDate",
+						"short": "The date that should be used for calculating when a token should be sent to card_sync",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "periodId",
 						"req": true,
+						"short": "How often a specified action should happen.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "responseFormat",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "token",
 						"req": true,
+						"short": "The token that can be used to fetch the real PAN to be updated",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -341,11 +356,13 @@ func MakeConfig() map[string]any {
 					map[string]any{
 						"name": "type",
 						"req": true,
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "updatedAt",
 						"req": true,
+						"short": "When this record was updated",
 						"type": "`$STRING`",
 					},
 				},
@@ -511,22 +528,27 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "createdAt",
+						"short": "When this schedule was created",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "enabled",
+						"short": "Whether this schedule is enabled or not",
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
 						"name": "id",
+						"short": "The ID of the schedule",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "periodDate",
+						"short": "The date that should be used to calculate when a schedule should run",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "periodId",
+						"short": "How often a specified action should happen.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -535,14 +557,17 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "responseFormat",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "templateRef",
+						"short": "The ShieldConex template reference",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "updatedAt",
+						"short": "When this record was last updated",
 						"type": "`$STRING`",
 					},
 				},
@@ -833,46 +858,57 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "accountUpdaterScheduleRecordId",
+						"short": "The Account Updater Schedule record associated with this update",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "format",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "id",
+						"short": "The ID of this specific update",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "newExpiry",
+						"short": "The new expiry that was fetched from the Account Updater",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "newToken",
+						"short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "oldExpiry",
+						"short": "The old expiry from before the update happened",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "oldToken",
+						"short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "recurringSchedules",
+						"short": "The list of PayConex recurring schedules associated with this update",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "status",
+						"short": "The status that was returned for a specific update request from the AccountUpdater Service.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "updateId",
+						"short": "The ID linking updates together",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "updatedAt",
+						"short": "The time that the record was updated at",
 						"type": "`$STRING`",
 					},
 				},
@@ -951,18 +987,22 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "enabled",
+						"short": "Indicates if the key is enabled.",
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
 						"name": "expiresAt",
+						"short": "Timestamp at which point this API Key will expire.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "expiresIn",
+						"short": "How long this key should live for.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "id",
+						"short": "The ID of this APIKey",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -973,6 +1013,7 @@ func MakeConfig() map[string]any {
 								"type": "`$STRING`",
 							},
 						},
+						"short": "A word or short phrase that describes an API Key.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -991,6 +1032,7 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "secret",
+						"short": "Secret Key.",
 						"type": "`$STRING`",
 					},
 				},
@@ -1289,6 +1331,7 @@ func MakeConfig() map[string]any {
 					map[string]any{
 						"name": "domains",
 						"req": true,
+						"short": "The list of domains registered with ApplePay",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
@@ -1299,15 +1342,18 @@ func MakeConfig() map[string]any {
 							},
 						},
 						"req": true,
+						"short": "The Merchant URL",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "partnerMerchantName",
+						"short": "The display name of the merchant",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "payconexAccountId",
 						"req": true,
+						"short": "The Account ID of the account that made the request",
 						"type": "`$STRING`",
 					},
 				},
@@ -1414,51 +1460,63 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "displayName",
+						"short": "The name that will be printed on the button",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "display_name",
+						"short": "The name to be displayed on the payment sheet",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "domainName",
+						"short": "The domain that requested the payment session",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "epochTimestamp",
+						"short": "The timestamp for when the session was requested",
 						"type": "`$INTEGER`",
 					},
 					map[string]any{
 						"name": "expiresAt",
+						"short": "When the session expires",
 						"type": "`$INTEGER`",
 					},
 					map[string]any{
 						"name": "merchantIdentifier",
+						"short": "The Base64 representation of the merhchant identifier",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "merchantSessionIdentifier",
+						"short": "The identifier for the current session",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "nonce",
+						"short": "A unique nonce",
 						"type": "`$INTEGER`",
 					},
 					map[string]any{
 						"name": "operationalAnalyticsIdentifier",
+						"short": "Identifier for Apple Analytics",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "referrer",
 						"req": true,
+						"short": "The domain that the button will be loaded on",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "retries",
+						"short": "The number of retries",
 						"type": "`$INTEGER`",
 					},
 					map[string]any{
 						"name": "signature",
+						"short": "The signature returned by Apple",
 						"type": "`$STRING`",
 					},
 				},
@@ -1521,18 +1579,22 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "city",
+						"short": "City for the dynamic descriptor",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "descriptor",
+						"short": "Descriptor content",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "id",
+						"short": "The Alphanumeric ID of the dynamic descriptor",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "name",
+						"short": "Name of the dynamic descriptor",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -1831,6 +1893,7 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "amount",
+						"short": "The amount that the payment iFrame is for",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -1843,11 +1906,13 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "initializeTransaction",
+						"short": "Make a tranaction init in the background",
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
 						"name": "label",
 						"req": true,
+						"short": "A word or short phrase that describes the iframe instance.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -1856,10 +1921,12 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "reference",
+						"short": "Merchant reference.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "timeout",
+						"short": "timeout in seconds",
 						"type": "`$NUMBER`",
 					},
 					map[string]any{
@@ -2034,6 +2101,7 @@ func MakeConfig() map[string]any {
 							},
 						},
 						"req": true,
+						"short": "Only load the iframe if the parent page's domain matches one of the values.",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
@@ -2055,6 +2123,7 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "clickToPaySettings",
+						"short": "Settings for Click to Pay",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
@@ -2076,14 +2145,17 @@ func MakeConfig() map[string]any {
 							},
 						},
 						"req": true,
+						"short": "A word or short phrase that describes the iframe instance.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "language",
+						"short": "The language to render the payment form in",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "timeout",
+						"short": "timeout in seconds",
 						"type": "`$NUMBER`",
 					},
 				},
@@ -2392,22 +2464,27 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "category",
+						"short": "Scoped category",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "description",
+						"short": "A short description for the scope",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "enabled",
+						"short": "Indicates if the scope is enabled.",
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
 						"name": "level",
+						"short": "The scopes level.",
 						"type": "`$INTEGER`",
 					},
 					map[string]any{
 						"name": "scope",
+						"short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
 						"type": "`$STRING`",
 					},
 				},
@@ -2535,10 +2612,12 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "responseCode",
+						"short": "Response code",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "responseMessage",
+						"short": "Response Message",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -2556,6 +2635,7 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "transactionID",
+						"short": "3D Secure Id",
 						"type": "`$STRING`",
 					},
 				},
@@ -2631,10 +2711,12 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "acsResultUrl",
+						"short": "acs result checker url",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "acsUrl",
+						"short": "acs url",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -2644,6 +2726,7 @@ func MakeConfig() map[string]any {
 					map[string]any{
 						"name": "expiry",
 						"req": true,
+						"short": "The expiration date of the card",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -2653,22 +2736,27 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "paymentDetailsReference",
+						"short": "This is a reference to your payment details, separate to your Bluefin Payment token reference",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "serverTransactionID",
+						"short": "server transaction id",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "status",
+						"short": "3DS Internal status",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "threeDSecureData",
+						"short": "Acs method base 64 encoded url and token",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "threeDSecureId",
+						"short": "3DSecure transaction id",
 						"type": "`$STRING`",
 					},
 				},
@@ -2740,10 +2828,12 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "serverTransactionID",
+						"short": "server transaction id",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "status",
+						"short": "3DS Internal status",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -2752,6 +2842,7 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "threeDSecureId",
+						"short": "3DSecure transaction id",
 						"type": "`$STRING`",
 					},
 				},
@@ -2837,6 +2928,7 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "card",
+						"short": "Details about the card used for the transaction",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
@@ -2849,6 +2941,7 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "id",
+						"short": "Transaction id.",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -2880,6 +2973,7 @@ func MakeConfig() map[string]any {
 					map[string]any{
 						"name": "status",
 						"req": true,
+						"short": "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???",
 						"type": "`$STRING`",
 					},
 					map[string]any{
@@ -3027,6 +3121,7 @@ func MakeConfig() map[string]any {
 					map[string]any{
 						"name": "url",
 						"req": true,
+						"short": "Where we should sent a notification about updates",
 						"type": "`$STRING`",
 					},
 				},

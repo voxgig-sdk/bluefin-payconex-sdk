@@ -8,61 +8,73 @@ main: kit: entity: apple_pay_session: {
     {
       name: "displayName"
       req: false
+      short: "The name that will be printed on the button"
       type: "`$STRING`"
     }
     {
       name: "display_name"
       req: false
+      short: "The name to be displayed on the payment sheet"
       type: "`$STRING`"
     }
     {
       name: "domainName"
       req: false
+      short: "The domain that requested the payment session"
       type: "`$STRING`"
     }
     {
       name: "epochTimestamp"
       req: false
+      short: "The timestamp for when the session was requested"
       type: "`$INTEGER`"
     }
     {
       name: "expiresAt"
       req: false
+      short: "When the session expires"
       type: "`$INTEGER`"
     }
     {
       name: "merchantIdentifier"
       req: false
+      short: "The Base64 representation of the merhchant identifier"
       type: "`$STRING`"
     }
     {
       name: "merchantSessionIdentifier"
       req: false
+      short: "The identifier for the current session"
       type: "`$STRING`"
     }
     {
       name: "nonce"
       req: false
+      short: "A unique nonce"
       type: "`$INTEGER`"
     }
     {
       name: "operationalAnalyticsIdentifier"
       req: false
+      short: "Identifier for Apple Analytics"
       type: "`$STRING`"
     }
     {
       name: "referrer"
       req: true
+      short: "The domain that the button will be loaded on"
       type: "`$STRING`"
     }
     {
       name: "retries"
       req: false
+      short: "The number of retries"
       type: "`$INTEGER`"
     }
     {
       name: "signature"
       req: false
+      short: "The signature returned by Apple"
       type: "`$STRING`"
     }
   ]

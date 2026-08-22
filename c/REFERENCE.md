@@ -217,10 +217,10 @@ Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(clie
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No |  |
-| `periodDate` | `char*` | No |  |
-| `periodId` | `char*` | Yes |  |
-| `responseFormat` | `char*` | No |  |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `char*` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `char*` | Yes | How often a specified action should happen. |
+| `responseFormat` | `char*` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `voxgig_value* (list)` | Yes |  |
 
 ### Operations
@@ -270,18 +270,18 @@ Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_s
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `voxgig_value* (list)` | Yes |  |
-| `createdAt` | `char*` | Yes |  |
-| `enabled` | `bool` | No |  |
-| `expiry` | `char*` | No |  |
-| `id` | `char*` | Yes |  |
+| `createdAt` | `char*` | Yes | When this record was created |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `char*` | No | The card expiration of the record |
+| `id` | `char*` | Yes | The ID of this record |
 | `mostRecentUpdate` | `voxgig_value* (map)` | No |  |
-| `periodDate` | `char*` | No |  |
-| `periodId` | `char*` | Yes |  |
-| `responseFormat` | `char*` | No |  |
-| `token` | `char*` | Yes |  |
+| `periodDate` | `char*` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `char*` | Yes | How often a specified action should happen. |
+| `responseFormat` | `char*` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `char*` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `voxgig_value* (list)` | Yes |  |
-| `type` | `char*` | Yes |  |
-| `updatedAt` | `char*` | Yes |  |
+| `type` | `char*` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `char*` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -365,15 +365,15 @@ Entity* account_updater_subscription_with_result = bluefinpayconex_account_updat
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `char*` | No |  |
-| `enabled` | `bool` | No |  |
-| `id` | `char*` | No |  |
-| `periodDate` | `char*` | No |  |
-| `periodId` | `char*` | No |  |
+| `createdAt` | `char*` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `char*` | No | The ID of the schedule |
+| `periodDate` | `char*` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `char*` | No | How often a specified action should happen. |
 | `records` | `voxgig_value* (list)` | No |  |
-| `responseFormat` | `char*` | No |  |
-| `templateRef` | `char*` | No |  |
-| `updatedAt` | `char*` | No |  |
+| `responseFormat` | `char*` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `char*` | No | The ShieldConex template reference |
+| `updatedAt` | `char*` | No | When this record was last updated |
 
 ### Operations
 
@@ -438,17 +438,17 @@ Entity* account_updater_update = bluefinpayconex_account_updater_update(client, 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `char*` | No |  |
-| `format` | `char*` | No |  |
-| `id` | `char*` | No |  |
-| `newExpiry` | `char*` | No |  |
-| `newToken` | `char*` | No |  |
-| `oldExpiry` | `char*` | No |  |
-| `oldToken` | `char*` | No |  |
-| `recurringSchedules` | `voxgig_value* (list)` | No |  |
-| `status` | `char*` | No |  |
-| `updateId` | `char*` | No |  |
-| `updatedAt` | `char*` | No |  |
+| `accountUpdaterScheduleRecordId` | `char*` | No | The Account Updater Schedule record associated with this update |
+| `format` | `char*` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `char*` | No | The ID of this specific update |
+| `newExpiry` | `char*` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `char*` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `char*` | No | The old expiry from before the update happened |
+| `oldToken` | `char*` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `voxgig_value* (list)` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `char*` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `char*` | No | The ID linking updates together |
+| `updatedAt` | `char*` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -493,14 +493,14 @@ Entity* api_key = bluefinpayconex_api_key(client, NULL);
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `voxgig_value* (list)` | No |  |
-| `enabled` | `bool` | No |  |
-| `expiresAt` | `char*` | No |  |
-| `expiresIn` | `char*` | No |  |
-| `id` | `char*` | No |  |
-| `label` | `char*` | No |  |
+| `enabled` | `bool` | No | Indicates if the key is enabled. |
+| `expiresAt` | `char*` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `char*` | No | How long this key should live for. |
+| `id` | `char*` | No | The ID of this APIKey |
+| `label` | `char*` | No | A word or short phrase that describes an API Key. |
 | `methods` | `voxgig_value* (list)` | No |  |
 | `scopes` | `voxgig_value* (list)` | No |  |
-| `secret` | `char*` | No |  |
+| `secret` | `char*` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -599,10 +599,10 @@ Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(cl
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `voxgig_value* (list)` | Yes |  |
-| `merchantUrl` | `char*` | Yes |  |
-| `partnerMerchantName` | `char*` | No |  |
-| `payconexAccountId` | `char*` | Yes |  |
+| `domains` | `voxgig_value* (list)` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `char*` | Yes | The Merchant URL |
+| `partnerMerchantName` | `char*` | No | The display name of the merchant |
+| `payconexAccountId` | `char*` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -672,18 +672,18 @@ Entity* apple_pay_session = bluefinpayconex_apple_pay_session(client, NULL);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `char*` | No |  |
-| `display_name` | `char*` | No |  |
-| `domainName` | `char*` | No |  |
-| `epochTimestamp` | `int64_t` | No |  |
-| `expiresAt` | `int64_t` | No |  |
-| `merchantIdentifier` | `char*` | No |  |
-| `merchantSessionIdentifier` | `char*` | No |  |
-| `nonce` | `int64_t` | No |  |
-| `operationalAnalyticsIdentifier` | `char*` | No |  |
-| `referrer` | `char*` | Yes |  |
-| `retries` | `int64_t` | No |  |
-| `signature` | `char*` | No |  |
+| `displayName` | `char*` | No | The name that will be printed on the button |
+| `display_name` | `char*` | No | The name to be displayed on the payment sheet |
+| `domainName` | `char*` | No | The domain that requested the payment session |
+| `epochTimestamp` | `int64_t` | No | The timestamp for when the session was requested |
+| `expiresAt` | `int64_t` | No | When the session expires |
+| `merchantIdentifier` | `char*` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `char*` | No | The identifier for the current session |
+| `nonce` | `int64_t` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `char*` | No | Identifier for Apple Analytics |
+| `referrer` | `char*` | Yes | The domain that the button will be loaded on |
+| `retries` | `int64_t` | No | The number of retries |
+| `signature` | `char*` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -730,10 +730,10 @@ Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `char*` | No |  |
-| `descriptor` | `char*` | No |  |
-| `id` | `char*` | No |  |
-| `name` | `char*` | No |  |
+| `city` | `char*` | No | City for the dynamic descriptor |
+| `descriptor` | `char*` | No | Descriptor content |
+| `id` | `char*` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `char*` | No | Name of the dynamic descriptor |
 | `state` | `char*` | No |  |
 
 ### Operations
@@ -819,14 +819,14 @@ Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `char*` | No |  |
+| `amount` | `char*` | No | The amount that the payment iFrame is for |
 | `currency` | `char*` | No |  |
 | `customer` | `voxgig_value* (map)` | No |  |
-| `initializeTransaction` | `bool` | No |  |
-| `label` | `char*` | Yes |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `char*` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `char*` | No |  |
-| `reference` | `char*` | No |  |
-| `timeout` | `double` | No |  |
+| `reference` | `char*` | No | Merchant reference. |
+| `timeout` | `double` | No | timeout in seconds |
 | `tokens` | `voxgig_value* (list)` | No |  |
 
 ### Operations
@@ -914,15 +914,15 @@ Entity* iframe = bluefinpayconex_iframe(client, NULL);
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `voxgig_value* (map)` | No |  |
-| `allowedParentDomains` | `voxgig_value* (list)` | Yes |  |
+| `allowedParentDomains` | `voxgig_value* (list)` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `voxgig_value* (list)` | Yes |  |
 | `cardSettings` | `voxgig_value* (map)` | No |  |
-| `clickToPaySettings` | `voxgig_value* (map)` | No |  |
+| `clickToPaySettings` | `voxgig_value* (map)` | No | Settings for Click to Pay |
 | `currency` | `char*` | No |  |
 | `id` | `char*` | No |  |
-| `label` | `char*` | Yes |  |
-| `language` | `char*` | No |  |
-| `timeout` | `double` | No |  |
+| `label` | `char*` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `char*` | No | The language to render the payment form in |
+| `timeout` | `double` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1069,11 +1069,11 @@ Entity* list_api_key_scopes_entry = bluefinpayconex_list_api_key_scopes_entry(cl
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `char*` | No |  |
-| `description` | `char*` | No |  |
-| `enabled` | `bool` | No |  |
-| `level` | `int64_t` | No |  |
-| `scope` | `char*` | No |  |
+| `category` | `char*` | No | Scoped category |
+| `description` | `char*` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int64_t` | No | The scopes level. |
+| `scope` | `char*` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1163,12 +1163,12 @@ Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
 | `customer` | `voxgig_value* (map)` | No |  |
 | `form` | `voxgig_value*` | No |  |
 | `purchase` | `voxgig_value* (map)` | Yes |  |
-| `responseCode` | `char*` | No |  |
-| `responseMessage` | `char*` | No |  |
+| `responseCode` | `char*` | No | Response code |
+| `responseMessage` | `char*` | No | Response Message |
 | `shipping` | `voxgig_value* (map)` | Yes |  |
 | `threeDSecureChallengeIndicator` | `char*` | No |  |
 | `trace` | `voxgig_value* (map)` | No |  |
-| `transactionID` | `char*` | No |  |
+| `transactionID` | `char*` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1219,16 +1219,16 @@ Entity* three_d_secure_browser_init = bluefinpayconex_three_d_secure_browser_ini
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `char*` | No |  |
-| `acsUrl` | `char*` | No |  |
+| `acsResultUrl` | `char*` | No | acs result checker url |
+| `acsUrl` | `char*` | No | acs url |
 | `cvv` | `char*` | No |  |
-| `expiry` | `char*` | Yes |  |
+| `expiry` | `char*` | Yes | The expiration date of the card |
 | `pan` | `char*` | Yes |  |
-| `paymentDetailsReference` | `char*` | No |  |
-| `serverTransactionID` | `char*` | No |  |
-| `status` | `char*` | No |  |
-| `threeDSecureData` | `char*` | No |  |
-| `threeDSecureId` | `char*` | No |  |
+| `paymentDetailsReference` | `char*` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `char*` | No | server transaction id |
+| `status` | `char*` | No | 3DS Internal status |
+| `threeDSecureData` | `char*` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `char*` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1278,10 +1278,10 @@ Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NU
 | --- | --- | --- | --- |
 | `error` | `voxgig_value* (map)` | No |  |
 | `info` | `voxgig_value* (map)` | No |  |
-| `serverTransactionID` | `char*` | No |  |
-| `status` | `char*` | No |  |
+| `serverTransactionID` | `char*` | No | server transaction id |
+| `status` | `char*` | No | 3DS Internal status |
 | `threeDSecure` | `voxgig_value* (map)` | No |  |
-| `threeDSecureId` | `char*` | No |  |
+| `threeDSecureId` | `char*` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1327,16 +1327,16 @@ Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
 | --- | --- | --- | --- |
 | `amounts` | `voxgig_value* (map)` | Yes |  |
 | `auth` | `voxgig_value* (map)` | Yes |  |
-| `card` | `voxgig_value* (map)` | No |  |
+| `card` | `voxgig_value* (map)` | No | Details about the card used for the transaction |
 | `customer` | `voxgig_value* (map)` | No |  |
 | `description` | `char*` | No |  |
-| `id` | `char*` | No |  |
+| `id` | `char*` | No | Transaction id. |
 | `items` | `voxgig_value* (list)` | No |  |
 | `level2` | `voxgig_value* (map)` | No |  |
 | `level3` | `voxgig_value* (map)` | No |  |
 | `overrides` | `voxgig_value* (map)` | No |  |
 | `shippingAddress` | `voxgig_value* (map)` | Yes |  |
-| `status` | `char*` | Yes |  |
+| `status` | `char*` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `char*` | No |  |
 | `trace` | `voxgig_value* (map)` | No |  |
 
@@ -1412,7 +1412,7 @@ Entity* webhook = bluefinpayconex_webhook(client, NULL);
 | --- | --- | --- | --- |
 | `event` | `char*` | Yes |  |
 | `id` | `char*` | No |  |
-| `url` | `char*` | Yes |  |
+| `url` | `char*` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 

@@ -1,7 +1,9 @@
 // swift-tools-version:5.9
 //
-// BluefinPayconex SDK - SwiftPM manifest. Zero runtime dependencies (Foundation +
-// the vendored Voxgig Struct port under Sources/ProjectNameSDK/Struct).
+// BluefinPayconex SDK - SwiftPM manifest. The runtime itself is dependency-free
+// (Foundation + the vendored Voxgig Struct port under
+// Sources/ProjectNameSDK/Struct); declared feature/target deps (if any)
+// appear below.
 import PackageDescription
 
 let package = Package(

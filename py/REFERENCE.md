@@ -209,10 +209,10 @@ account_updater_schedule = client.AccountUpdaterSchedule()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No |  |
-| `periodDate` | `str` | No |  |
-| `periodId` | `str` | Yes |  |
-| `responseFormat` | `str` | No |  |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `str` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `str` | Yes | How often a specified action should happen. |
+| `responseFormat` | `str` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `list` | Yes |  |
 
 ### Operations
@@ -269,18 +269,18 @@ account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult()
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `list` | Yes |  |
-| `createdAt` | `str` | Yes |  |
-| `enabled` | `bool` | No |  |
-| `expiry` | `str` | No |  |
-| `id` | `str` | Yes |  |
+| `createdAt` | `str` | Yes | When this record was created |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `str` | No | The card expiration of the record |
+| `id` | `str` | Yes | The ID of this record |
 | `mostRecentUpdate` | `dict` | No |  |
-| `periodDate` | `str` | No |  |
-| `periodId` | `str` | Yes |  |
-| `responseFormat` | `str` | No |  |
-| `token` | `str` | Yes |  |
+| `periodDate` | `str` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `str` | Yes | How often a specified action should happen. |
+| `responseFormat` | `str` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `str` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `list` | Yes |  |
-| `type` | `str` | Yes |  |
-| `updatedAt` | `str` | Yes |  |
+| `type` | `str` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `str` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -369,15 +369,15 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `str` | No |  |
-| `enabled` | `bool` | No |  |
-| `id` | `str` | No |  |
-| `periodDate` | `str` | No |  |
-| `periodId` | `str` | No |  |
+| `createdAt` | `str` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `str` | No | The ID of the schedule |
+| `periodDate` | `str` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `str` | No | How often a specified action should happen. |
 | `records` | `list` | No |  |
-| `responseFormat` | `str` | No |  |
-| `templateRef` | `str` | No |  |
-| `updatedAt` | `str` | No |  |
+| `responseFormat` | `str` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `str` | No | The ShieldConex template reference |
+| `updatedAt` | `str` | No | When this record was last updated |
 
 ### Operations
 
@@ -451,17 +451,17 @@ account_updater_update = client.AccountUpdaterUpdate()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `str` | No |  |
-| `format` | `str` | No |  |
-| `id` | `str` | No |  |
-| `newExpiry` | `str` | No |  |
-| `newToken` | `str` | No |  |
-| `oldExpiry` | `str` | No |  |
-| `oldToken` | `str` | No |  |
-| `recurringSchedules` | `list` | No |  |
-| `status` | `str` | No |  |
-| `updateId` | `str` | No |  |
-| `updatedAt` | `str` | No |  |
+| `accountUpdaterScheduleRecordId` | `str` | No | The Account Updater Schedule record associated with this update |
+| `format` | `str` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `str` | No | The ID of this specific update |
+| `newExpiry` | `str` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `str` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `str` | No | The old expiry from before the update happened |
+| `oldToken` | `str` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `list` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `str` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `str` | No | The ID linking updates together |
+| `updatedAt` | `str` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -513,14 +513,14 @@ api_key = client.ApiKey()
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `list` | No |  |
-| `enabled` | `bool` | No |  |
-| `expiresAt` | `str` | No |  |
-| `expiresIn` | `str` | No |  |
-| `id` | `str` | No |  |
-| `label` | `str` | No |  |
+| `enabled` | `bool` | No | Indicates if the key is enabled. |
+| `expiresAt` | `str` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `str` | No | How long this key should live for. |
+| `id` | `str` | No | The ID of this APIKey |
+| `label` | `str` | No | A word or short phrase that describes an API Key. |
 | `methods` | `list` | No |  |
 | `scopes` | `list` | No |  |
-| `secret` | `str` | No |  |
+| `secret` | `str` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -625,10 +625,10 @@ apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `list` | Yes |  |
-| `merchantUrl` | `str` | Yes |  |
-| `partnerMerchantName` | `str` | No |  |
-| `payconexAccountId` | `str` | Yes |  |
+| `domains` | `list` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `str` | Yes | The Merchant URL |
+| `partnerMerchantName` | `str` | No | The display name of the merchant |
+| `payconexAccountId` | `str` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -703,18 +703,18 @@ apple_pay_session = client.ApplePaySession()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `str` | No |  |
-| `display_name` | `str` | No |  |
-| `domainName` | `str` | No |  |
-| `epochTimestamp` | `int` | No |  |
-| `expiresAt` | `int` | No |  |
-| `merchantIdentifier` | `str` | No |  |
-| `merchantSessionIdentifier` | `str` | No |  |
-| `nonce` | `int` | No |  |
-| `operationalAnalyticsIdentifier` | `str` | No |  |
-| `referrer` | `str` | Yes |  |
-| `retries` | `int` | No |  |
-| `signature` | `str` | No |  |
+| `displayName` | `str` | No | The name that will be printed on the button |
+| `display_name` | `str` | No | The name to be displayed on the payment sheet |
+| `domainName` | `str` | No | The domain that requested the payment session |
+| `epochTimestamp` | `int` | No | The timestamp for when the session was requested |
+| `expiresAt` | `int` | No | When the session expires |
+| `merchantIdentifier` | `str` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `str` | No | The identifier for the current session |
+| `nonce` | `int` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `str` | No | Identifier for Apple Analytics |
+| `referrer` | `str` | Yes | The domain that the button will be loaded on |
+| `retries` | `int` | No | The number of retries |
+| `signature` | `str` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -768,10 +768,10 @@ dynamic_descriptor = client.DynamicDescriptor()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `str` | No |  |
-| `descriptor` | `str` | No |  |
-| `id` | `str` | No |  |
-| `name` | `str` | No |  |
+| `city` | `str` | No | City for the dynamic descriptor |
+| `descriptor` | `str` | No | Descriptor content |
+| `id` | `str` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `str` | No | Name of the dynamic descriptor |
 | `state` | `str` | No |  |
 
 ### Operations
@@ -863,14 +863,14 @@ i_frame_create_instance = client.IFrameCreateInstance()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `str` | No |  |
+| `amount` | `str` | No | The amount that the payment iFrame is for |
 | `currency` | `str` | No |  |
 | `customer` | `dict` | No |  |
-| `initializeTransaction` | `bool` | No |  |
-| `label` | `str` | Yes |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `str` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `str` | No |  |
-| `reference` | `str` | No |  |
-| `timeout` | `float` | No |  |
+| `reference` | `str` | No | Merchant reference. |
+| `timeout` | `float` | No | timeout in seconds |
 | `tokens` | `list` | No |  |
 
 ### Operations
@@ -972,15 +972,15 @@ iframe = client.Iframe()
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `dict` | No |  |
-| `allowedParentDomains` | `list` | Yes |  |
+| `allowedParentDomains` | `list` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `list` | Yes |  |
 | `cardSettings` | `dict` | No |  |
-| `clickToPaySettings` | `dict` | No |  |
+| `clickToPaySettings` | `dict` | No | Settings for Click to Pay |
 | `currency` | `str` | No |  |
 | `id` | `str` | No |  |
-| `label` | `str` | Yes |  |
-| `language` | `str` | No |  |
-| `timeout` | `float` | No |  |
+| `label` | `str` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `str` | No | The language to render the payment form in |
+| `timeout` | `float` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1141,11 +1141,11 @@ list_api_key_scopes_entry = client.ListApiKeyScopesEntry()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `str` | No |  |
-| `description` | `str` | No |  |
-| `enabled` | `bool` | No |  |
-| `level` | `int` | No |  |
-| `scope` | `str` | No |  |
+| `category` | `str` | No | Scoped category |
+| `description` | `str` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int` | No | The scopes level. |
+| `scope` | `str` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1248,12 +1248,12 @@ three_d_secure_auth = client.ThreeDSecureAuth()
 | `customer` | `dict` | No |  |
 | `form` | `Any` | No |  |
 | `purchase` | `dict` | Yes |  |
-| `responseCode` | `str` | No |  |
-| `responseMessage` | `str` | No |  |
+| `responseCode` | `str` | No | Response code |
+| `responseMessage` | `str` | No | Response Message |
 | `shipping` | `dict` | Yes |  |
 | `threeDSecureChallengeIndicator` | `str` | No |  |
 | `trace` | `dict` | No |  |
-| `transactionID` | `str` | No |  |
+| `transactionID` | `str` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1311,16 +1311,16 @@ three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `str` | No |  |
-| `acsUrl` | `str` | No |  |
+| `acsResultUrl` | `str` | No | acs result checker url |
+| `acsUrl` | `str` | No | acs url |
 | `cvv` | `str` | No |  |
-| `expiry` | `str` | Yes |  |
+| `expiry` | `str` | Yes | The expiration date of the card |
 | `pan` | `str` | Yes |  |
-| `paymentDetailsReference` | `str` | No |  |
-| `serverTransactionID` | `str` | No |  |
-| `status` | `str` | No |  |
-| `threeDSecureData` | `str` | No |  |
-| `threeDSecureId` | `str` | No |  |
+| `paymentDetailsReference` | `str` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `str` | No | server transaction id |
+| `status` | `str` | No | 3DS Internal status |
+| `threeDSecureData` | `str` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `str` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1377,10 +1377,10 @@ three_d_secure_status = client.ThreeDSecureStatus()
 | --- | --- | --- | --- |
 | `error` | `dict` | No |  |
 | `info` | `dict` | No |  |
-| `serverTransactionID` | `str` | No |  |
-| `status` | `str` | No |  |
+| `serverTransactionID` | `str` | No | server transaction id |
+| `status` | `str` | No | 3DS Internal status |
 | `threeDSecure` | `dict` | No |  |
-| `threeDSecureId` | `str` | No |  |
+| `threeDSecureId` | `str` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1433,16 +1433,16 @@ transaction_detail = client.TransactionDetail()
 | --- | --- | --- | --- |
 | `amounts` | `dict` | Yes |  |
 | `auth` | `dict` | Yes |  |
-| `card` | `dict` | No |  |
+| `card` | `dict` | No | Details about the card used for the transaction |
 | `customer` | `dict` | No |  |
 | `description` | `str` | No |  |
-| `id` | `str` | No |  |
+| `id` | `str` | No | Transaction id. |
 | `items` | `list` | No |  |
 | `level2` | `dict` | No |  |
 | `level3` | `dict` | No |  |
 | `overrides` | `dict` | No |  |
 | `shippingAddress` | `dict` | Yes |  |
-| `status` | `str` | Yes |  |
+| `status` | `str` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `str` | No |  |
 | `trace` | `dict` | No |  |
 
@@ -1528,7 +1528,7 @@ webhook = client.Webhook()
 | --- | --- | --- | --- |
 | `event` | `str` | Yes |  |
 | `id` | `str` | No |  |
-| `url` | `str` | Yes |  |
+| `url` | `str` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 

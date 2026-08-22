@@ -108,7 +108,7 @@ public class ApiKeyDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = 180000027666;
+            pathParams["account_id"] = 180000027666L;
             pathParams["id"] = "api_d193148ac2624de7b43a191682a8822f";
         }
         else

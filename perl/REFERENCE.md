@@ -210,10 +210,10 @@ my $account_updater_schedule = $client->AccountUpdaterSchedule;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | No |  |
-| `periodDate` | `string` | No |  |
-| `periodId` | `string` | Yes |  |
-| `responseFormat` | `string` | No |  |
+| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `string` | Yes | How often a specified action should happen. |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `arrayref` | Yes |  |
 
 ### Operations
@@ -270,18 +270,18 @@ my $account_updater_schedule_with_result = $client->AccountUpdaterScheduleWithRe
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `arrayref` | Yes |  |
-| `createdAt` | `string` | Yes |  |
-| `enabled` | `boolean` | No |  |
-| `expiry` | `string` | No |  |
-| `id` | `string` | Yes |  |
+| `createdAt` | `string` | Yes | When this record was created |
+| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `string` | No | The card expiration of the record |
+| `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `hashref` | No |  |
-| `periodDate` | `string` | No |  |
-| `periodId` | `string` | Yes |  |
-| `responseFormat` | `string` | No |  |
-| `token` | `string` | Yes |  |
+| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `string` | Yes | How often a specified action should happen. |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `arrayref` | Yes |  |
-| `type` | `string` | Yes |  |
-| `updatedAt` | `string` | Yes |  |
+| `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `string` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -371,15 +371,15 @@ my $account_updater_subscription_with_result = $client->AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `string` | No |  |
-| `enabled` | `boolean` | No |  |
-| `id` | `string` | No |  |
-| `periodDate` | `string` | No |  |
-| `periodId` | `string` | No |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `boolean` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
 | `records` | `arrayref` | No |  |
-| `responseFormat` | `string` | No |  |
-| `templateRef` | `string` | No |  |
-| `updatedAt` | `string` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
 
 ### Operations
 
@@ -453,17 +453,17 @@ my $account_updater_update = $client->AccountUpdaterUpdate;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `string` | No |  |
-| `format` | `string` | No |  |
-| `id` | `string` | No |  |
-| `newExpiry` | `string` | No |  |
-| `newToken` | `string` | No |  |
-| `oldExpiry` | `string` | No |  |
-| `oldToken` | `string` | No |  |
-| `recurringSchedules` | `arrayref` | No |  |
-| `status` | `string` | No |  |
-| `updateId` | `string` | No |  |
-| `updatedAt` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No | The Account Updater Schedule record associated with this update |
+| `format` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `string` | No | The ID of this specific update |
+| `newExpiry` | `string` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `string` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `string` | No | The old expiry from before the update happened |
+| `oldToken` | `string` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `arrayref` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `string` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `string` | No | The ID linking updates together |
+| `updatedAt` | `string` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -515,14 +515,14 @@ my $api_key = $client->ApiKey;
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `arrayref` | No |  |
-| `enabled` | `boolean` | No |  |
-| `expiresAt` | `string` | No |  |
-| `expiresIn` | `string` | No |  |
-| `id` | `string` | No |  |
-| `label` | `string` | No |  |
+| `enabled` | `boolean` | No | Indicates if the key is enabled. |
+| `expiresAt` | `string` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `string` | No | How long this key should live for. |
+| `id` | `string` | No | The ID of this APIKey |
+| `label` | `string` | No | A word or short phrase that describes an API Key. |
 | `methods` | `arrayref` | No |  |
 | `scopes` | `arrayref` | No |  |
-| `secret` | `string` | No |  |
+| `secret` | `string` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -628,10 +628,10 @@ my $apple_pay_merchant_detail = $client->ApplePayMerchantDetail;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `arrayref` | Yes |  |
-| `merchantUrl` | `string` | Yes |  |
-| `partnerMerchantName` | `string` | No |  |
-| `payconexAccountId` | `string` | Yes |  |
+| `domains` | `arrayref` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `string` | Yes | The Merchant URL |
+| `partnerMerchantName` | `string` | No | The display name of the merchant |
+| `payconexAccountId` | `string` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -707,18 +707,18 @@ my $apple_pay_session = $client->ApplePaySession;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `string` | No |  |
-| `display_name` | `string` | No |  |
-| `domainName` | `string` | No |  |
-| `epochTimestamp` | `integer` | No |  |
-| `expiresAt` | `integer` | No |  |
-| `merchantIdentifier` | `string` | No |  |
-| `merchantSessionIdentifier` | `string` | No |  |
-| `nonce` | `integer` | No |  |
-| `operationalAnalyticsIdentifier` | `string` | No |  |
-| `referrer` | `string` | Yes |  |
-| `retries` | `integer` | No |  |
-| `signature` | `string` | No |  |
+| `displayName` | `string` | No | The name that will be printed on the button |
+| `display_name` | `string` | No | The name to be displayed on the payment sheet |
+| `domainName` | `string` | No | The domain that requested the payment session |
+| `epochTimestamp` | `integer` | No | The timestamp for when the session was requested |
+| `expiresAt` | `integer` | No | When the session expires |
+| `merchantIdentifier` | `string` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `string` | No | The identifier for the current session |
+| `nonce` | `integer` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `string` | No | Identifier for Apple Analytics |
+| `referrer` | `string` | Yes | The domain that the button will be loaded on |
+| `retries` | `integer` | No | The number of retries |
+| `signature` | `string` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -772,10 +772,10 @@ my $dynamic_descriptor = $client->DynamicDescriptor;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `string` | No |  |
-| `descriptor` | `string` | No |  |
-| `id` | `string` | No |  |
-| `name` | `string` | No |  |
+| `city` | `string` | No | City for the dynamic descriptor |
+| `descriptor` | `string` | No | Descriptor content |
+| `id` | `string` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `string` | No | Name of the dynamic descriptor |
 | `state` | `string` | No |  |
 
 ### Operations
@@ -868,14 +868,14 @@ my $i_frame_create_instance = $client->IFrameCreateInstance;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `string` | No |  |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
 | `currency` | `string` | No |  |
 | `customer` | `hashref` | No |  |
-| `initializeTransaction` | `boolean` | No |  |
-| `label` | `string` | Yes |  |
+| `initializeTransaction` | `boolean` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `string` | No |  |
-| `reference` | `string` | No |  |
-| `timeout` | `number` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `number` | No | timeout in seconds |
 | `tokens` | `arrayref` | No |  |
 
 ### Operations
@@ -977,15 +977,15 @@ my $iframe = $client->Iframe;
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `hashref` | No |  |
-| `allowedParentDomains` | `arrayref` | Yes |  |
+| `allowedParentDomains` | `arrayref` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `arrayref` | Yes |  |
 | `cardSettings` | `hashref` | No |  |
-| `clickToPaySettings` | `hashref` | No |  |
+| `clickToPaySettings` | `hashref` | No | Settings for Click to Pay |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
-| `label` | `string` | Yes |  |
-| `language` | `string` | No |  |
-| `timeout` | `number` | No |  |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No | The language to render the payment form in |
+| `timeout` | `number` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1147,11 +1147,11 @@ my $list_api_key_scopes_entry = $client->ListApiKeyScopesEntry;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `string` | No |  |
-| `description` | `string` | No |  |
-| `enabled` | `boolean` | No |  |
-| `level` | `integer` | No |  |
-| `scope` | `string` | No |  |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `boolean` | No | Indicates if the scope is enabled. |
+| `level` | `integer` | No | The scopes level. |
+| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1255,12 +1255,12 @@ my $three_d_secure_auth = $client->ThreeDSecureAuth;
 | `customer` | `hashref` | No |  |
 | `form` | `scalar` | No |  |
 | `purchase` | `hashref` | Yes |  |
-| `responseCode` | `string` | No |  |
-| `responseMessage` | `string` | No |  |
+| `responseCode` | `string` | No | Response code |
+| `responseMessage` | `string` | No | Response Message |
 | `shipping` | `hashref` | Yes |  |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `hashref` | No |  |
-| `transactionID` | `string` | No |  |
+| `transactionID` | `string` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1318,16 +1318,16 @@ my $three_d_secure_browser_init = $client->ThreeDSecureBrowserInit;
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No |  |
-| `acsUrl` | `string` | No |  |
+| `acsResultUrl` | `string` | No | acs result checker url |
+| `acsUrl` | `string` | No | acs url |
 | `cvv` | `string` | No |  |
-| `expiry` | `string` | Yes |  |
+| `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
-| `paymentDetailsReference` | `string` | No |  |
-| `serverTransactionID` | `string` | No |  |
-| `status` | `string` | No |  |
-| `threeDSecureData` | `string` | No |  |
-| `threeDSecureId` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `string` | No | server transaction id |
+| `status` | `string` | No | 3DS Internal status |
+| `threeDSecureData` | `string` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1384,10 +1384,10 @@ my $three_d_secure_status = $client->ThreeDSecureStatus;
 | --- | --- | --- | --- |
 | `error` | `hashref` | No |  |
 | `info` | `hashref` | No |  |
-| `serverTransactionID` | `string` | No |  |
-| `status` | `string` | No |  |
+| `serverTransactionID` | `string` | No | server transaction id |
+| `status` | `string` | No | 3DS Internal status |
 | `threeDSecure` | `hashref` | No |  |
-| `threeDSecureId` | `string` | No |  |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1440,16 +1440,16 @@ my $transaction_detail = $client->TransactionDetail;
 | --- | --- | --- | --- |
 | `amounts` | `hashref` | Yes |  |
 | `auth` | `hashref` | Yes |  |
-| `card` | `hashref` | No |  |
+| `card` | `hashref` | No | Details about the card used for the transaction |
 | `customer` | `hashref` | No |  |
 | `description` | `string` | No |  |
-| `id` | `string` | No |  |
+| `id` | `string` | No | Transaction id. |
 | `items` | `arrayref` | No |  |
 | `level2` | `hashref` | No |  |
 | `level3` | `hashref` | No |  |
 | `overrides` | `hashref` | No |  |
 | `shippingAddress` | `hashref` | Yes |  |
-| `status` | `string` | Yes |  |
+| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `hashref` | No |  |
 
@@ -1535,7 +1535,7 @@ my $webhook = $client->Webhook;
 | --- | --- | --- | --- |
 | `event` | `string` | Yes |  |
 | `id` | `string` | No |  |
-| `url` | `string` | Yes |  |
+| `url` | `string` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 

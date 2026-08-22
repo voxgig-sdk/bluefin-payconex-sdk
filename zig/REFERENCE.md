@@ -228,10 +228,10 @@ const account_updater_schedule = client.account_updater_schedule(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No |  |
-| `periodDate` | `[]const u8` | No |  |
-| `periodId` | `[]const u8` | Yes |  |
-| `responseFormat` | `[]const u8` | No |  |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `[]const u8` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `[]const u8` | Yes | How often a specified action should happen. |
+| `responseFormat` | `[]const u8` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `Value (array)` | Yes |  |
 
 ### Operations
@@ -283,18 +283,18 @@ const account_updater_schedule_with_result = client.account_updater_schedule_wit
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `Value (array)` | Yes |  |
-| `createdAt` | `[]const u8` | Yes |  |
-| `enabled` | `bool` | No |  |
-| `expiry` | `[]const u8` | No |  |
-| `id` | `[]const u8` | Yes |  |
+| `createdAt` | `[]const u8` | Yes | When this record was created |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `[]const u8` | No | The card expiration of the record |
+| `id` | `[]const u8` | Yes | The ID of this record |
 | `mostRecentUpdate` | `Value (object)` | No |  |
-| `periodDate` | `[]const u8` | No |  |
-| `periodId` | `[]const u8` | Yes |  |
-| `responseFormat` | `[]const u8` | No |  |
-| `token` | `[]const u8` | Yes |  |
+| `periodDate` | `[]const u8` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `[]const u8` | Yes | How often a specified action should happen. |
+| `responseFormat` | `[]const u8` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `[]const u8` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `Value (array)` | Yes |  |
-| `type` | `[]const u8` | Yes |  |
-| `updatedAt` | `[]const u8` | Yes |  |
+| `type` | `[]const u8` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `[]const u8` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -379,15 +379,15 @@ const account_updater_subscription_with_result = client.account_updater_subscrip
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `[]const u8` | No |  |
-| `enabled` | `bool` | No |  |
-| `id` | `[]const u8` | No |  |
-| `periodDate` | `[]const u8` | No |  |
-| `periodId` | `[]const u8` | No |  |
+| `createdAt` | `[]const u8` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `[]const u8` | No | The ID of the schedule |
+| `periodDate` | `[]const u8` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `[]const u8` | No | How often a specified action should happen. |
 | `records` | `Value (array)` | No |  |
-| `responseFormat` | `[]const u8` | No |  |
-| `templateRef` | `[]const u8` | No |  |
-| `updatedAt` | `[]const u8` | No |  |
+| `responseFormat` | `[]const u8` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `[]const u8` | No | The ShieldConex template reference |
+| `updatedAt` | `[]const u8` | No | When this record was last updated |
 
 ### Operations
 
@@ -462,17 +462,17 @@ const account_updater_update = client.account_updater_update(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `[]const u8` | No |  |
-| `format` | `[]const u8` | No |  |
-| `id` | `[]const u8` | No |  |
-| `newExpiry` | `[]const u8` | No |  |
-| `newToken` | `[]const u8` | No |  |
-| `oldExpiry` | `[]const u8` | No |  |
-| `oldToken` | `[]const u8` | No |  |
-| `recurringSchedules` | `Value (array)` | No |  |
-| `status` | `[]const u8` | No |  |
-| `updateId` | `[]const u8` | No |  |
-| `updatedAt` | `[]const u8` | No |  |
+| `accountUpdaterScheduleRecordId` | `[]const u8` | No | The Account Updater Schedule record associated with this update |
+| `format` | `[]const u8` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `[]const u8` | No | The ID of this specific update |
+| `newExpiry` | `[]const u8` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `[]const u8` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `[]const u8` | No | The old expiry from before the update happened |
+| `oldToken` | `[]const u8` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `Value (array)` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `[]const u8` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `[]const u8` | No | The ID linking updates together |
+| `updatedAt` | `[]const u8` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -519,14 +519,14 @@ const api_key = client.api_key(h.vnull());
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `Value (array)` | No |  |
-| `enabled` | `bool` | No |  |
-| `expiresAt` | `[]const u8` | No |  |
-| `expiresIn` | `[]const u8` | No |  |
-| `id` | `[]const u8` | No |  |
-| `label` | `[]const u8` | No |  |
+| `enabled` | `bool` | No | Indicates if the key is enabled. |
+| `expiresAt` | `[]const u8` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `[]const u8` | No | How long this key should live for. |
+| `id` | `[]const u8` | No | The ID of this APIKey |
+| `label` | `[]const u8` | No | A word or short phrase that describes an API Key. |
 | `methods` | `Value (array)` | No |  |
 | `scopes` | `Value (array)` | No |  |
-| `secret` | `[]const u8` | No |  |
+| `secret` | `[]const u8` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -636,10 +636,10 @@ const apple_pay_merchant_detail = client.apple_pay_merchant_detail(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `Value (array)` | Yes |  |
-| `merchantUrl` | `[]const u8` | Yes |  |
-| `partnerMerchantName` | `[]const u8` | No |  |
-| `payconexAccountId` | `[]const u8` | Yes |  |
+| `domains` | `Value (array)` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `[]const u8` | Yes | The Merchant URL |
+| `partnerMerchantName` | `[]const u8` | No | The display name of the merchant |
+| `payconexAccountId` | `[]const u8` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -710,18 +710,18 @@ const apple_pay_session = client.apple_pay_session(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `[]const u8` | No |  |
-| `display_name` | `[]const u8` | No |  |
-| `domainName` | `[]const u8` | No |  |
-| `epochTimestamp` | `i64` | No |  |
-| `expiresAt` | `i64` | No |  |
-| `merchantIdentifier` | `[]const u8` | No |  |
-| `merchantSessionIdentifier` | `[]const u8` | No |  |
-| `nonce` | `i64` | No |  |
-| `operationalAnalyticsIdentifier` | `[]const u8` | No |  |
-| `referrer` | `[]const u8` | Yes |  |
-| `retries` | `i64` | No |  |
-| `signature` | `[]const u8` | No |  |
+| `displayName` | `[]const u8` | No | The name that will be printed on the button |
+| `display_name` | `[]const u8` | No | The name to be displayed on the payment sheet |
+| `domainName` | `[]const u8` | No | The domain that requested the payment session |
+| `epochTimestamp` | `i64` | No | The timestamp for when the session was requested |
+| `expiresAt` | `i64` | No | When the session expires |
+| `merchantIdentifier` | `[]const u8` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `[]const u8` | No | The identifier for the current session |
+| `nonce` | `i64` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `[]const u8` | No | Identifier for Apple Analytics |
+| `referrer` | `[]const u8` | Yes | The domain that the button will be loaded on |
+| `retries` | `i64` | No | The number of retries |
+| `signature` | `[]const u8` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -770,10 +770,10 @@ const dynamic_descriptor = client.dynamic_descriptor(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `[]const u8` | No |  |
-| `descriptor` | `[]const u8` | No |  |
-| `id` | `[]const u8` | No |  |
-| `name` | `[]const u8` | No |  |
+| `city` | `[]const u8` | No | City for the dynamic descriptor |
+| `descriptor` | `[]const u8` | No | Descriptor content |
+| `id` | `[]const u8` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `[]const u8` | No | Name of the dynamic descriptor |
 | `state` | `[]const u8` | No |  |
 
 ### Operations
@@ -870,14 +870,14 @@ const i_frame_create_instance = client.i_frame_create_instance(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `[]const u8` | No |  |
+| `amount` | `[]const u8` | No | The amount that the payment iFrame is for |
 | `currency` | `[]const u8` | No |  |
 | `customer` | `Value (object)` | No |  |
-| `initializeTransaction` | `bool` | No |  |
-| `label` | `[]const u8` | Yes |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `[]const u8` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `[]const u8` | No |  |
-| `reference` | `[]const u8` | No |  |
-| `timeout` | `f64` | No |  |
+| `reference` | `[]const u8` | No | Merchant reference. |
+| `timeout` | `f64` | No | timeout in seconds |
 | `tokens` | `Value (array)` | No |  |
 
 ### Operations
@@ -969,15 +969,15 @@ const iframe = client.iframe(h.vnull());
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `Value (object)` | No |  |
-| `allowedParentDomains` | `Value (array)` | Yes |  |
+| `allowedParentDomains` | `Value (array)` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `Value (array)` | Yes |  |
 | `cardSettings` | `Value (object)` | No |  |
-| `clickToPaySettings` | `Value (object)` | No |  |
+| `clickToPaySettings` | `Value (object)` | No | Settings for Click to Pay |
 | `currency` | `[]const u8` | No |  |
 | `id` | `[]const u8` | No |  |
-| `label` | `[]const u8` | Yes |  |
-| `language` | `[]const u8` | No |  |
-| `timeout` | `f64` | No |  |
+| `label` | `[]const u8` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `[]const u8` | No | The language to render the payment form in |
+| `timeout` | `f64` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1135,11 +1135,11 @@ const list_api_key_scopes_entry = client.list_api_key_scopes_entry(h.vnull());
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `[]const u8` | No |  |
-| `description` | `[]const u8` | No |  |
-| `enabled` | `bool` | No |  |
-| `level` | `i64` | No |  |
-| `scope` | `[]const u8` | No |  |
+| `category` | `[]const u8` | No | Scoped category |
+| `description` | `[]const u8` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `i64` | No | The scopes level. |
+| `scope` | `[]const u8` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1230,12 +1230,12 @@ const three_d_secure_auth = client.three_d_secure_auth(h.vnull());
 | `customer` | `Value (object)` | No |  |
 | `form` | `Value` | No |  |
 | `purchase` | `Value (object)` | Yes |  |
-| `responseCode` | `[]const u8` | No |  |
-| `responseMessage` | `[]const u8` | No |  |
+| `responseCode` | `[]const u8` | No | Response code |
+| `responseMessage` | `[]const u8` | No | Response Message |
 | `shipping` | `Value (object)` | Yes |  |
 | `threeDSecureChallengeIndicator` | `[]const u8` | No |  |
 | `trace` | `Value (object)` | No |  |
-| `transactionID` | `[]const u8` | No |  |
+| `transactionID` | `[]const u8` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1288,16 +1288,16 @@ const three_d_secure_browser_init = client.three_d_secure_browser_init(h.vnull()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `[]const u8` | No |  |
-| `acsUrl` | `[]const u8` | No |  |
+| `acsResultUrl` | `[]const u8` | No | acs result checker url |
+| `acsUrl` | `[]const u8` | No | acs url |
 | `cvv` | `[]const u8` | No |  |
-| `expiry` | `[]const u8` | Yes |  |
+| `expiry` | `[]const u8` | Yes | The expiration date of the card |
 | `pan` | `[]const u8` | Yes |  |
-| `paymentDetailsReference` | `[]const u8` | No |  |
-| `serverTransactionID` | `[]const u8` | No |  |
-| `status` | `[]const u8` | No |  |
-| `threeDSecureData` | `[]const u8` | No |  |
-| `threeDSecureId` | `[]const u8` | No |  |
+| `paymentDetailsReference` | `[]const u8` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `[]const u8` | No | server transaction id |
+| `status` | `[]const u8` | No | 3DS Internal status |
+| `threeDSecureData` | `[]const u8` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `[]const u8` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1349,10 +1349,10 @@ const three_d_secure_status = client.three_d_secure_status(h.vnull());
 | --- | --- | --- | --- |
 | `error` | `Value (object)` | No |  |
 | `info` | `Value (object)` | No |  |
-| `serverTransactionID` | `[]const u8` | No |  |
-| `status` | `[]const u8` | No |  |
+| `serverTransactionID` | `[]const u8` | No | server transaction id |
+| `status` | `[]const u8` | No | 3DS Internal status |
 | `threeDSecure` | `Value (object)` | No |  |
-| `threeDSecureId` | `[]const u8` | No |  |
+| `threeDSecureId` | `[]const u8` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1400,16 +1400,16 @@ const transaction_detail = client.transaction_detail(h.vnull());
 | --- | --- | --- | --- |
 | `amounts` | `Value (object)` | Yes |  |
 | `auth` | `Value (object)` | Yes |  |
-| `card` | `Value (object)` | No |  |
+| `card` | `Value (object)` | No | Details about the card used for the transaction |
 | `customer` | `Value (object)` | No |  |
 | `description` | `[]const u8` | No |  |
-| `id` | `[]const u8` | No |  |
+| `id` | `[]const u8` | No | Transaction id. |
 | `items` | `Value (array)` | No |  |
 | `level2` | `Value (object)` | No |  |
 | `level3` | `Value (object)` | No |  |
 | `overrides` | `Value (object)` | No |  |
 | `shippingAddress` | `Value (object)` | Yes |  |
-| `status` | `[]const u8` | Yes |  |
+| `status` | `[]const u8` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `[]const u8` | No |  |
 | `trace` | `Value (object)` | No |  |
 
@@ -1493,7 +1493,7 @@ const webhook = client.webhook(h.vnull());
 | --- | --- | --- | --- |
 | `event` | `[]const u8` | Yes |  |
 | `id` | `[]const u8` | No |  |
-| `url` | `[]const u8` | Yes |  |
+| `url` | `[]const u8` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 

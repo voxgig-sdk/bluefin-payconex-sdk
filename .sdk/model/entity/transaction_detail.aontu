@@ -18,6 +18,7 @@ main: kit: entity: transaction_detail: {
     {
       name: "card"
       req: false
+      short: "Details about the card used for the transaction"
       type: "`$OBJECT`"
     }
     {
@@ -33,6 +34,7 @@ main: kit: entity: transaction_detail: {
     {
       name: "id"
       req: false
+      short: "Transaction id."
       type: "`$STRING`"
     }
     {
@@ -69,6 +71,7 @@ main: kit: entity: transaction_detail: {
     {
       name: "status"
       req: true
+      short: "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???"
       type: "`$STRING`"
     }
     {

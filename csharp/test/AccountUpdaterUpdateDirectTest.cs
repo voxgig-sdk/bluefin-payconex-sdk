@@ -27,8 +27,8 @@ public class AccountUpdaterUpdateDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = 120615523104;
-            pathParams["id"] = 120615523104;
+            pathParams["account_id"] = 120615523104L;
+            pathParams["id"] = 120615523104L;
         }
         else
         {

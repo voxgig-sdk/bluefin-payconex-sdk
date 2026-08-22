@@ -315,10 +315,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `enabled` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` |  |
 
 Operations: Create.
@@ -330,18 +330,18 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 | Field | Description |
 | --- | --- |
 | `cards` |  |
-| `createdAt` |  |
-| `enabled` |  |
-| `expiry` |  |
-| `id` |  |
+| `createdAt` | When this record was created |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `expiry` | The card expiration of the record |
+| `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
-| `token` |  |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` |  |
-| `type` |  |
-| `updatedAt` |  |
+| `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | When this record was updated |
 
 Operations: Create, List.
 
@@ -351,15 +351,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `createdAt` |  |
-| `enabled` |  |
-| `id` |  |
-| `periodDate` |  |
-| `periodId` |  |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
 | `records` |  |
-| `responseFormat` |  |
-| `templateRef` |  |
-| `updatedAt` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
 
 Operations: Create, Load, Update.
 
@@ -369,17 +369,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `accountUpdaterScheduleRecordId` |  |
-| `format` |  |
-| `id` |  |
-| `newExpiry` |  |
-| `newToken` |  |
-| `oldExpiry` |  |
-| `oldToken` |  |
-| `recurringSchedules` |  |
-| `status` |  |
-| `updateId` |  |
-| `updatedAt` |  |
+| `accountUpdaterScheduleRecordId` | The Account Updater Schedule record associated with this update |
+| `format` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | The ID of this specific update |
+| `newExpiry` | The new expiry that was fetched from the Account Updater |
+| `newToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | The old expiry from before the update happened |
+| `oldToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | The list of PayConex recurring schedules associated with this update |
+| `status` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | The ID linking updates together |
+| `updatedAt` | The time that the record was updated at |
 
 Operations: Load.
 
@@ -390,14 +390,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | Field | Description |
 | --- | --- |
 | `accounts` |  |
-| `enabled` |  |
-| `expiresAt` |  |
-| `expiresIn` |  |
-| `id` |  |
-| `label` |  |
+| `enabled` | Indicates if the key is enabled. |
+| `expiresAt` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | How long this key should live for. |
+| `id` | The ID of this APIKey |
+| `label` | A word or short phrase that describes an API Key. |
 | `methods` |  |
 | `scopes` |  |
-| `secret` |  |
+| `secret` | Secret Key. |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -407,10 +407,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domains` |  |
-| `merchantUrl` |  |
-| `partnerMerchantName` |  |
-| `payconexAccountId` |  |
+| `domains` | The list of domains registered with ApplePay |
+| `merchantUrl` | The Merchant URL |
+| `partnerMerchantName` | The display name of the merchant |
+| `payconexAccountId` | The Account ID of the account that made the request |
 
 Operations: Create, List.
 
@@ -420,18 +420,18 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
-| `displayName` |  |
-| `display_name` |  |
-| `domainName` |  |
-| `epochTimestamp` |  |
-| `expiresAt` |  |
-| `merchantIdentifier` |  |
-| `merchantSessionIdentifier` |  |
-| `nonce` |  |
-| `operationalAnalyticsIdentifier` |  |
-| `referrer` |  |
-| `retries` |  |
-| `signature` |  |
+| `displayName` | The name that will be printed on the button |
+| `display_name` | The name to be displayed on the payment sheet |
+| `domainName` | The domain that requested the payment session |
+| `epochTimestamp` | The timestamp for when the session was requested |
+| `expiresAt` | When the session expires |
+| `merchantIdentifier` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | The identifier for the current session |
+| `nonce` | A unique nonce |
+| `operationalAnalyticsIdentifier` | Identifier for Apple Analytics |
+| `referrer` | The domain that the button will be loaded on |
+| `retries` | The number of retries |
+| `signature` | The signature returned by Apple |
 
 Operations: Create.
 
@@ -441,10 +441,10 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 
 | Field | Description |
 | --- | --- |
-| `city` |  |
-| `descriptor` |  |
-| `id` |  |
-| `name` |  |
+| `city` | City for the dynamic descriptor |
+| `descriptor` | Descriptor content |
+| `id` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | Name of the dynamic descriptor |
 | `state` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -455,14 +455,14 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amount` | The amount that the payment iFrame is for |
 | `currency` |  |
 | `customer` |  |
-| `initializeTransaction` |  |
-| `label` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
 | `language` |  |
-| `reference` |  |
-| `timeout` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
 | `tokens` |  |
 
 Operations: Create.
@@ -483,15 +483,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | Field | Description |
 | --- | --- |
 | `achSettings` |  |
-| `allowedParentDomains` |  |
+| `allowedParentDomains` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` |  |
 | `cardSettings` |  |
-| `clickToPaySettings` |  |
+| `clickToPaySettings` | Settings for Click to Pay |
 | `currency` |  |
 | `id` |  |
-| `label` |  |
-| `language` |  |
-| `timeout` |  |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` | The language to render the payment form in |
+| `timeout` | timeout in seconds |
 
 Operations: Create, List, Load, Update.
 
@@ -517,11 +517,11 @@ API path: `/api/v4/accounts/{accountId}/payments/init`
 
 | Field | Description |
 | --- | --- |
-| `category` |  |
-| `description` |  |
-| `enabled` |  |
-| `level` |  |
-| `scope` |  |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 Operations: List.
 
@@ -545,12 +545,12 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `customer` |  |
 | `form` |  |
 | `purchase` |  |
-| `responseCode` |  |
-| `responseMessage` |  |
+| `responseCode` | Response code |
+| `responseMessage` | Response Message |
 | `shipping` |  |
 | `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
-| `transactionID` |  |
+| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -560,16 +560,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acsResultUrl` |  |
-| `acsUrl` |  |
+| `acsResultUrl` | acs result checker url |
+| `acsUrl` | acs url |
 | `cvv` |  |
-| `expiry` |  |
+| `expiry` | The expiration date of the card |
 | `pan` |  |
-| `paymentDetailsReference` |  |
-| `serverTransactionID` |  |
-| `status` |  |
-| `threeDSecureData` |  |
-| `threeDSecureId` |  |
+| `paymentDetailsReference` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
+| `threeDSecureData` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Create.
 
@@ -581,10 +581,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `serverTransactionID` |  |
-| `status` |  |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
 | `threeDSecure` |  |
-| `threeDSecureId` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Load.
 
@@ -596,16 +596,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | --- | --- |
 | `amounts` |  |
 | `auth` |  |
-| `card` |  |
+| `card` | Details about the card used for the transaction |
 | `customer` |  |
 | `description` |  |
-| `id` |  |
+| `id` | Transaction id. |
 | `items` |  |
 | `level2` |  |
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` |  |
+| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` |  |
 | `trace` |  |
 
@@ -619,7 +619,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | --- | --- |
 | `event` |  |
 | `id` |  |
-| `url` |  |
+| `url` | Where we should sent a notification about updates |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -658,10 +658,10 @@ Create a handle: `account_updater_schedule = BluefinPayconex.account_updater_sch
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `boolean()` |  |
-| `periodDate` | `String.t()` |  |
-| `periodId` | `String.t()` |  |
-| `responseFormat` | `String.t()` |  |
+| `enabled` | `boolean()` | Whether the schedule is enabled or disabled |
+| `periodDate` | `String.t()` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String.t()` | How often a specified action should happen. |
+| `responseFormat` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `list()` |  |
 
 #### Example: Create
@@ -692,18 +692,18 @@ Create a handle: `account_updater_schedule_with_result = BluefinPayconex.account
 | Field | Type | Description |
 | --- | --- | --- |
 | `cards` | `list()` |  |
-| `createdAt` | `String.t()` |  |
-| `enabled` | `boolean()` |  |
-| `expiry` | `String.t()` |  |
-| `id` | `String.t()` |  |
+| `createdAt` | `String.t()` | When this record was created |
+| `enabled` | `boolean()` | Whether the schedule is enabled or disabled |
+| `expiry` | `String.t()` | The card expiration of the record |
+| `id` | `String.t()` | The ID of this record |
 | `mostRecentUpdate` | `map()` |  |
-| `periodDate` | `String.t()` |  |
-| `periodId` | `String.t()` |  |
-| `responseFormat` | `String.t()` |  |
-| `token` | `String.t()` |  |
+| `periodDate` | `String.t()` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String.t()` | How often a specified action should happen. |
+| `responseFormat` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `String.t()` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `list()` |  |
-| `type` | `String.t()` |  |
-| `updatedAt` | `String.t()` |  |
+| `type` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `String.t()` | When this record was updated |
 
 #### Example: List
 
@@ -746,15 +746,15 @@ Create a handle: `account_updater_subscription_with_result = BluefinPayconex.acc
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `createdAt` | `String.t()` |  |
-| `enabled` | `boolean()` |  |
-| `id` | `String.t()` |  |
-| `periodDate` | `String.t()` |  |
-| `periodId` | `String.t()` |  |
+| `createdAt` | `String.t()` | When this schedule was created |
+| `enabled` | `boolean()` | Whether this schedule is enabled or not |
+| `id` | `String.t()` | The ID of the schedule |
+| `periodDate` | `String.t()` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String.t()` | How often a specified action should happen. |
 | `records` | `list()` |  |
-| `responseFormat` | `String.t()` |  |
-| `templateRef` | `String.t()` |  |
-| `updatedAt` | `String.t()` |  |
+| `responseFormat` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String.t()` | The ShieldConex template reference |
+| `updatedAt` | `String.t()` | When this record was last updated |
 
 #### Example: Load
 
@@ -788,17 +788,17 @@ Create a handle: `account_updater_update = BluefinPayconex.account_updater_updat
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `String.t()` |  |
-| `format` | `String.t()` |  |
-| `id` | `String.t()` |  |
-| `newExpiry` | `String.t()` |  |
-| `newToken` | `String.t()` |  |
-| `oldExpiry` | `String.t()` |  |
-| `oldToken` | `String.t()` |  |
-| `recurringSchedules` | `list()` |  |
-| `status` | `String.t()` |  |
-| `updateId` | `String.t()` |  |
-| `updatedAt` | `String.t()` |  |
+| `accountUpdaterScheduleRecordId` | `String.t()` | The Account Updater Schedule record associated with this update |
+| `format` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `String.t()` | The ID of this specific update |
+| `newExpiry` | `String.t()` | The new expiry that was fetched from the Account Updater |
+| `newToken` | `String.t()` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `String.t()` | The old expiry from before the update happened |
+| `oldToken` | `String.t()` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `list()` | The list of PayConex recurring schedules associated with this update |
+| `status` | `String.t()` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `String.t()` | The ID linking updates together |
+| `updatedAt` | `String.t()` | The time that the record was updated at |
 
 #### Example: Load
 
@@ -827,14 +827,14 @@ Create a handle: `api_key = BluefinPayconex.api_key(sdk)`
 | Field | Type | Description |
 | --- | --- | --- |
 | `accounts` | `list()` |  |
-| `enabled` | `boolean()` |  |
-| `expiresAt` | `String.t()` |  |
-| `expiresIn` | `String.t()` |  |
-| `id` | `String.t()` |  |
-| `label` | `String.t()` |  |
+| `enabled` | `boolean()` | Indicates if the key is enabled. |
+| `expiresAt` | `String.t()` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `String.t()` | How long this key should live for. |
+| `id` | `String.t()` | The ID of this APIKey |
+| `label` | `String.t()` | A word or short phrase that describes an API Key. |
 | `methods` | `list()` |  |
 | `scopes` | `list()` |  |
-| `secret` | `String.t()` |  |
+| `secret` | `String.t()` | Secret Key. |
 
 #### Example: Load
 
@@ -875,10 +875,10 @@ Create a handle: `apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domains` | `list()` |  |
-| `merchantUrl` | `String.t()` |  |
-| `partnerMerchantName` | `String.t()` |  |
-| `payconexAccountId` | `String.t()` |  |
+| `domains` | `list()` | The list of domains registered with ApplePay |
+| `merchantUrl` | `String.t()` | The Merchant URL |
+| `partnerMerchantName` | `String.t()` | The display name of the merchant |
+| `payconexAccountId` | `String.t()` | The Account ID of the account that made the request |
 
 #### Example: List
 
@@ -914,18 +914,18 @@ Create a handle: `apple_pay_session = BluefinPayconex.apple_pay_session(sdk)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `displayName` | `String.t()` |  |
-| `display_name` | `String.t()` |  |
-| `domainName` | `String.t()` |  |
-| `epochTimestamp` | `integer()` |  |
-| `expiresAt` | `integer()` |  |
-| `merchantIdentifier` | `String.t()` |  |
-| `merchantSessionIdentifier` | `String.t()` |  |
-| `nonce` | `integer()` |  |
-| `operationalAnalyticsIdentifier` | `String.t()` |  |
-| `referrer` | `String.t()` |  |
-| `retries` | `integer()` |  |
-| `signature` | `String.t()` |  |
+| `displayName` | `String.t()` | The name that will be printed on the button |
+| `display_name` | `String.t()` | The name to be displayed on the payment sheet |
+| `domainName` | `String.t()` | The domain that requested the payment session |
+| `epochTimestamp` | `integer()` | The timestamp for when the session was requested |
+| `expiresAt` | `integer()` | When the session expires |
+| `merchantIdentifier` | `String.t()` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `String.t()` | The identifier for the current session |
+| `nonce` | `integer()` | A unique nonce |
+| `operationalAnalyticsIdentifier` | `String.t()` | Identifier for Apple Analytics |
+| `referrer` | `String.t()` | The domain that the button will be loaded on |
+| `retries` | `integer()` | The number of retries |
+| `signature` | `String.t()` | The signature returned by Apple |
 
 #### Example: Create
 
@@ -956,10 +956,10 @@ Create a handle: `dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `city` | `String.t()` |  |
-| `descriptor` | `String.t()` |  |
-| `id` | `String.t()` |  |
-| `name` | `String.t()` |  |
+| `city` | `String.t()` | City for the dynamic descriptor |
+| `descriptor` | `String.t()` | Descriptor content |
+| `id` | `String.t()` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `String.t()` | Name of the dynamic descriptor |
 | `state` | `String.t()` |  |
 
 #### Example: Load
@@ -1000,14 +1000,14 @@ Create a handle: `i_frame_create_instance = BluefinPayconex.i_frame_create_insta
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `String.t()` |  |
+| `amount` | `String.t()` | The amount that the payment iFrame is for |
 | `currency` | `String.t()` |  |
 | `customer` | `map()` |  |
-| `initializeTransaction` | `boolean()` |  |
-| `label` | `String.t()` |  |
+| `initializeTransaction` | `boolean()` | Make a tranaction init in the background |
+| `label` | `String.t()` | A word or short phrase that describes the iframe instance. |
 | `language` | `String.t()` |  |
-| `reference` | `String.t()` |  |
-| `timeout` | `float()` |  |
+| `reference` | `String.t()` | Merchant reference. |
+| `timeout` | `float()` | timeout in seconds |
 | `tokens` | `list()` |  |
 
 #### Example: Create
@@ -1058,15 +1058,15 @@ Create a handle: `iframe = BluefinPayconex.iframe(sdk)`
 | Field | Type | Description |
 | --- | --- | --- |
 | `achSettings` | `map()` |  |
-| `allowedParentDomains` | `list()` |  |
+| `allowedParentDomains` | `list()` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `list()` |  |
 | `cardSettings` | `map()` |  |
-| `clickToPaySettings` | `map()` |  |
+| `clickToPaySettings` | `map()` | Settings for Click to Pay |
 | `currency` | `String.t()` |  |
 | `id` | `String.t()` |  |
-| `label` | `String.t()` |  |
-| `language` | `String.t()` |  |
-| `timeout` | `float()` |  |
+| `label` | `String.t()` | A word or short phrase that describes the iframe instance. |
+| `language` | `String.t()` | The language to render the payment form in |
+| `timeout` | `float()` | timeout in seconds |
 
 #### Example: Load
 
@@ -1142,11 +1142,11 @@ Create a handle: `list_api_key_scopes_entry = BluefinPayconex.list_api_key_scope
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `category` | `String.t()` |  |
-| `description` | `String.t()` |  |
-| `enabled` | `boolean()` |  |
-| `level` | `integer()` |  |
-| `scope` | `String.t()` |  |
+| `category` | `String.t()` | Scoped category |
+| `description` | `String.t()` | A short description for the scope |
+| `enabled` | `boolean()` | Indicates if the scope is enabled. |
+| `level` | `integer()` | The scopes level. |
+| `scope` | `String.t()` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 #### Example: List
 
@@ -1186,12 +1186,12 @@ Create a handle: `three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 | `customer` | `map()` |  |
 | `form` | `any()` |  |
 | `purchase` | `map()` |  |
-| `responseCode` | `String.t()` |  |
-| `responseMessage` | `String.t()` |  |
+| `responseCode` | `String.t()` | Response code |
+| `responseMessage` | `String.t()` | Response Message |
 | `shipping` | `map()` |  |
 | `threeDSecureChallengeIndicator` | `String.t()` |  |
 | `trace` | `map()` |  |
-| `transactionID` | `String.t()` |  |
+| `transactionID` | `String.t()` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1222,16 +1222,16 @@ Create a handle: `three_d_secure_browser_init = BluefinPayconex.three_d_secure_b
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String.t()` |  |
-| `acsUrl` | `String.t()` |  |
+| `acsResultUrl` | `String.t()` | acs result checker url |
+| `acsUrl` | `String.t()` | acs url |
 | `cvv` | `String.t()` |  |
-| `expiry` | `String.t()` |  |
+| `expiry` | `String.t()` | The expiration date of the card |
 | `pan` | `String.t()` |  |
-| `paymentDetailsReference` | `String.t()` |  |
-| `serverTransactionID` | `String.t()` |  |
-| `status` | `String.t()` |  |
-| `threeDSecureData` | `String.t()` |  |
-| `threeDSecureId` | `String.t()` |  |
+| `paymentDetailsReference` | `String.t()` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `String.t()` | server transaction id |
+| `status` | `String.t()` | 3DS Internal status |
+| `threeDSecureData` | `String.t()` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `String.t()` | 3DSecure transaction id |
 
 #### Example: Create
 
@@ -1261,10 +1261,10 @@ Create a handle: `three_d_secure_status = BluefinPayconex.three_d_secure_status(
 | --- | --- | --- |
 | `error` | `map()` |  |
 | `info` | `map()` |  |
-| `serverTransactionID` | `String.t()` |  |
-| `status` | `String.t()` |  |
+| `serverTransactionID` | `String.t()` | server transaction id |
+| `status` | `String.t()` | 3DS Internal status |
 | `threeDSecure` | `map()` |  |
-| `threeDSecureId` | `String.t()` |  |
+| `threeDSecureId` | `String.t()` | 3DSecure transaction id |
 
 #### Example: Load
 
@@ -1291,16 +1291,16 @@ Create a handle: `transaction_detail = BluefinPayconex.transaction_detail(sdk)`
 | --- | --- | --- |
 | `amounts` | `map()` |  |
 | `auth` | `map()` |  |
-| `card` | `map()` |  |
+| `card` | `map()` | Details about the card used for the transaction |
 | `customer` | `map()` |  |
 | `description` | `String.t()` |  |
-| `id` | `String.t()` |  |
+| `id` | `String.t()` | Transaction id. |
 | `items` | `list()` |  |
 | `level2` | `map()` |  |
 | `level3` | `map()` |  |
 | `overrides` | `map()` |  |
 | `shippingAddress` | `map()` |  |
-| `status` | `String.t()` |  |
+| `status` | `String.t()` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `String.t()` |  |
 | `trace` | `map()` |  |
 
@@ -1332,7 +1332,7 @@ Create a handle: `webhook = BluefinPayconex.webhook(sdk)`
 | --- | --- | --- |
 | `event` | `String.t()` |  |
 | `id` | `String.t()` |  |
-| `url` | `String.t()` |  |
+| `url` | `String.t()` | Where we should sent a notification about updates |
 
 #### Example: Load
 

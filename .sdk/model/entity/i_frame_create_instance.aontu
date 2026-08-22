@@ -8,6 +8,7 @@ main: kit: entity: i_frame_create_instance: {
     {
       name: "amount"
       req: false
+      short: "The amount that the payment iFrame is for"
       type: "`$STRING`"
     }
     {
@@ -23,11 +24,13 @@ main: kit: entity: i_frame_create_instance: {
     {
       name: "initializeTransaction"
       req: false
+      short: "Make a tranaction init in the background"
       type: "`$BOOLEAN`"
     }
     {
       name: "label"
       req: true
+      short: "A word or short phrase that describes the iframe instance."
       type: "`$STRING`"
     }
     {
@@ -38,11 +41,13 @@ main: kit: entity: i_frame_create_instance: {
     {
       name: "reference"
       req: false
+      short: "Merchant reference."
       type: "`$STRING`"
     }
     {
       name: "timeout"
       req: false
+      short: "timeout in seconds"
       type: "`$NUMBER`"
     }
     {

@@ -13,21 +13,25 @@ main: kit: entity: api_key: {
     {
       name: "enabled"
       req: false
+      short: "Indicates if the key is enabled."
       type: "`$BOOLEAN`"
     }
     {
       name: "expiresAt"
       req: false
+      short: "Timestamp at which point this API Key will expire."
       type: "`$STRING`"
     }
     {
       name: "expiresIn"
       req: false
+      short: "How long this key should live for."
       type: "`$STRING`"
     }
     {
       name: "id"
       req: false
+      short: "The ID of this APIKey"
       type: "`$STRING`"
     }
     {
@@ -39,6 +43,7 @@ main: kit: entity: api_key: {
         }
       }
       req: false
+      short: "A word or short phrase that describes an API Key."
       type: "`$STRING`"
     }
     {
@@ -60,6 +65,7 @@ main: kit: entity: api_key: {
     {
       name: "secret"
       req: false
+      short: "Secret Key."
       type: "`$STRING`"
     }
   ]

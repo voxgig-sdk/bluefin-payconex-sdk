@@ -20,9 +20,11 @@
         ],
         "headers": {
           "content-type": "application/json"
-        }
+        },
+        "repr": "auto"
       },
       "contributor": {},
+      "docs": {},
       "entity": {
         "account_updater": {
           "active": true,
@@ -182,24 +184,28 @@
               "active": true,
               "name": "enabled",
               "req": false,
+              "short": "Whether the schedule is enabled or disabled",
               "type": "`$BOOLEAN`"
             },
             {
               "active": true,
               "name": "periodDate",
               "req": false,
+              "short": "The date that should be used for calculating when a token should be sent to card_sync",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "periodId",
               "req": true,
+              "short": "How often a specified action should happen.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "responseFormat",
               "req": false,
+              "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
               "type": "`$STRING`"
             },
             {
@@ -289,6 +295,7 @@
               "active": true,
               "name": "createdAt",
               "req": true,
+              "short": "When this record was created",
               "type": "`$STRING`"
             },
             {
@@ -301,18 +308,21 @@
                 }
               },
               "req": false,
+              "short": "Whether the schedule is enabled or disabled",
               "type": "`$BOOLEAN`"
             },
             {
               "active": true,
               "name": "expiry",
               "req": false,
+              "short": "The card expiration of the record",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "id",
               "req": true,
+              "short": "The ID of this record",
               "type": "`$STRING`"
             },
             {
@@ -325,24 +335,28 @@
               "active": true,
               "name": "periodDate",
               "req": false,
+              "short": "The date that should be used for calculating when a token should be sent to card_sync",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "periodId",
               "req": true,
+              "short": "How often a specified action should happen.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "responseFormat",
               "req": false,
+              "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "token",
               "req": true,
+              "short": "The token that can be used to fetch the real PAN to be updated",
               "type": "`$STRING`"
             },
             {
@@ -360,12 +374,14 @@
               "active": true,
               "name": "type",
               "req": true,
+              "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "updatedAt",
               "req": true,
+              "short": "When this record was updated",
               "type": "`$STRING`"
             }
           ],
@@ -548,30 +564,35 @@
               "active": true,
               "name": "createdAt",
               "req": false,
+              "short": "When this schedule was created",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "enabled",
               "req": false,
+              "short": "Whether this schedule is enabled or not",
               "type": "`$BOOLEAN`"
             },
             {
               "active": true,
               "name": "id",
               "req": false,
+              "short": "The ID of the schedule",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "periodDate",
               "req": false,
+              "short": "The date that should be used to calculate when a schedule should run",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "periodId",
               "req": false,
+              "short": "How often a specified action should happen.",
               "type": "`$STRING`"
             },
             {
@@ -584,18 +605,21 @@
               "active": true,
               "name": "responseFormat",
               "req": false,
+              "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "templateRef",
               "req": false,
+              "short": "The ShieldConex template reference",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "updatedAt",
               "req": false,
+              "short": "When this record was last updated",
               "type": "`$STRING`"
             }
           ],
@@ -911,66 +935,77 @@
               "active": true,
               "name": "accountUpdaterScheduleRecordId",
               "req": false,
+              "short": "The Account Updater Schedule record associated with this update",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "format",
               "req": false,
+              "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "id",
               "req": false,
+              "short": "The ID of this specific update",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "newExpiry",
               "req": false,
+              "short": "The new expiry that was fetched from the Account Updater",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "newToken",
               "req": false,
+              "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "oldExpiry",
               "req": false,
+              "short": "The old expiry from before the update happened",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "oldToken",
               "req": false,
+              "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "recurringSchedules",
               "req": false,
+              "short": "The list of PayConex recurring schedules associated with this update",
               "type": "`$ARRAY`"
             },
             {
               "active": true,
               "name": "status",
               "req": false,
+              "short": "The status that was returned for a specific update request from the AccountUpdater Service.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "updateId",
               "req": false,
+              "short": "The ID linking updates together",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "updatedAt",
               "req": false,
+              "short": "The time that the record was updated at",
               "type": "`$STRING`"
             }
           ],
@@ -1064,24 +1099,28 @@
               "active": true,
               "name": "enabled",
               "req": false,
+              "short": "Indicates if the key is enabled.",
               "type": "`$BOOLEAN`"
             },
             {
               "active": true,
               "name": "expiresAt",
               "req": false,
+              "short": "Timestamp at which point this API Key will expire.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "expiresIn",
               "req": false,
+              "short": "How long this key should live for.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "id",
               "req": false,
+              "short": "The ID of this APIKey",
               "type": "`$STRING`"
             },
             {
@@ -1094,6 +1133,7 @@
                 }
               },
               "req": false,
+              "short": "A word or short phrase that describes an API Key.",
               "type": "`$STRING`"
             },
             {
@@ -1118,6 +1158,7 @@
               "active": true,
               "name": "secret",
               "req": false,
+              "short": "Secret Key.",
               "type": "`$STRING`"
             }
           ],
@@ -1444,6 +1485,7 @@
               "active": true,
               "name": "domains",
               "req": true,
+              "short": "The list of domains registered with ApplePay",
               "type": "`$ARRAY`"
             },
             {
@@ -1456,18 +1498,21 @@
                 }
               },
               "req": true,
+              "short": "The Merchant URL",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "partnerMerchantName",
               "req": false,
+              "short": "The display name of the merchant",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "payconexAccountId",
               "req": true,
+              "short": "The Account ID of the account that made the request",
               "type": "`$STRING`"
             }
           ],
@@ -1584,72 +1629,84 @@
               "active": true,
               "name": "displayName",
               "req": false,
+              "short": "The name that will be printed on the button",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "display_name",
               "req": false,
+              "short": "The name to be displayed on the payment sheet",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "domainName",
               "req": false,
+              "short": "The domain that requested the payment session",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "epochTimestamp",
               "req": false,
+              "short": "The timestamp for when the session was requested",
               "type": "`$INTEGER`"
             },
             {
               "active": true,
               "name": "expiresAt",
               "req": false,
+              "short": "When the session expires",
               "type": "`$INTEGER`"
             },
             {
               "active": true,
               "name": "merchantIdentifier",
               "req": false,
+              "short": "The Base64 representation of the merhchant identifier",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "merchantSessionIdentifier",
               "req": false,
+              "short": "The identifier for the current session",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "nonce",
               "req": false,
+              "short": "A unique nonce",
               "type": "`$INTEGER`"
             },
             {
               "active": true,
               "name": "operationalAnalyticsIdentifier",
               "req": false,
+              "short": "Identifier for Apple Analytics",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "referrer",
               "req": true,
+              "short": "The domain that the button will be loaded on",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "retries",
               "req": false,
+              "short": "The number of retries",
               "type": "`$INTEGER`"
             },
             {
               "active": true,
               "name": "signature",
               "req": false,
+              "short": "The signature returned by Apple",
               "type": "`$STRING`"
             }
           ],
@@ -1720,24 +1777,28 @@
               "active": true,
               "name": "city",
               "req": false,
+              "short": "City for the dynamic descriptor",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "descriptor",
               "req": false,
+              "short": "Descriptor content",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "id",
               "req": false,
+              "short": "The Alphanumeric ID of the dynamic descriptor",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "name",
               "req": false,
+              "short": "Name of the dynamic descriptor",
               "type": "`$STRING`"
             },
             {
@@ -2067,6 +2128,7 @@
               "active": true,
               "name": "amount",
               "req": false,
+              "short": "The amount that the payment iFrame is for",
               "type": "`$STRING`"
             },
             {
@@ -2085,12 +2147,14 @@
               "active": true,
               "name": "initializeTransaction",
               "req": false,
+              "short": "Make a tranaction init in the background",
               "type": "`$BOOLEAN`"
             },
             {
               "active": true,
               "name": "label",
               "req": true,
+              "short": "A word or short phrase that describes the iframe instance.",
               "type": "`$STRING`"
             },
             {
@@ -2103,12 +2167,14 @@
               "active": true,
               "name": "reference",
               "req": false,
+              "short": "Merchant reference.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "timeout",
               "req": false,
+              "short": "timeout in seconds",
               "type": "`$NUMBER`"
             },
             {
@@ -2305,6 +2371,7 @@
                 }
               },
               "req": true,
+              "short": "Only load the iframe if the parent page's domain matches one of the values.",
               "type": "`$ARRAY`"
             },
             {
@@ -2333,6 +2400,7 @@
               "active": true,
               "name": "clickToPaySettings",
               "req": false,
+              "short": "Settings for Click to Pay",
               "type": "`$OBJECT`"
             },
             {
@@ -2361,18 +2429,21 @@
                 }
               },
               "req": true,
+              "short": "A word or short phrase that describes the iframe instance.",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "language",
               "req": false,
+              "short": "The language to render the payment form in",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "timeout",
               "req": false,
+              "short": "timeout in seconds",
               "type": "`$NUMBER`"
             }
           ],
@@ -2720,30 +2791,35 @@
               "active": true,
               "name": "category",
               "req": false,
+              "short": "Scoped category",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "description",
               "req": false,
+              "short": "A short description for the scope",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "enabled",
               "req": false,
+              "short": "Indicates if the scope is enabled.",
               "type": "`$BOOLEAN`"
             },
             {
               "active": true,
               "name": "level",
               "req": false,
+              "short": "The scopes level.",
               "type": "`$INTEGER`"
             },
             {
               "active": true,
               "name": "scope",
               "req": false,
+              "short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
               "type": "`$STRING`"
             }
           ],
@@ -2892,12 +2968,14 @@
               "active": true,
               "name": "responseCode",
               "req": false,
+              "short": "Response code",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "responseMessage",
               "req": false,
+              "short": "Response Message",
               "type": "`$STRING`"
             },
             {
@@ -2922,6 +3000,7 @@
               "active": true,
               "name": "transactionID",
               "req": false,
+              "short": "3D Secure Id",
               "type": "`$STRING`"
             }
           ],
@@ -3006,12 +3085,14 @@
               "active": true,
               "name": "acsResultUrl",
               "req": false,
+              "short": "acs result checker url",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "acsUrl",
               "req": false,
+              "short": "acs url",
               "type": "`$STRING`"
             },
             {
@@ -3024,6 +3105,7 @@
               "active": true,
               "name": "expiry",
               "req": true,
+              "short": "The expiration date of the card",
               "type": "`$STRING`"
             },
             {
@@ -3036,30 +3118,35 @@
               "active": true,
               "name": "paymentDetailsReference",
               "req": false,
+              "short": "This is a reference to your payment details, separate to your Bluefin Payment token reference",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "serverTransactionID",
               "req": false,
+              "short": "server transaction id",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "status",
               "req": false,
+              "short": "3DS Internal status",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "threeDSecureData",
               "req": false,
+              "short": "Acs method base 64 encoded url and token",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "threeDSecureId",
               "req": false,
+              "short": "3DSecure transaction id",
               "type": "`$STRING`"
             }
           ],
@@ -3143,12 +3230,14 @@
               "active": true,
               "name": "serverTransactionID",
               "req": false,
+              "short": "server transaction id",
               "type": "`$STRING`"
             },
             {
               "active": true,
               "name": "status",
               "req": false,
+              "short": "3DS Internal status",
               "type": "`$STRING`"
             },
             {
@@ -3161,6 +3250,7 @@
               "active": true,
               "name": "threeDSecureId",
               "req": false,
+              "short": "3DSecure transaction id",
               "type": "`$STRING`"
             }
           ],
@@ -3257,6 +3347,7 @@
               "active": true,
               "name": "card",
               "req": false,
+              "short": "Details about the card used for the transaction",
               "type": "`$OBJECT`"
             },
             {
@@ -3275,6 +3366,7 @@
               "active": true,
               "name": "id",
               "req": false,
+              "short": "Transaction id.",
               "type": "`$STRING`"
             },
             {
@@ -3317,6 +3409,7 @@
               "active": true,
               "name": "status",
               "req": true,
+              "short": "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???",
               "type": "`$STRING`"
             },
             {
@@ -3486,6 +3579,7 @@
               "active": true,
               "name": "url",
               "req": true,
+              "short": "Where we should sent a notification about updates",
               "type": "`$STRING`"
             }
           ],
@@ -3774,6 +3868,7 @@
       "feature": {
         "test": {
           "active": true,
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "config": {
             "options": {
               "active": false
@@ -3834,6 +3929,8 @@
             }
           },
           "name": "test",
+          "origname": "",
+          "package": "@voxgig/sdkgen",
           "target": {
             "c": {
               "deps": {}
@@ -3860,9 +3957,6 @@
               "deps": {}
             },
             "go-mcp": {
-              "deps": {}
-            },
-            "haskell": {
               "deps": {}
             },
             "java": {
@@ -4894,6 +4988,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -4913,12 +5008,14 @@
             "path": ""
           },
           "name": "c",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -4952,6 +5049,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": ";"
           },
@@ -4968,12 +5066,14 @@
             "path": ""
           },
           "name": "clojure",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5007,6 +5107,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5025,12 +5126,14 @@
             "path": ""
           },
           "name": "cpp",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5083,12 +5186,14 @@
             "path": ""
           },
           "name": "csharp",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5122,6 +5227,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5138,12 +5244,14 @@
             "path": ""
           },
           "name": "dart",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5177,6 +5285,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "#"
           },
@@ -5193,12 +5302,14 @@
             "path": ""
           },
           "name": "elixir",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5232,6 +5343,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5250,12 +5362,14 @@
             "path": ""
           },
           "name": "go",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5289,6 +5403,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5305,12 +5420,14 @@
             "path": ""
           },
           "name": "go-cli",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "phase": {
             "agentguide": {
               "active": false
@@ -5360,6 +5477,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5376,12 +5494,14 @@
             "path": ""
           },
           "name": "go-mcp",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "phase": {
             "agentguide": {
               "active": false
@@ -5425,84 +5545,13 @@
           },
           "title": "Go MCP server"
         },
-        "haskell": {
-          "active": true,
-          "author": {
-            "name": "",
-            "url": ""
-          },
-          "comment": {
-            "line": "--"
-          },
-          "deps": {},
-          "ext": "hs",
-          "feature": {
-            "fullset": [],
-            "trim": false
-          },
-          "module": {
-            "goversion": "",
-            "name": "bluefin-payconex",
-            "package": "",
-            "path": ""
-          },
-          "name": "haskell",
-          "output": {
-            "adopt": false,
-            "path": "",
-            "repo": "",
-            "sdkrel": ""
-          },
-          "phase": {
-            "agentguide": {
-              "active": true
-            },
-            "entity": {
-              "active": false
-            },
-            "feature": {
-              "active": false
-            },
-            "readme": {
-              "active": true
-            },
-            "test": {
-              "active": true
-            }
-          },
-          "publish": {
-            "registry": {
-              "active": false,
-              "name": "hackage",
-              "package": "",
-              "state": "pending",
-              "url": "https://hackage.haskell.org",
-              "vault": {
-                "alias": "hackage",
-                "env": "HACKAGE_TOKEN",
-                "recipe": ""
-              }
-            },
-            "tag": {
-              "active": true,
-              "prefix": "",
-              "vault": {
-                "alias": "github",
-                "recipe": "github"
-              },
-              "via": "port"
-            },
-            "version": "0.0.1"
-          },
-          "srcfeature": false,
-          "title": "Haskell"
-        },
         "java": {
           "active": true,
           "author": {
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5521,12 +5570,14 @@
             "path": ""
           },
           "name": "java",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5560,6 +5611,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5582,12 +5634,14 @@
             "path": ""
           },
           "name": "js",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5620,6 +5674,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5638,12 +5693,14 @@
             "path": ""
           },
           "name": "kotlin",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5677,6 +5734,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "--"
           },
@@ -5699,12 +5757,14 @@
             "path": ""
           },
           "name": "lua",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5738,6 +5798,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5754,12 +5815,14 @@
             "path": ""
           },
           "name": "ocaml",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5793,6 +5856,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "#"
           },
@@ -5809,12 +5873,14 @@
             "path": ""
           },
           "name": "perl",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5848,6 +5914,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -5864,12 +5931,14 @@
             "path": ""
           },
           "name": "php",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5903,6 +5972,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "#"
           },
@@ -5925,12 +5995,14 @@
             "path": ""
           },
           "name": "py",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -5964,6 +6036,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "#"
           },
@@ -5991,12 +6064,14 @@
             "path": ""
           },
           "name": "rb",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -6030,6 +6105,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -6054,12 +6130,14 @@
             "path": ""
           },
           "name": "rust",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -6093,6 +6171,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -6109,12 +6188,14 @@
             "path": ""
           },
           "name": "scala",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -6167,12 +6248,14 @@
             "path": ""
           },
           "name": "swift",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -6239,12 +6322,14 @@
             "path": ""
           },
           "name": "ts",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,
@@ -6277,6 +6362,7 @@
             "name": "",
             "url": ""
           },
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "comment": {
             "line": "//"
           },
@@ -6293,12 +6379,14 @@
             "path": ""
           },
           "name": "zig",
+          "origname": "",
           "output": {
             "adopt": false,
             "path": "",
             "repo": "",
             "sdkrel": ""
           },
+          "package": "@voxgig/sdkgen",
           "publish": {
             "registry": {
               "active": false,

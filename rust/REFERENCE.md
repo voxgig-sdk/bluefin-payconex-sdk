@@ -225,10 +225,10 @@ let account_updater_schedule = client.account_updater_schedule(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No |  |
-| `periodDate` | `String` | No |  |
-| `periodId` | `String` | Yes |  |
-| `responseFormat` | `String` | No |  |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String` | Yes | How often a specified action should happen. |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `Vec<Value>` | Yes |  |
 
 ### Operations
@@ -277,18 +277,18 @@ let account_updater_schedule_with_result = client.account_updater_schedule_with_
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `Vec<Value>` | Yes |  |
-| `createdAt` | `String` | Yes |  |
-| `enabled` | `bool` | No |  |
-| `expiry` | `String` | No |  |
-| `id` | `String` | Yes |  |
+| `createdAt` | `String` | Yes | When this record was created |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `String` | No | The card expiration of the record |
+| `id` | `String` | Yes | The ID of this record |
 | `mostRecentUpdate` | `std::collections::HashMap<String, Value>` | No |  |
-| `periodDate` | `String` | No |  |
-| `periodId` | `String` | Yes |  |
-| `responseFormat` | `String` | No |  |
-| `token` | `String` | Yes |  |
+| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String` | Yes | How often a specified action should happen. |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `String` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `Vec<Value>` | Yes |  |
-| `type` | `String` | Yes |  |
-| `updatedAt` | `String` | Yes |  |
+| `type` | `String` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `String` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -372,15 +372,15 @@ let account_updater_subscription_with_result = client.account_updater_subscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `String` | No |  |
-| `enabled` | `bool` | No |  |
-| `id` | `String` | No |  |
-| `periodDate` | `String` | No |  |
-| `periodId` | `String` | No |  |
+| `createdAt` | `String` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `String` | No | The ID of the schedule |
+| `periodDate` | `String` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | No | How often a specified action should happen. |
 | `records` | `Vec<Value>` | No |  |
-| `responseFormat` | `String` | No |  |
-| `templateRef` | `String` | No |  |
-| `updatedAt` | `String` | No |  |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | No | The ShieldConex template reference |
+| `updatedAt` | `String` | No | When this record was last updated |
 
 ### Operations
 
@@ -446,17 +446,17 @@ let account_updater_update = client.account_updater_update(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `String` | No |  |
-| `format` | `String` | No |  |
-| `id` | `String` | No |  |
-| `newExpiry` | `String` | No |  |
-| `newToken` | `String` | No |  |
-| `oldExpiry` | `String` | No |  |
-| `oldToken` | `String` | No |  |
-| `recurringSchedules` | `Vec<Value>` | No |  |
-| `status` | `String` | No |  |
-| `updateId` | `String` | No |  |
-| `updatedAt` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No | The Account Updater Schedule record associated with this update |
+| `format` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `String` | No | The ID of this specific update |
+| `newExpiry` | `String` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `String` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `String` | No | The old expiry from before the update happened |
+| `oldToken` | `String` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `Vec<Value>` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `String` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `String` | No | The ID linking updates together |
+| `updatedAt` | `String` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -500,14 +500,14 @@ let api_key = client.api_key(Value::Noval);
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `Vec<Value>` | No |  |
-| `enabled` | `bool` | No |  |
-| `expiresAt` | `String` | No |  |
-| `expiresIn` | `String` | No |  |
-| `id` | `String` | No |  |
-| `label` | `String` | No |  |
+| `enabled` | `bool` | No | Indicates if the key is enabled. |
+| `expiresAt` | `String` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `String` | No | How long this key should live for. |
+| `id` | `String` | No | The ID of this APIKey |
+| `label` | `String` | No | A word or short phrase that describes an API Key. |
 | `methods` | `Vec<Value>` | No |  |
 | `scopes` | `Vec<Value>` | No |  |
-| `secret` | `String` | No |  |
+| `secret` | `String` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -607,10 +607,10 @@ let apple_pay_merchant_detail = client.apple_pay_merchant_detail(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `Vec<Value>` | Yes |  |
-| `merchantUrl` | `String` | Yes |  |
-| `partnerMerchantName` | `String` | No |  |
-| `payconexAccountId` | `String` | Yes |  |
+| `domains` | `Vec<Value>` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `String` | Yes | The Merchant URL |
+| `partnerMerchantName` | `String` | No | The display name of the merchant |
+| `payconexAccountId` | `String` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -680,18 +680,18 @@ let apple_pay_session = client.apple_pay_session(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `String` | No |  |
-| `display_name` | `String` | No |  |
-| `domainName` | `String` | No |  |
-| `epochTimestamp` | `i64` | No |  |
-| `expiresAt` | `i64` | No |  |
-| `merchantIdentifier` | `String` | No |  |
-| `merchantSessionIdentifier` | `String` | No |  |
-| `nonce` | `i64` | No |  |
-| `operationalAnalyticsIdentifier` | `String` | No |  |
-| `referrer` | `String` | Yes |  |
-| `retries` | `i64` | No |  |
-| `signature` | `String` | No |  |
+| `displayName` | `String` | No | The name that will be printed on the button |
+| `display_name` | `String` | No | The name to be displayed on the payment sheet |
+| `domainName` | `String` | No | The domain that requested the payment session |
+| `epochTimestamp` | `i64` | No | The timestamp for when the session was requested |
+| `expiresAt` | `i64` | No | When the session expires |
+| `merchantIdentifier` | `String` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `String` | No | The identifier for the current session |
+| `nonce` | `i64` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `String` | No | Identifier for Apple Analytics |
+| `referrer` | `String` | Yes | The domain that the button will be loaded on |
+| `retries` | `i64` | No | The number of retries |
+| `signature` | `String` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -737,10 +737,10 @@ let dynamic_descriptor = client.dynamic_descriptor(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `String` | No |  |
-| `descriptor` | `String` | No |  |
-| `id` | `String` | No |  |
-| `name` | `String` | No |  |
+| `city` | `String` | No | City for the dynamic descriptor |
+| `descriptor` | `String` | No | Descriptor content |
+| `id` | `String` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
 ### Operations
@@ -827,14 +827,14 @@ let i_frame_create_instance = client.i_frame_create_instance(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `String` | No |  |
+| `amount` | `String` | No | The amount that the payment iFrame is for |
 | `currency` | `String` | No |  |
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
-| `initializeTransaction` | `bool` | No |  |
-| `label` | `String` | Yes |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `String` | No |  |
-| `reference` | `String` | No |  |
-| `timeout` | `f64` | No |  |
+| `reference` | `String` | No | Merchant reference. |
+| `timeout` | `f64` | No | timeout in seconds |
 | `tokens` | `Vec<Value>` | No |  |
 
 ### Operations
@@ -920,15 +920,15 @@ let iframe = client.iframe(Value::Noval);
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `std::collections::HashMap<String, Value>` | No |  |
-| `allowedParentDomains` | `Vec<Value>` | Yes |  |
+| `allowedParentDomains` | `Vec<Value>` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `Vec<Value>` | Yes |  |
 | `cardSettings` | `std::collections::HashMap<String, Value>` | No |  |
-| `clickToPaySettings` | `std::collections::HashMap<String, Value>` | No |  |
+| `clickToPaySettings` | `std::collections::HashMap<String, Value>` | No | Settings for Click to Pay |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
-| `label` | `String` | Yes |  |
-| `language` | `String` | No |  |
-| `timeout` | `f64` | No |  |
+| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `String` | No | The language to render the payment form in |
+| `timeout` | `f64` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1076,11 +1076,11 @@ let list_api_key_scopes_entry = client.list_api_key_scopes_entry(Value::Noval);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `String` | No |  |
-| `description` | `String` | No |  |
-| `enabled` | `bool` | No |  |
-| `level` | `i64` | No |  |
-| `scope` | `String` | No |  |
+| `category` | `String` | No | Scoped category |
+| `description` | `String` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `i64` | No | The scopes level. |
+| `scope` | `String` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1170,12 +1170,12 @@ let three_d_secure_auth = client.three_d_secure_auth(Value::Noval);
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
 | `form` | `Value` | No |  |
 | `purchase` | `std::collections::HashMap<String, Value>` | Yes |  |
-| `responseCode` | `String` | No |  |
-| `responseMessage` | `String` | No |  |
+| `responseCode` | `String` | No | Response code |
+| `responseMessage` | `String` | No | Response Message |
 | `shipping` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `std::collections::HashMap<String, Value>` | No |  |
-| `transactionID` | `String` | No |  |
+| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1225,16 +1225,16 @@ let three_d_secure_browser_init = client.three_d_secure_browser_init(Value::Nova
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `String` | No |  |
-| `acsUrl` | `String` | No |  |
+| `acsResultUrl` | `String` | No | acs result checker url |
+| `acsUrl` | `String` | No | acs url |
 | `cvv` | `String` | No |  |
-| `expiry` | `String` | Yes |  |
+| `expiry` | `String` | Yes | The expiration date of the card |
 | `pan` | `String` | Yes |  |
-| `paymentDetailsReference` | `String` | No |  |
-| `serverTransactionID` | `String` | No |  |
-| `status` | `String` | No |  |
-| `threeDSecureData` | `String` | No |  |
-| `threeDSecureId` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `String` | No | server transaction id |
+| `status` | `String` | No | 3DS Internal status |
+| `threeDSecureData` | `String` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1283,10 +1283,10 @@ let three_d_secure_status = client.three_d_secure_status(Value::Noval);
 | --- | --- | --- | --- |
 | `error` | `std::collections::HashMap<String, Value>` | No |  |
 | `info` | `std::collections::HashMap<String, Value>` | No |  |
-| `serverTransactionID` | `String` | No |  |
-| `status` | `String` | No |  |
+| `serverTransactionID` | `String` | No | server transaction id |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecure` | `std::collections::HashMap<String, Value>` | No |  |
-| `threeDSecureId` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1331,16 +1331,16 @@ let transaction_detail = client.transaction_detail(Value::Noval);
 | --- | --- | --- | --- |
 | `amounts` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `auth` | `std::collections::HashMap<String, Value>` | Yes |  |
-| `card` | `std::collections::HashMap<String, Value>` | No |  |
+| `card` | `std::collections::HashMap<String, Value>` | No | Details about the card used for the transaction |
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
 | `description` | `String` | No |  |
-| `id` | `String` | No |  |
+| `id` | `String` | No | Transaction id. |
 | `items` | `Vec<Value>` | No |  |
 | `level2` | `std::collections::HashMap<String, Value>` | No |  |
 | `level3` | `std::collections::HashMap<String, Value>` | No |  |
 | `overrides` | `std::collections::HashMap<String, Value>` | No |  |
 | `shippingAddress` | `std::collections::HashMap<String, Value>` | Yes |  |
-| `status` | `String` | Yes |  |
+| `status` | `String` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `String` | No |  |
 | `trace` | `std::collections::HashMap<String, Value>` | No |  |
 
@@ -1418,7 +1418,7 @@ let webhook = client.webhook(Value::Noval);
 | --- | --- | --- | --- |
 | `event` | `String` | Yes |  |
 | `id` | `String` | No |  |
-| `url` | `String` | Yes |  |
+| `url` | `String` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 

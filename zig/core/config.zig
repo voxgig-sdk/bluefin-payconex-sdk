@@ -20,6 +20,9 @@ pub fn make_config() Value {
         }) },
         .{ "options", h.jo(&.{
             .{ "base", h.vstr("https://api.payconex.net/") },
+            .{ "auth", h.jo(&.{
+                .{ "prefix", h.vstr("Basic") },
+            }) },
             .{ "headers", h.jo(&.{
                 .{ "content-type", h.vstr("application/json") },
             }) },
@@ -44,9 +47,6 @@ pub fn make_config() Value {
                 .{ "three_d_secure_status", h.omap() },
                 .{ "transaction_detail", h.omap() },
                 .{ "webhook", h.omap() },
-            }) },
-            .{ "auth", h.jo(&.{
-                .{ "prefix", h.vstr("Basic") },
             }) },
         }) },
         .{ "entity", h.jo(&.{
@@ -191,19 +191,23 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("enabled") },
+                        .{ "short", h.vstr("Whether the schedule is enabled or disabled") },
                         .{ "type", h.vstr("`$BOOLEAN`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("periodDate") },
+                        .{ "short", h.vstr("The date that should be used for calculating when a token should be sent to card_sync") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("periodId") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("How often a specified action should happen.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("responseFormat") },
+                        .{ "short", h.vstr("The formats that an Account Updater schedule can be created with, and that the values can be returned in.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -284,6 +288,7 @@ pub fn make_config() Value {
                     h.jo(&.{
                         .{ "name", h.vstr("createdAt") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("When this record was created") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -294,15 +299,18 @@ pub fn make_config() Value {
                                 .{ "type", h.vstr("`$BOOLEAN`") },
                             }) },
                         }) },
+                        .{ "short", h.vstr("Whether the schedule is enabled or disabled") },
                         .{ "type", h.vstr("`$BOOLEAN`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("expiry") },
+                        .{ "short", h.vstr("The card expiration of the record") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("id") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The ID of this record") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -311,20 +319,24 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("periodDate") },
+                        .{ "short", h.vstr("The date that should be used for calculating when a token should be sent to card_sync") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("periodId") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("How often a specified action should happen.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("responseFormat") },
+                        .{ "short", h.vstr("The formats that an Account Updater schedule can be created with, and that the values can be returned in.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("token") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The token that can be used to fetch the real PAN to be updated") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -340,11 +352,13 @@ pub fn make_config() Value {
                     h.jo(&.{
                         .{ "name", h.vstr("type") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The formats that an Account Updater schedule can be created with, and that the values can be returned in.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("updatedAt") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("When this record was updated") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -510,22 +524,27 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("createdAt") },
+                        .{ "short", h.vstr("When this schedule was created") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("enabled") },
+                        .{ "short", h.vstr("Whether this schedule is enabled or not") },
                         .{ "type", h.vstr("`$BOOLEAN`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("id") },
+                        .{ "short", h.vstr("The ID of the schedule") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("periodDate") },
+                        .{ "short", h.vstr("The date that should be used to calculate when a schedule should run") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("periodId") },
+                        .{ "short", h.vstr("How often a specified action should happen.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -534,14 +553,17 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("responseFormat") },
+                        .{ "short", h.vstr("The formats that an Account Updater schedule can be created with, and that the values can be returned in.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("templateRef") },
+                        .{ "short", h.vstr("The ShieldConex template reference") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("updatedAt") },
+                        .{ "short", h.vstr("When this record was last updated") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -832,46 +854,57 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("accountUpdaterScheduleRecordId") },
+                        .{ "short", h.vstr("The Account Updater Schedule record associated with this update") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("format") },
+                        .{ "short", h.vstr("The formats that an Account Updater schedule can be created with, and that the values can be returned in.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("id") },
+                        .{ "short", h.vstr("The ID of this specific update") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("newExpiry") },
+                        .{ "short", h.vstr("The new expiry that was fetched from the Account Updater") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("newToken") },
+                        .{ "short", h.vstr("The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("oldExpiry") },
+                        .{ "short", h.vstr("The old expiry from before the update happened") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("oldToken") },
+                        .{ "short", h.vstr("The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("recurringSchedules") },
+                        .{ "short", h.vstr("The list of PayConex recurring schedules associated with this update") },
                         .{ "type", h.vstr("`$ARRAY`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("status") },
+                        .{ "short", h.vstr("The status that was returned for a specific update request from the AccountUpdater Service.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("updateId") },
+                        .{ "short", h.vstr("The ID linking updates together") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("updatedAt") },
+                        .{ "short", h.vstr("The time that the record was updated at") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -950,18 +983,22 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("enabled") },
+                        .{ "short", h.vstr("Indicates if the key is enabled.") },
                         .{ "type", h.vstr("`$BOOLEAN`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("expiresAt") },
+                        .{ "short", h.vstr("Timestamp at which point this API Key will expire.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("expiresIn") },
+                        .{ "short", h.vstr("How long this key should live for.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("id") },
+                        .{ "short", h.vstr("The ID of this APIKey") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -972,6 +1009,7 @@ pub fn make_config() Value {
                                 .{ "type", h.vstr("`$STRING`") },
                             }) },
                         }) },
+                        .{ "short", h.vstr("A word or short phrase that describes an API Key.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -990,6 +1028,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("secret") },
+                        .{ "short", h.vstr("Secret Key.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -1288,6 +1327,7 @@ pub fn make_config() Value {
                     h.jo(&.{
                         .{ "name", h.vstr("domains") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The list of domains registered with ApplePay") },
                         .{ "type", h.vstr("`$ARRAY`") },
                     }),
                     h.jo(&.{
@@ -1298,15 +1338,18 @@ pub fn make_config() Value {
                             }) },
                         }) },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The Merchant URL") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("partnerMerchantName") },
+                        .{ "short", h.vstr("The display name of the merchant") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("payconexAccountId") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The Account ID of the account that made the request") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -1413,51 +1456,63 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("displayName") },
+                        .{ "short", h.vstr("The name that will be printed on the button") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("display_name") },
+                        .{ "short", h.vstr("The name to be displayed on the payment sheet") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("domainName") },
+                        .{ "short", h.vstr("The domain that requested the payment session") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("epochTimestamp") },
+                        .{ "short", h.vstr("The timestamp for when the session was requested") },
                         .{ "type", h.vstr("`$INTEGER`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("expiresAt") },
+                        .{ "short", h.vstr("When the session expires") },
                         .{ "type", h.vstr("`$INTEGER`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("merchantIdentifier") },
+                        .{ "short", h.vstr("The Base64 representation of the merhchant identifier") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("merchantSessionIdentifier") },
+                        .{ "short", h.vstr("The identifier for the current session") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("nonce") },
+                        .{ "short", h.vstr("A unique nonce") },
                         .{ "type", h.vstr("`$INTEGER`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("operationalAnalyticsIdentifier") },
+                        .{ "short", h.vstr("Identifier for Apple Analytics") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("referrer") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The domain that the button will be loaded on") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("retries") },
+                        .{ "short", h.vstr("The number of retries") },
                         .{ "type", h.vstr("`$INTEGER`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("signature") },
+                        .{ "short", h.vstr("The signature returned by Apple") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -1520,18 +1575,22 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("city") },
+                        .{ "short", h.vstr("City for the dynamic descriptor") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("descriptor") },
+                        .{ "short", h.vstr("Descriptor content") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("id") },
+                        .{ "short", h.vstr("The Alphanumeric ID of the dynamic descriptor") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("name") },
+                        .{ "short", h.vstr("Name of the dynamic descriptor") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -1830,6 +1889,7 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("amount") },
+                        .{ "short", h.vstr("The amount that the payment iFrame is for") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -1842,11 +1902,13 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("initializeTransaction") },
+                        .{ "short", h.vstr("Make a tranaction init in the background") },
                         .{ "type", h.vstr("`$BOOLEAN`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("label") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("A word or short phrase that describes the iframe instance.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -1855,10 +1917,12 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("reference") },
+                        .{ "short", h.vstr("Merchant reference.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("timeout") },
+                        .{ "short", h.vstr("timeout in seconds") },
                         .{ "type", h.vstr("`$NUMBER`") },
                     }),
                     h.jo(&.{
@@ -2033,6 +2097,7 @@ pub fn make_config() Value {
                             }) },
                         }) },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("Only load the iframe if the parent page's domain matches one of the values.") },
                         .{ "type", h.vstr("`$ARRAY`") },
                     }),
                     h.jo(&.{
@@ -2054,6 +2119,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("clickToPaySettings") },
+                        .{ "short", h.vstr("Settings for Click to Pay") },
                         .{ "type", h.vstr("`$OBJECT`") },
                     }),
                     h.jo(&.{
@@ -2075,14 +2141,17 @@ pub fn make_config() Value {
                             }) },
                         }) },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("A word or short phrase that describes the iframe instance.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("language") },
+                        .{ "short", h.vstr("The language to render the payment form in") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("timeout") },
+                        .{ "short", h.vstr("timeout in seconds") },
                         .{ "type", h.vstr("`$NUMBER`") },
                     }),
                 }) },
@@ -2391,22 +2460,27 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("category") },
+                        .{ "short", h.vstr("Scoped category") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("description") },
+                        .{ "short", h.vstr("A short description for the scope") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("enabled") },
+                        .{ "short", h.vstr("Indicates if the scope is enabled.") },
                         .{ "type", h.vstr("`$BOOLEAN`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("level") },
+                        .{ "short", h.vstr("The scopes level.") },
                         .{ "type", h.vstr("`$INTEGER`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("scope") },
+                        .{ "short", h.vstr("| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -2534,10 +2608,12 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("responseCode") },
+                        .{ "short", h.vstr("Response code") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("responseMessage") },
+                        .{ "short", h.vstr("Response Message") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -2555,6 +2631,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("transactionID") },
+                        .{ "short", h.vstr("3D Secure Id") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -2630,10 +2707,12 @@ pub fn make_config() Value {
                 .{ "fields", h.ja(&.{
                     h.jo(&.{
                         .{ "name", h.vstr("acsResultUrl") },
+                        .{ "short", h.vstr("acs result checker url") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("acsUrl") },
+                        .{ "short", h.vstr("acs url") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -2643,6 +2722,7 @@ pub fn make_config() Value {
                     h.jo(&.{
                         .{ "name", h.vstr("expiry") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The expiration date of the card") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -2652,22 +2732,27 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("paymentDetailsReference") },
+                        .{ "short", h.vstr("This is a reference to your payment details, separate to your Bluefin Payment token reference") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("serverTransactionID") },
+                        .{ "short", h.vstr("server transaction id") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("status") },
+                        .{ "short", h.vstr("3DS Internal status") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("threeDSecureData") },
+                        .{ "short", h.vstr("Acs method base 64 encoded url and token") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("threeDSecureId") },
+                        .{ "short", h.vstr("3DSecure transaction id") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -2739,10 +2824,12 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("serverTransactionID") },
+                        .{ "short", h.vstr("server transaction id") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("status") },
+                        .{ "short", h.vstr("3DS Internal status") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -2751,6 +2838,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("threeDSecureId") },
+                        .{ "short", h.vstr("3DSecure transaction id") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -2836,6 +2924,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("card") },
+                        .{ "short", h.vstr("Details about the card used for the transaction") },
                         .{ "type", h.vstr("`$OBJECT`") },
                     }),
                     h.jo(&.{
@@ -2848,6 +2937,7 @@ pub fn make_config() Value {
                     }),
                     h.jo(&.{
                         .{ "name", h.vstr("id") },
+                        .{ "short", h.vstr("Transaction id.") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -2879,6 +2969,7 @@ pub fn make_config() Value {
                     h.jo(&.{
                         .{ "name", h.vstr("status") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                     h.jo(&.{
@@ -3026,6 +3117,7 @@ pub fn make_config() Value {
                     h.jo(&.{
                         .{ "name", h.vstr("url") },
                         .{ "req", h.vbool(true) },
+                        .{ "short", h.vstr("Where we should sent a notification about updates") },
                         .{ "type", h.vstr("`$STRING`") },
                     }),
                 }) },
@@ -3295,6 +3387,28 @@ pub fn make_config() Value {
             }) },
         }) },
     });
+}
+
+// SHARED CONFIG (sdkgen rung L2).
+//
+// The SDK reads the config on every request and never writes to it, so one
+// instance is shared by every client rather than rebuilt per client. Above the
+// size threshold make_config re-parses the whole embedded JSON, so this is the
+// difference between parsing the model once and once per client.
+//
+// Value nodes are arena-allocated and reference-stable, so the shared value is
+// genuinely one structure, not a copy.
+var shared_config_val: ?Value = null;
+
+/// The process-wide config, built once on first use.
+///
+/// The returned Value SHARES its nodes: treat it as read-only. Callers that
+/// need to mutate should use make_config, which always returns a fresh copy.
+pub fn shared_config() Value {
+    if (shared_config_val) |c| return c;
+    const c = make_config();
+    shared_config_val = c;
+    return c;
 }
 
 pub fn make_feature(name: []const u8) Feature {

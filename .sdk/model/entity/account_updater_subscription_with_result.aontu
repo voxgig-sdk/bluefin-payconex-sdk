@@ -8,26 +8,31 @@ main: kit: entity: account_updater_subscription_with_result: {
     {
       name: "createdAt"
       req: false
+      short: "When this schedule was created"
       type: "`$STRING`"
     }
     {
       name: "enabled"
       req: false
+      short: "Whether this schedule is enabled or not"
       type: "`$BOOLEAN`"
     }
     {
       name: "id"
       req: false
+      short: "The ID of the schedule"
       type: "`$STRING`"
     }
     {
       name: "periodDate"
       req: false
+      short: "The date that should be used to calculate when a schedule should run"
       type: "`$STRING`"
     }
     {
       name: "periodId"
       req: false
+      short: "How often a specified action should happen."
       type: "`$STRING`"
     }
     {
@@ -38,16 +43,19 @@ main: kit: entity: account_updater_subscription_with_result: {
     {
       name: "responseFormat"
       req: false
+      short: "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
       type: "`$STRING`"
     }
     {
       name: "templateRef"
       req: false
+      short: "The ShieldConex template reference"
       type: "`$STRING`"
     }
     {
       name: "updatedAt"
       req: false
+      short: "When this record was last updated"
       type: "`$STRING`"
     }
   ]

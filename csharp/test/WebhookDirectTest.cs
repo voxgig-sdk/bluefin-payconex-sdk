@@ -108,7 +108,7 @@ public class WebhookDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = 120615523104;
+            pathParams["account_id"] = 120615523104L;
             pathParams["id"] = "wbh_d193148ac2624de7b43a191682a8822f";
         }
         else

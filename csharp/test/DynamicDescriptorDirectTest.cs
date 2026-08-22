@@ -108,7 +108,7 @@ public class DynamicDescriptorDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = 180000027666;
+            pathParams["account_id"] = 180000027666L;
             pathParams["id"] = "ddesc_1669911404412ae74cd5eef8f463495d6b";
         }
         else

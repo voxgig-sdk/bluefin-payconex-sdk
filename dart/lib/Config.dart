@@ -18,8 +18,17 @@ class Config {
     return fc();
   }
 
+  // False for a feature added at runtime via options.extend (station's
+  // adopt path) - the constructor uses this to skip makeFeature for names
+  // no generated class backs.
+  bool hasFeature(String fn) => null != FEATURE_CLASS[fn];
+
   final Map<String, dynamic> main = <String, dynamic>{
     'name': 'BluefinPayconex',
+        'slug': 'bluefin-payconex',
+    'version': '0.0.1',
+    'target': 'dart',
+
   };
 
   final Map<String, dynamic> feature = <String, dynamic>{
@@ -31,19 +40,21 @@ class Config {
 
   };
 
+  // Rendered whole from the canonical config definition rather than assembled
+  // slot by slot. Assembling it here meant `options.server` - the OpenAPI
+  // server-variable defaults - was simply absent from this branch, so a
+  // templated server URL produced a different config either side of the
+  // threshold.
   final Map<String, dynamic> options = <String, dynamic>{
     'base': 'https://api.payconex.net/',
-
     'auth': <String, dynamic>{
       'prefix': 'Basic',
     },
-
     'headers': <String, dynamic>{
       'content-type': 'application/json',
     },
-
     'entity': <String, dynamic>{
-            'account_updater': <String, dynamic>{},
+      'account_updater': <String, dynamic>{},
       'account_updater_schedule': <String, dynamic>{},
       'account_updater_schedule_with_result': <String, dynamic>{},
       'account_updater_subscription_with_result': <String, dynamic>{},
@@ -63,8 +74,7 @@ class Config {
       'three_d_secure_status': <String, dynamic>{},
       'transaction_detail': <String, dynamic>{},
       'webhook': <String, dynamic>{},
-
-    }
+    },
   };
 
   final Map<String, dynamic> entity = <String, dynamic>{
@@ -209,19 +219,23 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'enabled',
+          'short': 'Whether the schedule is enabled or disabled',
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
           'name': 'periodDate',
+          'short': 'The date that should be used for calculating when a token should be sent to card_sync',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'periodId',
           'req': true,
+          'short': 'How often a specified action should happen.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'responseFormat',
+          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -302,6 +316,7 @@ class Config {
         <String, dynamic>{
           'name': 'createdAt',
           'req': true,
+          'short': 'When this record was created',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -312,15 +327,18 @@ class Config {
               'type': '`\$BOOLEAN`',
             },
           },
+          'short': 'Whether the schedule is enabled or disabled',
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
           'name': 'expiry',
+          'short': 'The card expiration of the record',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'id',
           'req': true,
+          'short': 'The ID of this record',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -329,20 +347,24 @@ class Config {
         },
         <String, dynamic>{
           'name': 'periodDate',
+          'short': 'The date that should be used for calculating when a token should be sent to card_sync',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'periodId',
           'req': true,
+          'short': 'How often a specified action should happen.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'responseFormat',
+          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'token',
           'req': true,
+          'short': 'The token that can be used to fetch the real PAN to be updated',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -358,11 +380,13 @@ class Config {
         <String, dynamic>{
           'name': 'type',
           'req': true,
+          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'updatedAt',
           'req': true,
+          'short': 'When this record was updated',
           'type': '`\$STRING`',
         },
       ],
@@ -528,22 +552,27 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'createdAt',
+          'short': 'When this schedule was created',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'enabled',
+          'short': 'Whether this schedule is enabled or not',
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
           'name': 'id',
+          'short': 'The ID of the schedule',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'periodDate',
+          'short': 'The date that should be used to calculate when a schedule should run',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'periodId',
+          'short': 'How often a specified action should happen.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -552,14 +581,17 @@ class Config {
         },
         <String, dynamic>{
           'name': 'responseFormat',
+          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'templateRef',
+          'short': 'The ShieldConex template reference',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'updatedAt',
+          'short': 'When this record was last updated',
           'type': '`\$STRING`',
         },
       ],
@@ -850,46 +882,57 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'accountUpdaterScheduleRecordId',
+          'short': 'The Account Updater Schedule record associated with this update',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'format',
+          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'id',
+          'short': 'The ID of this specific update',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'newExpiry',
+          'short': 'The new expiry that was fetched from the Account Updater',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'newToken',
+          'short': 'The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'oldExpiry',
+          'short': 'The old expiry from before the update happened',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'oldToken',
+          'short': 'The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'recurringSchedules',
+          'short': 'The list of PayConex recurring schedules associated with this update',
           'type': '`\$ARRAY`',
         },
         <String, dynamic>{
           'name': 'status',
+          'short': 'The status that was returned for a specific update request from the AccountUpdater Service.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'updateId',
+          'short': 'The ID linking updates together',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'updatedAt',
+          'short': 'The time that the record was updated at',
           'type': '`\$STRING`',
         },
       ],
@@ -968,18 +1011,22 @@ class Config {
         },
         <String, dynamic>{
           'name': 'enabled',
+          'short': 'Indicates if the key is enabled.',
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
           'name': 'expiresAt',
+          'short': 'Timestamp at which point this API Key will expire.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'expiresIn',
+          'short': 'How long this key should live for.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'id',
+          'short': 'The ID of this APIKey',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -990,6 +1037,7 @@ class Config {
               'type': '`\$STRING`',
             },
           },
+          'short': 'A word or short phrase that describes an API Key.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -1008,6 +1056,7 @@ class Config {
         },
         <String, dynamic>{
           'name': 'secret',
+          'short': 'Secret Key.',
           'type': '`\$STRING`',
         },
       ],
@@ -1306,6 +1355,7 @@ class Config {
         <String, dynamic>{
           'name': 'domains',
           'req': true,
+          'short': 'The list of domains registered with ApplePay',
           'type': '`\$ARRAY`',
         },
         <String, dynamic>{
@@ -1316,15 +1366,18 @@ class Config {
             },
           },
           'req': true,
+          'short': 'The Merchant URL',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'partnerMerchantName',
+          'short': 'The display name of the merchant',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'payconexAccountId',
           'req': true,
+          'short': 'The Account ID of the account that made the request',
           'type': '`\$STRING`',
         },
       ],
@@ -1431,51 +1484,63 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'displayName',
+          'short': 'The name that will be printed on the button',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'display_name',
+          'short': 'The name to be displayed on the payment sheet',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'domainName',
+          'short': 'The domain that requested the payment session',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'epochTimestamp',
+          'short': 'The timestamp for when the session was requested',
           'type': '`\$INTEGER`',
         },
         <String, dynamic>{
           'name': 'expiresAt',
+          'short': 'When the session expires',
           'type': '`\$INTEGER`',
         },
         <String, dynamic>{
           'name': 'merchantIdentifier',
+          'short': 'The Base64 representation of the merhchant identifier',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'merchantSessionIdentifier',
+          'short': 'The identifier for the current session',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'nonce',
+          'short': 'A unique nonce',
           'type': '`\$INTEGER`',
         },
         <String, dynamic>{
           'name': 'operationalAnalyticsIdentifier',
+          'short': 'Identifier for Apple Analytics',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'referrer',
           'req': true,
+          'short': 'The domain that the button will be loaded on',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'retries',
+          'short': 'The number of retries',
           'type': '`\$INTEGER`',
         },
         <String, dynamic>{
           'name': 'signature',
+          'short': 'The signature returned by Apple',
           'type': '`\$STRING`',
         },
       ],
@@ -1538,18 +1603,22 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'city',
+          'short': 'City for the dynamic descriptor',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'descriptor',
+          'short': 'Descriptor content',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'id',
+          'short': 'The Alphanumeric ID of the dynamic descriptor',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'name',
+          'short': 'Name of the dynamic descriptor',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -1848,6 +1917,7 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'amount',
+          'short': 'The amount that the payment iFrame is for',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -1860,11 +1930,13 @@ class Config {
         },
         <String, dynamic>{
           'name': 'initializeTransaction',
+          'short': 'Make a tranaction init in the background',
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
           'name': 'label',
           'req': true,
+          'short': 'A word or short phrase that describes the iframe instance.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -1873,10 +1945,12 @@ class Config {
         },
         <String, dynamic>{
           'name': 'reference',
+          'short': 'Merchant reference.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'timeout',
+          'short': 'timeout in seconds',
           'type': '`\$NUMBER`',
         },
         <String, dynamic>{
@@ -2051,6 +2125,7 @@ class Config {
             },
           },
           'req': true,
+          'short': 'Only load the iframe if the parent page\'s domain matches one of the values.',
           'type': '`\$ARRAY`',
         },
         <String, dynamic>{
@@ -2072,6 +2147,7 @@ class Config {
         },
         <String, dynamic>{
           'name': 'clickToPaySettings',
+          'short': 'Settings for Click to Pay',
           'type': '`\$OBJECT`',
         },
         <String, dynamic>{
@@ -2093,14 +2169,17 @@ class Config {
             },
           },
           'req': true,
+          'short': 'A word or short phrase that describes the iframe instance.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'language',
+          'short': 'The language to render the payment form in',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'timeout',
+          'short': 'timeout in seconds',
           'type': '`\$NUMBER`',
         },
       ],
@@ -2409,22 +2488,27 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'category',
+          'short': 'Scoped category',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'description',
+          'short': 'A short description for the scope',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'enabled',
+          'short': 'Indicates if the scope is enabled.',
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
           'name': 'level',
+          'short': 'The scopes level.',
           'type': '`\$INTEGER`',
         },
         <String, dynamic>{
           'name': 'scope',
+          'short': '| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…',
           'type': '`\$STRING`',
         },
       ],
@@ -2552,10 +2636,12 @@ class Config {
         },
         <String, dynamic>{
           'name': 'responseCode',
+          'short': 'Response code',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'responseMessage',
+          'short': 'Response Message',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -2573,6 +2659,7 @@ class Config {
         },
         <String, dynamic>{
           'name': 'transactionID',
+          'short': '3D Secure Id',
           'type': '`\$STRING`',
         },
       ],
@@ -2648,10 +2735,12 @@ class Config {
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'acsResultUrl',
+          'short': 'acs result checker url',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'acsUrl',
+          'short': 'acs url',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -2661,6 +2750,7 @@ class Config {
         <String, dynamic>{
           'name': 'expiry',
           'req': true,
+          'short': 'The expiration date of the card',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -2670,22 +2760,27 @@ class Config {
         },
         <String, dynamic>{
           'name': 'paymentDetailsReference',
+          'short': 'This is a reference to your payment details, separate to your Bluefin Payment token reference',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'serverTransactionID',
+          'short': 'server transaction id',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'status',
+          'short': '3DS Internal status',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'threeDSecureData',
+          'short': 'Acs method base 64 encoded url and token',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'threeDSecureId',
+          'short': '3DSecure transaction id',
           'type': '`\$STRING`',
         },
       ],
@@ -2757,10 +2852,12 @@ class Config {
         },
         <String, dynamic>{
           'name': 'serverTransactionID',
+          'short': 'server transaction id',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
           'name': 'status',
+          'short': '3DS Internal status',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -2769,6 +2866,7 @@ class Config {
         },
         <String, dynamic>{
           'name': 'threeDSecureId',
+          'short': '3DSecure transaction id',
           'type': '`\$STRING`',
         },
       ],
@@ -2854,6 +2952,7 @@ class Config {
         },
         <String, dynamic>{
           'name': 'card',
+          'short': 'Details about the card used for the transaction',
           'type': '`\$OBJECT`',
         },
         <String, dynamic>{
@@ -2866,6 +2965,7 @@ class Config {
         },
         <String, dynamic>{
           'name': 'id',
+          'short': 'Transaction id.',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -2897,6 +2997,7 @@ class Config {
         <String, dynamic>{
           'name': 'status',
           'req': true,
+          'short': 'The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
@@ -3044,6 +3145,7 @@ class Config {
         <String, dynamic>{
           'name': 'url',
           'req': true,
+          'short': 'Where we should sent a notification about updates',
           'type': '`\$STRING`',
         },
       ],

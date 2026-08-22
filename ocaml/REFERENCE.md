@@ -209,10 +209,10 @@ let account_updater_schedule = Sdk_client.account_updater_schedule client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No |  |
-| `periodDate` | `string` | No |  |
-| `periodId` | `string` | Yes |  |
-| `responseFormat` | `string` | No |  |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `string` | Yes | How often a specified action should happen. |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `value list` | Yes |  |
 
 ### Operations
@@ -270,18 +270,18 @@ let account_updater_schedule_with_result = Sdk_client.account_updater_schedule_w
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `value list` | Yes |  |
-| `createdAt` | `string` | Yes |  |
-| `enabled` | `bool` | No |  |
-| `expiry` | `string` | No |  |
-| `id` | `string` | Yes |  |
+| `createdAt` | `string` | Yes | When this record was created |
+| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `string` | No | The card expiration of the record |
+| `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `value map` | No |  |
-| `periodDate` | `string` | No |  |
-| `periodId` | `string` | Yes |  |
-| `responseFormat` | `string` | No |  |
-| `token` | `string` | Yes |  |
+| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `string` | Yes | How often a specified action should happen. |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `value list` | Yes |  |
-| `type` | `string` | Yes |  |
-| `updatedAt` | `string` | Yes |  |
+| `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `string` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -371,15 +371,15 @@ let account_updater_subscription_with_result = Sdk_client.account_updater_subscr
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `string` | No |  |
-| `enabled` | `bool` | No |  |
-| `id` | `string` | No |  |
-| `periodDate` | `string` | No |  |
-| `periodId` | `string` | No |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
 | `records` | `value list` | No |  |
-| `responseFormat` | `string` | No |  |
-| `templateRef` | `string` | No |  |
-| `updatedAt` | `string` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
 
 ### Operations
 
@@ -456,17 +456,17 @@ let account_updater_update = Sdk_client.account_updater_update client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `string` | No |  |
-| `format` | `string` | No |  |
-| `id` | `string` | No |  |
-| `newExpiry` | `string` | No |  |
-| `newToken` | `string` | No |  |
-| `oldExpiry` | `string` | No |  |
-| `oldToken` | `string` | No |  |
-| `recurringSchedules` | `value list` | No |  |
-| `status` | `string` | No |  |
-| `updateId` | `string` | No |  |
-| `updatedAt` | `string` | No |  |
+| `accountUpdaterScheduleRecordId` | `string` | No | The Account Updater Schedule record associated with this update |
+| `format` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `string` | No | The ID of this specific update |
+| `newExpiry` | `string` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `string` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `string` | No | The old expiry from before the update happened |
+| `oldToken` | `string` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `value list` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `string` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `string` | No | The ID linking updates together |
+| `updatedAt` | `string` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -519,14 +519,14 @@ let api_key = Sdk_client.api_key client Noval
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `value list` | No |  |
-| `enabled` | `bool` | No |  |
-| `expiresAt` | `string` | No |  |
-| `expiresIn` | `string` | No |  |
-| `id` | `string` | No |  |
-| `label` | `string` | No |  |
+| `enabled` | `bool` | No | Indicates if the key is enabled. |
+| `expiresAt` | `string` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `string` | No | How long this key should live for. |
+| `id` | `string` | No | The ID of this APIKey |
+| `label` | `string` | No | A word or short phrase that describes an API Key. |
 | `methods` | `value list` | No |  |
 | `scopes` | `value list` | No |  |
-| `secret` | `string` | No |  |
+| `secret` | `string` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -635,10 +635,10 @@ let apple_pay_merchant_detail = Sdk_client.apple_pay_merchant_detail client Nova
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `value list` | Yes |  |
-| `merchantUrl` | `string` | Yes |  |
-| `partnerMerchantName` | `string` | No |  |
-| `payconexAccountId` | `string` | Yes |  |
+| `domains` | `value list` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `string` | Yes | The Merchant URL |
+| `partnerMerchantName` | `string` | No | The display name of the merchant |
+| `payconexAccountId` | `string` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -714,18 +714,18 @@ let apple_pay_session = Sdk_client.apple_pay_session client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `string` | No |  |
-| `display_name` | `string` | No |  |
-| `domainName` | `string` | No |  |
-| `epochTimestamp` | `int` | No |  |
-| `expiresAt` | `int` | No |  |
-| `merchantIdentifier` | `string` | No |  |
-| `merchantSessionIdentifier` | `string` | No |  |
-| `nonce` | `int` | No |  |
-| `operationalAnalyticsIdentifier` | `string` | No |  |
-| `referrer` | `string` | Yes |  |
-| `retries` | `int` | No |  |
-| `signature` | `string` | No |  |
+| `displayName` | `string` | No | The name that will be printed on the button |
+| `display_name` | `string` | No | The name to be displayed on the payment sheet |
+| `domainName` | `string` | No | The domain that requested the payment session |
+| `epochTimestamp` | `int` | No | The timestamp for when the session was requested |
+| `expiresAt` | `int` | No | When the session expires |
+| `merchantIdentifier` | `string` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `string` | No | The identifier for the current session |
+| `nonce` | `int` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `string` | No | Identifier for Apple Analytics |
+| `referrer` | `string` | Yes | The domain that the button will be loaded on |
+| `retries` | `int` | No | The number of retries |
+| `signature` | `string` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -780,10 +780,10 @@ let dynamic_descriptor = Sdk_client.dynamic_descriptor client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `string` | No |  |
-| `descriptor` | `string` | No |  |
-| `id` | `string` | No |  |
-| `name` | `string` | No |  |
+| `city` | `string` | No | City for the dynamic descriptor |
+| `descriptor` | `string` | No | Descriptor content |
+| `id` | `string` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `string` | No | Name of the dynamic descriptor |
 | `state` | `string` | No |  |
 
 ### Operations
@@ -879,14 +879,14 @@ let i_frame_create_instance = Sdk_client.i_frame_create_instance client Noval
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `string` | No |  |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
 | `currency` | `string` | No |  |
 | `customer` | `value map` | No |  |
-| `initializeTransaction` | `bool` | No |  |
-| `label` | `string` | Yes |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `string` | No |  |
-| `reference` | `string` | No |  |
-| `timeout` | `float` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `float` | No | timeout in seconds |
 | `tokens` | `value list` | No |  |
 
 ### Operations
@@ -990,15 +990,15 @@ let iframe = Sdk_client.iframe client Noval
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `value map` | No |  |
-| `allowedParentDomains` | `value list` | Yes |  |
+| `allowedParentDomains` | `value list` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `value list` | Yes |  |
 | `cardSettings` | `value map` | No |  |
-| `clickToPaySettings` | `value map` | No |  |
+| `clickToPaySettings` | `value map` | No | Settings for Click to Pay |
 | `currency` | `string` | No |  |
 | `id` | `string` | No |  |
-| `label` | `string` | Yes |  |
-| `language` | `string` | No |  |
-| `timeout` | `float` | No |  |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No | The language to render the payment form in |
+| `timeout` | `float` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1163,11 +1163,11 @@ let list_api_key_scopes_entry = Sdk_client.list_api_key_scopes_entry client Nova
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `string` | No |  |
-| `description` | `string` | No |  |
-| `enabled` | `bool` | No |  |
-| `level` | `int` | No |  |
-| `scope` | `string` | No |  |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int` | No | The scopes level. |
+| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1271,12 +1271,12 @@ let three_d_secure_auth = Sdk_client.three_d_secure_auth client Noval
 | `customer` | `value map` | No |  |
 | `form` | `value` | No |  |
 | `purchase` | `value map` | Yes |  |
-| `responseCode` | `string` | No |  |
-| `responseMessage` | `string` | No |  |
+| `responseCode` | `string` | No | Response code |
+| `responseMessage` | `string` | No | Response Message |
 | `shipping` | `value map` | Yes |  |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `trace` | `value map` | No |  |
-| `transactionID` | `string` | No |  |
+| `transactionID` | `string` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1335,16 +1335,16 @@ let three_d_secure_browser_init = Sdk_client.three_d_secure_browser_init client 
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No |  |
-| `acsUrl` | `string` | No |  |
+| `acsResultUrl` | `string` | No | acs result checker url |
+| `acsUrl` | `string` | No | acs url |
 | `cvv` | `string` | No |  |
-| `expiry` | `string` | Yes |  |
+| `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
-| `paymentDetailsReference` | `string` | No |  |
-| `serverTransactionID` | `string` | No |  |
-| `status` | `string` | No |  |
-| `threeDSecureData` | `string` | No |  |
-| `threeDSecureId` | `string` | No |  |
+| `paymentDetailsReference` | `string` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `string` | No | server transaction id |
+| `status` | `string` | No | 3DS Internal status |
+| `threeDSecureData` | `string` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1402,10 +1402,10 @@ let three_d_secure_status = Sdk_client.three_d_secure_status client Noval
 | --- | --- | --- | --- |
 | `error` | `value map` | No |  |
 | `info` | `value map` | No |  |
-| `serverTransactionID` | `string` | No |  |
-| `status` | `string` | No |  |
+| `serverTransactionID` | `string` | No | server transaction id |
+| `status` | `string` | No | 3DS Internal status |
 | `threeDSecure` | `value map` | No |  |
-| `threeDSecureId` | `string` | No |  |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1459,16 +1459,16 @@ let transaction_detail = Sdk_client.transaction_detail client Noval
 | --- | --- | --- | --- |
 | `amounts` | `value map` | Yes |  |
 | `auth` | `value map` | Yes |  |
-| `card` | `value map` | No |  |
+| `card` | `value map` | No | Details about the card used for the transaction |
 | `customer` | `value map` | No |  |
 | `description` | `string` | No |  |
-| `id` | `string` | No |  |
+| `id` | `string` | No | Transaction id. |
 | `items` | `value list` | No |  |
 | `level2` | `value map` | No |  |
 | `level3` | `value map` | No |  |
 | `overrides` | `value map` | No |  |
 | `shippingAddress` | `value map` | Yes |  |
-| `status` | `string` | Yes |  |
+| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `value map` | No |  |
 
@@ -1556,7 +1556,7 @@ let webhook = Sdk_client.webhook client Noval
 | --- | --- | --- | --- |
 | `event` | `string` | Yes |  |
 | `id` | `string` | No |  |
-| `url` | `string` | Yes |  |
+| `url` | `string` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 

@@ -33,11 +33,13 @@ main: kit: entity: three_d_secure_auth: {
     {
       name: "responseCode"
       req: false
+      short: "Response code"
       type: "`$STRING`"
     }
     {
       name: "responseMessage"
       req: false
+      short: "Response Message"
       type: "`$STRING`"
     }
     {
@@ -58,6 +60,7 @@ main: kit: entity: three_d_secure_auth: {
     {
       name: "transactionID"
       req: false
+      short: "3D Secure Id"
       type: "`$STRING`"
     }
   ]

@@ -8,11 +8,13 @@ main: kit: entity: three_d_secure_browser_init: {
     {
       name: "acsResultUrl"
       req: false
+      short: "acs result checker url"
       type: "`$STRING`"
     }
     {
       name: "acsUrl"
       req: false
+      short: "acs url"
       type: "`$STRING`"
     }
     {
@@ -23,6 +25,7 @@ main: kit: entity: three_d_secure_browser_init: {
     {
       name: "expiry"
       req: true
+      short: "The expiration date of the card"
       type: "`$STRING`"
     }
     {
@@ -33,26 +36,31 @@ main: kit: entity: three_d_secure_browser_init: {
     {
       name: "paymentDetailsReference"
       req: false
+      short: "This is a reference to your payment details, separate to your Bluefin Payment token reference"
       type: "`$STRING`"
     }
     {
       name: "serverTransactionID"
       req: false
+      short: "server transaction id"
       type: "`$STRING`"
     }
     {
       name: "status"
       req: false
+      short: "3DS Internal status"
       type: "`$STRING`"
     }
     {
       name: "threeDSecureData"
       req: false
+      short: "Acs method base 64 encoded url and token"
       type: "`$STRING`"
     }
     {
       name: "threeDSecureId"
       req: false
+      short: "3DSecure transaction id"
       type: "`$STRING`"
     }
   ]

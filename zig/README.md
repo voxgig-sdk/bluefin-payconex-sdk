@@ -293,10 +293,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `enabled` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` |  |
 
 Operations: Create.
@@ -308,18 +308,18 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 | Field | Description |
 | --- | --- |
 | `cards` |  |
-| `createdAt` |  |
-| `enabled` |  |
-| `expiry` |  |
-| `id` |  |
+| `createdAt` | When this record was created |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `expiry` | The card expiration of the record |
+| `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
-| `token` |  |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` |  |
-| `type` |  |
-| `updatedAt` |  |
+| `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | When this record was updated |
 
 Operations: Create, List.
 
@@ -329,15 +329,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `createdAt` |  |
-| `enabled` |  |
-| `id` |  |
-| `periodDate` |  |
-| `periodId` |  |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
 | `records` |  |
-| `responseFormat` |  |
-| `templateRef` |  |
-| `updatedAt` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
 
 Operations: Create, Load, Update.
 
@@ -347,17 +347,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `accountUpdaterScheduleRecordId` |  |
-| `format` |  |
-| `id` |  |
-| `newExpiry` |  |
-| `newToken` |  |
-| `oldExpiry` |  |
-| `oldToken` |  |
-| `recurringSchedules` |  |
-| `status` |  |
-| `updateId` |  |
-| `updatedAt` |  |
+| `accountUpdaterScheduleRecordId` | The Account Updater Schedule record associated with this update |
+| `format` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | The ID of this specific update |
+| `newExpiry` | The new expiry that was fetched from the Account Updater |
+| `newToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | The old expiry from before the update happened |
+| `oldToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | The list of PayConex recurring schedules associated with this update |
+| `status` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | The ID linking updates together |
+| `updatedAt` | The time that the record was updated at |
 
 Operations: Load.
 
@@ -368,14 +368,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | Field | Description |
 | --- | --- |
 | `accounts` |  |
-| `enabled` |  |
-| `expiresAt` |  |
-| `expiresIn` |  |
-| `id` |  |
-| `label` |  |
+| `enabled` | Indicates if the key is enabled. |
+| `expiresAt` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | How long this key should live for. |
+| `id` | The ID of this APIKey |
+| `label` | A word or short phrase that describes an API Key. |
 | `methods` |  |
 | `scopes` |  |
-| `secret` |  |
+| `secret` | Secret Key. |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -385,10 +385,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domains` |  |
-| `merchantUrl` |  |
-| `partnerMerchantName` |  |
-| `payconexAccountId` |  |
+| `domains` | The list of domains registered with ApplePay |
+| `merchantUrl` | The Merchant URL |
+| `partnerMerchantName` | The display name of the merchant |
+| `payconexAccountId` | The Account ID of the account that made the request |
 
 Operations: Create, List.
 
@@ -398,18 +398,18 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
-| `displayName` |  |
-| `display_name` |  |
-| `domainName` |  |
-| `epochTimestamp` |  |
-| `expiresAt` |  |
-| `merchantIdentifier` |  |
-| `merchantSessionIdentifier` |  |
-| `nonce` |  |
-| `operationalAnalyticsIdentifier` |  |
-| `referrer` |  |
-| `retries` |  |
-| `signature` |  |
+| `displayName` | The name that will be printed on the button |
+| `display_name` | The name to be displayed on the payment sheet |
+| `domainName` | The domain that requested the payment session |
+| `epochTimestamp` | The timestamp for when the session was requested |
+| `expiresAt` | When the session expires |
+| `merchantIdentifier` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | The identifier for the current session |
+| `nonce` | A unique nonce |
+| `operationalAnalyticsIdentifier` | Identifier for Apple Analytics |
+| `referrer` | The domain that the button will be loaded on |
+| `retries` | The number of retries |
+| `signature` | The signature returned by Apple |
 
 Operations: Create.
 
@@ -419,10 +419,10 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 
 | Field | Description |
 | --- | --- |
-| `city` |  |
-| `descriptor` |  |
-| `id` |  |
-| `name` |  |
+| `city` | City for the dynamic descriptor |
+| `descriptor` | Descriptor content |
+| `id` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | Name of the dynamic descriptor |
 | `state` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -433,14 +433,14 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amount` | The amount that the payment iFrame is for |
 | `currency` |  |
 | `customer` |  |
-| `initializeTransaction` |  |
-| `label` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
 | `language` |  |
-| `reference` |  |
-| `timeout` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
 | `tokens` |  |
 
 Operations: Create.
@@ -461,15 +461,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | Field | Description |
 | --- | --- |
 | `achSettings` |  |
-| `allowedParentDomains` |  |
+| `allowedParentDomains` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` |  |
 | `cardSettings` |  |
-| `clickToPaySettings` |  |
+| `clickToPaySettings` | Settings for Click to Pay |
 | `currency` |  |
 | `id` |  |
-| `label` |  |
-| `language` |  |
-| `timeout` |  |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` | The language to render the payment form in |
+| `timeout` | timeout in seconds |
 
 Operations: Create, List, Load, Update.
 
@@ -495,11 +495,11 @@ API path: `/api/v4/accounts/{accountId}/payments/init`
 
 | Field | Description |
 | --- | --- |
-| `category` |  |
-| `description` |  |
-| `enabled` |  |
-| `level` |  |
-| `scope` |  |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 Operations: List.
 
@@ -523,12 +523,12 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `customer` |  |
 | `form` |  |
 | `purchase` |  |
-| `responseCode` |  |
-| `responseMessage` |  |
+| `responseCode` | Response code |
+| `responseMessage` | Response Message |
 | `shipping` |  |
 | `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
-| `transactionID` |  |
+| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -538,16 +538,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acsResultUrl` |  |
-| `acsUrl` |  |
+| `acsResultUrl` | acs result checker url |
+| `acsUrl` | acs url |
 | `cvv` |  |
-| `expiry` |  |
+| `expiry` | The expiration date of the card |
 | `pan` |  |
-| `paymentDetailsReference` |  |
-| `serverTransactionID` |  |
-| `status` |  |
-| `threeDSecureData` |  |
-| `threeDSecureId` |  |
+| `paymentDetailsReference` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
+| `threeDSecureData` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Create.
 
@@ -559,10 +559,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `serverTransactionID` |  |
-| `status` |  |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
 | `threeDSecure` |  |
-| `threeDSecureId` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Load.
 
@@ -574,16 +574,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | --- | --- |
 | `amounts` |  |
 | `auth` |  |
-| `card` |  |
+| `card` | Details about the card used for the transaction |
 | `customer` |  |
 | `description` |  |
-| `id` |  |
+| `id` | Transaction id. |
 | `items` |  |
 | `level2` |  |
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` |  |
+| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` |  |
 | `trace` |  |
 
@@ -597,7 +597,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | --- | --- |
 | `event` |  |
 | `id` |  |
-| `url` |  |
+| `url` | Where we should sent a notification about updates |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -639,10 +639,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` |  |
-| `periodDate` | `[]const u8` |  |
-| `periodId` | `[]const u8` |  |
-| `responseFormat` | `[]const u8` |  |
+| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `periodDate` | `[]const u8` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `[]const u8` | How often a specified action should happen. |
+| `responseFormat` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `Value (array)` |  |
 
 #### Example: Create
@@ -678,18 +678,18 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | Field | Type | Description |
 | --- | --- | --- |
 | `cards` | `Value (array)` |  |
-| `createdAt` | `[]const u8` |  |
-| `enabled` | `bool` |  |
-| `expiry` | `[]const u8` |  |
-| `id` | `[]const u8` |  |
+| `createdAt` | `[]const u8` | When this record was created |
+| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `expiry` | `[]const u8` | The card expiration of the record |
+| `id` | `[]const u8` | The ID of this record |
 | `mostRecentUpdate` | `Value (object)` |  |
-| `periodDate` | `[]const u8` |  |
-| `periodId` | `[]const u8` |  |
-| `responseFormat` | `[]const u8` |  |
-| `token` | `[]const u8` |  |
+| `periodDate` | `[]const u8` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `[]const u8` | How often a specified action should happen. |
+| `responseFormat` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `[]const u8` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `Value (array)` |  |
-| `type` | `[]const u8` |  |
-| `updatedAt` | `[]const u8` |  |
+| `type` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `[]const u8` | When this record was updated |
 
 #### Example: List
 
@@ -739,15 +739,15 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `createdAt` | `[]const u8` |  |
-| `enabled` | `bool` |  |
-| `id` | `[]const u8` |  |
-| `periodDate` | `[]const u8` |  |
-| `periodId` | `[]const u8` |  |
+| `createdAt` | `[]const u8` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `[]const u8` | The ID of the schedule |
+| `periodDate` | `[]const u8` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `[]const u8` | How often a specified action should happen. |
 | `records` | `Value (array)` |  |
-| `responseFormat` | `[]const u8` |  |
-| `templateRef` | `[]const u8` |  |
-| `updatedAt` | `[]const u8` |  |
+| `responseFormat` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `[]const u8` | The ShieldConex template reference |
+| `updatedAt` | `[]const u8` | When this record was last updated |
 
 #### Example: Load
 
@@ -788,17 +788,17 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `[]const u8` |  |
-| `format` | `[]const u8` |  |
-| `id` | `[]const u8` |  |
-| `newExpiry` | `[]const u8` |  |
-| `newToken` | `[]const u8` |  |
-| `oldExpiry` | `[]const u8` |  |
-| `oldToken` | `[]const u8` |  |
-| `recurringSchedules` | `Value (array)` |  |
-| `status` | `[]const u8` |  |
-| `updateId` | `[]const u8` |  |
-| `updatedAt` | `[]const u8` |  |
+| `accountUpdaterScheduleRecordId` | `[]const u8` | The Account Updater Schedule record associated with this update |
+| `format` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `[]const u8` | The ID of this specific update |
+| `newExpiry` | `[]const u8` | The new expiry that was fetched from the Account Updater |
+| `newToken` | `[]const u8` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `[]const u8` | The old expiry from before the update happened |
+| `oldToken` | `[]const u8` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `Value (array)` | The list of PayConex recurring schedules associated with this update |
+| `status` | `[]const u8` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `[]const u8` | The ID linking updates together |
+| `updatedAt` | `[]const u8` | The time that the record was updated at |
 
 #### Example: Load
 
@@ -832,14 +832,14 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | Field | Type | Description |
 | --- | --- | --- |
 | `accounts` | `Value (array)` |  |
-| `enabled` | `bool` |  |
-| `expiresAt` | `[]const u8` |  |
-| `expiresIn` | `[]const u8` |  |
-| `id` | `[]const u8` |  |
-| `label` | `[]const u8` |  |
+| `enabled` | `bool` | Indicates if the key is enabled. |
+| `expiresAt` | `[]const u8` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `[]const u8` | How long this key should live for. |
+| `id` | `[]const u8` | The ID of this APIKey |
+| `label` | `[]const u8` | A word or short phrase that describes an API Key. |
 | `methods` | `Value (array)` |  |
 | `scopes` | `Value (array)` |  |
-| `secret` | `[]const u8` |  |
+| `secret` | `[]const u8` | Secret Key. |
 
 #### Example: Load
 
@@ -889,10 +889,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domains` | `Value (array)` |  |
-| `merchantUrl` | `[]const u8` |  |
-| `partnerMerchantName` | `[]const u8` |  |
-| `payconexAccountId` | `[]const u8` |  |
+| `domains` | `Value (array)` | The list of domains registered with ApplePay |
+| `merchantUrl` | `[]const u8` | The Merchant URL |
+| `partnerMerchantName` | `[]const u8` | The display name of the merchant |
+| `payconexAccountId` | `[]const u8` | The Account ID of the account that made the request |
 
 #### Example: List
 
@@ -935,18 +935,18 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `displayName` | `[]const u8` |  |
-| `display_name` | `[]const u8` |  |
-| `domainName` | `[]const u8` |  |
-| `epochTimestamp` | `i64` |  |
-| `expiresAt` | `i64` |  |
-| `merchantIdentifier` | `[]const u8` |  |
-| `merchantSessionIdentifier` | `[]const u8` |  |
-| `nonce` | `i64` |  |
-| `operationalAnalyticsIdentifier` | `[]const u8` |  |
-| `referrer` | `[]const u8` |  |
-| `retries` | `i64` |  |
-| `signature` | `[]const u8` |  |
+| `displayName` | `[]const u8` | The name that will be printed on the button |
+| `display_name` | `[]const u8` | The name to be displayed on the payment sheet |
+| `domainName` | `[]const u8` | The domain that requested the payment session |
+| `epochTimestamp` | `i64` | The timestamp for when the session was requested |
+| `expiresAt` | `i64` | When the session expires |
+| `merchantIdentifier` | `[]const u8` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `[]const u8` | The identifier for the current session |
+| `nonce` | `i64` | A unique nonce |
+| `operationalAnalyticsIdentifier` | `[]const u8` | Identifier for Apple Analytics |
+| `referrer` | `[]const u8` | The domain that the button will be loaded on |
+| `retries` | `i64` | The number of retries |
+| `signature` | `[]const u8` | The signature returned by Apple |
 
 #### Example: Create
 
@@ -982,10 +982,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `city` | `[]const u8` |  |
-| `descriptor` | `[]const u8` |  |
-| `id` | `[]const u8` |  |
-| `name` | `[]const u8` |  |
+| `city` | `[]const u8` | City for the dynamic descriptor |
+| `descriptor` | `[]const u8` | Descriptor content |
+| `id` | `[]const u8` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `[]const u8` | Name of the dynamic descriptor |
 | `state` | `[]const u8` |  |
 
 #### Example: Load
@@ -1035,14 +1035,14 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `[]const u8` |  |
+| `amount` | `[]const u8` | The amount that the payment iFrame is for |
 | `currency` | `[]const u8` |  |
 | `customer` | `Value (object)` |  |
-| `initializeTransaction` | `bool` |  |
-| `label` | `[]const u8` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `[]const u8` | A word or short phrase that describes the iframe instance. |
 | `language` | `[]const u8` |  |
-| `reference` | `[]const u8` |  |
-| `timeout` | `f64` |  |
+| `reference` | `[]const u8` | Merchant reference. |
+| `timeout` | `f64` | timeout in seconds |
 | `tokens` | `Value (array)` |  |
 
 #### Example: Create
@@ -1103,15 +1103,15 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | Field | Type | Description |
 | --- | --- | --- |
 | `achSettings` | `Value (object)` |  |
-| `allowedParentDomains` | `Value (array)` |  |
+| `allowedParentDomains` | `Value (array)` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `Value (array)` |  |
 | `cardSettings` | `Value (object)` |  |
-| `clickToPaySettings` | `Value (object)` |  |
+| `clickToPaySettings` | `Value (object)` | Settings for Click to Pay |
 | `currency` | `[]const u8` |  |
 | `id` | `[]const u8` |  |
-| `label` | `[]const u8` |  |
-| `language` | `[]const u8` |  |
-| `timeout` | `f64` |  |
+| `label` | `[]const u8` | A word or short phrase that describes the iframe instance. |
+| `language` | `[]const u8` | The language to render the payment form in |
+| `timeout` | `f64` | timeout in seconds |
 
 #### Example: Load
 
@@ -1201,11 +1201,11 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `category` | `[]const u8` |  |
-| `description` | `[]const u8` |  |
-| `enabled` | `bool` |  |
-| `level` | `i64` |  |
-| `scope` | `[]const u8` |  |
+| `category` | `[]const u8` | Scoped category |
+| `description` | `[]const u8` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `i64` | The scopes level. |
+| `scope` | `[]const u8` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 #### Example: List
 
@@ -1253,12 +1253,12 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | `customer` | `Value (object)` |  |
 | `form` | `Value` |  |
 | `purchase` | `Value (object)` |  |
-| `responseCode` | `[]const u8` |  |
-| `responseMessage` | `[]const u8` |  |
+| `responseCode` | `[]const u8` | Response code |
+| `responseMessage` | `[]const u8` | Response Message |
 | `shipping` | `Value (object)` |  |
 | `threeDSecureChallengeIndicator` | `[]const u8` |  |
 | `trace` | `Value (object)` |  |
-| `transactionID` | `[]const u8` |  |
+| `transactionID` | `[]const u8` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1294,16 +1294,16 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `[]const u8` |  |
-| `acsUrl` | `[]const u8` |  |
+| `acsResultUrl` | `[]const u8` | acs result checker url |
+| `acsUrl` | `[]const u8` | acs url |
 | `cvv` | `[]const u8` |  |
-| `expiry` | `[]const u8` |  |
+| `expiry` | `[]const u8` | The expiration date of the card |
 | `pan` | `[]const u8` |  |
-| `paymentDetailsReference` | `[]const u8` |  |
-| `serverTransactionID` | `[]const u8` |  |
-| `status` | `[]const u8` |  |
-| `threeDSecureData` | `[]const u8` |  |
-| `threeDSecureId` | `[]const u8` |  |
+| `paymentDetailsReference` | `[]const u8` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `[]const u8` | server transaction id |
+| `status` | `[]const u8` | 3DS Internal status |
+| `threeDSecureData` | `[]const u8` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `[]const u8` | 3DSecure transaction id |
 
 #### Example: Create
 
@@ -1338,10 +1338,10 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | --- | --- | --- |
 | `error` | `Value (object)` |  |
 | `info` | `Value (object)` |  |
-| `serverTransactionID` | `[]const u8` |  |
-| `status` | `[]const u8` |  |
+| `serverTransactionID` | `[]const u8` | server transaction id |
+| `status` | `[]const u8` | 3DS Internal status |
 | `threeDSecure` | `Value (object)` |  |
-| `threeDSecureId` | `[]const u8` |  |
+| `threeDSecureId` | `[]const u8` | 3DSecure transaction id |
 
 #### Example: Load
 
@@ -1373,16 +1373,16 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | --- | --- | --- |
 | `amounts` | `Value (object)` |  |
 | `auth` | `Value (object)` |  |
-| `card` | `Value (object)` |  |
+| `card` | `Value (object)` | Details about the card used for the transaction |
 | `customer` | `Value (object)` |  |
 | `description` | `[]const u8` |  |
-| `id` | `[]const u8` |  |
+| `id` | `[]const u8` | Transaction id. |
 | `items` | `Value (array)` |  |
 | `level2` | `Value (object)` |  |
 | `level3` | `Value (object)` |  |
 | `overrides` | `Value (object)` |  |
 | `shippingAddress` | `Value (object)` |  |
-| `status` | `[]const u8` |  |
+| `status` | `[]const u8` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `[]const u8` |  |
 | `trace` | `Value (object)` |  |
 
@@ -1419,7 +1419,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | --- | --- | --- |
 | `event` | `[]const u8` |  |
 | `id` | `[]const u8` |  |
-| `url` | `[]const u8` |  |
+| `url` | `[]const u8` | Where we should sent a notification about updates |
 
 #### Example: Load
 

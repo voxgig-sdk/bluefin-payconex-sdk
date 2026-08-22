@@ -23,6 +23,7 @@ main: kit: entity: iframe: {
         }
       }
       req: true
+      short: "Only load the iframe if the parent page's domain matches one of the values."
       type: "`$ARRAY`"
     }
     {
@@ -48,6 +49,7 @@ main: kit: entity: iframe: {
     {
       name: "clickToPaySettings"
       req: false
+      short: "Settings for Click to Pay"
       type: "`$OBJECT`"
     }
     {
@@ -73,16 +75,19 @@ main: kit: entity: iframe: {
         }
       }
       req: true
+      short: "A word or short phrase that describes the iframe instance."
       type: "`$STRING`"
     }
     {
       name: "language"
       req: false
+      short: "The language to render the payment form in"
       type: "`$STRING`"
     }
     {
       name: "timeout"
       req: false
+      short: "timeout in seconds"
       type: "`$NUMBER`"
     }
   ]

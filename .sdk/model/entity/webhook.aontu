@@ -18,6 +18,7 @@ main: kit: entity: webhook: {
     {
       name: "url"
       req: true
+      short: "Where we should sent a notification about updates"
       type: "`$STRING`"
     }
   ]

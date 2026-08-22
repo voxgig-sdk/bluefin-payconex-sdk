@@ -115,16 +115,20 @@
         "fields" (vs/jt
           (vs/jm
             "name" "enabled"
+            "short" "Whether the schedule is enabled or disabled"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "periodDate"
+            "short" "The date that should be used for calculating when a token should be sent to card_sync"
             "type" "`$STRING`")
           (vs/jm
             "name" "periodId"
             "req" true
+            "short" "How often a specified action should happen."
             "type" "`$STRING`")
           (vs/jm
             "name" "responseFormat"
+            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
             "type" "`$STRING`")
           (vs/jm
             "name" "tokens"
@@ -183,6 +187,7 @@
           (vs/jm
             "name" "createdAt"
             "req" true
+            "short" "When this record was created"
             "type" "`$STRING`")
           (vs/jm
             "name" "enabled"
@@ -190,30 +195,37 @@
               "list" (vs/jm
                 "req" true
                 "type" "`$BOOLEAN`"))
+            "short" "Whether the schedule is enabled or disabled"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "expiry"
+            "short" "The card expiration of the record"
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
             "req" true
+            "short" "The ID of this record"
             "type" "`$STRING`")
           (vs/jm
             "name" "mostRecentUpdate"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "periodDate"
+            "short" "The date that should be used for calculating when a token should be sent to card_sync"
             "type" "`$STRING`")
           (vs/jm
             "name" "periodId"
             "req" true
+            "short" "How often a specified action should happen."
             "type" "`$STRING`")
           (vs/jm
             "name" "responseFormat"
+            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
             "type" "`$STRING`")
           (vs/jm
             "name" "token"
             "req" true
+            "short" "The token that can be used to fetch the real PAN to be updated"
             "type" "`$STRING`")
           (vs/jm
             "name" "tokens"
@@ -226,10 +238,12 @@
           (vs/jm
             "name" "type"
             "req" true
+            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
             "type" "`$STRING`")
           (vs/jm
             "name" "updatedAt"
             "req" true
+            "short" "When this record was updated"
             "type" "`$STRING`"))
         "name" "account_updater_schedule_with_result"
         "op" (vs/jm
@@ -352,30 +366,38 @@
         "fields" (vs/jt
           (vs/jm
             "name" "createdAt"
+            "short" "When this schedule was created"
             "type" "`$STRING`")
           (vs/jm
             "name" "enabled"
+            "short" "Whether this schedule is enabled or not"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "id"
+            "short" "The ID of the schedule"
             "type" "`$STRING`")
           (vs/jm
             "name" "periodDate"
+            "short" "The date that should be used to calculate when a schedule should run"
             "type" "`$STRING`")
           (vs/jm
             "name" "periodId"
+            "short" "How often a specified action should happen."
             "type" "`$STRING`")
           (vs/jm
             "name" "records"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "responseFormat"
+            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
             "type" "`$STRING`")
           (vs/jm
             "name" "templateRef"
+            "short" "The ShieldConex template reference"
             "type" "`$STRING`")
           (vs/jm
             "name" "updatedAt"
+            "short" "When this record was last updated"
             "type" "`$STRING`"))
         "name" "account_updater_subscription_with_result"
         "op" (vs/jm
@@ -598,36 +620,47 @@
         "fields" (vs/jt
           (vs/jm
             "name" "accountUpdaterScheduleRecordId"
+            "short" "The Account Updater Schedule record associated with this update"
             "type" "`$STRING`")
           (vs/jm
             "name" "format"
+            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
+            "short" "The ID of this specific update"
             "type" "`$STRING`")
           (vs/jm
             "name" "newExpiry"
+            "short" "The new expiry that was fetched from the Account Updater"
             "type" "`$STRING`")
           (vs/jm
             "name" "newToken"
+            "short" "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)"
             "type" "`$STRING`")
           (vs/jm
             "name" "oldExpiry"
+            "short" "The old expiry from before the update happened"
             "type" "`$STRING`")
           (vs/jm
             "name" "oldToken"
+            "short" "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)"
             "type" "`$STRING`")
           (vs/jm
             "name" "recurringSchedules"
+            "short" "The list of PayConex recurring schedules associated with this update"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "status"
+            "short" "The status that was returned for a specific update request from the AccountUpdater Service."
             "type" "`$STRING`")
           (vs/jm
             "name" "updateId"
+            "short" "The ID linking updates together"
             "type" "`$STRING`")
           (vs/jm
             "name" "updatedAt"
+            "short" "The time that the record was updated at"
             "type" "`$STRING`"))
         "name" "account_updater_update"
         "op" (vs/jm
@@ -685,15 +718,19 @@
             "type" "`$ARRAY`")
           (vs/jm
             "name" "enabled"
+            "short" "Indicates if the key is enabled."
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "expiresAt"
+            "short" "Timestamp at which point this API Key will expire."
             "type" "`$STRING`")
           (vs/jm
             "name" "expiresIn"
+            "short" "How long this key should live for."
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
+            "short" "The ID of this APIKey"
             "type" "`$STRING`")
           (vs/jm
             "name" "label"
@@ -701,6 +738,7 @@
               "create" (vs/jm
                 "req" true
                 "type" "`$STRING`"))
+            "short" "A word or short phrase that describes an API Key."
             "type" "`$STRING`")
           (vs/jm
             "name" "methods"
@@ -714,6 +752,7 @@
             "type" "`$ARRAY`")
           (vs/jm
             "name" "secret"
+            "short" "Secret Key."
             "type" "`$STRING`"))
         "name" "api_key"
         "op" (vs/jm
@@ -938,6 +977,7 @@
           (vs/jm
             "name" "domains"
             "req" true
+            "short" "The list of domains registered with ApplePay"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "merchantUrl"
@@ -945,13 +985,16 @@
               "create" (vs/jm
                 "type" "`$STRING`"))
             "req" true
+            "short" "The Merchant URL"
             "type" "`$STRING`")
           (vs/jm
             "name" "partnerMerchantName"
+            "short" "The display name of the merchant"
             "type" "`$STRING`")
           (vs/jm
             "name" "payconexAccountId"
             "req" true
+            "short" "The Account ID of the account that made the request"
             "type" "`$STRING`"))
         "name" "apple_pay_merchant_detail"
         "op" (vs/jm
@@ -1027,40 +1070,52 @@
         "fields" (vs/jt
           (vs/jm
             "name" "displayName"
+            "short" "The name that will be printed on the button"
             "type" "`$STRING`")
           (vs/jm
             "name" "display_name"
+            "short" "The name to be displayed on the payment sheet"
             "type" "`$STRING`")
           (vs/jm
             "name" "domainName"
+            "short" "The domain that requested the payment session"
             "type" "`$STRING`")
           (vs/jm
             "name" "epochTimestamp"
+            "short" "The timestamp for when the session was requested"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "expiresAt"
+            "short" "When the session expires"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "merchantIdentifier"
+            "short" "The Base64 representation of the merhchant identifier"
             "type" "`$STRING`")
           (vs/jm
             "name" "merchantSessionIdentifier"
+            "short" "The identifier for the current session"
             "type" "`$STRING`")
           (vs/jm
             "name" "nonce"
+            "short" "A unique nonce"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "operationalAnalyticsIdentifier"
+            "short" "Identifier for Apple Analytics"
             "type" "`$STRING`")
           (vs/jm
             "name" "referrer"
             "req" true
+            "short" "The domain that the button will be loaded on"
             "type" "`$STRING`")
           (vs/jm
             "name" "retries"
+            "short" "The number of retries"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "signature"
+            "short" "The signature returned by Apple"
             "type" "`$STRING`"))
         "name" "apple_pay_session"
         "op" (vs/jm
@@ -1104,15 +1159,19 @@
         "fields" (vs/jt
           (vs/jm
             "name" "city"
+            "short" "City for the dynamic descriptor"
             "type" "`$STRING`")
           (vs/jm
             "name" "descriptor"
+            "short" "Descriptor content"
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
+            "short" "The Alphanumeric ID of the dynamic descriptor"
             "type" "`$STRING`")
           (vs/jm
             "name" "name"
+            "short" "Name of the dynamic descriptor"
             "type" "`$STRING`")
           (vs/jm
             "name" "state"
@@ -1336,6 +1395,7 @@
         "fields" (vs/jt
           (vs/jm
             "name" "amount"
+            "short" "The amount that the payment iFrame is for"
             "type" "`$STRING`")
           (vs/jm
             "name" "currency"
@@ -1345,19 +1405,23 @@
             "type" "`$OBJECT`")
           (vs/jm
             "name" "initializeTransaction"
+            "short" "Make a tranaction init in the background"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "label"
             "req" true
+            "short" "A word or short phrase that describes the iframe instance."
             "type" "`$STRING`")
           (vs/jm
             "name" "language"
             "type" "`$STRING`")
           (vs/jm
             "name" "reference"
+            "short" "Merchant reference."
             "type" "`$STRING`")
           (vs/jm
             "name" "timeout"
+            "short" "timeout in seconds"
             "type" "`$NUMBER`")
           (vs/jm
             "name" "tokens"
@@ -1488,6 +1552,7 @@
               "update" (vs/jm
                 "type" "`$ARRAY`"))
             "req" true
+            "short" "Only load the iframe if the parent page's domain matches one of the values."
             "type" "`$ARRAY`")
           (vs/jm
             "name" "allowedPaymentMethods"
@@ -1503,6 +1568,7 @@
             "type" "`$OBJECT`")
           (vs/jm
             "name" "clickToPaySettings"
+            "short" "Settings for Click to Pay"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "currency"
@@ -1518,12 +1584,15 @@
               "update" (vs/jm
                 "type" "`$STRING`"))
             "req" true
+            "short" "A word or short phrase that describes the iframe instance."
             "type" "`$STRING`")
           (vs/jm
             "name" "language"
+            "short" "The language to render the payment form in"
             "type" "`$STRING`")
           (vs/jm
             "name" "timeout"
+            "short" "timeout in seconds"
             "type" "`$NUMBER`"))
         "name" "iframe"
         "op" (vs/jm
@@ -1749,18 +1818,23 @@
         "fields" (vs/jt
           (vs/jm
             "name" "category"
+            "short" "Scoped category"
             "type" "`$STRING`")
           (vs/jm
             "name" "description"
+            "short" "A short description for the scope"
             "type" "`$STRING`")
           (vs/jm
             "name" "enabled"
+            "short" "Indicates if the scope is enabled."
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "level"
+            "short" "The scopes level."
             "type" "`$INTEGER`")
           (vs/jm
             "name" "scope"
+            "short" "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…"
             "type" "`$STRING`"))
         "name" "list_api_key_scopes_entry"
         "op" (vs/jm
@@ -1855,9 +1929,11 @@
             "type" "`$OBJECT`")
           (vs/jm
             "name" "responseCode"
+            "short" "Response code"
             "type" "`$STRING`")
           (vs/jm
             "name" "responseMessage"
+            "short" "Response Message"
             "type" "`$STRING`")
           (vs/jm
             "name" "shipping"
@@ -1871,6 +1947,7 @@
             "type" "`$OBJECT`")
           (vs/jm
             "name" "transactionID"
+            "short" "3D Secure Id"
             "type" "`$STRING`"))
         "name" "three_d_secure_auth"
         "op" (vs/jm
@@ -1926,9 +2003,11 @@
         "fields" (vs/jt
           (vs/jm
             "name" "acsResultUrl"
+            "short" "acs result checker url"
             "type" "`$STRING`")
           (vs/jm
             "name" "acsUrl"
+            "short" "acs url"
             "type" "`$STRING`")
           (vs/jm
             "name" "cvv"
@@ -1936,6 +2015,7 @@
           (vs/jm
             "name" "expiry"
             "req" true
+            "short" "The expiration date of the card"
             "type" "`$STRING`")
           (vs/jm
             "name" "pan"
@@ -1943,18 +2023,23 @@
             "type" "`$STRING`")
           (vs/jm
             "name" "paymentDetailsReference"
+            "short" "This is a reference to your payment details, separate to your Bluefin Payment token reference"
             "type" "`$STRING`")
           (vs/jm
             "name" "serverTransactionID"
+            "short" "server transaction id"
             "type" "`$STRING`")
           (vs/jm
             "name" "status"
+            "short" "3DS Internal status"
             "type" "`$STRING`")
           (vs/jm
             "name" "threeDSecureData"
+            "short" "Acs method base 64 encoded url and token"
             "type" "`$STRING`")
           (vs/jm
             "name" "threeDSecureId"
+            "short" "3DSecure transaction id"
             "type" "`$STRING`"))
         "name" "three_d_secure_browser_init"
         "op" (vs/jm
@@ -2005,15 +2090,18 @@
             "type" "`$OBJECT`")
           (vs/jm
             "name" "serverTransactionID"
+            "short" "server transaction id"
             "type" "`$STRING`")
           (vs/jm
             "name" "status"
+            "short" "3DS Internal status"
             "type" "`$STRING`")
           (vs/jm
             "name" "threeDSecure"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "threeDSecureId"
+            "short" "3DSecure transaction id"
             "type" "`$STRING`"))
         "name" "three_d_secure_status"
         "op" (vs/jm
@@ -2077,6 +2165,7 @@
             "type" "`$OBJECT`")
           (vs/jm
             "name" "card"
+            "short" "Details about the card used for the transaction"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "customer"
@@ -2086,6 +2175,7 @@
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
+            "short" "Transaction id."
             "type" "`$STRING`")
           (vs/jm
             "name" "items"
@@ -2109,6 +2199,7 @@
           (vs/jm
             "name" "status"
             "req" true
+            "short" "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???"
             "type" "`$STRING`")
           (vs/jm
             "name" "timestamp"
@@ -2219,6 +2310,7 @@
           (vs/jm
             "name" "url"
             "req" true
+            "short" "Where we should sent a notification about updates"
             "type" "`$STRING`"))
         "name" "webhook"
         "op" (vs/jm

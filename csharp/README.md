@@ -300,10 +300,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `enabled` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` |  |
 
 Operations: Create.
@@ -315,18 +315,18 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 | Field | Description |
 | --- | --- |
 | `cards` |  |
-| `createdAt` |  |
-| `enabled` |  |
-| `expiry` |  |
-| `id` |  |
+| `createdAt` | When this record was created |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `expiry` | The card expiration of the record |
+| `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
-| `token` |  |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` |  |
-| `type` |  |
-| `updatedAt` |  |
+| `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | When this record was updated |
 
 Operations: Create, List.
 
@@ -336,15 +336,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `createdAt` |  |
-| `enabled` |  |
-| `id` |  |
-| `periodDate` |  |
-| `periodId` |  |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
 | `records` |  |
-| `responseFormat` |  |
-| `templateRef` |  |
-| `updatedAt` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
 
 Operations: Create, Load, Update.
 
@@ -354,17 +354,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `accountUpdaterScheduleRecordId` |  |
-| `format` |  |
-| `id` |  |
-| `newExpiry` |  |
-| `newToken` |  |
-| `oldExpiry` |  |
-| `oldToken` |  |
-| `recurringSchedules` |  |
-| `status` |  |
-| `updateId` |  |
-| `updatedAt` |  |
+| `accountUpdaterScheduleRecordId` | The Account Updater Schedule record associated with this update |
+| `format` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | The ID of this specific update |
+| `newExpiry` | The new expiry that was fetched from the Account Updater |
+| `newToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | The old expiry from before the update happened |
+| `oldToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | The list of PayConex recurring schedules associated with this update |
+| `status` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | The ID linking updates together |
+| `updatedAt` | The time that the record was updated at |
 
 Operations: Load.
 
@@ -375,14 +375,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | Field | Description |
 | --- | --- |
 | `accounts` |  |
-| `enabled` |  |
-| `expiresAt` |  |
-| `expiresIn` |  |
-| `id` |  |
-| `label` |  |
+| `enabled` | Indicates if the key is enabled. |
+| `expiresAt` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | How long this key should live for. |
+| `id` | The ID of this APIKey |
+| `label` | A word or short phrase that describes an API Key. |
 | `methods` |  |
 | `scopes` |  |
-| `secret` |  |
+| `secret` | Secret Key. |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -392,10 +392,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domains` |  |
-| `merchantUrl` |  |
-| `partnerMerchantName` |  |
-| `payconexAccountId` |  |
+| `domains` | The list of domains registered with ApplePay |
+| `merchantUrl` | The Merchant URL |
+| `partnerMerchantName` | The display name of the merchant |
+| `payconexAccountId` | The Account ID of the account that made the request |
 
 Operations: Create, List.
 
@@ -405,18 +405,18 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
-| `displayName` |  |
-| `display_name` |  |
-| `domainName` |  |
-| `epochTimestamp` |  |
-| `expiresAt` |  |
-| `merchantIdentifier` |  |
-| `merchantSessionIdentifier` |  |
-| `nonce` |  |
-| `operationalAnalyticsIdentifier` |  |
-| `referrer` |  |
-| `retries` |  |
-| `signature` |  |
+| `displayName` | The name that will be printed on the button |
+| `display_name` | The name to be displayed on the payment sheet |
+| `domainName` | The domain that requested the payment session |
+| `epochTimestamp` | The timestamp for when the session was requested |
+| `expiresAt` | When the session expires |
+| `merchantIdentifier` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | The identifier for the current session |
+| `nonce` | A unique nonce |
+| `operationalAnalyticsIdentifier` | Identifier for Apple Analytics |
+| `referrer` | The domain that the button will be loaded on |
+| `retries` | The number of retries |
+| `signature` | The signature returned by Apple |
 
 Operations: Create.
 
@@ -426,10 +426,10 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 
 | Field | Description |
 | --- | --- |
-| `city` |  |
-| `descriptor` |  |
-| `id` |  |
-| `name` |  |
+| `city` | City for the dynamic descriptor |
+| `descriptor` | Descriptor content |
+| `id` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | Name of the dynamic descriptor |
 | `state` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -440,14 +440,14 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amount` | The amount that the payment iFrame is for |
 | `currency` |  |
 | `customer` |  |
-| `initializeTransaction` |  |
-| `label` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
 | `language` |  |
-| `reference` |  |
-| `timeout` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
 | `tokens` |  |
 
 Operations: Create.
@@ -468,15 +468,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | Field | Description |
 | --- | --- |
 | `achSettings` |  |
-| `allowedParentDomains` |  |
+| `allowedParentDomains` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` |  |
 | `cardSettings` |  |
-| `clickToPaySettings` |  |
+| `clickToPaySettings` | Settings for Click to Pay |
 | `currency` |  |
 | `id` |  |
-| `label` |  |
-| `language` |  |
-| `timeout` |  |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` | The language to render the payment form in |
+| `timeout` | timeout in seconds |
 
 Operations: Create, List, Load, Update.
 
@@ -502,11 +502,11 @@ API path: `/api/v4/accounts/{accountId}/payments/init`
 
 | Field | Description |
 | --- | --- |
-| `category` |  |
-| `description` |  |
-| `enabled` |  |
-| `level` |  |
-| `scope` |  |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 Operations: List.
 
@@ -530,12 +530,12 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `customer` |  |
 | `form` |  |
 | `purchase` |  |
-| `responseCode` |  |
-| `responseMessage` |  |
+| `responseCode` | Response code |
+| `responseMessage` | Response Message |
 | `shipping` |  |
 | `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
-| `transactionID` |  |
+| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -545,16 +545,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acsResultUrl` |  |
-| `acsUrl` |  |
+| `acsResultUrl` | acs result checker url |
+| `acsUrl` | acs url |
 | `cvv` |  |
-| `expiry` |  |
+| `expiry` | The expiration date of the card |
 | `pan` |  |
-| `paymentDetailsReference` |  |
-| `serverTransactionID` |  |
-| `status` |  |
-| `threeDSecureData` |  |
-| `threeDSecureId` |  |
+| `paymentDetailsReference` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
+| `threeDSecureData` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Create.
 
@@ -566,10 +566,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `serverTransactionID` |  |
-| `status` |  |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
 | `threeDSecure` |  |
-| `threeDSecureId` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Load.
 
@@ -581,16 +581,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | --- | --- |
 | `amounts` |  |
 | `auth` |  |
-| `card` |  |
+| `card` | Details about the card used for the transaction |
 | `customer` |  |
 | `description` |  |
-| `id` |  |
+| `id` | Transaction id. |
 | `items` |  |
 | `level2` |  |
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` |  |
+| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` |  |
 | `trace` |  |
 
@@ -604,7 +604,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | --- | --- |
 | `event` |  |
 | `id` |  |
-| `url` |  |
+| `url` | Where we should sent a notification about updates |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -640,10 +640,10 @@ Create an instance: `var accountUpdaterSchedule = client.AccountUpdaterSchedule(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` |  |
-| `periodDate` | `string` |  |
-| `periodId` | `string` |  |
-| `responseFormat` | `string` |  |
+| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `string` | How often a specified action should happen. |
+| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `List<object?>` |  |
 
 #### Example: Create
@@ -674,18 +674,18 @@ Create an instance: `var accountUpdaterScheduleWithResult = client.AccountUpdate
 | Field | Type | Description |
 | --- | --- | --- |
 | `cards` | `List<object?>` |  |
-| `createdAt` | `string` |  |
-| `enabled` | `bool` |  |
-| `expiry` | `string` |  |
-| `id` | `string` |  |
+| `createdAt` | `string` | When this record was created |
+| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `expiry` | `string` | The card expiration of the record |
+| `id` | `string` | The ID of this record |
 | `mostRecentUpdate` | `Dictionary<string, object?>` |  |
-| `periodDate` | `string` |  |
-| `periodId` | `string` |  |
-| `responseFormat` | `string` |  |
-| `token` | `string` |  |
+| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `string` | How often a specified action should happen. |
+| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `string` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `List<object?>` |  |
-| `type` | `string` |  |
-| `updatedAt` | `string` |  |
+| `type` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `string` | When this record was updated |
 
 #### Example: List
 
@@ -727,15 +727,15 @@ Create an instance: `var accountUpdaterSubscriptionWithResult = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `createdAt` | `string` |  |
-| `enabled` | `bool` |  |
-| `id` | `string` |  |
-| `periodDate` | `string` |  |
-| `periodId` | `string` |  |
+| `createdAt` | `string` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `string` | The ID of the schedule |
+| `periodDate` | `string` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | How often a specified action should happen. |
 | `records` | `List<object?>` |  |
-| `responseFormat` | `string` |  |
-| `templateRef` | `string` |  |
-| `updatedAt` | `string` |  |
+| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | The ShieldConex template reference |
+| `updatedAt` | `string` | When this record was last updated |
 
 #### Example: Load
 
@@ -768,17 +768,17 @@ Create an instance: `var accountUpdaterUpdate = client.AccountUpdaterUpdate();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `string` |  |
-| `format` | `string` |  |
-| `id` | `string` |  |
-| `newExpiry` | `string` |  |
-| `newToken` | `string` |  |
-| `oldExpiry` | `string` |  |
-| `oldToken` | `string` |  |
-| `recurringSchedules` | `List<object?>` |  |
-| `status` | `string` |  |
-| `updateId` | `string` |  |
-| `updatedAt` | `string` |  |
+| `accountUpdaterScheduleRecordId` | `string` | The Account Updater Schedule record associated with this update |
+| `format` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `string` | The ID of this specific update |
+| `newExpiry` | `string` | The new expiry that was fetched from the Account Updater |
+| `newToken` | `string` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `string` | The old expiry from before the update happened |
+| `oldToken` | `string` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `List<object?>` | The list of PayConex recurring schedules associated with this update |
+| `status` | `string` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `string` | The ID linking updates together |
+| `updatedAt` | `string` | The time that the record was updated at |
 
 #### Example: Load
 
@@ -806,14 +806,14 @@ Create an instance: `var apiKey = client.ApiKey();`
 | Field | Type | Description |
 | --- | --- | --- |
 | `accounts` | `List<object?>` |  |
-| `enabled` | `bool` |  |
-| `expiresAt` | `string` |  |
-| `expiresIn` | `string` |  |
-| `id` | `string` |  |
-| `label` | `string` |  |
+| `enabled` | `bool` | Indicates if the key is enabled. |
+| `expiresAt` | `string` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `string` | How long this key should live for. |
+| `id` | `string` | The ID of this APIKey |
+| `label` | `string` | A word or short phrase that describes an API Key. |
 | `methods` | `List<object?>` |  |
 | `scopes` | `List<object?>` |  |
-| `secret` | `string` |  |
+| `secret` | `string` | Secret Key. |
 
 #### Example: Load
 
@@ -852,10 +852,10 @@ Create an instance: `var applePayMerchantDetail = client.ApplePayMerchantDetail(
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domains` | `List<object?>` |  |
-| `merchantUrl` | `string` |  |
-| `partnerMerchantName` | `string` |  |
-| `payconexAccountId` | `string` |  |
+| `domains` | `List<object?>` | The list of domains registered with ApplePay |
+| `merchantUrl` | `string` | The Merchant URL |
+| `partnerMerchantName` | `string` | The display name of the merchant |
+| `payconexAccountId` | `string` | The Account ID of the account that made the request |
 
 #### Example: List
 
@@ -890,18 +890,18 @@ Create an instance: `var applePaySession = client.ApplePaySession();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `displayName` | `string` |  |
-| `display_name` | `string` |  |
-| `domainName` | `string` |  |
-| `epochTimestamp` | `long` |  |
-| `expiresAt` | `long` |  |
-| `merchantIdentifier` | `string` |  |
-| `merchantSessionIdentifier` | `string` |  |
-| `nonce` | `long` |  |
-| `operationalAnalyticsIdentifier` | `string` |  |
-| `referrer` | `string` |  |
-| `retries` | `long` |  |
-| `signature` | `string` |  |
+| `displayName` | `string` | The name that will be printed on the button |
+| `display_name` | `string` | The name to be displayed on the payment sheet |
+| `domainName` | `string` | The domain that requested the payment session |
+| `epochTimestamp` | `long` | The timestamp for when the session was requested |
+| `expiresAt` | `long` | When the session expires |
+| `merchantIdentifier` | `string` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `string` | The identifier for the current session |
+| `nonce` | `long` | A unique nonce |
+| `operationalAnalyticsIdentifier` | `string` | Identifier for Apple Analytics |
+| `referrer` | `string` | The domain that the button will be loaded on |
+| `retries` | `long` | The number of retries |
+| `signature` | `string` | The signature returned by Apple |
 
 #### Example: Create
 
@@ -932,10 +932,10 @@ Create an instance: `var dynamicDescriptor = client.DynamicDescriptor();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `city` | `string` |  |
-| `descriptor` | `string` |  |
-| `id` | `string` |  |
-| `name` | `string` |  |
+| `city` | `string` | City for the dynamic descriptor |
+| `descriptor` | `string` | Descriptor content |
+| `id` | `string` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `string` | Name of the dynamic descriptor |
 | `state` | `string` |  |
 
 #### Example: Load
@@ -974,14 +974,14 @@ Create an instance: `var iFrameCreateInstance = client.IFrameCreateInstance();`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `string` |  |
+| `amount` | `string` | The amount that the payment iFrame is for |
 | `currency` | `string` |  |
 | `customer` | `Dictionary<string, object?>` |  |
-| `initializeTransaction` | `bool` |  |
-| `label` | `string` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `string` | A word or short phrase that describes the iframe instance. |
 | `language` | `string` |  |
-| `reference` | `string` |  |
-| `timeout` | `double` |  |
+| `reference` | `string` | Merchant reference. |
+| `timeout` | `double` | timeout in seconds |
 | `tokens` | `List<object?>` |  |
 
 #### Example: Create
@@ -1031,15 +1031,15 @@ Create an instance: `var iframe = client.Iframe();`
 | Field | Type | Description |
 | --- | --- | --- |
 | `achSettings` | `Dictionary<string, object?>` |  |
-| `allowedParentDomains` | `List<object?>` |  |
+| `allowedParentDomains` | `List<object?>` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `List<object?>` |  |
 | `cardSettings` | `Dictionary<string, object?>` |  |
-| `clickToPaySettings` | `Dictionary<string, object?>` |  |
+| `clickToPaySettings` | `Dictionary<string, object?>` | Settings for Click to Pay |
 | `currency` | `string` |  |
 | `id` | `string` |  |
-| `label` | `string` |  |
-| `language` | `string` |  |
-| `timeout` | `double` |  |
+| `label` | `string` | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | The language to render the payment form in |
+| `timeout` | `double` | timeout in seconds |
 
 #### Example: Load
 
@@ -1113,11 +1113,11 @@ Create an instance: `var listApiKeyScopesEntry = client.ListApiKeyScopesEntry();
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `category` | `string` |  |
-| `description` | `string` |  |
-| `enabled` | `bool` |  |
-| `level` | `long` |  |
-| `scope` | `string` |  |
+| `category` | `string` | Scoped category |
+| `description` | `string` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `long` | The scopes level. |
+| `scope` | `string` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 #### Example: List
 
@@ -1156,12 +1156,12 @@ Create an instance: `var threeDSecureAuth = client.ThreeDSecureAuth();`
 | `customer` | `Dictionary<string, object?>` |  |
 | `form` | `object?` |  |
 | `purchase` | `Dictionary<string, object?>` |  |
-| `responseCode` | `string` |  |
-| `responseMessage` | `string` |  |
+| `responseCode` | `string` | Response code |
+| `responseMessage` | `string` | Response Message |
 | `shipping` | `Dictionary<string, object?>` |  |
 | `threeDSecureChallengeIndicator` | `string` |  |
 | `trace` | `Dictionary<string, object?>` |  |
-| `transactionID` | `string` |  |
+| `transactionID` | `string` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1192,16 +1192,16 @@ Create an instance: `var threeDSecureBrowserInit = client.ThreeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `string` |  |
-| `acsUrl` | `string` |  |
+| `acsResultUrl` | `string` | acs result checker url |
+| `acsUrl` | `string` | acs url |
 | `cvv` | `string` |  |
-| `expiry` | `string` |  |
+| `expiry` | `string` | The expiration date of the card |
 | `pan` | `string` |  |
-| `paymentDetailsReference` | `string` |  |
-| `serverTransactionID` | `string` |  |
-| `status` | `string` |  |
-| `threeDSecureData` | `string` |  |
-| `threeDSecureId` | `string` |  |
+| `paymentDetailsReference` | `string` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `string` | server transaction id |
+| `status` | `string` | 3DS Internal status |
+| `threeDSecureData` | `string` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 
 #### Example: Create
 
@@ -1231,10 +1231,10 @@ Create an instance: `var threeDSecureStatus = client.ThreeDSecureStatus();`
 | --- | --- | --- |
 | `error` | `Dictionary<string, object?>` |  |
 | `info` | `Dictionary<string, object?>` |  |
-| `serverTransactionID` | `string` |  |
-| `status` | `string` |  |
+| `serverTransactionID` | `string` | server transaction id |
+| `status` | `string` | 3DS Internal status |
 | `threeDSecure` | `Dictionary<string, object?>` |  |
-| `threeDSecureId` | `string` |  |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 
 #### Example: Load
 
@@ -1260,16 +1260,16 @@ Create an instance: `var transactionDetail = client.TransactionDetail();`
 | --- | --- | --- |
 | `amounts` | `Dictionary<string, object?>` |  |
 | `auth` | `Dictionary<string, object?>` |  |
-| `card` | `Dictionary<string, object?>` |  |
+| `card` | `Dictionary<string, object?>` | Details about the card used for the transaction |
 | `customer` | `Dictionary<string, object?>` |  |
 | `description` | `string` |  |
-| `id` | `string` |  |
+| `id` | `string` | Transaction id. |
 | `items` | `List<object?>` |  |
 | `level2` | `Dictionary<string, object?>` |  |
 | `level3` | `Dictionary<string, object?>` |  |
 | `overrides` | `Dictionary<string, object?>` |  |
 | `shippingAddress` | `Dictionary<string, object?>` |  |
-| `status` | `string` |  |
+| `status` | `string` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `string` |  |
 | `trace` | `Dictionary<string, object?>` |  |
 
@@ -1300,7 +1300,7 @@ Create an instance: `var webhook = client.Webhook();`
 | --- | --- | --- |
 | `event` | `string` |  |
 | `id` | `string` |  |
-| `url` | `string` |  |
+| `url` | `string` | Where we should sent a notification about updates |
 
 #### Example: Load
 

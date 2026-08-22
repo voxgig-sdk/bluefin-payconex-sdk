@@ -27,7 +27,7 @@ public class AccountUpdaterSubscriptionWithResultDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = 120615523104;
+            pathParams["account_id"] = 120615523104L;
             pathParams["subscription_id"] = "css_42ffe2fd59e74d719970f1c966430323";
         }
         else

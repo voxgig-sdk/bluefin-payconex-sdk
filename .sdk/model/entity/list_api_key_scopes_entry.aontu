@@ -8,26 +8,31 @@ main: kit: entity: list_api_key_scopes_entry: {
     {
       name: "category"
       req: false
+      short: "Scoped category"
       type: "`$STRING`"
     }
     {
       name: "description"
       req: false
+      short: "A short description for the scope"
       type: "`$STRING`"
     }
     {
       name: "enabled"
       req: false
+      short: "Indicates if the scope is enabled."
       type: "`$BOOLEAN`"
     }
     {
       name: "level"
       req: false
+      short: "The scopes level."
       type: "`$INTEGER`"
     }
     {
       name: "scope"
       req: false
+      short: "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…"
       type: "`$STRING`"
     }
   ]

@@ -12,6 +12,9 @@ public static class SdkConfig
             ["main"] = new Dictionary<string, object?>
             {
                 ["name"] = "BluefinPayconex",
+                ["slug"] = "bluefin-payconex",
+                ["version"] = "0.0.1",
+                ["target"] = "csharp",
             },
             ["feature"] = new Dictionary<string, object?>
             {
@@ -80,7 +83,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -89,7 +92,7 @@ public static class SdkConfig
                                             },
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "record_id",
                                                 ["orig"] = "record_id",
@@ -98,7 +101,7 @@ public static class SdkConfig
                                             },
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "subscription_id",
                                                 ["orig"] = "subscription_id",
@@ -154,7 +157,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -163,7 +166,7 @@ public static class SdkConfig
                                             },
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "subscription_id",
                                                 ["orig"] = "subscription_id",
@@ -235,22 +238,26 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
+                            ["short"] = "Whether the schedule is enabled or disabled",
                             ["type"] = "`$BOOLEAN`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodDate",
+                            ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodId",
                             ["req"] = true,
+                            ["short"] = "How often a specified action should happen.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseFormat",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -353,6 +360,7 @@ public static class SdkConfig
                         {
                             ["name"] = "createdAt",
                             ["req"] = true,
+                            ["short"] = "When this record was created",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -366,17 +374,20 @@ public static class SdkConfig
                                     ["type"] = "`$BOOLEAN`",
                                 },
                             },
+                            ["short"] = "Whether the schedule is enabled or disabled",
                             ["type"] = "`$BOOLEAN`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiry",
+                            ["short"] = "The card expiration of the record",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
                             ["req"] = true,
+                            ["short"] = "The ID of this record",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -387,23 +398,27 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodDate",
+                            ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodId",
                             ["req"] = true,
+                            ["short"] = "How often a specified action should happen.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseFormat",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "token",
                             ["req"] = true,
+                            ["short"] = "The token that can be used to fetch the real PAN to be updated",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -422,12 +437,14 @@ public static class SdkConfig
                         {
                             ["name"] = "type",
                             ["req"] = true,
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "updatedAt",
                             ["req"] = true,
+                            ["short"] = "When this record was updated",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -556,7 +573,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -636,26 +653,31 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "createdAt",
+                            ["short"] = "When this schedule was created",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
+                            ["short"] = "Whether this schedule is enabled or not",
                             ["type"] = "`$BOOLEAN`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
+                            ["short"] = "The ID of the schedule",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodDate",
+                            ["short"] = "The date that should be used to calculate when a schedule should run",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodId",
+                            ["short"] = "How often a specified action should happen.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -666,16 +688,19 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseFormat",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "templateRef",
+                            ["short"] = "The ShieldConex template reference",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "updatedAt",
+                            ["short"] = "When this record was last updated",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -696,7 +721,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -758,7 +783,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -820,7 +845,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -890,7 +915,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -959,7 +984,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -1034,56 +1059,67 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "accountUpdaterScheduleRecordId",
+                            ["short"] = "The Account Updater Schedule record associated with this update",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "format",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
+                            ["short"] = "The ID of this specific update",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "newExpiry",
+                            ["short"] = "The new expiry that was fetched from the Account Updater",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "newToken",
+                            ["short"] = "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "oldExpiry",
+                            ["short"] = "The old expiry from before the update happened",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "oldToken",
+                            ["short"] = "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "recurringSchedules",
+                            ["short"] = "The list of PayConex recurring schedules associated with this update",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "status",
+                            ["short"] = "The status that was returned for a specific update request from the AccountUpdater Service.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "updateId",
+                            ["short"] = "The ID linking updates together",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "updatedAt",
+                            ["short"] = "The time that the record was updated at",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -1104,7 +1140,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
@@ -1113,7 +1149,7 @@ public static class SdkConfig
                                             },
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "id",
                                                 ["orig"] = "update_id",
@@ -1183,21 +1219,25 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
+                            ["short"] = "Indicates if the key is enabled.",
                             ["type"] = "`$BOOLEAN`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiresAt",
+                            ["short"] = "Timestamp at which point this API Key will expire.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiresIn",
+                            ["short"] = "How long this key should live for.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
+                            ["short"] = "The ID of this APIKey",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -1211,6 +1251,7 @@ public static class SdkConfig
                                     ["type"] = "`$STRING`",
                                 },
                             },
+                            ["short"] = "A word or short phrase that describes an API Key.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -1234,6 +1275,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "secret",
+                            ["short"] = "Secret Key.",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -1310,7 +1352,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -1396,7 +1438,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -1464,7 +1506,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -1532,7 +1574,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -1606,6 +1648,7 @@ public static class SdkConfig
                         {
                             ["name"] = "domains",
                             ["req"] = true,
+                            ["short"] = "The list of domains registered with ApplePay",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
@@ -1619,17 +1662,20 @@ public static class SdkConfig
                                 },
                             },
                             ["req"] = true,
+                            ["short"] = "The Merchant URL",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "partnerMerchantName",
+                            ["short"] = "The display name of the merchant",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "payconexAccountId",
                             ["req"] = true,
+                            ["short"] = "The Account ID of the account that made the request",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -1767,62 +1813,74 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "displayName",
+                            ["short"] = "The name that will be printed on the button",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "display_name",
+                            ["short"] = "The name to be displayed on the payment sheet",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "domainName",
+                            ["short"] = "The domain that requested the payment session",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "epochTimestamp",
+                            ["short"] = "The timestamp for when the session was requested",
                             ["type"] = "`$INTEGER`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiresAt",
+                            ["short"] = "When the session expires",
                             ["type"] = "`$INTEGER`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "merchantIdentifier",
+                            ["short"] = "The Base64 representation of the merhchant identifier",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "merchantSessionIdentifier",
+                            ["short"] = "The identifier for the current session",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "nonce",
+                            ["short"] = "A unique nonce",
                             ["type"] = "`$INTEGER`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "operationalAnalyticsIdentifier",
+                            ["short"] = "Identifier for Apple Analytics",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "referrer",
                             ["req"] = true,
+                            ["short"] = "The domain that the button will be loaded on",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "retries",
+                            ["short"] = "The number of retries",
                             ["type"] = "`$INTEGER`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "signature",
+                            ["short"] = "The signature returned by Apple",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -1904,21 +1962,25 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "city",
+                            ["short"] = "City for the dynamic descriptor",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "descriptor",
+                            ["short"] = "Descriptor content",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
+                            ["short"] = "The Alphanumeric ID of the dynamic descriptor",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "name",
+                            ["short"] = "Name of the dynamic descriptor",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -1944,7 +2006,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2000,7 +2062,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2086,7 +2148,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2153,7 +2215,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2220,7 +2282,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 180000027666,
+                                                ["example"] = 180000027666L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2292,6 +2354,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "amount",
+                            ["short"] = "The amount that the payment iFrame is for",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -2307,12 +2370,14 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "initializeTransaction",
+                            ["short"] = "Make a tranaction init in the background",
                             ["type"] = "`$BOOLEAN`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "label",
                             ["req"] = true,
+                            ["short"] = "A word or short phrase that describes the iframe instance.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -2323,11 +2388,13 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "reference",
+                            ["short"] = "Merchant reference.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "timeout",
+                            ["short"] = "timeout in seconds",
                             ["type"] = "`$NUMBER`",
                         },
                         new Dictionary<string, object?>
@@ -2353,7 +2420,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2442,7 +2509,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2546,6 +2613,7 @@ public static class SdkConfig
                                 },
                             },
                             ["req"] = true,
+                            ["short"] = "Only load the iframe if the parent page's domain matches one of the values.",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
@@ -2573,6 +2641,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "clickToPaySettings",
+                            ["short"] = "Settings for Click to Pay",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
@@ -2600,16 +2669,19 @@ public static class SdkConfig
                                 },
                             },
                             ["req"] = true,
+                            ["short"] = "A word or short phrase that describes the iframe instance.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "language",
+                            ["short"] = "The language to render the payment form in",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "timeout",
+                            ["short"] = "timeout in seconds",
                             ["type"] = "`$NUMBER`",
                         },
                     },
@@ -2742,7 +2814,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -2810,7 +2882,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -3001,26 +3073,31 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "category",
+                            ["short"] = "Scoped category",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "description",
+                            ["short"] = "A short description for the scope",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
+                            ["short"] = "Indicates if the scope is enabled.",
                             ["type"] = "`$BOOLEAN`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "level",
+                            ["short"] = "The scopes level.",
                             ["type"] = "`$INTEGER`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "scope",
+                            ["short"] = "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -3080,7 +3157,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -3181,11 +3258,13 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseCode",
+                            ["short"] = "Response code",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseMessage",
+                            ["short"] = "Response Message",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -3207,6 +3286,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "transactionID",
+                            ["short"] = "3D Secure Id",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -3302,11 +3382,13 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "acsResultUrl",
+                            ["short"] = "acs result checker url",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "acsUrl",
+                            ["short"] = "acs url",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -3318,6 +3400,7 @@ public static class SdkConfig
                         {
                             ["name"] = "expiry",
                             ["req"] = true,
+                            ["short"] = "The expiration date of the card",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -3329,26 +3412,31 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "paymentDetailsReference",
+                            ["short"] = "This is a reference to your payment details, separate to your Bluefin Payment token reference",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "serverTransactionID",
+                            ["short"] = "server transaction id",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "status",
+                            ["short"] = "3DS Internal status",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecureData",
+                            ["short"] = "Acs method base 64 encoded url and token",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecureId",
+                            ["short"] = "3DSecure transaction id",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -3441,11 +3529,13 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "serverTransactionID",
+                            ["short"] = "server transaction id",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "status",
+                            ["short"] = "3DS Internal status",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -3456,6 +3546,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecureId",
+                            ["short"] = "3DSecure transaction id",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -3563,6 +3654,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "card",
+                            ["short"] = "Details about the card used for the transaction",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
@@ -3578,6 +3670,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
+                            ["short"] = "Transaction id.",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -3617,6 +3710,7 @@ public static class SdkConfig
                         {
                             ["name"] = "status",
                             ["req"] = true,
+                            ["short"] = "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
@@ -3801,6 +3895,7 @@ public static class SdkConfig
                         {
                             ["name"] = "url",
                             ["req"] = true,
+                            ["short"] = "Where we should sent a notification about updates",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -3933,7 +4028,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -4001,7 +4096,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -4069,7 +4164,7 @@ public static class SdkConfig
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104,
+                                                ["example"] = 120615523104L,
                                                 ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
@@ -4137,6 +4232,18 @@ public static class SdkConfig
                 },
             },
         };
+    }
+
+    private static readonly Lazy<Dictionary<string, object?>> SharedConfigVal =
+        new(MakeConfig);
+
+    // The process-wide config, built once on first use.
+    //
+    // The returned dictionary is SHARED: treat it as read-only. Callers that
+    // need to mutate should use MakeConfig, which always returns a fresh copy.
+    public static Dictionary<string, object?> SharedConfig()
+    {
+        return SharedConfigVal.Value;
     }
 
     public static Feature.BaseFeature MakeFeature(string name)
