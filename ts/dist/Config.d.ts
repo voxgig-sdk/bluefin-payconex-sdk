@@ -1,0 +1,2024 @@
+import { BaseFeature } from './feature/base/BaseFeature';
+declare class Config {
+    makeFeature(this: any, fn: string): BaseFeature;
+    hasFeature(this: any, fn: string): boolean;
+    main: {
+        name: string;
+        slug: string;
+        version: string;
+        target: string;
+    };
+    feature: {
+        test: {
+            options: {
+                active: boolean;
+            };
+        };
+    };
+    options: {
+        base: string;
+        auth: {
+            prefix: string;
+        };
+        headers: {
+            "content-type": string;
+        };
+        entity: {
+            account_updater: {};
+            account_updater_schedule: {};
+            account_updater_schedule_with_result: {};
+            account_updater_subscription_with_result: {};
+            account_updater_update: {};
+            api_key: {};
+            apple_pay_merchant_detail: {};
+            apple_pay_session: {};
+            dynamic_descriptor: {};
+            i_frame_create_instance: {};
+            i_frame_instance: {};
+            iframe: {};
+            init: {};
+            list_api_key_scopes_entry: {};
+            payment_iframe: {};
+            three_d_secure_auth: {};
+            three_d_secure_browser_init: {};
+            three_d_secure_status: {};
+            transaction_detail: {};
+            webhook: {};
+        };
+    };
+    entity: {
+        account_updater: {
+            fields: never[];
+            name: string;
+            op: {
+                remove: {
+                    input: string;
+                    name: string;
+                    points: ({
+                        args: {
+                            params: {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                recordId: string;
+                                subscriptionId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    } | {
+                        args: {
+                            params: {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                subscriptionId: string;
+                                recordId?: undefined;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    })[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        account_updater_schedule: {
+            fields: ({
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+                union?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+                union?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                type: string;
+                union: {
+                    branches: number;
+                    count: number;
+                    depth: number;
+                };
+                short?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        account_updater_schedule_with_result: {
+            fields: ({
+                name: string;
+                req: boolean;
+                type: string;
+                short?: undefined;
+                op?: undefined;
+                union?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+                op?: undefined;
+                union?: undefined;
+            } | {
+                name: string;
+                op: {
+                    list: {
+                        req: boolean;
+                        type: string;
+                    };
+                };
+                short: string;
+                type: string;
+                req?: undefined;
+                union?: undefined;
+            } | {
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+                op?: undefined;
+                union?: undefined;
+            } | {
+                name: string;
+                type: string;
+                req?: undefined;
+                short?: undefined;
+                op?: undefined;
+                union?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                type: string;
+                union: {
+                    branches: number;
+                    count: number;
+                    depth: number;
+                };
+                short?: undefined;
+                op?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                scheduleId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        account_updater_subscription_with_result: {
+            fields: ({
+                name: string;
+                short: string;
+                type: string;
+            } | {
+                name: string;
+                type: string;
+                short?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                subscriptionId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                subscriptionId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                update: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                subscriptionId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        account_updater_update: {
+            fields: {
+                name: string;
+                short: string;
+                type: string;
+            }[];
+            name: string;
+            op: {
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                updateId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        api_key: {
+            fields: ({
+                name: string;
+                type: string;
+                short?: undefined;
+                op?: undefined;
+            } | {
+                name: string;
+                short: string;
+                type: string;
+                op?: undefined;
+            } | {
+                name: string;
+                op: {
+                    create: {
+                        req: boolean;
+                        type: string;
+                    };
+                };
+                short: string;
+                type: string;
+            } | {
+                name: string;
+                op: {
+                    create: {
+                        req: boolean;
+                        type: string;
+                    };
+                };
+                type: string;
+                short?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                            query: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                resourceId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                remove: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                resourceId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                update: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                resourceId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        apple_pay_merchant_detail: {
+            fields: ({
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+                op?: undefined;
+            } | {
+                name: string;
+                op: {
+                    create: {
+                        type: string;
+                    };
+                };
+                req: boolean;
+                short: string;
+                type: string;
+            } | {
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+                op?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        apple_pay_session: {
+            fields: ({
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        dynamic_descriptor: {
+            fields: ({
+                name: string;
+                short: string;
+                type: string;
+            } | {
+                name: string;
+                type: string;
+                short?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                            query: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                remove: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                update: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        i_frame_create_instance: {
+            fields: ({
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+            } | {
+                name: string;
+                type: string;
+                short?: undefined;
+                req?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                iframeId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        i_frame_instance: {
+            fields: never[];
+            name: string;
+            op: {
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                iframeId: string;
+                                iframeInstanceId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        iframe: {
+            fields: ({
+                name: string;
+                type: string;
+                op?: undefined;
+                req?: undefined;
+                short?: undefined;
+            } | {
+                name: string;
+                op: {
+                    list: {
+                        type: string;
+                    };
+                    update: {
+                        type: string;
+                    };
+                };
+                req: boolean;
+                short: string;
+                type: string;
+            } | {
+                name: string;
+                op: {
+                    list: {
+                        type: string;
+                    };
+                    update: {
+                        type: string;
+                    };
+                };
+                req: boolean;
+                type: string;
+                short?: undefined;
+            } | {
+                name: string;
+                short: string;
+                type: string;
+                op?: undefined;
+                req?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                iframeId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                update: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                iframeId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        init: {
+            fields: ({
+                name: string;
+                type: string;
+                req?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                type: string;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        list_api_key_scopes_entry: {
+            fields: {
+                name: string;
+                short: string;
+                type: string;
+            }[];
+            name: string;
+            op: {
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {};
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        select: {};
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: never[];
+            };
+        };
+        payment_iframe: {
+            fields: never[];
+            name: string;
+            op: {
+                remove: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                iframeId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        three_d_secure_auth: {
+            fields: ({
+                name: string;
+                req: boolean;
+                type: string;
+                short?: undefined;
+            } | {
+                name: string;
+                type: string;
+                req?: undefined;
+                short?: undefined;
+            } | {
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                resourceId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        three_d_secure_browser_init: {
+            fields: ({
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+            } | {
+                name: string;
+                type: string;
+                short?: undefined;
+                req?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+            } | {
+                name: string;
+                req: boolean;
+                type: string;
+                short?: undefined;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        three_d_secure_status: {
+            fields: ({
+                name: string;
+                type: string;
+                short?: undefined;
+            } | {
+                name: string;
+                short: string;
+                type: string;
+            })[];
+            name: string;
+            op: {
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                resourceId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        transaction_detail: {
+            fields: ({
+                name: string;
+                req: boolean;
+                type: string;
+                short?: undefined;
+                op?: undefined;
+            } | {
+                name: string;
+                short: string;
+                type: string;
+                req?: undefined;
+                op?: undefined;
+            } | {
+                name: string;
+                type: string;
+                req?: undefined;
+                short?: undefined;
+                op?: undefined;
+            } | {
+                name: string;
+                op: {
+                    update: {
+                        type: string;
+                    };
+                };
+                req: boolean;
+                type: string;
+                short?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+                op?: undefined;
+            })[];
+            name: string;
+            op: {
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                transactionId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                update: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                transactionId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        webhook: {
+            fields: ({
+                name: string;
+                req: boolean;
+                type: string;
+                short?: undefined;
+            } | {
+                name: string;
+                type: string;
+                req?: undefined;
+                short?: undefined;
+            } | {
+                name: string;
+                req: boolean;
+                short: string;
+                type: string;
+            })[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                webhookID: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                remove: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                webhookID: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+                update: {
+                    input: string;
+                    name: string;
+                    points: {
+                        args: {
+                            params: ({
+                                example: number;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            } | {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            })[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                webhookID: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+    };
+}
+declare const config: Config;
+export { config };
