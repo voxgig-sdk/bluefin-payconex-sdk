@@ -211,7 +211,12 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("periodDate", (Str "`reqdata.period_date`"));
+                    ("periodId", (Str "`reqdata.period_id`"));
+                    ("responseFormat", (Str "`reqdata.response_format`"));
+                    ("tokens", (Str "`reqdata.token`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
@@ -318,7 +323,12 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("cards", (Str "`reqdata.card`"));
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("periodDate", (Str "`reqdata.period_date`"));
+                    ("periodId", (Str "`reqdata.period_id`"));
+                    ("responseFormat", (Str "`reqdata.response_format`")) ]));
                   ("res", (Str "`body`")) ])) ]);
               (jo [
                 ("args", (jo [
@@ -348,7 +358,12 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("periodDate", (Str "`reqdata.period_date`"));
+                    ("periodId", (Str "`reqdata.period_id`"));
+                    ("responseFormat", (Str "`reqdata.response_format`"));
+                    ("tokens", (Str "`reqdata.token`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
@@ -393,7 +408,7 @@ let make_config () : value =
                     (Str "schedule_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body.records`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -648,7 +663,11 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "subscription_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("periodDate", (Str "`reqdata.period_date`"));
+                    ("periodId", (Str "`reqdata.period_id`"));
+                    ("responseFormat", (Str "`reqdata.response_format`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
@@ -825,7 +844,14 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("accounts", (Str "`reqdata.account`"));
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("expiresAt", (Str "`reqdata.expires_at`"));
+                    ("expiresIn", (Str "`reqdata.expires_in`"));
+                    ("label", (Str "`reqdata.label`"));
+                    ("methods", (Str "`reqdata.method`"));
+                    ("scopes", (Str "`reqdata.scope`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
@@ -1005,7 +1031,14 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("accounts", (Str "`reqdata.account`"));
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("expiresAt", (Str "`reqdata.expires_at`"));
+                    ("expiresIn", (Str "`reqdata.expires_in`"));
+                    ("label", (Str "`reqdata.label`"));
+                    ("methods", (Str "`reqdata.method`"));
+                    ("scopes", (Str "`reqdata.scope`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
@@ -1100,7 +1133,7 @@ let make_config () : value =
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body.domains`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1509,7 +1542,16 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "payment_iframe_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("amount", (Str "`reqdata.amount`"));
+                    ("currency", (Str "`reqdata.currency`"));
+                    ("customer", (Str "`reqdata.customer`"));
+                    ("initializeTransaction", (Str "`reqdata.initialize_transaction`"));
+                    ("label", (Str "`reqdata.label`"));
+                    ("language", (Str "`reqdata.language`"));
+                    ("reference", (Str "`reqdata.reference`"));
+                    ("timeout", (Str "`reqdata.timeout`"));
+                    ("tokens", (Str "`reqdata.token`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
@@ -1665,7 +1707,16 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("achSettings", (Str "`reqdata.ach_setting`"));
+                    ("allowedParentDomains", (Str "`reqdata.allowed_parent_domain`"));
+                    ("allowedPaymentMethods", (Str "`reqdata.allowed_payment_method`"));
+                    ("cardSettings", (Str "`reqdata.card_setting`"));
+                    ("clickToPaySettings", (Str "`reqdata.click_to_pay_setting`"));
+                    ("currency", (Str "`reqdata.currency`"));
+                    ("label", (Str "`reqdata.label`"));
+                    ("language", (Str "`reqdata.language`"));
+                    ("timeout", (Str "`reqdata.timeout`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
@@ -1781,7 +1832,16 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "iframe_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("achSettings", (Str "`reqdata.ach_setting`"));
+                    ("allowedParentDomains", (Str "`reqdata.allowed_parent_domain`"));
+                    ("allowedPaymentMethods", (Str "`reqdata.allowed_payment_method`"));
+                    ("cardSettings", (Str "`reqdata.card_setting`"));
+                    ("clickToPaySettings", (Str "`reqdata.click_to_pay_setting`"));
+                    ("currency", (Str "`reqdata.currency`"));
+                    ("label", (Str "`reqdata.label`"));
+                    ("language", (Str "`reqdata.language`"));
+                    ("timeout", (Str "`reqdata.timeout`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
@@ -2031,8 +2091,15 @@ let make_config () : value =
                     (Str "3_d_id");
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("req", (jo [
+                    ("browser", (Str "`reqdata.browser`"));
+                    ("card", (Str "`reqdata.card`"));
+                    ("customer", (Str "`reqdata.customer`"));
+                    ("purchase", (Str "`reqdata.purchase`"));
+                    ("shipping", (Str "`reqdata.shipping`"));
+                    ("threeDSecureChallengeIndicator", (Str "`reqdata.three_d_secure_challenge_indicator`"));
+                    ("trace", (Str "`reqdata.trace`")) ]));
+                  ("res", (Str "`body.challenge`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2113,7 +2180,10 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (jo [
+                    ("cvv", (Str "`reqdata.cvv`"));
+                    ("expiry", (Str "`reqdata.expiry`"));
+                    ("pan", (Str "`reqdata.pan`")) ]));
                   ("res", (Str "`body`")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [

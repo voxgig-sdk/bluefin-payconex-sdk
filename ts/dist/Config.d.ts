@@ -172,7 +172,13 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                enabled: string;
+                                periodDate: string;
+                                periodId: string;
+                                responseFormat: string;
+                                tokens: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -240,7 +246,7 @@ declare class Config {
                 create: {
                     input: string;
                     name: string;
-                    points: {
+                    points: ({
                         args: {
                             params: {
                                 example: string;
@@ -264,10 +270,51 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                cards: string;
+                                enabled: string;
+                                periodDate: string;
+                                periodId: string;
+                                responseFormat: string;
+                                tokens?: undefined;
+                            };
                             res: string;
                         };
-                    }[];
+                    } | {
+                        args: {
+                            params: {
+                                example: string;
+                                kind: string;
+                                name: string;
+                                orig: string;
+                                reqd: boolean;
+                                type: string;
+                            }[];
+                        };
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        transform: {
+                            req: {
+                                enabled: string;
+                                periodDate: string;
+                                periodId: string;
+                                responseFormat: string;
+                                tokens: string;
+                                cards?: undefined;
+                            };
+                            res: string;
+                        };
+                    })[];
                 };
                 list: {
                     input: string;
@@ -441,7 +488,12 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                enabled: string;
+                                periodDate: string;
+                                periodId: string;
+                                responseFormat: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -558,7 +610,15 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                accounts: string;
+                                enabled: string;
+                                expiresAt: string;
+                                expiresIn: string;
+                                label: string;
+                                methods: string;
+                                scopes: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -723,7 +783,15 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                accounts: string;
+                                enabled: string;
+                                expiresAt: string;
+                                expiresIn: string;
+                                label: string;
+                                methods: string;
+                                scopes: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -1141,7 +1209,17 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                amount: string;
+                                currency: string;
+                                customer: string;
+                                initializeTransaction: string;
+                                label: string;
+                                language: string;
+                                reference: string;
+                                timeout: string;
+                                tokens: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -1270,7 +1348,17 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                achSettings: string;
+                                allowedParentDomains: string;
+                                allowedPaymentMethods: string;
+                                cardSettings: string;
+                                clickToPaySettings: string;
+                                currency: string;
+                                label: string;
+                                language: string;
+                                timeout: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -1382,7 +1470,17 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                achSettings: string;
+                                allowedParentDomains: string;
+                                allowedPaymentMethods: string;
+                                cardSettings: string;
+                                clickToPaySettings: string;
+                                currency: string;
+                                label: string;
+                                language: string;
+                                timeout: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -1566,7 +1664,15 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                browser: string;
+                                card: string;
+                                customer: string;
+                                purchase: string;
+                                shipping: string;
+                                threeDSecureChallengeIndicator: string;
+                                trace: string;
+                            };
                             res: string;
                         };
                     }[];
@@ -1627,7 +1733,11 @@ declare class Config {
                             exist: string[];
                         };
                         transform: {
-                            req: string;
+                            req: {
+                                cvv: string;
+                                expiry: string;
+                                pan: string;
+                            };
                             res: string;
                         };
                     }[];

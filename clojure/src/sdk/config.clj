@@ -172,7 +172,12 @@
                   "exist" (vs/jt
                     "account_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "enabled" "`reqdata.enabled`"
+                    "periodDate" "`reqdata.period_date`"
+                    "periodId" "`reqdata.period_id`"
+                    "responseFormat" "`reqdata.response_format`"
+                    "tokens" "`reqdata.token`")
                   "res" "`body`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
@@ -279,7 +284,12 @@
                   "exist" (vs/jt
                     "account_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "cards" "`reqdata.card`"
+                    "enabled" "`reqdata.enabled`"
+                    "periodDate" "`reqdata.period_date`"
+                    "periodId" "`reqdata.period_id`"
+                    "responseFormat" "`reqdata.response_format`")
                   "res" "`body`"))
               (vs/jm
                 "args" (vs/jm
@@ -309,7 +319,12 @@
                   "exist" (vs/jt
                     "account_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "enabled" "`reqdata.enabled`"
+                    "periodDate" "`reqdata.period_date`"
+                    "periodId" "`reqdata.period_id`"
+                    "responseFormat" "`reqdata.response_format`"
+                    "tokens" "`reqdata.token`")
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
@@ -354,7 +369,7 @@
                     "schedule_id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
-                  "res" "`body`")))))
+                  "res" "`body.records`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
@@ -609,7 +624,11 @@
                     "account_id"
                     "subscription_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "enabled" "`reqdata.enabled`"
+                    "periodDate" "`reqdata.period_date`"
+                    "periodId" "`reqdata.period_id`"
+                    "responseFormat" "`reqdata.response_format`")
                   "res" "`body`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
@@ -786,7 +805,14 @@
                   "exist" (vs/jt
                     "account_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "accounts" "`reqdata.account`"
+                    "enabled" "`reqdata.enabled`"
+                    "expiresAt" "`reqdata.expires_at`"
+                    "expiresIn" "`reqdata.expires_in`"
+                    "label" "`reqdata.label`"
+                    "methods" "`reqdata.method`"
+                    "scopes" "`reqdata.scope`")
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
@@ -966,7 +992,14 @@
                     "account_id"
                     "id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "accounts" "`reqdata.account`"
+                    "enabled" "`reqdata.enabled`"
+                    "expiresAt" "`reqdata.expires_at`"
+                    "expiresIn" "`reqdata.expires_in`"
+                    "label" "`reqdata.label`"
+                    "methods" "`reqdata.method`"
+                    "scopes" "`reqdata.scope`")
                   "res" "`body`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
@@ -1061,7 +1094,7 @@
                     "account_id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
-                  "res" "`body`")))))
+                  "res" "`body.domains`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
@@ -1470,7 +1503,16 @@
                     "account_id"
                     "payment_iframe_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "amount" "`reqdata.amount`"
+                    "currency" "`reqdata.currency`"
+                    "customer" "`reqdata.customer`"
+                    "initializeTransaction" "`reqdata.initialize_transaction`"
+                    "label" "`reqdata.label`"
+                    "language" "`reqdata.language`"
+                    "reference" "`reqdata.reference`"
+                    "timeout" "`reqdata.timeout`"
+                    "tokens" "`reqdata.token`")
                   "res" "`body`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
@@ -1626,7 +1668,16 @@
                   "exist" (vs/jt
                     "account_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "achSettings" "`reqdata.ach_setting`"
+                    "allowedParentDomains" "`reqdata.allowed_parent_domain`"
+                    "allowedPaymentMethods" "`reqdata.allowed_payment_method`"
+                    "cardSettings" "`reqdata.card_setting`"
+                    "clickToPaySettings" "`reqdata.click_to_pay_setting`"
+                    "currency" "`reqdata.currency`"
+                    "label" "`reqdata.label`"
+                    "language" "`reqdata.language`"
+                    "timeout" "`reqdata.timeout`")
                   "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
@@ -1742,7 +1793,16 @@
                     "account_id"
                     "iframe_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "achSettings" "`reqdata.ach_setting`"
+                    "allowedParentDomains" "`reqdata.allowed_parent_domain`"
+                    "allowedPaymentMethods" "`reqdata.allowed_payment_method`"
+                    "cardSettings" "`reqdata.card_setting`"
+                    "clickToPaySettings" "`reqdata.click_to_pay_setting`"
+                    "currency" "`reqdata.currency`"
+                    "label" "`reqdata.label`"
+                    "language" "`reqdata.language`"
+                    "timeout" "`reqdata.timeout`")
                   "res" "`body`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
@@ -1992,8 +2052,15 @@
                     "3_d_id"
                     "account_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`")))))
+                  "req" (vs/jm
+                    "browser" "`reqdata.browser`"
+                    "card" "`reqdata.card`"
+                    "customer" "`reqdata.customer`"
+                    "purchase" "`reqdata.purchase`"
+                    "shipping" "`reqdata.shipping`"
+                    "threeDSecureChallengeIndicator" "`reqdata.three_d_secure_challenge_indicator`"
+                    "trace" "`reqdata.trace`")
+                  "res" "`body.challenge`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
@@ -2074,7 +2141,10 @@
                   "exist" (vs/jt
                     "account_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" (vs/jm
+                    "cvv" "`reqdata.cvv`"
+                    "expiry" "`reqdata.expiry`"
+                    "pan" "`reqdata.pan`")
                   "res" "`body`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt

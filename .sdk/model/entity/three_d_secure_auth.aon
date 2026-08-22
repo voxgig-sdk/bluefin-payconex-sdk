@@ -1,0 +1,145 @@
+# Entity: three_d_secure_auth
+
+main: kit: entity: three_d_secure_auth: {
+
+  alias: field: {}
+
+  fields: [
+    {
+      name: "browser"
+      req: true
+      type: "`$OBJECT`"
+    }
+    {
+      name: "card"
+      req: true
+      type: "`$OBJECT`"
+    }
+    {
+      name: "customer"
+      req: false
+      type: "`$OBJECT`"
+    }
+    {
+      name: "form"
+      req: false
+      type: "`$ANY`"
+    }
+    {
+      name: "purchase"
+      req: true
+      type: "`$OBJECT`"
+    }
+    {
+      name: "responseCode"
+      req: false
+      short: "Response code"
+      type: "`$STRING`"
+    }
+    {
+      name: "responseMessage"
+      req: false
+      short: "Response Message"
+      type: "`$STRING`"
+    }
+    {
+      name: "shipping"
+      req: true
+      type: "`$OBJECT`"
+    }
+    {
+      name: "threeDSecureChallengeIndicator"
+      req: false
+      type: "`$STRING`"
+    }
+    {
+      name: "trace"
+      req: false
+      type: "`$OBJECT`"
+    }
+    {
+      name: "transactionID"
+      req: false
+      short: "3D Secure Id"
+      type: "`$STRING`"
+    }
+  ]
+
+  name: "three_d_secure_auth"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          args: {
+            params: [
+              {
+                example: "tds_23d0e53de3c64e94887116da65abc8ce"
+                kind: "param"
+                name: "3_d_id"
+                orig: "resource_id"
+                reqd: true
+                type: "`$STRING`"
+              }
+              {
+                example: "120615523104"
+                kind: "param"
+                name: "account_id"
+                orig: "account_id"
+                reqd: true
+                type: "`$STRING`"
+              }
+            ]
+          }
+          method: "POST"
+          orig: "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate"
+          parts: [
+            "api"
+            "v4"
+            "accounts"
+            "{account_id}"
+            "3DS"
+            "{3_d_id}"
+            "browser-authenticate"
+          ]
+          rename: {
+            param: {
+              accountId: "account_id"
+              resourceId: "3_d_id"
+            }
+          }
+          select: {
+            exist: [
+              "3_d_id"
+              "account_id"
+            ]
+          }
+          transform: {
+            req: {
+              browser: "`reqdata.browser`"
+              card: "`reqdata.card`"
+              customer: "`reqdata.customer`"
+              purchase: "`reqdata.purchase`"
+              shipping: "`reqdata.shipping`"
+              threeDSecureChallengeIndicator: "`reqdata.three_d_secure_challenge_indicator`"
+              trace: "`reqdata.trace`"
+            }
+            res: "`body.challenge`"
+          }
+        }
+      ]
+    }
+  }
+
+  relations: {
+    ancestors: [
+      [
+        "account"
+        "3_d"
+      ]
+    ]
+  }
+
+
+
+}

@@ -26,7 +26,7 @@ class Config {
   final Map<String, dynamic> main = <String, dynamic>{
     'name': 'BluefinPayconex',
         'slug': 'bluefin-payconex',
-    'version': '0.0.1',
+    'version': '0.1.1',
     'target': 'dart',
 
   };
@@ -291,7 +291,13 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'enabled': '`reqdata.enabled`',
+                  'periodDate': '`reqdata.period_date`',
+                  'periodId': '`reqdata.period_id`',
+                  'responseFormat': '`reqdata.response_format`',
+                  'tokens': '`reqdata.token`',
+                },
                 'res': '`body`',
               },
             },
@@ -432,7 +438,13 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'cards': '`reqdata.card`',
+                  'enabled': '`reqdata.enabled`',
+                  'periodDate': '`reqdata.period_date`',
+                  'periodId': '`reqdata.period_id`',
+                  'responseFormat': '`reqdata.response_format`',
+                },
                 'res': '`body`',
               },
             },
@@ -472,7 +484,13 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'enabled': '`reqdata.enabled`',
+                  'periodDate': '`reqdata.period_date`',
+                  'periodId': '`reqdata.period_id`',
+                  'responseFormat': '`reqdata.response_format`',
+                  'tokens': '`reqdata.token`',
+                },
                 'res': '`body`',
               },
             },
@@ -530,7 +548,7 @@ class Config {
               },
               'transform': <String, dynamic>{
                 'req': '`reqdata`',
-                'res': '`body`',
+                'res': '`body.records`',
               },
             },
           ],
@@ -862,7 +880,12 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'enabled': '`reqdata.enabled`',
+                  'periodDate': '`reqdata.period_date`',
+                  'periodId': '`reqdata.period_id`',
+                  'responseFormat': '`reqdata.response_format`',
+                },
                 'res': '`body`',
               },
             },
@@ -1100,7 +1123,15 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'accounts': '`reqdata.account`',
+                  'enabled': '`reqdata.enabled`',
+                  'expiresAt': '`reqdata.expires_at`',
+                  'expiresIn': '`reqdata.expires_in`',
+                  'label': '`reqdata.label`',
+                  'methods': '`reqdata.method`',
+                  'scopes': '`reqdata.scope`',
+                },
                 'res': '`body`',
               },
             },
@@ -1335,7 +1366,15 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'accounts': '`reqdata.account`',
+                  'enabled': '`reqdata.enabled`',
+                  'expiresAt': '`reqdata.expires_at`',
+                  'expiresIn': '`reqdata.expires_in`',
+                  'label': '`reqdata.label`',
+                  'methods': '`reqdata.method`',
+                  'scopes': '`reqdata.scope`',
+                },
                 'res': '`body`',
               },
             },
@@ -1466,7 +1505,7 @@ class Config {
               },
               'transform': <String, dynamic>{
                 'req': '`reqdata`',
-                'res': '`body`',
+                'res': '`body.domains`',
               },
             },
           ],
@@ -2011,7 +2050,17 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'amount': '`reqdata.amount`',
+                  'currency': '`reqdata.currency`',
+                  'customer': '`reqdata.customer`',
+                  'initializeTransaction': '`reqdata.initialize_transaction`',
+                  'label': '`reqdata.label`',
+                  'language': '`reqdata.language`',
+                  'reference': '`reqdata.reference`',
+                  'timeout': '`reqdata.timeout`',
+                  'tokens': '`reqdata.token`',
+                },
                 'res': '`body`',
               },
             },
@@ -2223,7 +2272,17 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'achSettings': '`reqdata.ach_setting`',
+                  'allowedParentDomains': '`reqdata.allowed_parent_domain`',
+                  'allowedPaymentMethods': '`reqdata.allowed_payment_method`',
+                  'cardSettings': '`reqdata.card_setting`',
+                  'clickToPaySettings': '`reqdata.click_to_pay_setting`',
+                  'currency': '`reqdata.currency`',
+                  'label': '`reqdata.label`',
+                  'language': '`reqdata.language`',
+                  'timeout': '`reqdata.timeout`',
+                },
                 'res': '`body`',
               },
             },
@@ -2377,7 +2436,17 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'achSettings': '`reqdata.ach_setting`',
+                  'allowedParentDomains': '`reqdata.allowed_parent_domain`',
+                  'allowedPaymentMethods': '`reqdata.allowed_payment_method`',
+                  'cardSettings': '`reqdata.card_setting`',
+                  'clickToPaySettings': '`reqdata.click_to_pay_setting`',
+                  'currency': '`reqdata.currency`',
+                  'label': '`reqdata.label`',
+                  'language': '`reqdata.language`',
+                  'timeout': '`reqdata.timeout`',
+                },
                 'res': '`body`',
               },
             },
@@ -2715,8 +2784,16 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
+                'req': <String, dynamic>{
+                  'browser': '`reqdata.browser`',
+                  'card': '`reqdata.card`',
+                  'customer': '`reqdata.customer`',
+                  'purchase': '`reqdata.purchase`',
+                  'shipping': '`reqdata.shipping`',
+                  'threeDSecureChallengeIndicator': '`reqdata.three_d_secure_challenge_indicator`',
+                  'trace': '`reqdata.trace`',
+                },
+                'res': '`body.challenge`',
               },
             },
           ],
@@ -2825,7 +2902,11 @@ class Config {
                 ],
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': <String, dynamic>{
+                  'cvv': '`reqdata.cvv`',
+                  'expiry': '`reqdata.expiry`',
+                  'pan': '`reqdata.pan`',
+                },
                 'res': '`body`',
               },
             },

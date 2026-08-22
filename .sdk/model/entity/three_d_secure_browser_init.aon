@@ -1,0 +1,129 @@
+# Entity: three_d_secure_browser_init
+
+main: kit: entity: three_d_secure_browser_init: {
+
+  alias: field: {}
+
+  fields: [
+    {
+      name: "acsResultUrl"
+      req: false
+      short: "acs result checker url"
+      type: "`$STRING`"
+    }
+    {
+      name: "acsUrl"
+      req: false
+      short: "acs url"
+      type: "`$STRING`"
+    }
+    {
+      name: "cvv"
+      req: false
+      type: "`$STRING`"
+    }
+    {
+      name: "expiry"
+      req: true
+      short: "The expiration date of the card"
+      type: "`$STRING`"
+    }
+    {
+      name: "pan"
+      req: true
+      type: "`$STRING`"
+    }
+    {
+      name: "paymentDetailsReference"
+      req: false
+      short: "This is a reference to your payment details, separate to your Bluefin Payment token reference"
+      type: "`$STRING`"
+    }
+    {
+      name: "serverTransactionID"
+      req: false
+      short: "server transaction id"
+      type: "`$STRING`"
+    }
+    {
+      name: "status"
+      req: false
+      short: "3DS Internal status"
+      type: "`$STRING`"
+    }
+    {
+      name: "threeDSecureData"
+      req: false
+      short: "Acs method base 64 encoded url and token"
+      type: "`$STRING`"
+    }
+    {
+      name: "threeDSecureId"
+      req: false
+      short: "3DSecure transaction id"
+      type: "`$STRING`"
+    }
+  ]
+
+  name: "three_d_secure_browser_init"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          args: {
+            params: [
+              {
+                example: "120615523104"
+                kind: "param"
+                name: "account_id"
+                orig: "account_id"
+                reqd: true
+                type: "`$STRING`"
+              }
+            ]
+          }
+          method: "POST"
+          orig: "/api/v4/accounts/{accountId}/3DS/init-card-details"
+          parts: [
+            "api"
+            "v4"
+            "accounts"
+            "{account_id}"
+            "3DS"
+            "init-card-details"
+          ]
+          rename: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          select: {
+            exist: [
+              "account_id"
+            ]
+          }
+          transform: {
+            req: {
+              cvv: "`reqdata.cvv`"
+              expiry: "`reqdata.expiry`"
+              pan: "`reqdata.pan`"
+            }
+            res: "`body`"
+          }
+        }
+      ]
+    }
+  }
+
+  relations: {
+    ancestors: [
+      [
+        "account"
+      ]
+    ]
+  }
+
+
+
+}
