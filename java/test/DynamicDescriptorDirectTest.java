@@ -105,7 +105,7 @@ public class DynamicDescriptorDirectTest {
     Map<String, Object> params = new LinkedHashMap<>();
     Map<String, Object> query = new LinkedHashMap<>();
     if (setup.live) {
-      params.put("account_id", 180000027666);
+      params.put("account_id", 180000027666L);
       params.put("id", "ddesc_1669911404412ae74cd5eef8f463495d6b");
     }
     else {

@@ -42,7 +42,7 @@ public class IFrameInstanceDirectTest {
     Map<String, Object> params = new LinkedHashMap<>();
     Map<String, Object> query = new LinkedHashMap<>();
     if (setup.live) {
-      params.put("account_id", 120615523104);
+      params.put("account_id", 120615523104L);
       params.put("id", "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9");
       params.put("payment_iframe_id", "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9");
     }

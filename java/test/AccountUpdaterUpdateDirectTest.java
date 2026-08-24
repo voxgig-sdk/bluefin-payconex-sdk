@@ -42,8 +42,8 @@ public class AccountUpdaterUpdateDirectTest {
     Map<String, Object> params = new LinkedHashMap<>();
     Map<String, Object> query = new LinkedHashMap<>();
     if (setup.live) {
-      params.put("account_id", 120615523104);
-      params.put("id", 120615523104);
+      params.put("account_id", 120615523104L);
+      params.put("id", 120615523104L);
     }
     else {
       params.put("account_id", "direct01");

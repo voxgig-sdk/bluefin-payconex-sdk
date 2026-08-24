@@ -31,7 +31,7 @@ class TransactionDetailEntityTest {
     val setup = transactionDetailBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf("update", "load")) {
+    for (op in arrayOf<String>("update", "load")) {
       val reason = RunnerSupport.skipReason("entityOp", "transaction_detail.$op", mode)
       Assumptions.assumeTrue(
         reason == null,

@@ -99,7 +99,7 @@ test('stream', (t) async {
       final iframe_ref01_list = (await iframe_ref01_ent.list(iframe_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
-          (iframe_ref01_list as List).map((e) => e.data()).toList(),
+          iframe_ref01_list,
           {'id': iframe_ref01_data['id']})));
 
 

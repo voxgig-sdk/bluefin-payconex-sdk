@@ -21,7 +21,7 @@ BASIC_FLOW: {
   my $setup = three_d_secure_status_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op ('load') {
+  for my $_op (('load')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "three_d_secure_status." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {

@@ -21,7 +21,7 @@ BASIC_FLOW: {
   my $setup = iframe_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op ('create', 'list', 'update', 'load') {
+  for my $_op (('create', 'list', 'update', 'load')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "iframe." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {

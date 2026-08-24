@@ -99,7 +99,7 @@ test('stream', (t) async {
       final apple_pay_merchant_detail_ref01_list = (await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
-          (apple_pay_merchant_detail_ref01_list as List).map((e) => e.data()).toList(),
+          apple_pay_merchant_detail_ref01_list,
           {'id': apple_pay_merchant_detail_ref01_data['id']})));
 
 

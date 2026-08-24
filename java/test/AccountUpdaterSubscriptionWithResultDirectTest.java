@@ -42,7 +42,7 @@ public class AccountUpdaterSubscriptionWithResultDirectTest {
     Map<String, Object> params = new LinkedHashMap<>();
     Map<String, Object> query = new LinkedHashMap<>();
     if (setup.live) {
-      params.put("account_id", 120615523104);
+      params.put("account_id", 120615523104L);
       params.put("subscription_id", "css_42ffe2fd59e74d719970f1c966430323");
     }
     else {

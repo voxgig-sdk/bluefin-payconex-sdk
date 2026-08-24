@@ -21,7 +21,7 @@ BASIC_FLOW: {
   my $setup = api_key_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op ('create', 'list', 'update', 'load', 'remove') {
+  for my $_op (('create', 'list', 'update', 'load', 'remove')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "api_key." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {

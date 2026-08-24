@@ -105,7 +105,7 @@ public class IframeDirectTest {
     Map<String, Object> params = new LinkedHashMap<>();
     Map<String, Object> query = new LinkedHashMap<>();
     if (setup.live) {
-      params.put("account_id", 120615523104);
+      params.put("account_id", 120615523104L);
       params.put("iframe_id", "ifr_d193148ac2624de7b43a191682a8822f");
     }
     else {

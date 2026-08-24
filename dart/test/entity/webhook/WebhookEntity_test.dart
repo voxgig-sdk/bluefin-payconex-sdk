@@ -99,7 +99,7 @@ test('stream', (t) async {
       final webhook_ref01_list = (await webhook_ref01_ent.list(webhook_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
-          (webhook_ref01_list as List).map((e) => e.data()).toList(),
+          webhook_ref01_list,
           {'id': webhook_ref01_data['id']})));
 
 
@@ -139,7 +139,7 @@ test('stream', (t) async {
       final webhook_ref01_list_rt0 = (await webhook_ref01_ent.list(webhook_ref01_match_rt0)).map((e) => e.data()).toList();
 
       ok(isempty(select(
-          (webhook_ref01_list_rt0 as List).map((e) => e.data()).toList(),
+          webhook_ref01_list_rt0,
           {'id': webhook_ref01_data['id']})));
 
 

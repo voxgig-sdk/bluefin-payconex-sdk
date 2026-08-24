@@ -471,7 +471,7 @@ public struct ThreeDSecureAuth {
 
 /// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
 public struct ThreeDSecureAuthCreateData {
-  public var 3DId: String
+  public var _3DId: String
   public var accountId: String
   public var browser: VMap
   public var card: VMap
@@ -527,7 +527,7 @@ public struct ThreeDSecureStatus {
 
 /// ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.load.
 public struct ThreeDSecureStatusLoadMatch {
-  public var 3DId: String
+  public var _3DId: String
   public var accountId: String
 }
 

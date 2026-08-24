@@ -31,7 +31,7 @@ class IframeEntityTest {
     val setup = iframeBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf("create", "list", "update", "load")) {
+    for (op in arrayOf<String>("create", "list", "update", "load")) {
       val reason = RunnerSupport.skipReason("entityOp", "iframe.$op", mode)
       Assumptions.assumeTrue(
         reason == null,

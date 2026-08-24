@@ -521,7 +521,7 @@ pub struct ThreeDSecureAuth {
 /// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
 #[derive(Debug, Clone)]
 pub struct ThreeDSecureAuthCreateData {
-    pub 3_d_id: String,
+    pub _3_d_id: String,
     pub account_id: String,
     pub browser: std::collections::HashMap<String, Value>,
     pub card: std::collections::HashMap<String, Value>,
@@ -581,7 +581,7 @@ pub struct ThreeDSecureStatus {
 /// ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.load.
 #[derive(Debug, Clone)]
 pub struct ThreeDSecureStatusLoadMatch {
-    pub 3_d_id: String,
+    pub _3_d_id: String,
     pub account_id: String,
 }
 

@@ -99,7 +99,7 @@ test('stream', (t) async {
       final dynamic_descriptor_ref01_list = (await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
-          (dynamic_descriptor_ref01_list as List).map((e) => e.data()).toList(),
+          dynamic_descriptor_ref01_list,
           {'id': dynamic_descriptor_ref01_data['id']})));
 
 
@@ -139,7 +139,7 @@ test('stream', (t) async {
       final dynamic_descriptor_ref01_list_rt0 = (await dynamic_descriptor_ref01_ent.list(dynamic_descriptor_ref01_match_rt0)).map((e) => e.data()).toList();
 
       ok(isempty(select(
-          (dynamic_descriptor_ref01_list_rt0 as List).map((e) => e.data()).toList(),
+          dynamic_descriptor_ref01_list_rt0,
           {'id': dynamic_descriptor_ref01_data['id']})));
 
 

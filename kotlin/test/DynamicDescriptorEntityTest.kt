@@ -31,7 +31,7 @@ class DynamicDescriptorEntityTest {
     val setup = dynamicDescriptorBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf("create", "list", "update", "load", "remove")) {
+    for (op in arrayOf<String>("create", "list", "update", "load", "remove")) {
       val reason = RunnerSupport.skipReason("entityOp", "dynamic_descriptor.$op", mode)
       Assumptions.assumeTrue(
         reason == null,

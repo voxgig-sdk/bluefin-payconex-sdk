@@ -101,7 +101,7 @@ test('stream', (t) async {
       final account_updater_schedule_with_result_ref01_list = (await account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match)).map((e) => e.data()).toList();
 
       ok(!isempty(select(
-          (account_updater_schedule_with_result_ref01_list as List).map((e) => e.data()).toList(),
+          account_updater_schedule_with_result_ref01_list,
           {'id': account_updater_schedule_with_result_ref01_data['id']})));
 
 

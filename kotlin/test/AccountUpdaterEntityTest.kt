@@ -31,7 +31,7 @@ class AccountUpdaterEntityTest {
     val setup = accountUpdaterBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf()) {
+    for (op in arrayOf<String>()) {
       val reason = RunnerSupport.skipReason("entityOp", "account_updater.$op", mode)
       Assumptions.assumeTrue(
         reason == null,
