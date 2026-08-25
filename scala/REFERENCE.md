@@ -856,6 +856,12 @@ Return the entity name.
 val iFrameInstance = client.iFrameInstance(null)
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl) -> Object`
@@ -1092,6 +1098,12 @@ Return the entity name.
 ```scala
 val paymentIframe = client.paymentIframe(null)
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
 
 ### Operations
 

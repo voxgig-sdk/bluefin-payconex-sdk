@@ -444,6 +444,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -502,6 +503,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -1008,6 +1010,12 @@ Create an instance: `let i_frame_instance = Sdk_client.i_frame_instance client N
 | --- | --- |
 | `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` |  |
+
 #### Example: Load
 
 ```ocaml
@@ -1145,6 +1153,12 @@ Create an instance: `let payment_iframe = Sdk_client.payment_iframe client Noval
 | Method | Description |
 | --- | --- |
 | `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` |  |
 
 
 ### ThreeDSecureAuth

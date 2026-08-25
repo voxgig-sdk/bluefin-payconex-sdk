@@ -271,6 +271,7 @@
 ---@field tokens? table
 
 ---@class IFrameInstance
+---@field id? string
 
 ---@class IFrameInstanceLoadMatch
 ---@field account_id string
@@ -357,6 +358,7 @@
 ---@field scope? string
 
 ---@class PaymentIframe
+---@field id? string
 
 ---@class PaymentIframeRemoveMatch
 ---@field account_id string

@@ -72,9 +72,12 @@ const utility_1 = require("../../utility");
         const isempty = struct.isempty;
         const select = struct.select;
         let i_frame_instance_ref01_data = Object.values(setup.data.existing.i_frame_instance)[0];
-        // LOAD: skipped — no entity id field and load requires path params.
-        // Entity-var is declared here so later flow steps still compile.
+        // LOAD
         const i_frame_instance_ref01_ent = client.IFrameInstance();
+        const i_frame_instance_ref01_match_dt0 = {};
+        i_frame_instance_ref01_match_dt0.id = i_frame_instance_ref01_data.id;
+        const i_frame_instance_ref01_data_dt0 = (await i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0)).data();
+        (0, node_assert_1.default)(i_frame_instance_ref01_data_dt0.id === i_frame_instance_ref01_data.id);
     });
 });
 function basicSetup(extra) {

@@ -466,6 +466,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -524,6 +525,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -1022,6 +1024,12 @@ Create an instance: `Entity* i_frame_instance = bluefinpayconex_i_frame_instance
 | --- | --- |
 | `vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `char*` |  |
+
 #### Example: Load
 
 ```c
@@ -1155,6 +1163,12 @@ Create an instance: `Entity* payment_iframe = bluefinpayconex_payment_iframe(cli
 | Method | Description |
 | --- | --- |
 | `vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `char*` |  |
 
 
 ### ThreeDSecureAuth

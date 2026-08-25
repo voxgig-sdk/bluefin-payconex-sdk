@@ -437,6 +437,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -495,6 +496,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -977,6 +979,12 @@ Create an instance: `let i_frame_instance = client.i_frame_instance(Value::Noval
 | --- | --- |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String` |  |
+
 #### Example: Load
 
 ```rust
@@ -1104,6 +1112,12 @@ Create an instance: `let payment_iframe = client.payment_iframe(Value::Noval);`
 | Method | Description |
 | --- | --- |
 | `remove(reqmatch, ctrl)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String` |  |
 
 
 ### ThreeDSecureAuth

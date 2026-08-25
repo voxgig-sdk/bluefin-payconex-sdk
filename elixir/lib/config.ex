@@ -2051,7 +2051,12 @@ defmodule BluefinPayconex.Config do
           }
         },
         "i_frame_instance" => %{
-          "fields" => [],
+          "fields" => [
+            %{
+              "name" => "id",
+              "type" => "`$STRING`"
+            }
+          ],
           "name" => "i_frame_instance",
           "op" => %{
             "load" => %{
@@ -2585,7 +2590,12 @@ defmodule BluefinPayconex.Config do
           }
         },
         "payment_iframe" => %{
-          "fields" => [],
+          "fields" => [
+            %{
+              "name" => "id",
+              "type" => "`$STRING`"
+            }
+          ],
           "name" => "payment_iframe",
           "op" => %{
             "remove" => %{

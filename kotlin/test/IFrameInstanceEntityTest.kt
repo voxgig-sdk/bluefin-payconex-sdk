@@ -53,8 +53,12 @@ class IFrameInstanceEntityTest {
     // LOAD
     val iFrameInstanceRef01Ent = client.iFrameInstance(null)
     val iFrameInstanceRef01MatchDt0 = linkedMapOf<String, Any?>()
+    iFrameInstanceRef01MatchDt0["id"] = iFrameInstanceRef01Data["id"]
     val iFrameInstanceRef01DataDt0Loaded = iFrameInstanceRef01Ent.load(iFrameInstanceRef01MatchDt0, null)
-    assertNotNull(iFrameInstanceRef01DataDt0Loaded, "expected load result to be non-null")
+    val iFrameInstanceRef01DataDt0LoadResult = Helpers.toMapAny(if (iFrameInstanceRef01DataDt0Loaded is SdkEntity) iFrameInstanceRef01DataDt0Loaded.data() else iFrameInstanceRef01DataDt0Loaded) ?: linkedMapOf()
+    assertNotNull(iFrameInstanceRef01DataDt0LoadResult, "expected load result to be a map")
+    assertEquals(iFrameInstanceRef01Data["id"], iFrameInstanceRef01DataDt0LoadResult["id"],
+        "expected load result id to match")
 
   }
 

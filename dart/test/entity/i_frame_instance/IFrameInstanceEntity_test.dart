@@ -45,9 +45,12 @@ void tests() {
       final i_frame_instance_ref01_data =
           (setup['data']['existing']['i_frame_instance'] as Map).values.first;
 
-      // LOAD: skipped — no entity id field and load requires path params.
-      // Entity-var is declared here so later flow steps still compile.
+      // LOAD
       final i_frame_instance_ref01_ent = client.IFrameInstance();
+      final i_frame_instance_ref01_match_dt0 = <String, dynamic>{};
+      i_frame_instance_ref01_match_dt0['id'] = i_frame_instance_ref01_data['id'];
+      final i_frame_instance_ref01_data_dt0 = (await i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0)).data();
+      ok(i_frame_instance_ref01_data_dt0['id'] == i_frame_instance_ref01_data['id']);
 
 
     });

@@ -454,6 +454,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `"id"` |  |
 
 Operations: Load.
 
@@ -512,6 +513,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `"id"` |  |
 
 Operations: Remove.
 
@@ -1058,6 +1060,12 @@ Create an instance: `iFrameInstance := client.IFrameInstance(nil)`
 | --- | --- |
 | `Load(match, ctrl)` | Load a single entity by match criteria. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` |  |
+
 #### Example: Load
 
 ```go
@@ -1209,6 +1217,12 @@ Create an instance: `paymentIframe := client.PaymentIframe(nil)`
 | Method | Description |
 | --- | --- |
 | `Remove(match, ctrl)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` |  |
 
 
 ### ThreeDSecureAuth

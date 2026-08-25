@@ -48,9 +48,13 @@ class IFrameInstanceEntityTest extends TestCase
 
         // LOAD
         $i_frame_instance_ref01_ent = $client->IFrameInstance(null);
-        $i_frame_instance_ref01_match_dt0 = [];
+        $i_frame_instance_ref01_match_dt0 = [
+            "id" => $i_frame_instance_ref01_data["id"],
+        ];
         $i_frame_instance_ref01_data_dt0_loaded = $i_frame_instance_ref01_ent->load($i_frame_instance_ref01_match_dt0, null);
-        $this->assertNotNull($i_frame_instance_ref01_data_dt0_loaded);
+        $i_frame_instance_ref01_data_dt0_load_result = Helpers::to_map(is_object($i_frame_instance_ref01_data_dt0_loaded) && method_exists($i_frame_instance_ref01_data_dt0_loaded, 'data_get') ? $i_frame_instance_ref01_data_dt0_loaded->data_get() : $i_frame_instance_ref01_data_dt0_loaded);
+        $this->assertNotNull($i_frame_instance_ref01_data_dt0_load_result);
+        $this->assertEquals($i_frame_instance_ref01_data_dt0_load_result["id"], $i_frame_instance_ref01_data["id"]);
 
     }
 }

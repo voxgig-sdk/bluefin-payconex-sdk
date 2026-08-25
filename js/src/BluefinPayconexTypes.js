@@ -336,6 +336,7 @@
 
 /**
  * @typedef {Object} IFrameInstance
+ * @property {string} [id]
  */
 
 /**
@@ -444,6 +445,7 @@
 
 /**
  * @typedef {Object} PaymentIframe
+ * @property {string} [id]
  */
 
 /**

@@ -924,6 +924,12 @@ Return the entity name.
 const i_frame_instance = client.i_frame_instance(h.vnull());
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `[]const u8` | No |  |
+
 ### Operations
 
 #### `load(reqmatch: Value, ctrl: Value) OpResult`
@@ -1180,6 +1186,12 @@ Return the entity name.
 ```zig
 const payment_iframe = client.payment_iframe(h.vnull());
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `[]const u8` | No |  |
 
 ### Operations
 

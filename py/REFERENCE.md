@@ -922,6 +922,12 @@ Return the entity name.
 i_frame_instance = client.IFrameInstance()
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `str` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl=None) -> dict`
@@ -1193,6 +1199,12 @@ Return the entity name.
 ```python
 payment_iframe = client.PaymentIframe()
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `str` | No |  |
 
 ### Operations
 

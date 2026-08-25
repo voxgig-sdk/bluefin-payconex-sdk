@@ -973,6 +973,12 @@ iFrameInstance := client.IFrameInstance(nil)
 fmt.Println(iFrameInstance.GetName()) // "i_frame_instance"
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `Load(reqmatch, ctrl map[string]any) (any, error)`
@@ -1252,6 +1258,12 @@ Return the entity name.
 paymentIframe := client.PaymentIframe(nil)
 fmt.Println(paymentIframe.GetName()) // "payment_iframe"
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

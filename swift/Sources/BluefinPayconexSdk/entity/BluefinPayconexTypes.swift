@@ -338,6 +338,7 @@ public struct IFrameCreateInstanceCreateData {
 
 /// IFrameInstance is the typed data model for the i_frame_instance entity.
 public struct IFrameInstance {
+  public var id: String?
 }
 
 /// IFrameInstanceLoadMatch is the typed request payload for IFrameInstance.load.
@@ -446,6 +447,7 @@ public struct ListApiKeyScopesEntryListMatch {
 
 /// PaymentIframe is the typed data model for the payment_iframe entity.
 public struct PaymentIframe {
+  public var id: String?
 }
 
 /// PaymentIframeRemoveMatch is the typed request payload for PaymentIframe.remove.

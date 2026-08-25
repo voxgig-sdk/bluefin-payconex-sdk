@@ -872,6 +872,12 @@ Return the entity name.
 i_frame_instance = BluefinPayconex.i_frame_instance(sdk)
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String.t()` | No |  |
+
 ### Operations
 
 #### `load(entity, reqmatch, ctrl \\ nil) :: map()`
@@ -1124,6 +1130,12 @@ Return the entity name.
 ```elixir
 payment_iframe = BluefinPayconex.payment_iframe(sdk)
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String.t()` | No |  |
 
 ### Operations
 

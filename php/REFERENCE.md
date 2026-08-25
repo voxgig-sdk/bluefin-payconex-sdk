@@ -929,6 +929,12 @@ Return the entity name.
 $i_frame_instance = $client->IFrameInstance();
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `load(array $reqmatch, ?array $ctrl = null): mixed`
@@ -1200,6 +1206,12 @@ Return the entity name.
 ```php
 $payment_iframe = $client->PaymentIframe();
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

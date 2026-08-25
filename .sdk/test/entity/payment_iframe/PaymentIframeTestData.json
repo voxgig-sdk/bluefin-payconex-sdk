@@ -2,16 +2,16 @@
   "existing": {
     "payment_iframe": {
       "PAYMENT_IFRAME00": {
-        "account_id": "ACCOUNT01",
-        "id": "PAYMENT_IFRAME00"
+        "id": "PAYMENT_IFRAME00",
+        "account_id": "ACCOUNT01"
       },
       "PAYMENT_IFRAME01": {
-        "account_id": "ACCOUNT01",
-        "id": "PAYMENT_IFRAME01"
+        "id": "PAYMENT_IFRAME01",
+        "account_id": "ACCOUNT01"
       },
       "PAYMENT_IFRAME02": {
-        "account_id": "ACCOUNT01",
-        "id": "PAYMENT_IFRAME02"
+        "id": "PAYMENT_IFRAME02",
+        "account_id": "ACCOUNT01"
       }
     }
   },

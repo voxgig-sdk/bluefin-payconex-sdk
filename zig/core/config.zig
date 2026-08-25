@@ -2053,7 +2053,12 @@ pub fn make_config() Value {
                 }) },
             }) },
             .{ "i_frame_instance", h.jo(&.{
-                .{ "fields", h.olist() },
+                .{ "fields", h.ja(&.{
+                    h.jo(&.{
+                        .{ "name", h.vstr("id") },
+                        .{ "type", h.vstr("`$STRING`") },
+                    }),
+                }) },
                 .{ "name", h.vstr("i_frame_instance") },
                 .{ "op", h.jo(&.{
                     .{ "load", h.jo(&.{
@@ -2587,7 +2592,12 @@ pub fn make_config() Value {
                 }) },
             }) },
             .{ "payment_iframe", h.jo(&.{
-                .{ "fields", h.olist() },
+                .{ "fields", h.ja(&.{
+                    h.jo(&.{
+                        .{ "name", h.vstr("id") },
+                        .{ "type", h.vstr("`$STRING`") },
+                    }),
+                }) },
                 .{ "name", h.vstr("payment_iframe") },
                 .{ "op", h.jo(&.{
                     .{ "remove", h.jo(&.{

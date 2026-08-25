@@ -59,8 +59,12 @@ public class IFrameInstanceEntityTest {
     // LOAD
     SdkEntity iFrameInstanceRef01Ent = client.iFrameInstance(null);
     Map<String, Object> iFrameInstanceRef01MatchDt0 = new LinkedHashMap<>();
+    iFrameInstanceRef01MatchDt0.put("id", iFrameInstanceRef01Data.get("id"));
     Object iFrameInstanceRef01DataDt0Loaded = iFrameInstanceRef01Ent.load(iFrameInstanceRef01MatchDt0, null);
-    assertNotNull(iFrameInstanceRef01DataDt0Loaded, "expected load result to be non-null");
+    Map<String, Object> iFrameInstanceRef01DataDt0LoadResult = Helpers.toMapAny(iFrameInstanceRef01DataDt0Loaded instanceof SdkEntity ? ((SdkEntity) iFrameInstanceRef01DataDt0Loaded).data() : iFrameInstanceRef01DataDt0Loaded);
+    assertNotNull(iFrameInstanceRef01DataDt0LoadResult, "expected load result to be a map");
+    assertEquals(iFrameInstanceRef01Data.get("id"), iFrameInstanceRef01DataDt0LoadResult.get("id"),
+        "expected load result id to match");
 
   }
 

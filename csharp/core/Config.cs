@@ -2548,7 +2548,14 @@ public static class SdkConfig
                 },
                 ["i_frame_instance"] = new Dictionary<string, object?>
                 {
-                    ["fields"] = new List<object?>(),
+                    ["fields"] = new List<object?>
+                    {
+                        new Dictionary<string, object?>
+                        {
+                            ["name"] = "id",
+                            ["type"] = "`$STRING`",
+                        },
+                    },
                     ["name"] = "i_frame_instance",
                     ["op"] = new Dictionary<string, object?>
                     {
@@ -3218,7 +3225,14 @@ public static class SdkConfig
                 },
                 ["payment_iframe"] = new Dictionary<string, object?>
                 {
-                    ["fields"] = new List<object?>(),
+                    ["fields"] = new List<object?>
+                    {
+                        new Dictionary<string, object?>
+                        {
+                            ["name"] = "id",
+                            ["type"] = "`$STRING`",
+                        },
+                    },
                     ["name"] = "payment_iframe",
                     ["op"] = new Dictionary<string, object?>
                     {

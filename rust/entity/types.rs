@@ -374,6 +374,7 @@ pub struct IFrameCreateInstanceCreateData {
 /// IFrameInstance is the typed data model for the i_frame_instance entity.
 #[derive(Debug, Clone)]
 pub struct IFrameInstance {
+    pub id: Option<String>,
 }
 
 /// IFrameInstanceLoadMatch is the typed request payload for IFrameInstance.load.
@@ -493,6 +494,7 @@ pub struct ListApiKeyScopesEntryListMatch {
 /// PaymentIframe is the typed data model for the payment_iframe entity.
 #[derive(Debug, Clone)]
 pub struct PaymentIframe {
+    pub id: Option<String>,
 }
 
 /// PaymentIframeRemoveMatch is the typed request payload for PaymentIframe.remove.

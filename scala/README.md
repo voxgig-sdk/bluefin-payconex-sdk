@@ -445,6 +445,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: load.
 
@@ -503,6 +504,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: remove.
 
@@ -985,6 +987,12 @@ Create an instance: `val iFrameInstance = client.iFrameInstance(null)`
 | --- | --- |
 | `load(match, null)` | Load a single entity by match criteria. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String` |  |
+
 #### Example: Load
 
 ```scala
@@ -1112,6 +1120,12 @@ Create an instance: `val paymentIframe = client.paymentIframe(null)`
 | Method | Description |
 | --- | --- |
 | `remove(match, null)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String` |  |
 
 
 ### ThreeDSecureAuth

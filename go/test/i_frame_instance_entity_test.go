@@ -61,13 +61,19 @@ func TestIFrameInstanceEntity(t *testing.T) {
 
 		// LOAD
 		iFrameInstanceRef01Ent := client.IFrameInstance(nil)
-		iFrameInstanceRef01MatchDt0 := map[string]any{}
+		iFrameInstanceRef01MatchDt0 := map[string]any{
+			"id": iFrameInstanceRef01Data["id"],
+		}
 		iFrameInstanceRef01DataDt0Loaded, err := iFrameInstanceRef01Ent.Load(iFrameInstanceRef01MatchDt0, nil)
 		if err != nil {
 			t.Fatalf("load failed: %v", err)
 		}
-		if iFrameInstanceRef01DataDt0Loaded == nil {
-			t.Fatal("expected load result to be non-nil")
+		iFrameInstanceRef01DataDt0LoadResult := core.ToMapAny(entityData(iFrameInstanceRef01DataDt0Loaded))
+		if iFrameInstanceRef01DataDt0LoadResult == nil {
+			t.Fatal("expected load result to be a map")
+		}
+		if iFrameInstanceRef01DataDt0LoadResult["id"] != iFrameInstanceRef01Data["id"] {
+			t.Fatal("expected load result id to match")
 		}
 
 	})

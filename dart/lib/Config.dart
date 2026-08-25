@@ -2078,7 +2078,12 @@ class Config {
       },
     },
     'i_frame_instance': <String, dynamic>{
-      'fields': <dynamic>[],
+      'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'id',
+          'type': '`\$STRING`',
+        },
+      ],
       'name': 'i_frame_instance',
       'op': <String, dynamic>{
         'load': <String, dynamic>{
@@ -2612,7 +2617,12 @@ class Config {
       },
     },
     'payment_iframe': <String, dynamic>{
-      'fields': <dynamic>[],
+      'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'id',
+          'type': '`\$STRING`',
+        },
+      ],
       'name': 'payment_iframe',
       'op': <String, dynamic>{
         'remove': <String, dynamic>{

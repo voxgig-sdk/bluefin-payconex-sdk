@@ -48,9 +48,13 @@ class TestIFrameInstanceEntity:
 
         # LOAD
         i_frame_instance_ref01_ent = client.IFrameInstance(None)
-        i_frame_instance_ref01_match_dt0 = {}
+        i_frame_instance_ref01_match_dt0 = {
+            "id": i_frame_instance_ref01_data["id"],
+        }
         i_frame_instance_ref01_data_dt0_loaded = i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0, None)
-        assert i_frame_instance_ref01_data_dt0_loaded is not None
+        i_frame_instance_ref01_data_dt0_load_result = helpers.to_map(runner.entity_data(i_frame_instance_ref01_data_dt0_loaded))
+        assert i_frame_instance_ref01_data_dt0_load_result is not None
+        assert i_frame_instance_ref01_data_dt0_load_result["id"] == i_frame_instance_ref01_data["id"]
 
 
 

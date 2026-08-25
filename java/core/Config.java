@@ -2092,7 +2092,12 @@ public final class Config {
     b.append("   }");
     b.append("  },");
     b.append("  \"i_frame_instance\": {");
-    b.append("   \"fields\": [],");
+    b.append("   \"fields\": [");
+    b.append("    {");
+    b.append("     \"name\": \"id\",");
+    b.append("     \"type\": \"`$STRING`\"");
+    b.append("    }");
+    b.append("   ],");
     b.append("   \"name\": \"i_frame_instance\",");
     b.append("   \"op\": {");
     b.append("    \"load\": {");
@@ -2626,7 +2631,12 @@ public final class Config {
     b.append("   }");
     b.append("  },");
     b.append("  \"payment_iframe\": {");
-    b.append("   \"fields\": [],");
+    b.append("   \"fields\": [");
+    b.append("    {");
+    b.append("     \"name\": \"id\",");
+    b.append("     \"type\": \"`$STRING`\"");
+    b.append("    }");
+    b.append("   ],");
     b.append("   \"name\": \"payment_iframe\",");
     b.append("   \"op\": {");
     b.append("    \"remove\": {");

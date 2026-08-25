@@ -80,7 +80,7 @@ object BluefinPayconexTypes {
 
   final case class IFrameCreateInstanceCreateData(account_id: String, payment_iframe_id: String, amount: String, currency: String, customer: java.util.Map[String, Object], initializeTransaction: java.lang.Boolean, label: String, language: String, reference: String, timeout: java.lang.Double, tokens: java.util.List[Object])
 
-  final case class IFrameInstance()
+  final case class IFrameInstance(id: String)
 
   final case class IFrameInstanceLoadMatch(account_id: String, id: String, payment_iframe_id: String)
 
@@ -102,7 +102,7 @@ object BluefinPayconexTypes {
 
   final case class ListApiKeyScopesEntryListMatch(category: String, description: String, enabled: java.lang.Boolean, level: java.lang.Long, scope: String)
 
-  final case class PaymentIframe()
+  final case class PaymentIframe(id: String)
 
   final case class PaymentIframeRemoveMatch(account_id: String, id: String)
 

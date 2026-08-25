@@ -871,6 +871,12 @@ Return the entity name.
 Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `char*` | No |  |
+
 ### Operations
 
 #### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
@@ -1115,6 +1121,12 @@ Return the entity name.
 ```c
 Entity* payment_iframe = bluefinpayconex_payment_iframe(client, NULL);
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `char*` | No |  |
 
 ### Operations
 

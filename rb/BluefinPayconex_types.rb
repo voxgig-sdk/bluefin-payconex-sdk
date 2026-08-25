@@ -968,8 +968,13 @@ IFrameCreateInstanceCreateData = Struct.new(
 )
 
 # IFrameInstance entity data model.
-class IFrameInstance
-end
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+IFrameInstance = Struct.new(
+  :id,
+  keyword_init: true
+)
 
 # Request payload for IFrameInstance#load.
 #
@@ -1278,8 +1283,13 @@ ListApiKeyScopesEntryListMatch = Struct.new(
 )
 
 # PaymentIframe entity data model.
-class PaymentIframe
-end
+#
+# @!attribute [rw] id
+#   @return [String, nil]
+PaymentIframe = Struct.new(
+  :id,
+  keyword_init: true
+)
 
 # Request payload for PaymentIframe#remove.
 #

@@ -473,6 +473,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -531,6 +532,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -1032,6 +1034,12 @@ Create a handle: `i_frame_instance = BluefinPayconex.i_frame_instance(sdk)`
 | --- | --- |
 | `load(entity, match)` | Load a single entity by match criteria. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String.t()` |  |
+
 #### Example: Load
 
 ```elixir
@@ -1165,6 +1173,12 @@ Create a handle: `payment_iframe = BluefinPayconex.payment_iframe(sdk)`
 | Method | Description |
 | --- | --- |
 | `remove(entity, match)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String.t()` |  |
 
 
 ### ThreeDSecureAuth

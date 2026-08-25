@@ -849,6 +849,12 @@ Return the entity name.
 auto i_frame_instance = client->i_frame_instance();
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `std::string` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl) -> Value`
@@ -1090,6 +1096,12 @@ Return the entity name.
 ```cpp
 auto payment_iframe = client->payment_iframe();
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `std::string` | No |  |
 
 ### Operations
 

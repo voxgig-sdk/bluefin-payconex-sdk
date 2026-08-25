@@ -927,6 +927,12 @@ Return the entity name.
 local i_frame_instance = client:IFrameInstance(nil)
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl) -> any, err`
@@ -1198,6 +1204,12 @@ Return the entity name.
 ```lua
 local payment_iframe = client:PaymentIframe(nil)
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

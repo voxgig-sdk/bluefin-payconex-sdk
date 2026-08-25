@@ -856,6 +856,12 @@ The entity name (read-only property).
 val iFrameInstance = client.iFrameInstance(null)
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String?` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl) -> Any?`
@@ -1092,6 +1098,12 @@ The entity name (read-only property).
 ```kotlin
 val paymentIframe = client.paymentIframe(null)
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String?` | No |  |
 
 ### Operations
 

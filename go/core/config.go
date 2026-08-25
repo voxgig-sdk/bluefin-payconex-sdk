@@ -2054,7 +2054,12 @@ func MakeConfig() map[string]any {
 				},
 			},
 			"i_frame_instance": map[string]any{
-				"fields": []any{},
+				"fields": []any{
+					map[string]any{
+						"name": "id",
+						"type": "`$STRING`",
+					},
+				},
 				"name": "i_frame_instance",
 				"op": map[string]any{
 					"load": map[string]any{
@@ -2588,7 +2593,12 @@ func MakeConfig() map[string]any {
 				},
 			},
 			"payment_iframe": map[string]any{
-				"fields": []any{},
+				"fields": []any{
+					map[string]any{
+						"name": "id",
+						"type": "`$STRING`",
+					},
+				},
 				"name": "payment_iframe",
 				"op": map[string]any{
 					"remove": map[string]any{

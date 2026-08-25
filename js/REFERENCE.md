@@ -1085,6 +1085,12 @@ Return a copy of the entity options.
 const i_frame_instance = client.IFrameInstance()
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `load(match: object, ctrl?: object)`
@@ -1348,6 +1354,12 @@ Return a copy of the entity options.
 ```ts
 const payment_iframe = client.PaymentIframe()
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

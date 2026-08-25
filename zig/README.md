@@ -451,6 +451,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -509,6 +510,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -1072,6 +1074,12 @@ Create an instance: `const i_frame_instance = client.i_frame_instance(h.vnull())
 Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
 carries the result `Value`, `.err => |e|` carries the branded error.
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `[]const u8` |  |
+
 #### Example: Load
 
 ```zig
@@ -1229,6 +1237,12 @@ Create an instance: `const payment_iframe = client.payment_iframe(h.vnull());`
 
 Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
 carries the result `Value`, `.err => |e|` carries the branded error.
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `[]const u8` |  |
 
 
 ### ThreeDSecureAuth

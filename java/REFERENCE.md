@@ -856,6 +856,12 @@ Return the entity name.
 SdkEntity iFrameInstance = client.iFrameInstance(null);
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl) -> Object`
@@ -1092,6 +1098,12 @@ Return the entity name.
 ```java
 SdkEntity paymentIframe = client.paymentIframe(null);
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
 
 ### Operations
 

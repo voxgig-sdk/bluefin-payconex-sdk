@@ -50,9 +50,13 @@ BASIC_FLOW: {
 
   # LOAD
   $V{i_frame_instance_ref01_ent} = $client->IFrameInstance(undef);
-  $V{i_frame_instance_ref01_match_dt0} = {};
+  $V{i_frame_instance_ref01_match_dt0} = {
+    'id' => $V{i_frame_instance_ref01_data}{id},
+  };
   $V{i_frame_instance_ref01_data_dt0_loaded} = $V{i_frame_instance_ref01_ent}->load($V{i_frame_instance_ref01_match_dt0}, undef);
-  ok(defined $V{i_frame_instance_ref01_data_dt0_loaded}, 'i_frame_instance load: data');
+  $V{i_frame_instance_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{i_frame_instance_ref01_data_dt0_loaded}) && $V{i_frame_instance_ref01_data_dt0_loaded}->can('data_get') ? $V{i_frame_instance_ref01_data_dt0_loaded}->data_get : $V{i_frame_instance_ref01_data_dt0_loaded});
+  ok(defined $V{i_frame_instance_ref01_data_dt0_load_result}, 'i_frame_instance load: data');
+  is($V{i_frame_instance_ref01_data_dt0_load_result}{id}, $V{i_frame_instance_ref01_data}{id}, 'i_frame_instance load: id');
 
 }
 

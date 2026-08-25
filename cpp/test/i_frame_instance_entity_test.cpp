@@ -88,9 +88,11 @@ static void i_frame_instance_entity_basic() {
   }
   // LOAD
   auto i_frame_instance_ref01_ent = client->i_frame_instance();
-  Value i_frame_instance_ref01_match_dt0 = vmap();
-  Value i_frame_instance_ref01_data_dt0_loaded = i_frame_instance_ref01_ent->load(i_frame_instance_ref01_match_dt0, Value::undef())->data();
-  ASSERT_TRUE(!i_frame_instance_ref01_data_dt0_loaded.is_undef(), "expected load result to be non-nil");
+  Value i_frame_instance_ref01_match_dt0 = vmap({{"id", getp(i_frame_instance_ref01_data, "id")}});
+  Value i_frame_instance_ref01_data_dt0_loaded = i_frame_instance_ref01_ent->load(Struct::clone(i_frame_instance_ref01_match_dt0), Value::undef())->data();
+  Value i_frame_instance_ref01_data_dt0_load_result = Helpers::toMapAny(i_frame_instance_ref01_data_dt0_loaded);
+  ASSERT_TRUE(i_frame_instance_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
+  ASSERT_EQ_VAL(getp(i_frame_instance_ref01_data_dt0_load_result, "id"), getp(i_frame_instance_ref01_data, "id"), "expected load result id to match");
 
 }
 

@@ -845,6 +845,12 @@ Return the entity options.
 final i_frame_instance = client.IFrameInstance();
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
@@ -1086,6 +1092,12 @@ Return the entity options.
 ```dart
 final payment_iframe = client.PaymentIframe();
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
 
 ### Operations
 

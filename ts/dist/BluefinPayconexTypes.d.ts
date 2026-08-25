@@ -263,6 +263,7 @@ export interface IFrameCreateInstanceCreateData {
     tokens?: any[];
 }
 export interface IFrameInstance {
+    id?: string;
 }
 export interface IFrameInstanceLoadMatch {
     account_id: string;
@@ -349,6 +350,7 @@ export interface ListApiKeyScopesEntryListMatch {
     scope?: string;
 }
 export interface PaymentIframe {
+    id?: string;
 }
 export interface PaymentIframeRemoveMatch {
     account_id: string;

@@ -302,6 +302,7 @@ export interface IFrameCreateInstanceCreateData {
 }
 
 export interface IFrameInstance {
+  id?: string
 }
 
 export interface IFrameInstanceLoadMatch {
@@ -399,6 +400,7 @@ export interface ListApiKeyScopesEntryListMatch {
 }
 
 export interface PaymentIframe {
+  id?: string
 }
 
 export interface PaymentIframeRemoveMatch {

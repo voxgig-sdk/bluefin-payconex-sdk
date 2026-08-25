@@ -455,6 +455,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -513,6 +514,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -995,6 +997,12 @@ Create an instance: `my $i_frame_instance = $client->IFrameInstance;`
 | --- | --- |
 | `load($match)` | Load a single entity by match criteria. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` |  |
+
 #### Example: Load
 
 ```perl
@@ -1122,6 +1130,12 @@ Create an instance: `my $payment_iframe = $client->PaymentIframe;`
 | Method | Description |
 | --- | --- |
 | `remove($match)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` |  |
 
 
 ### ThreeDSecureAuth

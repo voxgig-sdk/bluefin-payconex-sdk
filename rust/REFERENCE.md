@@ -878,6 +878,12 @@ Return the entity name.
 let i_frame_instance = client.i_frame_instance(Value::Noval);
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
+
 ### Operations
 
 #### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
@@ -1123,6 +1129,12 @@ Return the entity name.
 ```rust
 let payment_iframe = client.payment_iframe(Value::Noval);
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
 
 ### Operations
 

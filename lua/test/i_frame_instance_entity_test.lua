@@ -44,10 +44,14 @@ describe("IFrameInstanceEntity", function()
 
     -- LOAD
     local i_frame_instance_ref01_ent = client:IFrameInstance(nil)
-    local i_frame_instance_ref01_match_dt0 = {}
+    local i_frame_instance_ref01_match_dt0 = {
+      id = i_frame_instance_ref01_data["id"],
+    }
     local i_frame_instance_ref01_data_dt0_loaded, err = i_frame_instance_ref01_ent:load(i_frame_instance_ref01_match_dt0, nil)
     assert.is_nil(err)
-    assert.is_not_nil(i_frame_instance_ref01_data_dt0_loaded)
+    local i_frame_instance_ref01_data_dt0_load_result = helpers.to_map(type(i_frame_instance_ref01_data_dt0_loaded) == 'table' and i_frame_instance_ref01_data_dt0_loaded.data_get and i_frame_instance_ref01_data_dt0_loaded:data_get() or i_frame_instance_ref01_data_dt0_loaded)
+    assert.is_not_nil(i_frame_instance_ref01_data_dt0_load_result)
+    assert.are.equal(i_frame_instance_ref01_data_dt0_load_result["id"], i_frame_instance_ref01_data["id"])
 
   end)
 end)

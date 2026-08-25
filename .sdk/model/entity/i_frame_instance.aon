@@ -4,6 +4,19 @@ main: kit: entity: i_frame_instance: {
 
   alias: field: {}
 
+  fields: [
+    {
+      name: "id"
+      req: false
+      type: "`$STRING`"
+    }
+  ]
+
+  id: {
+    field: "id"
+    name: "id"
+  }
+
   name: "i_frame_instance"
   op: {
     load: {

@@ -345,7 +345,7 @@ typedef struct {
 
 // IFrameInstance is the typed data model for the i_frame_instance entity.
 typedef struct {
-  char _unused;  // placeholder: no modelled members
+  char*id;  // optional
 } IFrameInstance;
 
 // IFrameInstanceLoadMatch is the typed request payload for IFrameInstance.load.
@@ -454,7 +454,7 @@ typedef struct {
 
 // PaymentIframe is the typed data model for the payment_iframe entity.
 typedef struct {
-  char _unused;  // placeholder: no modelled members
+  char*id;  // optional
 } PaymentIframe;
 
 // PaymentIframeRemoveMatch is the typed request payload for PaymentIframe.remove.

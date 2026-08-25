@@ -873,6 +873,12 @@ Return the entity name.
 var iFrameInstance = client.IFrameInstance();
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `Load(reqmatch, ctrl = null) -> object?`
@@ -1113,6 +1119,12 @@ Return the entity name.
 ```csharp
 var paymentIframe = client.PaymentIframe();
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

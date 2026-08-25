@@ -84,7 +84,7 @@ public final class BluefinPayconexTypes {
 
   public record IFrameCreateInstanceCreateData(String account_id, String payment_iframe_id, String amount, String currency, Map<String, Object> customer, Boolean initializeTransaction, String label, String language, String reference, Double timeout, List<Object> tokens) {}
 
-  public record IFrameInstance() {}
+  public record IFrameInstance(String id) {}
 
   public record IFrameInstanceLoadMatch(String account_id, String id, String payment_iframe_id) {}
 
@@ -106,7 +106,7 @@ public final class BluefinPayconexTypes {
 
   public record ListApiKeyScopesEntryListMatch(String category, String description, Boolean enabled, Long level, String scope) {}
 
-  public record PaymentIframe() {}
+  public record PaymentIframe(String id) {}
 
   public record PaymentIframeRemoveMatch(String account_id, String id) {}
 

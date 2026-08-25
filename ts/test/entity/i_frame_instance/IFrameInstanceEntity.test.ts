@@ -59,9 +59,12 @@ describe('IFrameInstanceEntity', async () => {
 
     let i_frame_instance_ref01_data = Object.values(setup.data.existing.i_frame_instance)[0] as any
 
-    // LOAD: skipped — no entity id field and load requires path params.
-    // Entity-var is declared here so later flow steps still compile.
+    // LOAD
     const i_frame_instance_ref01_ent = client.IFrameInstance()
+    const i_frame_instance_ref01_match_dt0: any = {}
+    i_frame_instance_ref01_match_dt0.id = i_frame_instance_ref01_data.id
+    const i_frame_instance_ref01_data_dt0 = (await i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0)).data()
+    assert(i_frame_instance_ref01_data_dt0.id === i_frame_instance_ref01_data.id)
 
 
   })

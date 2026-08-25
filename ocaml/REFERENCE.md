@@ -939,6 +939,12 @@ The entity name.
 let i_frame_instance = Sdk_client.i_frame_instance client Noval
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `e_load reqmatch ctrl : entity_obj`
@@ -1215,6 +1221,12 @@ The entity name.
 ```ocaml
 let payment_iframe = Sdk_client.payment_iframe client Noval
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

@@ -80,7 +80,7 @@ object BluefinPayconexTypes {
 
   data class IFrameCreateInstanceCreateData(val account_id: String?, val payment_iframe_id: String?, val amount: String?, val currency: String?, val customer: Map<String, Any?>?, val initializeTransaction: Boolean?, val label: String?, val language: String?, val reference: String?, val timeout: Double?, val tokens: List<Any?>?)
 
-  class IFrameInstance
+  data class IFrameInstance(val id: String?)
 
   data class IFrameInstanceLoadMatch(val account_id: String?, val id: String?, val payment_iframe_id: String?)
 
@@ -102,7 +102,7 @@ object BluefinPayconexTypes {
 
   data class ListApiKeyScopesEntryListMatch(val category: String?, val description: String?, val enabled: Boolean?, val level: Long?, val scope: String?)
 
-  class PaymentIframe
+  data class PaymentIframe(val id: String?)
 
   data class PaymentIframeRemoveMatch(val account_id: String?, val id: String?)
 

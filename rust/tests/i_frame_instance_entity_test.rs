@@ -55,14 +55,19 @@ fn i_frame_instance_entity_basic() {
     ));
     // LOAD
     let i_frame_instance_ref01_ent = client.i_frame_instance(Value::Noval);
-    let i_frame_instance_ref01_match_dt0 = Value::empty_map();
+    let i_frame_instance_ref01_match_dt0 = jo(vec![("id", getp(&i_frame_instance_ref01_data, "id"))]);
     let i_frame_instance_ref01_data_dt0_loaded = i_frame_instance_ref01_ent
         .load(i_frame_instance_ref01_match_dt0.clone(), Value::Noval)
         .expect("load failed");
-    // load resolves to the ENTITY; the record is reached through data().
+    let i_frame_instance_ref01_data_dt0_load_result = to_map(&i_frame_instance_ref01_data_dt0_loaded.data(None));
     assert!(
-        !i_frame_instance_ref01_data_dt0_loaded.data(None).is_noval(),
-        "expected load result to carry data"
+        matches!(i_frame_instance_ref01_data_dt0_load_result, Value::Map(_)),
+        "expected load result to be a map"
+    );
+    assert_eq!(
+        getp(&i_frame_instance_ref01_data_dt0_load_result, "id"),
+        getp(&i_frame_instance_ref01_data, "id"),
+        "expected load result id to match"
     );
 
 }

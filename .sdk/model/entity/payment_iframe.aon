@@ -4,6 +4,19 @@ main: kit: entity: payment_iframe: {
 
   alias: field: {}
 
+  fields: [
+    {
+      name: "id"
+      req: false
+      type: "`$STRING`"
+    }
+  ]
+
+  id: {
+    field: "id"
+    name: "id"
+  }
+
   name: "payment_iframe"
   op: {
     remove: {

@@ -927,6 +927,12 @@ Return the entity name.
 my $i_frame_instance = $client->IFrameInstance;
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `load($reqmatch, $ctrl) -> hashref`
@@ -1200,6 +1206,12 @@ Return the entity name.
 ```perl
 my $payment_iframe = $client->PaymentIframe;
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

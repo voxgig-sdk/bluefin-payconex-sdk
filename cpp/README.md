@@ -454,6 +454,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -512,6 +513,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -994,6 +996,12 @@ Create an instance: `auto i_frame_instance = client->i_frame_instance();`
 | --- | --- |
 | `load(match, ctrl)` | Load a single entity by match criteria. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `std::string` |  |
+
 #### Example: Load
 
 ```cpp
@@ -1121,6 +1129,12 @@ Create an instance: `auto payment_iframe = client->payment_iframe();`
 | Method | Description |
 | --- | --- |
 | `remove(match, ctrl)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `std::string` |  |
 
 
 ### ThreeDSecureAuth

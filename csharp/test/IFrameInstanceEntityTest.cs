@@ -51,9 +51,15 @@ public class IFrameInstanceEntityTest
 
         // LOAD
         var iFrameInstanceRef01Ent = client.IFrameInstance();
-        var iFrameInstanceRef01MatchDt0 = new Dictionary<string, object?>();
+        var iFrameInstanceRef01MatchDt0 = new Dictionary<string, object?>
+        {
+            ["id"] = iFrameInstanceRef01Data!["id"],
+        };
         var iFrameInstanceRef01DataDt0Loaded = iFrameInstanceRef01Ent.Load(iFrameInstanceRef01MatchDt0, null);
-        Assert.True(iFrameInstanceRef01DataDt0Loaded != null, "expected load result to be non-null");
+        var iFrameInstanceRef01DataDt0LoadResult = Helpers.ToMapAny(iFrameInstanceRef01DataDt0Loaded is IEntity le ? le.Data() : iFrameInstanceRef01DataDt0Loaded);
+        Assert.True(iFrameInstanceRef01DataDt0LoadResult != null, "expected load result to be a map");
+        Assert.True(StructRunner.DeepEqual(iFrameInstanceRef01DataDt0LoadResult!["id"], iFrameInstanceRef01Data["id"]),
+            "expected load result id to match");
 
     }
 

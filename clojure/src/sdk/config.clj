@@ -1520,7 +1520,10 @@
               "account"
               "payment_iframe"))))
       "i_frame_instance" (vs/jm
-        "fields" (vs/jt)
+        "fields" (vs/jt
+          (vs/jm
+            "name" "id"
+            "type" "`$STRING`"))
         "name" "i_frame_instance"
         "op" (vs/jm
           "load" (vs/jm
@@ -1918,7 +1921,10 @@
         "relations" (vs/jm
           "ancestors" (vs/jt)))
       "payment_iframe" (vs/jm
-        "fields" (vs/jt)
+        "fields" (vs/jt
+          (vs/jm
+            "name" "id"
+            "type" "`$STRING`"))
         "name" "payment_iframe"
         "op" (vs/jm
           "remove" (vs/jm

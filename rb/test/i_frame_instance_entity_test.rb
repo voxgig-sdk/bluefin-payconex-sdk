@@ -41,9 +41,13 @@ class IFrameInstanceEntityTest < Minitest::Test
 
     # LOAD
     i_frame_instance_ref01_ent = client.IFrameInstance(nil)
-    i_frame_instance_ref01_match_dt0 = {}
+    i_frame_instance_ref01_match_dt0 = {
+      "id" => i_frame_instance_ref01_data["id"],
+    }
     i_frame_instance_ref01_data_dt0_loaded = i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0, nil)
-    assert !i_frame_instance_ref01_data_dt0_loaded.nil?
+    i_frame_instance_ref01_data_dt0_load_result = Helpers.to_map(i_frame_instance_ref01_data_dt0_loaded.respond_to?(:data_get) ? i_frame_instance_ref01_data_dt0_loaded.data_get : i_frame_instance_ref01_data_dt0_loaded)
+    assert !i_frame_instance_ref01_data_dt0_load_result.nil?
+    assert_equal i_frame_instance_ref01_data_dt0_load_result["id"], i_frame_instance_ref01_data["id"]
 
   end
 end

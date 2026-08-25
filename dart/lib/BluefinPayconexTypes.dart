@@ -1851,11 +1851,24 @@ class IFrameCreateInstanceCreateData {
 }
 
 class IFrameInstance {
-  IFrameInstance();
+  /// STRING
+  String? id;
 
-  factory IFrameInstance.fromMap(Map<String, dynamic> m) => IFrameInstance();
+  IFrameInstance({
+    this.id,
+  });
 
-  Map<String, dynamic> toMap() => <String, dynamic>{};
+  factory IFrameInstance.fromMap(Map<String, dynamic> m) => IFrameInstance(
+        id: m['id'] is String ? m['id'] : null,
+      );
+
+  Map<String, dynamic> toMap() {
+    final m = <String, dynamic>{};
+    if (null != id) {
+      m['id'] = id;
+    }
+    return m;
+  }
 }
 
 class IFrameInstanceLoadMatch {
@@ -2447,11 +2460,24 @@ class ListApiKeyScopesEntryListMatch {
 }
 
 class PaymentIframe {
-  PaymentIframe();
+  /// STRING
+  String? id;
 
-  factory PaymentIframe.fromMap(Map<String, dynamic> m) => PaymentIframe();
+  PaymentIframe({
+    this.id,
+  });
 
-  Map<String, dynamic> toMap() => <String, dynamic>{};
+  factory PaymentIframe.fromMap(Map<String, dynamic> m) => PaymentIframe(
+        id: m['id'] is String ? m['id'] : null,
+      );
+
+  Map<String, dynamic> toMap() {
+    final m = <String, dynamic>{};
+    if (null != id) {
+      m['id'] = id;
+    }
+    return m;
+  }
 }
 
 class PaymentIframeRemoveMatch {

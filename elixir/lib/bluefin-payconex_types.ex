@@ -439,6 +439,9 @@ defmodule BluefinPayconex.Types do
 
   @typedoc """
   IFrameInstance entity data model.
+
+  Members:
+    * `"id"` — String.t() (optional)
   """
   @type i_frame_instance :: %{optional(String.t()) => any()}
 
@@ -578,6 +581,9 @@ defmodule BluefinPayconex.Types do
 
   @typedoc """
   PaymentIframe entity data model.
+
+  Members:
+    * `"id"` — String.t() (optional)
   """
   @type payment_iframe :: %{optional(String.t()) => any()}
 

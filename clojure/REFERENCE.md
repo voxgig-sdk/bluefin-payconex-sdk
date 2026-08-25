@@ -993,6 +993,12 @@ Return the entity name.
 (def i_frame_instance (api/i_frame_instance client nil))
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
+
 ### Operations
 
 #### `(load ent reqmatch ctrl) -> map`
@@ -1287,6 +1293,12 @@ Return the entity name.
 
 (def payment_iframe (api/payment_iframe client nil))
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No |  |
 
 ### Operations
 

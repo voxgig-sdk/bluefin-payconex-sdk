@@ -316,7 +316,9 @@ struct IFrameCreateInstanceCreateData {
   std::vector<Value> tokens;  // optional
 };
 
-struct IFrameInstance {};
+struct IFrameInstance {
+  std::string id;  // optional
+};
 
 struct IFrameInstanceLoadMatch {
   std::string account_id;
@@ -412,7 +414,9 @@ struct ListApiKeyScopesEntryListMatch {
   std::string scope;  // optional
 };
 
-struct PaymentIframe {};
+struct PaymentIframe {
+  std::string id;  // optional
+};
 
 struct PaymentIframeRemoveMatch {
   std::string account_id;

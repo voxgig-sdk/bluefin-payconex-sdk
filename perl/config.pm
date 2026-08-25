@@ -2061,7 +2061,12 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       }
     },
     "i_frame_instance": {
-      "fields": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "`$STRING`"
+        }
+      ],
       "name": "i_frame_instance",
       "op": {
         "load": {
@@ -2595,7 +2600,12 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       }
     },
     "payment_iframe": {
-      "fields": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "`$STRING`"
+        }
+      ],
       "name": "payment_iframe",
       "op": {
         "remove": {

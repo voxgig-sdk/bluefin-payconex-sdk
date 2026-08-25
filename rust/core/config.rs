@@ -2053,7 +2053,12 @@ pub fn make_config() -> Value {
                 ])),
             ])),
             ("i_frame_instance".to_string(), Value::map_of([
-                ("fields".to_string(), Value::empty_list()),
+                ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("id")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                    ]),
+                ])),
                 ("name".to_string(), Value::str("i_frame_instance")),
                 ("op".to_string(), Value::map_of([
                     ("load".to_string(), Value::map_of([
@@ -2587,7 +2592,12 @@ pub fn make_config() -> Value {
                 ])),
             ])),
             ("payment_iframe".to_string(), Value::map_of([
-                ("fields".to_string(), Value::empty_list()),
+                ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("id")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                    ]),
+                ])),
                 ("name".to_string(), Value::str("payment_iframe")),
                 ("op".to_string(), Value::map_of([
                     ("remove".to_string(), Value::map_of([

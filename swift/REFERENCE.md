@@ -855,6 +855,12 @@ Return the entity name.
 let iFrameInstance = client.IFrameInstance()
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl) throws -> Value`
@@ -1091,6 +1097,12 @@ Return the entity name.
 ```swift
 let paymentIframe = client.PaymentIframe()
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
 
 ### Operations
 

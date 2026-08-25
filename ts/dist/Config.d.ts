@@ -1231,7 +1231,10 @@ declare class Config {
             };
         };
         i_frame_instance: {
-            fields: never[];
+            fields: {
+                name: string;
+                type: string;
+            }[];
             name: string;
             op: {
                 load: {
@@ -1570,7 +1573,10 @@ declare class Config {
             };
         };
         payment_iframe: {
-            fields: never[];
+            fields: {
+                name: string;
+                type: string;
+            }[];
             name: string;
             op: {
                 remove: {

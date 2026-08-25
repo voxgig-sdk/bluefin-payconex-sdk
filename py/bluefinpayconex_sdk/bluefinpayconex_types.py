@@ -364,8 +364,8 @@ class IFrameCreateInstanceCreateData(IFrameCreateInstanceCreateDataRequired, tot
     tokens: list
 
 
-class IFrameInstance(TypedDict):
-    pass
+class IFrameInstance(TypedDict, total=False):
+    id: str
 
 
 class IFrameInstanceLoadMatch(TypedDict):
@@ -477,8 +477,8 @@ class ListApiKeyScopesEntryListMatch(TypedDict, total=False):
     scope: str
 
 
-class PaymentIframe(TypedDict):
-    pass
+class PaymentIframe(TypedDict, total=False):
+    id: str
 
 
 class PaymentIframeRemoveMatch(TypedDict):

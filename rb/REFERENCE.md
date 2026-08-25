@@ -930,6 +930,12 @@ Return the entity name.
 i_frame_instance = client.IFrameInstance
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
+
 ### Operations
 
 #### `load(reqmatch, ctrl = nil) -> result`
@@ -1201,6 +1207,12 @@ Return the entity name.
 ```ruby
 payment_iframe = client.PaymentIframe
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
 
 ### Operations
 

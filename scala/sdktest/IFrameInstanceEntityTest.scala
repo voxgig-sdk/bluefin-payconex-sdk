@@ -35,12 +35,18 @@ object IFrameInstanceEntityTest {
       idmap.put("payment_iframe02", "PAYMENT_IFRAME02")
       idmap.put("payment_iframe03", "PAYMENT_IFRAME03")
       val now = System.currentTimeMillis()
+      val iFrameInstanceRef01DataRaw = Struct.items(Helpers.toMapAny(
+          Struct.getpath(entityData, "existing.i_frame_instance")))
+      val iFrameInstanceRef01Data = Helpers.toMapAny(iFrameInstanceRef01DataRaw.get(0).get(1))
 
       // LOAD
       val iFrameInstanceRef01Ent = client.iFrameInstance(null)
       val iFrameInstanceRef01MatchDt0 = new LinkedHashMap[String, Object]()
+      iFrameInstanceRef01MatchDt0.put("id", iFrameInstanceRef01Data.get("id"))
       val iFrameInstanceRef01DataDt0Loaded = iFrameInstanceRef01Ent.load(iFrameInstanceRef01MatchDt0, null)
-      rep.check("i_frame_instance.load.nonnull", iFrameInstanceRef01DataDt0Loaded != null, "expected load result to be non-null")
+      val iFrameInstanceRef01DataDt0LoadResult = Helpers.toMapAny(iFrameInstanceRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
+      rep.check("i_frame_instance.load.map", iFrameInstanceRef01DataDt0LoadResult != null, "expected load result to be a map")
+      rep.eq("i_frame_instance.load.id", iFrameInstanceRef01Data.get("id"), iFrameInstanceRef01DataDt0LoadResult.get("id"))
     }
   }
 }

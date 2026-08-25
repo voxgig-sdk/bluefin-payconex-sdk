@@ -2124,7 +2124,12 @@ class Config {
       }
     },
     "i_frame_instance": {
-      "fields": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "`$STRING`"
+        }
+      ],
       "name": "i_frame_instance",
       "op": {
         "load": {
@@ -2658,7 +2663,12 @@ class Config {
       }
     },
     "payment_iframe": {
-      "fields": [],
+      "fields": [
+        {
+          "name": "id",
+          "type": "`$STRING`"
+        }
+      ],
       "name": "payment_iframe",
       "op": {
         "remove": {

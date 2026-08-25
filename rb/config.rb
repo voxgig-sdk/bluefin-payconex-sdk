@@ -2062,7 +2062,12 @@ module BluefinPayconexConfig
           },
         },
         "i_frame_instance" => {
-          "fields" => [],
+          "fields" => [
+            {
+              "name" => "id",
+              "type" => "`$STRING`",
+            },
+          ],
           "name" => "i_frame_instance",
           "op" => {
             "load" => {
@@ -2596,7 +2601,12 @@ module BluefinPayconexConfig
           },
         },
         "payment_iframe" => {
-          "fields" => [],
+          "fields" => [
+            {
+              "name" => "id",
+              "type" => "`$STRING`",
+            },
+          ],
           "name" => "payment_iframe",
           "op" => {
             "remove" => {

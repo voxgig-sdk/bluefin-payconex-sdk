@@ -375,6 +375,7 @@ class IFrameCreateInstanceCreateData
 /** IFrameInstance entity data model. */
 class IFrameInstance
 {
+    public ?string $id = null;
 }
 
 /** Request payload for IFrameInstance#load. */
@@ -494,6 +495,7 @@ class ListApiKeyScopesEntryListMatch
 /** PaymentIframe entity data model. */
 class PaymentIframe
 {
+    public ?string $id = null;
 }
 
 /** Request payload for PaymentIframe#remove. */

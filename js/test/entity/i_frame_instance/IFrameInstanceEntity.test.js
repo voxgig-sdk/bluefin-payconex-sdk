@@ -44,8 +44,9 @@ describe('IFrameInstanceEntity', async () => {
     // LOAD
     const i_frame_instance_ref01_ent = client.IFrameInstance()
     const i_frame_instance_ref01_match_dt0 = {}
+    i_frame_instance_ref01_match_dt0.id = i_frame_instance_ref01_data.id
     const i_frame_instance_ref01_data_dt0 = (await i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0)).data()
-    assert(null != i_frame_instance_ref01_data_dt0)
+    assert(i_frame_instance_ref01_data_dt0.id === i_frame_instance_ref01_data.id)
 
 
   })

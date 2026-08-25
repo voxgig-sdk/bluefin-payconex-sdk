@@ -339,7 +339,10 @@ public record IFrameCreateInstanceCreateData
     public List<object?>? tokens { get; init; }
 }
 
-public record IFrameInstance();
+public record IFrameInstance
+{
+    public string? id { get; init; }
+}
 
 public record IFrameInstanceLoadMatch
 {
@@ -445,7 +448,10 @@ public record ListApiKeyScopesEntryListMatch
     public string? scope { get; init; }
 }
 
-public record PaymentIframe();
+public record PaymentIframe
+{
+    public string? id { get; init; }
+}
 
 public record PaymentIframeRemoveMatch
 {

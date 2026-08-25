@@ -342,6 +342,7 @@ type IFrameCreateInstanceCreateData struct {
 
 // IFrameInstance is the typed data model for the i_frame_instance entity.
 type IFrameInstance struct {
+	Id *string `json:"id,omitempty"`
 }
 
 // IFrameInstanceLoadMatch is the typed request payload for IFrameInstance.LoadTyped.
@@ -450,6 +451,7 @@ type ListApiKeyScopesEntryListMatch struct {
 
 // PaymentIframe is the typed data model for the payment_iframe entity.
 type PaymentIframe struct {
+	Id *string `json:"id,omitempty"`
 }
 
 // PaymentIframeRemoveMatch is the typed request payload for PaymentIframe.RemoveTyped.

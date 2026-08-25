@@ -1563,7 +1563,10 @@ let make_config () : value =
               (Str "account");
               (Str "payment_iframe") ]) ])) ])) ]));
       ("i_frame_instance", (jo [
-        ("fields", (empty_list ()));
+        ("fields", (ja [
+          (jo [
+            ("name", (Str "id"));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "i_frame_instance"));
         ("op", (jo [
           ("load", (jo [
@@ -1961,7 +1964,10 @@ let make_config () : value =
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("payment_iframe", (jo [
-        ("fields", (empty_list ()));
+        ("fields", (ja [
+          (jo [
+            ("name", (Str "id"));
+            ("type", (Str "`$STRING`")) ]) ]));
         ("name", (Str "payment_iframe"));
         ("op", (jo [
           ("remove", (jo [
