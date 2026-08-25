@@ -14,10 +14,10 @@ let package = Package(
     targets: [
         .target(
             name: "BluefinPayconexSdk",
-            path: "Sources/ProjectNameSDK"),
+            path: "Sources/BluefinPayconexSdk"),
         .testTarget(
             name: "BluefinPayconexSdkTests",
             dependencies: ["BluefinPayconexSdk"],
-            path: "Tests/ProjectNameSDKTests"),
+            path: "Tests/BluefinPayconexSdkTests"),
     ]
 )

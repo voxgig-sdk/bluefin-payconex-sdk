@@ -2581,9 +2581,13 @@
     "feature" (vs/jm
       "test" (vs/jm
         "options" (vs/jm
-          "active" false)))
+          "active" false)
+        "transport" "base"))
     "main" (vs/jm
-      "name" "BluefinPayconex")
+      "name" "BluefinPayconex"
+      "slug" "bluefin-payconex"
+      "target" "clojure"
+      "version" "0.1.1")
     "options" (vs/jm
       "auth" (vs/jm
         "prefix" "Basic")
