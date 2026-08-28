@@ -167,6 +167,9 @@ struct ApiKeyLoadMatch {
 
 struct ApiKeyListMatch {
   std::string account_id;
+  int64_t limit;  // optional
+  int64_t page;  // optional
+  std::string query;  // optional
 };
 
 struct ApiKeyCreateData {
@@ -265,6 +268,9 @@ struct DynamicDescriptorLoadMatch {
 
 struct DynamicDescriptorListMatch {
   std::string account_id;
+  int64_t limit;  // optional
+  int64_t page;  // optional
+  std::string query;  // optional
 };
 
 struct DynamicDescriptorCreateData {

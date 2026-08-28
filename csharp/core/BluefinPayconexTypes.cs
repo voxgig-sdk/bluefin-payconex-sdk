@@ -174,6 +174,9 @@ public record ApiKeyLoadMatch
 public record ApiKeyListMatch
 {
     public string account_id { get; init; }
+    public long? limit { get; init; }
+    public long? page { get; init; }
+    public string? query { get; init; }
 }
 
 public record ApiKeyCreateData
@@ -283,6 +286,9 @@ public record DynamicDescriptorLoadMatch
 public record DynamicDescriptorListMatch
 {
     public string account_id { get; init; }
+    public long? limit { get; init; }
+    public long? page { get; init; }
+    public string? query { get; init; }
 }
 
 public record DynamicDescriptorCreateData

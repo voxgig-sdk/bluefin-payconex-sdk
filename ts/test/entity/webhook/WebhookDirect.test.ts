@@ -132,6 +132,7 @@ function directSetup(mockres?: any) {
     'BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID': {},
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
+    'BLUEFIN_PAYCONEX_SECRET': 'NONE',
   })
 
   const live = 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_LIVE
@@ -139,6 +140,7 @@ function directSetup(mockres?: any) {
   if (live) {
     const client = new BluefinPayconexSDK({
       apikey: env.BLUEFIN_PAYCONEX_APIKEY,
+      secret: env.BLUEFIN_PAYCONEX_SECRET,
     })
 
     let idmap: any = env['BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID']

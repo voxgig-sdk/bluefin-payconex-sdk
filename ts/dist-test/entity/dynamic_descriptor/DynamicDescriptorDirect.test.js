@@ -116,11 +116,13 @@ function directSetup(mockres) {
         'BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID': {},
         'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
         'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
+        'BLUEFIN_PAYCONEX_SECRET': 'NONE',
     });
     const live = 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_LIVE;
     if (live) {
         const client = new __1.BluefinPayconexSDK({
             apikey: env.BLUEFIN_PAYCONEX_APIKEY,
+            secret: env.BLUEFIN_PAYCONEX_SECRET,
         });
         let idmap = env['BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID'];
         if ('string' === typeof idmap && idmap.startsWith('{')) {

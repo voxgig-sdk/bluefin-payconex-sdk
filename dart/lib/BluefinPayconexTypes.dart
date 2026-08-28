@@ -915,19 +915,40 @@ class ApiKeyLoadMatch {
 class ApiKeyListMatch {
   /// STRING (required at the API)
   String? account_id;
+  /// INTEGER
+  int? limit;
+  /// INTEGER
+  int? page;
+  /// STRING
+  String? query;
 
   ApiKeyListMatch({
     this.account_id,
+    this.limit,
+    this.page,
+    this.query,
   });
 
   factory ApiKeyListMatch.fromMap(Map<String, dynamic> m) => ApiKeyListMatch(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        limit: m['limit'] is int ? m['limit'] : null,
+        page: m['page'] is int ? m['page'] : null,
+        query: m['query'] is String ? m['query'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != limit) {
+      m['limit'] = limit;
+    }
+    if (null != page) {
+      m['page'] = page;
+    }
+    if (null != query) {
+      m['query'] = query;
     }
     return m;
   }
@@ -1524,19 +1545,40 @@ class DynamicDescriptorLoadMatch {
 class DynamicDescriptorListMatch {
   /// STRING (required at the API)
   String? account_id;
+  /// INTEGER
+  int? limit;
+  /// INTEGER
+  int? page;
+  /// STRING
+  String? query;
 
   DynamicDescriptorListMatch({
     this.account_id,
+    this.limit,
+    this.page,
+    this.query,
   });
 
   factory DynamicDescriptorListMatch.fromMap(Map<String, dynamic> m) => DynamicDescriptorListMatch(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        limit: m['limit'] is int ? m['limit'] : null,
+        page: m['page'] is int ? m['page'] : null,
+        query: m['query'] is String ? m['query'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != limit) {
+      m['limit'] = limit;
+    }
+    if (null != page) {
+      m['page'] = page;
+    }
+    if (null != query) {
+      m['query'] = query;
     }
     return m;
   }

@@ -191,6 +191,9 @@ class ApiKeyLoadMatch
 class ApiKeyListMatch
 {
     public string $account_id;
+    public ?int $limit = null;
+    public ?int $page = null;
+    public ?string $query = null;
 }
 
 /** Request payload for ApiKey#create. */
@@ -311,6 +314,9 @@ class DynamicDescriptorLoadMatch
 class DynamicDescriptorListMatch
 {
     public string $account_id;
+    public ?int $limit = null;
+    public ?int $page = null;
+    public ?string $query = null;
 }
 
 /** Request payload for DynamicDescriptor#create. */

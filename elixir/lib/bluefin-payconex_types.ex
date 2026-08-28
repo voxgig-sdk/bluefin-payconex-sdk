@@ -223,6 +223,9 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"limit"` — integer() (optional)
+    * `"page"` — integer() (optional)
+    * `"query"` — String.t() (optional)
   """
   @type api_key_list_match :: %{optional(String.t()) => any()}
 
@@ -365,6 +368,9 @@ defmodule BluefinPayconex.Types do
 
   Members:
     * `"account_id"` — String.t() (required)
+    * `"limit"` — integer() (optional)
+    * `"page"` — integer() (optional)
+    * `"query"` — String.t() (optional)
   """
   @type dynamic_descriptor_list_match :: %{optional(String.t()) => any()}
 

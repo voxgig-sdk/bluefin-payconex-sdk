@@ -130,6 +130,9 @@ export interface ApiKeyLoadMatch {
 }
 export interface ApiKeyListMatch {
     account_id: string;
+    limit?: number;
+    page?: number;
+    query?: string;
 }
 export interface ApiKeyCreateData {
     account_id: string;
@@ -217,6 +220,9 @@ export interface DynamicDescriptorLoadMatch {
 }
 export interface DynamicDescriptorListMatch {
     account_id: string;
+    limit?: number;
+    page?: number;
+    query?: string;
 }
 export interface DynamicDescriptorCreateData {
     account_id: string;

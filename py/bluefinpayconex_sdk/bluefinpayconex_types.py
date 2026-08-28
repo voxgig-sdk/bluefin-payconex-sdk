@@ -183,8 +183,14 @@ class ApiKeyLoadMatch(TypedDict):
     id: str
 
 
-class ApiKeyListMatch(TypedDict):
+class ApiKeyListMatchRequired(TypedDict):
     account_id: str
+
+
+class ApiKeyListMatch(ApiKeyListMatchRequired, total=False):
+    limit: int
+    page: int
+    query: str
 
 
 class ApiKeyCreateDataRequired(TypedDict):
@@ -299,8 +305,14 @@ class DynamicDescriptorLoadMatch(TypedDict):
     id: str
 
 
-class DynamicDescriptorListMatch(TypedDict):
+class DynamicDescriptorListMatchRequired(TypedDict):
     account_id: str
+
+
+class DynamicDescriptorListMatch(DynamicDescriptorListMatchRequired, total=False):
+    limit: int
+    page: int
+    query: str
 
 
 class DynamicDescriptorCreateDataRequired(TypedDict):

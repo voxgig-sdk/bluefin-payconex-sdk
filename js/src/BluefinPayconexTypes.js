@@ -169,6 +169,9 @@
 /**
  * @typedef {Object} ApiKeyListMatch
  * @property {string} account_id
+ * @property {number} [limit]
+ * @property {number} [page]
+ * @property {string} [query]
  */
 
 /**
@@ -278,6 +281,9 @@
 /**
  * @typedef {Object} DynamicDescriptorListMatch
  * @property {string} account_id
+ * @property {number} [limit]
+ * @property {number} [page]
+ * @property {string} [query]
  */
 
 /**

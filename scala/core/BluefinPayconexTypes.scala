@@ -46,7 +46,7 @@ object BluefinPayconexTypes {
 
   final case class ApiKeyLoadMatch(account_id: String, id: String)
 
-  final case class ApiKeyListMatch(account_id: String)
+  final case class ApiKeyListMatch(account_id: String, limit: java.lang.Long, page: java.lang.Long, query: String)
 
   final case class ApiKeyCreateData(account_id: String, accounts: java.util.List[Object], enabled: java.lang.Boolean, expiresAt: String, expiresIn: String, id: String, label: String, methods: java.util.List[Object], scopes: java.util.List[Object], secret: String)
 
@@ -68,7 +68,7 @@ object BluefinPayconexTypes {
 
   final case class DynamicDescriptorLoadMatch(account_id: String, id: String)
 
-  final case class DynamicDescriptorListMatch(account_id: String)
+  final case class DynamicDescriptorListMatch(account_id: String, limit: java.lang.Long, page: java.lang.Long, query: String)
 
   final case class DynamicDescriptorCreateData(account_id: String, city: String, descriptor: String, id: String, name: String, state: String)
 

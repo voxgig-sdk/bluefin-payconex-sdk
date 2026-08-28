@@ -137,6 +137,7 @@ function basicSetup(extra) {
         'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
         'BLUEFIN_PAYCONEX_TEST_EXPLAIN': 'FALSE',
         'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
+        'BLUEFIN_PAYCONEX_SECRET': 'NONE',
     });
     idmap = env['BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID'];
     const live = 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_LIVE;
@@ -144,6 +145,7 @@ function basicSetup(extra) {
         client = new __1.BluefinPayconexSDK(merge([
             {
                 apikey: env.BLUEFIN_PAYCONEX_APIKEY,
+                secret: env.BLUEFIN_PAYCONEX_SECRET,
             },
             extra
         ]));

@@ -178,6 +178,9 @@ typedef struct {
 // ApiKeyListMatch is the typed request payload for ApiKey.list.
 typedef struct {
   char*account_id;
+  int64_t limit;  // optional
+  int64_t page;  // optional
+  char*query;  // optional
 } ApiKeyListMatch;
 
 // ApiKeyCreateData is the typed request payload for ApiKey.create.
@@ -287,6 +290,9 @@ typedef struct {
 // DynamicDescriptorListMatch is the typed request payload for DynamicDescriptor.list.
 typedef struct {
   char*account_id;
+  int64_t limit;  // optional
+  int64_t page;  // optional
+  char*query;  // optional
 } DynamicDescriptorListMatch;
 
 // DynamicDescriptorCreateData is the typed request payload for DynamicDescriptor.create.

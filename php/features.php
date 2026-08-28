@@ -4,7 +4,17 @@ declare(strict_types=1);
 // BluefinPayconex SDK feature factory
 
 require_once __DIR__ . '/feature/BaseFeature.php';
+require_once __DIR__ . '/feature/AuditFeature.php';
+require_once __DIR__ . '/feature/ClienttrackFeature.php';
+require_once __DIR__ . '/feature/IdempotencyFeature.php';
+require_once __DIR__ . '/feature/LogFeature.php';
+require_once __DIR__ . '/feature/MetricsFeature.php';
+require_once __DIR__ . '/feature/PagingFeature.php';
+require_once __DIR__ . '/feature/RatelimitFeature.php';
+require_once __DIR__ . '/feature/RetryFeature.php';
+require_once __DIR__ . '/feature/TelemetryFeature.php';
 require_once __DIR__ . '/feature/TestFeature.php';
+require_once __DIR__ . '/feature/TimeoutFeature.php';
 
 
 class BluefinPayconexFeatures
@@ -14,8 +24,28 @@ class BluefinPayconexFeatures
         switch ($name) {
             case "base":
                 return new BluefinPayconexBaseFeature();
+            case "audit":
+                return new BluefinPayconexAuditFeature();
+            case "clienttrack":
+                return new BluefinPayconexClienttrackFeature();
+            case "idempotency":
+                return new BluefinPayconexIdempotencyFeature();
+            case "log":
+                return new BluefinPayconexLogFeature();
+            case "metrics":
+                return new BluefinPayconexMetricsFeature();
+            case "paging":
+                return new BluefinPayconexPagingFeature();
+            case "ratelimit":
+                return new BluefinPayconexRatelimitFeature();
+            case "retry":
+                return new BluefinPayconexRetryFeature();
+            case "telemetry":
+                return new BluefinPayconexTelemetryFeature();
             case "test":
                 return new BluefinPayconexTestFeature();
+            case "timeout":
+                return new BluefinPayconexTimeoutFeature();
             default:
                 return new BluefinPayconexBaseFeature();
         }
@@ -31,7 +61,17 @@ class BluefinPayconexFeatures
     {
         switch ($name) {
             case "base":
+            case "audit":
+            case "clienttrack":
+            case "idempotency":
+            case "log":
+            case "metrics":
+            case "paging":
+            case "ratelimit":
+            case "retry":
+            case "telemetry":
             case "test":
+            case "timeout":
                 return true;
             default:
                 return false;

@@ -159,6 +159,7 @@ function basicSetup(extra?: any) {
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
+    'BLUEFIN_PAYCONEX_SECRET': 'NONE',
   })
 
   idmap = env['BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID']
@@ -169,6 +170,7 @@ function basicSetup(extra?: any) {
     client = new BluefinPayconexSDK(merge([
       {
         apikey: env.BLUEFIN_PAYCONEX_APIKEY,
+        secret: env.BLUEFIN_PAYCONEX_SECRET,
       },
       extra
     ]))

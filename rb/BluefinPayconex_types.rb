@@ -486,8 +486,20 @@ ApiKeyLoadMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] limit
+#   @return [Integer, nil]
+#
+# @!attribute [rw] page
+#   @return [Integer, nil]
+#
+# @!attribute [rw] query
+#   @return [String, nil]
 ApiKeyListMatch = Struct.new(
   :account_id,
+  :limit,
+  :page,
+  :query,
   keyword_init: true
 )
 
@@ -801,8 +813,20 @@ DynamicDescriptorLoadMatch = Struct.new(
 #
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] limit
+#   @return [Integer, nil]
+#
+# @!attribute [rw] page
+#   @return [Integer, nil]
+#
+# @!attribute [rw] query
+#   @return [String, nil]
 DynamicDescriptorListMatch = Struct.new(
   :account_id,
+  :limit,
+  :page,
+  :query,
   keyword_init: true
 )
 

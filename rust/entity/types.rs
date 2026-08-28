@@ -190,6 +190,9 @@ pub struct ApiKeyLoadMatch {
 #[derive(Debug, Clone)]
 pub struct ApiKeyListMatch {
     pub account_id: String,
+    pub limit: Option<i64>,
+    pub page: Option<i64>,
+    pub query: Option<String>,
 }
 
 /// ApiKeyCreateData is the typed request payload for ApiKey.create.
@@ -310,6 +313,9 @@ pub struct DynamicDescriptorLoadMatch {
 #[derive(Debug, Clone)]
 pub struct DynamicDescriptorListMatch {
     pub account_id: String,
+    pub limit: Option<i64>,
+    pub page: Option<i64>,
+    pub query: Option<String>,
 }
 
 /// DynamicDescriptorCreateData is the typed request payload for DynamicDescriptor.create.

@@ -46,7 +46,7 @@ object BluefinPayconexTypes {
 
   data class ApiKeyLoadMatch(val account_id: String?, val id: String?)
 
-  data class ApiKeyListMatch(val account_id: String?)
+  data class ApiKeyListMatch(val account_id: String?, val limit: Long?, val page: Long?, val query: String?)
 
   data class ApiKeyCreateData(val account_id: String?, val accounts: List<Any?>?, val enabled: Boolean?, val expiresAt: String?, val expiresIn: String?, val id: String?, val label: String?, val methods: List<Any?>?, val scopes: List<Any?>?, val secret: String?)
 
@@ -68,7 +68,7 @@ object BluefinPayconexTypes {
 
   data class DynamicDescriptorLoadMatch(val account_id: String?, val id: String?)
 
-  data class DynamicDescriptorListMatch(val account_id: String?)
+  data class DynamicDescriptorListMatch(val account_id: String?, val limit: Long?, val page: Long?, val query: String?)
 
   data class DynamicDescriptorCreateData(val account_id: String?, val city: String?, val descriptor: String?, val id: String?, val name: String?, val state: String?)
 

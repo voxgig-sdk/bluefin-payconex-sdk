@@ -50,7 +50,7 @@ public final class BluefinPayconexTypes {
 
   public record ApiKeyLoadMatch(String account_id, String id) {}
 
-  public record ApiKeyListMatch(String account_id) {}
+  public record ApiKeyListMatch(String account_id, Long limit, Long page, String query) {}
 
   public record ApiKeyCreateData(String account_id, List<Object> accounts, Boolean enabled, String expiresAt, String expiresIn, String id, String label, List<Object> methods, List<Object> scopes, String secret) {}
 
@@ -72,7 +72,7 @@ public final class BluefinPayconexTypes {
 
   public record DynamicDescriptorLoadMatch(String account_id, String id) {}
 
-  public record DynamicDescriptorListMatch(String account_id) {}
+  public record DynamicDescriptorListMatch(String account_id, Long limit, Long page, String query) {}
 
   public record DynamicDescriptorCreateData(String account_id, String city, String descriptor, String id, String name, String state) {}
 

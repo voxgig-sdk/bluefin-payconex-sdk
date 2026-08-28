@@ -138,6 +138,9 @@
 
 ---@class ApiKeyListMatch
 ---@field account_id string
+---@field limit? number
+---@field page? number
+---@field query? string
 
 ---@class ApiKeyCreateData
 ---@field account_id string
@@ -225,6 +228,9 @@
 
 ---@class DynamicDescriptorListMatch
 ---@field account_id string
+---@field limit? number
+---@field page? number
+---@field query? string
 
 ---@class DynamicDescriptorCreateData
 ---@field account_id string

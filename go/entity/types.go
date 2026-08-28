@@ -175,6 +175,9 @@ type ApiKeyLoadMatch struct {
 // ApiKeyListMatch is the typed request payload for ApiKey.ListTyped.
 type ApiKeyListMatch struct {
 	AccountId string `json:"account_id"`
+	Limit *int `json:"limit,omitempty"`
+	Page *int `json:"page,omitempty"`
+	Query *string `json:"query,omitempty"`
 }
 
 // ApiKeyCreateData is the typed request payload for ApiKey.CreateTyped.
@@ -284,6 +287,9 @@ type DynamicDescriptorLoadMatch struct {
 // DynamicDescriptorListMatch is the typed request payload for DynamicDescriptor.ListTyped.
 type DynamicDescriptorListMatch struct {
 	AccountId string `json:"account_id"`
+	Limit *int `json:"limit,omitempty"`
+	Page *int `json:"page,omitempty"`
+	Query *string `json:"query,omitempty"`
 }
 
 // DynamicDescriptorCreateData is the typed request payload for DynamicDescriptor.CreateTyped.

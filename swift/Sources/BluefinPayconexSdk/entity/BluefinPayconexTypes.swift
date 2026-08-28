@@ -173,6 +173,9 @@ public struct ApiKeyLoadMatch {
 /// ApiKeyListMatch is the typed request payload for ApiKey.list.
 public struct ApiKeyListMatch {
   public var accountId: String
+  public var limit: Int?
+  public var page: Int?
+  public var query: String?
 }
 
 /// ApiKeyCreateData is the typed request payload for ApiKey.create.
@@ -280,6 +283,9 @@ public struct DynamicDescriptorLoadMatch {
 /// DynamicDescriptorListMatch is the typed request payload for DynamicDescriptor.list.
 public struct DynamicDescriptorListMatch {
   public var accountId: String
+  public var limit: Int?
+  public var page: Int?
+  public var query: String?
 }
 
 /// DynamicDescriptorCreateData is the typed request payload for DynamicDescriptor.create.
