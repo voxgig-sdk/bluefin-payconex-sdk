@@ -85,22 +85,38 @@ main: kit: entity: i_frame_create_instance: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payment-iframe"
-            "{payment_iframe_id}"
-            "instance"
-            "init"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               iframeId: "payment_iframe_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "payment_iframe_id"
+            }
+            {
+              lit: "instance"
+            }
+            {
+              lit: "init"
+            }
+          ]
           select: {
             exist: [
               "account_id"

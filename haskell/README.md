@@ -339,10 +339,10 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `enabled` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` |  |
 
 Operations: Create.
@@ -354,18 +354,18 @@ API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
 | Field | Description |
 | --- | --- |
 | `cards` |  |
-| `createdAt` |  |
-| `enabled` |  |
-| `expiry` |  |
-| `id` |  |
+| `createdAt` | When this record was created |
+| `enabled` | Whether the schedule is enabled or disabled |
+| `expiry` | The card expiration of the record |
+| `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` |  |
-| `periodId` |  |
-| `responseFormat` |  |
-| `token` |  |
+| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | How often a specified action should happen. |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` |  |
-| `type` |  |
-| `updatedAt` |  |
+| `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | When this record was updated |
 
 Operations: Create, List.
 
@@ -375,15 +375,15 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
-| `createdAt` |  |
-| `enabled` |  |
-| `id` |  |
-| `periodDate` |  |
-| `periodId` |  |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
 | `records` |  |
-| `responseFormat` |  |
-| `templateRef` |  |
-| `updatedAt` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
 
 Operations: Create, Load, Update.
 
@@ -393,17 +393,17 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 
 | Field | Description |
 | --- | --- |
-| `accountUpdaterScheduleRecordId` |  |
-| `format` |  |
-| `id` |  |
-| `newExpiry` |  |
-| `newToken` |  |
-| `oldExpiry` |  |
-| `oldToken` |  |
-| `recurringSchedules` |  |
-| `status` |  |
-| `updateId` |  |
-| `updatedAt` |  |
+| `accountUpdaterScheduleRecordId` | The Account Updater Schedule record associated with this update |
+| `format` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | The ID of this specific update |
+| `newExpiry` | The new expiry that was fetched from the Account Updater |
+| `newToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | The old expiry from before the update happened |
+| `oldToken` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | The list of PayConex recurring schedules associated with this update |
+| `status` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | The ID linking updates together |
+| `updatedAt` | The time that the record was updated at |
 
 Operations: Load.
 
@@ -414,14 +414,14 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | Field | Description |
 | --- | --- |
 | `accounts` |  |
-| `enabled` |  |
-| `expiresAt` |  |
-| `expiresIn` |  |
-| `id` |  |
-| `label` |  |
+| `enabled` | Indicates if the key is enabled. |
+| `expiresAt` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | How long this key should live for. |
+| `id` | The ID of this APIKey |
+| `label` | A word or short phrase that describes an API Key. |
 | `methods` |  |
 | `scopes` |  |
-| `secret` |  |
+| `secret` | Secret Key. |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -431,10 +431,10 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 
 | Field | Description |
 | --- | --- |
-| `domains` |  |
-| `merchantUrl` |  |
-| `partnerMerchantName` |  |
-| `payconexAccountId` |  |
+| `domains` | The list of domains registered with ApplePay |
+| `merchantUrl` | The Merchant URL |
+| `partnerMerchantName` | The display name of the merchant |
+| `payconexAccountId` | The Account ID of the account that made the request |
 
 Operations: Create, List.
 
@@ -444,18 +444,18 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
 | Field | Description |
 | --- | --- |
-| `displayName` |  |
-| `display_name` |  |
-| `domainName` |  |
-| `epochTimestamp` |  |
-| `expiresAt` |  |
-| `merchantIdentifier` |  |
-| `merchantSessionIdentifier` |  |
-| `nonce` |  |
-| `operationalAnalyticsIdentifier` |  |
-| `referrer` |  |
-| `retries` |  |
-| `signature` |  |
+| `displayName` | The name that will be printed on the button |
+| `display_name` | The name to be displayed on the payment sheet |
+| `domainName` | The domain that requested the payment session |
+| `epochTimestamp` | The timestamp for when the session was requested |
+| `expiresAt` | When the session expires |
+| `merchantIdentifier` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | The identifier for the current session |
+| `nonce` | A unique nonce |
+| `operationalAnalyticsIdentifier` | Identifier for Apple Analytics |
+| `referrer` | The domain that the button will be loaded on |
+| `retries` | The number of retries |
+| `signature` | The signature returned by Apple |
 
 Operations: Create.
 
@@ -465,10 +465,10 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 
 | Field | Description |
 | --- | --- |
-| `city` |  |
-| `descriptor` |  |
-| `id` |  |
-| `name` |  |
+| `city` | City for the dynamic descriptor |
+| `descriptor` | Descriptor content |
+| `id` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | Name of the dynamic descriptor |
 | `state` |  |
 
 Operations: Create, List, Load, Remove, Update.
@@ -479,14 +479,14 @@ API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
 
 | Field | Description |
 | --- | --- |
-| `amount` |  |
+| `amount` | The amount that the payment iFrame is for |
 | `currency` |  |
 | `customer` |  |
-| `initializeTransaction` |  |
-| `label` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
 | `language` |  |
-| `reference` |  |
-| `timeout` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
 | `tokens` |  |
 
 Operations: Create.
@@ -497,6 +497,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Load.
 
@@ -507,15 +508,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | Field | Description |
 | --- | --- |
 | `achSettings` |  |
-| `allowedParentDomains` |  |
+| `allowedParentDomains` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` |  |
 | `cardSettings` |  |
-| `clickToPaySettings` |  |
+| `clickToPaySettings` | Settings for Click to Pay |
 | `currency` |  |
 | `id` |  |
-| `label` |  |
-| `language` |  |
-| `timeout` |  |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` | The language to render the payment form in |
+| `timeout` | timeout in seconds |
 
 Operations: Create, List, Load, Update.
 
@@ -541,11 +542,11 @@ API path: `/api/v4/accounts/{accountId}/payments/init`
 
 | Field | Description |
 | --- | --- |
-| `category` |  |
-| `description` |  |
-| `enabled` |  |
-| `level` |  |
-| `scope` |  |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 Operations: List.
 
@@ -555,6 +556,7 @@ API path: `/api/v4/api-key-scopes`
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
 Operations: Remove.
 
@@ -569,12 +571,12 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `customer` |  |
 | `form` |  |
 | `purchase` |  |
-| `responseCode` |  |
-| `responseMessage` |  |
+| `responseCode` | Response code |
+| `responseMessage` | Response Message |
 | `shipping` |  |
 | `threeDSecureChallengeIndicator` |  |
 | `trace` |  |
-| `transactionID` |  |
+| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -584,16 +586,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
 | Field | Description |
 | --- | --- |
-| `acsResultUrl` |  |
-| `acsUrl` |  |
+| `acsResultUrl` | acs result checker url |
+| `acsUrl` | acs url |
 | `cvv` |  |
-| `expiry` |  |
+| `expiry` | The expiration date of the card |
 | `pan` |  |
-| `paymentDetailsReference` |  |
-| `serverTransactionID` |  |
-| `status` |  |
-| `threeDSecureData` |  |
-| `threeDSecureId` |  |
+| `paymentDetailsReference` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
+| `threeDSecureData` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Create.
 
@@ -605,10 +607,10 @@ API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 | --- | --- |
 | `error` |  |
 | `info` |  |
-| `serverTransactionID` |  |
-| `status` |  |
+| `serverTransactionID` | server transaction id |
+| `status` | 3DS Internal status |
 | `threeDSecure` |  |
-| `threeDSecureId` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 
 Operations: Load.
 
@@ -620,16 +622,16 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | --- | --- |
 | `amounts` |  |
 | `auth` |  |
-| `card` |  |
+| `card` | Details about the card used for the transaction |
 | `customer` |  |
 | `description` |  |
-| `id` |  |
+| `id` | Transaction id. |
 | `items` |  |
 | `level2` |  |
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` |  |
+| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` |  |
 | `trace` |  |
 
@@ -643,7 +645,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | --- | --- |
 | `event` |  |
 | `id` |  |
-| `url` |  |
+| `url` | Where we should sent a notification about updates |
 
 Operations: Create, List, Load, Remove, Update.
 
@@ -679,10 +681,10 @@ Create an instance: `account_updater_schedule <- Sdk.account_updater_schedule sd
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `Bool` |  |
-| `periodDate` | `String` |  |
-| `periodId` | `String` |  |
-| `responseFormat` | `String` |  |
+| `enabled` | `Bool` | Whether the schedule is enabled or disabled |
+| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String` | How often a specified action should happen. |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `[Value]` |  |
 
 #### Example: Create
@@ -716,18 +718,18 @@ Create an instance: `account_updater_schedule_with_result <- Sdk.account_updater
 | Field | Type | Description |
 | --- | --- | --- |
 | `cards` | `[Value]` |  |
-| `createdAt` | `String` |  |
-| `enabled` | `Bool` |  |
-| `expiry` | `String` |  |
-| `id` | `String` |  |
+| `createdAt` | `String` | When this record was created |
+| `enabled` | `Bool` | Whether the schedule is enabled or disabled |
+| `expiry` | `String` | The card expiration of the record |
+| `id` | `String` | The ID of this record |
 | `mostRecentUpdate` | `Value` |  |
-| `periodDate` | `String` |  |
-| `periodId` | `String` |  |
-| `responseFormat` | `String` |  |
-| `token` | `String` |  |
+| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String` | How often a specified action should happen. |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `String` | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `[Value]` |  |
-| `type` | `String` |  |
-| `updatedAt` | `String` |  |
+| `type` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `String` | When this record was updated |
 
 #### Example: List
 
@@ -777,15 +779,15 @@ Create an instance: `account_updater_subscription_with_result <- Sdk.account_upd
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `createdAt` | `String` |  |
-| `enabled` | `Bool` |  |
-| `id` | `String` |  |
-| `periodDate` | `String` |  |
-| `periodId` | `String` |  |
+| `createdAt` | `String` | When this schedule was created |
+| `enabled` | `Bool` | Whether this schedule is enabled or not |
+| `id` | `String` | The ID of the schedule |
+| `periodDate` | `String` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | How often a specified action should happen. |
 | `records` | `[Value]` |  |
-| `responseFormat` | `String` |  |
-| `templateRef` | `String` |  |
-| `updatedAt` | `String` |  |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | The ShieldConex template reference |
+| `updatedAt` | `String` | When this record was last updated |
 
 #### Example: Load
 
@@ -826,17 +828,17 @@ Create an instance: `account_updater_update <- Sdk.account_updater_update sdk VN
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `String` |  |
-| `format` | `String` |  |
-| `id` | `String` |  |
-| `newExpiry` | `String` |  |
-| `newToken` | `String` |  |
-| `oldExpiry` | `String` |  |
-| `oldToken` | `String` |  |
-| `recurringSchedules` | `[Value]` |  |
-| `status` | `String` |  |
-| `updateId` | `String` |  |
-| `updatedAt` | `String` |  |
+| `accountUpdaterScheduleRecordId` | `String` | The Account Updater Schedule record associated with this update |
+| `format` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `String` | The ID of this specific update |
+| `newExpiry` | `String` | The new expiry that was fetched from the Account Updater |
+| `newToken` | `String` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `String` | The old expiry from before the update happened |
+| `oldToken` | `String` | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `[Value]` | The list of PayConex recurring schedules associated with this update |
+| `status` | `String` | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `String` | The ID linking updates together |
+| `updatedAt` | `String` | The time that the record was updated at |
 
 #### Example: Load
 
@@ -869,14 +871,14 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
 | Field | Type | Description |
 | --- | --- | --- |
 | `accounts` | `[Value]` |  |
-| `enabled` | `Bool` |  |
-| `expiresAt` | `String` |  |
-| `expiresIn` | `String` |  |
-| `id` | `String` |  |
-| `label` | `String` |  |
+| `enabled` | `Bool` | Indicates if the key is enabled. |
+| `expiresAt` | `String` | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `String` | How long this key should live for. |
+| `id` | `String` | The ID of this APIKey |
+| `label` | `String` | A word or short phrase that describes an API Key. |
 | `methods` | `[Value]` |  |
 | `scopes` | `[Value]` |  |
-| `secret` | `String` |  |
+| `secret` | `String` | Secret Key. |
 
 #### Example: Load
 
@@ -928,10 +930,10 @@ Create an instance: `apple_pay_merchant_detail <- Sdk.apple_pay_merchant_detail 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `domains` | `[Value]` |  |
-| `merchantUrl` | `String` |  |
-| `partnerMerchantName` | `String` |  |
-| `payconexAccountId` | `String` |  |
+| `domains` | `[Value]` | The list of domains registered with ApplePay |
+| `merchantUrl` | `String` | The Merchant URL |
+| `partnerMerchantName` | `String` | The display name of the merchant |
+| `payconexAccountId` | `String` | The Account ID of the account that made the request |
 
 #### Example: List
 
@@ -974,18 +976,18 @@ Create an instance: `apple_pay_session <- Sdk.apple_pay_session sdk VNoval`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `displayName` | `String` |  |
-| `display_name` | `String` |  |
-| `domainName` | `String` |  |
-| `epochTimestamp` | `Int` |  |
-| `expiresAt` | `Int` |  |
-| `merchantIdentifier` | `String` |  |
-| `merchantSessionIdentifier` | `String` |  |
-| `nonce` | `Int` |  |
-| `operationalAnalyticsIdentifier` | `String` |  |
-| `referrer` | `String` |  |
-| `retries` | `Int` |  |
-| `signature` | `String` |  |
+| `displayName` | `String` | The name that will be printed on the button |
+| `display_name` | `String` | The name to be displayed on the payment sheet |
+| `domainName` | `String` | The domain that requested the payment session |
+| `epochTimestamp` | `Int` | The timestamp for when the session was requested |
+| `expiresAt` | `Int` | When the session expires |
+| `merchantIdentifier` | `String` | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `String` | The identifier for the current session |
+| `nonce` | `Int` | A unique nonce |
+| `operationalAnalyticsIdentifier` | `String` | Identifier for Apple Analytics |
+| `referrer` | `String` | The domain that the button will be loaded on |
+| `retries` | `Int` | The number of retries |
+| `signature` | `String` | The signature returned by Apple |
 
 #### Example: Create
 
@@ -1019,10 +1021,10 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `city` | `String` |  |
-| `descriptor` | `String` |  |
-| `id` | `String` |  |
-| `name` | `String` |  |
+| `city` | `String` | City for the dynamic descriptor |
+| `descriptor` | `String` | Descriptor content |
+| `id` | `String` | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `String` | Name of the dynamic descriptor |
 | `state` | `String` |  |
 
 #### Example: Load
@@ -1074,14 +1076,14 @@ Create an instance: `i_frame_create_instance <- Sdk.i_frame_create_instance sdk 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `amount` | `String` |  |
+| `amount` | `String` | The amount that the payment iFrame is for |
 | `currency` | `String` |  |
 | `customer` | `Value` |  |
-| `initializeTransaction` | `Bool` |  |
-| `label` | `String` |  |
+| `initializeTransaction` | `Bool` | Make a tranaction init in the background |
+| `label` | `String` | A word or short phrase that describes the iframe instance. |
 | `language` | `String` |  |
-| `reference` | `String` |  |
-| `timeout` | `Double` |  |
+| `reference` | `String` | Merchant reference. |
+| `timeout` | `Double` | timeout in seconds |
 | `tokens` | `[Value]` |  |
 
 #### Example: Create
@@ -1108,6 +1110,12 @@ Create an instance: `i_frame_instance <- Sdk.i_frame_instance sdk VNoval`
 | Method | Description |
 | --- | --- |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String` |  |
 
 #### Example: Load
 
@@ -1139,15 +1147,15 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
 | Field | Type | Description |
 | --- | --- | --- |
 | `achSettings` | `Value` |  |
-| `allowedParentDomains` | `[Value]` |  |
+| `allowedParentDomains` | `[Value]` | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `[Value]` |  |
 | `cardSettings` | `Value` |  |
-| `clickToPaySettings` | `Value` |  |
+| `clickToPaySettings` | `Value` | Settings for Click to Pay |
 | `currency` | `String` |  |
 | `id` | `String` |  |
-| `label` | `String` |  |
-| `language` | `String` |  |
-| `timeout` | `Double` |  |
+| `label` | `String` | A word or short phrase that describes the iframe instance. |
+| `language` | `String` | The language to render the payment form in |
+| `timeout` | `Double` | timeout in seconds |
 
 #### Example: Load
 
@@ -1237,11 +1245,11 @@ Create an instance: `list_api_key_scopes_entry <- Sdk.list_api_key_scopes_entry 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `category` | `String` |  |
-| `description` | `String` |  |
-| `enabled` | `Bool` |  |
-| `level` | `Int` |  |
-| `scope` | `String` |  |
+| `category` | `String` | Scoped category |
+| `description` | `String` | A short description for the scope |
+| `enabled` | `Bool` | Indicates if the scope is enabled. |
+| `level` | `Int` | The scopes level. |
+| `scope` | `String` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 #### Example: List
 
@@ -1265,6 +1273,12 @@ Create an instance: `payment_iframe <- Sdk.payment_iframe sdk VNoval`
 | --- | --- |
 | `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
 
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `String` |  |
+
 
 ### ThreeDSecureAuth
 
@@ -1285,12 +1299,12 @@ Create an instance: `three_d_secure_auth <- Sdk.three_d_secure_auth sdk VNoval`
 | `customer` | `Value` |  |
 | `form` | `Value` |  |
 | `purchase` | `Value` |  |
-| `responseCode` | `String` |  |
-| `responseMessage` | `String` |  |
+| `responseCode` | `String` | Response code |
+| `responseMessage` | `String` | Response Message |
 | `shipping` | `Value` |  |
 | `threeDSecureChallengeIndicator` | `String` |  |
 | `trace` | `Value` |  |
-| `transactionID` | `String` |  |
+| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1324,16 +1338,16 @@ Create an instance: `three_d_secure_browser_init <- Sdk.three_d_secure_browser_i
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String` |  |
-| `acsUrl` | `String` |  |
+| `acsResultUrl` | `String` | acs result checker url |
+| `acsUrl` | `String` | acs url |
 | `cvv` | `String` |  |
-| `expiry` | `String` |  |
+| `expiry` | `String` | The expiration date of the card |
 | `pan` | `String` |  |
-| `paymentDetailsReference` | `String` |  |
-| `serverTransactionID` | `String` |  |
-| `status` | `String` |  |
-| `threeDSecureData` | `String` |  |
-| `threeDSecureId` | `String` |  |
+| `paymentDetailsReference` | `String` | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `String` | server transaction id |
+| `status` | `String` | 3DS Internal status |
+| `threeDSecureData` | `String` | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 
 #### Example: Create
 
@@ -1366,10 +1380,10 @@ Create an instance: `three_d_secure_status <- Sdk.three_d_secure_status sdk VNov
 | --- | --- | --- |
 | `error` | `Value` |  |
 | `info` | `Value` |  |
-| `serverTransactionID` | `String` |  |
-| `status` | `String` |  |
+| `serverTransactionID` | `String` | server transaction id |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecure` | `Value` |  |
-| `threeDSecureId` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 
 #### Example: Load
 
@@ -1400,16 +1414,16 @@ Create an instance: `transaction_detail <- Sdk.transaction_detail sdk VNoval`
 | --- | --- | --- |
 | `amounts` | `Value` |  |
 | `auth` | `Value` |  |
-| `card` | `Value` |  |
+| `card` | `Value` | Details about the card used for the transaction |
 | `customer` | `Value` |  |
 | `description` | `String` |  |
-| `id` | `String` |  |
+| `id` | `String` | Transaction id. |
 | `items` | `[Value]` |  |
 | `level2` | `Value` |  |
 | `level3` | `Value` |  |
 | `overrides` | `Value` |  |
 | `shippingAddress` | `Value` |  |
-| `status` | `String` |  |
+| `status` | `String` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `String` |  |
 | `trace` | `Value` |  |
 
@@ -1445,7 +1459,7 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
 | --- | --- | --- |
 | `event` | `String` |  |
 | `id` | `String` |  |
-| `url` | `String` |  |
+| `url` | `String` | Where we should sent a notification about updates |
 
 #### Example: Load
 
@@ -1482,6 +1496,176 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
   webhook <- Sdk.eCreate ent d ctrl
   webhookData <- Sdk.eDataGet webhook
 ```
+
+## Features
+
+This SDK ships 11 optional features. Each is **inactive until you
+switch it on**, so an SDK you have not configured behaves exactly as if none of
+them existed — no retries, no cache, no logging, no measurable overhead.
+
+Activate a feature by name in the client options, alongside the options shown
+above:
+
+| Feature | What it does |
+|---|---|
+| [`audit`](#audit) | Structured audit trail of operations |
+| [`clienttrack`](#clienttrack) | Client identity and per-request correlation headers |
+| [`idempotency`](#idempotency) | Idempotency keys for safe retries of mutating operations |
+| [`log`](#log) | Structured request and response logging |
+| [`metrics`](#metrics) | Statistics capture: per-operation counters and latency |
+| [`paging`](#paging) | Pagination signals for list operations |
+| [`ratelimit`](#ratelimit) | Client-side rate limiting via a token bucket |
+| [`retry`](#retry) | Automatic retry of transient failures with exponential backoff |
+| [`telemetry`](#telemetry) | Distributed tracing spans with W3C trace-context propagation |
+| [`test`](#test) | In-memory mock transport for testing without a live server |
+| [`timeout`](#timeout) | Per-request timeout with transport abort |
+
+> **Order matters for `ratelimit`, `retry`, `timeout`.** These wrap the
+> transport, so each one wraps whatever is already installed: the order you
+> activate them in IS the nesting order. Activating them as an ordered list
+> rather than a map is what fixes that order.
+
+### audit
+
+Structured audit trail of operations.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `actor` | `'anonymous'` |
+| `max` | `1000` |
+
+Set `feature.audit.active` to enable it, then override any of the options above.
+
+### clienttrack
+
+Client identity and per-request correlation headers.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `clientVersion` | `'0.0.1'` |
+
+Set `feature.clienttrack.active` to enable it, then override any of the options above.
+
+### idempotency
+
+Idempotency keys for safe retries of mutating operations.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `header` | `'Idempotency-Key'` |
+| `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
+| `ops` | `['create', 'update', 'remove']` |
+
+Set `feature.idempotency.active` to enable it, then override any of the options above.
+
+### log
+
+Structured request and response logging.
+
+| Option | Default |
+|---|---|
+| `active` | `true` |
+
+Set `feature.log.active` to enable it, then override any of the options above.
+
+### metrics
+
+Statistics capture: per-operation counters and latency.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+
+Set `feature.metrics.active` to enable it, then override any of the options above.
+
+### paging
+
+Pagination signals for list operations.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `afterVar` | `'after'` |
+| `cursorParam` | `'cursor'` |
+| `firstVar` | `'first'` |
+| `limitParam` | `'limit'` |
+| `pageParam` | `'page'` |
+| `startPage` | `1` |
+
+Set `feature.paging.active` to enable it, then override any of the options above.
+
+### ratelimit
+
+Client-side rate limiting via a token bucket.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `burst` | `5` |
+| `rate` | `5` |
+
+Set `feature.ratelimit.active` to enable it, then override any of the options above.
+
+`ratelimit` wraps the transport, so its position among the other
+transport features decides what it sees. A feature activated later wraps one
+activated earlier.
+
+### retry
+
+Automatic retry of transient failures with exponential backoff.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `factor` | `2` |
+| `maxDelay` | `2000` |
+| `minDelay` | `50` |
+| `retries` | `2` |
+| `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
+
+Set `feature.retry.active` to enable it, then override any of the options above.
+
+`retry` wraps the transport, so its position among the other
+transport features decides what it sees. A feature activated later wraps one
+activated earlier.
+
+### telemetry
+
+Distributed tracing spans with W3C trace-context propagation.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+
+Set `feature.telemetry.active` to enable it, then override any of the options above.
+
+### test
+
+In-memory mock transport for testing without a live server.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+
+Set `feature.test.active` to enable it, then override any of the options above.
+
+### timeout
+
+Per-request timeout with transport abort.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `ms` | `30000` |
+
+Set `feature.timeout.active` to enable it, then override any of the options above.
+
+`timeout` wraps the transport, so its position among the other
+transport features decides what it sees. A feature activated later wraps one
+activated earlier.
 
 
 ## Advanced
@@ -1522,7 +1706,17 @@ a function that receives the context.
 
 The SDK ships with built-in features:
 
+- **AuditFeature**: Structured audit trail of operations
+- **ClienttrackFeature**: Client identity and per-request correlation headers
+- **IdempotencyFeature**: Idempotency keys for safe retries of mutating operations
+- **LogFeature**: Structured request and response logging
+- **MetricsFeature**: Statistics capture: per-operation counters and latency
+- **PagingFeature**: Pagination signals for list operations
+- **RatelimitFeature**: Client-side rate limiting via a token bucket
+- **RetryFeature**: Automatic retry of transient failures with exponential backoff
+- **TelemetryFeature**: Distributed tracing spans with W3C trace-context propagation
 - **TestFeature**: In-memory mock transport for testing without a live server
+- **TimeoutFeature**: Per-request timeout with transport abort
 
 Features are initialized in order. Hooks fire in the order features
 were added, so later features can override earlier ones.

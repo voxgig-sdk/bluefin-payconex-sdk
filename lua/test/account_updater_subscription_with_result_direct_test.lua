@@ -72,7 +72,7 @@ function account_updater_subscription_with_result_direct_setup(mockres)
   local env = runner.env_override({
     ["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"] = {},
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
-    ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
+    ["BLUEFIN_PAYCONEX_APIKEY"] = "",
   })
 
   local live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -81,6 +81,13 @@ function account_updater_subscription_with_result_direct_setup(mockres)
     local merged_opts = {
       apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
     }
+    -- sdk-test-control.json's test.client.options goes UNDER the generated
+    -- fields: it adds to the live client, it does not redirect it.
+    for _k, _v in pairs(runner.live_client_options()) do
+      if merged_opts[_k] == nil then
+        merged_opts[_k] = _v
+      end
+    end
     local client = sdk.new(merged_opts)
     return {
       client = client,

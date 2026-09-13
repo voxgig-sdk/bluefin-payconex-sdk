@@ -55,6 +55,25 @@
                     "account" "account_id"
                     "recordId" "record_id"
                     "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id")
+                  (vs/jm
+                    "lit" "records")
+                  (vs/jm
+                    "var" "record_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -95,6 +114,21 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -118,6 +152,7 @@
             "short" "Whether the schedule is enabled or disabled"
             "type" "`$BOOLEAN`")
           (vs/jm
+            "format" "date"
             "name" "periodDate"
             "short" "The date that should be used for calculating when a token should be sent to card_sync"
             "type" "`$STRING`")
@@ -168,6 +203,21 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "payconex")
+                  (vs/jm
+                    "lit" "subscribe"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -190,6 +240,7 @@
             "req" true
             "type" "`$ARRAY`")
           (vs/jm
+            "format" "date-time"
             "name" "createdAt"
             "req" true
             "short" "When this record was created"
@@ -207,7 +258,9 @@
             "short" "The card expiration of the record"
             "type" "`$STRING`")
           (vs/jm
+            "format" "uuid"
             "name" "id"
+            "readOnly" true
             "req" true
             "short" "The ID of this record"
             "type" "`$STRING`")
@@ -215,6 +268,7 @@
             "name" "mostRecentUpdate"
             "type" "`$OBJECT`")
           (vs/jm
+            "format" "date"
             "name" "periodDate"
             "short" "The date that should be used for calculating when a token should be sent to card_sync"
             "type" "`$STRING`")
@@ -246,10 +300,14 @@
             "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
             "type" "`$STRING`")
           (vs/jm
+            "format" "date-time"
             "name" "updatedAt"
             "req" true
             "short" "When this record was updated"
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "account_updater_schedule_with_result"
         "op" (vs/jm
           "create" (vs/jm
@@ -280,6 +338,21 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "pan")
+                  (vs/jm
+                    "lit" "subscribe"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -315,6 +388,21 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "shieldconex")
+                  (vs/jm
+                    "lit" "subscribe"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -363,6 +451,23 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "scheduleId" "schedule_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "schedules")
+                  (vs/jm
+                    "var" "schedule_id")
+                  (vs/jm
+                    "lit" "results"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -380,6 +485,7 @@
       "account_updater_subscription_with_result" (vs/jm
         "fields" (vs/jt
           (vs/jm
+            "format" "date-time"
             "name" "createdAt"
             "short" "When this schedule was created"
             "type" "`$STRING`")
@@ -392,6 +498,7 @@
             "short" "The ID of the schedule"
             "type" "`$STRING`")
           (vs/jm
+            "format" "date"
             "name" "periodDate"
             "short" "The date that should be used to calculate when a schedule should run"
             "type" "`$STRING`")
@@ -411,9 +518,13 @@
             "short" "The ShieldConex template reference"
             "type" "`$STRING`")
           (vs/jm
+            "format" "date-time"
             "name" "updatedAt"
             "short" "When this record was last updated"
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "account_updater_subscription_with_result"
         "op" (vs/jm
           "create" (vs/jm
@@ -453,6 +564,23 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id")
+                  (vs/jm
+                    "lit" "pan"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -493,6 +621,23 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id")
+                  (vs/jm
+                    "lit" "payconex"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -533,6 +678,23 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id")
+                  (vs/jm
+                    "lit" "shieldconex"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -576,6 +738,21 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -619,6 +796,21 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -678,9 +870,13 @@
             "short" "The ID linking updates together"
             "type" "`$STRING`")
           (vs/jm
+            "format" "date-time"
             "name" "updatedAt"
             "short" "The time that the record was updated at"
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "account_updater_update"
         "op" (vs/jm
           "load" (vs/jm
@@ -719,6 +915,21 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "updateId" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "updates")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -740,6 +951,7 @@
             "short" "Indicates if the key is enabled."
             "type" "`$BOOLEAN`")
           (vs/jm
+            "format" "date-time"
             "name" "expiresAt"
             "short" "Timestamp at which point this API Key will expire."
             "type" "`$STRING`")
@@ -773,6 +985,9 @@
             "name" "secret"
             "short" "Secret Key."
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "api_key"
         "op" (vs/jm
           "create" (vs/jm
@@ -801,6 +1016,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "api-keys"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -859,6 +1085,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "api-keys"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -903,6 +1140,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "api-keys")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -945,6 +1195,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "api-keys")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -987,6 +1250,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "api-keys")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1057,6 +1333,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "applePay")
+                  (vs/jm
+                    "lit" "enrollment"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -1089,6 +1378,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "applePay")
+                  (vs/jm
+                    "lit" "enrollment"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -1178,6 +1480,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "applePay")
+                  (vs/jm
+                    "lit" "session"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -1200,6 +1515,7 @@
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
+            "readOnly" true
             "short" "The Alphanumeric ID of the dynamic descriptor"
             "type" "`$STRING`")
           (vs/jm
@@ -1209,6 +1525,9 @@
           (vs/jm
             "name" "state"
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "dynamic_descriptor"
         "op" (vs/jm
           "create" (vs/jm
@@ -1237,6 +1556,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "dynamic_descriptors"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -1288,6 +1618,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "dynamic_descriptors"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1331,6 +1672,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "dynamic_descriptors")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1372,6 +1726,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "dynamic_descriptors")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1413,6 +1780,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "dynamic_descriptors")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1498,6 +1878,23 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "iframeId" "payment_iframe_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe")
+                  (vs/jm
+                    "var" "payment_iframe_id")
+                  (vs/jm
+                    "lit" "instance")
+                  (vs/jm
+                    "lit" "init"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1524,6 +1921,9 @@
           (vs/jm
             "name" "id"
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "i_frame_instance"
         "op" (vs/jm
           "load" (vs/jm
@@ -1571,6 +1971,23 @@
                     "accountId" "account_id"
                     "iframeId" "payment_iframe_id"
                     "iframeInstanceId" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe")
+                  (vs/jm
+                    "var" "payment_iframe_id")
+                  (vs/jm
+                    "lit" "instance")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1619,6 +2036,7 @@
             "name" "currency"
             "type" "`$STRING`")
           (vs/jm
+            "format" "uuid"
             "name" "id"
             "type" "`$STRING`")
           (vs/jm
@@ -1639,6 +2057,9 @@
             "name" "timeout"
             "short" "timeout in seconds"
             "type" "`$NUMBER`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "iframe"
         "op" (vs/jm
           "create" (vs/jm
@@ -1667,6 +2088,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -1708,6 +2140,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -1749,6 +2192,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "iframeId" "iframe_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe")
+                  (vs/jm
+                    "var" "iframe_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1791,6 +2247,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "iframeId" "iframe_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe")
+                  (vs/jm
+                    "var" "iframe_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -1867,6 +2336,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payments")
+                  (vs/jm
+                    "lit" "init"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -1914,6 +2396,13 @@
                   "api"
                   "v4"
                   "api-key-scopes")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "api-key-scopes"))
                 "select" (vs/jm)
                 "transform" (vs/jm
                   "req" "`reqdata`"
@@ -1925,6 +2414,9 @@
           (vs/jm
             "name" "id"
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "payment_iframe"
         "op" (vs/jm
           "remove" (vs/jm
@@ -1962,6 +2454,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "iframeId" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -2053,6 +2558,21 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "3_d_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "3DS")
+                  (vs/jm
+                    "var" "3_d_id")
+                  (vs/jm
+                    "lit" "browser-authenticate"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "3_d_id"
@@ -2083,6 +2603,7 @@
             "short" "acs url"
             "type" "`$STRING`")
           (vs/jm
+            "format" "number"
             "name" "cvv"
             "type" "`$STRING`")
           (vs/jm
@@ -2091,6 +2612,7 @@
             "short" "The expiration date of the card"
             "type" "`$STRING`")
           (vs/jm
+            "format" "number"
             "name" "pan"
             "req" true
             "type" "`$STRING`")
@@ -2143,6 +2665,19 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "3DS")
+                  (vs/jm
+                    "lit" "init-card-details"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -2217,6 +2752,21 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "3_d_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "3DS")
+                  (vs/jm
+                    "var" "3_d_id")
+                  (vs/jm
+                    "lit" "status"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "3_d_id"
@@ -2278,11 +2828,15 @@
             "short" "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???"
             "type" "`$STRING`")
           (vs/jm
+            "format" "date-time"
             "name" "timestamp"
             "type" "`$STRING`")
           (vs/jm
             "name" "trace"
             "type" "`$OBJECT`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "transaction_detail"
         "op" (vs/jm
           "load" (vs/jm
@@ -2320,6 +2874,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "transactionId" "transaction_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payments")
+                  (vs/jm
+                    "var" "transaction_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -2362,6 +2929,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "transactionId" "transaction_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payments")
+                  (vs/jm
+                    "var" "transaction_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -2381,13 +2961,18 @@
             "req" true
             "type" "`$STRING`")
           (vs/jm
+            "format" "uuid"
             "name" "id"
             "type" "`$STRING`")
           (vs/jm
+            "format" "url"
             "name" "url"
             "req" true
             "short" "Where we should sent a notification about updates"
             "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
         "name" "webhook"
         "op" (vs/jm
           "create" (vs/jm
@@ -2416,6 +3001,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "webhooks"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -2448,6 +3044,17 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "webhooks"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"))
@@ -2489,6 +3096,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "webhookID" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "webhooks")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -2531,6 +3151,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "webhookID" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "webhooks")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -2573,6 +3206,19 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "webhookID" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "webhooks")
+                  (vs/jm
+                    "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
@@ -2696,3 +3342,9 @@
         "webhook" (vs/jm))
       "headers" (vs/jm
         "content-type" "application/json"))))
+
+(def feature-plugins
+  {})
+
+(def feature-extra
+  {})

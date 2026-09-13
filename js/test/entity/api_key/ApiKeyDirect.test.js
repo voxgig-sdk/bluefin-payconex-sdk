@@ -2,7 +2,7 @@
 const envlocal = __dirname + '/../../../.env.local'
 require('dotenv').config({ quiet: true, path: [envlocal] })
 
-const { test, describe } = require('node:test')
+const { test, describe, afterEach } = require('node:test')
 const assert = require('node:assert')
 
 
@@ -10,10 +10,16 @@ const { BluefinPayconexSDK } = require('../../..')
 
 const {
   envOverride,
+  liveClientOptions,
+  liveDelay,
 } = require('../../utility')
 
 
 describe('ApiKeyDirect', async () => {
+
+  // Per-test live pacing. Delay is read from sdk-test-control.json's
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
 
   test('direct-exists', async () => {
     const sdk = new BluefinPayconexSDK({
@@ -111,15 +117,18 @@ function directSetup(mockres) {
   const env = envOverride({
     'BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID': {},
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
-    'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
+    'BLUEFIN_PAYCONEX_APIKEY': '',
   })
 
   const live = 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_LIVE
 
   if (live) {
-    const client = new BluefinPayconexSDK({
+    // Merged so the generated fields win: sdk-test-control.json's
+    // test.client.options adds to the live client, it does not redirect it.
+    const client = new BluefinPayconexSDK(
+      Object.assign({}, liveClientOptions(), {
       apikey: env.BLUEFIN_PAYCONEX_APIKEY,
-    })
+      }))
 
     let idmap = env['BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID']
     if ('string' === typeof idmap && idmap.startsWith('{')) {

@@ -104,7 +104,7 @@ sub apple_pay_merchant_detail_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID' => $idmap,
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
-    'BLUEFIN_PAYCONEX_APIKEY' => 'NONE',
+    'BLUEFIN_PAYCONEX_APIKEY' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID'});
@@ -114,6 +114,9 @@ sub apple_pay_merchant_detail_basic_setup {
 
   if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
     my $merged_opts = Voxgig::Struct::merge([
+      # FIRST, so the generated fields below win: sdk-test-control.json's
+      # test.client.options adds to the live client, it does not redirect it.
+      BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
       },

@@ -118,7 +118,7 @@ def list_api_key_scopes_entry_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID" => idmap,
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
-    "BLUEFIN_PAYCONEX_APIKEY" => "NONE",
+    "BLUEFIN_PAYCONEX_APIKEY" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -129,6 +129,9 @@ def list_api_key_scopes_entry_basic_setup(extra)
 
   if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
     merged_opts = Vs.merge([
+      # FIRST, so the generated fields below win: sdk-test-control.json's
+      # test.client.options adds to the live client, it does not redirect it.
+      Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
       },

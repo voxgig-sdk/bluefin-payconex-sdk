@@ -75,6 +75,7 @@ main: kit: entity: transaction_detail: {
       type: "`$STRING`"
     }
     {
+      format: "date-time"
       name: "timestamp"
       req: false
       type: "`$STRING`"
@@ -119,20 +120,32 @@ main: kit: entity: transaction_detail: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{accountId}/payments/{transactionId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payments"
-            "{transaction_id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               transactionId: "transaction_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payments"
+            }
+            {
+              var: "transaction_id"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -172,20 +185,32 @@ main: kit: entity: transaction_detail: {
           }
           method: "PATCH"
           orig: "/api/v4/accounts/{accountId}/payments/{transactionId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payments"
-            "{transaction_id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               transactionId: "transaction_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payments"
+            }
+            {
+              var: "transaction_id"
+            }
+          ]
           select: {
             exist: [
               "account_id"

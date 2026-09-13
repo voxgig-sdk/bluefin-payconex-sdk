@@ -158,6 +158,38 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("recordId", (Str "record_id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]);
+                  (jo [
+                    ("lit", (Str "records")) ]);
+                  (jo [
+                    ("var", (Str "record_id")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "record_id");
+                    (Str "subscription_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -167,20 +199,7 @@ let make_config () : value =
                   (Str "subscriptions");
                   (Str "{subscription_id}");
                   (Str "records");
-                  (Str "{record_id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("recordId", (Str "record_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "record_id");
-                    (Str "subscription_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]);
+                  (Str "{record_id}") ])) ]);
               (jo [
                 ("args", (jo [
                   ("params", (ja [
@@ -201,6 +220,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "subscription_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -208,18 +253,7 @@ let make_config () : value =
                   (Str "{account_id}");
                   (Str "account-updater");
                   (Str "subscriptions");
-                  (Str "{subscription_id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "subscription_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  (Str "{subscription_id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -236,6 +270,7 @@ let make_config () : value =
             ("short", (Str "Whether the schedule is enabled or disabled"));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
+            ("format", (Str "date"));
             ("name", (Str "periodDate"));
             ("short", (Str "The date that should be used for calculating when a token should be sent to card_sync"));
             ("type", (Str "`$STRING`")) ]);
@@ -275,17 +310,24 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "payconex");
-                  (Str "subscribe") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "payconex")) ]);
+                  (jo [
+                    ("lit", (Str "subscribe")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
@@ -296,7 +338,15 @@ let make_config () : value =
                     ("periodId", (Str "`reqdata.period_id`"));
                     ("responseFormat", (Str "`reqdata.response_format`"));
                     ("tokens", (Str "`reqdata.token`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "payconex");
+                  (Str "subscribe") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -308,6 +358,7 @@ let make_config () : value =
             ("req", (Bool true));
             ("type", (Str "`$ARRAY`")) ]);
           (jo [
+            ("format", (Str "date-time"));
             ("name", (Str "createdAt"));
             ("req", (Bool true));
             ("short", (Str "When this record was created"));
@@ -325,7 +376,9 @@ let make_config () : value =
             ("short", (Str "The card expiration of the record"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "uuid"));
             ("name", (Str "id"));
+            ("readOnly", (Bool true));
             ("req", (Bool true));
             ("short", (Str "The ID of this record"));
             ("type", (Str "`$STRING`")) ]);
@@ -333,6 +386,7 @@ let make_config () : value =
             ("name", (Str "mostRecentUpdate"));
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
+            ("format", (Str "date"));
             ("name", (Str "periodDate"));
             ("short", (Str "The date that should be used for calculating when a token should be sent to card_sync"));
             ("type", (Str "`$STRING`")) ]);
@@ -364,10 +418,14 @@ let make_config () : value =
             ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in."));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "date-time"));
             ("name", (Str "updatedAt"));
             ("req", (Bool true));
             ("short", (Str "When this record was updated"));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "account_updater_schedule_with_result"));
         ("op", (jo [
           ("create", (jo [
@@ -387,17 +445,24 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "pan");
-                  (Str "subscribe") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "pan")) ]);
+                  (jo [
+                    ("lit", (Str "subscribe")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
@@ -408,7 +473,15 @@ let make_config () : value =
                     ("periodDate", (Str "`reqdata.period_date`"));
                     ("periodId", (Str "`reqdata.period_id`"));
                     ("responseFormat", (Str "`reqdata.response_format`")) ]));
-                  ("res", (Str "`body`")) ])) ]);
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "pan");
+                  (Str "subscribe") ])) ]);
               (jo [
                 ("args", (jo [
                   ("params", (ja [
@@ -422,17 +495,24 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "shieldconex");
-                  (Str "subscribe") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "shieldconex")) ]);
+                  (jo [
+                    ("lit", (Str "subscribe")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
@@ -443,7 +523,15 @@ let make_config () : value =
                     ("periodId", (Str "`reqdata.period_id`"));
                     ("responseFormat", (Str "`reqdata.response_format`"));
                     ("tokens", (Str "`reqdata.token`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "shieldconex");
+                  (Str "subscribe") ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -468,6 +556,34 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("scheduleId", (Str "schedule_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "schedules")) ]);
+                  (jo [
+                    ("var", (Str "schedule_id")) ]);
+                  (jo [
+                    ("lit", (Str "results")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "schedule_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body.records`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -476,18 +592,7 @@ let make_config () : value =
                   (Str "account-updater");
                   (Str "schedules");
                   (Str "{schedule_id}");
-                  (Str "results") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("scheduleId", (Str "schedule_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "schedule_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body.records`")) ])) ]) ])) ])) ]));
+                  (Str "results") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -498,6 +603,7 @@ let make_config () : value =
       ("account_updater_subscription_with_result", (jo [
         ("fields", (ja [
           (jo [
+            ("format", (Str "date-time"));
             ("name", (Str "createdAt"));
             ("short", (Str "When this schedule was created"));
             ("type", (Str "`$STRING`")) ]);
@@ -510,6 +616,7 @@ let make_config () : value =
             ("short", (Str "The ID of the schedule"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "date"));
             ("name", (Str "periodDate"));
             ("short", (Str "The date that should be used to calculate when a schedule should run"));
             ("type", (Str "`$STRING`")) ]);
@@ -529,9 +636,13 @@ let make_config () : value =
             ("short", (Str "The ShieldConex template reference"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "date-time"));
             ("name", (Str "updatedAt"));
             ("short", (Str "When this record was last updated"));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "account_updater_subscription_with_result"));
         ("op", (jo [
           ("create", (jo [
@@ -558,6 +669,34 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]);
+                  (jo [
+                    ("lit", (Str "pan")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "subscription_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -566,18 +705,7 @@ let make_config () : value =
                   (Str "account-updater");
                   (Str "subscriptions");
                   (Str "{subscription_id}");
-                  (Str "pan") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "subscription_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]);
+                  (Str "pan") ])) ]);
               (jo [
                 ("args", (jo [
                   ("params", (ja [
@@ -598,6 +726,34 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]);
+                  (jo [
+                    ("lit", (Str "payconex")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "subscription_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -606,18 +762,7 @@ let make_config () : value =
                   (Str "account-updater");
                   (Str "subscriptions");
                   (Str "{subscription_id}");
-                  (Str "payconex") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "subscription_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]);
+                  (Str "payconex") ])) ]);
               (jo [
                 ("args", (jo [
                   ("params", (ja [
@@ -638,6 +783,34 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]);
+                  (jo [
+                    ("lit", (Str "shieldconex")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "subscription_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -646,18 +819,7 @@ let make_config () : value =
                   (Str "account-updater");
                   (Str "subscriptions");
                   (Str "{subscription_id}");
-                  (Str "shieldconex") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "subscription_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  (Str "shieldconex") ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -682,6 +844,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "subscription_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -689,18 +877,7 @@ let make_config () : value =
                   (Str "{account_id}");
                   (Str "account-updater");
                   (Str "subscriptions");
-                  (Str "{subscription_id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "subscription_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  (Str "{subscription_id}") ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -725,18 +902,25 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "subscriptions");
-                  (Str "{subscription_id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("account", (Str "account_id"));
                     ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
@@ -747,7 +931,15 @@ let make_config () : value =
                     ("periodDate", (Str "`reqdata.period_date`"));
                     ("periodId", (Str "`reqdata.period_id`"));
                     ("responseFormat", (Str "`reqdata.response_format`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "subscriptions");
+                  (Str "{subscription_id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -796,9 +988,13 @@ let make_config () : value =
             ("short", (Str "The ID linking updates together"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "date-time"));
             ("name", (Str "updatedAt"));
             ("short", (Str "The time that the record was updated at"));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "account_updater_update"));
         ("op", (jo [
           ("load", (jo [
@@ -825,6 +1021,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/updates/{updateId}"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("updateId", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "updates")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -832,18 +1054,7 @@ let make_config () : value =
                   (Str "{account_id}");
                   (Str "account-updater");
                   (Str "updates");
-                  (Str "{id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("updateId", (Str "id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  (Str "{id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -858,6 +1069,7 @@ let make_config () : value =
             ("short", (Str "Indicates if the key is enabled."));
             ("type", (Str "`$BOOLEAN`")) ]);
           (jo [
+            ("format", (Str "date-time"));
             ("name", (Str "expiresAt"));
             ("short", (Str "Timestamp at which point this API Key will expire."));
             ("type", (Str "`$STRING`")) ]);
@@ -891,6 +1103,9 @@ let make_config () : value =
             ("name", (Str "secret"));
             ("short", (Str "Secret Key."));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "api_key"));
         ("op", (jo [
           ("create", (jo [
@@ -910,15 +1125,20 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "api-keys") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "api-keys")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
@@ -931,7 +1151,13 @@ let make_config () : value =
                     ("label", (Str "`reqdata.label`"));
                     ("methods", (Str "`reqdata.method`"));
                     ("scopes", (Str "`reqdata.scope`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "api-keys") ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -968,15 +1194,20 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "api-keys") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "api-keys")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
@@ -985,7 +1216,13 @@ let make_config () : value =
                     (Str "query") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "api-keys") ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -1010,24 +1247,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys/{resourceId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "api-keys");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("resourceId", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "api-keys")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "api-keys");
+                  (Str "{id}") ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
@@ -1052,24 +1302,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys/{resourceId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "api-keys");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("resourceId", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "api-keys")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "api-keys");
+                  (Str "{id}") ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -1094,17 +1357,23 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/api-keys/{resourceId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "api-keys");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("resourceId", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "api-keys")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
@@ -1118,7 +1387,14 @@ let make_config () : value =
                     ("label", (Str "`reqdata.label`"));
                     ("methods", (Str "`reqdata.method`"));
                     ("scopes", (Str "`reqdata.scope`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "api-keys");
+                  (Str "{id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1165,22 +1441,35 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/applePay/enrollment"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "applePay")) ]);
+                  (jo [
+                    ("lit", (Str "enrollment")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
                   (Str "accounts");
                   (Str "{account_id}");
                   (Str "applePay");
-                  (Str "enrollment") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  (Str "enrollment") ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -1197,22 +1486,35 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/applePay/enrollment"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "applePay")) ]);
+                  (jo [
+                    ("lit", (Str "enrollment")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body.domains`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
                   (Str "accounts");
                   (Str "{account_id}");
                   (Str "applePay");
-                  (Str "enrollment") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body.domains`")) ])) ]) ])) ])) ]));
+                  (Str "enrollment") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1286,22 +1588,35 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/applePay/session"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "applePay")) ]);
+                  (jo [
+                    ("lit", (Str "session")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
                   (Str "accounts");
                   (Str "{account_id}");
                   (Str "applePay");
-                  (Str "session") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  (Str "session") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1318,6 +1633,7 @@ let make_config () : value =
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "id"));
+            ("readOnly", (Bool true));
             ("short", (Str "The Alphanumeric ID of the dynamic descriptor"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
@@ -1327,6 +1643,9 @@ let make_config () : value =
           (jo [
             ("name", (Str "state"));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "dynamic_descriptor"));
         ("op", (jo [
           ("create", (jo [
@@ -1346,21 +1665,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "dynamic_descriptors") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "dynamic_descriptors")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "dynamic_descriptors") ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -1397,15 +1727,20 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "dynamic_descriptors") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "dynamic_descriptors")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
@@ -1414,7 +1749,13 @@ let make_config () : value =
                     (Str "query") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "dynamic_descriptors") ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -1439,23 +1780,36 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "dynamic_descriptors");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "dynamic_descriptors")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "dynamic_descriptors");
+                  (Str "{id}") ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
@@ -1480,23 +1834,36 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "dynamic_descriptors");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "dynamic_descriptors")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "dynamic_descriptors");
+                  (Str "{id}") ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -1521,23 +1888,36 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "dynamic_descriptors");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "dynamic_descriptors")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "dynamic_descriptors");
+                  (Str "{id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1603,19 +1983,27 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe");
-                  (Str "{payment_iframe_id}");
-                  (Str "instance");
-                  (Str "init") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("iframeId", (Str "payment_iframe_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]);
+                  (jo [
+                    ("var", (Str "payment_iframe_id")) ]);
+                  (jo [
+                    ("lit", (Str "instance")) ]);
+                  (jo [
+                    ("lit", (Str "init")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
@@ -1631,7 +2019,16 @@ let make_config () : value =
                     ("reference", (Str "`reqdata.reference`"));
                     ("timeout", (Str "`reqdata.timeout`"));
                     ("tokens", (Str "`reqdata.token`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe");
+                  (Str "{payment_iframe_id}");
+                  (Str "instance");
+                  (Str "init") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1642,6 +2039,9 @@ let make_config () : value =
           (jo [
             ("name", (Str "id"));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "i_frame_instance"));
         ("op", (jo [
           ("load", (jo [
@@ -1675,6 +2075,36 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id"));
+                    ("iframeId", (Str "payment_iframe_id"));
+                    ("iframeInstanceId", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]);
+                  (jo [
+                    ("var", (Str "payment_iframe_id")) ]);
+                  (jo [
+                    ("lit", (Str "instance")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "id");
+                    (Str "payment_iframe_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -1683,20 +2113,7 @@ let make_config () : value =
                   (Str "payment-iframe");
                   (Str "{payment_iframe_id}");
                   (Str "instance");
-                  (Str "{id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id"));
-                    ("iframeId", (Str "payment_iframe_id"));
-                    ("iframeInstanceId", (Str "id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "id");
-                    (Str "payment_iframe_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  (Str "{id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1737,6 +2154,7 @@ let make_config () : value =
             ("name", (Str "currency"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "uuid"));
             ("name", (Str "id"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
@@ -1757,6 +2175,9 @@ let make_config () : value =
             ("name", (Str "timeout"));
             ("short", (Str "timeout in seconds"));
             ("type", (Str "`$NUMBER`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "iframe"));
         ("op", (jo [
           ("create", (jo [
@@ -1776,15 +2197,20 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
@@ -1799,7 +2225,13 @@ let make_config () : value =
                     ("label", (Str "`reqdata.label`"));
                     ("language", (Str "`reqdata.language`"));
                     ("timeout", (Str "`reqdata.timeout`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe") ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -1817,21 +2249,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe") ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -1856,24 +2299,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe");
-                  (Str "{iframe_id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("iframeId", (Str "iframe_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]);
+                  (jo [
+                    ("var", (Str "iframe_id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "iframe_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe");
+                  (Str "{iframe_id}") ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -1898,17 +2354,23 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe");
-                  (Str "{iframe_id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("iframeId", (Str "iframe_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]);
+                  (jo [
+                    ("var", (Str "iframe_id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
@@ -1924,7 +2386,14 @@ let make_config () : value =
                     ("label", (Str "`reqdata.label`"));
                     ("language", (Str "`reqdata.language`"));
                     ("timeout", (Str "`reqdata.timeout`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe");
+                  (Str "{iframe_id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -1975,22 +2444,35 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payments/init"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payments")) ]);
+                  (jo [
+                    ("lit", (Str "init")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
                   (Str "accounts");
                   (Str "{account_id}");
                   (Str "payments");
-                  (Str "init") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  (Str "init") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2028,14 +2510,21 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/api-key-scopes"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "api-key-scopes") ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "api-key-scopes")) ]) ]));
                 ("select", (empty_map ()));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "api-key-scopes") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("payment_iframe", (jo [
@@ -2043,6 +2532,9 @@ let make_config () : value =
           (jo [
             ("name", (Str "id"));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "payment_iframe"));
         ("op", (jo [
           ("remove", (jo [
@@ -2069,24 +2561,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("iframeId", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe");
+                  (Str "{id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2159,18 +2664,25 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "3DS");
-                  (Str "{3_d_id}");
-                  (Str "browser-authenticate") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("resourceId", (Str "3_d_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "3DS")) ]);
+                  (jo [
+                    ("var", (Str "3_d_id")) ]);
+                  (jo [
+                    ("lit", (Str "browser-authenticate")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "3_d_id");
@@ -2184,7 +2696,15 @@ let make_config () : value =
                     ("shipping", (Str "`reqdata.shipping`"));
                     ("threeDSecureChallengeIndicator", (Str "`reqdata.three_d_secure_challenge_indicator`"));
                     ("trace", (Str "`reqdata.trace`")) ]));
-                  ("res", (Str "`body.challenge`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body.challenge`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "3DS");
+                  (Str "{3_d_id}");
+                  (Str "browser-authenticate") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2201,6 +2721,7 @@ let make_config () : value =
             ("short", (Str "acs url"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "number"));
             ("name", (Str "cvv"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
@@ -2209,6 +2730,7 @@ let make_config () : value =
             ("short", (Str "The expiration date of the card"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "number"));
             ("name", (Str "pan"));
             ("req", (Bool true));
             ("type", (Str "`$STRING`")) ]);
@@ -2251,16 +2773,22 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/3DS/init-card-details"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "3DS");
-                  (Str "init-card-details") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "3DS")) ]);
+                  (jo [
+                    ("lit", (Str "init-card-details")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
@@ -2269,7 +2797,14 @@ let make_config () : value =
                     ("cvv", (Str "`reqdata.cvv`"));
                     ("expiry", (Str "`reqdata.expiry`"));
                     ("pan", (Str "`reqdata.pan`")) ]));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "3DS");
+                  (Str "init-card-details") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2323,6 +2858,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id"));
+                    ("resourceId", (Str "3_d_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "3DS")) ]);
+                  (jo [
+                    ("var", (Str "3_d_id")) ]);
+                  (jo [
+                    ("lit", (Str "status")) ]) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "3_d_id");
+                    (Str "account_id") ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -2330,18 +2891,7 @@ let make_config () : value =
                   (Str "{account_id}");
                   (Str "3DS");
                   (Str "{3_d_id}");
-                  (Str "status") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id"));
-                    ("resourceId", (Str "3_d_id")) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "3_d_id");
-                    (Str "account_id") ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  (Str "status") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2396,11 +2946,15 @@ let make_config () : value =
             ("short", (Str "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "date-time"));
             ("name", (Str "timestamp"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "trace"));
             ("type", (Str "`$OBJECT`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "transaction_detail"));
         ("op", (jo [
           ("load", (jo [
@@ -2427,24 +2981,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payments/{transactionId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payments");
-                  (Str "{transaction_id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("transactionId", (Str "transaction_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payments")) ]);
+                  (jo [
+                    ("var", (Str "transaction_id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "transaction_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payments");
+                  (Str "{transaction_id}") ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -2469,24 +3036,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/payments/{transactionId}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payments");
-                  (Str "{transaction_id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("transactionId", (Str "transaction_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payments")) ]);
+                  (jo [
+                    ("var", (Str "transaction_id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "transaction_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payments");
+                  (Str "{transaction_id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2499,13 +3079,18 @@ let make_config () : value =
             ("req", (Bool true));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "uuid"));
             ("name", (Str "id"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("format", (Str "url"));
             ("name", (Str "url"));
             ("req", (Bool true));
             ("short", (Str "Where we should sent a notification about updates"));
             ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
         ("name", (Str "webhook"));
         ("op", (jo [
           ("create", (jo [
@@ -2525,21 +3110,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "webhooks") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "webhooks")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "webhooks") ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -2557,21 +3153,32 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "webhooks") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "webhooks")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "webhooks") ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -2596,24 +3203,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "GET"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks/{webhookID}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "webhooks");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("webhookID", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "webhooks")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "webhooks");
+                  (Str "{id}") ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
@@ -2638,24 +3258,37 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "DELETE"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks/{webhookID}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "webhooks");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("webhookID", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "webhooks")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "webhooks");
+                  (Str "{id}") ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -2680,28 +3313,45 @@ let make_config () : value =
                 ("kind", (Str "http"));
                 ("method", (Str "PATCH"));
                 ("orig", (Str "/api/v4/accounts/{accountId}/webhooks/{webhookID}"));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "webhooks");
-                  (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
                     ("webhookID", (Str "id")) ])) ]));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "webhooks")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ])) ]) ])) ])) ]));
+                  ("res", (Str "`body`")) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "webhooks");
+                  (Str "{id}") ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
               (Str "account") ]) ])) ])) ])) ])) ])
+
+(* The plugin definitions the model selected, per feature: none - no
+ * plugin-bearing feature is active in this SDK. *)
+let feature_plugins (_name : string) = []
 
 let make_feature (name : string) : feature =
   match name with

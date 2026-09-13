@@ -87,7 +87,7 @@ function account_updater_schedule_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_ENTID"] = idmap,
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
-    ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
+    ["BLUEFIN_PAYCONEX_APIKEY"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
@@ -98,6 +98,9 @@ function account_updater_schedule_basic_setup(extra)
 
   if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE" then
     local merged_opts = vs.merge({
+      -- FIRST, so the generated fields below win: sdk-test-control.json's
+      -- test.client.options adds to the live client, it does not redirect it.
+      runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
       },

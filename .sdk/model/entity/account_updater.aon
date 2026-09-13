@@ -40,17 +40,6 @@ main: kit: entity: account_updater: {
           }
           method: "DELETE"
           orig: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "account-updater"
-            "subscriptions"
-            "{subscription_id}"
-            "records"
-            "{record_id}"
-          ]
           rename: {
             param: {
               account: "account_id"
@@ -58,6 +47,35 @@ main: kit: entity: account_updater: {
               subscriptionId: "subscription_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "account-updater"
+            }
+            {
+              lit: "subscriptions"
+            }
+            {
+              var: "subscription_id"
+            }
+            {
+              lit: "records"
+            }
+            {
+              var: "record_id"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -93,21 +111,35 @@ main: kit: entity: account_updater: {
           }
           method: "DELETE"
           orig: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "account-updater"
-            "subscriptions"
-            "{subscription_id}"
-          ]
           rename: {
             param: {
               account: "account_id"
               subscriptionId: "subscription_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "account-updater"
+            }
+            {
+              lit: "subscriptions"
+            }
+            {
+              var: "subscription_id"
+            }
+          ]
           select: {
             exist: [
               "account_id"

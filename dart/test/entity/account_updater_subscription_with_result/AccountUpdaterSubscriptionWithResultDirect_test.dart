@@ -75,13 +75,16 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
   final env = envOverride({
     'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID': <String, dynamic>{},
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
-    'BLUEFIN_PAYCONEX_APIKEY': 'NONE',
+    'BLUEFIN_PAYCONEX_APIKEY': '',
   });
 
   final live = 'TRUE' == env['BLUEFIN_PAYCONEX_TEST_LIVE'];
 
   if (live) {
-    final client = BluefinPayconexSDK({
+    // Spread FIRST, so the generated fields below win: sdk-test-control.json's
+    // test.client.options adds to the live client, it does not redirect it.
+    final client = BluefinPayconexSDK(<String, dynamic>{
+      ...liveClientOptions(),
       'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
     });
 

@@ -12,6 +12,7 @@ import 'feature/test/TestFeature.dart';
 import 'feature/timeout/TimeoutFeature.dart';
 
 
+
 // ignore: non_constant_identifier_names
 final Map<String, BaseFeature Function()> FEATURE_CLASS = {
     'audit': () => AuditFeature(),
@@ -26,6 +27,24 @@ final Map<String, BaseFeature Function()> FEATURE_CLASS = {
   'test': () => TestFeature(),
   'timeout': () => TimeoutFeature(),
 
+};
+
+// Per-feature plugin DEFINITIONS (voxgig/plugin `Definition` values), from
+// the model's active plugin groups. A feature that takes a `plugins` option
+// (secrets over sekreto) reads its own entry; a feature with no plugins has
+// none. The named `show` imports above make each definition statically
+// reachable, so an SDK carries exactly the plugin libraries its model
+// selects - the same leanness the old side-effect registry bought, without
+// a registry.
+//
+// Emitted UNCONDITIONALLY, empty when no group is active: SecretsFeature
+// imports this name, and the feature source can be present in a tree whose
+// model selects no plugin group at all. An emission conditional on the map
+// having entries would make that tree fail `dart analyze`.
+//
+// ignore: non_constant_identifier_names
+final Map<String, List<dynamic>> FEATURE_PLUGINS = <String, List<dynamic>>{
+  
 };
 
 class Config {
@@ -237,17 +256,6 @@ class Config {
               'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-                'records',
-                '{record_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
@@ -255,6 +263,35 @@ class Config {
                   'subscriptionId': 'subscription_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+                <String, dynamic>{
+                  'lit': 'records',
+                },
+                <String, dynamic>{
+                  'var': 'record_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -266,6 +303,17 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+                'records',
+                '{record_id}',
+              ],
             },
             <String, dynamic>{
               'args': <String, dynamic>{
@@ -291,21 +339,35 @@ class Config {
               'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'subscriptionId': 'subscription_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -316,6 +378,15 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+              ],
             },
           ],
         },
@@ -342,6 +413,7 @@ class Config {
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
+          'format': 'date',
           'name': 'periodDate',
           'short': 'The date that should be used for calculating when a token should be sent to card_sync',
           'type': '`\$STRING`',
@@ -390,20 +462,34 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/account-updater/payconex/subscribe',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'payconex',
-                'subscribe',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'payconex',
+                },
+                <String, dynamic>{
+                  'lit': 'subscribe',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -419,6 +505,15 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'payconex',
+                'subscribe',
+              ],
             },
           ],
         },
@@ -439,6 +534,7 @@ class Config {
           'type': '`\$ARRAY`',
         },
         <String, dynamic>{
+          'format': 'date-time',
           'name': 'createdAt',
           'req': true,
           'short': 'When this record was created',
@@ -461,7 +557,9 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'uuid',
           'name': 'id',
+          'readOnly': true,
           'req': true,
           'short': 'The ID of this record',
           'type': '`\$STRING`',
@@ -471,6 +569,7 @@ class Config {
           'type': '`\$OBJECT`',
         },
         <String, dynamic>{
+          'format': 'date',
           'name': 'periodDate',
           'short': 'The date that should be used for calculating when a token should be sent to card_sync',
           'type': '`\$STRING`',
@@ -509,12 +608,17 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'date-time',
           'name': 'updatedAt',
           'req': true,
           'short': 'When this record was updated',
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'account_updater_schedule_with_result',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
@@ -537,20 +641,34 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'pan',
-                'subscribe',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'pan',
+                },
+                <String, dynamic>{
+                  'lit': 'subscribe',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -566,6 +684,15 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'pan',
+                'subscribe',
+              ],
             },
             <String, dynamic>{
               'args': <String, dynamic>{
@@ -583,20 +710,34 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'shieldconex',
-                'subscribe',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'shieldconex',
+                },
+                <String, dynamic>{
+                  'lit': 'subscribe',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -612,6 +753,15 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'shieldconex',
+                'subscribe',
+              ],
             },
           ],
         },
@@ -643,22 +793,38 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'schedules',
-                '{schedule_id}',
-                'results',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'scheduleId': 'schedule_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'schedules',
+                },
+                <String, dynamic>{
+                  'var': 'schedule_id',
+                },
+                <String, dynamic>{
+                  'lit': 'results',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -669,6 +835,16 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body.records`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'schedules',
+                '{schedule_id}',
+                'results',
+              ],
             },
           ],
         },
@@ -688,6 +864,7 @@ class Config {
     'account_updater_subscription_with_result': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
+          'format': 'date-time',
           'name': 'createdAt',
           'short': 'When this schedule was created',
           'type': '`\$STRING`',
@@ -703,6 +880,7 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'date',
           'name': 'periodDate',
           'short': 'The date that should be used to calculate when a schedule should run',
           'type': '`\$STRING`',
@@ -727,11 +905,16 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'date-time',
           'name': 'updatedAt',
           'short': 'When this record was last updated',
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'account_updater_subscription_with_result',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
@@ -762,22 +945,38 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-                'pan',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'subscriptionId': 'subscription_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+                <String, dynamic>{
+                  'lit': 'pan',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -788,6 +987,16 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+                'pan',
+              ],
             },
             <String, dynamic>{
               'args': <String, dynamic>{
@@ -813,22 +1022,38 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-                'payconex',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'subscriptionId': 'subscription_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payconex',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -839,6 +1064,16 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+                'payconex',
+              ],
             },
             <String, dynamic>{
               'args': <String, dynamic>{
@@ -864,22 +1099,38 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-                'shieldconex',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'subscriptionId': 'subscription_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+                <String, dynamic>{
+                  'lit': 'shieldconex',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -890,6 +1141,16 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+                'shieldconex',
+              ],
             },
           ],
         },
@@ -921,21 +1182,35 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'subscriptionId': 'subscription_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -946,6 +1221,15 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+              ],
             },
           ],
         },
@@ -977,21 +1261,35 @@ class Config {
               'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'subscriptionId': 'subscription_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1007,6 +1305,15 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+              ],
             },
           ],
         },
@@ -1073,11 +1380,16 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'date-time',
           'name': 'updatedAt',
           'short': 'The time that the record was updated at',
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'account_updater_update',
       'op': <String, dynamic>{
         'load': <String, dynamic>{
@@ -1108,21 +1420,35 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{account}/account-updater/updates/{updateId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'updates',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
                   'updateId': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'updates',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1133,6 +1459,15 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'updates',
+                '{id}',
+              ],
             },
           ],
         },
@@ -1157,6 +1492,7 @@ class Config {
           'type': '`\$BOOLEAN`',
         },
         <String, dynamic>{
+          'format': 'date-time',
           'name': 'expiresAt',
           'short': 'Timestamp at which point this API Key will expire.',
           'type': '`\$STRING`',
@@ -1202,6 +1538,10 @@ class Config {
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'api_key',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
@@ -1224,18 +1564,28 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/api-keys',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'api-keys',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'api-keys',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1253,6 +1603,13 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'api-keys',
+              ],
             },
           ],
         },
@@ -1299,18 +1656,28 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/api-keys',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'api-keys',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'api-keys',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1323,6 +1690,13 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'api-keys',
+              ],
             },
           ],
         },
@@ -1354,20 +1728,32 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'api-keys',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'resourceId': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'api-keys',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1378,6 +1764,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'api-keys',
+                '{id}',
+              ],
             },
           ],
         },
@@ -1409,20 +1803,32 @@ class Config {
               'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'api-keys',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'resourceId': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'api-keys',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1433,6 +1839,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'api-keys',
+                '{id}',
+              ],
             },
           ],
         },
@@ -1464,20 +1878,32 @@ class Config {
               'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'api-keys',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'resourceId': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'api-keys',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1496,6 +1922,14 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'api-keys',
+                '{id}',
+              ],
             },
           ],
         },
@@ -1560,19 +1994,31 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/applePay/enrollment',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'applePay',
-                'enrollment',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'applePay',
+                },
+                <String, dynamic>{
+                  'lit': 'enrollment',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1582,6 +2028,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'applePay',
+                'enrollment',
+              ],
             },
           ],
         },
@@ -1604,19 +2058,31 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/applePay/enrollment',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'applePay',
-                'enrollment',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'applePay',
+                },
+                <String, dynamic>{
+                  'lit': 'enrollment',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1626,6 +2092,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body.domains`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'applePay',
+                'enrollment',
+              ],
             },
           ],
         },
@@ -1723,19 +2197,31 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/applePay/session',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'applePay',
-                'session',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'applePay',
+                },
+                <String, dynamic>{
+                  'lit': 'session',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1745,6 +2231,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'applePay',
+                'session',
+              ],
             },
           ],
         },
@@ -1771,6 +2265,7 @@ class Config {
         },
         <String, dynamic>{
           'name': 'id',
+          'readOnly': true,
           'short': 'The Alphanumeric ID of the dynamic descriptor',
           'type': '`\$STRING`',
         },
@@ -1784,6 +2279,10 @@ class Config {
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'dynamic_descriptor',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
@@ -1806,18 +2305,28 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'dynamic_descriptors',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'dynamic_descriptors',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1827,6 +2336,13 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'dynamic_descriptors',
+              ],
             },
           ],
         },
@@ -1873,18 +2389,28 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'dynamic_descriptors',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'dynamic_descriptors',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1897,6 +2423,13 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'dynamic_descriptors',
+              ],
             },
           ],
         },
@@ -1928,19 +2461,31 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'dynamic_descriptors',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'dynamic_descriptors',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -1951,6 +2496,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'dynamic_descriptors',
+                '{id}',
+              ],
             },
           ],
         },
@@ -1982,19 +2535,31 @@ class Config {
               'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'dynamic_descriptors',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'dynamic_descriptors',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2005,6 +2570,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'dynamic_descriptors',
+                '{id}',
+              ],
             },
           ],
         },
@@ -2036,19 +2609,31 @@ class Config {
               'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'dynamic_descriptors',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'dynamic_descriptors',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2059,6 +2644,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'dynamic_descriptors',
+                '{id}',
+              ],
             },
           ],
         },
@@ -2146,22 +2739,38 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-                '{payment_iframe_id}',
-                'instance',
-                'init',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'iframeId': 'payment_iframe_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+                <String, dynamic>{
+                  'var': 'payment_iframe_id',
+                },
+                <String, dynamic>{
+                  'lit': 'instance',
+                },
+                <String, dynamic>{
+                  'lit': 'init',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2182,6 +2791,16 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+                '{payment_iframe_id}',
+                'instance',
+                'init',
+              ],
             },
           ],
         },
@@ -2202,6 +2821,10 @@ class Config {
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'i_frame_instance',
       'op': <String, dynamic>{
         'load': <String, dynamic>{
@@ -2240,16 +2863,6 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-                '{payment_iframe_id}',
-                'instance',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
@@ -2257,6 +2870,32 @@ class Config {
                   'iframeInstanceId': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+                <String, dynamic>{
+                  'var': 'payment_iframe_id',
+                },
+                <String, dynamic>{
+                  'lit': 'instance',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2268,6 +2907,16 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+                '{payment_iframe_id}',
+                'instance',
+                '{id}',
+              ],
             },
           ],
         },
@@ -2328,6 +2977,7 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'uuid',
           'name': 'id',
           'type': '`\$STRING`',
         },
@@ -2356,6 +3006,10 @@ class Config {
           'type': '`\$NUMBER`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'iframe',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
@@ -2378,18 +3032,28 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2409,6 +3073,13 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+              ],
             },
           ],
         },
@@ -2432,18 +3103,28 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2453,6 +3134,13 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+              ],
             },
           ],
         },
@@ -2484,20 +3172,32 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-                '{iframe_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'iframeId': 'iframe_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+                <String, dynamic>{
+                  'var': 'iframe_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2508,6 +3208,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+                '{iframe_id}',
+              ],
             },
           ],
         },
@@ -2539,20 +3247,32 @@ class Config {
               'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-                '{iframe_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'iframeId': 'iframe_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+                <String, dynamic>{
+                  'var': 'iframe_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2573,6 +3293,14 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+                '{iframe_id}',
+              ],
             },
           ],
         },
@@ -2643,19 +3371,31 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/payments/init',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payments',
-                'init',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payments',
+                },
+                <String, dynamic>{
+                  'lit': 'init',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2665,6 +3405,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payments',
+                'init',
+              ],
             },
           ],
         },
@@ -2716,16 +3464,27 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/api-key-scopes',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'api-key-scopes',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'api-key-scopes',
+                },
               ],
               'select': <String, dynamic>{},
               'transform': <String, dynamic>{
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'api-key-scopes',
+              ],
             },
           ],
         },
@@ -2741,6 +3500,10 @@ class Config {
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'payment_iframe',
       'op': <String, dynamic>{
         'remove': <String, dynamic>{
@@ -2771,20 +3534,32 @@ class Config {
               'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'iframeId': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -2795,6 +3570,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+                '{id}',
+              ],
             },
           ],
         },
@@ -2891,21 +3674,35 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                '3DS',
-                '{3_d_id}',
-                'browser-authenticate',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'resourceId': '3_d_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': '3DS',
+                },
+                <String, dynamic>{
+                  'var': '3_d_id',
+                },
+                <String, dynamic>{
+                  'lit': 'browser-authenticate',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   '3_d_id',
@@ -2924,6 +3721,15 @@ class Config {
                 },
                 'res': '`body.challenge`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                '3DS',
+                '{3_d_id}',
+                'browser-authenticate',
+              ],
             },
           ],
         },
@@ -2950,6 +3756,7 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'number',
           'name': 'cvv',
           'type': '`\$STRING`',
         },
@@ -2960,6 +3767,7 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'number',
           'name': 'pan',
           'req': true,
           'type': '`\$STRING`',
@@ -3012,19 +3820,31 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/3DS/init-card-details',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                '3DS',
-                'init-card-details',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': '3DS',
+                },
+                <String, dynamic>{
+                  'lit': 'init-card-details',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3038,6 +3858,14 @@ class Config {
                 },
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                '3DS',
+                'init-card-details',
+              ],
             },
           ],
         },
@@ -3110,21 +3938,35 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/3DS/{resourceId}/status',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                '3DS',
-                '{3_d_id}',
-                'status',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'resourceId': '3_d_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': '3DS',
+                },
+                <String, dynamic>{
+                  'var': '3_d_id',
+                },
+                <String, dynamic>{
+                  'lit': 'status',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   '3_d_id',
@@ -3135,6 +3977,15 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                '3DS',
+                '{3_d_id}',
+                'status',
+              ],
             },
           ],
         },
@@ -3211,6 +4062,7 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'date-time',
           'name': 'timestamp',
           'type': '`\$STRING`',
         },
@@ -3219,6 +4071,10 @@ class Config {
           'type': '`\$OBJECT`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'transaction_detail',
       'op': <String, dynamic>{
         'load': <String, dynamic>{
@@ -3249,20 +4105,32 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/payments/{transactionId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payments',
-                '{transaction_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'transactionId': 'transaction_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payments',
+                },
+                <String, dynamic>{
+                  'var': 'transaction_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3273,6 +4141,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payments',
+                '{transaction_id}',
+              ],
             },
           ],
         },
@@ -3304,20 +4180,32 @@ class Config {
               'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/payments/{transactionId}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payments',
-                '{transaction_id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'transactionId': 'transaction_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payments',
+                },
+                <String, dynamic>{
+                  'var': 'transaction_id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3328,6 +4216,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payments',
+                '{transaction_id}',
+              ],
             },
           ],
         },
@@ -3349,16 +4245,22 @@ class Config {
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'uuid',
           'name': 'id',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'format': 'url',
           'name': 'url',
           'req': true,
           'short': 'Where we should sent a notification about updates',
           'type': '`\$STRING`',
         },
       ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
       'name': 'webhook',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
@@ -3381,18 +4283,28 @@ class Config {
               'kind': 'http',
               'method': 'POST',
               'orig': '/api/v4/accounts/{accountId}/webhooks',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'webhooks',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'webhooks',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3402,6 +4314,13 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'webhooks',
+              ],
             },
           ],
         },
@@ -3425,18 +4344,28 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/webhooks',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'webhooks',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'webhooks',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3446,6 +4375,13 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'webhooks',
+              ],
             },
           ],
         },
@@ -3477,20 +4413,32 @@ class Config {
               'kind': 'http',
               'method': 'GET',
               'orig': '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'webhooks',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'webhookID': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'webhooks',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3501,6 +4449,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'webhooks',
+                '{id}',
+              ],
             },
           ],
         },
@@ -3532,20 +4488,32 @@ class Config {
               'kind': 'http',
               'method': 'DELETE',
               'orig': '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'webhooks',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'webhookID': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'webhooks',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3556,6 +4524,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'webhooks',
+                '{id}',
+              ],
             },
           ],
         },
@@ -3587,20 +4563,32 @@ class Config {
               'kind': 'http',
               'method': 'PATCH',
               'orig': '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'webhooks',
-                '{id}',
-              ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
                   'webhookID': 'id',
                 },
               },
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'webhooks',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
@@ -3611,6 +4599,14 @@ class Config {
                 'req': '`reqdata`',
                 'res': '`body`',
               },
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'webhooks',
+                '{id}',
+              ],
             },
           ],
         },

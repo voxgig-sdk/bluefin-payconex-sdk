@@ -92,7 +92,7 @@ sub i_frame_create_instance_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_I_FRAME_CREATE_INSTANCE_ENTID' => $idmap,
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
-    'BLUEFIN_PAYCONEX_APIKEY' => 'NONE',
+    'BLUEFIN_PAYCONEX_APIKEY' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_I_FRAME_CREATE_INSTANCE_ENTID'});
@@ -102,6 +102,9 @@ sub i_frame_create_instance_basic_setup {
 
   if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
     my $merged_opts = Voxgig::Struct::merge([
+      # FIRST, so the generated fields below win: sdk-test-control.json's
+      # test.client.options adds to the live client, it does not redirect it.
+      BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
       },

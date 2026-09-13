@@ -74,17 +74,6 @@
                   "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}",
-                    "records",
-                    "{record_id}"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
@@ -92,6 +81,35 @@
                       "subscriptionId": "subscription_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    },
+                    {
+                      "lit": "records"
+                    },
+                    {
+                      "var": "record_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -131,21 +149,35 @@
                   "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -189,6 +221,7 @@
             },
             {
               "active": true,
+              "format": "date",
               "name": "periodDate",
               "req": false,
               "short": "The date that should be used for calculating when a token should be sent to card_sync",
@@ -244,20 +277,34 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "payconex",
-                    "subscribe"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "payconex"
+                    },
+                    {
+                      "lit": "subscribe"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -299,6 +346,7 @@
             },
             {
               "active": true,
+              "format": "date-time",
               "name": "createdAt",
               "req": true,
               "short": "When this record was created",
@@ -326,7 +374,9 @@
             },
             {
               "active": true,
+              "format": "uuid",
               "name": "id",
+              "readOnly": true,
               "req": true,
               "short": "The ID of this record",
               "type": "`$STRING`"
@@ -339,6 +389,7 @@
             },
             {
               "active": true,
+              "format": "date",
               "name": "periodDate",
               "req": false,
               "short": "The date that should be used for calculating when a token should be sent to card_sync",
@@ -385,6 +436,7 @@
             },
             {
               "active": true,
+              "format": "date-time",
               "name": "updatedAt",
               "req": true,
               "short": "When this record was updated",
@@ -419,20 +471,34 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "pan",
-                    "subscribe"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "pan"
+                    },
+                    {
+                      "lit": "subscribe"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -467,20 +533,34 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "shieldconex",
-                    "subscribe"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "shieldconex"
+                    },
+                    {
+                      "lit": "subscribe"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -530,22 +610,38 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "schedules",
-                    "{schedule_id}",
-                    "results"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "scheduleId": "schedule_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "schedules"
+                    },
+                    {
+                      "var": "schedule_id"
+                    },
+                    {
+                      "lit": "results"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -580,6 +676,7 @@
           "fields": [
             {
               "active": true,
+              "format": "date-time",
               "name": "createdAt",
               "req": false,
               "short": "When this schedule was created",
@@ -601,6 +698,7 @@
             },
             {
               "active": true,
+              "format": "date",
               "name": "periodDate",
               "req": false,
               "short": "The date that should be used to calculate when a schedule should run",
@@ -635,6 +733,7 @@
             },
             {
               "active": true,
+              "format": "date-time",
               "name": "updatedAt",
               "req": false,
               "short": "When this record was last updated",
@@ -678,22 +777,38 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}",
-                    "pan"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    },
+                    {
+                      "lit": "pan"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -732,22 +847,38 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}",
-                    "payconex"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    },
+                    {
+                      "lit": "payconex"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -786,22 +917,38 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}",
-                    "shieldconex"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    },
+                    {
+                      "lit": "shieldconex"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -846,21 +993,35 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -905,21 +1066,35 @@
                   "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -1026,6 +1201,7 @@
             },
             {
               "active": true,
+              "format": "date-time",
               "name": "updatedAt",
               "req": false,
               "short": "The time that the record was updated at",
@@ -1069,21 +1245,35 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "updates",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "account": "account_id",
                       "updateId": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "updates"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -1127,6 +1317,7 @@
             },
             {
               "active": true,
+              "format": "date-time",
               "name": "expiresAt",
               "req": false,
               "short": "Timestamp at which point this API Key will expire.",
@@ -1213,18 +1404,28 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/api-keys",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "api-keys"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "api-keys"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -1296,18 +1497,28 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/api-keys",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "api-keys"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "api-keys"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -1354,20 +1565,32 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "api-keys",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "resourceId": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "api-keys"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -1412,20 +1635,32 @@
                   "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "api-keys",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "resourceId": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "api-keys"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -1470,20 +1705,32 @@
                   "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "api-keys",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "resourceId": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "api-keys"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -1578,19 +1825,31 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "applePay",
-                    "enrollment"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "applePay"
+                    },
+                    {
+                      "lit": "enrollment"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -1624,19 +1883,31 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "applePay",
-                    "enrollment"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "applePay"
+                    },
+                    {
+                      "lit": "enrollment"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -1772,19 +2043,31 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/applePay/session",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "applePay",
-                    "session"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "applePay"
+                    },
+                    {
+                      "lit": "session"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -1829,6 +2112,7 @@
             {
               "active": true,
               "name": "id",
+              "readOnly": true,
               "req": false,
               "short": "The Alphanumeric ID of the dynamic descriptor",
               "type": "`$STRING`"
@@ -1875,18 +2159,28 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "dynamic_descriptors"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "dynamic_descriptors"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -1950,18 +2244,28 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "dynamic_descriptors"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "dynamic_descriptors"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2008,19 +2312,31 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "dynamic_descriptors",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "dynamic_descriptors"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2065,19 +2381,31 @@
                   "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "dynamic_descriptors",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "dynamic_descriptors"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2122,19 +2450,31 @@
                   "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "dynamic_descriptors",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "dynamic_descriptors"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2256,22 +2596,38 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payment-iframe",
-                    "{payment_iframe_id}",
-                    "instance",
-                    "init"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "iframeId": "payment_iframe_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    },
+                    {
+                      "var": "payment_iframe_id"
+                    },
+                    {
+                      "lit": "instance"
+                    },
+                    {
+                      "lit": "init"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2364,16 +2720,6 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payment-iframe",
-                    "{payment_iframe_id}",
-                    "instance",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
@@ -2381,6 +2727,32 @@
                       "iframeInstanceId": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    },
+                    {
+                      "var": "payment_iframe_id"
+                    },
+                    {
+                      "lit": "instance"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2471,6 +2843,7 @@
             },
             {
               "active": true,
+              "format": "uuid",
               "name": "id",
               "req": false,
               "type": "`$STRING`"
@@ -2535,18 +2908,28 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payment-iframe"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -2591,18 +2974,28 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payment-iframe"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -2646,20 +3039,32 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payment-iframe",
-                    "{iframe_id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "iframeId": "iframe_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    },
+                    {
+                      "var": "iframe_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2704,20 +3109,32 @@
                   "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payment-iframe",
-                    "{iframe_id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "iframeId": "iframe_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    },
+                    {
+                      "var": "iframe_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -2827,19 +3244,31 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/payments/init",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payments",
-                    "init"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payments"
+                    },
+                    {
+                      "lit": "init"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -2915,10 +3344,16 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/api-key-scopes",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "api-key-scopes"
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "api-key-scopes"
+                    }
                   ],
                   "select": {},
                   "transform": {
@@ -2983,20 +3418,32 @@
                   "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payment-iframe",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "iframeId": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -3128,21 +3575,35 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "3DS",
-                    "{3_d_id}",
-                    "browser-authenticate"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "resourceId": "3_d_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "3DS"
+                    },
+                    {
+                      "var": "3_d_id"
+                    },
+                    {
+                      "lit": "browser-authenticate"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "3_d_id",
@@ -3196,6 +3657,7 @@
             },
             {
               "active": true,
+              "format": "number",
               "name": "cvv",
               "req": false,
               "type": "`$STRING`"
@@ -3209,6 +3671,7 @@
             },
             {
               "active": true,
+              "format": "number",
               "name": "pan",
               "req": true,
               "type": "`$STRING`"
@@ -3273,19 +3736,31 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/3DS/init-card-details",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "3DS",
-                    "init-card-details"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "3DS"
+                    },
+                    {
+                      "lit": "init-card-details"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -3390,21 +3865,35 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "3DS",
-                    "{3_d_id}",
-                    "status"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "resourceId": "3_d_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "3DS"
+                    },
+                    {
+                      "var": "3_d_id"
+                    },
+                    {
+                      "lit": "status"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "3_d_id",
@@ -3517,6 +4006,7 @@
             },
             {
               "active": true,
+              "format": "date-time",
               "name": "timestamp",
               "req": false,
               "type": "`$STRING`"
@@ -3565,20 +4055,32 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payments",
-                    "{transaction_id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "transactionId": "transaction_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payments"
+                    },
+                    {
+                      "var": "transaction_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -3623,20 +4125,32 @@
                   "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "payments",
-                    "{transaction_id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "transactionId": "transaction_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payments"
+                    },
+                    {
+                      "var": "transaction_id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -3674,12 +4188,14 @@
             },
             {
               "active": true,
+              "format": "uuid",
               "name": "id",
               "req": false,
               "type": "`$STRING`"
             },
             {
               "active": true,
+              "format": "url",
               "name": "url",
               "req": true,
               "short": "Where we should sent a notification about updates",
@@ -3714,18 +4230,28 @@
                   "kind": "http",
                   "method": "POST",
                   "orig": "/api/v4/accounts/{accountId}/webhooks",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "webhooks"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "webhooks"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -3760,18 +4286,28 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/webhooks",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "webhooks"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "webhooks"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id"
@@ -3815,20 +4351,32 @@
                   "kind": "http",
                   "method": "GET",
                   "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "webhooks",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "webhookID": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "webhooks"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -3873,20 +4421,32 @@
                   "kind": "http",
                   "method": "DELETE",
                   "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "webhooks",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "webhookID": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "webhooks"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -3931,20 +4491,32 @@
                   "kind": "http",
                   "method": "PATCH",
                   "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                  "parts": [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "webhooks",
-                    "{id}"
-                  ],
                   "rename": {
                     "param": {
                       "accountId": "account_id",
                       "webhookID": "id"
                     }
                   },
+                  "segments": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "webhooks"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
                   "select": {
                     "exist": [
                       "account_id",
@@ -4034,8 +4606,11 @@
             }
           },
           "name": "audit",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -4064,6 +4639,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -4071,6 +4649,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -4167,8 +4748,11 @@
             }
           },
           "name": "clienttrack",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -4197,6 +4781,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -4204,6 +4791,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -4311,8 +4901,11 @@
             }
           },
           "name": "idempotency",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -4341,6 +4934,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -4348,6 +4944,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -4477,8 +5076,11 @@
             }
           },
           "name": "log",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -4507,6 +5109,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -4514,6 +5119,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -4621,8 +5229,11 @@
             }
           },
           "name": "metrics",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -4651,6 +5262,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -4658,6 +5272,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -4759,8 +5376,11 @@
             }
           },
           "name": "paging",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -4789,6 +5409,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -4796,6 +5419,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -4893,8 +5519,11 @@
             }
           },
           "name": "ratelimit",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -4923,6 +5552,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -4930,6 +5562,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -5038,8 +5673,11 @@
             }
           },
           "name": "retry",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -5068,6 +5706,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -5075,6 +5716,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -5182,8 +5826,11 @@
             }
           },
           "name": "telemetry",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -5212,6 +5859,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -5219,6 +5869,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -5322,8 +5975,11 @@
             }
           },
           "name": "test",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -5352,6 +6008,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -5359,6 +6018,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -5455,8 +6117,11 @@
             }
           },
           "name": "timeout",
+          "needs": {},
           "origname": "",
           "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
           "target": {
             "c": {
               "deps": {}
@@ -5485,6 +6150,9 @@
             "go-mcp": {
               "deps": {}
             },
+            "haskell": {
+              "deps": {}
+            },
             "java": {
               "deps": {}
             },
@@ -5492,6 +6160,9 @@
               "deps": {}
             },
             "kotlin": {
+              "deps": {}
+            },
+            "lean": {
               "deps": {}
             },
             "lua": {
@@ -6544,6 +7215,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -6569,6 +7243,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "tests/runner.h"
+          ],
           "title": "C"
         },
         "clojure": {
@@ -6603,6 +7280,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -6628,6 +7308,7 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [],
           "title": "Clojure"
         },
         "cpp": {
@@ -6664,6 +7345,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -6689,6 +7373,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/struct_runner.hpp"
+          ],
           "title": "C++"
         },
         "csharp": {
@@ -6725,6 +7412,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -6750,6 +7440,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/StructRunner.cs"
+          ],
           "title": "C#"
         },
         "dart": {
@@ -6758,7 +7451,7 @@
             "name": "",
             "url": ""
           },
-          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "base": "node_modules/@voxgig/sdkgen-langpack/.sdk",
           "comment": {
             "line": "//"
           },
@@ -6783,7 +7476,10 @@
             "repo": "",
             "sdkrel": ""
           },
-          "package": "@voxgig/sdkgen",
+          "package": "@voxgig/sdkgen-langpack",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -6809,6 +7505,10 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/runner.dart",
+            "test/struct_corpus.dart"
+          ],
           "title": "Dart"
         },
         "elixir": {
@@ -6843,6 +7543,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -6868,6 +7571,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/support/struct_corpus.ex"
+          ],
           "title": "Elixir"
         },
         "go": {
@@ -6904,6 +7610,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -6929,6 +7638,10 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/runner_test.go",
+            "test/struct_runner_test.go"
+          ],
           "title": "Golang"
         },
         "go-cli": {
@@ -6980,6 +7693,7 @@
               "active": false
             }
           },
+          "provides": {},
           "publish": {
             "registry": {
               "active": false,
@@ -7004,6 +7718,7 @@
             },
             "version": "0.1.1"
           },
+          "superseded": [],
           "title": "Go CLI"
         },
         "go-mcp": {
@@ -7055,6 +7770,7 @@
               "active": false
             }
           },
+          "provides": {},
           "publish": {
             "registry": {
               "active": false,
@@ -7079,7 +7795,86 @@
             },
             "version": "0.1.1"
           },
+          "superseded": [],
           "title": "Go MCP server"
+        },
+        "haskell": {
+          "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
+          "base": "node_modules/@voxgig/sdkgen-langpack/.sdk",
+          "comment": {
+            "line": "--"
+          },
+          "deps": {},
+          "ext": "hs",
+          "feature": {
+            "fullset": [],
+            "trim": false
+          },
+          "module": {
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
+          },
+          "name": "haskell",
+          "origname": "",
+          "output": {
+            "adopt": false,
+            "create": true,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
+          "package": "@voxgig/sdkgen-langpack",
+          "phase": {
+            "agentguide": {
+              "active": true
+            },
+            "entity": {
+              "active": false
+            },
+            "feature": {
+              "active": false
+            },
+            "readme": {
+              "active": true
+            },
+            "test": {
+              "active": true
+            }
+          },
+          "provides": {},
+          "publish": {
+            "registry": {
+              "active": false,
+              "name": "hackage",
+              "package": "",
+              "state": "pending",
+              "url": "https://hackage.haskell.org",
+              "vault": {
+                "alias": "hackage",
+                "env": "HACKAGE_TOKEN",
+                "recipe": ""
+              }
+            },
+            "tag": {
+              "active": true,
+              "prefix": "",
+              "vault": {
+                "alias": "github",
+                "recipe": "github"
+              },
+              "via": "port"
+            },
+            "version": "0.0.1"
+          },
+          "srcfeature": false,
+          "superseded": [],
+          "title": "Haskell"
         },
         "java": {
           "active": true,
@@ -7115,6 +7910,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7140,6 +7938,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/StructRunner.java"
+          ],
           "title": "Java"
         },
         "js": {
@@ -7180,6 +7981,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7204,6 +8008,9 @@
             },
             "version": "0.1.1"
           },
+          "superseded": [
+            "test/runner.js"
+          ],
           "title": "JavaScript"
         },
         "kotlin": {
@@ -7240,6 +8047,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7265,7 +8075,88 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/StructRunner.kt"
+          ],
           "title": "Kotlin"
+        },
+        "lean": {
+          "active": true,
+          "author": {
+            "name": "",
+            "url": ""
+          },
+          "base": "node_modules/@voxgig/sdkgen-langpack/.sdk",
+          "comment": {
+            "line": "--"
+          },
+          "deps": {},
+          "ext": "lean",
+          "feature": {
+            "fullset": [],
+            "trim": false
+          },
+          "module": {
+            "goversion": "",
+            "name": "bluefin-payconex",
+            "package": "",
+            "path": ""
+          },
+          "name": "lean",
+          "origname": "",
+          "output": {
+            "adopt": false,
+            "create": true,
+            "path": "",
+            "repo": "",
+            "sdkrel": ""
+          },
+          "package": "@voxgig/sdkgen-langpack",
+          "phase": {
+            "agentguide": {
+              "active": true
+            },
+            "entity": {
+              "active": false
+            },
+            "feature": {
+              "active": false
+            },
+            "readme": {
+              "active": true
+            },
+            "test": {
+              "active": true
+            }
+          },
+          "provides": {},
+          "publish": {
+            "registry": {
+              "active": false,
+              "name": "reservoir",
+              "package": "",
+              "state": "pending",
+              "url": "https://reservoir.lean-lang.org",
+              "vault": {
+                "alias": "reservoir",
+                "env": "RESERVOIR_TOKEN",
+                "recipe": ""
+              }
+            },
+            "tag": {
+              "active": true,
+              "prefix": "",
+              "vault": {
+                "alias": "github",
+                "recipe": "github"
+              },
+              "via": "port"
+            },
+            "version": "0.0.1"
+          },
+          "srcfeature": false,
+          "superseded": [],
+          "title": "Lean"
         },
         "lua": {
           "active": true,
@@ -7305,6 +8196,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7330,6 +8224,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/struct_runner.lua"
+          ],
           "title": "Lua"
         },
         "ocaml": {
@@ -7346,7 +8243,7 @@
           "ext": "ml",
           "feature": {
             "fullset": [],
-            "trim": false
+            "trim": true
           },
           "module": {
             "goversion": "",
@@ -7364,6 +8261,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7389,6 +8289,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/corpus_runner.ml"
+          ],
           "title": "OCaml"
         },
         "perl": {
@@ -7423,6 +8326,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7448,6 +8354,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "t/struct_runner.pm"
+          ],
           "title": "Perl"
         },
         "php": {
@@ -7482,6 +8391,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7507,6 +8419,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/StructRunner.php"
+          ],
           "title": "PHP"
         },
         "py": {
@@ -7547,6 +8462,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7572,6 +8490,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/struct_runner.py"
+          ],
           "title": "Python"
         },
         "rb": {
@@ -7617,6 +8538,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7642,6 +8566,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/struct_runner.rb"
+          ],
           "title": "Ruby"
         },
         "rust": {
@@ -7684,6 +8611,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7709,6 +8639,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "tests/struct_runner/mod.rs"
+          ],
           "title": "Rust"
         },
         "scala": {
@@ -7743,6 +8676,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7768,6 +8704,7 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [],
           "title": "Scala"
         },
         "swift": {
@@ -7804,6 +8741,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7829,6 +8769,7 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [],
           "title": "Swift"
         },
         "ts": {
@@ -7846,11 +8787,6 @@
               "active": true,
               "kind": "dev",
               "version": "^25.6.0"
-            },
-            "dotenv": {
-              "active": true,
-              "kind": "dev",
-              "version": "^17.4.2"
             },
             "typescript": {
               "active": true,
@@ -7879,6 +8815,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7903,6 +8842,14 @@
             },
             "version": "0.1.1"
           },
+          "superseded": [
+            "test/runner.ts",
+            "test/vendor/omni/compat.ts",
+            "src/feature/secrets/sekreto/Providers.ts",
+            "src/feature/secrets/sekreto/Sigv4.ts",
+            "src/feature/secrets/sekreto/provider/Registry.ts",
+            "src/feature/secrets/sekreto/provider/http.ts"
+          ],
           "title": "TypeScript"
         },
         "zig": {
@@ -7937,6 +8884,9 @@
             "sdkrel": ""
           },
           "package": "@voxgig/sdkgen",
+          "provides": {
+            "sekreto": true
+          },
           "publish": {
             "registry": {
               "active": false,
@@ -7962,6 +8912,9 @@
             "version": "0.1.1"
           },
           "srcfeature": false,
+          "superseded": [
+            "test/struct_runner.zig"
+          ],
           "title": "Zig"
         }
       },

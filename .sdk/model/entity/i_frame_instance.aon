@@ -53,16 +53,6 @@ main: kit: entity: i_frame_instance: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payment-iframe"
-            "{payment_iframe_id}"
-            "instance"
-            "{id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
@@ -70,6 +60,32 @@ main: kit: entity: i_frame_instance: {
               iframeInstanceId: "id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "payment_iframe_id"
+            }
+            {
+              lit: "instance"
+            }
+            {
+              var: "id"
+            }
+          ]
           select: {
             exist: [
               "account_id"

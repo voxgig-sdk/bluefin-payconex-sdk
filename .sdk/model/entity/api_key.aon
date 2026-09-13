@@ -17,6 +17,7 @@ main: kit: entity: api_key: {
       type: "`$BOOLEAN`"
     }
     {
+      format: "date-time"
       name: "expiresAt"
       req: false
       short: "Timestamp at which point this API Key will expire."
@@ -95,18 +96,28 @@ main: kit: entity: api_key: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/api-keys"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "api-keys"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "api-keys"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -171,18 +182,28 @@ main: kit: entity: api_key: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{accountId}/api-keys"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "api-keys"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "api-keys"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -224,20 +245,32 @@ main: kit: entity: api_key: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "api-keys"
-            "{id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               resourceId: "id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "api-keys"
+            }
+            {
+              var: "id"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -277,20 +310,32 @@ main: kit: entity: api_key: {
           }
           method: "DELETE"
           orig: "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "api-keys"
-            "{id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               resourceId: "id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "api-keys"
+            }
+            {
+              var: "id"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -330,20 +375,32 @@ main: kit: entity: api_key: {
           }
           method: "PATCH"
           orig: "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "api-keys"
-            "{id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               resourceId: "id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "api-keys"
+            }
+            {
+              var: "id"
+            }
+          ]
           select: {
             exist: [
               "account_id"

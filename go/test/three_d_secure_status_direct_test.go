@@ -116,14 +116,22 @@ func three_d_secure_statusDirectSetup(mockres any) *three_d_secure_statusDirectS
 	env := envOverride(map[string]any{
 		"BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID": map[string]any{},
 		"BLUEFIN_PAYCONEX_TEST_LIVE":    "FALSE",
-		"BLUEFIN_PAYCONEX_APIKEY":       "NONE",
+		"BLUEFIN_PAYCONEX_APIKEY":       "",
 	})
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
 
 	if live {
-		mergedOpts := map[string]any{
+		// sdk-test-control.json's test.client.options seeds the live
+		// client; the generated fields below overwrite anything they name.
+		mergedOpts := map[string]any{}
+		for k, v := range liveClientOptions() {
+			mergedOpts[k] = v
+		}
+		for k, v := range map[string]any{
 			"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+		} {
+			mergedOpts[k] = v
 		}
 		client := sdk.NewBluefinPayconexSDK(mergedOpts)
 

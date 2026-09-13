@@ -76,15 +76,17 @@ def apple_pay_merchant_detail_direct_setup(mockres)
   env = Runner.env_override({
     "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID" => {},
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
-    "BLUEFIN_PAYCONEX_APIKEY" => "NONE",
+    "BLUEFIN_PAYCONEX_APIKEY" => "",
   })
 
   live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
 
   if live
-    merged_opts = {
+    # Merged so the generated fields win: sdk-test-control.json's
+    # test.client.options adds to the live client, it does not redirect it.
+    merged_opts = Runner.live_client_options.merge({
       "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
-    }
+    })
     client = BluefinPayconexSDK.new(merged_opts)
     return {
       client: client,

@@ -58,6 +58,7 @@ main: kit: entity: iframe: {
       type: "`$STRING`"
     }
     {
+      format: "uuid"
       name: "id"
       req: false
       type: "`$STRING`"
@@ -117,18 +118,28 @@ main: kit: entity: iframe: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/payment-iframe"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payment-iframe"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -169,18 +180,28 @@ main: kit: entity: iframe: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{accountId}/payment-iframe"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payment-iframe"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -219,20 +240,32 @@ main: kit: entity: iframe: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payment-iframe"
-            "{iframe_id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               iframeId: "iframe_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "iframe_id"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -272,20 +305,32 @@ main: kit: entity: iframe: {
           }
           method: "PATCH"
           orig: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payment-iframe"
-            "{iframe_id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               iframeId: "iframe_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "iframe_id"
+            }
+          ]
           select: {
             exist: [
               "account_id"

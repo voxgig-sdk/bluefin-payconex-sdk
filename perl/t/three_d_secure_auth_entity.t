@@ -92,7 +92,7 @@ sub three_d_secure_auth_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_AUTH_ENTID' => $idmap,
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
-    'BLUEFIN_PAYCONEX_APIKEY' => 'NONE',
+    'BLUEFIN_PAYCONEX_APIKEY' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_AUTH_ENTID'});
@@ -102,6 +102,9 @@ sub three_d_secure_auth_basic_setup {
 
   if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
     my $merged_opts = Voxgig::Struct::merge([
+      # FIRST, so the generated fields below win: sdk-test-control.json's
+      # test.client.options adds to the live client, it does not redirect it.
+      BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
       },

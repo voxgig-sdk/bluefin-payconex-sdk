@@ -45,20 +45,32 @@ main: kit: entity: payment_iframe: {
           }
           method: "DELETE"
           orig: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payment-iframe"
-            "{id}"
-          ]
           rename: {
             param: {
               accountId: "account_id"
               iframeId: "id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "id"
+            }
+          ]
           select: {
             exist: [
               "account_id"

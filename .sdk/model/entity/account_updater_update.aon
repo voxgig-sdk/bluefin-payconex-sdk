@@ -66,6 +66,7 @@ main: kit: entity: account_updater_update: {
       type: "`$STRING`"
     }
     {
+      format: "date-time"
       name: "updatedAt"
       req: false
       short: "The time that the record was updated at"
@@ -106,21 +107,35 @@ main: kit: entity: account_updater_update: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{account}/account-updater/updates/{updateId}"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "account-updater"
-            "updates"
-            "{id}"
-          ]
           rename: {
             param: {
               account: "account_id"
               updateId: "id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "account-updater"
+            }
+            {
+              lit: "updates"
+            }
+            {
+              var: "id"
+            }
+          ]
           select: {
             exist: [
               "account_id"

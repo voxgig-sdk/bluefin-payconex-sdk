@@ -106,7 +106,7 @@ public class AccountUpdaterSubscriptionWithResultDirectTest {
     Map<String, Object> envm = new LinkedHashMap<>();
     envm.put("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID", new LinkedHashMap<>());
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
-    envm.put("BLUEFIN_PAYCONEX_APIKEY", "NONE");
+    envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));
@@ -115,7 +115,10 @@ public class AccountUpdaterSubscriptionWithResultDirectTest {
     setup.calls = calls;
 
     if (live) {
-      Map<String, Object> mergedOpts = new LinkedHashMap<>();
+      // sdk-test-control.json's test.client.options seeds the live
+      // client; the generated fields below overwrite anything they name.
+      Map<String, Object> mergedOpts =
+          new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       mergedOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
       setup.client = new BluefinPayconexSDK(mergedOpts);
       setup.live = true;

@@ -60,15 +60,18 @@ def _list_api_key_scopes_entry_direct_setup(mockres):
     env = runner.env_override({
         "BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID": {},
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
-        "BLUEFIN_PAYCONEX_APIKEY": "NONE",
+        "BLUEFIN_PAYCONEX_APIKEY": "",
     })
 
     live = env.get("BLUEFIN_PAYCONEX_TEST_LIVE") == "TRUE"
 
     if live:
-        merged_opts = {
+        # sdk-test-control.json's test.client.options seeds the live
+        # client; the generated fields below overwrite anything they name.
+        merged_opts = dict(runner.live_client_options())
+        merged_opts.update({
             "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
-        }
+        })
         client = BluefinPayconexSDK(merged_opts)
         return {
             "client": client,

@@ -100,7 +100,7 @@ func TestAccountUpdaterScheduleWithResultEntity(t *testing.T) {
 		// CREATE
 		accountUpdaterScheduleWithResultRef01Ent := client.AccountUpdaterScheduleWithResult(nil)
 		accountUpdaterScheduleWithResultRef01Data := core.ToMapAny(vs.GetProp(
-			vs.GetPath([]any{"new", "account_updater_schedule_with_result"}, setup.data), "account_updater_schedule_with_result_ref01"))
+			vs.GetPath(setup.data, []any{"new", "account_updater_schedule_with_result"}), "account_updater_schedule_with_result_ref01"))
 		accountUpdaterScheduleWithResultRef01Data["account_id"] = setup.idmap["account01"]
 		accountUpdaterScheduleWithResultRef01Data["schedule_id"] = setup.idmap["schedule01"]
 
@@ -163,7 +163,7 @@ func account_updater_schedule_with_resultBasicSetup(extra map[string]any) *entit
 	client := sdk.TestSDK(options, extra)
 
 	// Generate idmap via transform, matching TS pattern.
-	idmap := vs.Transform(
+	idmap, _ := vs.Transform(
 		[]any{"account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "account02", "account03", "schedule01", "schedule02", "schedule03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
@@ -183,7 +183,7 @@ func account_updater_schedule_with_resultBasicSetup(extra map[string]any) *entit
 		"BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID": idmap,
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
-		"BLUEFIN_PAYCONEX_APIKEY":         "NONE",
+		"BLUEFIN_PAYCONEX_APIKEY":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"])
@@ -192,11 +192,23 @@ func account_updater_schedule_with_resultBasicSetup(extra map[string]any) *entit
 	}
 
 	if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE" {
+		// An empty map, not a nil one: Merge returns nil when its last entry
+		// is nil, and BasicSetup is normally called with no extras - so a
+		// bare nil silently discarded the apikey and server values below.
+		extraOpts := extra
+		if extraOpts == nil {
+			extraOpts = map[string]any{}
+		}
+
 		mergedOpts := vs.Merge([]any{
+			// liveClientOptions() FIRST, so the generated fields below win:
+			// sdk-test-control.json's test.client.options adds to the live
+			// client, it does not redirect it.
+			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
 			},
-			extra,
+			extraOpts,
 		})
 		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
 	}

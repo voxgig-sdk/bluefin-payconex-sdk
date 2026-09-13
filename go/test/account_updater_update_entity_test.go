@@ -50,7 +50,7 @@ func TestAccountUpdaterUpdateEntity(t *testing.T) {
 		client := setup.client
 
 		// Bootstrap entity data from existing test data (no create step in flow).
-		accountUpdaterUpdateRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath("existing.account_updater_update", setup.data)))
+		accountUpdaterUpdateRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath(setup.data, "existing.account_updater_update")))
 		var accountUpdaterUpdateRef01Data map[string]any
 		if len(accountUpdaterUpdateRef01DataRaw) > 0 {
 			accountUpdaterUpdateRef01Data = core.ToMapAny(accountUpdaterUpdateRef01DataRaw[0][1])
@@ -103,7 +103,7 @@ func account_updater_updateBasicSetup(extra map[string]any) *entityTestSetup {
 	client := sdk.TestSDK(options, extra)
 
 	// Generate idmap via transform, matching TS pattern.
-	idmap := vs.Transform(
+	idmap, _ := vs.Transform(
 		[]any{"account_updater_update01", "account_updater_update02", "account_updater_update03", "account01", "account02", "account03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
@@ -123,7 +123,7 @@ func account_updater_updateBasicSetup(extra map[string]any) *entityTestSetup {
 		"BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID": idmap,
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
-		"BLUEFIN_PAYCONEX_APIKEY":         "NONE",
+		"BLUEFIN_PAYCONEX_APIKEY":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"])
@@ -132,11 +132,23 @@ func account_updater_updateBasicSetup(extra map[string]any) *entityTestSetup {
 	}
 
 	if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE" {
+		// An empty map, not a nil one: Merge returns nil when its last entry
+		// is nil, and BasicSetup is normally called with no extras - so a
+		// bare nil silently discarded the apikey and server values below.
+		extraOpts := extra
+		if extraOpts == nil {
+			extraOpts = map[string]any{}
+		}
+
 		mergedOpts := vs.Merge([]any{
+			// liveClientOptions() FIRST, so the generated fields below win:
+			// sdk-test-control.json's test.client.options adds to the live
+			// client, it does not redirect it.
+			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
 			},
-			extra,
+			extraOpts,
 		})
 		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
 	}

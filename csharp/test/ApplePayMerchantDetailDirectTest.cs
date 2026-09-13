@@ -108,17 +108,25 @@ public class ApplePayMerchantDetailDirectTest
         {
             ["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"] = new Dictionary<string, object?>(),
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
-            ["BLUEFIN_PAYCONEX_APIKEY"] = "NONE",
+            ["BLUEFIN_PAYCONEX_APIKEY"] = "",
         });
 
         var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
 
         if (live)
         {
-            var liveClient = new BluefinPayconexSDK(new Dictionary<string, object?>
+            // sdk-test-control.json's test.client.options goes UNDER the
+            // generated fields: it adds to the live client, it does not
+            // redirect it, so the generated entries overwrite it here.
+            var liveOpts = TestRunner.LiveClientOptions();
+            foreach (var _kv in new Dictionary<string, object?>
             {
                 ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
-            });
+            })
+            {
+                liveOpts[_kv.Key] = _kv.Value;
+            }
+            var liveClient = new BluefinPayconexSDK(liveOpts);
 
             var idmap = new Dictionary<string, object?>();
             var entidRaw = env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"];

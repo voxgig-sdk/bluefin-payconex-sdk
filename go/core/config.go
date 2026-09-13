@@ -192,22 +192,40 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
-									"records",
-									"{record_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"recordId": "record_id",
 										"subscriptionId": "subscription_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "subscriptions",
+									},
+									map[string]any{
+										"var": "subscription_id",
+									},
+									map[string]any{
+										"lit": "records",
+									},
+									map[string]any{
+										"var": "record_id",
 									},
 								},
 								"select": map[string]any{
@@ -220,6 +238,17 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
+									"records",
+									"{record_id}",
 								},
 							},
 							map[string]any{
@@ -246,19 +275,33 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "subscriptions",
+									},
+									map[string]any{
+										"var": "subscription_id",
 									},
 								},
 								"select": map[string]any{
@@ -270,6 +313,15 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
 								},
 							},
 						},
@@ -297,6 +349,7 @@ func MakeConfig() map[string]any {
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
+						"format": "date",
 						"name": "periodDate",
 						"short": "The date that should be used for calculating when a token should be sent to card_sync",
 						"type": "`$STRING`",
@@ -345,18 +398,32 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"payconex",
-									"subscribe",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "payconex",
+									},
+									map[string]any{
+										"lit": "subscribe",
 									},
 								},
 								"select": map[string]any{
@@ -373,6 +440,15 @@ func MakeConfig() map[string]any {
 										"tokens": "`reqdata.token`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"payconex",
+									"subscribe",
 								},
 							},
 						},
@@ -394,6 +470,7 @@ func MakeConfig() map[string]any {
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
+						"format": "date-time",
 						"name": "createdAt",
 						"req": true,
 						"short": "When this record was created",
@@ -416,7 +493,9 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "uuid",
 						"name": "id",
+						"readOnly": true,
 						"req": true,
 						"short": "The ID of this record",
 						"type": "`$STRING`",
@@ -426,6 +505,7 @@ func MakeConfig() map[string]any {
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
+						"format": "date",
 						"name": "periodDate",
 						"short": "The date that should be used for calculating when a token should be sent to card_sync",
 						"type": "`$STRING`",
@@ -464,11 +544,16 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "date-time",
 						"name": "updatedAt",
 						"req": true,
 						"short": "When this record was updated",
 						"type": "`$STRING`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "account_updater_schedule_with_result",
 				"op": map[string]any{
@@ -492,18 +577,32 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"pan",
-									"subscribe",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "pan",
+									},
+									map[string]any{
+										"lit": "subscribe",
 									},
 								},
 								"select": map[string]any{
@@ -520,6 +619,15 @@ func MakeConfig() map[string]any {
 										"responseFormat": "`reqdata.response_format`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"pan",
+									"subscribe",
 								},
 							},
 							map[string]any{
@@ -538,18 +646,32 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"shieldconex",
-									"subscribe",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "shieldconex",
+									},
+									map[string]any{
+										"lit": "subscribe",
 									},
 								},
 								"select": map[string]any{
@@ -566,6 +688,15 @@ func MakeConfig() map[string]any {
 										"tokens": "`reqdata.token`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"shieldconex",
+									"subscribe",
 								},
 							},
 						},
@@ -598,20 +729,36 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"schedules",
-									"{schedule_id}",
-									"results",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"scheduleId": "schedule_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "schedules",
+									},
+									map[string]any{
+										"var": "schedule_id",
+									},
+									map[string]any{
+										"lit": "results",
 									},
 								},
 								"select": map[string]any{
@@ -623,6 +770,16 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body.records`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"schedules",
+									"{schedule_id}",
+									"results",
 								},
 							},
 						},
@@ -643,6 +800,7 @@ func MakeConfig() map[string]any {
 			"account_updater_subscription_with_result": map[string]any{
 				"fields": []any{
 					map[string]any{
+						"format": "date-time",
 						"name": "createdAt",
 						"short": "When this schedule was created",
 						"type": "`$STRING`",
@@ -658,6 +816,7 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "date",
 						"name": "periodDate",
 						"short": "The date that should be used to calculate when a schedule should run",
 						"type": "`$STRING`",
@@ -682,10 +841,15 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "date-time",
 						"name": "updatedAt",
 						"short": "When this record was last updated",
 						"type": "`$STRING`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "account_updater_subscription_with_result",
 				"op": map[string]any{
@@ -717,20 +881,36 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
-									"pan",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "subscriptions",
+									},
+									map[string]any{
+										"var": "subscription_id",
+									},
+									map[string]any{
+										"lit": "pan",
 									},
 								},
 								"select": map[string]any{
@@ -742,6 +922,16 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
+									"pan",
 								},
 							},
 							map[string]any{
@@ -768,20 +958,36 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
-									"payconex",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "subscriptions",
+									},
+									map[string]any{
+										"var": "subscription_id",
+									},
+									map[string]any{
+										"lit": "payconex",
 									},
 								},
 								"select": map[string]any{
@@ -793,6 +999,16 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
+									"payconex",
 								},
 							},
 							map[string]any{
@@ -819,20 +1035,36 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
-									"shieldconex",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "subscriptions",
+									},
+									map[string]any{
+										"var": "subscription_id",
+									},
+									map[string]any{
+										"lit": "shieldconex",
 									},
 								},
 								"select": map[string]any{
@@ -844,6 +1076,16 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
+									"shieldconex",
 								},
 							},
 						},
@@ -876,19 +1118,33 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "subscriptions",
+									},
+									map[string]any{
+										"var": "subscription_id",
 									},
 								},
 								"select": map[string]any{
@@ -900,6 +1156,15 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
 								},
 							},
 						},
@@ -932,19 +1197,33 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "subscriptions",
+									},
+									map[string]any{
+										"var": "subscription_id",
 									},
 								},
 								"select": map[string]any{
@@ -961,6 +1240,15 @@ func MakeConfig() map[string]any {
 										"responseFormat": "`reqdata.response_format`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
 								},
 							},
 						},
@@ -1028,10 +1316,15 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "date-time",
 						"name": "updatedAt",
 						"short": "The time that the record was updated at",
 						"type": "`$STRING`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "account_updater_update",
 				"op": map[string]any{
@@ -1063,19 +1356,33 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"updates",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"updateId": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "account-updater",
+									},
+									map[string]any{
+										"lit": "updates",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -1087,6 +1394,15 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"updates",
+									"{id}",
 								},
 							},
 						},
@@ -1112,6 +1428,7 @@ func MakeConfig() map[string]any {
 						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
+						"format": "date-time",
 						"name": "expiresAt",
 						"short": "Timestamp at which point this API Key will expire.",
 						"type": "`$STRING`",
@@ -1157,6 +1474,10 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
+				},
 				"name": "api_key",
 				"op": map[string]any{
 					"create": map[string]any{
@@ -1179,16 +1500,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/api-keys",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "api-keys",
 									},
 								},
 								"select": map[string]any{
@@ -1207,6 +1538,13 @@ func MakeConfig() map[string]any {
 										"scopes": "`reqdata.scope`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
 								},
 							},
 						},
@@ -1254,16 +1592,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/api-keys",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "api-keys",
 									},
 								},
 								"select": map[string]any{
@@ -1277,6 +1625,13 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
 								},
 							},
 						},
@@ -1309,18 +1664,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"resourceId": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "api-keys",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -1332,6 +1699,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
+									"{id}",
 								},
 							},
 						},
@@ -1364,18 +1739,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"resourceId": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "api-keys",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -1387,6 +1774,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
+									"{id}",
 								},
 							},
 						},
@@ -1419,18 +1814,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"resourceId": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "api-keys",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -1450,6 +1857,14 @@ func MakeConfig() map[string]any {
 										"scopes": "`reqdata.scope`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
+									"{id}",
 								},
 							},
 						},
@@ -1515,17 +1930,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"applePay",
-									"enrollment",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "applePay",
+									},
+									map[string]any{
+										"lit": "enrollment",
 									},
 								},
 								"select": map[string]any{
@@ -1536,6 +1963,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"applePay",
+									"enrollment",
 								},
 							},
 						},
@@ -1559,17 +1994,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"applePay",
-									"enrollment",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "applePay",
+									},
+									map[string]any{
+										"lit": "enrollment",
 									},
 								},
 								"select": map[string]any{
@@ -1580,6 +2027,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body.domains`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"applePay",
+									"enrollment",
 								},
 							},
 						},
@@ -1678,17 +2133,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/applePay/session",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"applePay",
-									"session",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "applePay",
+									},
+									map[string]any{
+										"lit": "session",
 									},
 								},
 								"select": map[string]any{
@@ -1699,6 +2166,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"applePay",
+									"session",
 								},
 							},
 						},
@@ -1726,6 +2201,7 @@ func MakeConfig() map[string]any {
 					},
 					map[string]any{
 						"name": "id",
+						"readOnly": true,
 						"short": "The Alphanumeric ID of the dynamic descriptor",
 						"type": "`$STRING`",
 					},
@@ -1738,6 +2214,10 @@ func MakeConfig() map[string]any {
 						"name": "state",
 						"type": "`$STRING`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "dynamic_descriptor",
 				"op": map[string]any{
@@ -1761,16 +2241,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"dynamic_descriptors",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "dynamic_descriptors",
 									},
 								},
 								"select": map[string]any{
@@ -1781,6 +2271,13 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"dynamic_descriptors",
 								},
 							},
 						},
@@ -1828,16 +2325,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"dynamic_descriptors",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "dynamic_descriptors",
 									},
 								},
 								"select": map[string]any{
@@ -1851,6 +2358,13 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"dynamic_descriptors",
 								},
 							},
 						},
@@ -1883,17 +2397,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"dynamic_descriptors",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "dynamic_descriptors",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -1905,6 +2431,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"dynamic_descriptors",
+									"{id}",
 								},
 							},
 						},
@@ -1937,17 +2471,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"dynamic_descriptors",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "dynamic_descriptors",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -1959,6 +2505,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"dynamic_descriptors",
+									"{id}",
 								},
 							},
 						},
@@ -1991,17 +2545,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"dynamic_descriptors",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "dynamic_descriptors",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -2013,6 +2579,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"dynamic_descriptors",
+									"{id}",
 								},
 							},
 						},
@@ -2101,20 +2675,36 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-									"{payment_iframe_id}",
-									"instance",
-									"init",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"iframeId": "payment_iframe_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payment-iframe",
+									},
+									map[string]any{
+										"var": "payment_iframe_id",
+									},
+									map[string]any{
+										"lit": "instance",
+									},
+									map[string]any{
+										"lit": "init",
 									},
 								},
 								"select": map[string]any{
@@ -2137,6 +2727,16 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+									"{payment_iframe_id}",
+									"instance",
+									"init",
+								},
 							},
 						},
 					},
@@ -2156,6 +2756,10 @@ func MakeConfig() map[string]any {
 						"name": "id",
 						"type": "`$STRING`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "i_frame_instance",
 				"op": map[string]any{
@@ -2195,21 +2799,37 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-									"{payment_iframe_id}",
-									"instance",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"iframeId": "payment_iframe_id",
 										"iframeInstanceId": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payment-iframe",
+									},
+									map[string]any{
+										"var": "payment_iframe_id",
+									},
+									map[string]any{
+										"lit": "instance",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -2222,6 +2842,16 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+									"{payment_iframe_id}",
+									"instance",
+									"{id}",
 								},
 							},
 						},
@@ -2283,6 +2913,7 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "uuid",
 						"name": "id",
 						"type": "`$STRING`",
 					},
@@ -2311,6 +2942,10 @@ func MakeConfig() map[string]any {
 						"type": "`$NUMBER`",
 					},
 				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
+				},
 				"name": "iframe",
 				"op": map[string]any{
 					"create": map[string]any{
@@ -2333,16 +2968,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payment-iframe",
 									},
 								},
 								"select": map[string]any{
@@ -2363,6 +3008,13 @@ func MakeConfig() map[string]any {
 										"timeout": "`reqdata.timeout`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
 								},
 							},
 						},
@@ -2387,16 +3039,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payment-iframe",
 									},
 								},
 								"select": map[string]any{
@@ -2407,6 +3069,13 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
 								},
 							},
 						},
@@ -2439,18 +3108,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-									"{iframe_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"iframeId": "iframe_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payment-iframe",
+									},
+									map[string]any{
+										"var": "iframe_id",
 									},
 								},
 								"select": map[string]any{
@@ -2462,6 +3143,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+									"{iframe_id}",
 								},
 							},
 						},
@@ -2494,18 +3183,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-									"{iframe_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"iframeId": "iframe_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payment-iframe",
+									},
+									map[string]any{
+										"var": "iframe_id",
 									},
 								},
 								"select": map[string]any{
@@ -2527,6 +3228,14 @@ func MakeConfig() map[string]any {
 										"timeout": "`reqdata.timeout`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+									"{iframe_id}",
 								},
 							},
 						},
@@ -2598,17 +3307,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/payments/init",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payments",
-									"init",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payments",
+									},
+									map[string]any{
+										"lit": "init",
 									},
 								},
 								"select": map[string]any{
@@ -2619,6 +3340,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payments",
+									"init",
 								},
 							},
 						},
@@ -2671,15 +3400,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/api-key-scopes",
-								"parts": []any{
-									"api",
-									"v4",
-									"api-key-scopes",
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "api-key-scopes",
+									},
 								},
 								"select": map[string]any{},
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"api-key-scopes",
 								},
 							},
 						},
@@ -2695,6 +3435,10 @@ func MakeConfig() map[string]any {
 						"name": "id",
 						"type": "`$STRING`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "payment_iframe",
 				"op": map[string]any{
@@ -2726,18 +3470,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"iframeId": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payment-iframe",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -2749,6 +3505,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+									"{id}",
 								},
 							},
 						},
@@ -2846,19 +3610,33 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"3DS",
-									"{3_d_id}",
-									"browser-authenticate",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"resourceId": "3_d_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "3DS",
+									},
+									map[string]any{
+										"var": "3_d_id",
+									},
+									map[string]any{
+										"lit": "browser-authenticate",
 									},
 								},
 								"select": map[string]any{
@@ -2878,6 +3656,15 @@ func MakeConfig() map[string]any {
 										"trace": "`reqdata.trace`",
 									},
 									"res": "`body.challenge`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"3DS",
+									"{3_d_id}",
+									"browser-authenticate",
 								},
 							},
 						},
@@ -2905,6 +3692,7 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "number",
 						"name": "cvv",
 						"type": "`$STRING`",
 					},
@@ -2915,6 +3703,7 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "number",
 						"name": "pan",
 						"req": true,
 						"type": "`$STRING`",
@@ -2967,17 +3756,29 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/3DS/init-card-details",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"3DS",
-									"init-card-details",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "3DS",
+									},
+									map[string]any{
+										"lit": "init-card-details",
 									},
 								},
 								"select": map[string]any{
@@ -2992,6 +3793,14 @@ func MakeConfig() map[string]any {
 										"pan": "`reqdata.pan`",
 									},
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"3DS",
+									"init-card-details",
 								},
 							},
 						},
@@ -3065,19 +3874,33 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"3DS",
-									"{3_d_id}",
-									"status",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"resourceId": "3_d_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "3DS",
+									},
+									map[string]any{
+										"var": "3_d_id",
+									},
+									map[string]any{
+										"lit": "status",
 									},
 								},
 								"select": map[string]any{
@@ -3089,6 +3912,15 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"3DS",
+									"{3_d_id}",
+									"status",
 								},
 							},
 						},
@@ -3166,6 +3998,7 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "date-time",
 						"name": "timestamp",
 						"type": "`$STRING`",
 					},
@@ -3173,6 +4006,10 @@ func MakeConfig() map[string]any {
 						"name": "trace",
 						"type": "`$OBJECT`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "transaction_detail",
 				"op": map[string]any{
@@ -3204,18 +4041,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payments",
-									"{transaction_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"transactionId": "transaction_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payments",
+									},
+									map[string]any{
+										"var": "transaction_id",
 									},
 								},
 								"select": map[string]any{
@@ -3227,6 +4076,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payments",
+									"{transaction_id}",
 								},
 							},
 						},
@@ -3259,18 +4116,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payments",
-									"{transaction_id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"transactionId": "transaction_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "payments",
+									},
+									map[string]any{
+										"var": "transaction_id",
 									},
 								},
 								"select": map[string]any{
@@ -3282,6 +4151,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payments",
+									"{transaction_id}",
 								},
 							},
 						},
@@ -3304,15 +4181,21 @@ func MakeConfig() map[string]any {
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "uuid",
 						"name": "id",
 						"type": "`$STRING`",
 					},
 					map[string]any{
+						"format": "url",
 						"name": "url",
 						"req": true,
 						"short": "Where we should sent a notification about updates",
 						"type": "`$STRING`",
 					},
+				},
+				"id": map[string]any{
+					"field": "id",
+					"name": "id",
 				},
 				"name": "webhook",
 				"op": map[string]any{
@@ -3336,16 +4219,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/webhooks",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"webhooks",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "webhooks",
 									},
 								},
 								"select": map[string]any{
@@ -3356,6 +4249,13 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"webhooks",
 								},
 							},
 						},
@@ -3380,16 +4280,26 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/webhooks",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"webhooks",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "webhooks",
 									},
 								},
 								"select": map[string]any{
@@ -3400,6 +4310,13 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"webhooks",
 								},
 							},
 						},
@@ -3432,18 +4349,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"webhooks",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"webhookID": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "webhooks",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -3455,6 +4384,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"webhooks",
+									"{id}",
 								},
 							},
 						},
@@ -3487,18 +4424,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"webhooks",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"webhookID": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "webhooks",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -3510,6 +4459,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"webhooks",
+									"{id}",
 								},
 							},
 						},
@@ -3542,18 +4499,30 @@ func MakeConfig() map[string]any {
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"webhooks",
-									"{id}",
-								},
 								"rename": map[string]any{
 									"param": map[string]any{
 										"accountId": "account_id",
 										"webhookID": "id",
+									},
+								},
+								"segments": []any{
+									map[string]any{
+										"lit": "api",
+									},
+									map[string]any{
+										"lit": "v4",
+									},
+									map[string]any{
+										"lit": "accounts",
+									},
+									map[string]any{
+										"var": "account_id",
+									},
+									map[string]any{
+										"lit": "webhooks",
+									},
+									map[string]any{
+										"var": "id",
 									},
 								},
 								"select": map[string]any{
@@ -3565,6 +4534,14 @@ func MakeConfig() map[string]any {
 								"transform": map[string]any{
 									"req": "`reqdata`",
 									"res": "`body`",
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"webhooks",
+									"{id}",
 								},
 							},
 						},
@@ -3580,6 +4557,17 @@ func MakeConfig() map[string]any {
 			},
 		},
 	}
+}
+
+// The plugin definitions the model selected per feature, as []any so a
+// feature package can consume them without core naming its types. Empty
+// when no active feature declares active plugin groups for this target.
+var featurePlugins = map[string][]any{
+}
+
+// FeaturePlugins is the definitions list for one feature's chain.
+func FeaturePlugins(name string) []any {
+	return featurePlugins[name]
 }
 
 var (

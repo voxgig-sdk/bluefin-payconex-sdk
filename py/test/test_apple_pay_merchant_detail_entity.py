@@ -128,7 +128,7 @@ def _apple_pay_merchant_detail_basic_setup(extra):
         "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID": idmap,
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN": "FALSE",
-        "BLUEFIN_PAYCONEX_APIKEY": "NONE",
+        "BLUEFIN_PAYCONEX_APIKEY": "",
     })
 
     idmap_resolved = helpers.to_map(
@@ -138,6 +138,10 @@ def _apple_pay_merchant_detail_basic_setup(extra):
 
     if env.get("BLUEFIN_PAYCONEX_TEST_LIVE") == "TRUE":
         merged_opts = vs.merge([
+            # FIRST, so the generated fields below win: sdk-test-control.json's
+            # test.client.options adds to the live client, it does not
+            # redirect it.
+            runner.live_client_options(),
             {
                 "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
             },

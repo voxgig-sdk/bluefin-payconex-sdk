@@ -12,6 +12,7 @@ main: kit: entity: account_updater_schedule: {
       type: "`$BOOLEAN`"
     }
     {
+      format: "date"
       name: "periodDate"
       req: false
       short: "The date that should be used for calculating when a token should be sent to card_sync"
@@ -61,20 +62,34 @@ main: kit: entity: account_updater_schedule: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "account-updater"
-            "payconex"
-            "subscribe"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "account-updater"
+            }
+            {
+              lit: "payconex"
+            }
+            {
+              lit: "subscribe"
+            }
+          ]
           select: {
             exist: [
               "account_id"

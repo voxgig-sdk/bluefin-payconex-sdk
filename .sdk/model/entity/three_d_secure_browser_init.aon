@@ -18,6 +18,7 @@ main: kit: entity: three_d_secure_browser_init: {
       type: "`$STRING`"
     }
     {
+      format: "number"
       name: "cvv"
       req: false
       type: "`$STRING`"
@@ -29,6 +30,7 @@ main: kit: entity: three_d_secure_browser_init: {
       type: "`$STRING`"
     }
     {
+      format: "number"
       name: "pan"
       req: true
       type: "`$STRING`"
@@ -85,19 +87,31 @@ main: kit: entity: three_d_secure_browser_init: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/3DS/init-card-details"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "3DS"
-            "init-card-details"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "3DS"
+            }
+            {
+              lit: "init-card-details"
+            }
+          ]
           select: {
             exist: [
               "account_id"

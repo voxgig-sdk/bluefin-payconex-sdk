@@ -98,19 +98,31 @@ main: kit: entity: apple_pay_session: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/applePay/session"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "applePay"
-            "session"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "applePay"
+            }
+            {
+              lit: "session"
+            }
+          ]
           select: {
             exist: [
               "account_id"

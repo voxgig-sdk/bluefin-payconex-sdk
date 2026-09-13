@@ -62,19 +62,31 @@ main: kit: entity: init: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/payments/init"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "payments"
-            "init"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payments"
+            }
+            {
+              lit: "init"
+            }
+          ]
           select: {
             exist: [
               "account_id"

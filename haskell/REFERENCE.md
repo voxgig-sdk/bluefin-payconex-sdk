@@ -213,10 +213,10 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `Bool` | No |  |
-| `periodDate` | `String` | No |  |
-| `periodId` | `String` | Yes |  |
-| `responseFormat` | `String` | No |  |
+| `enabled` | `Bool` | No | Whether the schedule is enabled or disabled |
+| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String` | Yes | How often a specified action should happen. |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `tokens` | `[Value]` | Yes |  |
 
 ### Operations
@@ -273,18 +273,18 @@ The entity name.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `cards` | `[Value]` | Yes |  |
-| `createdAt` | `String` | Yes |  |
-| `enabled` | `Bool` | No |  |
-| `expiry` | `String` | No |  |
-| `id` | `String` | Yes |  |
+| `createdAt` | `String` | Yes | When this record was created |
+| `enabled` | `Bool` | No | Whether the schedule is enabled or disabled |
+| `expiry` | `String` | No | The card expiration of the record |
+| `id` | `String` | Yes | The ID of this record |
 | `mostRecentUpdate` | `Value` | No |  |
-| `periodDate` | `String` | No |  |
-| `periodId` | `String` | Yes |  |
-| `responseFormat` | `String` | No |  |
-| `token` | `String` | Yes |  |
+| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
+| `periodId` | `String` | Yes | How often a specified action should happen. |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `token` | `String` | Yes | The token that can be used to fetch the real PAN to be updated |
 | `tokens` | `[Value]` | Yes |  |
-| `type` | `String` | Yes |  |
-| `updatedAt` | `String` | Yes |  |
+| `type` | `String` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `updatedAt` | `String` | Yes | When this record was updated |
 
 ### Field Usage by Operation
 
@@ -375,15 +375,15 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `createdAt` | `String` | No |  |
-| `enabled` | `Bool` | No |  |
-| `id` | `String` | No |  |
-| `periodDate` | `String` | No |  |
-| `periodId` | `String` | No |  |
+| `createdAt` | `String` | No | When this schedule was created |
+| `enabled` | `Bool` | No | Whether this schedule is enabled or not |
+| `id` | `String` | No | The ID of the schedule |
+| `periodDate` | `String` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | No | How often a specified action should happen. |
 | `records` | `[Value]` | No |  |
-| `responseFormat` | `String` | No |  |
-| `templateRef` | `String` | No |  |
-| `updatedAt` | `String` | No |  |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | No | The ShieldConex template reference |
+| `updatedAt` | `String` | No | When this record was last updated |
 
 ### Operations
 
@@ -463,17 +463,17 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `accountUpdaterScheduleRecordId` | `String` | No |  |
-| `format` | `String` | No |  |
-| `id` | `String` | No |  |
-| `newExpiry` | `String` | No |  |
-| `newToken` | `String` | No |  |
-| `oldExpiry` | `String` | No |  |
-| `oldToken` | `String` | No |  |
-| `recurringSchedules` | `[Value]` | No |  |
-| `status` | `String` | No |  |
-| `updateId` | `String` | No |  |
-| `updatedAt` | `String` | No |  |
+| `accountUpdaterScheduleRecordId` | `String` | No | The Account Updater Schedule record associated with this update |
+| `format` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `id` | `String` | No | The ID of this specific update |
+| `newExpiry` | `String` | No | The new expiry that was fetched from the Account Updater |
+| `newToken` | `String` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format) |
+| `oldExpiry` | `String` | No | The old expiry from before the update happened |
+| `oldToken` | `String` | No | The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created) |
+| `recurringSchedules` | `[Value]` | No | The list of PayConex recurring schedules associated with this update |
+| `status` | `String` | No | The status that was returned for a specific update request from the AccountUpdater Service. |
+| `updateId` | `String` | No | The ID linking updates together |
+| `updatedAt` | `String` | No | The time that the record was updated at |
 
 ### Operations
 
@@ -524,14 +524,14 @@ The entity name.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `accounts` | `[Value]` | No |  |
-| `enabled` | `Bool` | No |  |
-| `expiresAt` | `String` | No |  |
-| `expiresIn` | `String` | No |  |
-| `id` | `String` | No |  |
-| `label` | `String` | No |  |
+| `enabled` | `Bool` | No | Indicates if the key is enabled. |
+| `expiresAt` | `String` | No | Timestamp at which point this API Key will expire. |
+| `expiresIn` | `String` | No | How long this key should live for. |
+| `id` | `String` | No | The ID of this APIKey |
+| `label` | `String` | No | A word or short phrase that describes an API Key. |
 | `methods` | `[Value]` | No |  |
 | `scopes` | `[Value]` | No |  |
-| `secret` | `String` | No |  |
+| `secret` | `String` | No | Secret Key. |
 
 ### Field Usage by Operation
 
@@ -647,10 +647,10 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `domains` | `[Value]` | Yes |  |
-| `merchantUrl` | `String` | Yes |  |
-| `partnerMerchantName` | `String` | No |  |
-| `payconexAccountId` | `String` | Yes |  |
+| `domains` | `[Value]` | Yes | The list of domains registered with ApplePay |
+| `merchantUrl` | `String` | Yes | The Merchant URL |
+| `partnerMerchantName` | `String` | No | The display name of the merchant |
+| `payconexAccountId` | `String` | Yes | The Account ID of the account that made the request |
 
 ### Field Usage by Operation
 
@@ -727,18 +727,18 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `displayName` | `String` | No |  |
-| `display_name` | `String` | No |  |
-| `domainName` | `String` | No |  |
-| `epochTimestamp` | `Int` | No |  |
-| `expiresAt` | `Int` | No |  |
-| `merchantIdentifier` | `String` | No |  |
-| `merchantSessionIdentifier` | `String` | No |  |
-| `nonce` | `Int` | No |  |
-| `operationalAnalyticsIdentifier` | `String` | No |  |
-| `referrer` | `String` | Yes |  |
-| `retries` | `Int` | No |  |
-| `signature` | `String` | No |  |
+| `displayName` | `String` | No | The name that will be printed on the button |
+| `display_name` | `String` | No | The name to be displayed on the payment sheet |
+| `domainName` | `String` | No | The domain that requested the payment session |
+| `epochTimestamp` | `Int` | No | The timestamp for when the session was requested |
+| `expiresAt` | `Int` | No | When the session expires |
+| `merchantIdentifier` | `String` | No | The Base64 representation of the merhchant identifier |
+| `merchantSessionIdentifier` | `String` | No | The identifier for the current session |
+| `nonce` | `Int` | No | A unique nonce |
+| `operationalAnalyticsIdentifier` | `String` | No | Identifier for Apple Analytics |
+| `referrer` | `String` | Yes | The domain that the button will be loaded on |
+| `retries` | `Int` | No | The number of retries |
+| `signature` | `String` | No | The signature returned by Apple |
 
 ### Operations
 
@@ -792,10 +792,10 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `city` | `String` | No |  |
-| `descriptor` | `String` | No |  |
-| `id` | `String` | No |  |
-| `name` | `String` | No |  |
+| `city` | `String` | No | City for the dynamic descriptor |
+| `descriptor` | `String` | No | Descriptor content |
+| `id` | `String` | No | The Alphanumeric ID of the dynamic descriptor |
+| `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
 ### Operations
@@ -898,14 +898,14 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amount` | `String` | No |  |
+| `amount` | `String` | No | The amount that the payment iFrame is for |
 | `currency` | `String` | No |  |
 | `customer` | `Value` | No |  |
-| `initializeTransaction` | `Bool` | No |  |
-| `label` | `String` | Yes |  |
+| `initializeTransaction` | `Bool` | No | Make a tranaction init in the background |
+| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
 | `language` | `String` | No |  |
-| `reference` | `String` | No |  |
-| `timeout` | `Double` | No |  |
+| `reference` | `String` | No | Merchant reference. |
+| `timeout` | `Double` | No | timeout in seconds |
 | `tokens` | `[Value]` | No |  |
 
 ### Operations
@@ -957,6 +957,12 @@ The entity name.
   ent <- Sdk.i_frame_instance sdk VNoval
 ```
 
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
+
 ### Operations
 
 #### `eLoad ent match ctrl :: IO Entity`
@@ -1006,15 +1012,15 @@ The entity name.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `achSettings` | `Value` | No |  |
-| `allowedParentDomains` | `[Value]` | Yes |  |
+| `allowedParentDomains` | `[Value]` | Yes | Only load the iframe if the parent page's domain matches one of the values. |
 | `allowedPaymentMethods` | `[Value]` | Yes |  |
 | `cardSettings` | `Value` | No |  |
-| `clickToPaySettings` | `Value` | No |  |
+| `clickToPaySettings` | `Value` | No | Settings for Click to Pay |
 | `currency` | `String` | No |  |
 | `id` | `String` | No |  |
-| `label` | `String` | Yes |  |
-| `language` | `String` | No |  |
-| `timeout` | `Double` | No |  |
+| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `String` | No | The language to render the payment form in |
+| `timeout` | `Double` | No | timeout in seconds |
 
 ### Field Usage by Operation
 
@@ -1183,11 +1189,11 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `category` | `String` | No |  |
-| `description` | `String` | No |  |
-| `enabled` | `Bool` | No |  |
-| `level` | `Int` | No |  |
-| `scope` | `String` | No |  |
+| `category` | `String` | No | Scoped category |
+| `description` | `String` | No | A short description for the scope |
+| `enabled` | `Bool` | No | Indicates if the scope is enabled. |
+| `level` | `Int` | No | The scopes level. |
+| `scope` | `String` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
 ### Operations
 
@@ -1233,6 +1239,12 @@ The entity name.
 ```haskell
   ent <- Sdk.payment_iframe sdk VNoval
 ```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | No |  |
 
 ### Operations
 
@@ -1287,12 +1299,12 @@ The entity name.
 | `customer` | `Value` | No |  |
 | `form` | `Value` | No |  |
 | `purchase` | `Value` | Yes |  |
-| `responseCode` | `String` | No |  |
-| `responseMessage` | `String` | No |  |
+| `responseCode` | `String` | No | Response code |
+| `responseMessage` | `String` | No | Response Message |
 | `shipping` | `Value` | Yes |  |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
 | `trace` | `Value` | No |  |
-| `transactionID` | `String` | No |  |
+| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
@@ -1350,16 +1362,16 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `String` | No |  |
-| `acsUrl` | `String` | No |  |
+| `acsResultUrl` | `String` | No | acs result checker url |
+| `acsUrl` | `String` | No | acs url |
 | `cvv` | `String` | No |  |
-| `expiry` | `String` | Yes |  |
+| `expiry` | `String` | Yes | The expiration date of the card |
 | `pan` | `String` | Yes |  |
-| `paymentDetailsReference` | `String` | No |  |
-| `serverTransactionID` | `String` | No |  |
-| `status` | `String` | No |  |
-| `threeDSecureData` | `String` | No |  |
-| `threeDSecureId` | `String` | No |  |
+| `paymentDetailsReference` | `String` | No | This is a reference to your payment details, separate to your Bluefin Payment token reference |
+| `serverTransactionID` | `String` | No | server transaction id |
+| `status` | `String` | No | 3DS Internal status |
+| `threeDSecureData` | `String` | No | Acs method base 64 encoded url and token |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1416,10 +1428,10 @@ The entity name.
 | --- | --- | --- | --- |
 | `error` | `Value` | No |  |
 | `info` | `Value` | No |  |
-| `serverTransactionID` | `String` | No |  |
-| `status` | `String` | No |  |
+| `serverTransactionID` | `String` | No | server transaction id |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecure` | `Value` | No |  |
-| `threeDSecureId` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 
 ### Operations
 
@@ -1471,16 +1483,16 @@ The entity name.
 | --- | --- | --- | --- |
 | `amounts` | `Value` | Yes |  |
 | `auth` | `Value` | Yes |  |
-| `card` | `Value` | No |  |
+| `card` | `Value` | No | Details about the card used for the transaction |
 | `customer` | `Value` | No |  |
 | `description` | `String` | No |  |
-| `id` | `String` | No |  |
+| `id` | `String` | No | Transaction id. |
 | `items` | `[Value]` | No |  |
 | `level2` | `Value` | No |  |
 | `level3` | `Value` | No |  |
 | `overrides` | `Value` | No |  |
 | `shippingAddress` | `Value` | Yes |  |
-| `status` | `String` | Yes |  |
+| `status` | `String` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
 | `timestamp` | `String` | No |  |
 | `trace` | `Value` | No |  |
 
@@ -1568,7 +1580,7 @@ The entity name.
 | --- | --- | --- | --- |
 | `event` | `String` | Yes |  |
 | `id` | `String` | No |  |
-| `url` | `String` | Yes |  |
+| `url` | `String` | Yes | Where we should sent a notification about updates |
 
 ### Operations
 
@@ -1666,7 +1678,17 @@ The entity name.
 
 | Feature | Version | Description |
 | --- | --- | --- |
+| `audit` | 0.0.1 | Structured audit trail of operations |
+| `clienttrack` | 0.0.1 | Client identity and per-request correlation headers |
+| `idempotency` | 0.0.1 | Idempotency keys for safe retries of mutating operations |
+| `log` | 0.0.1 | Structured request and response logging |
+| `metrics` | 0.0.1 | Statistics capture: per-operation counters and latency |
+| `paging` | 0.0.1 | Pagination signals for list operations |
+| `ratelimit` | 0.0.1 | Client-side rate limiting via a token bucket |
+| `retry` | 0.0.1 | Automatic retry of transient failures with exponential backoff |
+| `telemetry` | 0.0.1 | Distributed tracing spans with W3C trace-context propagation |
 | `test` | 0.0.1 | In-memory mock transport for testing without a live server |
+| `timeout` | 0.0.1 | Per-request timeout with transport abort |
 
 
 Features are activated via the `feature` option:
@@ -1674,7 +1696,17 @@ Features are activated via the `feature` option:
 ```haskell
   active <- jo [("active", VBool True)]
   featureCfg <- jo
-    [ ("test", active)
+    [ ("audit", active)
+    , ("clienttrack", active)
+    , ("idempotency", active)
+    , ("log", active)
+    , ("metrics", active)
+    , ("paging", active)
+    , ("ratelimit", active)
+    , ("retry", active)
+    , ("telemetry", active)
+    , ("test", active)
+    , ("timeout", active)
     ]
   opts <- jo [("feature", featureCfg)]
   client <- Sdk.newSdk opts

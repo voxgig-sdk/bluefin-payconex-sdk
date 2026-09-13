@@ -188,22 +188,40 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "DELETE",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                  "records",
-                  "{record_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["recordId"] = "record_id",
                     ["subscriptionId"] = "subscription_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "subscriptions",
+                  },
+                  {
+                    ["var"] = "subscription_id",
+                  },
+                  {
+                    ["lit"] = "records",
+                  },
+                  {
+                    ["var"] = "record_id",
                   },
                 },
                 ["select"] = {
@@ -216,6 +234,17 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
+                  "records",
+                  "{record_id}",
                 },
               },
               {
@@ -242,19 +271,33 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "DELETE",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["subscriptionId"] = "subscription_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "subscriptions",
+                  },
+                  {
+                    ["var"] = "subscription_id",
                   },
                 },
                 ["select"] = {
@@ -266,6 +309,15 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
                 },
               },
             },
@@ -293,6 +345,7 @@ local function make_config()
             ["type"] = "`$BOOLEAN`",
           },
           {
+            ["format"] = "date",
             ["name"] = "periodDate",
             ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
             ["type"] = "`$STRING`",
@@ -341,18 +394,32 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "payconex",
-                  "subscribe",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "payconex",
+                  },
+                  {
+                    ["lit"] = "subscribe",
                   },
                 },
                 ["select"] = {
@@ -369,6 +436,15 @@ local function make_config()
                     ["tokens"] = "`reqdata.token`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "payconex",
+                  "subscribe",
                 },
               },
             },
@@ -390,6 +466,7 @@ local function make_config()
             ["type"] = "`$ARRAY`",
           },
           {
+            ["format"] = "date-time",
             ["name"] = "createdAt",
             ["req"] = true,
             ["short"] = "When this record was created",
@@ -412,7 +489,9 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "uuid",
             ["name"] = "id",
+            ["readOnly"] = true,
             ["req"] = true,
             ["short"] = "The ID of this record",
             ["type"] = "`$STRING`",
@@ -422,6 +501,7 @@ local function make_config()
             ["type"] = "`$OBJECT`",
           },
           {
+            ["format"] = "date",
             ["name"] = "periodDate",
             ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
             ["type"] = "`$STRING`",
@@ -460,11 +540,16 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "date-time",
             ["name"] = "updatedAt",
             ["req"] = true,
             ["short"] = "When this record was updated",
             ["type"] = "`$STRING`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "account_updater_schedule_with_result",
         ["op"] = {
@@ -488,18 +573,32 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "pan",
-                  "subscribe",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "pan",
+                  },
+                  {
+                    ["lit"] = "subscribe",
                   },
                 },
                 ["select"] = {
@@ -516,6 +615,15 @@ local function make_config()
                     ["responseFormat"] = "`reqdata.response_format`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "pan",
+                  "subscribe",
                 },
               },
               {
@@ -534,18 +642,32 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "shieldconex",
-                  "subscribe",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "shieldconex",
+                  },
+                  {
+                    ["lit"] = "subscribe",
                   },
                 },
                 ["select"] = {
@@ -562,6 +684,15 @@ local function make_config()
                     ["tokens"] = "`reqdata.token`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "shieldconex",
+                  "subscribe",
                 },
               },
             },
@@ -594,20 +725,36 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "schedules",
-                  "{schedule_id}",
-                  "results",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["scheduleId"] = "schedule_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "schedules",
+                  },
+                  {
+                    ["var"] = "schedule_id",
+                  },
+                  {
+                    ["lit"] = "results",
                   },
                 },
                 ["select"] = {
@@ -619,6 +766,16 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body.records`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "schedules",
+                  "{schedule_id}",
+                  "results",
                 },
               },
             },
@@ -639,6 +796,7 @@ local function make_config()
       ["account_updater_subscription_with_result"] = {
         ["fields"] = {
           {
+            ["format"] = "date-time",
             ["name"] = "createdAt",
             ["short"] = "When this schedule was created",
             ["type"] = "`$STRING`",
@@ -654,6 +812,7 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "date",
             ["name"] = "periodDate",
             ["short"] = "The date that should be used to calculate when a schedule should run",
             ["type"] = "`$STRING`",
@@ -678,10 +837,15 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "date-time",
             ["name"] = "updatedAt",
             ["short"] = "When this record was last updated",
             ["type"] = "`$STRING`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "account_updater_subscription_with_result",
         ["op"] = {
@@ -713,20 +877,36 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                  "pan",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["subscriptionId"] = "subscription_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "subscriptions",
+                  },
+                  {
+                    ["var"] = "subscription_id",
+                  },
+                  {
+                    ["lit"] = "pan",
                   },
                 },
                 ["select"] = {
@@ -738,6 +918,16 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
+                  "pan",
                 },
               },
               {
@@ -764,20 +954,36 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                  "payconex",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["subscriptionId"] = "subscription_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "subscriptions",
+                  },
+                  {
+                    ["var"] = "subscription_id",
+                  },
+                  {
+                    ["lit"] = "payconex",
                   },
                 },
                 ["select"] = {
@@ -789,6 +995,16 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
+                  "payconex",
                 },
               },
               {
@@ -815,20 +1031,36 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                  "shieldconex",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["subscriptionId"] = "subscription_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "subscriptions",
+                  },
+                  {
+                    ["var"] = "subscription_id",
+                  },
+                  {
+                    ["lit"] = "shieldconex",
                   },
                 },
                 ["select"] = {
@@ -840,6 +1072,16 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
+                  "shieldconex",
                 },
               },
             },
@@ -872,19 +1114,33 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["subscriptionId"] = "subscription_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "subscriptions",
+                  },
+                  {
+                    ["var"] = "subscription_id",
                   },
                 },
                 ["select"] = {
@@ -896,6 +1152,15 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
                 },
               },
             },
@@ -928,19 +1193,33 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "PATCH",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["subscriptionId"] = "subscription_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "subscriptions",
+                  },
+                  {
+                    ["var"] = "subscription_id",
                   },
                 },
                 ["select"] = {
@@ -957,6 +1236,15 @@ local function make_config()
                     ["responseFormat"] = "`reqdata.response_format`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
                 },
               },
             },
@@ -1024,10 +1312,15 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "date-time",
             ["name"] = "updatedAt",
             ["short"] = "The time that the record was updated at",
             ["type"] = "`$STRING`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "account_updater_update",
         ["op"] = {
@@ -1059,19 +1352,33 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "updates",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["account"] = "account_id",
                     ["updateId"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "account-updater",
+                  },
+                  {
+                    ["lit"] = "updates",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -1083,6 +1390,15 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "updates",
+                  "{id}",
                 },
               },
             },
@@ -1108,6 +1424,7 @@ local function make_config()
             ["type"] = "`$BOOLEAN`",
           },
           {
+            ["format"] = "date-time",
             ["name"] = "expiresAt",
             ["short"] = "Timestamp at which point this API Key will expire.",
             ["type"] = "`$STRING`",
@@ -1153,6 +1470,10 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
         },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
+        },
         ["name"] = "api_key",
         ["op"] = {
           ["create"] = {
@@ -1175,16 +1496,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/api-keys",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "api-keys",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "api-keys",
                   },
                 },
                 ["select"] = {
@@ -1203,6 +1534,13 @@ local function make_config()
                     ["scopes"] = "`reqdata.scope`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "api-keys",
                 },
               },
             },
@@ -1250,16 +1588,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/api-keys",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "api-keys",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "api-keys",
                   },
                 },
                 ["select"] = {
@@ -1273,6 +1621,13 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "api-keys",
                 },
               },
             },
@@ -1305,18 +1660,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "api-keys",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["resourceId"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "api-keys",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -1328,6 +1695,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "api-keys",
+                  "{id}",
                 },
               },
             },
@@ -1360,18 +1735,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "DELETE",
                 ["orig"] = "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "api-keys",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["resourceId"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "api-keys",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -1383,6 +1770,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "api-keys",
+                  "{id}",
                 },
               },
             },
@@ -1415,18 +1810,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "PATCH",
                 ["orig"] = "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "api-keys",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["resourceId"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "api-keys",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -1446,6 +1853,14 @@ local function make_config()
                     ["scopes"] = "`reqdata.scope`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "api-keys",
+                  "{id}",
                 },
               },
             },
@@ -1511,17 +1926,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/applePay/enrollment",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "applePay",
-                  "enrollment",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "applePay",
+                  },
+                  {
+                    ["lit"] = "enrollment",
                   },
                 },
                 ["select"] = {
@@ -1532,6 +1959,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "applePay",
+                  "enrollment",
                 },
               },
             },
@@ -1555,17 +1990,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/applePay/enrollment",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "applePay",
-                  "enrollment",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "applePay",
+                  },
+                  {
+                    ["lit"] = "enrollment",
                   },
                 },
                 ["select"] = {
@@ -1576,6 +2023,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body.domains`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "applePay",
+                  "enrollment",
                 },
               },
             },
@@ -1674,17 +2129,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/applePay/session",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "applePay",
-                  "session",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "applePay",
+                  },
+                  {
+                    ["lit"] = "session",
                   },
                 },
                 ["select"] = {
@@ -1695,6 +2162,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "applePay",
+                  "session",
                 },
               },
             },
@@ -1722,6 +2197,7 @@ local function make_config()
           },
           {
             ["name"] = "id",
+            ["readOnly"] = true,
             ["short"] = "The Alphanumeric ID of the dynamic descriptor",
             ["type"] = "`$STRING`",
           },
@@ -1734,6 +2210,10 @@ local function make_config()
             ["name"] = "state",
             ["type"] = "`$STRING`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "dynamic_descriptor",
         ["op"] = {
@@ -1757,16 +2237,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "dynamic_descriptors",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "dynamic_descriptors",
                   },
                 },
                 ["select"] = {
@@ -1777,6 +2267,13 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "dynamic_descriptors",
                 },
               },
             },
@@ -1824,16 +2321,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "dynamic_descriptors",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "dynamic_descriptors",
                   },
                 },
                 ["select"] = {
@@ -1847,6 +2354,13 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "dynamic_descriptors",
                 },
               },
             },
@@ -1879,17 +2393,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "dynamic_descriptors",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "dynamic_descriptors",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -1901,6 +2427,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "dynamic_descriptors",
+                  "{id}",
                 },
               },
             },
@@ -1933,17 +2467,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "DELETE",
                 ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "dynamic_descriptors",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "dynamic_descriptors",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -1955,6 +2501,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "dynamic_descriptors",
+                  "{id}",
                 },
               },
             },
@@ -1987,17 +2541,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "PATCH",
                 ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "dynamic_descriptors",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "dynamic_descriptors",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -2009,6 +2575,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "dynamic_descriptors",
+                  "{id}",
                 },
               },
             },
@@ -2097,20 +2671,36 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                  "{payment_iframe_id}",
-                  "instance",
-                  "init",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["iframeId"] = "payment_iframe_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payment-iframe",
+                  },
+                  {
+                    ["var"] = "payment_iframe_id",
+                  },
+                  {
+                    ["lit"] = "instance",
+                  },
+                  {
+                    ["lit"] = "init",
                   },
                 },
                 ["select"] = {
@@ -2133,6 +2723,16 @@ local function make_config()
                   },
                   ["res"] = "`body`",
                 },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
+                  "{payment_iframe_id}",
+                  "instance",
+                  "init",
+                },
               },
             },
           },
@@ -2152,6 +2752,10 @@ local function make_config()
             ["name"] = "id",
             ["type"] = "`$STRING`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "i_frame_instance",
         ["op"] = {
@@ -2191,21 +2795,37 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                  "{payment_iframe_id}",
-                  "instance",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["iframeId"] = "payment_iframe_id",
                     ["iframeInstanceId"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payment-iframe",
+                  },
+                  {
+                    ["var"] = "payment_iframe_id",
+                  },
+                  {
+                    ["lit"] = "instance",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -2218,6 +2838,16 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
+                  "{payment_iframe_id}",
+                  "instance",
+                  "{id}",
                 },
               },
             },
@@ -2279,6 +2909,7 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "uuid",
             ["name"] = "id",
             ["type"] = "`$STRING`",
           },
@@ -2307,6 +2938,10 @@ local function make_config()
             ["type"] = "`$NUMBER`",
           },
         },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
+        },
         ["name"] = "iframe",
         ["op"] = {
           ["create"] = {
@@ -2329,16 +2964,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payment-iframe",
                   },
                 },
                 ["select"] = {
@@ -2359,6 +3004,13 @@ local function make_config()
                     ["timeout"] = "`reqdata.timeout`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
                 },
               },
             },
@@ -2383,16 +3035,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payment-iframe",
                   },
                 },
                 ["select"] = {
@@ -2403,6 +3065,13 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
                 },
               },
             },
@@ -2435,18 +3104,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                  "{iframe_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["iframeId"] = "iframe_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payment-iframe",
+                  },
+                  {
+                    ["var"] = "iframe_id",
                   },
                 },
                 ["select"] = {
@@ -2458,6 +3139,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
+                  "{iframe_id}",
                 },
               },
             },
@@ -2490,18 +3179,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "PATCH",
                 ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                  "{iframe_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["iframeId"] = "iframe_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payment-iframe",
+                  },
+                  {
+                    ["var"] = "iframe_id",
                   },
                 },
                 ["select"] = {
@@ -2523,6 +3224,14 @@ local function make_config()
                     ["timeout"] = "`reqdata.timeout`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
+                  "{iframe_id}",
                 },
               },
             },
@@ -2594,17 +3303,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/payments/init",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payments",
-                  "init",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payments",
+                  },
+                  {
+                    ["lit"] = "init",
                   },
                 },
                 ["select"] = {
@@ -2615,6 +3336,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payments",
+                  "init",
                 },
               },
             },
@@ -2667,15 +3396,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/api-key-scopes",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "api-key-scopes",
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "api-key-scopes",
+                  },
                 },
                 ["select"] = {},
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "api-key-scopes",
                 },
               },
             },
@@ -2691,6 +3431,10 @@ local function make_config()
             ["name"] = "id",
             ["type"] = "`$STRING`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "payment_iframe",
         ["op"] = {
@@ -2722,18 +3466,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "DELETE",
                 ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["iframeId"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payment-iframe",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -2745,6 +3501,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
+                  "{id}",
                 },
               },
             },
@@ -2842,19 +3606,33 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "3DS",
-                  "{3_d_id}",
-                  "browser-authenticate",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["resourceId"] = "3_d_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "3DS",
+                  },
+                  {
+                    ["var"] = "3_d_id",
+                  },
+                  {
+                    ["lit"] = "browser-authenticate",
                   },
                 },
                 ["select"] = {
@@ -2874,6 +3652,15 @@ local function make_config()
                     ["trace"] = "`reqdata.trace`",
                   },
                   ["res"] = "`body.challenge`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "3DS",
+                  "{3_d_id}",
+                  "browser-authenticate",
                 },
               },
             },
@@ -2901,6 +3688,7 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "number",
             ["name"] = "cvv",
             ["type"] = "`$STRING`",
           },
@@ -2911,6 +3699,7 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "number",
             ["name"] = "pan",
             ["req"] = true,
             ["type"] = "`$STRING`",
@@ -2963,17 +3752,29 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/3DS/init-card-details",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "3DS",
-                  "init-card-details",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "3DS",
+                  },
+                  {
+                    ["lit"] = "init-card-details",
                   },
                 },
                 ["select"] = {
@@ -2988,6 +3789,14 @@ local function make_config()
                     ["pan"] = "`reqdata.pan`",
                   },
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "3DS",
+                  "init-card-details",
                 },
               },
             },
@@ -3061,19 +3870,33 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "3DS",
-                  "{3_d_id}",
-                  "status",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["resourceId"] = "3_d_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "3DS",
+                  },
+                  {
+                    ["var"] = "3_d_id",
+                  },
+                  {
+                    ["lit"] = "status",
                   },
                 },
                 ["select"] = {
@@ -3085,6 +3908,15 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "3DS",
+                  "{3_d_id}",
+                  "status",
                 },
               },
             },
@@ -3162,6 +3994,7 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "date-time",
             ["name"] = "timestamp",
             ["type"] = "`$STRING`",
           },
@@ -3169,6 +4002,10 @@ local function make_config()
             ["name"] = "trace",
             ["type"] = "`$OBJECT`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "transaction_detail",
         ["op"] = {
@@ -3200,18 +4037,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/payments/{transactionId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payments",
-                  "{transaction_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["transactionId"] = "transaction_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payments",
+                  },
+                  {
+                    ["var"] = "transaction_id",
                   },
                 },
                 ["select"] = {
@@ -3223,6 +4072,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payments",
+                  "{transaction_id}",
                 },
               },
             },
@@ -3255,18 +4112,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "PATCH",
                 ["orig"] = "/api/v4/accounts/{accountId}/payments/{transactionId}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payments",
-                  "{transaction_id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["transactionId"] = "transaction_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "payments",
+                  },
+                  {
+                    ["var"] = "transaction_id",
                   },
                 },
                 ["select"] = {
@@ -3278,6 +4147,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payments",
+                  "{transaction_id}",
                 },
               },
             },
@@ -3300,15 +4177,21 @@ local function make_config()
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "uuid",
             ["name"] = "id",
             ["type"] = "`$STRING`",
           },
           {
+            ["format"] = "url",
             ["name"] = "url",
             ["req"] = true,
             ["short"] = "Where we should sent a notification about updates",
             ["type"] = "`$STRING`",
           },
+        },
+        ["id"] = {
+          ["field"] = "id",
+          ["name"] = "id",
         },
         ["name"] = "webhook",
         ["op"] = {
@@ -3332,16 +4215,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "POST",
                 ["orig"] = "/api/v4/accounts/{accountId}/webhooks",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "webhooks",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "webhooks",
                   },
                 },
                 ["select"] = {
@@ -3352,6 +4245,13 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "webhooks",
                 },
               },
             },
@@ -3376,16 +4276,26 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/webhooks",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "webhooks",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "webhooks",
                   },
                 },
                 ["select"] = {
@@ -3396,6 +4306,13 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "webhooks",
                 },
               },
             },
@@ -3428,18 +4345,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "GET",
                 ["orig"] = "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "webhooks",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["webhookID"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "webhooks",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -3451,6 +4380,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "webhooks",
+                  "{id}",
                 },
               },
             },
@@ -3483,18 +4420,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "DELETE",
                 ["orig"] = "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "webhooks",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["webhookID"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "webhooks",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -3506,6 +4455,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "webhooks",
+                  "{id}",
                 },
               },
             },
@@ -3538,18 +4495,30 @@ local function make_config()
                 ["kind"] = "http",
                 ["method"] = "PATCH",
                 ["orig"] = "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                ["parts"] = {
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "webhooks",
-                  "{id}",
-                },
                 ["rename"] = {
                   ["param"] = {
                     ["accountId"] = "account_id",
                     ["webhookID"] = "id",
+                  },
+                },
+                ["segments"] = {
+                  {
+                    ["lit"] = "api",
+                  },
+                  {
+                    ["lit"] = "v4",
+                  },
+                  {
+                    ["lit"] = "accounts",
+                  },
+                  {
+                    ["var"] = "account_id",
+                  },
+                  {
+                    ["lit"] = "webhooks",
+                  },
+                  {
+                    ["var"] = "id",
                   },
                 },
                 ["select"] = {
@@ -3561,6 +4530,14 @@ local function make_config()
                 ["transform"] = {
                   ["req"] = "`reqdata`",
                   ["res"] = "`body`",
+                },
+                ["parts"] = {
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "webhooks",
+                  "{id}",
                 },
               },
             },

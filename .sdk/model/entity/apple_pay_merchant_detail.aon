@@ -56,19 +56,31 @@ main: kit: entity: apple_pay_merchant_detail: {
           }
           method: "POST"
           orig: "/api/v4/accounts/{accountId}/applePay/enrollment"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "applePay"
-            "enrollment"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "applePay"
+            }
+            {
+              lit: "enrollment"
+            }
+          ]
           select: {
             exist: [
               "account_id"
@@ -98,19 +110,31 @@ main: kit: entity: apple_pay_merchant_detail: {
           }
           method: "GET"
           orig: "/api/v4/accounts/{accountId}/applePay/enrollment"
-          parts: [
-            "api"
-            "v4"
-            "accounts"
-            "{account_id}"
-            "applePay"
-            "enrollment"
-          ]
           rename: {
             param: {
               accountId: "account_id"
             }
           }
+          segments: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "applePay"
+            }
+            {
+              lit: "enrollment"
+            }
+          ]
           select: {
             exist: [
               "account_id"

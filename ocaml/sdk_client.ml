@@ -123,3 +123,28 @@ let transaction_detail (client : sdk_client) (entopts : value) : entity_obj =
 (* Webhook entity bound to a client:  webhook client entopts *)
 let webhook (client : sdk_client) (entopts : value) : entity_obj =
   Sdk_entity_webhook.make client entopts
+
+(* Entity by name (None for a name this SDK did not generate). *)
+let entity (client : sdk_client) (name : string) (entopts : value) : entity_obj option =
+  match name with
+  | "account_updater" -> Some (Sdk_entity_account_updater.make client entopts)
+  | "account_updater_schedule" -> Some (Sdk_entity_account_updater_schedule.make client entopts)
+  | "account_updater_schedule_with_result" -> Some (Sdk_entity_account_updater_schedule_with_result.make client entopts)
+  | "account_updater_subscription_with_result" -> Some (Sdk_entity_account_updater_subscription_with_result.make client entopts)
+  | "account_updater_update" -> Some (Sdk_entity_account_updater_update.make client entopts)
+  | "api_key" -> Some (Sdk_entity_api_key.make client entopts)
+  | "apple_pay_merchant_detail" -> Some (Sdk_entity_apple_pay_merchant_detail.make client entopts)
+  | "apple_pay_session" -> Some (Sdk_entity_apple_pay_session.make client entopts)
+  | "dynamic_descriptor" -> Some (Sdk_entity_dynamic_descriptor.make client entopts)
+  | "i_frame_create_instance" -> Some (Sdk_entity_i_frame_create_instance.make client entopts)
+  | "i_frame_instance" -> Some (Sdk_entity_i_frame_instance.make client entopts)
+  | "iframe" -> Some (Sdk_entity_iframe.make client entopts)
+  | "init" -> Some (Sdk_entity_init.make client entopts)
+  | "list_api_key_scopes_entry" -> Some (Sdk_entity_list_api_key_scopes_entry.make client entopts)
+  | "payment_iframe" -> Some (Sdk_entity_payment_iframe.make client entopts)
+  | "three_d_secure_auth" -> Some (Sdk_entity_three_d_secure_auth.make client entopts)
+  | "three_d_secure_browser_init" -> Some (Sdk_entity_three_d_secure_browser_init.make client entopts)
+  | "three_d_secure_status" -> Some (Sdk_entity_three_d_secure_status.make client entopts)
+  | "transaction_detail" -> Some (Sdk_entity_transaction_detail.make client entopts)
+  | "webhook" -> Some (Sdk_entity_webhook.make client entopts)
+  | _ -> None

@@ -214,22 +214,40 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'DELETE',
                   'orig' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'subscriptions',
-                    '{subscription_id}',
-                    'records',
-                    '{record_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'recordId' => 'record_id',
                       'subscriptionId' => 'subscription_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'subscriptions',
+                    ],
+                    [
+                      'var' => 'subscription_id',
+                    ],
+                    [
+                      'lit' => 'records',
+                    ],
+                    [
+                      'var' => 'record_id',
                     ],
                   ],
                   'select' => [
@@ -242,6 +260,17 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'subscriptions',
+                    '{subscription_id}',
+                    'records',
+                    '{record_id}',
                   ],
                 ],
                 [
@@ -268,19 +297,33 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'DELETE',
                   'orig' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'subscriptions',
-                    '{subscription_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'subscriptionId' => 'subscription_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'subscriptions',
+                    ],
+                    [
+                      'var' => 'subscription_id',
                     ],
                   ],
                   'select' => [
@@ -292,6 +335,15 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'subscriptions',
+                    '{subscription_id}',
                   ],
                 ],
               ],
@@ -319,6 +371,7 @@ class BluefinPayconexConfig
               'type' => '`$BOOLEAN`',
             ],
             [
+              'format' => 'date',
               'name' => 'periodDate',
               'short' => 'The date that should be used for calculating when a token should be sent to card_sync',
               'type' => '`$STRING`',
@@ -367,18 +420,32 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/account-updater/payconex/subscribe',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'payconex',
-                    'subscribe',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'payconex',
+                    ],
+                    [
+                      'lit' => 'subscribe',
                     ],
                   ],
                   'select' => [
@@ -395,6 +462,15 @@ class BluefinPayconexConfig
                       'tokens' => '`reqdata.token`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'payconex',
+                    'subscribe',
                   ],
                 ],
               ],
@@ -416,6 +492,7 @@ class BluefinPayconexConfig
               'type' => '`$ARRAY`',
             ],
             [
+              'format' => 'date-time',
               'name' => 'createdAt',
               'req' => true,
               'short' => 'When this record was created',
@@ -438,7 +515,9 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'uuid',
               'name' => 'id',
+              'readOnly' => true,
               'req' => true,
               'short' => 'The ID of this record',
               'type' => '`$STRING`',
@@ -448,6 +527,7 @@ class BluefinPayconexConfig
               'type' => '`$OBJECT`',
             ],
             [
+              'format' => 'date',
               'name' => 'periodDate',
               'short' => 'The date that should be used for calculating when a token should be sent to card_sync',
               'type' => '`$STRING`',
@@ -486,11 +566,16 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'date-time',
               'name' => 'updatedAt',
               'req' => true,
               'short' => 'When this record was updated',
               'type' => '`$STRING`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'account_updater_schedule_with_result',
           'op' => [
@@ -514,18 +599,32 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'pan',
-                    'subscribe',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'pan',
+                    ],
+                    [
+                      'lit' => 'subscribe',
                     ],
                   ],
                   'select' => [
@@ -542,6 +641,15 @@ class BluefinPayconexConfig
                       'responseFormat' => '`reqdata.response_format`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'pan',
+                    'subscribe',
                   ],
                 ],
                 [
@@ -560,18 +668,32 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'shieldconex',
-                    'subscribe',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'shieldconex',
+                    ],
+                    [
+                      'lit' => 'subscribe',
                     ],
                   ],
                   'select' => [
@@ -588,6 +710,15 @@ class BluefinPayconexConfig
                       'tokens' => '`reqdata.token`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'shieldconex',
+                    'subscribe',
                   ],
                 ],
               ],
@@ -620,20 +751,36 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'schedules',
-                    '{schedule_id}',
-                    'results',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'scheduleId' => 'schedule_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'schedules',
+                    ],
+                    [
+                      'var' => 'schedule_id',
+                    ],
+                    [
+                      'lit' => 'results',
                     ],
                   ],
                   'select' => [
@@ -645,6 +792,16 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body.records`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'schedules',
+                    '{schedule_id}',
+                    'results',
                   ],
                 ],
               ],
@@ -665,6 +822,7 @@ class BluefinPayconexConfig
         'account_updater_subscription_with_result' => [
           'fields' => [
             [
+              'format' => 'date-time',
               'name' => 'createdAt',
               'short' => 'When this schedule was created',
               'type' => '`$STRING`',
@@ -680,6 +838,7 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'date',
               'name' => 'periodDate',
               'short' => 'The date that should be used to calculate when a schedule should run',
               'type' => '`$STRING`',
@@ -704,10 +863,15 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'date-time',
               'name' => 'updatedAt',
               'short' => 'When this record was last updated',
               'type' => '`$STRING`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'account_updater_subscription_with_result',
           'op' => [
@@ -739,20 +903,36 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'subscriptions',
-                    '{subscription_id}',
-                    'pan',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'subscriptionId' => 'subscription_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'subscriptions',
+                    ],
+                    [
+                      'var' => 'subscription_id',
+                    ],
+                    [
+                      'lit' => 'pan',
                     ],
                   ],
                   'select' => [
@@ -764,6 +944,16 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'subscriptions',
+                    '{subscription_id}',
+                    'pan',
                   ],
                 ],
                 [
@@ -790,20 +980,36 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'subscriptions',
-                    '{subscription_id}',
-                    'payconex',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'subscriptionId' => 'subscription_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'subscriptions',
+                    ],
+                    [
+                      'var' => 'subscription_id',
+                    ],
+                    [
+                      'lit' => 'payconex',
                     ],
                   ],
                   'select' => [
@@ -815,6 +1021,16 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'subscriptions',
+                    '{subscription_id}',
+                    'payconex',
                   ],
                 ],
                 [
@@ -841,20 +1057,36 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'subscriptions',
-                    '{subscription_id}',
-                    'shieldconex',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'subscriptionId' => 'subscription_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'subscriptions',
+                    ],
+                    [
+                      'var' => 'subscription_id',
+                    ],
+                    [
+                      'lit' => 'shieldconex',
                     ],
                   ],
                   'select' => [
@@ -866,6 +1098,16 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'subscriptions',
+                    '{subscription_id}',
+                    'shieldconex',
                   ],
                 ],
               ],
@@ -898,19 +1140,33 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'subscriptions',
-                    '{subscription_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'subscriptionId' => 'subscription_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'subscriptions',
+                    ],
+                    [
+                      'var' => 'subscription_id',
                     ],
                   ],
                   'select' => [
@@ -922,6 +1178,15 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'subscriptions',
+                    '{subscription_id}',
                   ],
                 ],
               ],
@@ -954,19 +1219,33 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'PATCH',
                   'orig' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'subscriptions',
-                    '{subscription_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'subscriptionId' => 'subscription_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'subscriptions',
+                    ],
+                    [
+                      'var' => 'subscription_id',
                     ],
                   ],
                   'select' => [
@@ -983,6 +1262,15 @@ class BluefinPayconexConfig
                       'responseFormat' => '`reqdata.response_format`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'subscriptions',
+                    '{subscription_id}',
                   ],
                 ],
               ],
@@ -1050,10 +1338,15 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'date-time',
               'name' => 'updatedAt',
               'short' => 'The time that the record was updated at',
               'type' => '`$STRING`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'account_updater_update',
           'op' => [
@@ -1085,19 +1378,33 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{account}/account-updater/updates/{updateId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'account-updater',
-                    'updates',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'account' => 'account_id',
                       'updateId' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'account-updater',
+                    ],
+                    [
+                      'lit' => 'updates',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -1109,6 +1416,15 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'account-updater',
+                    'updates',
+                    '{id}',
                   ],
                 ],
               ],
@@ -1134,6 +1450,7 @@ class BluefinPayconexConfig
               'type' => '`$BOOLEAN`',
             ],
             [
+              'format' => 'date-time',
               'name' => 'expiresAt',
               'short' => 'Timestamp at which point this API Key will expire.',
               'type' => '`$STRING`',
@@ -1179,6 +1496,10 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
           ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
+          ],
           'name' => 'api_key',
           'op' => [
             'create' => [
@@ -1201,16 +1522,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/api-keys',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'api-keys',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'api-keys',
                     ],
                   ],
                   'select' => [
@@ -1229,6 +1560,13 @@ class BluefinPayconexConfig
                       'scopes' => '`reqdata.scope`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'api-keys',
                   ],
                 ],
               ],
@@ -1276,16 +1614,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/api-keys',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'api-keys',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'api-keys',
                     ],
                   ],
                   'select' => [
@@ -1299,6 +1647,13 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'api-keys',
                   ],
                 ],
               ],
@@ -1331,18 +1686,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'api-keys',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'resourceId' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'api-keys',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -1354,6 +1721,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'api-keys',
+                    '{id}',
                   ],
                 ],
               ],
@@ -1386,18 +1761,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'DELETE',
                   'orig' => '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'api-keys',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'resourceId' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'api-keys',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -1409,6 +1796,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'api-keys',
+                    '{id}',
                   ],
                 ],
               ],
@@ -1441,18 +1836,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'PATCH',
                   'orig' => '/api/v4/accounts/{accountId}/api-keys/{resourceId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'api-keys',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'resourceId' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'api-keys',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -1472,6 +1879,14 @@ class BluefinPayconexConfig
                       'scopes' => '`reqdata.scope`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'api-keys',
+                    '{id}',
                   ],
                 ],
               ],
@@ -1537,17 +1952,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/applePay/enrollment',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'applePay',
-                    'enrollment',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'applePay',
+                    ],
+                    [
+                      'lit' => 'enrollment',
                     ],
                   ],
                   'select' => [
@@ -1558,6 +1985,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'applePay',
+                    'enrollment',
                   ],
                 ],
               ],
@@ -1581,17 +2016,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/applePay/enrollment',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'applePay',
-                    'enrollment',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'applePay',
+                    ],
+                    [
+                      'lit' => 'enrollment',
                     ],
                   ],
                   'select' => [
@@ -1602,6 +2049,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body.domains`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'applePay',
+                    'enrollment',
                   ],
                 ],
               ],
@@ -1700,17 +2155,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/applePay/session',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'applePay',
-                    'session',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'applePay',
+                    ],
+                    [
+                      'lit' => 'session',
                     ],
                   ],
                   'select' => [
@@ -1721,6 +2188,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'applePay',
+                    'session',
                   ],
                 ],
               ],
@@ -1748,6 +2223,7 @@ class BluefinPayconexConfig
             ],
             [
               'name' => 'id',
+              'readOnly' => true,
               'short' => 'The Alphanumeric ID of the dynamic descriptor',
               'type' => '`$STRING`',
             ],
@@ -1760,6 +2236,10 @@ class BluefinPayconexConfig
               'name' => 'state',
               'type' => '`$STRING`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'dynamic_descriptor',
           'op' => [
@@ -1783,16 +2263,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/dynamic_descriptors',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'dynamic_descriptors',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'dynamic_descriptors',
                     ],
                   ],
                   'select' => [
@@ -1803,6 +2293,13 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'dynamic_descriptors',
                   ],
                 ],
               ],
@@ -1850,16 +2347,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/dynamic_descriptors',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'dynamic_descriptors',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'dynamic_descriptors',
                     ],
                   ],
                   'select' => [
@@ -1873,6 +2380,13 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'dynamic_descriptors',
                   ],
                 ],
               ],
@@ -1905,17 +2419,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'dynamic_descriptors',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'dynamic_descriptors',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -1927,6 +2453,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'dynamic_descriptors',
+                    '{id}',
                   ],
                 ],
               ],
@@ -1959,17 +2493,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'DELETE',
                   'orig' => '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'dynamic_descriptors',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'dynamic_descriptors',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -1981,6 +2527,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'dynamic_descriptors',
+                    '{id}',
                   ],
                 ],
               ],
@@ -2013,17 +2567,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'PATCH',
                   'orig' => '/api/v4/accounts/{accountId}/dynamic_descriptors/{id}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'dynamic_descriptors',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'dynamic_descriptors',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -2035,6 +2601,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'dynamic_descriptors',
+                    '{id}',
                   ],
                 ],
               ],
@@ -2123,20 +2697,36 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payment-iframe',
-                    '{payment_iframe_id}',
-                    'instance',
-                    'init',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'iframeId' => 'payment_iframe_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payment-iframe',
+                    ],
+                    [
+                      'var' => 'payment_iframe_id',
+                    ],
+                    [
+                      'lit' => 'instance',
+                    ],
+                    [
+                      'lit' => 'init',
                     ],
                   ],
                   'select' => [
@@ -2159,6 +2749,16 @@ class BluefinPayconexConfig
                     ],
                     'res' => '`body`',
                   ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payment-iframe',
+                    '{payment_iframe_id}',
+                    'instance',
+                    'init',
+                  ],
                 ],
               ],
             ],
@@ -2178,6 +2778,10 @@ class BluefinPayconexConfig
               'name' => 'id',
               'type' => '`$STRING`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'i_frame_instance',
           'op' => [
@@ -2217,21 +2821,37 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payment-iframe',
-                    '{payment_iframe_id}',
-                    'instance',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'iframeId' => 'payment_iframe_id',
                       'iframeInstanceId' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payment-iframe',
+                    ],
+                    [
+                      'var' => 'payment_iframe_id',
+                    ],
+                    [
+                      'lit' => 'instance',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -2244,6 +2864,16 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payment-iframe',
+                    '{payment_iframe_id}',
+                    'instance',
+                    '{id}',
                   ],
                 ],
               ],
@@ -2305,6 +2935,7 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'uuid',
               'name' => 'id',
               'type' => '`$STRING`',
             ],
@@ -2333,6 +2964,10 @@ class BluefinPayconexConfig
               'type' => '`$NUMBER`',
             ],
           ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
+          ],
           'name' => 'iframe',
           'op' => [
             'create' => [
@@ -2355,16 +2990,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/payment-iframe',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payment-iframe',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payment-iframe',
                     ],
                   ],
                   'select' => [
@@ -2385,6 +3030,13 @@ class BluefinPayconexConfig
                       'timeout' => '`reqdata.timeout`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payment-iframe',
                   ],
                 ],
               ],
@@ -2409,16 +3061,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/payment-iframe',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payment-iframe',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payment-iframe',
                     ],
                   ],
                   'select' => [
@@ -2429,6 +3091,13 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payment-iframe',
                   ],
                 ],
               ],
@@ -2461,18 +3130,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payment-iframe',
-                    '{iframe_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'iframeId' => 'iframe_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payment-iframe',
+                    ],
+                    [
+                      'var' => 'iframe_id',
                     ],
                   ],
                   'select' => [
@@ -2484,6 +3165,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payment-iframe',
+                    '{iframe_id}',
                   ],
                 ],
               ],
@@ -2516,18 +3205,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'PATCH',
                   'orig' => '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payment-iframe',
-                    '{iframe_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'iframeId' => 'iframe_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payment-iframe',
+                    ],
+                    [
+                      'var' => 'iframe_id',
                     ],
                   ],
                   'select' => [
@@ -2549,6 +3250,14 @@ class BluefinPayconexConfig
                       'timeout' => '`reqdata.timeout`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payment-iframe',
+                    '{iframe_id}',
                   ],
                 ],
               ],
@@ -2620,17 +3329,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/payments/init',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payments',
-                    'init',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payments',
+                    ],
+                    [
+                      'lit' => 'init',
                     ],
                   ],
                   'select' => [
@@ -2641,6 +3362,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payments',
+                    'init',
                   ],
                 ],
               ],
@@ -2693,15 +3422,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/api-key-scopes',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'api-key-scopes',
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'api-key-scopes',
+                    ],
                   ],
                   'select' => [],
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'api-key-scopes',
                   ],
                 ],
               ],
@@ -2717,6 +3457,10 @@ class BluefinPayconexConfig
               'name' => 'id',
               'type' => '`$STRING`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'payment_iframe',
           'op' => [
@@ -2748,18 +3492,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'DELETE',
                   'orig' => '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payment-iframe',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'iframeId' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payment-iframe',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -2771,6 +3527,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payment-iframe',
+                    '{id}',
                   ],
                 ],
               ],
@@ -2868,19 +3632,33 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    '3DS',
-                    '{3_d_id}',
-                    'browser-authenticate',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'resourceId' => '3_d_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => '3DS',
+                    ],
+                    [
+                      'var' => '3_d_id',
+                    ],
+                    [
+                      'lit' => 'browser-authenticate',
                     ],
                   ],
                   'select' => [
@@ -2900,6 +3678,15 @@ class BluefinPayconexConfig
                       'trace' => '`reqdata.trace`',
                     ],
                     'res' => '`body.challenge`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    '3DS',
+                    '{3_d_id}',
+                    'browser-authenticate',
                   ],
                 ],
               ],
@@ -2927,6 +3714,7 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'number',
               'name' => 'cvv',
               'type' => '`$STRING`',
             ],
@@ -2937,6 +3725,7 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'number',
               'name' => 'pan',
               'req' => true,
               'type' => '`$STRING`',
@@ -2989,17 +3778,29 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/3DS/init-card-details',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    '3DS',
-                    'init-card-details',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => '3DS',
+                    ],
+                    [
+                      'lit' => 'init-card-details',
                     ],
                   ],
                   'select' => [
@@ -3014,6 +3815,14 @@ class BluefinPayconexConfig
                       'pan' => '`reqdata.pan`',
                     ],
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    '3DS',
+                    'init-card-details',
                   ],
                 ],
               ],
@@ -3087,19 +3896,33 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/3DS/{resourceId}/status',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    '3DS',
-                    '{3_d_id}',
-                    'status',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'resourceId' => '3_d_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => '3DS',
+                    ],
+                    [
+                      'var' => '3_d_id',
+                    ],
+                    [
+                      'lit' => 'status',
                     ],
                   ],
                   'select' => [
@@ -3111,6 +3934,15 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    '3DS',
+                    '{3_d_id}',
+                    'status',
                   ],
                 ],
               ],
@@ -3188,6 +4020,7 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'date-time',
               'name' => 'timestamp',
               'type' => '`$STRING`',
             ],
@@ -3195,6 +4028,10 @@ class BluefinPayconexConfig
               'name' => 'trace',
               'type' => '`$OBJECT`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'transaction_detail',
           'op' => [
@@ -3226,18 +4063,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/payments/{transactionId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payments',
-                    '{transaction_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'transactionId' => 'transaction_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payments',
+                    ],
+                    [
+                      'var' => 'transaction_id',
                     ],
                   ],
                   'select' => [
@@ -3249,6 +4098,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payments',
+                    '{transaction_id}',
                   ],
                 ],
               ],
@@ -3281,18 +4138,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'PATCH',
                   'orig' => '/api/v4/accounts/{accountId}/payments/{transactionId}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'payments',
-                    '{transaction_id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'transactionId' => 'transaction_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'payments',
+                    ],
+                    [
+                      'var' => 'transaction_id',
                     ],
                   ],
                   'select' => [
@@ -3304,6 +4173,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'payments',
+                    '{transaction_id}',
                   ],
                 ],
               ],
@@ -3326,15 +4203,21 @@ class BluefinPayconexConfig
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'uuid',
               'name' => 'id',
               'type' => '`$STRING`',
             ],
             [
+              'format' => 'url',
               'name' => 'url',
               'req' => true,
               'short' => 'Where we should sent a notification about updates',
               'type' => '`$STRING`',
             ],
+          ],
+          'id' => [
+            'field' => 'id',
+            'name' => 'id',
           ],
           'name' => 'webhook',
           'op' => [
@@ -3358,16 +4241,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'POST',
                   'orig' => '/api/v4/accounts/{accountId}/webhooks',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'webhooks',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'webhooks',
                     ],
                   ],
                   'select' => [
@@ -3378,6 +4271,13 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'webhooks',
                   ],
                 ],
               ],
@@ -3402,16 +4302,26 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/webhooks',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'webhooks',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'webhooks',
                     ],
                   ],
                   'select' => [
@@ -3422,6 +4332,13 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'webhooks',
                   ],
                 ],
               ],
@@ -3454,18 +4371,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'GET',
                   'orig' => '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'webhooks',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'webhookID' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'webhooks',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -3477,6 +4406,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'webhooks',
+                    '{id}',
                   ],
                 ],
               ],
@@ -3509,18 +4446,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'DELETE',
                   'orig' => '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'webhooks',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'webhookID' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'webhooks',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -3532,6 +4481,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'webhooks',
+                    '{id}',
                   ],
                 ],
               ],
@@ -3564,18 +4521,30 @@ class BluefinPayconexConfig
                   'kind' => 'http',
                   'method' => 'PATCH',
                   'orig' => '/api/v4/accounts/{accountId}/webhooks/{webhookID}',
-                  'parts' => [
-                    'api',
-                    'v4',
-                    'accounts',
-                    '{account_id}',
-                    'webhooks',
-                    '{id}',
-                  ],
                   'rename' => [
                     'param' => [
                       'accountId' => 'account_id',
                       'webhookID' => 'id',
+                    ],
+                  ],
+                  'segments' => [
+                    [
+                      'lit' => 'api',
+                    ],
+                    [
+                      'lit' => 'v4',
+                    ],
+                    [
+                      'lit' => 'accounts',
+                    ],
+                    [
+                      'var' => 'account_id',
+                    ],
+                    [
+                      'lit' => 'webhooks',
+                    ],
+                    [
+                      'var' => 'id',
                     ],
                   ],
                   'select' => [
@@ -3587,6 +4556,14 @@ class BluefinPayconexConfig
                   'transform' => [
                     'req' => '`reqdata`',
                     'res' => '`body`',
+                  ],
+                  'parts' => [
+                    'api',
+                    'v4',
+                    'accounts',
+                    '{account_id}',
+                    'webhooks',
+                    '{id}',
                   ],
                 ],
               ],
