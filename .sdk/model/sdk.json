@@ -1,6 +1,15 @@
 {
+  "NAME": "BLUEFIN-PAYCONEX",
+  "Name": "BluefinPayconex",
   "def": "payconex-openapi.json",
   "main": {
+    "api": {
+      "entity": {},
+      "guide": {}
+    },
+    "custom": {
+      "plurals": {}
+    },
     "def": {
       "desc": ""
     },
@@ -8928,5 +8937,8 @@
     }
   },
   "name": "bluefin-payconex",
+  "name-": "bluefin-payconex",
+  "name_": "bluefin_payconex",
+  "name__orig": "bluefin-payconex",
   "origin": "voxgig-sdk"
 }
