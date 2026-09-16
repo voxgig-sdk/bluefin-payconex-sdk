@@ -48,5 +48,1298 @@
         "trace": {}
       }
     }
+  },
+  "requests": {
+    "POST /api/v4/accounts/{accountId}/payments/init": {
+      "provenance": "operation-contract",
+      "contract": {
+        "operationId": "initCardPaymentTransaction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": {
+              "example": "120615523104",
+              "pattern": "^\\d{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "protocol": "http",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "customer": {
+                    "properties": {
+                      "billingAddress": {
+                        "properties": {
+                          "address1": {
+                            "example": "123 Plain St",
+                            "type": "string"
+                          },
+                          "address2": {
+                            "example": "West Side",
+                            "type": "string"
+                          },
+                          "city": {
+                            "example": "Atlanta",
+                            "type": "string"
+                          },
+                          "company": {
+                            "example": "Acme Inc.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "example": "USA",
+                            "type": "string"
+                          },
+                          "state": {
+                            "example": "GA",
+                            "type": "string"
+                          },
+                          "zip": {
+                            "example": "90210",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "address1",
+                          "city",
+                          "country",
+                          "state"
+                        ],
+                        "type": "object"
+                      },
+                      "email": {
+                        "example": "jsmith@example.com",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "The name of the customer",
+                        "example": "Jane Smith",
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      "phone": {
+                        "example": 14441234321,
+                        "pattern": "\\+\\d{6,16}$",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "description": {
+                    "example": "my transaction description",
+                    "type": "string"
+                  },
+                  "items": {
+                    "items": {
+                      "properties": {
+                        "alternateTaxId": {
+                          "example": "987654321054321",
+                          "maxLength": 15,
+                          "type": "string"
+                        },
+                        "brandName": {
+                          "example": "ACME",
+                          "maxLength": 15,
+                          "type": "string"
+                        },
+                        "category": {
+                          "example": "Electronics",
+                          "type": "string"
+                        },
+                        "commodityCode": {
+                          "example": "123ABC",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "debitCreditCode": {
+                          "example": "2",
+                          "maxLength": 2,
+                          "type": "string"
+                        },
+                        "description": {
+                          "example": "Acme Electronics unit",
+                          "maxLength": 35,
+                          "type": "string"
+                        },
+                        "discountAmount": {
+                          "example": "0.00",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "discountCode": {
+                          "example": "2",
+                          "maxLength": 2,
+                          "type": "string"
+                        },
+                        "discountRate": {
+                          "description": "Discount rate for the line item. Decimal implied percentage.",
+                          "example": "500",
+                          "maxLength": 5,
+                          "type": "string"
+                        },
+                        "extendedItemAmount": {
+                          "example": "12.95",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "lineItemTotal": {
+                          "example": "12.95",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "netGrossCode": {
+                          "example": "1",
+                          "maxLength": 2,
+                          "type": "string"
+                        },
+                        "productCode": {
+                          "example": "ABC123",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "example": "1",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "unitCost": {
+                          "example": "12.95",
+                          "maxLength": 10,
+                          "type": "string"
+                        },
+                        "unitOfMeasure": {
+                          "example": "??",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "vatAmount": {
+                          "example": "0.90",
+                          "maxLength": 12,
+                          "type": "string"
+                        },
+                        "vatRate": {
+                          "description": "Discount amount for the line item. Decimal implied percentage.",
+                          "example": "700",
+                          "maxLength": 4,
+                          "type": "string"
+                        },
+                        "vatType": {
+                          "example": "1234",
+                          "maxLength": 4,
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "level2": {
+                    "properties": {
+                      "merchantReference": {
+                        "example": "121231",
+                        "type": "string"
+                      },
+                      "orderId": {
+                        "example": "1234567",
+                        "type": "string"
+                      },
+                      "tax": {
+                        "example": "10.00",
+                        "type": "string"
+                      },
+                      "zip": {
+                        "example": "90210",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "level3": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "alternateTaxAmount": {
+                        "example": "0.00",
+                        "maxLength": 12,
+                        "type": "string"
+                      },
+                      "customerVatRegistrationNumber": {
+                        "example": "1234567",
+                        "maxLength": 13,
+                        "type": "string"
+                      },
+                      "destinationCountryCode": {
+                        "example": "840",
+                        "maxLength": 3,
+                        "type": "string"
+                      },
+                      "destinationZip": {
+                        "example": "90210",
+                        "maxLength": 10,
+                        "type": "string"
+                      },
+                      "discountAmount": {
+                        "example": "30.00",
+                        "maxLength": 12,
+                        "type": "string"
+                      },
+                      "dutyAmount": {
+                        "example": "1.00",
+                        "maxLength": 12,
+                        "type": "string"
+                      },
+                      "freightAmount": {
+                        "example": "2.00",
+                        "maxLength": 12,
+                        "type": "string"
+                      },
+                      "merchantVatRegistrationNumber": {
+                        "example": "1234567",
+                        "maxLength": 20,
+                        "type": "string"
+                      },
+                      "nationalTaxAmount": {
+                        "example": "0.00",
+                        "maxLength": 12,
+                        "type": "string"
+                      },
+                      "orderDate": {
+                        "description": "Purchase order date in YYYYMMDD format.",
+                        "example": "20220125",
+                        "maxLength": 8,
+                        "type": "string"
+                      },
+                      "shipFromZip": {
+                        "example": "30350",
+                        "maxLength": 10,
+                        "type": "string"
+                      },
+                      "summaryCommodityCode": {
+                        "example": "ABCD",
+                        "maxLength": 4,
+                        "type": "string"
+                      },
+                      "vatAmount": {
+                        "example": "3.00",
+                        "maxLength": 12,
+                        "type": "string"
+                      },
+                      "vatInvoiceRefNumber": {
+                        "example": "ABC123",
+                        "maxLength": 15,
+                        "type": "string"
+                      },
+                      "vatRate": {
+                        "example": "1000",
+                        "maxLength": 4,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "shippingAddress": {
+                    "allOf": [
+                      {
+                        "properties": {
+                          "address1": {
+                            "example": "123 Plain St",
+                            "type": "string"
+                          },
+                          "address2": {
+                            "example": "West Side",
+                            "type": "string"
+                          },
+                          "city": {
+                            "example": "Atlanta",
+                            "type": "string"
+                          },
+                          "company": {
+                            "example": "Acme Inc.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "example": "USA",
+                            "type": "string"
+                          },
+                          "state": {
+                            "example": "GA",
+                            "type": "string"
+                          },
+                          "zip": {
+                            "example": "90210",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "address1",
+                          "city",
+                          "country",
+                          "state"
+                        ],
+                        "type": "object"
+                      }
+                    ],
+                    "properties": {
+                      "recipient": {
+                        "example": "Jane Smith",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "recipient"
+                    ],
+                    "type": "object"
+                  },
+                  "trace": {
+                    "properties": {
+                      "cashier": {
+                        "example": "A920:0820617507",
+                        "type": "string"
+                      },
+                      "clientIp": {
+                        "example": "192.168.0.100",
+                        "type": "string"
+                      },
+                      "customId": {
+                        "example": "asdf123",
+                        "type": "string"
+                      },
+                      "gpsLocation": {
+                        "properties": {
+                          "accuracy": {
+                            "example": "100",
+                            "type": "string"
+                          },
+                          "latitude": {
+                            "example": "39.477446",
+                            "type": "string"
+                          },
+                          "longitude": {
+                            "example": "-98.059873",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "latitude",
+                          "longitude"
+                        ],
+                        "type": "object"
+                      },
+                      "source": {
+                        "example": "PointConex",
+                        "type": "string"
+                      },
+                      "sourceIp": {
+                        "example": "192.168.0.101",
+                        "type": "string"
+                      },
+                      "tags": {
+                        "items": {
+                          "example": "ACX42342",
+                          "maxLength": 20,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "timestamp": {
+                        "example": "2017-05-08T12:15:29.000Z",
+                        "format": "date-time",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "description": "Transaction Details.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "customer": {
+                      "properties": {
+                        "billingAddress": {
+                          "properties": {
+                            "address1": {
+                              "example": "123 Plain St",
+                              "type": "string"
+                            },
+                            "address2": {
+                              "example": "West Side",
+                              "type": "string"
+                            },
+                            "city": {
+                              "example": "Atlanta",
+                              "type": "string"
+                            },
+                            "company": {
+                              "example": "Acme Inc.",
+                              "type": "string"
+                            },
+                            "country": {
+                              "example": "USA",
+                              "type": "string"
+                            },
+                            "state": {
+                              "example": "GA",
+                              "type": "string"
+                            },
+                            "zip": {
+                              "example": "90210",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "address1",
+                            "city",
+                            "country",
+                            "state"
+                          ],
+                          "type": "object"
+                        },
+                        "email": {
+                          "example": "jsmith@example.com",
+                          "type": "string"
+                        },
+                        "name": {
+                          "description": "The name of the customer",
+                          "example": "Jane Smith",
+                          "maxLength": 100,
+                          "type": "string"
+                        },
+                        "phone": {
+                          "example": 14441234321,
+                          "pattern": "\\+\\d{6,16}$",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "description": {
+                      "example": "my transaction description",
+                      "type": "string"
+                    },
+                    "id": {
+                      "example": "10020121212",
+                      "type": "string"
+                    },
+                    "items": {
+                      "items": {
+                        "properties": {
+                          "alternateTaxId": {
+                            "example": "987654321054321",
+                            "maxLength": 15,
+                            "type": "string"
+                          },
+                          "brandName": {
+                            "example": "ACME",
+                            "maxLength": 15,
+                            "type": "string"
+                          },
+                          "category": {
+                            "example": "Electronics",
+                            "type": "string"
+                          },
+                          "commodityCode": {
+                            "example": "123ABC",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "debitCreditCode": {
+                            "example": "2",
+                            "maxLength": 2,
+                            "type": "string"
+                          },
+                          "description": {
+                            "example": "Acme Electronics unit",
+                            "maxLength": 35,
+                            "type": "string"
+                          },
+                          "discountAmount": {
+                            "example": "0.00",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "discountCode": {
+                            "example": "2",
+                            "maxLength": 2,
+                            "type": "string"
+                          },
+                          "discountRate": {
+                            "description": "Discount rate for the line item. Decimal implied percentage.",
+                            "example": "500",
+                            "maxLength": 5,
+                            "type": "string"
+                          },
+                          "extendedItemAmount": {
+                            "example": "12.95",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "lineItemTotal": {
+                            "example": "12.95",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "netGrossCode": {
+                            "example": "1",
+                            "maxLength": 2,
+                            "type": "string"
+                          },
+                          "productCode": {
+                            "example": "ABC123",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "example": "1",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "unitCost": {
+                            "example": "12.95",
+                            "maxLength": 10,
+                            "type": "string"
+                          },
+                          "unitOfMeasure": {
+                            "example": "??",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "vatAmount": {
+                            "example": "0.90",
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          "vatRate": {
+                            "description": "Discount amount for the line item. Decimal implied percentage.",
+                            "example": "700",
+                            "maxLength": 4,
+                            "type": "string"
+                          },
+                          "vatType": {
+                            "example": "1234",
+                            "maxLength": 4,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "level2": {
+                      "properties": {
+                        "merchantReference": {
+                          "example": "121231",
+                          "type": "string"
+                        },
+                        "orderId": {
+                          "example": "1234567",
+                          "type": "string"
+                        },
+                        "tax": {
+                          "example": "10.00",
+                          "type": "string"
+                        },
+                        "zip": {
+                          "example": "90210",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "level3": {
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "alternateTaxAmount": {
+                              "example": "0.00",
+                              "maxLength": 12,
+                              "type": "string"
+                            },
+                            "customerVatRegistrationNumber": {
+                              "example": "1234567",
+                              "maxLength": 13,
+                              "type": "string"
+                            },
+                            "destinationCountryCode": {
+                              "example": "840",
+                              "maxLength": 3,
+                              "type": "string"
+                            },
+                            "destinationZip": {
+                              "example": "90210",
+                              "maxLength": 10,
+                              "type": "string"
+                            },
+                            "discountAmount": {
+                              "example": "30.00",
+                              "maxLength": 12,
+                              "type": "string"
+                            },
+                            "dutyAmount": {
+                              "example": "1.00",
+                              "maxLength": 12,
+                              "type": "string"
+                            },
+                            "freightAmount": {
+                              "example": "2.00",
+                              "maxLength": 12,
+                              "type": "string"
+                            },
+                            "merchantVatRegistrationNumber": {
+                              "example": "1234567",
+                              "maxLength": 20,
+                              "type": "string"
+                            },
+                            "nationalTaxAmount": {
+                              "example": "0.00",
+                              "maxLength": 12,
+                              "type": "string"
+                            },
+                            "orderDate": {
+                              "description": "Purchase order date in YYYYMMDD format.",
+                              "example": "20220125",
+                              "maxLength": 8,
+                              "type": "string"
+                            },
+                            "shipFromZip": {
+                              "example": "30350",
+                              "maxLength": 10,
+                              "type": "string"
+                            },
+                            "summaryCommodityCode": {
+                              "example": "ABCD",
+                              "maxLength": 4,
+                              "type": "string"
+                            },
+                            "vatAmount": {
+                              "example": "3.00",
+                              "maxLength": 12,
+                              "type": "string"
+                            },
+                            "vatInvoiceRefNumber": {
+                              "example": "ABC123",
+                              "maxLength": 15,
+                              "type": "string"
+                            },
+                            "vatRate": {
+                              "example": "1000",
+                              "maxLength": 4,
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "PENDING",
+                            "APPROVED",
+                            "DECLINED"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "shippingAddress": {
+                      "allOf": [
+                        {
+                          "properties": {
+                            "address1": {
+                              "example": "123 Plain St",
+                              "type": "string"
+                            },
+                            "address2": {
+                              "example": "West Side",
+                              "type": "string"
+                            },
+                            "city": {
+                              "example": "Atlanta",
+                              "type": "string"
+                            },
+                            "company": {
+                              "example": "Acme Inc.",
+                              "type": "string"
+                            },
+                            "country": {
+                              "example": "USA",
+                              "type": "string"
+                            },
+                            "state": {
+                              "example": "GA",
+                              "type": "string"
+                            },
+                            "zip": {
+                              "example": "90210",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "address1",
+                            "city",
+                            "country",
+                            "state"
+                          ],
+                          "type": "object"
+                        }
+                      ],
+                      "properties": {
+                        "recipient": {
+                          "example": "Jane Smith",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "recipient"
+                      ],
+                      "type": "object"
+                    },
+                    "status": {
+                      "description": "The status of the transaction\n\n| Status        | Description                                   |\n| ------------- | --------------------------------------------- |\n| `APPROVED`    | The transaction was approved                  |\n| `DECLINED`    | The transaction was declined                  |\n| `FAILED`      | ???                                           |\n| `CAPTURED`    | The Authorization was captured                |\n| `PENDING`     | The transaction is pending processing         |\n| `INITIALIZED` | A transaction ID has been created             |\n| `AUTHORIZED`  | The authorization was approved                |\n| `VOIDED`      | The unsettled transaction was reversed        |\n| `SAVED`       | The card was stored                           |\n| `REFUNDED`    | The settled transaction was reversed          |\n| `CREDITED`    | Funds have transferred to the cardholder      |\n| `ERROR`       | There was an error processing the transaction |\n",
+                      "enum": [
+                        "APPROVED,",
+                        "DECLINED",
+                        "FAILED,",
+                        "CAPTURED",
+                        "PENDING",
+                        "INITIALIZED",
+                        "AUTHORIZED",
+                        "VOIDED",
+                        "SAVED",
+                        "REFUNDED",
+                        "CREDITED",
+                        "ERROR"
+                      ],
+                      "example": "APPROVED",
+                      "type": "string"
+                    },
+                    "trace": {
+                      "properties": {
+                        "cashier": {
+                          "example": "A920:0820617507",
+                          "type": "string"
+                        },
+                        "clientIp": {
+                          "example": "192.168.0.100",
+                          "type": "string"
+                        },
+                        "customId": {
+                          "example": "asdf123",
+                          "type": "string"
+                        },
+                        "gpsLocation": {
+                          "properties": {
+                            "accuracy": {
+                              "example": "100",
+                              "type": "string"
+                            },
+                            "latitude": {
+                              "example": "39.477446",
+                              "type": "string"
+                            },
+                            "longitude": {
+                              "example": "-98.059873",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "latitude",
+                            "longitude"
+                          ],
+                          "type": "object"
+                        },
+                        "source": {
+                          "example": "PointConex",
+                          "type": "string"
+                        },
+                        "sourceIp": {
+                          "example": "192.168.0.101",
+                          "type": "string"
+                        },
+                        "tags": {
+                          "items": {
+                            "example": "ACX42342",
+                            "maxLength": 20,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "timestamp": {
+                          "example": "2017-05-08T12:15:29.000Z",
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The payment was created successfully"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [],
+                  "errorCode": 40001,
+                  "errorType": "invalid_request",
+                  "message": "Invalid request. Please check the input parameters and try again.",
+                  "source": "request",
+                  "traceId": "b82f31d2-8a7c-4c5e-934f-17329e57a9b2",
+                  "value": "Invalid Input"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [],
+                  "errorCode": 40002,
+                  "errorType": "authentication",
+                  "message": "Unauthenticated",
+                  "source": "headers",
+                  "traceId": "a3692f21-950b-453c-9216-88198e84b5a6",
+                  "value": "Authorization"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The authorization provided was invalid"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [],
+                  "errorCode": 40003,
+                  "errorType": "authorization",
+                  "message": "Unauthorized",
+                  "source": "headers",
+                  "traceId": "a3692f21-950b-453c-9216-88198e84b5a6",
+                  "value": "Authorization"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The authorization provided is not allowed to perform this operation"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [
+                    {
+                      "message": "Payload schema violation: property \\\"random\\\" is unsupported",
+                      "source": "random",
+                      "value": null
+                    }
+                  ],
+                  "errorCode": 40001,
+                  "errorType": "invalid_request",
+                  "message": "Invalid Input",
+                  "source": "request",
+                  "traceId": "a3692f21-950b-453c-9216-88198e84b5a6",
+                  "value": "The request contained invalid data"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "There was a problem validating your request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [],
+                  "errorCode": 40004,
+                  "errorType": "internal_server_error",
+                  "message": "Internal Server Error, Retry or call Bluefin support.",
+                  "source": "request",
+                  "traceId": "a3692f21-950b-453c-9216-88198e84b5a6",
+                  "value": "Server Error"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "An unexpected error occurred on the server, preventing the request from being processed successfully."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "description": "Error HTTP code.",
+                      "example": 400,
+                      "type": "integer"
+                    },
+                    "message": {
+                      "description": "Error message.",
+                      "example": "Invalid Request",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "securitySchemes": {
+          "basicAuth": {
+            "scheme": "basic",
+            "type": "http"
+          }
+        },
+        "securitySource": "operation"
+      }
+    }
   }
 }

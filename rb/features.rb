@@ -3,6 +3,7 @@
 require_relative 'feature/base_feature'
 require_relative 'feature/audit_feature'
 require_relative 'feature/clienttrack_feature'
+require_relative 'feature/debug_feature'
 require_relative 'feature/idempotency_feature'
 require_relative 'feature/log_feature'
 require_relative 'feature/metrics_feature'
@@ -23,6 +24,8 @@ module BluefinPayconexFeatures
       BluefinPayconexAuditFeature.new
     when "clienttrack"
       BluefinPayconexClienttrackFeature.new
+    when "debug"
+      BluefinPayconexDebugFeature.new
     when "idempotency"
       BluefinPayconexIdempotencyFeature.new
     when "log"

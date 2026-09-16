@@ -5,14 +5,14 @@
         "displayName": "s78",
         "display_name": "s79",
         "domainName": "s7a",
-        "epochTimestamp": "s7b",
-        "expiresAt": "s7c",
+        "epochTimestamp": 123,
+        "expiresAt": 124,
         "merchantIdentifier": "s7d",
         "merchantSessionIdentifier": "s7e",
-        "nonce": "s7f",
+        "nonce": 127,
         "operationalAnalyticsIdentifier": "s80",
         "referrer": "s81",
-        "retries": "s82",
+        "retries": 130,
         "signature": "s83",
         "account_id": "ACCOUNT01",
         "id": "APPLE_PAY_SESSION00"
@@ -21,14 +21,14 @@
         "displayName": "sf0",
         "display_name": "sf1",
         "domainName": "sf2",
-        "epochTimestamp": "sf3",
-        "expiresAt": "sf4",
+        "epochTimestamp": 243,
+        "expiresAt": 244,
         "merchantIdentifier": "sf5",
         "merchantSessionIdentifier": "sf6",
-        "nonce": "sf7",
+        "nonce": 247,
         "operationalAnalyticsIdentifier": "sf8",
         "referrer": "sf9",
-        "retries": "sfa",
+        "retries": 250,
         "signature": "sfb",
         "account_id": "ACCOUNT01",
         "id": "APPLE_PAY_SESSION01"
@@ -37,14 +37,14 @@
         "displayName": "s168",
         "display_name": "s169",
         "domainName": "s16a",
-        "epochTimestamp": "s16b",
-        "expiresAt": "s16c",
+        "epochTimestamp": 363,
+        "expiresAt": 364,
         "merchantIdentifier": "s16d",
         "merchantSessionIdentifier": "s16e",
-        "nonce": "s16f",
+        "nonce": 367,
         "operationalAnalyticsIdentifier": "s170",
         "referrer": "s171",
-        "retries": "s172",
+        "retries": 370,
         "signature": "s173",
         "account_id": "ACCOUNT01",
         "id": "APPLE_PAY_SESSION02"
@@ -57,15 +57,390 @@
         "displayName": "s1e0",
         "display_name": "s1e1",
         "domainName": "s1e2",
-        "epochTimestamp": "s1e3",
-        "expiresAt": "s1e4",
+        "epochTimestamp": 483,
+        "expiresAt": 484,
         "merchantIdentifier": "s1e5",
         "merchantSessionIdentifier": "s1e6",
-        "nonce": "s1e7",
+        "nonce": 487,
         "operationalAnalyticsIdentifier": "s1e8",
         "referrer": "s1e9",
-        "retries": "s1ea",
+        "retries": 490,
         "signature": "s1eb"
+      }
+    }
+  },
+  "requests": {
+    "POST /api/v4/accounts/{accountId}/applePay/session": {
+      "provenance": "operation-contract",
+      "contract": {
+        "operationId": "getApplePaySession",
+        "parameters": [
+          {
+            "description": "Numeric ID of the account to get",
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{12}$",
+              "type": "integer"
+            }
+          }
+        ],
+        "protocol": "http",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "display_name": {
+                    "description": "The name to be displayed on the payment sheet",
+                    "type": "string"
+                  },
+                  "referrer": {
+                    "description": "The domain that the button will be loaded on",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "referrer"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "displayName": {
+                      "description": "The name that will be printed on the button",
+                      "type": "string"
+                    },
+                    "domainName": {
+                      "description": "The domain that requested the payment session",
+                      "type": "string"
+                    },
+                    "epochTimestamp": {
+                      "description": "The timestamp for when the session was requested",
+                      "type": "integer"
+                    },
+                    "expiresAt": {
+                      "description": "When the session expires",
+                      "type": "integer"
+                    },
+                    "merchantIdentifier": {
+                      "description": "The Base64 representation of the merhchant identifier",
+                      "type": "string"
+                    },
+                    "merchantSessionIdentifier": {
+                      "description": "The identifier for the current session",
+                      "type": "string"
+                    },
+                    "nonce": {
+                      "description": "A unique nonce",
+                      "type": "integer"
+                    },
+                    "operationalAnalyticsIdentifier": {
+                      "description": "Identifier for Apple Analytics",
+                      "type": "string"
+                    },
+                    "retries": {
+                      "description": "The number of retries",
+                      "type": "integer"
+                    },
+                    "signature": {
+                      "description": "The signature returned by Apple",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [],
+                  "errorCode": 40001,
+                  "errorType": "invalid_request",
+                  "message": "Invalid request. Please check the input parameters and try again.",
+                  "source": "request",
+                  "traceId": "b82f31d2-8a7c-4c5e-934f-17329e57a9b2",
+                  "value": "Invalid Input"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [
+                    {
+                      "message": "Payload schema violation: property \\\"random\\\" is unsupported",
+                      "source": "random",
+                      "value": null
+                    }
+                  ],
+                  "errorCode": 40001,
+                  "errorType": "invalid_request",
+                  "message": "Invalid Input",
+                  "source": "request",
+                  "traceId": "a3692f21-950b-453c-9216-88198e84b5a6",
+                  "value": "The request contained invalid data"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "There was a problem validating your request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "details": [],
+                  "errorCode": 40004,
+                  "errorType": "internal_server_error",
+                  "message": "Internal Server Error, Retry or call Bluefin support.",
+                  "source": "request",
+                  "traceId": "a3692f21-950b-453c-9216-88198e84b5a6",
+                  "value": "Server Error"
+                },
+                "schema": {
+                  "properties": {
+                    "details": {
+                      "description": "A list of errors which occurred",
+                      "items": {
+                        "description": "Details about the current error\n",
+                        "properties": {
+                          "detail": {
+                            "description": "A descriptive message about the error",
+                            "example": "The specified card number",
+                            "type": "string"
+                          },
+                          "source": {
+                            "description": "Where the error came from",
+                            "example": "cards[1].card_number",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "errorCode": {
+                      "description": "A code that can be provided to Bluefin to help diagnose the error",
+                      "example": "40001",
+                      "type": "string"
+                    },
+                    "errorType": {
+                      "description": "The type of error that occurred\n\n# Allowed Values\n| **Error Type**        | **Description**                                                 | **HTTP Status Code** |\n|-----------------------|-----------------------------------------------------------------|:--------------------:|\n| invalid_request       | There was a problem with the request                            |         422          |\n| not_found             | The item you were looking for was not found                     |         404          |\n| internal_server_error | Something went wrong on the server                              |         500          |\n| authorization         | You do not have sufficient privileges to perform this operation |         403          |\n| authentication        | The authorization used was invalid                              |         401          |\n",
+                      "enum": [
+                        "invalid_request",
+                        "not_found",
+                        "internal_server_error",
+                        "authorization",
+                        "authentication"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "description": "The error message",
+                      "example": "Not Found",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "The source of the error",
+                      "example": "record",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "description": "A trace ID that can be provided to Bluefin to diagnose the error,",
+                      "example": "a3692f21-950b-453c-9216-88198e84b5a6",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Some detail about the error that occurred",
+                      "example": "The record was not found",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "An unexpected error occurred on the server, preventing the request from being processed successfully."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "description": "Error HTTP code.",
+                      "example": 400,
+                      "type": "integer"
+                    },
+                    "message": {
+                      "description": "Error message.",
+                      "example": "Invalid Request",
+                      "type": "string"
+                    }
+                  },
+                  "readOnly": true,
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [],
+        "securitySchemes": {
+          "basicAuth": {
+            "scheme": "basic",
+            "type": "http"
+          }
+        },
+        "securitySource": "operation"
       }
     }
   }

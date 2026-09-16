@@ -41,7 +41,7 @@ AccountUpdaterSubscriptionWithResult is nested under account, so provide the `ac
 try {
     // load() returns the ENTITY — call data_get() for the AccountUpdaterSubscriptionWithResult record (throws on error).
     $accountupdatersubscriptionwithresult = $client->AccountUpdaterSubscriptionWithResult()->load(["account_id" => "example_account_id", "subscription_id" => "example_subscription_id"]);
-    print_r($accountupdatersubscriptionwithresult);
+    print_r($accountupdatersubscriptionwithresult->data_get());
 } catch (\Throwable $err) {
     echo "Error: " . $err->getMessage();
 }
@@ -129,15 +129,18 @@ print_r($fetchdef["headers"]);
 
 ### Use test mode
 
-Create a mock client for unit testing — no server required:
+Create a mock client for unit testing — no server required. Seed fixture
+data via the `entity` option so offline calls resolve without a live server:
 
 ```php
-$client = BluefinPayconexSDK::test();
+$client = BluefinPayconexSDK::test([
+    "entity" => ["dynamicdescriptor" => ["test01" => ["id" => "test01"]]],
+]);
 
-// Entity ops return the ENTITY (throws on error);
+// list() returns entity instances (throws on error);
 // call data_get() for the mock record.
-$threedsecurestatus = $client->ThreeDSecureStatus()->load(["3_d_id" => "example", "account_id" => "example"]);
-print_r($threedsecurestatus);
+$dynamicdescriptor = $client->DynamicDescriptor()->list();
+print_r(array_map(fn($item) => $item->data_get(), $dynamicdescriptor));
 ```
 
 ### Use a custom fetch function
@@ -1334,7 +1337,7 @@ $webhook = $client->Webhook()->create([
 
 ## Features
 
-This SDK ships 11 optional features. Each is **inactive until you
+This SDK ships 12 optional features. Each is **inactive until you
 switch it on**, so an SDK you have not configured behaves exactly as if none of
 them existed — no retries, no cache, no logging, no measurable overhead.
 
@@ -1345,6 +1348,7 @@ above:
 |---|---|
 | [`audit`](#audit) | Structured audit trail of operations |
 | [`clienttrack`](#clienttrack) | Client identity and per-request correlation headers |
+| [`debug`](#debug) | Request/response capture ring buffer for debugging |
 | [`idempotency`](#idempotency) | Idempotency keys for safe retries of mutating operations |
 | [`log`](#log) | Structured request and response logging |
 | [`metrics`](#metrics) | Statistics capture: per-operation counters and latency |
@@ -1382,6 +1386,18 @@ Client identity and per-request correlation headers.
 | `clientVersion` | `'0.0.1'` |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
+
+### debug
+
+Request/response capture ring buffer for debugging.
+
+| Option | Default |
+|---|---|
+| `active` | `false` |
+| `max` | `100` |
+| `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+
+Set `feature.debug.active` to enable it, then override any of the options above.
 
 ### idempotency
 
@@ -1543,6 +1559,7 @@ The SDK ships with built-in features:
 
 - **AuditFeature**: Structured audit trail of operations
 - **ClienttrackFeature**: Client identity and per-request correlation headers
+- **DebugFeature**: Request/response capture ring buffer for debugging
 - **IdempotencyFeature**: Idempotency keys for safe retries of mutating operations
 - **LogFeature**: Structured request and response logging
 - **MetricsFeature**: Statistics capture: per-operation counters and latency

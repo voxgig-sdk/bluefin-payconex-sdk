@@ -5,6 +5,7 @@ defmodule BluefinPayconex.Features do
     case name do
       "audit" -> BluefinPayconex.Feature.Audit.new()
       "clienttrack" -> BluefinPayconex.Feature.Clienttrack.new()
+      "debug" -> BluefinPayconex.Feature.Debug.new()
       "idempotency" -> BluefinPayconex.Feature.Idempotency.new()
       "log" -> BluefinPayconex.Feature.Log.new()
       "metrics" -> BluefinPayconex.Feature.Metrics.new()

@@ -3,6 +3,7 @@
 from bluefinpayconex_sdk.feature.base_feature import BluefinPayconexBaseFeature
 from bluefinpayconex_sdk.feature.audit_feature import BluefinPayconexAuditFeature
 from bluefinpayconex_sdk.feature.clienttrack_feature import BluefinPayconexClienttrackFeature
+from bluefinpayconex_sdk.feature.debug_feature import BluefinPayconexDebugFeature
 from bluefinpayconex_sdk.feature.idempotency_feature import BluefinPayconexIdempotencyFeature
 from bluefinpayconex_sdk.feature.log_feature import BluefinPayconexLogFeature
 from bluefinpayconex_sdk.feature.metrics_feature import BluefinPayconexMetricsFeature
@@ -18,6 +19,7 @@ _FEATURES = {
     "base": lambda: BluefinPayconexBaseFeature(),
     "audit": lambda: BluefinPayconexAuditFeature(),
     "clienttrack": lambda: BluefinPayconexClienttrackFeature(),
+    "debug": lambda: BluefinPayconexDebugFeature(),
     "idempotency": lambda: BluefinPayconexIdempotencyFeature(),
     "log": lambda: BluefinPayconexLogFeature(),
     "metrics": lambda: BluefinPayconexMetricsFeature(),
