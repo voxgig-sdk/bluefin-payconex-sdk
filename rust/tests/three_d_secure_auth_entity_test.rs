@@ -51,8 +51,8 @@ fn three_d_secure_auth_entity_basic() {
         &getpath(&["new", "three_d_secure_auth"], &setup.data),
         "three_d_secure_auth_ref01",
     ));
-    setp(&three_d_secure_auth_ref01_data, "3_d_id", getp(&setup.idmap, "3_d01"));
     setp(&three_d_secure_auth_ref01_data, "account_id", getp(&setup.idmap, "account01"));
+    setp(&three_d_secure_auth_ref01_data, "resource_id", getp(&setup.idmap, "resource01"));
 
     let three_d_secure_auth_ref01_data_result = three_d_secure_auth_ref01_ent
         .create(three_d_secure_auth_ref01_data.clone(), Value::Noval)
@@ -84,7 +84,7 @@ fn three_d_secure_auth_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("three_d_secure_auth01"), Value::str("three_d_secure_auth02"), Value::str("three_d_secure_auth03"), Value::str("account01"), Value::str("account02"), Value::str("account03"), Value::str("3_d01"), Value::str("3_d02"), Value::str("3_d03")]),
+        &ja(vec![Value::str("three_d_secure_auth01"), Value::str("three_d_secure_auth02"), Value::str("three_d_secure_auth03"), Value::str("account01"), Value::str("resource01")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![

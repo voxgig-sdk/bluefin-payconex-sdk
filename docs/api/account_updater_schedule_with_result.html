@@ -57,18 +57,18 @@
 <a href="../sdks/zig.html">Zig</a></details>
 <details><summary>Tools</summary><a href="../tools/go-cli.html">Go CLI</a>
 <a href="../tools/go-mcp.html">Go MCP server</a></details>
-<details><summary>Features</summary><a href="../features/audit.html">Structured audit trail of operations</a>
-<a href="../features/clienttrack.html">Client identity and per-request correlation headers</a>
-<a href="../features/debug.html">Request/response capture ring buffer for debugging</a>
-<a href="../features/idempotency.html">Idempotency keys for safe retries of mutating operations</a>
-<a href="../features/log.html">Structured request and response logging</a>
-<a href="../features/metrics.html">Statistics capture: per-operation counters and latency</a>
-<a href="../features/paging.html">Pagination signals for list operations</a>
-<a href="../features/ratelimit.html">Client-side rate limiting via a token bucket</a>
-<a href="../features/retry.html">Automatic retry of transient failures with exponential backoff</a>
-<a href="../features/telemetry.html">Distributed tracing spans with W3C trace-context propagation</a>
-<a href="../features/test.html">In-memory mock transport for testing without a live server</a>
-<a href="../features/timeout.html">Per-request timeout with transport abort</a></details></nav><main id="content"><div class="page-context"><span class="section-dot" aria-hidden="true"></span>API</div><h1 id="accountupdaterschedulewithresult">AccountUpdaterScheduleWithResult</h1>
+<details><summary>Features</summary><a href="../features/audit.html">Audit trail</a>
+<a href="../features/clienttrack.html">Client tracking</a>
+<a href="../features/debug.html">Debug capture</a>
+<a href="../features/idempotency.html">Idempotency</a>
+<a href="../features/log.html">Logging</a>
+<a href="../features/metrics.html">Metrics</a>
+<a href="../features/paging.html">Paging</a>
+<a href="../features/ratelimit.html">Rate limiting</a>
+<a href="../features/retry.html">Retry</a>
+<a href="../features/telemetry.html">Telemetry</a>
+<a href="../features/test.html">Test transport</a>
+<a href="../features/timeout.html">Timeout</a></details></nav><main id="content"><div class="page-context"><span class="section-dot" aria-hidden="true"></span>API</div><h1 id="accountupdaterschedulewithresult">AccountUpdaterScheduleWithResult</h1>
 <h2 id="operations">Operations</h2>
 <p>Every route this entity exposes. Each route links to its own reference on this page.</p>
 <table>
@@ -101,6 +101,51 @@
 </tr>
 </tbody>
 </table>
+<h2 id="examples">Examples</h2>
+<p>One example per SDK, generated from the API model. The argument names are the parameters and fields of this entity, and the values are placeholders. The examples are not compiled or executed.</p>
+<h3 id="golang">Golang</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/go.html#set-up-the-client">Golang setup</a>, then call the operations:</p>
+<pre><code class="language-go">account_updater_schedule_with_results, err := client.AccountUpdaterScheduleWithResult(nil).List(map[string]any{&quot;account_id&quot;: &quot;example&quot;, &quot;schedule_id&quot;: &quot;example&quot;}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(account_updater_schedule_with_results)
+created, err := client.AccountUpdaterScheduleWithResult(nil).Create(map[string]any{&quot;account_id&quot;: &quot;example&quot;, &quot;cards&quot;: []any{}, &quot;createdAt&quot;: &quot;example&quot;, &quot;id&quot;: &quot;example&quot;, &quot;periodId&quot;: &quot;example&quot;, &quot;token&quot;: &quot;example&quot;, &quot;tokens&quot;: []any{}, &quot;type&quot;: &quot;example&quot;, &quot;updatedAt&quot;: &quot;example&quot;}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(created)
+</code></pre>
+<h3 id="javascript">JavaScript</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/js.html#set-up-the-client">JavaScript setup</a>, then call the operations:</p>
+<pre><code class="language-js">const account_updater_schedule_with_results = await client.AccountUpdaterScheduleWithResult().list({ account_id: &quot;example&quot;, schedule_id: &quot;example&quot; })
+const created = await client.AccountUpdaterScheduleWithResult().create({ account_id: &quot;example&quot;, cards: [], createdAt: &quot;example&quot;, id: &quot;example&quot;, periodId: &quot;example&quot;, token: &quot;example&quot;, tokens: [], type: &quot;example&quot;, updatedAt: &quot;example&quot; })
+</code></pre>
+<h3 id="lua">Lua</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/lua.html#set-up-the-client">Lua setup</a>, then call the operations:</p>
+<pre><code class="language-lua">local account_updater_schedule_with_results, err = client:AccountUpdaterScheduleWithResult():list({ account_id = &quot;example&quot;, schedule_id = &quot;example&quot; })
+local created, err = client:AccountUpdaterScheduleWithResult():create({ account_id = &quot;example&quot;, cards = {}, createdAt = &quot;example&quot;, id = &quot;example&quot;, periodId = &quot;example&quot;, token = &quot;example&quot;, tokens = {}, type = &quot;example&quot;, updatedAt = &quot;example&quot; })
+</code></pre>
+<h3 id="php">PHP</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/php.html#set-up-the-client">PHP setup</a>, then call the operations:</p>
+<pre><code class="language-php">$account_updater_schedule_with_results = $client-&gt;AccountUpdaterScheduleWithResult()-&gt;list([&quot;account_id&quot; =&gt; &quot;example&quot;, &quot;schedule_id&quot; =&gt; &quot;example&quot;]);
+$created = $client-&gt;AccountUpdaterScheduleWithResult()-&gt;create([&quot;account_id&quot; =&gt; &quot;example&quot;, &quot;cards&quot; =&gt; [], &quot;createdAt&quot; =&gt; &quot;example&quot;, &quot;id&quot; =&gt; &quot;example&quot;, &quot;periodId&quot; =&gt; &quot;example&quot;, &quot;token&quot; =&gt; &quot;example&quot;, &quot;tokens&quot; =&gt; [], &quot;type&quot; =&gt; &quot;example&quot;, &quot;updatedAt&quot; =&gt; &quot;example&quot;]);
+</code></pre>
+<h3 id="python">Python</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/py.html#set-up-the-client">Python setup</a>, then call the operations:</p>
+<pre><code class="language-py">account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult().list({&quot;account_id&quot;: &quot;example&quot;, &quot;schedule_id&quot;: &quot;example&quot;})
+created = client.AccountUpdaterScheduleWithResult().create({ &quot;account_id&quot;: &quot;example&quot;, &quot;cards&quot;: [], &quot;createdAt&quot;: &quot;example&quot;, &quot;id&quot;: &quot;example&quot;, &quot;periodId&quot;: &quot;example&quot;, &quot;token&quot;: &quot;example&quot;, &quot;tokens&quot;: [], &quot;type&quot;: &quot;example&quot;, &quot;updatedAt&quot;: &quot;example&quot; })
+</code></pre>
+<h3 id="ruby">Ruby</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/rb.html#set-up-the-client">Ruby setup</a>, then call the operations:</p>
+<pre><code class="language-rb">account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult.list({ &quot;account_id&quot; =&gt; &quot;example&quot;, &quot;schedule_id&quot; =&gt; &quot;example&quot; })
+created = client.AccountUpdaterScheduleWithResult.create({ &quot;account_id&quot; =&gt; &quot;example&quot;, &quot;cards&quot; =&gt; [], &quot;createdAt&quot; =&gt; &quot;example&quot;, &quot;id&quot; =&gt; &quot;example&quot;, &quot;periodId&quot; =&gt; &quot;example&quot;, &quot;token&quot; =&gt; &quot;example&quot;, &quot;tokens&quot; =&gt; [], &quot;type&quot; =&gt; &quot;example&quot;, &quot;updatedAt&quot; =&gt; &quot;example&quot; })
+</code></pre>
+<h3 id="typescript">TypeScript</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/ts.html#set-up-the-client">TypeScript setup</a>, then call the operations:</p>
+<pre><code class="language-ts">const account_updater_schedule_with_results = await client.AccountUpdaterScheduleWithResult().list({ account_id: &quot;example&quot;, schedule_id: &quot;example&quot; })
+const created = await client.AccountUpdaterScheduleWithResult().create({ account_id: &quot;example&quot;, cards: [], createdAt: &quot;example&quot;, id: &quot;example&quot;, periodId: &quot;example&quot;, token: &quot;example&quot;, tokens: [], type: &quot;example&quot;, updatedAt: &quot;example&quot; })
+</code></pre>
 <h2 id="fields">Fields</h2>
 <table>
 <thead>
@@ -116,7 +161,7 @@
 <td><code>cards</code></td>
 <td><code>array</code></td>
 <td>Yes</td>
-<td></td>
+<td>Cards</td>
 </tr>
 <tr>
 <td><code>createdAt</code></td>
@@ -146,13 +191,13 @@
 <td><code>mostRecentUpdate</code></td>
 <td><code>object</code></td>
 <td>No</td>
-<td></td>
+<td>Most Recent Update</td>
 </tr>
 <tr>
 <td><code>periodDate</code></td>
 <td><code>string</code></td>
 <td>No</td>
-<td>The date that should be used for calculating when a token should be sent to card_sync</td>
+<td>The date that should be used for calculating when a token should be sent to <code>card_sync</code></td>
 </tr>
 <tr>
 <td><code>periodId</code></td>
@@ -176,7 +221,7 @@
 <td><code>tokens</code></td>
 <td><code>array</code></td>
 <td>Yes</td>
-<td></td>
+<td>Tokens</td>
 </tr>
 <tr>
 <td><code>type</code></td>
@@ -246,13 +291,13 @@
 <td><code>periodDate</code></td>
 <td><code>string (date)</code></td>
 <td>No</td>
-<td>The date that should be used for calculating when a token should be sent to card_sync</td>
+<td>The date that should be used for calculating when a token should be sent to <code>card_sync</code></td>
 </tr>
 <tr>
 <td><code>periodId</code></td>
 <td><code>enum: PERIOD_1W, PERIOD_2W, PERIOD_1M, PERIOD_2M, PERIOD_3M, PERIOD_6M, ...</code></td>
 <td>Yes</td>
-<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | PERIOD_1W | Every one week | Yes | | PERIOD_2W | Every two weeks | Yes | | PERIOD_1M | Every one month | Yes | | PERIOD_2M | Every two months | Yes | | PERIOD_3M | Every three months | Yes | | PERIOD_6M | Every six months | Yes | | PERIOD_1Y | Every one year | Yes | | MONTHLY_1_15 | On the first and fifteenth of every month | No | | MONTHLY_5_20 | On the fifth and twentieth of every month | No | | MONTHLY_FIRST | On the first day of each month | No | | MONTHLY_LAST | On the last day of each month | No | | QUARTERLY_1 | On the first day of each quarter | No | | QUARTERLY_LAST | On the last day of each quarter | No | | YEARLY_Q1_1 | Once a year on the first day of Q1 | No | | YEARLY_Q2_1 | Once a year on the first day of Q3 | No | | YEARLY_Q3_1 | Once a year on the first day of Q4 | No |</td>
+<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | <code>PERIOD_1W</code> | Every one week | Yes | | <code>PERIOD_2W</code> | Every two weeks | Yes | | <code>PERIOD_1M</code> | Every one month | Yes | | <code>PERIOD_2M</code> | Every two months | Yes | | <code>PERIOD_3M</code> | Every three months | Yes | | <code>PERIOD_6M</code> | Every six months | Yes | | <code>PERIOD_1Y</code> | Every one year | Yes | | <code>MONTHLY_1_15</code> | On the first and fifteenth of every month | No | | <code>MONTHLY_5_20</code> | On the fifth and twentieth of every month | No | | <code>MONTHLY_FIRST</code> | On the first day of each month | No | | <code>MONTHLY_LAST</code> | On the last day of each month | No | | <code>QUARTERLY_1</code> | On the first day of each quarter | No | | <code>QUARTERLY_LAST</code> | On the last day of each quarter | No | | <code>YEARLY_Q1_1</code> | Once a year on the first day of Q1 | No | | <code>YEARLY_Q2_1</code> | Once a year on the first day of Q3 | No | | <code>YEARLY_Q3_1</code> | Once a year on the first day of Q4 | No |</td>
 </tr>
 <tr>
 <td><code>responseFormat</code></td>
@@ -303,7 +348,7 @@
 <td><code>periodId</code></td>
 <td><code>enum: PERIOD_1W, PERIOD_2W, PERIOD_1M, PERIOD_2M, PERIOD_3M, PERIOD_6M, ...</code></td>
 <td>No</td>
-<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | PERIOD_1W | Every one week | Yes | | PERIOD_2W | Every two weeks | Yes | | PERIOD_1M | Every one month | Yes | | PERIOD_2M | Every two months | Yes | | PERIOD_3M | Every three months | Yes | | PERIOD_6M | Every six months | Yes | | PERIOD_1Y | Every one year | Yes | | MONTHLY_1_15 | On the first and fifteenth of every month | No | | MONTHLY_5_20 | On the fifth and twentieth of every month | No | | MONTHLY_FIRST | On the first day of each month | No | | MONTHLY_LAST | On the last day of each month | No | | QUARTERLY_1 | On the first day of each quarter | No | | QUARTERLY_LAST | On the last day of each quarter | No | | YEARLY_Q1_1 | Once a year on the first day of Q1 | No | | YEARLY_Q2_1 | Once a year on the first day of Q3 | No | | YEARLY_Q3_1 | Once a year on the first day of Q4 | No |</td>
+<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | <code>PERIOD_1W</code> | Every one week | Yes | | <code>PERIOD_2W</code> | Every two weeks | Yes | | <code>PERIOD_1M</code> | Every one month | Yes | | <code>PERIOD_2M</code> | Every two months | Yes | | <code>PERIOD_3M</code> | Every three months | Yes | | <code>PERIOD_6M</code> | Every six months | Yes | | <code>PERIOD_1Y</code> | Every one year | Yes | | <code>MONTHLY_1_15</code> | On the first and fifteenth of every month | No | | <code>MONTHLY_5_20</code> | On the fifth and twentieth of every month | No | | <code>MONTHLY_FIRST</code> | On the first day of each month | No | | <code>MONTHLY_LAST</code> | On the last day of each month | No | | <code>QUARTERLY_1</code> | On the first day of each quarter | No | | <code>QUARTERLY_LAST</code> | On the last day of each quarter | No | | <code>YEARLY_Q1_1</code> | Once a year on the first day of Q1 | No | | <code>YEARLY_Q2_1</code> | Once a year on the first day of Q3 | No | | <code>YEARLY_Q3_1</code> | Once a year on the first day of Q4 | No |</td>
 </tr>
 <tr>
 <td><code>records</code></td>
@@ -393,7 +438,7 @@
 <td><code>records[].mostRecentUpdate.status</code></td>
 <td><code>enum: valid, contact, contact_closed, no_match, no_change, updated_card, ...</code></td>
 <td>No</td>
-<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | contact_closed | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | no_match | There was no match found for this card | No | | no_change | There was no change found for this card | No | | updated_card | The card number for this record was updated | Yes | | updated_expiry | The card expiry for this record was updated | Yes |</td>
+<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | <code>contact_closed</code> | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | <code>no_match</code> | There was no match found for this card | No | | <code>no_change</code> | There was no change found for this card | No | | <code>updated_card</code> | The card number for this record was updated | Yes | | <code>updated_expiry</code> | The card expiry for this record was updated | Yes |</td>
 </tr>
 <tr>
 <td><code>records[].mostRecentUpdate.updateId</code></td>
@@ -485,7 +530,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -564,7 +609,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -643,7 +688,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -722,7 +767,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -801,7 +846,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -886,7 +931,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -980,13 +1025,13 @@
 <td><code>periodDate</code></td>
 <td><code>string (date)</code></td>
 <td>No</td>
-<td>The date that should be used for calculating when a token should be sent to card_sync</td>
+<td>The date that should be used for calculating when a token should be sent to <code>card_sync</code></td>
 </tr>
 <tr>
 <td><code>periodId</code></td>
 <td><code>enum: PERIOD_1W, PERIOD_2W, PERIOD_1M, PERIOD_2M, PERIOD_3M, PERIOD_6M, ...</code></td>
 <td>Yes</td>
-<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | PERIOD_1W | Every one week | Yes | | PERIOD_2W | Every two weeks | Yes | | PERIOD_1M | Every one month | Yes | | PERIOD_2M | Every two months | Yes | | PERIOD_3M | Every three months | Yes | | PERIOD_6M | Every six months | Yes | | PERIOD_1Y | Every one year | Yes | | MONTHLY_1_15 | On the first and fifteenth of every month | No | | MONTHLY_5_20 | On the fifth and twentieth of every month | No | | MONTHLY_FIRST | On the first day of each month | No | | MONTHLY_LAST | On the last day of each month | No | | QUARTERLY_1 | On the first day of each quarter | No | | QUARTERLY_LAST | On the last day of each quarter | No | | YEARLY_Q1_1 | Once a year on the first day of Q1 | No | | YEARLY_Q2_1 | Once a year on the first day of Q3 | No | | YEARLY_Q3_1 | Once a year on the first day of Q4 | No |</td>
+<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | <code>PERIOD_1W</code> | Every one week | Yes | | <code>PERIOD_2W</code> | Every two weeks | Yes | | <code>PERIOD_1M</code> | Every one month | Yes | | <code>PERIOD_2M</code> | Every two months | Yes | | <code>PERIOD_3M</code> | Every three months | Yes | | <code>PERIOD_6M</code> | Every six months | Yes | | <code>PERIOD_1Y</code> | Every one year | Yes | | <code>MONTHLY_1_15</code> | On the first and fifteenth of every month | No | | <code>MONTHLY_5_20</code> | On the fifth and twentieth of every month | No | | <code>MONTHLY_FIRST</code> | On the first day of each month | No | | <code>MONTHLY_LAST</code> | On the last day of each month | No | | <code>QUARTERLY_1</code> | On the first day of each quarter | No | | <code>QUARTERLY_LAST</code> | On the last day of each quarter | No | | <code>YEARLY_Q1_1</code> | Once a year on the first day of Q1 | No | | <code>YEARLY_Q2_1</code> | Once a year on the first day of Q3 | No | | <code>YEARLY_Q3_1</code> | Once a year on the first day of Q4 | No |</td>
 </tr>
 <tr>
 <td><code>responseFormat</code></td>
@@ -1067,7 +1112,7 @@
 <td><code>periodId</code></td>
 <td><code>enum: PERIOD_1W, PERIOD_2W, PERIOD_1M, PERIOD_2M, PERIOD_3M, PERIOD_6M, ...</code></td>
 <td>No</td>
-<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | PERIOD_1W | Every one week | Yes | | PERIOD_2W | Every two weeks | Yes | | PERIOD_1M | Every one month | Yes | | PERIOD_2M | Every two months | Yes | | PERIOD_3M | Every three months | Yes | | PERIOD_6M | Every six months | Yes | | PERIOD_1Y | Every one year | Yes | | MONTHLY_1_15 | On the first and fifteenth of every month | No | | MONTHLY_5_20 | On the fifth and twentieth of every month | No | | MONTHLY_FIRST | On the first day of each month | No | | MONTHLY_LAST | On the last day of each month | No | | QUARTERLY_1 | On the first day of each quarter | No | | QUARTERLY_LAST | On the last day of each quarter | No | | YEARLY_Q1_1 | Once a year on the first day of Q1 | No | | YEARLY_Q2_1 | Once a year on the first day of Q3 | No | | YEARLY_Q3_1 | Once a year on the first day of Q4 | No |</td>
+<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | <code>PERIOD_1W</code> | Every one week | Yes | | <code>PERIOD_2W</code> | Every two weeks | Yes | | <code>PERIOD_1M</code> | Every one month | Yes | | <code>PERIOD_2M</code> | Every two months | Yes | | <code>PERIOD_3M</code> | Every three months | Yes | | <code>PERIOD_6M</code> | Every six months | Yes | | <code>PERIOD_1Y</code> | Every one year | Yes | | <code>MONTHLY_1_15</code> | On the first and fifteenth of every month | No | | <code>MONTHLY_5_20</code> | On the fifth and twentieth of every month | No | | <code>MONTHLY_FIRST</code> | On the first day of each month | No | | <code>MONTHLY_LAST</code> | On the last day of each month | No | | <code>QUARTERLY_1</code> | On the first day of each quarter | No | | <code>QUARTERLY_LAST</code> | On the last day of each quarter | No | | <code>YEARLY_Q1_1</code> | Once a year on the first day of Q1 | No | | <code>YEARLY_Q2_1</code> | Once a year on the first day of Q3 | No | | <code>YEARLY_Q3_1</code> | Once a year on the first day of Q4 | No |</td>
 </tr>
 <tr>
 <td><code>records</code></td>
@@ -1157,7 +1202,7 @@
 <td><code>records[].mostRecentUpdate.status</code></td>
 <td><code>enum: valid, contact, contact_closed, no_match, no_change, updated_card, ...</code></td>
 <td>No</td>
-<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | contact_closed | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | no_match | There was no match found for this card | No | | no_change | There was no change found for this card | No | | updated_card | The card number for this record was updated | Yes | | updated_expiry | The card expiry for this record was updated | Yes |</td>
+<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | <code>contact_closed</code> | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | <code>no_match</code> | There was no match found for this card | No | | <code>no_change</code> | There was no change found for this card | No | | <code>updated_card</code> | The card number for this record was updated | Yes | | <code>updated_expiry</code> | The card expiry for this record was updated | Yes |</td>
 </tr>
 <tr>
 <td><code>records[].mostRecentUpdate.updateId</code></td>
@@ -1249,7 +1294,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -1328,7 +1373,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -1407,7 +1452,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -1486,7 +1531,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -1565,7 +1610,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -1650,7 +1695,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -1765,7 +1810,7 @@
 <td><code>periodId</code></td>
 <td><code>enum: PERIOD_1W, PERIOD_2W, PERIOD_1M, PERIOD_2M, PERIOD_3M, PERIOD_6M, ...</code></td>
 <td>No</td>
-<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | PERIOD_1W | Every one week | Yes | | PERIOD_2W | Every two weeks | Yes | | PERIOD_1M | Every one month | Yes | | PERIOD_2M | Every two months | Yes | | PERIOD_3M | Every three months | Yes | | PERIOD_6M | Every six months | Yes | | PERIOD_1Y | Every one year | Yes | | MONTHLY_1_15 | On the first and fifteenth of every month | No | | MONTHLY_5_20 | On the fifth and twentieth of every month | No | | MONTHLY_FIRST | On the first day of each month | No | | MONTHLY_LAST | On the last day of each month | No | | QUARTERLY_1 | On the first day of each quarter | No | | QUARTERLY_LAST | On the last day of each quarter | No | | YEARLY_Q1_1 | Once a year on the first day of Q1 | No | | YEARLY_Q2_1 | Once a year on the first day of Q3 | No | | YEARLY_Q3_1 | Once a year on the first day of Q4 | No |</td>
+<td>How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | <strong>Period Name</strong> | <strong>Description</strong> | <strong>Requires Date</strong> | |-----------------|-------------------------------------------|:-----------------:| | <code>PERIOD_1W</code> | Every one week | Yes | | <code>PERIOD_2W</code> | Every two weeks | Yes | | <code>PERIOD_1M</code> | Every one month | Yes | | <code>PERIOD_2M</code> | Every two months | Yes | | <code>PERIOD_3M</code> | Every three months | Yes | | <code>PERIOD_6M</code> | Every six months | Yes | | <code>PERIOD_1Y</code> | Every one year | Yes | | <code>MONTHLY_1_15</code> | On the first and fifteenth of every month | No | | <code>MONTHLY_5_20</code> | On the fifth and twentieth of every month | No | | <code>MONTHLY_FIRST</code> | On the first day of each month | No | | <code>MONTHLY_LAST</code> | On the last day of each month | No | | <code>QUARTERLY_1</code> | On the first day of each quarter | No | | <code>QUARTERLY_LAST</code> | On the last day of each quarter | No | | <code>YEARLY_Q1_1</code> | Once a year on the first day of Q1 | No | | <code>YEARLY_Q2_1</code> | Once a year on the first day of Q3 | No | | <code>YEARLY_Q3_1</code> | Once a year on the first day of Q4 | No |</td>
 </tr>
 <tr>
 <td><code>records</code></td>
@@ -1855,7 +1900,7 @@
 <td><code>records[].mostRecentUpdate.status</code></td>
 <td><code>enum: valid, contact, contact_closed, no_match, no_change, updated_card, ...</code></td>
 <td>No</td>
-<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | contact_closed | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | no_match | There was no match found for this card | No | | no_change | There was no change found for this card | No | | updated_card | The card number for this record was updated | Yes | | updated_expiry | The card expiry for this record was updated | Yes |</td>
+<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | <code>contact_closed</code> | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | <code>no_match</code> | There was no match found for this card | No | | <code>no_change</code> | There was no change found for this card | No | | <code>updated_card</code> | The card number for this record was updated | Yes | | <code>updated_expiry</code> | The card expiry for this record was updated | Yes |</td>
 </tr>
 <tr>
 <td><code>records[].mostRecentUpdate.updateId</code></td>
@@ -1947,7 +1992,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>

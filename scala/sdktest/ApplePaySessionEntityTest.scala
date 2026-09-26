@@ -29,8 +29,6 @@ object ApplePaySessionEntityTest {
       idmap.put("apple_pay_session02", "APPLE_PAY_SESSION02")
       idmap.put("apple_pay_session03", "APPLE_PAY_SESSION03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
 
       // CREATE

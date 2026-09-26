@@ -173,8 +173,6 @@ class DynamicDescriptorEntityTest {
       idnames.add("dynamic_descriptor02")
       idnames.add("dynamic_descriptor03")
       idnames.add("account01")
-      idnames.add("account02")
-      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +

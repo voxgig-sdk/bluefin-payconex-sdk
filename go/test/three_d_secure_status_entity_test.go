@@ -98,7 +98,7 @@ func three_d_secure_statusBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"three_d_secure_status01", "three_d_secure_status02", "three_d_secure_status03", "account01", "account02", "account03", "3_d01", "3_d02", "3_d03"},
+		[]any{"three_d_secure_status01", "three_d_secure_status02", "three_d_secure_status03", "account01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

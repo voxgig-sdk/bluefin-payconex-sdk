@@ -37,10 +37,10 @@ object ThreeDSecureStatusDirectTest {
       val client = setup.client
 
       val params = new LinkedHashMap[String, Object]()
-      params.put("3_d_id", "direct01")
-      params.put("account_id", "direct02")
+      params.put("account_id", "direct01")
+      params.put("resource_id", "direct02")
       val result = client.direct(SdkTestSupport.om(
-          "path" -> "api/v4/accounts/{account_id}/3DS/{3_d_id}/status",
+          "path" -> "api/v4/accounts/{account_id}/3DS/{resource_id}/status",
           "method" -> "GET",
           "params" -> params))
 

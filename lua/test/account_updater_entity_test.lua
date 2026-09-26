@@ -65,7 +65,7 @@ function account_updater_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "account_updater01", "account_updater02", "account_updater03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03", "record01", "record02", "record03" },
+    { "account_updater01", "account_updater02", "account_updater03" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",

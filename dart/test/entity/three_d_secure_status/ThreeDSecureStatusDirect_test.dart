@@ -31,15 +31,15 @@ void tests() {
       final params = <String, dynamic>{};
       final query = <String, dynamic>{};
       if (true == setup['live']) {
-        params['3_d_id'] = 'tds_23d0e53de3c64e94887116da65abc8ce';
         params['account_id'] = '120615523104';
+        params['resource_id'] = 'tds_23d0e53de3c64e94887116da65abc8ce';
       } else {
-        params['3_d_id'] = 'direct01';
-        params['account_id'] = 'direct02';
+        params['account_id'] = 'direct01';
+        params['resource_id'] = 'direct02';
       }
 
       final result = await client.direct({
-        'path': 'api/v4/accounts/{account_id}/3DS/{3_d_id}/status',
+        'path': 'api/v4/accounts/{account_id}/3DS/{resource_id}/status',
         'method': 'GET',
         'params': params,
         'query': query,

@@ -143,7 +143,7 @@ fn apple_pay_merchant_detail_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("apple_pay_merchant_detail01"), Value::str("apple_pay_merchant_detail02"), Value::str("apple_pay_merchant_detail03"), Value::str("account01"), Value::str("account02"), Value::str("account03")]),
+        &ja(vec![Value::str("apple_pay_merchant_detail01"), Value::str("apple_pay_merchant_detail02"), Value::str("apple_pay_merchant_detail03"), Value::str("account01")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![

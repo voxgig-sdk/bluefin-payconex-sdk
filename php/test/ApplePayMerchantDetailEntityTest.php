@@ -113,7 +113,7 @@ function apple_pay_merchant_detail_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01", "account02", "account03"] as $k) {
+    foreach (["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

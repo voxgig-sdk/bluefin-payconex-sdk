@@ -1,0 +1,150 @@
+# Entity: three_d_secure_browser_init
+
+main: kit: entity: three_d_secure_browser_init: {
+
+  alias: field: {}
+
+  fields: {
+    acsResultUrl: {
+      h: "Acs Result Url"
+      n: "acsResultUrl"
+      r: false
+      sh: "acs result checker url"
+      t: "`$STRING`"
+    }
+    acsUrl: {
+      h: "Acs Url"
+      n: "acsUrl"
+      r: false
+      sh: "acs url"
+      t: "`$STRING`"
+    }
+    cvv: {
+      fo: "number"
+      h: "Cvv"
+      n: "cvv"
+      r: false
+      t: "`$STRING`"
+    }
+    expiry: {
+      h: "Expiry"
+      n: "expiry"
+      r: true
+      sh: "The expiration date of the card"
+      t: "`$STRING`"
+    }
+    pan: {
+      fo: "number"
+      h: "Pan"
+      n: "pan"
+      r: true
+      t: "`$STRING`"
+    }
+    paymentDetailsReference: {
+      h: "Payment Details Reference"
+      n: "paymentDetailsReference"
+      r: false
+      sh: "This is a reference to your payment details, separate to your Bluefin Payment token reference"
+      t: "`$STRING`"
+    }
+    serverTransactionID: {
+      h: "Server Transaction Id"
+      n: "serverTransactionID"
+      r: false
+      sh: "server transaction id"
+      t: "`$STRING`"
+    }
+    status: {
+      h: "Status"
+      n: "status"
+      r: false
+      sh: "3DS Internal status"
+      t: "`$STRING`"
+    }
+    threeDSecureData: {
+      h: "Three D Secure Data"
+      n: "threeDSecureData"
+      r: false
+      sh: "Acs method base 64 encoded url and token"
+      t: "`$STRING`"
+    }
+    threeDSecureId: {
+      h: "Three D Secure Id"
+      n: "threeDSecureId"
+      r: false
+      sh: "3DSecure transaction id"
+      t: "`$STRING`"
+    }
+  }
+
+  name: "three_d_secure_browser_init"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          co: {
+            id: "POST /api/v4/accounts/{accountId}/3DS/init-card-details"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: "120615523104"
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "POST"
+          o: "/api/v4/accounts/{accountId}/3DS/init-card-details"
+          q: {
+            exist: [
+              "account_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "3DS"
+            }
+            {
+              lit: "init-card-details"
+            }
+          ]
+          t: {
+            req: {
+              cvv: "`reqdata.cvv`"
+              expiry: "`reqdata.expiry`"
+              pan: "`reqdata.pan`"
+            }
+            res: "`body`"
+          }
+        }
+      ]
+    }
+  }
+
+
+
+}

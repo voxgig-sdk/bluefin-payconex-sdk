@@ -163,7 +163,7 @@ function dynamic_descriptor_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01", "account02", "account03"] as $k) {
+    foreach (["dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

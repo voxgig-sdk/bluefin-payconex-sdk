@@ -376,8 +376,8 @@ export interface ThreeDSecureAuth {
     transactionID?: string;
 }
 export interface ThreeDSecureAuthCreateData {
-    "3_d_id": string;
     account_id: string;
+    resource_id: string;
     browser: Record<string, any>;
     card: Record<string, any>;
     customer?: Record<string, any>;
@@ -424,8 +424,8 @@ export interface ThreeDSecureStatus {
     threeDSecureId?: string;
 }
 export interface ThreeDSecureStatusLoadMatch {
-    "3_d_id": string;
     account_id: string;
+    resource_id: string;
 }
 export interface TransactionDetail {
     amounts: Record<string, any>;

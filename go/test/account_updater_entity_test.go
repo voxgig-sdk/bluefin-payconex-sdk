@@ -85,7 +85,7 @@ func account_updaterBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"account_updater01", "account_updater02", "account_updater03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03", "record01", "record02", "record03"},
+		[]any{"account_updater01", "account_updater02", "account_updater03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

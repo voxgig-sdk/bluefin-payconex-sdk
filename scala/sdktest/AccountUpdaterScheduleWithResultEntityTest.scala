@@ -29,11 +29,7 @@ object AccountUpdaterScheduleWithResultEntityTest {
       idmap.put("account_updater_schedule_with_result02", "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT02")
       idmap.put("account_updater_schedule_with_result03", "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       idmap.put("schedule01", "SCHEDULE01")
-      idmap.put("schedule02", "SCHEDULE02")
-      idmap.put("schedule03", "SCHEDULE03")
       val now = System.currentTimeMillis()
 
       // CREATE

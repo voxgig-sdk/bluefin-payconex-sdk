@@ -53,8 +53,8 @@ func TestThreeDSecureAuthEntity(t *testing.T) {
 		threeDSecureAuthRef01Ent := client.ThreeDSecureAuth(nil)
 		threeDSecureAuthRef01Data := core.ToMapAny(vs.GetProp(
 			vs.GetPath(setup.data, []any{"new", "three_d_secure_auth"}), "three_d_secure_auth_ref01"))
-		threeDSecureAuthRef01Data["3_d_id"] = setup.idmap["3_d01"]
 		threeDSecureAuthRef01Data["account_id"] = setup.idmap["account01"]
+		threeDSecureAuthRef01Data["resource_id"] = setup.idmap["resource01"]
 
 		threeDSecureAuthRef01DataResult, err := threeDSecureAuthRef01Ent.Create(threeDSecureAuthRef01Data, nil)
 		if err != nil {
@@ -93,7 +93,7 @@ func three_d_secure_authBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "account02", "account03", "3_d01", "3_d02", "3_d03"},
+		[]any{"three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "resource01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

@@ -55,18 +55,18 @@
 <a href="../sdks/zig.html">Zig</a></details>
 <details><summary>Tools</summary><a href="../tools/go-cli.html">Go CLI</a>
 <a href="../tools/go-mcp.html">Go MCP server</a></details>
-<details><summary>Features</summary><a href="../features/audit.html">Structured audit trail of operations</a>
-<a href="../features/clienttrack.html">Client identity and per-request correlation headers</a>
-<a href="../features/debug.html">Request/response capture ring buffer for debugging</a>
-<a href="../features/idempotency.html">Idempotency keys for safe retries of mutating operations</a>
-<a href="../features/log.html">Structured request and response logging</a>
-<a href="../features/metrics.html">Statistics capture: per-operation counters and latency</a>
-<a href="../features/paging.html">Pagination signals for list operations</a>
-<a href="../features/ratelimit.html">Client-side rate limiting via a token bucket</a>
-<a href="../features/retry.html">Automatic retry of transient failures with exponential backoff</a>
-<a href="../features/telemetry.html">Distributed tracing spans with W3C trace-context propagation</a>
-<a href="../features/test.html">In-memory mock transport for testing without a live server</a>
-<a href="../features/timeout.html">Per-request timeout with transport abort</a></details></nav><main id="content"><div class="page-context"><span class="section-dot" aria-hidden="true"></span>API</div><h1 id="accountupdaterupdate">AccountUpdaterUpdate</h1>
+<details><summary>Features</summary><a href="../features/audit.html">Audit trail</a>
+<a href="../features/clienttrack.html">Client tracking</a>
+<a href="../features/debug.html">Debug capture</a>
+<a href="../features/idempotency.html">Idempotency</a>
+<a href="../features/log.html">Logging</a>
+<a href="../features/metrics.html">Metrics</a>
+<a href="../features/paging.html">Paging</a>
+<a href="../features/ratelimit.html">Rate limiting</a>
+<a href="../features/retry.html">Retry</a>
+<a href="../features/telemetry.html">Telemetry</a>
+<a href="../features/test.html">Test transport</a>
+<a href="../features/timeout.html">Timeout</a></details></nav><main id="content"><div class="page-context"><span class="section-dot" aria-hidden="true"></span>API</div><h1 id="accountupdaterupdate">AccountUpdaterUpdate</h1>
 <h2 id="operations">Operations</h2>
 <p>Every route this entity exposes. Each route links to its own reference on this page.</p>
 <table>
@@ -87,6 +87,40 @@
 </tr>
 </tbody>
 </table>
+<h2 id="examples">Examples</h2>
+<p>One example per SDK, generated from the API model. The argument names are the parameters and fields of this entity, and the values are placeholders. The examples are not compiled or executed.</p>
+<h3 id="golang">Golang</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/go.html#set-up-the-client">Golang setup</a>, then call the operations:</p>
+<pre><code class="language-go">account_updater_update, err := client.AccountUpdaterUpdate(nil).Load(map[string]any{&quot;account_id&quot;: &quot;example&quot;, &quot;id&quot;: &quot;example_id&quot;}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(account_updater_update)
+</code></pre>
+<h3 id="javascript">JavaScript</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/js.html#set-up-the-client">JavaScript setup</a>, then call the operations:</p>
+<pre><code class="language-js">const account_updater_update = await client.AccountUpdaterUpdate().load({ account_id: &quot;example&quot;, id: &quot;example_id&quot; })
+</code></pre>
+<h3 id="lua">Lua</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/lua.html#set-up-the-client">Lua setup</a>, then call the operations:</p>
+<pre><code class="language-lua">local account_updater_update, err = client:AccountUpdaterUpdate():load({ account_id = &quot;example&quot;, id = &quot;example_id&quot; })
+</code></pre>
+<h3 id="php">PHP</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/php.html#set-up-the-client">PHP setup</a>, then call the operations:</p>
+<pre><code class="language-php">$account_updater_update = $client-&gt;AccountUpdaterUpdate()-&gt;load([&quot;account_id&quot; =&gt; &quot;example&quot;, &quot;id&quot; =&gt; &quot;example_id&quot;]);
+</code></pre>
+<h3 id="python">Python</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/py.html#set-up-the-client">Python setup</a>, then call the operations:</p>
+<pre><code class="language-py">account_updater_update = client.AccountUpdaterUpdate().load({&quot;account_id&quot;: &quot;example&quot;, &quot;id&quot;: &quot;example_id&quot;})
+</code></pre>
+<h3 id="ruby">Ruby</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/rb.html#set-up-the-client">Ruby setup</a>, then call the operations:</p>
+<pre><code class="language-rb">account_updater_update = client.AccountUpdaterUpdate.load({ &quot;account_id&quot; =&gt; &quot;example&quot;, &quot;id&quot; =&gt; &quot;example_id&quot; })
+</code></pre>
+<h3 id="typescript">TypeScript</h3>
+<p>Construct <code>client</code> as shown in the <a href="../sdks/ts.html#set-up-the-client">TypeScript setup</a>, then call the operations:</p>
+<pre><code class="language-ts">const account_updater_update = await client.AccountUpdaterUpdate().load({ account_id: &quot;example&quot;, id: &quot;example_id&quot; })
+</code></pre>
 <h2 id="fields">Fields</h2>
 <table>
 <thead>
@@ -240,7 +274,7 @@
 <td><code>[].status</code></td>
 <td><code>enum: valid, contact, contact_closed, no_match, no_change, updated_card, ...</code></td>
 <td>No</td>
-<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | contact_closed | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | no_match | There was no match found for this card | No | | no_change | There was no change found for this card | No | | updated_card | The card number for this record was updated | Yes | | updated_expiry | The card expiry for this record was updated | Yes |</td>
+<td>The status that was returned for a specific update request from the AccountUpdater Service. # Allowed Values | <strong>Status</strong> | <strong>Description</strong> | <strong>Billable</strong> | |----------------|-----------------------------------------------------|:------------:| | valid | The card that was submitted is valid | No | | <code>contact_closed</code> | Contact the customer as the card is no longer valid | Yes | | contact | Contact the customer as the card is no longer valid | Yes | | <code>no_match</code> | There was no match found for this card | No | | <code>no_change</code> | There was no change found for this card | No | | <code>updated_card</code> | The card number for this record was updated | Yes | | <code>updated_expiry</code> | The card expiry for this record was updated | Yes |</td>
 </tr>
 <tr>
 <td><code>[].updateId</code></td>
@@ -296,7 +330,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -375,7 +409,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -454,7 +488,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -533,7 +567,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -617,7 +651,7 @@
 <td><code>errorType</code></td>
 <td><code>enum: invalid_request, not_found, internal_server_error, authorization, authentication</code></td>
 <td>No</td>
-<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | invalid_request | There was a problem with the request | 422 | | not_found | The item you were looking for was not found | 404 | | internal_server_error | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
+<td>The type of error that occurred # Allowed Values | <strong>Error Type</strong> | <strong>Description</strong> | <strong>HTTP Status Code</strong> | |-----------------------|-----------------------------------------------------------------|:--------------------:| | <code>invalid_request</code> | There was a problem with the request | 422 | | <code>not_found</code> | The item you were looking for was not found | 404 | | <code>internal_server_error</code> | Something went wrong on the server | 500 | | authorization | You do not have sufficient privileges to perform this operation | 403 | | authentication | The authorization used was invalid | 401 |</td>
 </tr>
 <tr>
 <td><code>message</code></td>

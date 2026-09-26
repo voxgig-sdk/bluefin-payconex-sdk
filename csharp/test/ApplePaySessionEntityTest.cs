@@ -80,7 +80,7 @@ public class ApplePaySessionEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03" },
+            new List<object?> { "apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

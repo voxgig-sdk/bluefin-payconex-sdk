@@ -1,0 +1,23 @@
+# BasicThreeDSecureAuthFlow
+
+main: kit: flow: BasicThreeDSecureAuthFlow:
+{
+  entity: "three_d_secure_auth",
+  kind: "basic",
+  name: "BasicThreeDSecureAuthFlow",
+  step: [
+    {
+      i: {
+        ref: "three_d_secure_auth_ref01"
+      }
+
+      m: {
+        account_id: "account01",
+        resource_id: "resource01"
+      }
+
+      o: "create"
+    }
+  ],
+  "key$": "BasicThreeDSecureAuthFlow"
+}

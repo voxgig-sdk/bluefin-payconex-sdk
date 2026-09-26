@@ -1,0 +1,394 @@
+# Entity: iframe
+
+main: kit: entity: iframe: {
+
+  alias: field: {}
+
+  fields: {
+    achSettings: {
+      h: "Ach Settings"
+      n: "achSettings"
+      r: false
+      t: "`$OBJECT`"
+    }
+    allowedParentDomains: {
+      h: "Allowed Parent Domains"
+      n: "allowedParentDomains"
+      op: {
+        list: {
+          req: false
+          type: "`$ARRAY`"
+        }
+        update: {
+          req: false
+          type: "`$ARRAY`"
+        }
+      }
+      r: true
+      sh: "Only load the iframe if the parent page's domain matches one of the values."
+      t: "`$ARRAY`"
+    }
+    allowedPaymentMethods: {
+      h: "Allowed Payment Methods"
+      n: "allowedPaymentMethods"
+      op: {
+        list: {
+          req: false
+          type: "`$ARRAY`"
+        }
+        update: {
+          req: false
+          type: "`$ARRAY`"
+        }
+      }
+      r: true
+      t: "`$ARRAY`"
+    }
+    cardSettings: {
+      h: "Card Settings"
+      n: "cardSettings"
+      r: false
+      t: "`$OBJECT`"
+    }
+    clickToPaySettings: {
+      h: "Click To Pay Settings"
+      n: "clickToPaySettings"
+      r: false
+      sh: "Settings for Click to Pay"
+      t: "`$OBJECT`"
+    }
+    currency: {
+      h: "Currency"
+      n: "currency"
+      r: false
+      t: "`$STRING`"
+    }
+    id: {
+      fo: "uuid"
+      h: "Id"
+      n: "id"
+      r: false
+      t: "`$STRING`"
+    }
+    label: {
+      h: "Label"
+      n: "label"
+      op: {
+        list: {
+          req: false
+          type: "`$STRING`"
+        }
+        update: {
+          req: false
+          type: "`$STRING`"
+        }
+      }
+      r: true
+      sh: "A word or short phrase that describes the iframe instance."
+      t: "`$STRING`"
+    }
+    language: {
+      h: "Language"
+      n: "language"
+      r: false
+      sh: "The language to render the payment form in"
+      t: "`$STRING`"
+    }
+    timeout: {
+      h: "Timeout"
+      n: "timeout"
+      r: false
+      sh: "timeout in seconds"
+      t: "`$NUMBER`"
+    }
+  }
+
+  id: {
+    field: "id"
+    name: "id"
+  }
+
+  name: "iframe"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          co: {
+            id: "POST /api/v4/accounts/{accountId}/payment-iframe"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: "120615523104"
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "POST"
+          o: "/api/v4/accounts/{accountId}/payment-iframe"
+          q: {
+            exist: [
+              "account_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+          ]
+          t: {
+            req: {
+              achSettings: "`reqdata.ach_setting`"
+              allowedParentDomains: "`reqdata.allowed_parent_domain`"
+              allowedPaymentMethods: "`reqdata.allowed_payment_method`"
+              cardSettings: "`reqdata.card_setting`"
+              clickToPaySettings: "`reqdata.click_to_pay_setting`"
+              currency: "`reqdata.currency`"
+              label: "`reqdata.label`"
+              language: "`reqdata.language`"
+              timeout: "`reqdata.timeout`"
+            }
+            res: "`body`"
+          }
+        }
+      ]
+    }
+    list: {
+      name: "list"
+      points: [
+        {
+          co: {
+            id: "GET /api/v4/accounts/{accountId}/payment-iframe"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: "120615523104"
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "GET"
+          o: "/api/v4/accounts/{accountId}/payment-iframe"
+          q: {
+            exist: [
+              "account_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+          ]
+          t: {
+            req: "`reqdata`"
+            res: "`body`"
+          }
+        }
+      ]
+    }
+    load: {
+      name: "load"
+      points: [
+        {
+          co: {
+            id: "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: 120615523104
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$STRING`"
+              }
+              {
+                ex: "ifr_d193148ac2624de7b43a191682a8822f"
+                k: "param"
+                n: "iframe_id"
+                or: "iframe_id"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "GET"
+          o: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
+          q: {
+            exist: [
+              "account_id"
+              "iframe_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+              iframeId: "iframe_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "iframe_id"
+            }
+          ]
+          t: {
+            req: "`reqdata`"
+            res: "`body`"
+          }
+        }
+      ]
+    }
+    update: {
+      name: "update"
+      points: [
+        {
+          co: {
+            id: "PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: 120615523104
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$STRING`"
+              }
+              {
+                ex: "ifr_d193148ac2624de7b43a191682a8822f"
+                k: "param"
+                n: "iframe_id"
+                or: "iframe_id"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "PATCH"
+          o: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
+          q: {
+            exist: [
+              "account_id"
+              "iframe_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+              iframeId: "iframe_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "iframe_id"
+            }
+          ]
+          t: {
+            req: {
+              achSettings: "`reqdata.ach_setting`"
+              allowedParentDomains: "`reqdata.allowed_parent_domain`"
+              allowedPaymentMethods: "`reqdata.allowed_payment_method`"
+              cardSettings: "`reqdata.card_setting`"
+              clickToPaySettings: "`reqdata.click_to_pay_setting`"
+              currency: "`reqdata.currency`"
+              label: "`reqdata.label`"
+              language: "`reqdata.language`"
+              timeout: "`reqdata.timeout`"
+            }
+            res: "`body`"
+          }
+        }
+      ]
+    }
+  }
+
+
+  relations: ancestors: [
+    [path("$.main.kit.entity.payment_iframe")]
+  ]
+
+}

@@ -27,7 +27,7 @@ static InitSetup init_basic_setup(const Value& extra) {
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("init01"), Value("init02"), Value("init03"), Value("account01"), Value("account02"), Value("account03")}),
+      vlist({Value("init01"), Value("init02"), Value("init03"), Value("account01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static InitSetup init_basic_setup(const Value& extra) {
 
   InitSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

@@ -19,7 +19,6 @@ import type {
   ListApiKeyScopesEntryListMatch,
 } from '../BluefinPayconexTypes'
 
-// TODO: needs Entity superclass
 class ListApiKeyScopesEntryEntity extends BluefinPayconexEntityBase<ListApiKeyScopesEntry> {
 
   constructor(client: BluefinPayconexSDK, entopts: any) {

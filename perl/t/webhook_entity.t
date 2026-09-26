@@ -130,7 +130,7 @@ sub webhook_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['webhook01', 'webhook02', 'webhook03', 'account01', 'account02', 'account03'],
+    ['webhook01', 'webhook02', 'webhook03', 'account01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

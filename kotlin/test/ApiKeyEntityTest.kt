@@ -173,8 +173,6 @@ class ApiKeyEntityTest {
       idnames.add("api_key02")
       idnames.add("api_key03")
       idnames.add("account01")
-      idnames.add("account02")
-      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +

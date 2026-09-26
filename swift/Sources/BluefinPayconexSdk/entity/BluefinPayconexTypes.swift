@@ -1,7 +1,7 @@
 // Typed models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types are mapped
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types are mapped
 // from the canonical type sentinels. Do not edit by hand.
 //
 // These are DOCUMENTARY: the SDK runtime is dynamic (ops take/return the
@@ -479,8 +479,8 @@ public struct ThreeDSecureAuth {
 
 /// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
 public struct ThreeDSecureAuthCreateData {
-  public var _3DId: String
   public var accountId: String
+  public var resourceId: String
   public var browser: VMap
   public var card: VMap
   public var customer: VMap?
@@ -535,8 +535,8 @@ public struct ThreeDSecureStatus {
 
 /// ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.load.
 public struct ThreeDSecureStatusLoadMatch {
-  public var _3DId: String
   public var accountId: String
+  public var resourceId: String
 }
 
 /// TransactionDetail is the typed data model for the transaction_detail entity.

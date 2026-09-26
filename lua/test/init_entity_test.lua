@@ -68,7 +68,7 @@ function init_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "init01", "init02", "init03", "account01", "account02", "account03" },
+    { "init01", "init02", "init03", "account01" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",

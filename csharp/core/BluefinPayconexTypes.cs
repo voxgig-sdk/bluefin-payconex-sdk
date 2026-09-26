@@ -1,7 +1,7 @@
 // Typed reference models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types come from the
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types come from the
 // canonical type sentinels (source of truth: @voxgig/apidef VALID_CANON). Do
 // not edit by hand.
 //
@@ -483,6 +483,7 @@ public record ThreeDSecureAuth
 public record ThreeDSecureAuthCreateData
 {
     public string account_id { get; init; }
+    public string resource_id { get; init; }
     public Dictionary<string, object?> browser { get; init; }
     public Dictionary<string, object?> card { get; init; }
     public Dictionary<string, object?>? customer { get; init; }
@@ -538,6 +539,7 @@ public record ThreeDSecureStatus
 public record ThreeDSecureStatusLoadMatch
 {
     public string account_id { get; init; }
+    public string resource_id { get; init; }
 }
 
 public record TransactionDetail

@@ -194,7 +194,7 @@ public class DynamicDescriptorEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01", "account02", "account03" },
+            new List<object?> { "dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

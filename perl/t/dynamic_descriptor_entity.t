@@ -130,7 +130,7 @@ sub dynamic_descriptor_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['dynamic_descriptor01', 'dynamic_descriptor02', 'dynamic_descriptor03', 'account01', 'account02', 'account03'],
+    ['dynamic_descriptor01', 'dynamic_descriptor02', 'dynamic_descriptor03', 'account01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

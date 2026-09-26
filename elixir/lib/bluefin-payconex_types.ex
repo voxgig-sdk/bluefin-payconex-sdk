@@ -1,7 +1,7 @@
 # Typed models for the BluefinPayconex SDK.
 #
-# GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-# params (op.<name>.points[].args.params[]). Member types come from the
+# GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+# params (op.<name>.points[].g.params[]). Member types come from the
 # canonical type sentinels. The SDK carries data as string-keyed struct value
 # nodes, so each alias is an open string-keyed map; the @typedoc member lists
 # document the concrete shapes. Do not edit by hand.
@@ -624,8 +624,8 @@ defmodule BluefinPayconex.Types do
   Request payload for ThreeDSecureAuth create.
 
   Members:
-    * `"3_d_id"` — String.t() (required)
     * `"account_id"` — String.t() (required)
+    * `"resource_id"` — String.t() (required)
     * `"browser"` — map() (required)
     * `"card"` — map() (required)
     * `"customer"` — map() (optional)
@@ -692,8 +692,8 @@ defmodule BluefinPayconex.Types do
   Request payload for ThreeDSecureStatus load.
 
   Members:
-    * `"3_d_id"` — String.t() (required)
     * `"account_id"` — String.t() (required)
+    * `"resource_id"` — String.t() (required)
   """
   @type three_d_secure_status_load_match :: %{optional(String.t()) => any()}
 

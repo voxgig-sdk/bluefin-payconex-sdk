@@ -47,8 +47,8 @@ public class ThreeDSecureAuthEntityTest
         var threeDSecureAuthRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
             StructUtils.GetPath(setup.Data, StructUtils.Jt("new", "three_d_secure_auth")),
             "three_d_secure_auth_ref01"));
-        threeDSecureAuthRef01Data!["3_d_id"] = setup.Idmap["3_d01"];
         threeDSecureAuthRef01Data!["account_id"] = setup.Idmap["account01"];
+        threeDSecureAuthRef01Data!["resource_id"] = setup.Idmap["resource01"];
 
         var threeDSecureAuthRef01DataResult = threeDSecureAuthRef01Ent.Create(threeDSecureAuthRef01Data, null);
         threeDSecureAuthRef01Data = Helpers.ToMapAny(threeDSecureAuthRef01DataResult is IEntity ce ? ce.Data() : threeDSecureAuthRef01DataResult);
@@ -81,7 +81,7 @@ public class ThreeDSecureAuthEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "account02", "account03", "3_d01", "3_d02", "3_d03" },
+            new List<object?> { "three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "resource01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

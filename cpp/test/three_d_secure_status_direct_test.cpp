@@ -49,11 +49,11 @@ static void three_d_secure_status_direct_load() {
   auto client = setup.client;
 
   Value params = vmap();
-  setp(params, "3_d_id", Value("direct01"));
-  setp(params, "account_id", Value("direct02"));
+  setp(params, "account_id", Value("direct01"));
+  setp(params, "resource_id", Value("direct02"));
 
   Value result = client->direct(vmap({
-    {"path", Value("api/v4/accounts/{account_id}/3DS/{3_d_id}/status")},
+    {"path", Value("api/v4/accounts/{account_id}/3DS/{resource_id}/status")},
     {"method", Value("GET")},
     {"params", params}
   }));

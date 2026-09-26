@@ -112,7 +112,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03" },
+            new List<object?> { "account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

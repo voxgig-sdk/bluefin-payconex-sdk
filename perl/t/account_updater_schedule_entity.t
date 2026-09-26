@@ -71,7 +71,7 @@ sub account_updater_schedule_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['account_updater_schedule01', 'account_updater_schedule02', 'account_updater_schedule03', 'account01', 'account02', 'account03'],
+    ['account_updater_schedule01', 'account_updater_schedule02', 'account_updater_schedule03', 'account01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

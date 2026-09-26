@@ -17,10 +17,6 @@ import {
 } from '../../utility'
 
 
-// AFTER the imports on purpose: TypeScript hoists `import` above any
-// statement in the emitted CommonJS, so a loader placed above them would
-// run only after every imported module had already been evaluated - and
-// anything reading process.env at module scope would miss these values.
 loadEnvLocal(__dirname + '/../../../.env.local')
 
 
@@ -32,9 +28,6 @@ describe('ThreeDSecureStatusDirect', async () => {
 
   test('direct-exists', async () => {
     const sdk = new BluefinPayconexSDK({
-      // Concrete base: a live construction must satisfy any server
-      // variables a templated base URL declares; overriding base with a
-      // literal (as the direct flow tests do) sidesteps the requirement.
       base: 'http://localhost:8080',
       system: { fetch: async () => ({}) }
     })
@@ -52,15 +45,15 @@ describe('ThreeDSecureStatusDirect', async () => {
     const params: any = {}
     const query: any = {}
     if (setup.live) {
-      params["3_d_id"] = "tds_23d0e53de3c64e94887116da65abc8ce"
       params.account_id = "120615523104"
+      params.resource_id = "tds_23d0e53de3c64e94887116da65abc8ce"
     } else {
-      params["3_d_id"] = 'direct01'
-      params.account_id = 'direct02'
+      params.account_id = 'direct01'
+      params.resource_id = 'direct02'
     }
 
     const result: any = await client.direct({
-      path: 'api/v4/accounts/{account_id}/3DS/{3_d_id}/status',
+      path: 'api/v4/accounts/{account_id}/3DS/{resource_id}/status',
       method: 'GET',
       params,
       query,

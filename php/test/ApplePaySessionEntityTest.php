@@ -66,7 +66,7 @@ function apple_pay_session_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03"] as $k) {
+    foreach (["apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

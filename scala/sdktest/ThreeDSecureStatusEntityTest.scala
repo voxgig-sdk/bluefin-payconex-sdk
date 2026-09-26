@@ -29,11 +29,6 @@ object ThreeDSecureStatusEntityTest {
       idmap.put("three_d_secure_status02", "THREE_D_SECURE_STATUS02")
       idmap.put("three_d_secure_status03", "THREE_D_SECURE_STATUS03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
-      idmap.put("3_d01", "3_D01")
-      idmap.put("3_d02", "3_D02")
-      idmap.put("3_d03", "3_D03")
       val now = System.currentTimeMillis()
 
       // LOAD

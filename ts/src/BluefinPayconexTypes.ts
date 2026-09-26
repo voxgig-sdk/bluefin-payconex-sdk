@@ -1,7 +1,7 @@
 // Typed models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types come from the
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types come from the
 // canonical type sentinels via @voxgig/sdkgen canonToType (source of truth:
 // @voxgig/apidef VALID_CANON). Do not edit by hand.
 
@@ -429,8 +429,8 @@ export interface ThreeDSecureAuth {
 }
 
 export interface ThreeDSecureAuthCreateData {
-  "3_d_id": string
   account_id: string
+  resource_id: string
   browser: Record<string, any>
   card: Record<string, any>
   customer?: Record<string, any>
@@ -481,8 +481,8 @@ export interface ThreeDSecureStatus {
 }
 
 export interface ThreeDSecureStatusLoadMatch {
-  "3_d_id": string
   account_id: string
+  resource_id: string
 }
 
 export interface TransactionDetail {

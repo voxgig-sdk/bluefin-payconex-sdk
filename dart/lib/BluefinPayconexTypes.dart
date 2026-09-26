@@ -1,7 +1,7 @@
 // Typed models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types come from the
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types come from the
 // canonical type sentinels (source of truth: @voxgig/apidef VALID_CANON).
 // Do not edit by hand.
 //
@@ -2644,6 +2644,8 @@ class ThreeDSecureAuth {
 class ThreeDSecureAuthCreateData {
   /// STRING (required at the API)
   String? account_id;
+  /// STRING (required at the API)
+  String? resource_id;
   /// OBJECT (required at the API)
   Map<String, dynamic>? browser;
   /// OBJECT (required at the API)
@@ -2669,6 +2671,7 @@ class ThreeDSecureAuthCreateData {
 
   ThreeDSecureAuthCreateData({
     this.account_id,
+    this.resource_id,
     this.browser,
     this.card,
     this.customer,
@@ -2684,6 +2687,7 @@ class ThreeDSecureAuthCreateData {
 
   factory ThreeDSecureAuthCreateData.fromMap(Map<String, dynamic> m) => ThreeDSecureAuthCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        resource_id: m['resource_id'] is String ? m['resource_id'] : null,
         browser: m['browser'] is Map<String, dynamic> ? m['browser'] : null,
         card: m['card'] is Map<String, dynamic> ? m['card'] : null,
         customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
@@ -2701,6 +2705,9 @@ class ThreeDSecureAuthCreateData {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != resource_id) {
+      m['resource_id'] = resource_id;
     }
     if (null != browser) {
       m['browser'] = browser;
@@ -2973,19 +2980,26 @@ class ThreeDSecureStatus {
 class ThreeDSecureStatusLoadMatch {
   /// STRING (required at the API)
   String? account_id;
+  /// STRING (required at the API)
+  String? resource_id;
 
   ThreeDSecureStatusLoadMatch({
     this.account_id,
+    this.resource_id,
   });
 
   factory ThreeDSecureStatusLoadMatch.fromMap(Map<String, dynamic> m) => ThreeDSecureStatusLoadMatch(
         account_id: m['account_id'] is String ? m['account_id'] : null,
+        resource_id: m['resource_id'] is String ? m['resource_id'] : null,
       );
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
     if (null != account_id) {
       m['account_id'] = account_id;
+    }
+    if (null != resource_id) {
+      m['resource_id'] = resource_id;
     }
     return m;
   }

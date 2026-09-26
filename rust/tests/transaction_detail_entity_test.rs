@@ -124,7 +124,7 @@ fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("transaction_detail01"), Value::str("transaction_detail02"), Value::str("transaction_detail03"), Value::str("account01"), Value::str("account02"), Value::str("account03"), Value::str("payment01"), Value::str("payment02"), Value::str("payment03")]),
+        &ja(vec![Value::str("transaction_detail01"), Value::str("transaction_detail02"), Value::str("transaction_detail03"), Value::str("account01")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![

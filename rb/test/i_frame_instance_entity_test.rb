@@ -66,7 +66,7 @@ def i_frame_instance_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["i_frame_instance01", "i_frame_instance02", "i_frame_instance03", "account01", "account02", "account03", "payment_iframe01", "payment_iframe02", "payment_iframe03"],
+    ["i_frame_instance01", "i_frame_instance02", "i_frame_instance03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",

@@ -95,7 +95,7 @@ sub transaction_detail_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['transaction_detail01', 'transaction_detail02', 'transaction_detail03', 'account01', 'account02', 'account03', 'payment01', 'payment02', 'payment03'],
+    ['transaction_detail01', 'transaction_detail02', 'transaction_detail03', 'account01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

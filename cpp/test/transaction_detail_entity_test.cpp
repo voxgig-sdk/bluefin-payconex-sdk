@@ -27,7 +27,7 @@ static TransactionDetailSetup transaction_detail_basic_setup(const Value& extra)
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("transaction_detail01"), Value("transaction_detail02"), Value("transaction_detail03"), Value("account01"), Value("account02"), Value("account03"), Value("payment01"), Value("payment02"), Value("payment03")}),
+      vlist({Value("transaction_detail01"), Value("transaction_detail02"), Value("transaction_detail03"), Value("account01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -54,7 +54,7 @@ static TransactionDetailSetup transaction_detail_basic_setup(const Value& extra)
 
   TransactionDetailSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

@@ -29,11 +29,6 @@ object TransactionDetailEntityTest {
       idmap.put("transaction_detail02", "TRANSACTION_DETAIL02")
       idmap.put("transaction_detail03", "TRANSACTION_DETAIL03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
-      idmap.put("payment01", "PAYMENT01")
-      idmap.put("payment02", "PAYMENT02")
-      idmap.put("payment03", "PAYMENT03")
       idmap.put("account_id", "ACCOUNT01")
       val now = System.currentTimeMillis()
       val transactionDetailRef01DataRaw = Struct.items(Helpers.toMapAny(

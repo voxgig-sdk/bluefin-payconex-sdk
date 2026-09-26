@@ -44,8 +44,8 @@ BASIC_FLOW: {
   $V{three_d_secure_auth_ref01_ent} = $client->ThreeDSecureAuth(undef);
   $V{three_d_secure_auth_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
     BluefinPayconexHelpers::gpath($setup->{data}, 'new.three_d_secure_auth'), 'three_d_secure_auth_ref01'));
-  $V{three_d_secure_auth_ref01_data}{'3_d_id'} = $setup->{idmap}{'3_d01'};
   $V{three_d_secure_auth_ref01_data}{'account_id'} = $setup->{idmap}{'account01'};
+  $V{three_d_secure_auth_ref01_data}{'resource_id'} = $setup->{idmap}{'resource01'};
 
   $V{three_d_secure_auth_ref01_data_result} = $V{three_d_secure_auth_ref01_ent}->create($V{three_d_secure_auth_ref01_data}, undef);
   $V{three_d_secure_auth_ref01_data} = BluefinPayconexHelpers::to_map(ref($V{three_d_secure_auth_ref01_data_result}) && $V{three_d_secure_auth_ref01_data_result}->can('data_get') ? $V{three_d_secure_auth_ref01_data_result}->data_get : $V{three_d_secure_auth_ref01_data_result});
@@ -72,7 +72,7 @@ sub three_d_secure_auth_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['three_d_secure_auth01', 'three_d_secure_auth02', 'three_d_secure_auth03', 'account01', 'account02', 'account03', '3_d01', '3_d02', '3_d03'],
+    ['three_d_secure_auth01', 'three_d_secure_auth02', 'three_d_secure_auth03', 'account01', 'resource01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

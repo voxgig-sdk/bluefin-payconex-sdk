@@ -66,7 +66,7 @@ function init_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["init01", "init02", "init03", "account01", "account02", "account03"] as $k) {
+    foreach (["init01", "init02", "init03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

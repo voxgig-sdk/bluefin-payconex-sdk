@@ -1,0 +1,22 @@
+# BasicApplePaySessionFlow
+
+main: kit: flow: BasicApplePaySessionFlow:
+{
+  entity: "apple_pay_session",
+  kind: "basic",
+  name: "BasicApplePaySessionFlow",
+  step: [
+    {
+      i: {
+        ref: "apple_pay_session_ref01"
+      }
+
+      m: {
+        account_id: "account01"
+      }
+
+      o: "create"
+    }
+  ],
+  "key$": "BasicApplePaySessionFlow"
+}

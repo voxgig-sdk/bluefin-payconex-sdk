@@ -64,7 +64,7 @@ function payment_iframe_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["payment_iframe01", "payment_iframe02", "payment_iframe03", "account01", "account02", "account03"] as $k) {
+    foreach (["payment_iframe01", "payment_iframe02", "payment_iframe03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

@@ -29,19 +29,15 @@ object ThreeDSecureAuthEntityTest {
       idmap.put("three_d_secure_auth02", "THREE_D_SECURE_AUTH02")
       idmap.put("three_d_secure_auth03", "THREE_D_SECURE_AUTH03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
-      idmap.put("3_d01", "3_D01")
-      idmap.put("3_d02", "3_D02")
-      idmap.put("3_d03", "3_D03")
+      idmap.put("resource01", "RESOURCE01")
       val now = System.currentTimeMillis()
 
       // CREATE
       val threeDSecureAuthRef01Ent = client.threeDSecureAuth(null)
       var threeDSecureAuthRef01Data = Helpers.toMapAny(Struct.getprop(
           Struct.getpath(entityData, "new.three_d_secure_auth"), "three_d_secure_auth_ref01"))
-      threeDSecureAuthRef01Data.put("3_d_id", idmap.get("3_d01"))
       threeDSecureAuthRef01Data.put("account_id", idmap.get("account01"))
+      threeDSecureAuthRef01Data.put("resource_id", idmap.get("resource01"))
       val threeDSecureAuthRef01DataResult = threeDSecureAuthRef01Ent.create(threeDSecureAuthRef01Data, null)
       threeDSecureAuthRef01Data = Helpers.toMapAny(threeDSecureAuthRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("three_d_secure_auth.create.map", threeDSecureAuthRef01Data != null, "expected create result to be a map")

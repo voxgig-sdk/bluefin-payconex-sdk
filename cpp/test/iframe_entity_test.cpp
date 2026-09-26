@@ -27,7 +27,7 @@ static IframeSetup iframe_basic_setup(const Value& extra) {
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("iframe01"), Value("iframe02"), Value("iframe03"), Value("account01"), Value("account02"), Value("account03"), Value("payment_iframe01"), Value("payment_iframe02"), Value("payment_iframe03")}),
+      vlist({Value("iframe01"), Value("iframe02"), Value("iframe03"), Value("payment_iframe01"), Value("payment_iframe02"), Value("payment_iframe03"), Value("account01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -54,7 +54,7 @@ static IframeSetup iframe_basic_setup(const Value& extra) {
 
   IframeSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

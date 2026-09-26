@@ -98,7 +98,7 @@ sub account_updater_subscription_with_result_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['account_updater_subscription_with_result01', 'account_updater_subscription_with_result02', 'account_updater_subscription_with_result03', 'account01', 'account02', 'account03', 'subscription01', 'subscription02', 'subscription03'],
+    ['account_updater_subscription_with_result01', 'account_updater_subscription_with_result02', 'account_updater_subscription_with_result03', 'account01', 'subscription01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

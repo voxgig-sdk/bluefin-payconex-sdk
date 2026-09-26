@@ -2,8 +2,8 @@ package voxgig.bluefinpayconexsdk.core
 
 // Typed reference models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types come from the
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types come from the
 // canonical type sentinels (source of truth: @voxgig/apidef VALID_CANON). Do
 // not edit by hand.
 //
@@ -108,7 +108,7 @@ object BluefinPayconexTypes {
 
   data class ThreeDSecureAuth(val browser: Map<String, Any?>?, val card: Map<String, Any?>?, val customer: Map<String, Any?>?, val form: Any?, val purchase: Map<String, Any?>?, val responseCode: String?, val responseMessage: String?, val shipping: Map<String, Any?>?, val threeDSecureChallengeIndicator: String?, val trace: Map<String, Any?>?, val transactionID: String?)
 
-  data class ThreeDSecureAuthCreateData(val account_id: String?, val browser: Map<String, Any?>?, val card: Map<String, Any?>?, val customer: Map<String, Any?>?, val form: Any?, val purchase: Map<String, Any?>?, val responseCode: String?, val responseMessage: String?, val shipping: Map<String, Any?>?, val threeDSecureChallengeIndicator: String?, val trace: Map<String, Any?>?, val transactionID: String?)
+  data class ThreeDSecureAuthCreateData(val account_id: String?, val resource_id: String?, val browser: Map<String, Any?>?, val card: Map<String, Any?>?, val customer: Map<String, Any?>?, val form: Any?, val purchase: Map<String, Any?>?, val responseCode: String?, val responseMessage: String?, val shipping: Map<String, Any?>?, val threeDSecureChallengeIndicator: String?, val trace: Map<String, Any?>?, val transactionID: String?)
 
   data class ThreeDSecureBrowserInit(val acsResultUrl: String?, val acsUrl: String?, val cvv: String?, val expiry: String?, val pan: String?, val paymentDetailsReference: String?, val serverTransactionID: String?, val status: String?, val threeDSecureData: String?, val threeDSecureId: String?)
 
@@ -116,7 +116,7 @@ object BluefinPayconexTypes {
 
   data class ThreeDSecureStatus(val error: Map<String, Any?>?, val info: Map<String, Any?>?, val serverTransactionID: String?, val status: String?, val threeDSecure: Map<String, Any?>?, val threeDSecureId: String?)
 
-  data class ThreeDSecureStatusLoadMatch(val account_id: String?)
+  data class ThreeDSecureStatusLoadMatch(val account_id: String?, val resource_id: String?)
 
   data class TransactionDetail(val amounts: Map<String, Any?>?, val auth: Map<String, Any?>?, val card: Map<String, Any?>?, val customer: Map<String, Any?>?, val description: String?, val id: String?, val items: List<Any?>?, val level2: Map<String, Any?>?, val level3: Map<String, Any?>?, val overrides: Map<String, Any?>?, val shippingAddress: Map<String, Any?>?, val status: String?, val timestamp: String?, val trace: Map<String, Any?>?)
 

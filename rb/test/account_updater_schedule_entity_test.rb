@@ -58,7 +58,7 @@ def account_updater_schedule_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["account_updater_schedule01", "account_updater_schedule02", "account_updater_schedule03", "account01", "account02", "account03"],
+    ["account_updater_schedule01", "account_updater_schedule02", "account_updater_schedule03", "account01"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",

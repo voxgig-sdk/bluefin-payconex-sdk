@@ -80,7 +80,7 @@ public class ThreeDSecureBrowserInitEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01", "account02", "account03" },
+            new List<object?> { "three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

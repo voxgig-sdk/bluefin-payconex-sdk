@@ -240,44 +240,9 @@ func MakeConfig() map[string]any {
 						"name": "remove",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "record_id",
-											"orig": "record_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "subscription_id",
-											"orig": "subscription_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"account": "account_id",
-										"recordId": "record_id",
-										"subscriptionId": "subscription_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -307,17 +272,6 @@ func MakeConfig() map[string]any {
 										"var": "record_id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"record_id",
-										"subscription_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -329,37 +283,57 @@ func MakeConfig() map[string]any {
 									"records",
 									"{record_id}",
 								},
-							},
-							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "subscription_id",
-											"orig": "subscription_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
-								"kind": "http",
-								"method": "DELETE",
-								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
+										"recordId": "record_id",
 										"subscriptionId": "subscription_id",
 									},
 								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "record_id",
+											"orig": "record_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "subscription_id",
+											"orig": "subscription_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"record_id",
+										"subscription_id",
+									},
+								},
+							},
+							map[string]any{
+								"kind": "http",
+								"method": "DELETE",
+								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -383,16 +357,6 @@ func MakeConfig() map[string]any {
 										"var": "subscription_id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"subscription_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -402,57 +366,83 @@ func MakeConfig() map[string]any {
 									"subscriptions",
 									"{subscription_id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"account": "account_id",
+										"subscriptionId": "subscription_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "subscription_id",
+											"orig": "subscription_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"subscription_id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-							"subscription",
-						},
-						[]any{
-							"account",
-							"subscription",
-							"record",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"account_updater_schedule": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "enabled",
-						"short": "Whether the schedule is enabled or disabled",
+						"title": "Enabled",
 						"type": "`$BOOLEAN`",
+						"short": "Whether the schedule is enabled or disabled",
 					},
 					map[string]any{
-						"format": "date",
 						"name": "periodDate",
-						"short": "The date that should be used for calculating when a token should be sent to card_sync",
+						"title": "Period Date",
 						"type": "`$STRING`",
+						"short": "The date that should be used for calculating when a token should be sent to card_sync",
+						"format": "date",
 					},
 					map[string]any{
 						"name": "periodId",
+						"title": "Period Id",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "How often a specified action should happen.",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "responseFormat",
-						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+						"title": "Response Format",
 						"type": "`$STRING`",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 					},
 					map[string]any{
 						"name": "tokens",
-						"req": true,
+						"title": "Tokens",
 						"type": "`$ARRAY`",
-						"union": map[string]any{
-							"branches": 2,
-							"count": 1,
-							"depth": 3,
-						},
+						"req": true,
 					},
 				},
 				"name": "account_updater_schedule",
@@ -462,26 +452,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -505,9 +478,18 @@ func MakeConfig() map[string]any {
 										"lit": "subscribe",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"payconex",
+									"subscribe",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
 									},
 								},
 								"transform": map[string]any{
@@ -520,43 +502,51 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"payconex",
-									"subscribe",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"account_updater_schedule_with_result": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "cards",
-						"req": true,
+						"title": "Cards",
 						"type": "`$ARRAY`",
+						"req": true,
 					},
 					map[string]any{
-						"format": "date-time",
 						"name": "createdAt",
+						"title": "Created At",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "When this record was created",
-						"type": "`$STRING`",
+						"format": "date-time",
 					},
 					map[string]any{
 						"name": "enabled",
+						"title": "Enabled",
+						"type": "`$BOOLEAN`",
 						"op": map[string]any{
 							"list": map[string]any{
 								"req": true,
@@ -564,70 +554,74 @@ func MakeConfig() map[string]any {
 							},
 						},
 						"short": "Whether the schedule is enabled or disabled",
-						"type": "`$BOOLEAN`",
 					},
 					map[string]any{
 						"name": "expiry",
-						"short": "The card expiration of the record",
+						"title": "Expiry",
 						"type": "`$STRING`",
+						"short": "The card expiration of the record",
 					},
 					map[string]any{
-						"format": "uuid",
 						"name": "id",
-						"readOnly": true,
+						"title": "Id",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "The ID of this record",
-						"type": "`$STRING`",
+						"readOnly": true,
+						"format": "uuid",
 					},
 					map[string]any{
 						"name": "mostRecentUpdate",
+						"title": "Most Recent Update",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
-						"format": "date",
 						"name": "periodDate",
-						"short": "The date that should be used for calculating when a token should be sent to card_sync",
+						"title": "Period Date",
 						"type": "`$STRING`",
+						"short": "The date that should be used for calculating when a token should be sent to card_sync",
+						"format": "date",
 					},
 					map[string]any{
 						"name": "periodId",
+						"title": "Period Id",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "How often a specified action should happen.",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "responseFormat",
-						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+						"title": "Response Format",
 						"type": "`$STRING`",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 					},
 					map[string]any{
 						"name": "token",
+						"title": "Token",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "The token that can be used to fetch the real PAN to be updated",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "tokens",
-						"req": true,
+						"title": "Tokens",
 						"type": "`$ARRAY`",
-						"union": map[string]any{
-							"branches": 2,
-							"count": 1,
-							"depth": 3,
-						},
+						"req": true,
 					},
 					map[string]any{
 						"name": "type",
+						"title": "Type",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-						"type": "`$STRING`",
 					},
 					map[string]any{
-						"format": "date-time",
 						"name": "updatedAt",
+						"title": "Updated At",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "When this record was updated",
-						"type": "`$STRING`",
+						"format": "date-time",
 					},
 				},
 				"id": map[string]any{
@@ -641,26 +635,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -684,9 +661,18 @@ func MakeConfig() map[string]any {
 										"lit": "subscribe",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"pan",
+									"subscribe",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
 									},
 								},
 								"transform": map[string]any{
@@ -699,37 +685,28 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"pan",
-									"subscribe",
-								},
-							},
-							map[string]any{
 								"args": map[string]any{
 									"params": []any{
 										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
 											"name": "account_id",
 											"orig": "account_id",
-											"reqd": true,
 											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
 										},
 									},
 								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
+								},
+							},
+							map[string]any{
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -753,9 +730,18 @@ func MakeConfig() map[string]any {
 										"lit": "subscribe",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"shieldconex",
+									"subscribe",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
 									},
 								},
 								"transform": map[string]any{
@@ -768,14 +754,22 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"shieldconex",
-									"subscribe",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -785,35 +779,9 @@ func MakeConfig() map[string]any {
 						"name": "list",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "css_42ffe2fd59e74d719970f1c966430323",
-											"kind": "param",
-											"name": "schedule_id",
-											"orig": "schedule_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"account": "account_id",
-										"scheduleId": "schedule_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -840,16 +808,6 @@ func MakeConfig() map[string]any {
 										"lit": "results",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"schedule_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body.records`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -860,70 +818,107 @@ func MakeConfig() map[string]any {
 									"{schedule_id}",
 									"results",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"account": "account_id",
+										"scheduleId": "schedule_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body.records`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "schedule_id",
+											"orig": "schedule_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "css_42ffe2fd59e74d719970f1c966430323",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"schedule_id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-						[]any{
-							"account",
-							"schedule",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"account_updater_subscription_with_result": map[string]any{
 				"fields": []any{
 					map[string]any{
-						"format": "date-time",
 						"name": "createdAt",
-						"short": "When this schedule was created",
+						"title": "Created At",
 						"type": "`$STRING`",
+						"short": "When this schedule was created",
+						"format": "date-time",
 					},
 					map[string]any{
 						"name": "enabled",
-						"short": "Whether this schedule is enabled or not",
+						"title": "Enabled",
 						"type": "`$BOOLEAN`",
+						"short": "Whether this schedule is enabled or not",
 					},
 					map[string]any{
 						"name": "id",
-						"short": "The ID of the schedule",
+						"title": "Id",
 						"type": "`$STRING`",
+						"short": "The ID of the schedule",
 					},
 					map[string]any{
-						"format": "date",
 						"name": "periodDate",
-						"short": "The date that should be used to calculate when a schedule should run",
+						"title": "Period Date",
 						"type": "`$STRING`",
+						"short": "The date that should be used to calculate when a schedule should run",
+						"format": "date",
 					},
 					map[string]any{
 						"name": "periodId",
-						"short": "How often a specified action should happen.",
+						"title": "Period Id",
 						"type": "`$STRING`",
+						"short": "How often a specified action should happen.",
 					},
 					map[string]any{
 						"name": "records",
+						"title": "Records",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "responseFormat",
-						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+						"title": "Response Format",
 						"type": "`$STRING`",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 					},
 					map[string]any{
 						"name": "templateRef",
-						"short": "The ShieldConex template reference",
+						"title": "Template Ref",
 						"type": "`$STRING`",
+						"short": "The ShieldConex template reference",
 					},
 					map[string]any{
-						"format": "date-time",
 						"name": "updatedAt",
-						"short": "When this record was last updated",
+						"title": "Updated At",
 						"type": "`$STRING`",
+						"short": "When this record was last updated",
+						"format": "date-time",
 					},
 				},
 				"id": map[string]any{
@@ -937,35 +932,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "css_42ffe2fd59e74d719970f1c966430323",
-											"kind": "param",
-											"name": "subscription_id",
-											"orig": "subscription_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"account": "account_id",
-										"subscriptionId": "subscription_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -992,16 +961,6 @@ func MakeConfig() map[string]any {
 										"lit": "pan",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"subscription_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -1012,37 +971,47 @@ func MakeConfig() map[string]any {
 									"{subscription_id}",
 									"pan",
 								},
-							},
-							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "css_42ffe2fd59e74d719970f1c966430323",
-											"kind": "param",
-											"name": "subscription_id",
-											"orig": "subscription_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
-								"kind": "http",
-								"method": "POST",
-								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
 									},
 								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "subscription_id",
+											"orig": "subscription_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "css_42ffe2fd59e74d719970f1c966430323",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"subscription_id",
+									},
+								},
+							},
+							map[string]any{
+								"kind": "http",
+								"method": "POST",
+								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1069,16 +1038,6 @@ func MakeConfig() map[string]any {
 										"lit": "payconex",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"subscription_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -1089,37 +1048,47 @@ func MakeConfig() map[string]any {
 									"{subscription_id}",
 									"payconex",
 								},
-							},
-							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "css_42ffe2fd59e74d719970f1c966430323",
-											"kind": "param",
-											"name": "subscription_id",
-											"orig": "subscription_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
-								"kind": "http",
-								"method": "POST",
-								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
 								"rename": map[string]any{
 									"param": map[string]any{
 										"account": "account_id",
 										"subscriptionId": "subscription_id",
 									},
 								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "subscription_id",
+											"orig": "subscription_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "css_42ffe2fd59e74d719970f1c966430323",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"subscription_id",
+									},
+								},
+							},
+							map[string]any{
+								"kind": "http",
+								"method": "POST",
+								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1146,16 +1115,6 @@ func MakeConfig() map[string]any {
 										"lit": "shieldconex",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"subscription_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -1166,6 +1125,42 @@ func MakeConfig() map[string]any {
 									"{subscription_id}",
 									"shieldconex",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"account": "account_id",
+										"subscriptionId": "subscription_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "subscription_id",
+											"orig": "subscription_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "css_42ffe2fd59e74d719970f1c966430323",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"subscription_id",
+									},
+								},
 							},
 						},
 					},
@@ -1174,35 +1169,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "css_42ffe2fd59e74d719970f1c966430323",
-											"kind": "param",
-											"name": "subscription_id",
-											"orig": "subscription_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"account": "account_id",
-										"subscriptionId": "subscription_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1225,16 +1194,6 @@ func MakeConfig() map[string]any {
 									map[string]any{
 										"var": "subscription_id",
 									},
-								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"subscription_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
 								},
 								"parts": []any{
 									"api",
@@ -1245,6 +1204,42 @@ func MakeConfig() map[string]any {
 									"subscriptions",
 									"{subscription_id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"account": "account_id",
+										"subscriptionId": "subscription_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "subscription_id",
+											"orig": "subscription_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "css_42ffe2fd59e74d719970f1c966430323",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"subscription_id",
+									},
+								},
 							},
 						},
 					},
@@ -1253,35 +1248,9 @@ func MakeConfig() map[string]any {
 						"name": "update",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "css_42ffe2fd59e74d719970f1c966430323",
-											"kind": "param",
-											"name": "subscription_id",
-											"orig": "subscription_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"account": "account_id",
-										"subscriptionId": "subscription_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1305,10 +1274,19 @@ func MakeConfig() map[string]any {
 										"var": "subscription_id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"subscription_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"account-updater",
+									"subscriptions",
+									"{subscription_id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"account": "account_id",
+										"subscriptionId": "subscription_id",
 									},
 								},
 								"transform": map[string]any{
@@ -1320,85 +1298,108 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"account-updater",
-									"subscriptions",
-									"{subscription_id}",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "subscription_id",
+											"orig": "subscription_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "css_42ffe2fd59e74d719970f1c966430323",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"subscription_id",
+									},
 								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-							"subscription",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"account_updater_update": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "accountUpdaterScheduleRecordId",
-						"short": "The Account Updater Schedule record associated with this update",
+						"title": "Account Updater Schedule Record Id",
 						"type": "`$STRING`",
+						"short": "The Account Updater Schedule record associated with this update",
 					},
 					map[string]any{
 						"name": "format",
-						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+						"title": "Format",
 						"type": "`$STRING`",
+						"short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
 					},
 					map[string]any{
 						"name": "id",
-						"short": "The ID of this specific update",
+						"title": "Id",
 						"type": "`$STRING`",
+						"short": "The ID of this specific update",
 					},
 					map[string]any{
 						"name": "newExpiry",
-						"short": "The new expiry that was fetched from the Account Updater",
+						"title": "New Expiry",
 						"type": "`$STRING`",
+						"short": "The new expiry that was fetched from the Account Updater",
 					},
 					map[string]any{
 						"name": "newToken",
-						"short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
+						"title": "New Token",
 						"type": "`$STRING`",
+						"short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
 					},
 					map[string]any{
 						"name": "oldExpiry",
-						"short": "The old expiry from before the update happened",
+						"title": "Old Expiry",
 						"type": "`$STRING`",
+						"short": "The old expiry from before the update happened",
 					},
 					map[string]any{
 						"name": "oldToken",
-						"short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
+						"title": "Old Token",
 						"type": "`$STRING`",
+						"short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
 					},
 					map[string]any{
 						"name": "recurringSchedules",
-						"short": "The list of PayConex recurring schedules associated with this update",
+						"title": "Recurring Schedules",
 						"type": "`$ARRAY`",
+						"short": "The list of PayConex recurring schedules associated with this update",
 					},
 					map[string]any{
 						"name": "status",
-						"short": "The status that was returned for a specific update request from the AccountUpdater Service.",
+						"title": "Status",
 						"type": "`$STRING`",
+						"short": "The status that was returned for a specific update request from the AccountUpdater Service.",
 					},
 					map[string]any{
 						"name": "updateId",
-						"short": "The ID linking updates together",
+						"title": "Update Id",
 						"type": "`$STRING`",
+						"short": "The ID linking updates together",
 					},
 					map[string]any{
-						"format": "date-time",
 						"name": "updatedAt",
-						"short": "The time that the record was updated at",
+						"title": "Updated At",
 						"type": "`$STRING`",
+						"short": "The time that the record was updated at",
+						"format": "date-time",
 					},
 				},
 				"id": map[string]any{
@@ -1412,35 +1413,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "id",
-											"orig": "update_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"account": "account_id",
-										"updateId": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1464,16 +1439,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -1483,47 +1448,86 @@ func MakeConfig() map[string]any {
 									"updates",
 									"{id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"account": "account_id",
+										"updateId": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "update_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"api_key": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "accounts",
+						"title": "Accounts",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "enabled",
-						"short": "Indicates if the key is enabled.",
+						"title": "Enabled",
 						"type": "`$BOOLEAN`",
+						"short": "Indicates if the key is enabled.",
 					},
 					map[string]any{
-						"format": "date-time",
 						"name": "expiresAt",
-						"short": "Timestamp at which point this API Key will expire.",
+						"title": "Expires At",
 						"type": "`$STRING`",
+						"short": "Timestamp at which point this API Key will expire.",
+						"format": "date-time",
 					},
 					map[string]any{
 						"name": "expiresIn",
-						"short": "How long this key should live for.",
+						"title": "Expires In",
 						"type": "`$STRING`",
+						"short": "How long this key should live for.",
 					},
 					map[string]any{
 						"name": "id",
-						"short": "The ID of this APIKey",
+						"title": "Id",
 						"type": "`$STRING`",
+						"short": "The ID of this APIKey",
 					},
 					map[string]any{
 						"name": "label",
+						"title": "Label",
+						"type": "`$STRING`",
 						"op": map[string]any{
 							"create": map[string]any{
 								"req": true,
@@ -1531,26 +1535,28 @@ func MakeConfig() map[string]any {
 							},
 						},
 						"short": "A word or short phrase that describes an API Key.",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "methods",
+						"title": "Methods",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "scopes",
+						"title": "Scopes",
+						"type": "`$ARRAY`",
 						"op": map[string]any{
 							"create": map[string]any{
 								"req": true,
 								"type": "`$ARRAY`",
 							},
 						},
-						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "secret",
-						"short": "Secret Key.",
+						"title": "Secret",
 						"type": "`$STRING`",
+						"short": "Secret Key.",
 					},
 				},
 				"id": map[string]any{
@@ -1564,26 +1570,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/api-keys",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1601,9 +1590,16 @@ func MakeConfig() map[string]any {
 										"lit": "api-keys",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
 									},
 								},
 								"transform": map[string]any{
@@ -1618,12 +1614,22 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -1633,49 +1639,9 @@ func MakeConfig() map[string]any {
 						"name": "list",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-									"query": []any{
-										map[string]any{
-											"example": 25,
-											"kind": "query",
-											"name": "limit",
-											"orig": "limit",
-											"type": "`$INTEGER`",
-										},
-										map[string]any{
-											"example": 5,
-											"kind": "query",
-											"name": "page",
-											"orig": "page",
-											"type": "`$INTEGER`",
-										},
-										map[string]any{
-											"example": "words to search",
-											"kind": "query",
-											"name": "query",
-											"orig": "query",
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/api-keys",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1691,6 +1657,57 @@ func MakeConfig() map[string]any {
 									},
 									map[string]any{
 										"lit": "api-keys",
+									},
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+									},
+									"query": []any{
+										map[string]any{
+											"name": "limit",
+											"orig": "limit",
+											"type": "`$INTEGER`",
+											"kind": "query",
+											"example": 25,
+										},
+										map[string]any{
+											"name": "page",
+											"orig": "page",
+											"type": "`$INTEGER`",
+											"kind": "query",
+											"example": 5,
+										},
+										map[string]any{
+											"name": "query",
+											"orig": "query",
+											"type": "`$STRING`",
+											"kind": "query",
+											"example": "words to search",
+										},
 									},
 								},
 								"select": map[string]any{
@@ -1701,17 +1718,6 @@ func MakeConfig() map[string]any {
 										"query",
 									},
 								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
-								},
 							},
 						},
 					},
@@ -1720,35 +1726,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "api_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "id",
-											"orig": "resource_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"resourceId": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1769,16 +1749,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -1786,6 +1756,42 @@ func MakeConfig() map[string]any {
 									"{account_id}",
 									"api-keys",
 									"{id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"resourceId": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "resource_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "api_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
 								},
 							},
 						},
@@ -1795,35 +1801,9 @@ func MakeConfig() map[string]any {
 						"name": "remove",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "api_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "id",
-											"orig": "resource_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"resourceId": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1843,16 +1823,6 @@ func MakeConfig() map[string]any {
 									map[string]any{
 										"var": "id",
 									},
-								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
 								},
 								"parts": []any{
 									"api",
@@ -1862,6 +1832,42 @@ func MakeConfig() map[string]any {
 									"api-keys",
 									"{id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"resourceId": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "resource_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "api_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
+								},
 							},
 						},
 					},
@@ -1870,35 +1876,9 @@ func MakeConfig() map[string]any {
 						"name": "update",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "api_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "id",
-											"orig": "resource_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"resourceId": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -1919,10 +1899,18 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"api-keys",
+									"{id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"resourceId": "id",
 									},
 								},
 								"transform": map[string]any{
@@ -1937,55 +1925,73 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"api-keys",
-									"{id}",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "resource_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "api_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
 								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"apple_pay_merchant_detail": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "domains",
+						"title": "Domains",
+						"type": "`$ARRAY`",
 						"req": true,
 						"short": "The list of domains registered with ApplePay",
-						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "merchantUrl",
+						"title": "Merchant Url",
+						"type": "`$STRING`",
+						"req": true,
 						"op": map[string]any{
 							"create": map[string]any{
 								"type": "`$STRING`",
 							},
 						},
-						"req": true,
 						"short": "The Merchant URL",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "partnerMerchantName",
-						"short": "The display name of the merchant",
+						"title": "Partner Merchant Name",
 						"type": "`$STRING`",
+						"short": "The display name of the merchant",
 					},
 					map[string]any{
 						"name": "payconexAccountId",
+						"title": "Payconex Account Id",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "The Account ID of the account that made the request",
-						"type": "`$STRING`",
 					},
 				},
 				"name": "apple_pay_merchant_detail",
@@ -1995,25 +2001,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$INTEGER`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2034,15 +2024,6 @@ func MakeConfig() map[string]any {
 										"lit": "enrollment",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -2050,6 +2031,31 @@ func MakeConfig() map[string]any {
 									"{account_id}",
 									"applePay",
 									"enrollment",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$INTEGER`",
+											"kind": "param",
+											"reqd": true,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -2059,25 +2065,9 @@ func MakeConfig() map[string]any {
 						"name": "list",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$INTEGER`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2098,15 +2088,6 @@ func MakeConfig() map[string]any {
 										"lit": "enrollment",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body.domains`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -2115,80 +2096,113 @@ func MakeConfig() map[string]any {
 									"applePay",
 									"enrollment",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body.domains`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$INTEGER`",
+											"kind": "param",
+											"reqd": true,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"apple_pay_session": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "displayName",
-						"short": "The name that will be printed on the button",
+						"title": "Display Name",
 						"type": "`$STRING`",
+						"short": "The name that will be printed on the button",
 					},
 					map[string]any{
 						"name": "display_name",
-						"short": "The name to be displayed on the payment sheet",
+						"title": "Display Name",
 						"type": "`$STRING`",
+						"short": "The name to be displayed on the payment sheet",
 					},
 					map[string]any{
 						"name": "domainName",
-						"short": "The domain that requested the payment session",
+						"title": "Domain Name",
 						"type": "`$STRING`",
+						"short": "The domain that requested the payment session",
 					},
 					map[string]any{
 						"name": "epochTimestamp",
-						"short": "The timestamp for when the session was requested",
+						"title": "Epoch Timestamp",
 						"type": "`$INTEGER`",
+						"short": "The timestamp for when the session was requested",
 					},
 					map[string]any{
 						"name": "expiresAt",
-						"short": "When the session expires",
+						"title": "Expires At",
 						"type": "`$INTEGER`",
+						"short": "When the session expires",
 					},
 					map[string]any{
 						"name": "merchantIdentifier",
-						"short": "The Base64 representation of the merhchant identifier",
+						"title": "Merchant Identifier",
 						"type": "`$STRING`",
+						"short": "The Base64 representation of the merhchant identifier",
 					},
 					map[string]any{
 						"name": "merchantSessionIdentifier",
-						"short": "The identifier for the current session",
+						"title": "Merchant Session Identifier",
 						"type": "`$STRING`",
+						"short": "The identifier for the current session",
 					},
 					map[string]any{
 						"name": "nonce",
-						"short": "A unique nonce",
+						"title": "Nonce",
 						"type": "`$INTEGER`",
+						"short": "A unique nonce",
 					},
 					map[string]any{
 						"name": "operationalAnalyticsIdentifier",
-						"short": "Identifier for Apple Analytics",
+						"title": "Operational Analytics Identifier",
 						"type": "`$STRING`",
+						"short": "Identifier for Apple Analytics",
 					},
 					map[string]any{
 						"name": "referrer",
+						"title": "Referrer",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "The domain that the button will be loaded on",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "retries",
-						"short": "The number of retries",
+						"title": "Retries",
 						"type": "`$INTEGER`",
+						"short": "The number of retries",
 					},
 					map[string]any{
 						"name": "signature",
-						"short": "The signature returned by Apple",
+						"title": "Signature",
 						"type": "`$STRING`",
+						"short": "The signature returned by Apple",
 					},
 				},
 				"name": "apple_pay_session",
@@ -2198,25 +2212,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$INTEGER`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/applePay/session",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2237,15 +2235,6 @@ func MakeConfig() map[string]any {
 										"lit": "session",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -2254,43 +2243,69 @@ func MakeConfig() map[string]any {
 									"applePay",
 									"session",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$INTEGER`",
+											"kind": "param",
+											"reqd": true,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"dynamic_descriptor": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "city",
-						"short": "City for the dynamic descriptor",
+						"title": "City",
 						"type": "`$STRING`",
+						"short": "City for the dynamic descriptor",
 					},
 					map[string]any{
 						"name": "descriptor",
-						"short": "Descriptor content",
+						"title": "Descriptor",
 						"type": "`$STRING`",
+						"short": "Descriptor content",
 					},
 					map[string]any{
 						"name": "id",
-						"readOnly": true,
-						"short": "The Alphanumeric ID of the dynamic descriptor",
+						"title": "Id",
 						"type": "`$STRING`",
+						"short": "The Alphanumeric ID of the dynamic descriptor",
+						"readOnly": true,
 					},
 					map[string]any{
 						"name": "name",
-						"short": "Name of the dynamic descriptor",
+						"title": "Name",
 						"type": "`$STRING`",
+						"short": "Name of the dynamic descriptor",
 					},
 					map[string]any{
 						"name": "state",
+						"title": "State",
 						"type": "`$STRING`",
 					},
 				},
@@ -2305,26 +2320,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2342,21 +2340,38 @@ func MakeConfig() map[string]any {
 										"lit": "dynamic_descriptors",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
 									"accounts",
 									"{account_id}",
 									"dynamic_descriptors",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -2366,49 +2381,9 @@ func MakeConfig() map[string]any {
 						"name": "list",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-									"query": []any{
-										map[string]any{
-											"example": 25,
-											"kind": "query",
-											"name": "limit",
-											"orig": "limit",
-											"type": "`$INTEGER`",
-										},
-										map[string]any{
-											"example": 5,
-											"kind": "query",
-											"name": "page",
-											"orig": "page",
-											"type": "`$INTEGER`",
-										},
-										map[string]any{
-											"example": "words to search",
-											"kind": "query",
-											"name": "query",
-											"orig": "query",
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2424,6 +2399,57 @@ func MakeConfig() map[string]any {
 									},
 									map[string]any{
 										"lit": "dynamic_descriptors",
+									},
+								},
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"dynamic_descriptors",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+									},
+									"query": []any{
+										map[string]any{
+											"name": "limit",
+											"orig": "limit",
+											"type": "`$INTEGER`",
+											"kind": "query",
+											"example": 25,
+										},
+										map[string]any{
+											"name": "page",
+											"orig": "page",
+											"type": "`$INTEGER`",
+											"kind": "query",
+											"example": 5,
+										},
+										map[string]any{
+											"name": "query",
+											"orig": "query",
+											"type": "`$STRING`",
+											"kind": "query",
+											"example": "words to search",
+										},
 									},
 								},
 								"select": map[string]any{
@@ -2434,17 +2460,6 @@ func MakeConfig() map[string]any {
 										"query",
 									},
 								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"dynamic_descriptors",
-								},
 							},
 						},
 					},
@@ -2453,34 +2468,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
-											"kind": "param",
-											"name": "id",
-											"orig": "id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2501,16 +2491,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -2518,6 +2498,41 @@ func MakeConfig() map[string]any {
 									"{account_id}",
 									"dynamic_descriptors",
 									"{id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
 								},
 							},
 						},
@@ -2527,34 +2542,9 @@ func MakeConfig() map[string]any {
 						"name": "remove",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
-											"kind": "param",
-											"name": "id",
-											"orig": "id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2575,16 +2565,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -2592,6 +2572,41 @@ func MakeConfig() map[string]any {
 									"{account_id}",
 									"dynamic_descriptors",
 									"{id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
 								},
 							},
 						},
@@ -2601,34 +2616,9 @@ func MakeConfig() map[string]any {
 						"name": "update",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 180000027666,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
-											"kind": "param",
-											"name": "id",
-											"orig": "id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2649,16 +2639,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -2667,60 +2647,100 @@ func MakeConfig() map[string]any {
 									"dynamic_descriptors",
 									"{id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 180000027666,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"i_frame_create_instance": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "amount",
-						"short": "The amount that the payment iFrame is for",
+						"title": "Amount",
 						"type": "`$STRING`",
+						"short": "The amount that the payment iFrame is for",
 					},
 					map[string]any{
 						"name": "currency",
+						"title": "Currency",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "customer",
+						"title": "Customer",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "initializeTransaction",
-						"short": "Make a tranaction init in the background",
+						"title": "Initialize Transaction",
 						"type": "`$BOOLEAN`",
+						"short": "Make a tranaction init in the background",
 					},
 					map[string]any{
 						"name": "label",
+						"title": "Label",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "A word or short phrase that describes the iframe instance.",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "language",
+						"title": "Language",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "reference",
-						"short": "Merchant reference.",
+						"title": "Reference",
 						"type": "`$STRING`",
+						"short": "Merchant reference.",
 					},
 					map[string]any{
 						"name": "timeout",
-						"short": "timeout in seconds",
+						"title": "Timeout",
 						"type": "`$NUMBER`",
+						"short": "timeout in seconds",
 					},
 					map[string]any{
 						"name": "tokens",
+						"title": "Tokens",
 						"type": "`$ARRAY`",
 					},
 				},
@@ -2731,35 +2751,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-											"kind": "param",
-											"name": "payment_iframe_id",
-											"orig": "iframe_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"iframeId": "payment_iframe_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2786,10 +2780,20 @@ func MakeConfig() map[string]any {
 										"lit": "init",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"payment_iframe_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+									"{payment_iframe_id}",
+									"instance",
+									"init",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"iframeId": "payment_iframe_id",
 									},
 								},
 								"transform": map[string]any{
@@ -2806,15 +2810,31 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-									"{payment_iframe_id}",
-									"instance",
-									"init",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "payment_iframe_id",
+											"orig": "iframe_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"payment_iframe_id",
+									},
 								},
 							},
 						},
@@ -2823,8 +2843,7 @@ func MakeConfig() map[string]any {
 				"relations": map[string]any{
 					"ancestors": []any{
 						[]any{
-							"account",
-							"payment_iframe",
+							"$.main.kit.entity.payment_iframe",
 						},
 					},
 				},
@@ -2833,6 +2852,7 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "id",
+						"title": "Id",
 						"type": "`$STRING`",
 					},
 				},
@@ -2847,44 +2867,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-											"kind": "param",
-											"name": "id",
-											"orig": "iframe_instance_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-											"kind": "param",
-											"name": "payment_iframe_id",
-											"orig": "iframe_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"iframeId": "payment_iframe_id",
-										"iframeInstanceId": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -2911,17 +2896,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-										"payment_iframe_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -2932,6 +2906,52 @@ func MakeConfig() map[string]any {
 									"instance",
 									"{id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"iframeId": "payment_iframe_id",
+										"iframeInstanceId": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "iframe_instance_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+										},
+										map[string]any{
+											"name": "payment_iframe_id",
+											"orig": "iframe_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+										"payment_iframe_id",
+									},
+								},
 							},
 						},
 					},
@@ -2939,8 +2959,7 @@ func MakeConfig() map[string]any {
 				"relations": map[string]any{
 					"ancestors": []any{
 						[]any{
-							"account",
-							"payment_iframe",
+							"$.main.kit.entity.payment_iframe",
 						},
 					},
 				},
@@ -2949,10 +2968,14 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "achSettings",
+						"title": "Ach Settings",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "allowedParentDomains",
+						"title": "Allowed Parent Domains",
+						"type": "`$ARRAY`",
+						"req": true,
 						"op": map[string]any{
 							"list": map[string]any{
 								"type": "`$ARRAY`",
@@ -2961,12 +2984,13 @@ func MakeConfig() map[string]any {
 								"type": "`$ARRAY`",
 							},
 						},
-						"req": true,
 						"short": "Only load the iframe if the parent page's domain matches one of the values.",
-						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "allowedPaymentMethods",
+						"title": "Allowed Payment Methods",
+						"type": "`$ARRAY`",
+						"req": true,
 						"op": map[string]any{
 							"list": map[string]any{
 								"type": "`$ARRAY`",
@@ -2975,29 +2999,34 @@ func MakeConfig() map[string]any {
 								"type": "`$ARRAY`",
 							},
 						},
-						"req": true,
-						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "cardSettings",
+						"title": "Card Settings",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "clickToPaySettings",
-						"short": "Settings for Click to Pay",
+						"title": "Click To Pay Settings",
 						"type": "`$OBJECT`",
+						"short": "Settings for Click to Pay",
 					},
 					map[string]any{
 						"name": "currency",
+						"title": "Currency",
 						"type": "`$STRING`",
 					},
 					map[string]any{
-						"format": "uuid",
 						"name": "id",
+						"title": "Id",
 						"type": "`$STRING`",
+						"format": "uuid",
 					},
 					map[string]any{
 						"name": "label",
+						"title": "Label",
+						"type": "`$STRING`",
+						"req": true,
 						"op": map[string]any{
 							"list": map[string]any{
 								"type": "`$STRING`",
@@ -3006,19 +3035,19 @@ func MakeConfig() map[string]any {
 								"type": "`$STRING`",
 							},
 						},
-						"req": true,
 						"short": "A word or short phrase that describes the iframe instance.",
-						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "language",
-						"short": "The language to render the payment form in",
+						"title": "Language",
 						"type": "`$STRING`",
+						"short": "The language to render the payment form in",
 					},
 					map[string]any{
 						"name": "timeout",
-						"short": "timeout in seconds",
+						"title": "Timeout",
 						"type": "`$NUMBER`",
+						"short": "timeout in seconds",
 					},
 				},
 				"id": map[string]any{
@@ -3032,26 +3061,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3069,9 +3081,16 @@ func MakeConfig() map[string]any {
 										"lit": "payment-iframe",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
 									},
 								},
 								"transform": map[string]any{
@@ -3088,12 +3107,22 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -3103,26 +3132,9 @@ func MakeConfig() map[string]any {
 						"name": "list",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3140,21 +3152,38 @@ func MakeConfig() map[string]any {
 										"lit": "payment-iframe",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
 									"accounts",
 									"{account_id}",
 									"payment-iframe",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -3164,35 +3193,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ifr_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "iframe_id",
-											"orig": "iframe_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"iframeId": "iframe_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3212,16 +3215,6 @@ func MakeConfig() map[string]any {
 									map[string]any{
 										"var": "iframe_id",
 									},
-								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"iframe_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
 								},
 								"parts": []any{
 									"api",
@@ -3231,6 +3224,42 @@ func MakeConfig() map[string]any {
 									"payment-iframe",
 									"{iframe_id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"iframeId": "iframe_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "iframe_id",
+											"orig": "iframe_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ifr_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"iframe_id",
+									},
+								},
 							},
 						},
 					},
@@ -3239,35 +3268,9 @@ func MakeConfig() map[string]any {
 						"name": "update",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ifr_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "iframe_id",
-											"orig": "iframe_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"iframeId": "iframe_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3288,10 +3291,18 @@ func MakeConfig() map[string]any {
 										"var": "iframe_id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"iframe_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"payment-iframe",
+									"{iframe_id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"iframeId": "iframe_id",
 									},
 								},
 								"transform": map[string]any{
@@ -3308,13 +3319,31 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"payment-iframe",
-									"{iframe_id}",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "iframe_id",
+											"orig": "iframe_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ifr_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"iframe_id",
+									},
 								},
 							},
 						},
@@ -3323,11 +3352,7 @@ func MakeConfig() map[string]any {
 				"relations": map[string]any{
 					"ancestors": []any{
 						[]any{
-							"account",
-						},
-						[]any{
-							"account",
-							"payment_iframe",
+							"$.main.kit.entity.payment_iframe",
 						},
 					},
 				},
@@ -3336,31 +3361,38 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "customer",
+						"title": "Customer",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "description",
+						"title": "Description",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "items",
+						"title": "Items",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "level2",
+						"title": "Level2",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "level3",
+						"title": "Level3",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "shippingAddress",
-						"req": true,
+						"title": "Shipping Address",
 						"type": "`$OBJECT`",
+						"req": true,
 					},
 					map[string]any{
 						"name": "trace",
+						"title": "Trace",
 						"type": "`$OBJECT`",
 					},
 				},
@@ -3371,26 +3403,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/payments/init",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3411,15 +3426,6 @@ func MakeConfig() map[string]any {
 										"lit": "init",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -3428,44 +3434,71 @@ func MakeConfig() map[string]any {
 									"payments",
 									"init",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"list_api_key_scopes_entry": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "category",
-						"short": "Scoped category",
+						"title": "Category",
 						"type": "`$STRING`",
+						"short": "Scoped category",
 					},
 					map[string]any{
 						"name": "description",
-						"short": "A short description for the scope",
+						"title": "Description",
 						"type": "`$STRING`",
+						"short": "A short description for the scope",
 					},
 					map[string]any{
 						"name": "enabled",
-						"short": "Indicates if the scope is enabled.",
+						"title": "Enabled",
 						"type": "`$BOOLEAN`",
+						"short": "Indicates if the scope is enabled.",
 					},
 					map[string]any{
 						"name": "level",
-						"short": "The scopes level.",
+						"title": "Level",
 						"type": "`$INTEGER`",
+						"short": "The scopes level.",
 					},
 					map[string]any{
 						"name": "scope",
-						"short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
+						"title": "Scope",
 						"type": "`$STRING`",
+						"short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
 					},
 				},
 				"name": "list_api_key_scopes_entry",
@@ -3475,7 +3508,6 @@ func MakeConfig() map[string]any {
 						"name": "list",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/api-key-scopes",
@@ -3490,16 +3522,18 @@ func MakeConfig() map[string]any {
 										"lit": "api-key-scopes",
 									},
 								},
-								"select": map[string]any{},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
 									"api-key-scopes",
 								},
+								"rename": map[string]any{},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{},
+								"select": map[string]any{},
 							},
 						},
 					},
@@ -3512,6 +3546,7 @@ func MakeConfig() map[string]any {
 				"fields": []any{
 					map[string]any{
 						"name": "id",
+						"title": "Id",
 						"type": "`$STRING`",
 					},
 				},
@@ -3526,35 +3561,9 @@ func MakeConfig() map[string]any {
 						"name": "remove",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "ifr_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "id",
-											"orig": "iframe_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"iframeId": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3575,16 +3584,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -3593,70 +3592,113 @@ func MakeConfig() map[string]any {
 									"payment-iframe",
 									"{id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"iframeId": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "iframe_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "ifr_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"three_d_secure_auth": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "browser",
-						"req": true,
+						"title": "Browser",
 						"type": "`$OBJECT`",
+						"req": true,
 					},
 					map[string]any{
 						"name": "card",
-						"req": true,
+						"title": "Card",
 						"type": "`$OBJECT`",
+						"req": true,
 					},
 					map[string]any{
 						"name": "customer",
+						"title": "Customer",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "form",
+						"title": "Form",
 						"type": "`$ANY`",
 					},
 					map[string]any{
 						"name": "purchase",
-						"req": true,
+						"title": "Purchase",
 						"type": "`$OBJECT`",
+						"req": true,
 					},
 					map[string]any{
 						"name": "responseCode",
-						"short": "Response code",
+						"title": "Response Code",
 						"type": "`$STRING`",
+						"short": "Response code",
 					},
 					map[string]any{
 						"name": "responseMessage",
-						"short": "Response Message",
+						"title": "Response Message",
 						"type": "`$STRING`",
+						"short": "Response Message",
 					},
 					map[string]any{
 						"name": "shipping",
-						"req": true,
+						"title": "Shipping",
 						"type": "`$OBJECT`",
+						"req": true,
 					},
 					map[string]any{
 						"name": "threeDSecureChallengeIndicator",
+						"title": "Three D Secure Challenge Indicator",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "trace",
+						"title": "Trace",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "transactionID",
-						"short": "3D Secure Id",
+						"title": "Transaction Id",
 						"type": "`$STRING`",
+						"short": "3D Secure Id",
 					},
 				},
 				"name": "three_d_secure_auth",
@@ -3666,35 +3708,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "tds_23d0e53de3c64e94887116da65abc8ce",
-											"kind": "param",
-											"name": "3_d_id",
-											"orig": "resource_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"resourceId": "3_d_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3712,16 +3728,25 @@ func MakeConfig() map[string]any {
 										"lit": "3DS",
 									},
 									map[string]any{
-										"var": "3_d_id",
+										"var": "resource_id",
 									},
 									map[string]any{
 										"lit": "browser-authenticate",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"3_d_id",
-										"account_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"3DS",
+									"{resource_id}",
+									"browser-authenticate",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"resourceId": "resource_id",
 									},
 								},
 								"transform": map[string]any{
@@ -3736,81 +3761,103 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body.challenge`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"3DS",
-									"{3_d_id}",
-									"browser-authenticate",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+										map[string]any{
+											"name": "resource_id",
+											"orig": "resource_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "tds_23d0e53de3c64e94887116da65abc8ce",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"resource_id",
+									},
 								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-							"3_d",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"three_d_secure_browser_init": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "acsResultUrl",
-						"short": "acs result checker url",
+						"title": "Acs Result Url",
 						"type": "`$STRING`",
+						"short": "acs result checker url",
 					},
 					map[string]any{
 						"name": "acsUrl",
-						"short": "acs url",
+						"title": "Acs Url",
 						"type": "`$STRING`",
+						"short": "acs url",
 					},
 					map[string]any{
-						"format": "number",
 						"name": "cvv",
+						"title": "Cvv",
 						"type": "`$STRING`",
+						"format": "number",
 					},
 					map[string]any{
 						"name": "expiry",
+						"title": "Expiry",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "The expiration date of the card",
-						"type": "`$STRING`",
 					},
 					map[string]any{
-						"format": "number",
 						"name": "pan",
-						"req": true,
+						"title": "Pan",
 						"type": "`$STRING`",
+						"req": true,
+						"format": "number",
 					},
 					map[string]any{
 						"name": "paymentDetailsReference",
-						"short": "This is a reference to your payment details, separate to your Bluefin Payment token reference",
+						"title": "Payment Details Reference",
 						"type": "`$STRING`",
+						"short": "This is a reference to your payment details, separate to your Bluefin Payment token reference",
 					},
 					map[string]any{
 						"name": "serverTransactionID",
-						"short": "server transaction id",
+						"title": "Server Transaction Id",
 						"type": "`$STRING`",
+						"short": "server transaction id",
 					},
 					map[string]any{
 						"name": "status",
-						"short": "3DS Internal status",
+						"title": "Status",
 						"type": "`$STRING`",
+						"short": "3DS Internal status",
 					},
 					map[string]any{
 						"name": "threeDSecureData",
-						"short": "Acs method base 64 encoded url and token",
+						"title": "Three D Secure Data",
 						"type": "`$STRING`",
+						"short": "Acs method base 64 encoded url and token",
 					},
 					map[string]any{
 						"name": "threeDSecureId",
-						"short": "3DSecure transaction id",
+						"title": "Three D Secure Id",
 						"type": "`$STRING`",
+						"short": "3DSecure transaction id",
 					},
 				},
 				"name": "three_d_secure_browser_init",
@@ -3820,26 +3867,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/3DS/init-card-details",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3860,9 +3890,17 @@ func MakeConfig() map[string]any {
 										"lit": "init-card-details",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
+								"parts": []any{
+									"api",
+									"v4",
+									"accounts",
+									"{account_id}",
+									"3DS",
+									"init-card-details",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
 									},
 								},
 								"transform": map[string]any{
@@ -3873,54 +3911,65 @@ func MakeConfig() map[string]any {
 									},
 									"res": "`body`",
 								},
-								"parts": []any{
-									"api",
-									"v4",
-									"accounts",
-									"{account_id}",
-									"3DS",
-									"init-card-details",
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"three_d_secure_status": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "error",
+						"title": "Error",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "info",
+						"title": "Info",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "serverTransactionID",
-						"short": "server transaction id",
+						"title": "Server Transaction Id",
 						"type": "`$STRING`",
+						"short": "server transaction id",
 					},
 					map[string]any{
 						"name": "status",
-						"short": "3DS Internal status",
+						"title": "Status",
 						"type": "`$STRING`",
+						"short": "3DS Internal status",
 					},
 					map[string]any{
 						"name": "threeDSecure",
+						"title": "Three D Secure",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "threeDSecureId",
-						"short": "3DSecure transaction id",
+						"title": "Three D Secure Id",
 						"type": "`$STRING`",
+						"short": "3DSecure transaction id",
 					},
 				},
 				"name": "three_d_secure_status",
@@ -3930,35 +3979,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "tds_23d0e53de3c64e94887116da65abc8ce",
-											"kind": "param",
-											"name": "3_d_id",
-											"orig": "resource_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"resourceId": "3_d_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -3976,21 +3999,11 @@ func MakeConfig() map[string]any {
 										"lit": "3DS",
 									},
 									map[string]any{
-										"var": "3_d_id",
+										"var": "resource_id",
 									},
 									map[string]any{
 										"lit": "status",
 									},
-								},
-								"select": map[string]any{
-									"exist": []any{
-										"3_d_id",
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
 								},
 								"parts": []any{
 									"api",
@@ -3998,91 +4011,136 @@ func MakeConfig() map[string]any {
 									"accounts",
 									"{account_id}",
 									"3DS",
-									"{3_d_id}",
+									"{resource_id}",
 									"status",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"resourceId": "resource_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+										map[string]any{
+											"name": "resource_id",
+											"orig": "resource_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "tds_23d0e53de3c64e94887116da65abc8ce",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"resource_id",
+									},
 								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-							"3_d",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"transaction_detail": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "amounts",
-						"req": true,
+						"title": "Amounts",
 						"type": "`$OBJECT`",
+						"req": true,
 					},
 					map[string]any{
 						"name": "auth",
-						"req": true,
+						"title": "Auth",
 						"type": "`$OBJECT`",
+						"req": true,
 					},
 					map[string]any{
 						"name": "card",
-						"short": "Details about the card used for the transaction",
+						"title": "Card",
 						"type": "`$OBJECT`",
+						"short": "Details about the card used for the transaction",
 					},
 					map[string]any{
 						"name": "customer",
+						"title": "Customer",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "description",
+						"title": "Description",
 						"type": "`$STRING`",
 					},
 					map[string]any{
 						"name": "id",
-						"short": "Transaction id.",
+						"title": "Id",
 						"type": "`$STRING`",
+						"short": "Transaction id.",
 					},
 					map[string]any{
 						"name": "items",
+						"title": "Items",
 						"type": "`$ARRAY`",
 					},
 					map[string]any{
 						"name": "level2",
+						"title": "Level2",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "level3",
+						"title": "Level3",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "overrides",
+						"title": "Overrides",
 						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "shippingAddress",
+						"title": "Shipping Address",
+						"type": "`$OBJECT`",
+						"req": true,
 						"op": map[string]any{
 							"update": map[string]any{
 								"type": "`$OBJECT`",
 							},
 						},
-						"req": true,
-						"type": "`$OBJECT`",
 					},
 					map[string]any{
 						"name": "status",
+						"title": "Status",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???",
-						"type": "`$STRING`",
 					},
 					map[string]any{
-						"format": "date-time",
 						"name": "timestamp",
+						"title": "Timestamp",
 						"type": "`$STRING`",
+						"format": "date-time",
 					},
 					map[string]any{
 						"name": "trace",
+						"title": "Trace",
 						"type": "`$OBJECT`",
 					},
 				},
@@ -4097,35 +4155,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": 1861,
-											"kind": "param",
-											"name": "transaction_id",
-											"orig": "transaction_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"transactionId": "transaction_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -4146,16 +4178,6 @@ func MakeConfig() map[string]any {
 										"var": "transaction_id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"transaction_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -4163,6 +4185,42 @@ func MakeConfig() map[string]any {
 									"{account_id}",
 									"payments",
 									"{transaction_id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"transactionId": "transaction_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+										map[string]any{
+											"name": "transaction_id",
+											"orig": "transaction_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 1861,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"transaction_id",
+									},
 								},
 							},
 						},
@@ -4172,35 +4230,9 @@ func MakeConfig() map[string]any {
 						"name": "update",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": 1861,
-											"kind": "param",
-											"name": "transaction_id",
-											"orig": "transaction_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"transactionId": "transaction_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -4221,16 +4253,6 @@ func MakeConfig() map[string]any {
 										"var": "transaction_id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"transaction_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -4239,37 +4261,71 @@ func MakeConfig() map[string]any {
 									"payments",
 									"{transaction_id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"transactionId": "transaction_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+										map[string]any{
+											"name": "transaction_id",
+											"orig": "transaction_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 1861,
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"transaction_id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-							"payment",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 			"webhook": map[string]any{
 				"fields": []any{
 					map[string]any{
 						"name": "event",
+						"title": "Event",
+						"type": "`$STRING`",
 						"req": true,
-						"type": "`$STRING`",
 					},
 					map[string]any{
-						"format": "uuid",
 						"name": "id",
+						"title": "Id",
 						"type": "`$STRING`",
+						"format": "uuid",
 					},
 					map[string]any{
-						"format": "url",
 						"name": "url",
+						"title": "Url",
+						"type": "`$STRING`",
 						"req": true,
 						"short": "Where we should sent a notification about updates",
-						"type": "`$STRING`",
+						"format": "url",
 					},
 				},
 				"id": map[string]any{
@@ -4283,26 +4339,9 @@ func MakeConfig() map[string]any {
 						"name": "create",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "POST",
 								"orig": "/api/v4/accounts/{accountId}/webhooks",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -4320,21 +4359,38 @@ func MakeConfig() map[string]any {
 										"lit": "webhooks",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
 									"accounts",
 									"{account_id}",
 									"webhooks",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -4344,26 +4400,9 @@ func MakeConfig() map[string]any {
 						"name": "list",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": "120615523104",
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/webhooks",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -4381,21 +4420,38 @@ func MakeConfig() map[string]any {
 										"lit": "webhooks",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
 									"accounts",
 									"{account_id}",
 									"webhooks",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "120615523104",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+									},
 								},
 							},
 						},
@@ -4405,35 +4461,9 @@ func MakeConfig() map[string]any {
 						"name": "load",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "wbh_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "id",
-											"orig": "webhook_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "GET",
 								"orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"webhookID": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -4454,16 +4484,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -4471,6 +4491,42 @@ func MakeConfig() map[string]any {
 									"{account_id}",
 									"webhooks",
 									"{id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"webhookID": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "webhook_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "wbh_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
 								},
 							},
 						},
@@ -4480,35 +4536,9 @@ func MakeConfig() map[string]any {
 						"name": "remove",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "wbh_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "id",
-											"orig": "webhook_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "DELETE",
 								"orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"webhookID": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -4529,16 +4559,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -4546,6 +4566,42 @@ func MakeConfig() map[string]any {
 									"{account_id}",
 									"webhooks",
 									"{id}",
+								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"webhookID": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "webhook_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "wbh_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
 								},
 							},
 						},
@@ -4555,35 +4611,9 @@ func MakeConfig() map[string]any {
 						"name": "update",
 						"points": []any{
 							map[string]any{
-								"args": map[string]any{
-									"params": []any{
-										map[string]any{
-											"example": 120615523104,
-											"kind": "param",
-											"name": "account_id",
-											"orig": "account_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-										map[string]any{
-											"example": "wbh_d193148ac2624de7b43a191682a8822f",
-											"kind": "param",
-											"name": "id",
-											"orig": "webhook_id",
-											"reqd": true,
-											"type": "`$STRING`",
-										},
-									},
-								},
 								"kind": "http",
 								"method": "PATCH",
 								"orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-								"rename": map[string]any{
-									"param": map[string]any{
-										"accountId": "account_id",
-										"webhookID": "id",
-									},
-								},
 								"segments": []any{
 									map[string]any{
 										"lit": "api",
@@ -4604,16 +4634,6 @@ func MakeConfig() map[string]any {
 										"var": "id",
 									},
 								},
-								"select": map[string]any{
-									"exist": []any{
-										"account_id",
-										"id",
-									},
-								},
-								"transform": map[string]any{
-									"req": "`reqdata`",
-									"res": "`body`",
-								},
 								"parts": []any{
 									"api",
 									"v4",
@@ -4622,16 +4642,48 @@ func MakeConfig() map[string]any {
 									"webhooks",
 									"{id}",
 								},
+								"rename": map[string]any{
+									"param": map[string]any{
+										"accountId": "account_id",
+										"webhookID": "id",
+									},
+								},
+								"transform": map[string]any{
+									"req": "`reqdata`",
+									"res": "`body`",
+								},
+								"args": map[string]any{
+									"params": []any{
+										map[string]any{
+											"name": "account_id",
+											"orig": "account_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": 120615523104,
+										},
+										map[string]any{
+											"name": "id",
+											"orig": "webhook_id",
+											"type": "`$STRING`",
+											"kind": "param",
+											"reqd": true,
+											"example": "wbh_d193148ac2624de7b43a191682a8822f",
+										},
+									},
+								},
+								"select": map[string]any{
+									"exist": []any{
+										"account_id",
+										"id",
+									},
+								},
 							},
 						},
 					},
 				},
 				"relations": map[string]any{
-					"ancestors": []any{
-						[]any{
-							"account",
-						},
-					},
+					"ancestors": []any{},
 				},
 			},
 		},

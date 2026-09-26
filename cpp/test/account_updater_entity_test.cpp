@@ -27,7 +27,7 @@ static AccountUpdaterSetup account_updater_basic_setup(const Value& extra) {
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("account_updater01"), Value("account_updater02"), Value("account_updater03"), Value("account01"), Value("account02"), Value("account03"), Value("subscription01"), Value("subscription02"), Value("subscription03"), Value("record01"), Value("record02"), Value("record03")}),
+      vlist({Value("account_updater01"), Value("account_updater02"), Value("account_updater03")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static AccountUpdaterSetup account_updater_basic_setup(const Value& extra) {
 
   AccountUpdaterSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

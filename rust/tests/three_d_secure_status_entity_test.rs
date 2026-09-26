@@ -86,7 +86,7 @@ fn three_d_secure_status_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("three_d_secure_status01"), Value::str("three_d_secure_status02"), Value::str("three_d_secure_status03"), Value::str("account01"), Value::str("account02"), Value::str("account03"), Value::str("3_d01"), Value::str("3_d02"), Value::str("3_d03")]),
+        &ja(vec![Value::str("three_d_secure_status01"), Value::str("three_d_secure_status02"), Value::str("three_d_secure_status03"), Value::str("account01")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![

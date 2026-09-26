@@ -27,7 +27,7 @@ static IFrameCreateInstanceSetup i_frame_create_instance_basic_setup(const Value
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("i_frame_create_instance01"), Value("i_frame_create_instance02"), Value("i_frame_create_instance03"), Value("account01"), Value("account02"), Value("account03"), Value("payment_iframe01"), Value("payment_iframe02"), Value("payment_iframe03")}),
+      vlist({Value("i_frame_create_instance01"), Value("i_frame_create_instance02"), Value("i_frame_create_instance03"), Value("payment_iframe01"), Value("payment_iframe02"), Value("payment_iframe03"), Value("account01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static IFrameCreateInstanceSetup i_frame_create_instance_basic_setup(const Value
 
   IFrameCreateInstanceSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

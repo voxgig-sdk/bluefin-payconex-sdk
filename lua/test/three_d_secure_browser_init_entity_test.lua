@@ -68,7 +68,7 @@ function three_d_secure_browser_init_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01", "account02", "account03" },
+    { "three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",

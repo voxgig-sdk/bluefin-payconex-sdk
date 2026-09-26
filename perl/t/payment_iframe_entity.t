@@ -69,7 +69,7 @@ sub payment_iframe_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['payment_iframe01', 'payment_iframe02', 'payment_iframe03', 'account01', 'account02', 'account03'],
+    ['payment_iframe01', 'payment_iframe02', 'payment_iframe03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

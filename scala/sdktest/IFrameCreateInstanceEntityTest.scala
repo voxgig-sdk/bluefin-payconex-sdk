@@ -28,12 +28,10 @@ object IFrameCreateInstanceEntityTest {
       idmap.put("i_frame_create_instance01", "I_FRAME_CREATE_INSTANCE01")
       idmap.put("i_frame_create_instance02", "I_FRAME_CREATE_INSTANCE02")
       idmap.put("i_frame_create_instance03", "I_FRAME_CREATE_INSTANCE03")
-      idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       idmap.put("payment_iframe01", "PAYMENT_IFRAME01")
       idmap.put("payment_iframe02", "PAYMENT_IFRAME02")
       idmap.put("payment_iframe03", "PAYMENT_IFRAME03")
+      idmap.put("account01", "ACCOUNT01")
       val now = System.currentTimeMillis()
 
       // CREATE

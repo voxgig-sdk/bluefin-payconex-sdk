@@ -150,7 +150,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
   final transform = struct.transform;
 
   dynamic idmap = transform(
-      <dynamic>['iframe01', 'iframe02', 'iframe03', 'account01', 'account02', 'account03', 'account01', 'account02', 'account03', 'payment_iframe01', 'payment_iframe02', 'payment_iframe03'],
+      <dynamic>['iframe01', 'iframe02', 'iframe03', 'payment_iframe01', 'payment_iframe02', 'payment_iframe03', 'account01'],
       <String, dynamic>{
         '`\$PACK`': <dynamic>[
           '',

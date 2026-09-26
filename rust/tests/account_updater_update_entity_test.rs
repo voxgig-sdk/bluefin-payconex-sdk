@@ -91,7 +91,7 @@ fn account_updater_update_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("account_updater_update01"), Value::str("account_updater_update02"), Value::str("account_updater_update03"), Value::str("account01"), Value::str("account02"), Value::str("account03")]),
+        &ja(vec![Value::str("account_updater_update01"), Value::str("account_updater_update02"), Value::str("account_updater_update03"), Value::str("account01")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![

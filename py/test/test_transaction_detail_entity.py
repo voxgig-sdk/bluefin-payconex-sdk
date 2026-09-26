@@ -89,7 +89,7 @@ def _transaction_detail_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01", "account02", "account03", "payment01", "payment02", "payment03"],
+        ["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",

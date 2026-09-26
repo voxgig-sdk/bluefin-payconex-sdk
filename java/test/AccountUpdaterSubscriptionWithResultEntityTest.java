@@ -114,11 +114,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest {
     idnames.add("account_updater_subscription_with_result02");
     idnames.add("account_updater_subscription_with_result03");
     idnames.add("account01");
-    idnames.add("account02");
-    idnames.add("account03");
     idnames.add("subscription01");
-    idnames.add("subscription02");
-    idnames.add("subscription03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","

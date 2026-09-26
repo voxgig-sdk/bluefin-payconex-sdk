@@ -29,8 +29,6 @@ object ApplePayMerchantDetailEntityTest {
       idmap.put("apple_pay_merchant_detail02", "APPLE_PAY_MERCHANT_DETAIL02")
       idmap.put("apple_pay_merchant_detail03", "APPLE_PAY_MERCHANT_DETAIL03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
 
       // CREATE

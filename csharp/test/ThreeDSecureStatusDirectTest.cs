@@ -27,18 +27,18 @@ public class ThreeDSecureStatusDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["3_d_id"] = "tds_23d0e53de3c64e94887116da65abc8ce";
             pathParams["account_id"] = "120615523104";
+            pathParams["resource_id"] = "tds_23d0e53de3c64e94887116da65abc8ce";
         }
         else
         {
-            pathParams["3_d_id"] = "direct01";
-            pathParams["account_id"] = "direct02";
+            pathParams["account_id"] = "direct01";
+            pathParams["resource_id"] = "direct02";
         }
 
         var result = client.Direct(new Dictionary<string, object?>
         {
-            ["path"] = "api/v4/accounts/{account_id}/3DS/{3_d_id}/status",
+            ["path"] = "api/v4/accounts/{account_id}/3DS/{resource_id}/status",
             ["method"] = "GET",
             ["params"] = pathParams,
             ["query"] = query,

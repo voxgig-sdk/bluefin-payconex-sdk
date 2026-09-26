@@ -2,8 +2,8 @@
 
 # Typed models for the BluefinPayconex SDK.
 #
-# GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-# params (op.<name>.points[].args.params[]). Member types come from the
+# GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+# params (op.<name>.points[].g.params[]). Member types come from the
 # canonical type sentinels via @voxgig/sdkgen canonToType (source of truth:
 # @voxgig/apidef VALID_CANON). Ruby types are unenforced; these YARD
 # annotations document the shapes. Do not edit by hand.
@@ -1379,10 +1379,10 @@ ThreeDSecureAuth = Struct.new(
 
 # Request payload for ThreeDSecureAuth#create.
 #
-# @!attribute [rw] 3_d_id
+# @!attribute [rw] account_id
 #   @return [String]
 #
-# @!attribute [rw] account_id
+# @!attribute [rw] resource_id
 #   @return [String]
 #
 # @!attribute [rw] browser
@@ -1418,8 +1418,8 @@ ThreeDSecureAuth = Struct.new(
 # @!attribute [rw] transactionID
 #   @return [String, nil]
 ThreeDSecureAuthCreateData = Struct.new(
-  :"3_d_id",
   :account_id,
+  :resource_id,
   :browser,
   :card,
   :customer,
@@ -1559,14 +1559,14 @@ ThreeDSecureStatus = Struct.new(
 
 # Request payload for ThreeDSecureStatus#load.
 #
-# @!attribute [rw] 3_d_id
-#   @return [String]
-#
 # @!attribute [rw] account_id
 #   @return [String]
+#
+# @!attribute [rw] resource_id
+#   @return [String]
 ThreeDSecureStatusLoadMatch = Struct.new(
-  :"3_d_id",
   :account_id,
+  :resource_id,
   keyword_init: true
 )
 

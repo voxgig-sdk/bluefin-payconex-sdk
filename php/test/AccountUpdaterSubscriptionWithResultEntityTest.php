@@ -93,7 +93,7 @@ function account_updater_subscription_with_result_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03"] as $k) {
+    foreach (["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

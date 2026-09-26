@@ -157,7 +157,7 @@ def _api_key_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["api_key01", "api_key02", "api_key03", "account01", "account02", "account03"],
+        ["api_key01", "api_key02", "api_key03", "account01"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",

@@ -92,7 +92,7 @@ func apple_pay_sessionBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03"},
+		[]any{"apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

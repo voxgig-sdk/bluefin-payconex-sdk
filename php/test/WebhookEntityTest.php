@@ -163,7 +163,7 @@ function webhook_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["webhook01", "webhook02", "webhook03", "account01", "account02", "account03"] as $k) {
+    foreach (["webhook01", "webhook02", "webhook03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

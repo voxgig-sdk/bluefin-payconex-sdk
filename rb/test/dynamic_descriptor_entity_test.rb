@@ -152,7 +152,7 @@ def dynamic_descriptor_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01", "account02", "account03"],
+    ["dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",

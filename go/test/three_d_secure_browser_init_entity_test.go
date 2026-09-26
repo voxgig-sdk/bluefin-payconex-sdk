@@ -92,7 +92,7 @@ func three_d_secure_browser_initBasicSetup(extra map[string]any) *entityTestSetu
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01", "account02", "account03"},
+		[]any{"three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

@@ -137,42 +137,36 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"
-              "subscription")
-            (vs/jt
-              "account"
-              "subscription"
-              "record"))))
+          "ancestors" (vs/jt)))
       "account_updater_schedule" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "enabled"
             "short" "Whether the schedule is enabled or disabled"
+            "title" "Enabled"
             "type" "`$BOOLEAN`")
           (vs/jm
             "format" "date"
             "name" "periodDate"
             "short" "The date that should be used for calculating when a token should be sent to card_sync"
+            "title" "Period Date"
             "type" "`$STRING`")
           (vs/jm
             "name" "periodId"
             "req" true
             "short" "How often a specified action should happen."
+            "title" "Period Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "responseFormat"
             "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
+            "title" "Response Format"
             "type" "`$STRING`")
           (vs/jm
             "name" "tokens"
             "req" true
-            "type" "`$ARRAY`"
-            "union" (vs/jm
-              "branches" 2
-              "count" 1
-              "depth" 3)))
+            "title" "Tokens"
+            "type" "`$ARRAY`"))
         "name" "account_updater_schedule"
         "op" (vs/jm
           "create" (vs/jm
@@ -230,20 +224,20 @@
                     "tokens" "`reqdata.token`")
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "account_updater_schedule_with_result" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "cards"
             "req" true
+            "title" "Cards"
             "type" "`$ARRAY`")
           (vs/jm
             "format" "date-time"
             "name" "createdAt"
             "req" true
             "short" "When this record was created"
+            "title" "Created At"
             "type" "`$STRING`")
           (vs/jm
             "name" "enabled"
@@ -252,10 +246,12 @@
                 "req" true
                 "type" "`$BOOLEAN`"))
             "short" "Whether the schedule is enabled or disabled"
+            "title" "Enabled"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "expiry"
             "short" "The card expiration of the record"
+            "title" "Expiry"
             "type" "`$STRING`")
           (vs/jm
             "format" "uuid"
@@ -263,47 +259,52 @@
             "readOnly" true
             "req" true
             "short" "The ID of this record"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "mostRecentUpdate"
+            "title" "Most Recent Update"
             "type" "`$OBJECT`")
           (vs/jm
             "format" "date"
             "name" "periodDate"
             "short" "The date that should be used for calculating when a token should be sent to card_sync"
+            "title" "Period Date"
             "type" "`$STRING`")
           (vs/jm
             "name" "periodId"
             "req" true
             "short" "How often a specified action should happen."
+            "title" "Period Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "responseFormat"
             "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
+            "title" "Response Format"
             "type" "`$STRING`")
           (vs/jm
             "name" "token"
             "req" true
             "short" "The token that can be used to fetch the real PAN to be updated"
+            "title" "Token"
             "type" "`$STRING`")
           (vs/jm
             "name" "tokens"
             "req" true
-            "type" "`$ARRAY`"
-            "union" (vs/jm
-              "branches" 2
-              "count" 1
-              "depth" 3))
+            "title" "Tokens"
+            "type" "`$ARRAY`")
           (vs/jm
             "name" "type"
             "req" true
             "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
+            "title" "Type"
             "type" "`$STRING`")
           (vs/jm
             "format" "date-time"
             "name" "updatedAt"
             "req" true
             "short" "When this record was updated"
+            "title" "Updated At"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -476,51 +477,55 @@
                   "req" "`reqdata`"
                   "res" "`body.records`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account")
-            (vs/jt
-              "account"
-              "schedule"))))
+          "ancestors" (vs/jt)))
       "account_updater_subscription_with_result" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "format" "date-time"
             "name" "createdAt"
             "short" "When this schedule was created"
+            "title" "Created At"
             "type" "`$STRING`")
           (vs/jm
             "name" "enabled"
             "short" "Whether this schedule is enabled or not"
+            "title" "Enabled"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "id"
             "short" "The ID of the schedule"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "format" "date"
             "name" "periodDate"
             "short" "The date that should be used to calculate when a schedule should run"
+            "title" "Period Date"
             "type" "`$STRING`")
           (vs/jm
             "name" "periodId"
             "short" "How often a specified action should happen."
+            "title" "Period Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "records"
+            "title" "Records"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "responseFormat"
             "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
+            "title" "Response Format"
             "type" "`$STRING`")
           (vs/jm
             "name" "templateRef"
             "short" "The ShieldConex template reference"
+            "title" "Template Ref"
             "type" "`$STRING`")
           (vs/jm
             "format" "date-time"
             "name" "updatedAt"
             "short" "When this record was last updated"
+            "title" "Updated At"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -823,56 +828,64 @@
                     "responseFormat" "`reqdata.response_format`")
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"
-              "subscription"))))
+          "ancestors" (vs/jt)))
       "account_updater_update" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "accountUpdaterScheduleRecordId"
             "short" "The Account Updater Schedule record associated with this update"
+            "title" "Account Updater Schedule Record Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "format"
             "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
+            "title" "Format"
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
             "short" "The ID of this specific update"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "newExpiry"
             "short" "The new expiry that was fetched from the Account Updater"
+            "title" "New Expiry"
             "type" "`$STRING`")
           (vs/jm
             "name" "newToken"
             "short" "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)"
+            "title" "New Token"
             "type" "`$STRING`")
           (vs/jm
             "name" "oldExpiry"
             "short" "The old expiry from before the update happened"
+            "title" "Old Expiry"
             "type" "`$STRING`")
           (vs/jm
             "name" "oldToken"
             "short" "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)"
+            "title" "Old Token"
             "type" "`$STRING`")
           (vs/jm
             "name" "recurringSchedules"
             "short" "The list of PayConex recurring schedules associated with this update"
+            "title" "Recurring Schedules"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "status"
             "short" "The status that was returned for a specific update request from the AccountUpdater Service."
+            "title" "Status"
             "type" "`$STRING`")
           (vs/jm
             "name" "updateId"
             "short" "The ID linking updates together"
+            "title" "Update Id"
             "type" "`$STRING`")
           (vs/jm
             "format" "date-time"
             "name" "updatedAt"
             "short" "The time that the record was updated at"
+            "title" "Updated At"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -938,30 +951,33 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "api_key" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "accounts"
+            "title" "Accounts"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "enabled"
             "short" "Indicates if the key is enabled."
+            "title" "Enabled"
             "type" "`$BOOLEAN`")
           (vs/jm
             "format" "date-time"
             "name" "expiresAt"
             "short" "Timestamp at which point this API Key will expire."
+            "title" "Expires At"
             "type" "`$STRING`")
           (vs/jm
             "name" "expiresIn"
             "short" "How long this key should live for."
+            "title" "Expires In"
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
             "short" "The ID of this APIKey"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "label"
@@ -970,9 +986,11 @@
                 "req" true
                 "type" "`$STRING`"))
             "short" "A word or short phrase that describes an API Key."
+            "title" "Label"
             "type" "`$STRING`")
           (vs/jm
             "name" "methods"
+            "title" "Methods"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "scopes"
@@ -980,10 +998,12 @@
               "create" (vs/jm
                 "req" true
                 "type" "`$ARRAY`"))
+            "title" "Scopes"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "secret"
             "short" "Secret Key."
+            "title" "Secret"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -1278,15 +1298,14 @@
                     "scopes" "`reqdata.scope`")
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "apple_pay_merchant_detail" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "domains"
             "req" true
             "short" "The list of domains registered with ApplePay"
+            "title" "Domains"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "merchantUrl"
@@ -1295,15 +1314,18 @@
                 "type" "`$STRING`"))
             "req" true
             "short" "The Merchant URL"
+            "title" "Merchant Url"
             "type" "`$STRING`")
           (vs/jm
             "name" "partnerMerchantName"
             "short" "The display name of the merchant"
+            "title" "Partner Merchant Name"
             "type" "`$STRING`")
           (vs/jm
             "name" "payconexAccountId"
             "req" true
             "short" "The Account ID of the account that made the request"
+            "title" "Payconex Account Id"
             "type" "`$STRING`"))
         "name" "apple_pay_merchant_detail"
         "op" (vs/jm
@@ -1398,59 +1420,69 @@
                   "req" "`reqdata`"
                   "res" "`body.domains`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "apple_pay_session" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "displayName"
             "short" "The name that will be printed on the button"
+            "title" "Display Name"
             "type" "`$STRING`")
           (vs/jm
             "name" "display_name"
             "short" "The name to be displayed on the payment sheet"
+            "title" "Display Name"
             "type" "`$STRING`")
           (vs/jm
             "name" "domainName"
             "short" "The domain that requested the payment session"
+            "title" "Domain Name"
             "type" "`$STRING`")
           (vs/jm
             "name" "epochTimestamp"
             "short" "The timestamp for when the session was requested"
+            "title" "Epoch Timestamp"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "expiresAt"
             "short" "When the session expires"
+            "title" "Expires At"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "merchantIdentifier"
             "short" "The Base64 representation of the merhchant identifier"
+            "title" "Merchant Identifier"
             "type" "`$STRING`")
           (vs/jm
             "name" "merchantSessionIdentifier"
             "short" "The identifier for the current session"
+            "title" "Merchant Session Identifier"
             "type" "`$STRING`")
           (vs/jm
             "name" "nonce"
             "short" "A unique nonce"
+            "title" "Nonce"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "operationalAnalyticsIdentifier"
             "short" "Identifier for Apple Analytics"
+            "title" "Operational Analytics Identifier"
             "type" "`$STRING`")
           (vs/jm
             "name" "referrer"
             "req" true
             "short" "The domain that the button will be loaded on"
+            "title" "Referrer"
             "type" "`$STRING`")
           (vs/jm
             "name" "retries"
             "short" "The number of retries"
+            "title" "Retries"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "signature"
             "short" "The signature returned by Apple"
+            "title" "Signature"
             "type" "`$STRING`"))
         "name" "apple_pay_session"
         "op" (vs/jm
@@ -1500,30 +1532,33 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "dynamic_descriptor" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "city"
             "short" "City for the dynamic descriptor"
+            "title" "City"
             "type" "`$STRING`")
           (vs/jm
             "name" "descriptor"
             "short" "Descriptor content"
+            "title" "Descriptor"
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
             "readOnly" true
             "short" "The Alphanumeric ID of the dynamic descriptor"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "name"
             "short" "Name of the dynamic descriptor"
+            "title" "Name"
             "type" "`$STRING`")
           (vs/jm
             "name" "state"
+            "title" "State"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -1801,43 +1836,50 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "i_frame_create_instance" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "amount"
             "short" "The amount that the payment iFrame is for"
+            "title" "Amount"
             "type" "`$STRING`")
           (vs/jm
             "name" "currency"
+            "title" "Currency"
             "type" "`$STRING`")
           (vs/jm
             "name" "customer"
+            "title" "Customer"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "initializeTransaction"
             "short" "Make a tranaction init in the background"
+            "title" "Initialize Transaction"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "label"
             "req" true
             "short" "A word or short phrase that describes the iframe instance."
+            "title" "Label"
             "type" "`$STRING`")
           (vs/jm
             "name" "language"
+            "title" "Language"
             "type" "`$STRING`")
           (vs/jm
             "name" "reference"
             "short" "Merchant reference."
+            "title" "Reference"
             "type" "`$STRING`")
           (vs/jm
             "name" "timeout"
             "short" "timeout in seconds"
+            "title" "Timeout"
             "type" "`$NUMBER`")
           (vs/jm
             "name" "tokens"
+            "title" "Tokens"
             "type" "`$ARRAY`"))
         "name" "i_frame_create_instance"
         "op" (vs/jm
@@ -1914,12 +1956,12 @@
         "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
-              "account"
-              "payment_iframe"))))
+              "$.main.kit.entity.payment_iframe"))))
       "i_frame_instance" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "id"
+            "title" "Id"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -1999,12 +2041,12 @@
         "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
-              "account"
-              "payment_iframe"))))
+              "$.main.kit.entity.payment_iframe"))))
       "iframe" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "achSettings"
+            "title" "Ach Settings"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "allowedParentDomains"
@@ -2015,6 +2057,7 @@
                 "type" "`$ARRAY`"))
             "req" true
             "short" "Only load the iframe if the parent page's domain matches one of the values."
+            "title" "Allowed Parent Domains"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "allowedPaymentMethods"
@@ -2024,20 +2067,25 @@
               "update" (vs/jm
                 "type" "`$ARRAY`"))
             "req" true
+            "title" "Allowed Payment Methods"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "cardSettings"
+            "title" "Card Settings"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "clickToPaySettings"
             "short" "Settings for Click to Pay"
+            "title" "Click To Pay Settings"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "currency"
+            "title" "Currency"
             "type" "`$STRING`")
           (vs/jm
             "format" "uuid"
             "name" "id"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "label"
@@ -2048,14 +2096,17 @@
                 "type" "`$STRING`"))
             "req" true
             "short" "A word or short phrase that describes the iframe instance."
+            "title" "Label"
             "type" "`$STRING`")
           (vs/jm
             "name" "language"
             "short" "The language to render the payment form in"
+            "title" "Language"
             "type" "`$STRING`")
           (vs/jm
             "name" "timeout"
             "short" "timeout in seconds"
+            "title" "Timeout"
             "type" "`$NUMBER`"))
         "id" (vs/jm
           "field" "id"
@@ -2279,33 +2330,37 @@
         "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
-              "account")
-            (vs/jt
-              "account"
-              "payment_iframe"))))
+              "$.main.kit.entity.payment_iframe"))))
       "init" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "customer"
+            "title" "Customer"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "description"
+            "title" "Description"
             "type" "`$STRING`")
           (vs/jm
             "name" "items"
+            "title" "Items"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "level2"
+            "title" "Level2"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "level3"
+            "title" "Level3"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "shippingAddress"
             "req" true
+            "title" "Shipping Address"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "trace"
+            "title" "Trace"
             "type" "`$OBJECT`"))
         "name" "init"
         "op" (vs/jm
@@ -2356,30 +2411,33 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "list_api_key_scopes_entry" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "category"
             "short" "Scoped category"
+            "title" "Category"
             "type" "`$STRING`")
           (vs/jm
             "name" "description"
             "short" "A short description for the scope"
+            "title" "Description"
             "type" "`$STRING`")
           (vs/jm
             "name" "enabled"
             "short" "Indicates if the scope is enabled."
+            "title" "Enabled"
             "type" "`$BOOLEAN`")
           (vs/jm
             "name" "level"
             "short" "The scopes level."
+            "title" "Level"
             "type" "`$INTEGER`")
           (vs/jm
             "name" "scope"
             "short" "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…"
+            "title" "Scope"
             "type" "`$STRING`"))
         "name" "list_api_key_scopes_entry"
         "op" (vs/jm
@@ -2396,6 +2454,7 @@
                   "api"
                   "v4"
                   "api-key-scopes")
+                "rename" (vs/jm)
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2413,6 +2472,7 @@
         "fields" (vs/jt
           (vs/jm
             "name" "id"
+            "title" "Id"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -2475,50 +2535,59 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "three_d_secure_auth" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "browser"
             "req" true
+            "title" "Browser"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "card"
             "req" true
+            "title" "Card"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "customer"
+            "title" "Customer"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "form"
+            "title" "Form"
             "type" "`$ANY`")
           (vs/jm
             "name" "purchase"
             "req" true
+            "title" "Purchase"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "responseCode"
             "short" "Response code"
+            "title" "Response Code"
             "type" "`$STRING`")
           (vs/jm
             "name" "responseMessage"
             "short" "Response Message"
+            "title" "Response Message"
             "type" "`$STRING`")
           (vs/jm
             "name" "shipping"
             "req" true
+            "title" "Shipping"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "threeDSecureChallengeIndicator"
+            "title" "Three D Secure Challenge Indicator"
             "type" "`$STRING`")
           (vs/jm
             "name" "trace"
+            "title" "Trace"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "transactionID"
             "short" "3D Secure Id"
+            "title" "Transaction Id"
             "type" "`$STRING`"))
         "name" "three_d_secure_auth"
         "op" (vs/jm
@@ -2530,17 +2599,17 @@
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "example" "tds_23d0e53de3c64e94887116da65abc8ce"
-                      "kind" "param"
-                      "name" "3_d_id"
-                      "orig" "resource_id"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "tds_23d0e53de3c64e94887116da65abc8ce"
+                      "kind" "param"
+                      "name" "resource_id"
+                      "orig" "resource_id"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2552,12 +2621,12 @@
                   "accounts"
                   "{account_id}"
                   "3DS"
-                  "{3_d_id}"
+                  "{resource_id}"
                   "browser-authenticate")
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"
-                    "resourceId" "3_d_id"))
+                    "resourceId" "resource_id"))
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2570,13 +2639,13 @@
                   (vs/jm
                     "lit" "3DS")
                   (vs/jm
-                    "var" "3_d_id")
+                    "var" "resource_id")
                   (vs/jm
                     "lit" "browser-authenticate"))
                 "select" (vs/jm
                   "exist" (vs/jt
-                    "3_d_id"
-                    "account_id"))
+                    "account_id"
+                    "resource_id"))
                 "transform" (vs/jm
                   "req" (vs/jm
                     "browser" "`reqdata.browser`"
@@ -2588,53 +2657,60 @@
                     "trace" "`reqdata.trace`")
                   "res" "`body.challenge`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"
-              "3_d"))))
+          "ancestors" (vs/jt)))
       "three_d_secure_browser_init" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "acsResultUrl"
             "short" "acs result checker url"
+            "title" "Acs Result Url"
             "type" "`$STRING`")
           (vs/jm
             "name" "acsUrl"
             "short" "acs url"
+            "title" "Acs Url"
             "type" "`$STRING`")
           (vs/jm
             "format" "number"
             "name" "cvv"
+            "title" "Cvv"
             "type" "`$STRING`")
           (vs/jm
             "name" "expiry"
             "req" true
             "short" "The expiration date of the card"
+            "title" "Expiry"
             "type" "`$STRING`")
           (vs/jm
             "format" "number"
             "name" "pan"
             "req" true
+            "title" "Pan"
             "type" "`$STRING`")
           (vs/jm
             "name" "paymentDetailsReference"
             "short" "This is a reference to your payment details, separate to your Bluefin Payment token reference"
+            "title" "Payment Details Reference"
             "type" "`$STRING`")
           (vs/jm
             "name" "serverTransactionID"
             "short" "server transaction id"
+            "title" "Server Transaction Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "status"
             "short" "3DS Internal status"
+            "title" "Status"
             "type" "`$STRING`")
           (vs/jm
             "name" "threeDSecureData"
             "short" "Acs method base 64 encoded url and token"
+            "title" "Three D Secure Data"
             "type" "`$STRING`")
           (vs/jm
             "name" "threeDSecureId"
             "short" "3DSecure transaction id"
+            "title" "Three D Secure Id"
             "type" "`$STRING`"))
         "name" "three_d_secure_browser_init"
         "op" (vs/jm
@@ -2688,31 +2764,35 @@
                     "pan" "`reqdata.pan`")
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"))))
+          "ancestors" (vs/jt)))
       "three_d_secure_status" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "error"
+            "title" "Error"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "info"
+            "title" "Info"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "serverTransactionID"
             "short" "server transaction id"
+            "title" "Server Transaction Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "status"
             "short" "3DS Internal status"
+            "title" "Status"
             "type" "`$STRING`")
           (vs/jm
             "name" "threeDSecure"
+            "title" "Three D Secure"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "threeDSecureId"
             "short" "3DSecure transaction id"
+            "title" "Three D Secure Id"
             "type" "`$STRING`"))
         "name" "three_d_secure_status"
         "op" (vs/jm
@@ -2724,17 +2804,17 @@
                 "args" (vs/jm
                   "params" (vs/jt
                     (vs/jm
-                      "example" "tds_23d0e53de3c64e94887116da65abc8ce"
-                      "kind" "param"
-                      "name" "3_d_id"
-                      "orig" "resource_id"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
                       "orig" "account_id"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "tds_23d0e53de3c64e94887116da65abc8ce"
+                      "kind" "param"
+                      "name" "resource_id"
+                      "orig" "resource_id"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2746,12 +2826,12 @@
                   "accounts"
                   "{account_id}"
                   "3DS"
-                  "{3_d_id}"
+                  "{resource_id}"
                   "status")
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"
-                    "resourceId" "3_d_id"))
+                    "resourceId" "resource_id"))
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2764,56 +2844,63 @@
                   (vs/jm
                     "lit" "3DS")
                   (vs/jm
-                    "var" "3_d_id")
+                    "var" "resource_id")
                   (vs/jm
                     "lit" "status"))
                 "select" (vs/jm
                   "exist" (vs/jt
-                    "3_d_id"
-                    "account_id"))
+                    "account_id"
+                    "resource_id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"
-              "3_d"))))
+          "ancestors" (vs/jt)))
       "transaction_detail" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "amounts"
             "req" true
+            "title" "Amounts"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "auth"
             "req" true
+            "title" "Auth"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "card"
             "short" "Details about the card used for the transaction"
+            "title" "Card"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "customer"
+            "title" "Customer"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "description"
+            "title" "Description"
             "type" "`$STRING`")
           (vs/jm
             "name" "id"
             "short" "Transaction id."
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "items"
+            "title" "Items"
             "type" "`$ARRAY`")
           (vs/jm
             "name" "level2"
+            "title" "Level2"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "level3"
+            "title" "Level3"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "overrides"
+            "title" "Overrides"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "shippingAddress"
@@ -2821,18 +2908,22 @@
               "update" (vs/jm
                 "type" "`$OBJECT`"))
             "req" true
+            "title" "Shipping Address"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "status"
             "req" true
             "short" "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???"
+            "title" "Status"
             "type" "`$STRING`")
           (vs/jm
             "format" "date-time"
             "name" "timestamp"
+            "title" "Timestamp"
             "type" "`$STRING`")
           (vs/jm
             "name" "trace"
+            "title" "Trace"
             "type" "`$OBJECT`"))
         "id" (vs/jm
           "field" "id"
@@ -2950,25 +3041,25 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account"
-              "payment"))))
+          "ancestors" (vs/jt)))
       "webhook" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "event"
             "req" true
+            "title" "Event"
             "type" "`$STRING`")
           (vs/jm
             "format" "uuid"
             "name" "id"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
             "format" "url"
             "name" "url"
             "req" true
             "short" "Where we should sent a notification about updates"
+            "title" "Url"
             "type" "`$STRING`"))
         "id" (vs/jm
           "field" "id"
@@ -3227,9 +3318,7 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "account")))))
+          "ancestors" (vs/jt))))
     "feature" (vs/jm
       "audit" (vs/jm
         "options" (vs/jm

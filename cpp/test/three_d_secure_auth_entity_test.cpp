@@ -27,7 +27,7 @@ static ThreeDSecureAuthSetup three_d_secure_auth_basic_setup(const Value& extra)
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("three_d_secure_auth01"), Value("three_d_secure_auth02"), Value("three_d_secure_auth03"), Value("account01"), Value("account02"), Value("account03"), Value("3_d01"), Value("3_d02"), Value("3_d03")}),
+      vlist({Value("three_d_secure_auth01"), Value("three_d_secure_auth02"), Value("three_d_secure_auth03"), Value("account01"), Value("resource01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static ThreeDSecureAuthSetup three_d_secure_auth_basic_setup(const Value& extra)
 
   ThreeDSecureAuthSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -78,8 +78,8 @@ static void three_d_secure_auth_entity_basic() {
   auto three_d_secure_auth_ref01_ent = client->three_d_secure_auth();
   Value three_d_secure_auth_ref01_data = Helpers::toMapAny(getp(Struct::getpath(setup.data, {"new", "three_d_secure_auth"}), "three_d_secure_auth_ref01"));
   if (!three_d_secure_auth_ref01_data.is_map()) three_d_secure_auth_ref01_data = vmap();
-  setp(three_d_secure_auth_ref01_data, "3_d_id", getp(setup.idmap, "3_d01"));
   setp(three_d_secure_auth_ref01_data, "account_id", getp(setup.idmap, "account01"));
+  setp(three_d_secure_auth_ref01_data, "resource_id", getp(setup.idmap, "resource01"));
   {
     Value three_d_secure_auth_ref01_data_result = three_d_secure_auth_ref01_ent->create(Struct::clone(three_d_secure_auth_ref01_data), Value::undef())->data();
     three_d_secure_auth_ref01_data = Helpers::toMapAny(three_d_secure_auth_ref01_data_result);

@@ -248,44 +248,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "remove",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "record_id",
-                    "orig": "record_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-              "rename": {
-                "param": {
-                  "account": "account_id",
-                  "recordId": "record_id",
-                  "subscriptionId": "subscription_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -315,17 +280,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "record_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "record_id",
-                  "subscription_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -336,38 +290,58 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{subscription_id}",
                 "records",
                 "{record_id}"
-              ]
-            },
-            {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
-              "kind": "http",
-              "method": "DELETE",
-              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+              ],
               "rename": {
                 "param": {
                   "account": "account_id",
+                  "recordId": "record_id",
                   "subscriptionId": "subscription_id"
                 }
               },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "record_id",
+                    "orig": "record_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscription_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "record_id",
+                  "subscription_id"
+                ]
+              }
+            },
+            {
+              "kind": "http",
+              "method": "DELETE",
+              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
               "segments": [
                 {
                   "lit": "api"
@@ -391,16 +365,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "subscription_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "subscription_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -409,58 +373,84 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "account-updater",
                 "subscriptions",
                 "{subscription_id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "account": "account_id",
+                  "subscriptionId": "subscription_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscription_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "subscription_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account",
-            "subscription"
-          ],
-          [
-            "account",
-            "subscription",
-            "record"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "account_updater_schedule": {
       "fields": [
         {
           "name": "enabled",
-          "short": "Whether the schedule is enabled or disabled",
-          "type": "`$BOOLEAN`"
+          "title": "Enabled",
+          "type": "`$BOOLEAN`",
+          "short": "Whether the schedule is enabled or disabled"
         },
         {
-          "format": "date",
           "name": "periodDate",
+          "title": "Period Date",
+          "type": "`$STRING`",
           "short": "The date that should be used for calculating when a token should be sent to card_sync",
-          "type": "`$STRING`"
+          "format": "date"
         },
         {
           "name": "periodId",
+          "title": "Period Id",
+          "type": "`$STRING`",
           "req": true,
-          "short": "How often a specified action should happen.",
-          "type": "`$STRING`"
+          "short": "How often a specified action should happen."
         },
         {
           "name": "responseFormat",
-          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-          "type": "`$STRING`"
+          "title": "Response Format",
+          "type": "`$STRING`",
+          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
         },
         {
           "name": "tokens",
-          "req": true,
+          "title": "Tokens",
           "type": "`$ARRAY`",
-          "union": {
-            "branches": 2,
-            "count": 1,
-            "depth": 3
-          }
+          "req": true
         }
       ],
       "name": "account_updater_schedule",
@@ -470,26 +460,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -513,10 +486,19 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "subscribe"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "account-updater",
+                "payconex",
+                "subscribe"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
               },
               "transform": {
                 "req": {
@@ -528,114 +510,126 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "account-updater",
-                "payconex",
-                "subscribe"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "account_updater_schedule_with_result": {
       "fields": [
         {
           "name": "cards",
-          "req": true,
-          "type": "`$ARRAY`"
+          "title": "Cards",
+          "type": "`$ARRAY`",
+          "req": true
         },
         {
-          "format": "date-time",
           "name": "createdAt",
+          "title": "Created At",
+          "type": "`$STRING`",
           "req": true,
           "short": "When this record was created",
-          "type": "`$STRING`"
+          "format": "date-time"
         },
         {
           "name": "enabled",
+          "title": "Enabled",
+          "type": "`$BOOLEAN`",
           "op": {
             "list": {
               "req": true,
               "type": "`$BOOLEAN`"
             }
           },
-          "short": "Whether the schedule is enabled or disabled",
-          "type": "`$BOOLEAN`"
+          "short": "Whether the schedule is enabled or disabled"
         },
         {
           "name": "expiry",
-          "short": "The card expiration of the record",
-          "type": "`$STRING`"
+          "title": "Expiry",
+          "type": "`$STRING`",
+          "short": "The card expiration of the record"
         },
         {
-          "format": "uuid",
           "name": "id",
-          "readOnly": true,
+          "title": "Id",
+          "type": "`$STRING`",
           "req": true,
           "short": "The ID of this record",
-          "type": "`$STRING`"
+          "readOnly": true,
+          "format": "uuid"
         },
         {
           "name": "mostRecentUpdate",
+          "title": "Most Recent Update",
           "type": "`$OBJECT`"
         },
         {
-          "format": "date",
           "name": "periodDate",
+          "title": "Period Date",
+          "type": "`$STRING`",
           "short": "The date that should be used for calculating when a token should be sent to card_sync",
-          "type": "`$STRING`"
+          "format": "date"
         },
         {
           "name": "periodId",
+          "title": "Period Id",
+          "type": "`$STRING`",
           "req": true,
-          "short": "How often a specified action should happen.",
-          "type": "`$STRING`"
+          "short": "How often a specified action should happen."
         },
         {
           "name": "responseFormat",
-          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-          "type": "`$STRING`"
+          "title": "Response Format",
+          "type": "`$STRING`",
+          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
         },
         {
           "name": "token",
+          "title": "Token",
+          "type": "`$STRING`",
           "req": true,
-          "short": "The token that can be used to fetch the real PAN to be updated",
-          "type": "`$STRING`"
+          "short": "The token that can be used to fetch the real PAN to be updated"
         },
         {
           "name": "tokens",
-          "req": true,
+          "title": "Tokens",
           "type": "`$ARRAY`",
-          "union": {
-            "branches": 2,
-            "count": 1,
-            "depth": 3
-          }
+          "req": true
         },
         {
           "name": "type",
+          "title": "Type",
+          "type": "`$STRING`",
           "req": true,
-          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-          "type": "`$STRING`"
+          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
         },
         {
-          "format": "date-time",
           "name": "updatedAt",
+          "title": "Updated At",
+          "type": "`$STRING`",
           "req": true,
           "short": "When this record was updated",
-          "type": "`$STRING`"
+          "format": "date-time"
         }
       ],
       "id": {
@@ -649,26 +643,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -692,10 +669,19 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "subscribe"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "account-updater",
+                "pan",
+                "subscribe"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
               },
               "transform": {
                 "req": {
@@ -707,37 +693,28 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "account-updater",
-                "pan",
-                "subscribe"
-              ]
-            },
-            {
               "args": {
                 "params": [
                   {
-                    "example": "120615523104",
-                    "kind": "param",
                     "name": "account_id",
                     "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
                     "reqd": true,
-                    "type": "`$STRING`"
+                    "example": "120615523104"
                   }
                 ]
               },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
+            },
+            {
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -761,10 +738,19 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "subscribe"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "account-updater",
+                "shieldconex",
+                "subscribe"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
               },
               "transform": {
                 "req": {
@@ -776,15 +762,23 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "account-updater",
-                "shieldconex",
-                "subscribe"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -793,35 +787,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "list",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    "kind": "param",
-                    "name": "schedule_id",
-                    "orig": "schedule_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
-              "rename": {
-                "param": {
-                  "account": "account_id",
-                  "scheduleId": "schedule_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -848,16 +816,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "results"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "schedule_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body.records`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -867,71 +825,108 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "schedules",
                 "{schedule_id}",
                 "results"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "account": "account_id",
+                  "scheduleId": "schedule_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body.records`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "schedule_id",
+                    "orig": "schedule_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "css_42ffe2fd59e74d719970f1c966430323"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "schedule_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ],
-          [
-            "account",
-            "schedule"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "account_updater_subscription_with_result": {
       "fields": [
         {
-          "format": "date-time",
           "name": "createdAt",
+          "title": "Created At",
+          "type": "`$STRING`",
           "short": "When this schedule was created",
-          "type": "`$STRING`"
+          "format": "date-time"
         },
         {
           "name": "enabled",
-          "short": "Whether this schedule is enabled or not",
-          "type": "`$BOOLEAN`"
+          "title": "Enabled",
+          "type": "`$BOOLEAN`",
+          "short": "Whether this schedule is enabled or not"
         },
         {
           "name": "id",
-          "short": "The ID of the schedule",
-          "type": "`$STRING`"
+          "title": "Id",
+          "type": "`$STRING`",
+          "short": "The ID of the schedule"
         },
         {
-          "format": "date",
           "name": "periodDate",
+          "title": "Period Date",
+          "type": "`$STRING`",
           "short": "The date that should be used to calculate when a schedule should run",
-          "type": "`$STRING`"
+          "format": "date"
         },
         {
           "name": "periodId",
-          "short": "How often a specified action should happen.",
-          "type": "`$STRING`"
+          "title": "Period Id",
+          "type": "`$STRING`",
+          "short": "How often a specified action should happen."
         },
         {
           "name": "records",
+          "title": "Records",
           "type": "`$ARRAY`"
         },
         {
           "name": "responseFormat",
-          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-          "type": "`$STRING`"
+          "title": "Response Format",
+          "type": "`$STRING`",
+          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
         },
         {
           "name": "templateRef",
-          "short": "The ShieldConex template reference",
-          "type": "`$STRING`"
+          "title": "Template Ref",
+          "type": "`$STRING`",
+          "short": "The ShieldConex template reference"
         },
         {
-          "format": "date-time",
           "name": "updatedAt",
+          "title": "Updated At",
+          "type": "`$STRING`",
           "short": "When this record was last updated",
-          "type": "`$STRING`"
+          "format": "date-time"
         }
       ],
       "id": {
@@ -945,35 +940,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    "kind": "param",
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
-              "rename": {
-                "param": {
-                  "account": "account_id",
-                  "subscriptionId": "subscription_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1000,16 +969,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "pan"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "subscription_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -1019,38 +978,48 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "subscriptions",
                 "{subscription_id}",
                 "pan"
-              ]
-            },
-            {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    "kind": "param",
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
-              "kind": "http",
-              "method": "POST",
-              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
+              ],
               "rename": {
                 "param": {
                   "account": "account_id",
                   "subscriptionId": "subscription_id"
                 }
               },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscription_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "css_42ffe2fd59e74d719970f1c966430323"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "subscription_id"
+                ]
+              }
+            },
+            {
+              "kind": "http",
+              "method": "POST",
+              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
               "segments": [
                 {
                   "lit": "api"
@@ -1077,16 +1046,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "payconex"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "subscription_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -1096,38 +1055,48 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "subscriptions",
                 "{subscription_id}",
                 "payconex"
-              ]
-            },
-            {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    "kind": "param",
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
-              "kind": "http",
-              "method": "POST",
-              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
+              ],
               "rename": {
                 "param": {
                   "account": "account_id",
                   "subscriptionId": "subscription_id"
                 }
               },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscription_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "css_42ffe2fd59e74d719970f1c966430323"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "subscription_id"
+                ]
+              }
+            },
+            {
+              "kind": "http",
+              "method": "POST",
+              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
               "segments": [
                 {
                   "lit": "api"
@@ -1154,16 +1123,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "shieldconex"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "subscription_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -1173,7 +1132,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "subscriptions",
                 "{subscription_id}",
                 "shieldconex"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "account": "account_id",
+                  "subscriptionId": "subscription_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscription_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "css_42ffe2fd59e74d719970f1c966430323"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "subscription_id"
+                ]
+              }
             }
           ]
         },
@@ -1182,35 +1177,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    "kind": "param",
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-              "rename": {
-                "param": {
-                  "account": "account_id",
-                  "subscriptionId": "subscription_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1234,16 +1203,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "subscription_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "subscription_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -1252,7 +1211,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "account-updater",
                 "subscriptions",
                 "{subscription_id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "account": "account_id",
+                  "subscriptionId": "subscription_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscription_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "css_42ffe2fd59e74d719970f1c966430323"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "subscription_id"
+                ]
+              }
             }
           ]
         },
@@ -1261,35 +1256,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "update",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    "kind": "param",
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-              "rename": {
-                "param": {
-                  "account": "account_id",
-                  "subscriptionId": "subscription_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1313,11 +1282,20 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "subscription_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "subscription_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "account-updater",
+                "subscriptions",
+                "{subscription_id}"
+              ],
+              "rename": {
+                "param": {
+                  "account": "account_id",
+                  "subscriptionId": "subscription_id"
+                }
               },
               "transform": {
                 "req": {
@@ -1328,85 +1306,108 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "account-updater",
-                "subscriptions",
-                "{subscription_id}"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscription_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "css_42ffe2fd59e74d719970f1c966430323"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "subscription_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account",
-            "subscription"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "account_updater_update": {
       "fields": [
         {
           "name": "accountUpdaterScheduleRecordId",
-          "short": "The Account Updater Schedule record associated with this update",
-          "type": "`$STRING`"
+          "title": "Account Updater Schedule Record Id",
+          "type": "`$STRING`",
+          "short": "The Account Updater Schedule record associated with this update"
         },
         {
           "name": "format",
-          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-          "type": "`$STRING`"
+          "title": "Format",
+          "type": "`$STRING`",
+          "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
         },
         {
           "name": "id",
-          "short": "The ID of this specific update",
-          "type": "`$STRING`"
+          "title": "Id",
+          "type": "`$STRING`",
+          "short": "The ID of this specific update"
         },
         {
           "name": "newExpiry",
-          "short": "The new expiry that was fetched from the Account Updater",
-          "type": "`$STRING`"
+          "title": "New Expiry",
+          "type": "`$STRING`",
+          "short": "The new expiry that was fetched from the Account Updater"
         },
         {
           "name": "newToken",
-          "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
-          "type": "`$STRING`"
+          "title": "New Token",
+          "type": "`$STRING`",
+          "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)"
         },
         {
           "name": "oldExpiry",
-          "short": "The old expiry from before the update happened",
-          "type": "`$STRING`"
+          "title": "Old Expiry",
+          "type": "`$STRING`",
+          "short": "The old expiry from before the update happened"
         },
         {
           "name": "oldToken",
-          "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
-          "type": "`$STRING`"
+          "title": "Old Token",
+          "type": "`$STRING`",
+          "short": "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)"
         },
         {
           "name": "recurringSchedules",
-          "short": "The list of PayConex recurring schedules associated with this update",
-          "type": "`$ARRAY`"
+          "title": "Recurring Schedules",
+          "type": "`$ARRAY`",
+          "short": "The list of PayConex recurring schedules associated with this update"
         },
         {
           "name": "status",
-          "short": "The status that was returned for a specific update request from the AccountUpdater Service.",
-          "type": "`$STRING`"
+          "title": "Status",
+          "type": "`$STRING`",
+          "short": "The status that was returned for a specific update request from the AccountUpdater Service."
         },
         {
           "name": "updateId",
-          "short": "The ID linking updates together",
-          "type": "`$STRING`"
+          "title": "Update Id",
+          "type": "`$STRING`",
+          "short": "The ID linking updates together"
         },
         {
-          "format": "date-time",
           "name": "updatedAt",
+          "title": "Updated At",
+          "type": "`$STRING`",
           "short": "The time that the record was updated at",
-          "type": "`$STRING`"
+          "format": "date-time"
         }
       ],
       "id": {
@@ -1420,35 +1421,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "update_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
-              "rename": {
-                "param": {
-                  "account": "account_id",
-                  "updateId": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1472,16 +1447,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -1490,75 +1455,116 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "account-updater",
                 "updates",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "account": "account_id",
+                  "updateId": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "id",
+                    "orig": "update_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "api_key": {
       "fields": [
         {
           "name": "accounts",
+          "title": "Accounts",
           "type": "`$ARRAY`"
         },
         {
           "name": "enabled",
-          "short": "Indicates if the key is enabled.",
-          "type": "`$BOOLEAN`"
+          "title": "Enabled",
+          "type": "`$BOOLEAN`",
+          "short": "Indicates if the key is enabled."
         },
         {
-          "format": "date-time",
           "name": "expiresAt",
+          "title": "Expires At",
+          "type": "`$STRING`",
           "short": "Timestamp at which point this API Key will expire.",
-          "type": "`$STRING`"
+          "format": "date-time"
         },
         {
           "name": "expiresIn",
-          "short": "How long this key should live for.",
-          "type": "`$STRING`"
+          "title": "Expires In",
+          "type": "`$STRING`",
+          "short": "How long this key should live for."
         },
         {
           "name": "id",
-          "short": "The ID of this APIKey",
-          "type": "`$STRING`"
+          "title": "Id",
+          "type": "`$STRING`",
+          "short": "The ID of this APIKey"
         },
         {
           "name": "label",
+          "title": "Label",
+          "type": "`$STRING`",
           "op": {
             "create": {
               "req": true,
               "type": "`$STRING`"
             }
           },
-          "short": "A word or short phrase that describes an API Key.",
-          "type": "`$STRING`"
+          "short": "A word or short phrase that describes an API Key."
         },
         {
           "name": "methods",
+          "title": "Methods",
           "type": "`$ARRAY`"
         },
         {
           "name": "scopes",
+          "title": "Scopes",
+          "type": "`$ARRAY`",
           "op": {
             "create": {
               "req": true,
               "type": "`$ARRAY`"
             }
-          },
-          "type": "`$ARRAY`"
+          }
         },
         {
           "name": "secret",
-          "short": "Secret Key.",
-          "type": "`$STRING`"
+          "title": "Secret",
+          "type": "`$STRING`",
+          "short": "Secret Key."
         }
       ],
       "id": {
@@ -1572,26 +1578,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/api-keys",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1609,10 +1598,17 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "api-keys"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "api-keys"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
               },
               "transform": {
                 "req": {
@@ -1626,13 +1622,23 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "api-keys"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -1641,49 +1647,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "list",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ],
-                "query": [
-                  {
-                    "example": 25,
-                    "kind": "query",
-                    "name": "limit",
-                    "orig": "limit",
-                    "type": "`$INTEGER`"
-                  },
-                  {
-                    "example": 5,
-                    "kind": "query",
-                    "name": "page",
-                    "orig": "page",
-                    "type": "`$INTEGER`"
-                  },
-                  {
-                    "example": "words to search",
-                    "kind": "query",
-                    "name": "query",
-                    "orig": "query",
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/api-keys",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1701,6 +1667,57 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "api-keys"
                 }
               ],
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "api-keys"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  }
+                ],
+                "query": [
+                  {
+                    "name": "limit",
+                    "orig": "limit",
+                    "type": "`$INTEGER`",
+                    "kind": "query",
+                    "example": 25
+                  },
+                  {
+                    "name": "page",
+                    "orig": "page",
+                    "type": "`$INTEGER`",
+                    "kind": "query",
+                    "example": 5
+                  },
+                  {
+                    "name": "query",
+                    "orig": "query",
+                    "type": "`$STRING`",
+                    "kind": "query",
+                    "example": "words to search"
+                  }
+                ]
+              },
               "select": {
                 "exist": [
                   "account_id",
@@ -1708,18 +1725,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "page",
                   "query"
                 ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "api-keys"
-              ]
+              }
             }
           ]
         },
@@ -1728,35 +1734,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "api_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "resource_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "resourceId": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1777,16 +1757,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -1794,7 +1764,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "api-keys",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "resourceId": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  },
+                  {
+                    "name": "id",
+                    "orig": "resource_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "api_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         },
@@ -1803,35 +1809,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "remove",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "api_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "resource_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "resourceId": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1852,16 +1832,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -1869,7 +1839,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "api-keys",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "resourceId": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  },
+                  {
+                    "name": "id",
+                    "orig": "resource_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "api_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         },
@@ -1878,35 +1884,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "update",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "api_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "resource_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "resourceId": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -1927,11 +1907,19 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "api-keys",
+                "{id}"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "resourceId": "id"
+                }
               },
               "transform": {
                 "req": {
@@ -1945,55 +1933,73 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "api-keys",
-                "{id}"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  },
+                  {
+                    "name": "id",
+                    "orig": "resource_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "api_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "apple_pay_merchant_detail": {
       "fields": [
         {
           "name": "domains",
+          "title": "Domains",
+          "type": "`$ARRAY`",
           "req": true,
-          "short": "The list of domains registered with ApplePay",
-          "type": "`$ARRAY`"
+          "short": "The list of domains registered with ApplePay"
         },
         {
           "name": "merchantUrl",
+          "title": "Merchant Url",
+          "type": "`$STRING`",
+          "req": true,
           "op": {
             "create": {
               "type": "`$STRING`"
             }
           },
-          "req": true,
-          "short": "The Merchant URL",
-          "type": "`$STRING`"
+          "short": "The Merchant URL"
         },
         {
           "name": "partnerMerchantName",
-          "short": "The display name of the merchant",
-          "type": "`$STRING`"
+          "title": "Partner Merchant Name",
+          "type": "`$STRING`",
+          "short": "The display name of the merchant"
         },
         {
           "name": "payconexAccountId",
+          "title": "Payconex Account Id",
+          "type": "`$STRING`",
           "req": true,
-          "short": "The Account ID of the account that made the request",
-          "type": "`$STRING`"
+          "short": "The Account ID of the account that made the request"
         }
       ],
       "name": "apple_pay_merchant_detail",
@@ -2003,25 +2009,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$INTEGER`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2042,15 +2032,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "enrollment"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -2058,7 +2039,32 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "applePay",
                 "enrollment"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$INTEGER`",
+                    "kind": "param",
+                    "reqd": true
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -2067,25 +2073,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "list",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$INTEGER`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/applePay/enrollment",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2106,15 +2096,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "enrollment"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body.domains`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -2122,81 +2103,114 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "applePay",
                 "enrollment"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body.domains`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$INTEGER`",
+                    "kind": "param",
+                    "reqd": true
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "apple_pay_session": {
       "fields": [
         {
           "name": "displayName",
-          "short": "The name that will be printed on the button",
-          "type": "`$STRING`"
+          "title": "Display Name",
+          "type": "`$STRING`",
+          "short": "The name that will be printed on the button"
         },
         {
           "name": "display_name",
-          "short": "The name to be displayed on the payment sheet",
-          "type": "`$STRING`"
+          "title": "Display Name",
+          "type": "`$STRING`",
+          "short": "The name to be displayed on the payment sheet"
         },
         {
           "name": "domainName",
-          "short": "The domain that requested the payment session",
-          "type": "`$STRING`"
+          "title": "Domain Name",
+          "type": "`$STRING`",
+          "short": "The domain that requested the payment session"
         },
         {
           "name": "epochTimestamp",
-          "short": "The timestamp for when the session was requested",
-          "type": "`$INTEGER`"
+          "title": "Epoch Timestamp",
+          "type": "`$INTEGER`",
+          "short": "The timestamp for when the session was requested"
         },
         {
           "name": "expiresAt",
-          "short": "When the session expires",
-          "type": "`$INTEGER`"
+          "title": "Expires At",
+          "type": "`$INTEGER`",
+          "short": "When the session expires"
         },
         {
           "name": "merchantIdentifier",
-          "short": "The Base64 representation of the merhchant identifier",
-          "type": "`$STRING`"
+          "title": "Merchant Identifier",
+          "type": "`$STRING`",
+          "short": "The Base64 representation of the merhchant identifier"
         },
         {
           "name": "merchantSessionIdentifier",
-          "short": "The identifier for the current session",
-          "type": "`$STRING`"
+          "title": "Merchant Session Identifier",
+          "type": "`$STRING`",
+          "short": "The identifier for the current session"
         },
         {
           "name": "nonce",
-          "short": "A unique nonce",
-          "type": "`$INTEGER`"
+          "title": "Nonce",
+          "type": "`$INTEGER`",
+          "short": "A unique nonce"
         },
         {
           "name": "operationalAnalyticsIdentifier",
-          "short": "Identifier for Apple Analytics",
-          "type": "`$STRING`"
+          "title": "Operational Analytics Identifier",
+          "type": "`$STRING`",
+          "short": "Identifier for Apple Analytics"
         },
         {
           "name": "referrer",
+          "title": "Referrer",
+          "type": "`$STRING`",
           "req": true,
-          "short": "The domain that the button will be loaded on",
-          "type": "`$STRING`"
+          "short": "The domain that the button will be loaded on"
         },
         {
           "name": "retries",
-          "short": "The number of retries",
-          "type": "`$INTEGER`"
+          "title": "Retries",
+          "type": "`$INTEGER`",
+          "short": "The number of retries"
         },
         {
           "name": "signature",
-          "short": "The signature returned by Apple",
-          "type": "`$STRING`"
+          "title": "Signature",
+          "type": "`$STRING`",
+          "short": "The signature returned by Apple"
         }
       ],
       "name": "apple_pay_session",
@@ -2206,25 +2220,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$INTEGER`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/applePay/session",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2245,15 +2243,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "session"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -2261,44 +2250,70 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "applePay",
                 "session"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$INTEGER`",
+                    "kind": "param",
+                    "reqd": true
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "dynamic_descriptor": {
       "fields": [
         {
           "name": "city",
-          "short": "City for the dynamic descriptor",
-          "type": "`$STRING`"
+          "title": "City",
+          "type": "`$STRING`",
+          "short": "City for the dynamic descriptor"
         },
         {
           "name": "descriptor",
-          "short": "Descriptor content",
-          "type": "`$STRING`"
+          "title": "Descriptor",
+          "type": "`$STRING`",
+          "short": "Descriptor content"
         },
         {
           "name": "id",
-          "readOnly": true,
+          "title": "Id",
+          "type": "`$STRING`",
           "short": "The Alphanumeric ID of the dynamic descriptor",
-          "type": "`$STRING`"
+          "readOnly": true
         },
         {
           "name": "name",
-          "short": "Name of the dynamic descriptor",
-          "type": "`$STRING`"
+          "title": "Name",
+          "type": "`$STRING`",
+          "short": "Name of the dynamic descriptor"
         },
         {
           "name": "state",
+          "title": "State",
           "type": "`$STRING`"
         }
       ],
@@ -2313,26 +2328,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2350,22 +2348,39 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "dynamic_descriptors"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
                 "accounts",
                 "{account_id}",
                 "dynamic_descriptors"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -2374,49 +2389,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "list",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ],
-                "query": [
-                  {
-                    "example": 25,
-                    "kind": "query",
-                    "name": "limit",
-                    "orig": "limit",
-                    "type": "`$INTEGER`"
-                  },
-                  {
-                    "example": 5,
-                    "kind": "query",
-                    "name": "page",
-                    "orig": "page",
-                    "type": "`$INTEGER`"
-                  },
-                  {
-                    "example": "words to search",
-                    "kind": "query",
-                    "name": "query",
-                    "orig": "query",
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2434,6 +2409,57 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "dynamic_descriptors"
                 }
               ],
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "dynamic_descriptors"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  }
+                ],
+                "query": [
+                  {
+                    "name": "limit",
+                    "orig": "limit",
+                    "type": "`$INTEGER`",
+                    "kind": "query",
+                    "example": 25
+                  },
+                  {
+                    "name": "page",
+                    "orig": "page",
+                    "type": "`$INTEGER`",
+                    "kind": "query",
+                    "example": 5
+                  },
+                  {
+                    "name": "query",
+                    "orig": "query",
+                    "type": "`$STRING`",
+                    "kind": "query",
+                    "example": "words to search"
+                  }
+                ]
+              },
               "select": {
                 "exist": [
                   "account_id",
@@ -2441,18 +2467,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "page",
                   "query"
                 ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "dynamic_descriptors"
-              ]
+              }
             }
           ]
         },
@@ -2461,34 +2476,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2509,16 +2499,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -2526,7 +2506,42 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "dynamic_descriptors",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  },
+                  {
+                    "name": "id",
+                    "orig": "id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ddesc_1669911404412ae74cd5eef8f463495d6b"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         },
@@ -2535,34 +2550,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "remove",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2583,16 +2573,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -2600,7 +2580,42 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "dynamic_descriptors",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  },
+                  {
+                    "name": "id",
+                    "orig": "id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ddesc_1669911404412ae74cd5eef8f463495d6b"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         },
@@ -2609,34 +2624,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "update",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 180000027666,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ddesc_1669911404412ae74cd5eef8f463495d6b",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2657,16 +2647,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -2674,61 +2654,101 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "dynamic_descriptors",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 180000027666
+                  },
+                  {
+                    "name": "id",
+                    "orig": "id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ddesc_1669911404412ae74cd5eef8f463495d6b"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "i_frame_create_instance": {
       "fields": [
         {
           "name": "amount",
-          "short": "The amount that the payment iFrame is for",
-          "type": "`$STRING`"
+          "title": "Amount",
+          "type": "`$STRING`",
+          "short": "The amount that the payment iFrame is for"
         },
         {
           "name": "currency",
+          "title": "Currency",
           "type": "`$STRING`"
         },
         {
           "name": "customer",
+          "title": "Customer",
           "type": "`$OBJECT`"
         },
         {
           "name": "initializeTransaction",
-          "short": "Make a tranaction init in the background",
-          "type": "`$BOOLEAN`"
+          "title": "Initialize Transaction",
+          "type": "`$BOOLEAN`",
+          "short": "Make a tranaction init in the background"
         },
         {
           "name": "label",
+          "title": "Label",
+          "type": "`$STRING`",
           "req": true,
-          "short": "A word or short phrase that describes the iframe instance.",
-          "type": "`$STRING`"
+          "short": "A word or short phrase that describes the iframe instance."
         },
         {
           "name": "language",
+          "title": "Language",
           "type": "`$STRING`"
         },
         {
           "name": "reference",
-          "short": "Merchant reference.",
-          "type": "`$STRING`"
+          "title": "Reference",
+          "type": "`$STRING`",
+          "short": "Merchant reference."
         },
         {
           "name": "timeout",
-          "short": "timeout in seconds",
-          "type": "`$NUMBER`"
+          "title": "Timeout",
+          "type": "`$NUMBER`",
+          "short": "timeout in seconds"
         },
         {
           "name": "tokens",
+          "title": "Tokens",
           "type": "`$ARRAY`"
         }
       ],
@@ -2739,35 +2759,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                    "kind": "param",
-                    "name": "payment_iframe_id",
-                    "orig": "iframe_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "iframeId": "payment_iframe_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2794,11 +2788,21 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "init"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "payment_iframe_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "payment-iframe",
+                "{payment_iframe_id}",
+                "instance",
+                "init"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "iframeId": "payment_iframe_id"
+                }
               },
               "transform": {
                 "req": {
@@ -2814,16 +2818,32 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "payment-iframe",
-                "{payment_iframe_id}",
-                "instance",
-                "init"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "payment_iframe_id",
+                    "orig": "iframe_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "payment_iframe_id"
+                ]
+              }
             }
           ]
         }
@@ -2831,8 +2851,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "relations": {
         "ancestors": [
           [
-            "account",
-            "payment_iframe"
+            "$.main.kit.entity.payment_iframe"
           ]
         ]
       }
@@ -2841,6 +2860,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "fields": [
         {
           "name": "id",
+          "title": "Id",
           "type": "`$STRING`"
         }
       ],
@@ -2855,44 +2875,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "iframe_instance_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                    "kind": "param",
-                    "name": "payment_iframe_id",
-                    "orig": "iframe_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "iframeId": "payment_iframe_id",
-                  "iframeInstanceId": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -2919,17 +2904,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id",
-                  "payment_iframe_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -2939,7 +2913,53 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{payment_iframe_id}",
                 "instance",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "iframeId": "payment_iframe_id",
+                  "iframeInstanceId": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "id",
+                    "orig": "iframe_instance_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
+                  },
+                  {
+                    "name": "payment_iframe_id",
+                    "orig": "iframe_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id",
+                  "payment_iframe_id"
+                ]
+              }
             }
           ]
         }
@@ -2947,8 +2967,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "relations": {
         "ancestors": [
           [
-            "account",
-            "payment_iframe"
+            "$.main.kit.entity.payment_iframe"
           ]
         ]
       }
@@ -2957,10 +2976,14 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "fields": [
         {
           "name": "achSettings",
+          "title": "Ach Settings",
           "type": "`$OBJECT`"
         },
         {
           "name": "allowedParentDomains",
+          "title": "Allowed Parent Domains",
+          "type": "`$ARRAY`",
+          "req": true,
           "op": {
             "list": {
               "type": "`$ARRAY`"
@@ -2969,12 +2992,13 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
               "type": "`$ARRAY`"
             }
           },
-          "req": true,
-          "short": "Only load the iframe if the parent page's domain matches one of the values.",
-          "type": "`$ARRAY`"
+          "short": "Only load the iframe if the parent page's domain matches one of the values."
         },
         {
           "name": "allowedPaymentMethods",
+          "title": "Allowed Payment Methods",
+          "type": "`$ARRAY`",
+          "req": true,
           "op": {
             "list": {
               "type": "`$ARRAY`"
@@ -2982,30 +3006,35 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
             "update": {
               "type": "`$ARRAY`"
             }
-          },
-          "req": true,
-          "type": "`$ARRAY`"
+          }
         },
         {
           "name": "cardSettings",
+          "title": "Card Settings",
           "type": "`$OBJECT`"
         },
         {
           "name": "clickToPaySettings",
-          "short": "Settings for Click to Pay",
-          "type": "`$OBJECT`"
+          "title": "Click To Pay Settings",
+          "type": "`$OBJECT`",
+          "short": "Settings for Click to Pay"
         },
         {
           "name": "currency",
+          "title": "Currency",
           "type": "`$STRING`"
         },
         {
-          "format": "uuid",
           "name": "id",
-          "type": "`$STRING`"
+          "title": "Id",
+          "type": "`$STRING`",
+          "format": "uuid"
         },
         {
           "name": "label",
+          "title": "Label",
+          "type": "`$STRING`",
+          "req": true,
           "op": {
             "list": {
               "type": "`$STRING`"
@@ -3014,19 +3043,19 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
               "type": "`$STRING`"
             }
           },
-          "req": true,
-          "short": "A word or short phrase that describes the iframe instance.",
-          "type": "`$STRING`"
+          "short": "A word or short phrase that describes the iframe instance."
         },
         {
           "name": "language",
-          "short": "The language to render the payment form in",
-          "type": "`$STRING`"
+          "title": "Language",
+          "type": "`$STRING`",
+          "short": "The language to render the payment form in"
         },
         {
           "name": "timeout",
-          "short": "timeout in seconds",
-          "type": "`$NUMBER`"
+          "title": "Timeout",
+          "type": "`$NUMBER`",
+          "short": "timeout in seconds"
         }
       ],
       "id": {
@@ -3040,26 +3069,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3077,10 +3089,17 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "payment-iframe"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "payment-iframe"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
               },
               "transform": {
                 "req": {
@@ -3096,13 +3115,23 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "payment-iframe"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -3111,26 +3140,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "list",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3148,22 +3160,39 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "payment-iframe"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
                 "accounts",
                 "{account_id}",
                 "payment-iframe"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -3172,35 +3201,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ifr_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "iframe_id",
-                    "orig": "iframe_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "iframeId": "iframe_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3221,16 +3224,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "iframe_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "iframe_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -3238,7 +3231,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "payment-iframe",
                 "{iframe_id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "iframeId": "iframe_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "iframe_id",
+                    "orig": "iframe_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ifr_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "iframe_id"
+                ]
+              }
             }
           ]
         },
@@ -3247,35 +3276,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "update",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ifr_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "iframe_id",
-                    "orig": "iframe_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "iframeId": "iframe_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3296,11 +3299,19 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "iframe_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "iframe_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "payment-iframe",
+                "{iframe_id}"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "iframeId": "iframe_id"
+                }
               },
               "transform": {
                 "req": {
@@ -3316,14 +3327,32 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "payment-iframe",
-                "{iframe_id}"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "iframe_id",
+                    "orig": "iframe_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ifr_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "iframe_id"
+                ]
+              }
             }
           ]
         }
@@ -3331,11 +3360,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "relations": {
         "ancestors": [
           [
-            "account"
-          ],
-          [
-            "account",
-            "payment_iframe"
+            "$.main.kit.entity.payment_iframe"
           ]
         ]
       }
@@ -3344,31 +3369,38 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "fields": [
         {
           "name": "customer",
+          "title": "Customer",
           "type": "`$OBJECT`"
         },
         {
           "name": "description",
+          "title": "Description",
           "type": "`$STRING`"
         },
         {
           "name": "items",
+          "title": "Items",
           "type": "`$ARRAY`"
         },
         {
           "name": "level2",
+          "title": "Level2",
           "type": "`$OBJECT`"
         },
         {
           "name": "level3",
+          "title": "Level3",
           "type": "`$OBJECT`"
         },
         {
           "name": "shippingAddress",
-          "req": true,
-          "type": "`$OBJECT`"
+          "title": "Shipping Address",
+          "type": "`$OBJECT`",
+          "req": true
         },
         {
           "name": "trace",
+          "title": "Trace",
           "type": "`$OBJECT`"
         }
       ],
@@ -3379,26 +3411,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/payments/init",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3419,15 +3434,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "init"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -3435,45 +3441,72 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "payments",
                 "init"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "list_api_key_scopes_entry": {
       "fields": [
         {
           "name": "category",
-          "short": "Scoped category",
-          "type": "`$STRING`"
+          "title": "Category",
+          "type": "`$STRING`",
+          "short": "Scoped category"
         },
         {
           "name": "description",
-          "short": "A short description for the scope",
-          "type": "`$STRING`"
+          "title": "Description",
+          "type": "`$STRING`",
+          "short": "A short description for the scope"
         },
         {
           "name": "enabled",
-          "short": "Indicates if the scope is enabled.",
-          "type": "`$BOOLEAN`"
+          "title": "Enabled",
+          "type": "`$BOOLEAN`",
+          "short": "Indicates if the scope is enabled."
         },
         {
           "name": "level",
-          "short": "The scopes level.",
-          "type": "`$INTEGER`"
+          "title": "Level",
+          "type": "`$INTEGER`",
+          "short": "The scopes level."
         },
         {
           "name": "scope",
-          "short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
-          "type": "`$STRING`"
+          "title": "Scope",
+          "type": "`$STRING`",
+          "short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…"
         }
       ],
       "name": "list_api_key_scopes_entry",
@@ -3483,7 +3516,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "list",
           "points": [
             {
-              "args": {},
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/api-key-scopes",
@@ -3498,16 +3530,18 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "api-key-scopes"
                 }
               ],
-              "select": {},
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
                 "api-key-scopes"
-              ]
+              ],
+              "rename": {},
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {},
+              "select": {}
             }
           ]
         }
@@ -3520,6 +3554,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "fields": [
         {
           "name": "id",
+          "title": "Id",
           "type": "`$STRING`"
         }
       ],
@@ -3534,35 +3569,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "remove",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "ifr_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "iframe_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "iframeId": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3583,16 +3592,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -3600,71 +3599,114 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "payment-iframe",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "iframeId": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "id",
+                    "orig": "iframe_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "ifr_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "three_d_secure_auth": {
       "fields": [
         {
           "name": "browser",
-          "req": true,
-          "type": "`$OBJECT`"
+          "title": "Browser",
+          "type": "`$OBJECT`",
+          "req": true
         },
         {
           "name": "card",
-          "req": true,
-          "type": "`$OBJECT`"
+          "title": "Card",
+          "type": "`$OBJECT`",
+          "req": true
         },
         {
           "name": "customer",
+          "title": "Customer",
           "type": "`$OBJECT`"
         },
         {
           "name": "form",
+          "title": "Form",
           "type": "`$ANY`"
         },
         {
           "name": "purchase",
-          "req": true,
-          "type": "`$OBJECT`"
+          "title": "Purchase",
+          "type": "`$OBJECT`",
+          "req": true
         },
         {
           "name": "responseCode",
-          "short": "Response code",
-          "type": "`$STRING`"
+          "title": "Response Code",
+          "type": "`$STRING`",
+          "short": "Response code"
         },
         {
           "name": "responseMessage",
-          "short": "Response Message",
-          "type": "`$STRING`"
+          "title": "Response Message",
+          "type": "`$STRING`",
+          "short": "Response Message"
         },
         {
           "name": "shipping",
-          "req": true,
-          "type": "`$OBJECT`"
+          "title": "Shipping",
+          "type": "`$OBJECT`",
+          "req": true
         },
         {
           "name": "threeDSecureChallengeIndicator",
+          "title": "Three D Secure Challenge Indicator",
           "type": "`$STRING`"
         },
         {
           "name": "trace",
+          "title": "Trace",
           "type": "`$OBJECT`"
         },
         {
           "name": "transactionID",
-          "short": "3D Secure Id",
-          "type": "`$STRING`"
+          "title": "Transaction Id",
+          "type": "`$STRING`",
+          "short": "3D Secure Id"
         }
       ],
       "name": "three_d_secure_auth",
@@ -3674,35 +3716,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "tds_23d0e53de3c64e94887116da65abc8ce",
-                    "kind": "param",
-                    "name": "3_d_id",
-                    "orig": "resource_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "resourceId": "3_d_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3720,17 +3736,26 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "3DS"
                 },
                 {
-                  "var": "3_d_id"
+                  "var": "resource_id"
                 },
                 {
                   "lit": "browser-authenticate"
                 }
               ],
-              "select": {
-                "exist": [
-                  "3_d_id",
-                  "account_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "3DS",
+                "{resource_id}",
+                "browser-authenticate"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "resourceId": "resource_id"
+                }
               },
               "transform": {
                 "req": {
@@ -3744,81 +3769,103 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body.challenge`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "3DS",
-                "{3_d_id}",
-                "browser-authenticate"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  },
+                  {
+                    "name": "resource_id",
+                    "orig": "resource_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "tds_23d0e53de3c64e94887116da65abc8ce"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "resource_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account",
-            "3_d"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "three_d_secure_browser_init": {
       "fields": [
         {
           "name": "acsResultUrl",
-          "short": "acs result checker url",
-          "type": "`$STRING`"
+          "title": "Acs Result Url",
+          "type": "`$STRING`",
+          "short": "acs result checker url"
         },
         {
           "name": "acsUrl",
-          "short": "acs url",
-          "type": "`$STRING`"
+          "title": "Acs Url",
+          "type": "`$STRING`",
+          "short": "acs url"
         },
         {
-          "format": "number",
           "name": "cvv",
-          "type": "`$STRING`"
+          "title": "Cvv",
+          "type": "`$STRING`",
+          "format": "number"
         },
         {
           "name": "expiry",
+          "title": "Expiry",
+          "type": "`$STRING`",
           "req": true,
-          "short": "The expiration date of the card",
-          "type": "`$STRING`"
+          "short": "The expiration date of the card"
         },
         {
-          "format": "number",
           "name": "pan",
+          "title": "Pan",
+          "type": "`$STRING`",
           "req": true,
-          "type": "`$STRING`"
+          "format": "number"
         },
         {
           "name": "paymentDetailsReference",
-          "short": "This is a reference to your payment details, separate to your Bluefin Payment token reference",
-          "type": "`$STRING`"
+          "title": "Payment Details Reference",
+          "type": "`$STRING`",
+          "short": "This is a reference to your payment details, separate to your Bluefin Payment token reference"
         },
         {
           "name": "serverTransactionID",
-          "short": "server transaction id",
-          "type": "`$STRING`"
+          "title": "Server Transaction Id",
+          "type": "`$STRING`",
+          "short": "server transaction id"
         },
         {
           "name": "status",
-          "short": "3DS Internal status",
-          "type": "`$STRING`"
+          "title": "Status",
+          "type": "`$STRING`",
+          "short": "3DS Internal status"
         },
         {
           "name": "threeDSecureData",
-          "short": "Acs method base 64 encoded url and token",
-          "type": "`$STRING`"
+          "title": "Three D Secure Data",
+          "type": "`$STRING`",
+          "short": "Acs method base 64 encoded url and token"
         },
         {
           "name": "threeDSecureId",
-          "short": "3DSecure transaction id",
-          "type": "`$STRING`"
+          "title": "Three D Secure Id",
+          "type": "`$STRING`",
+          "short": "3DSecure transaction id"
         }
       ],
       "name": "three_d_secure_browser_init",
@@ -3828,26 +3875,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/3DS/init-card-details",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3868,10 +3898,18 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "init-card-details"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "3DS",
+                "init-card-details"
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
               },
               "transform": {
                 "req": {
@@ -3881,54 +3919,65 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 },
                 "res": "`body`"
               },
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "3DS",
-                "init-card-details"
-              ]
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "three_d_secure_status": {
       "fields": [
         {
           "name": "error",
+          "title": "Error",
           "type": "`$OBJECT`"
         },
         {
           "name": "info",
+          "title": "Info",
           "type": "`$OBJECT`"
         },
         {
           "name": "serverTransactionID",
-          "short": "server transaction id",
-          "type": "`$STRING`"
+          "title": "Server Transaction Id",
+          "type": "`$STRING`",
+          "short": "server transaction id"
         },
         {
           "name": "status",
-          "short": "3DS Internal status",
-          "type": "`$STRING`"
+          "title": "Status",
+          "type": "`$STRING`",
+          "short": "3DS Internal status"
         },
         {
           "name": "threeDSecure",
+          "title": "Three D Secure",
           "type": "`$OBJECT`"
         },
         {
           "name": "threeDSecureId",
-          "short": "3DSecure transaction id",
-          "type": "`$STRING`"
+          "title": "Three D Secure Id",
+          "type": "`$STRING`",
+          "short": "3DSecure transaction id"
         }
       ],
       "name": "three_d_secure_status",
@@ -3938,35 +3987,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "tds_23d0e53de3c64e94887116da65abc8ce",
-                    "kind": "param",
-                    "name": "3_d_id",
-                    "orig": "resource_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "resourceId": "3_d_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -3984,113 +4007,148 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "3DS"
                 },
                 {
-                  "var": "3_d_id"
+                  "var": "resource_id"
                 },
                 {
                   "lit": "status"
                 }
               ],
-              "select": {
-                "exist": [
-                  "3_d_id",
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
                 "accounts",
                 "{account_id}",
                 "3DS",
-                "{3_d_id}",
+                "{resource_id}",
                 "status"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "resourceId": "resource_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  },
+                  {
+                    "name": "resource_id",
+                    "orig": "resource_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "tds_23d0e53de3c64e94887116da65abc8ce"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "resource_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account",
-            "3_d"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "transaction_detail": {
       "fields": [
         {
           "name": "amounts",
-          "req": true,
-          "type": "`$OBJECT`"
+          "title": "Amounts",
+          "type": "`$OBJECT`",
+          "req": true
         },
         {
           "name": "auth",
-          "req": true,
-          "type": "`$OBJECT`"
+          "title": "Auth",
+          "type": "`$OBJECT`",
+          "req": true
         },
         {
           "name": "card",
-          "short": "Details about the card used for the transaction",
-          "type": "`$OBJECT`"
+          "title": "Card",
+          "type": "`$OBJECT`",
+          "short": "Details about the card used for the transaction"
         },
         {
           "name": "customer",
+          "title": "Customer",
           "type": "`$OBJECT`"
         },
         {
           "name": "description",
+          "title": "Description",
           "type": "`$STRING`"
         },
         {
           "name": "id",
-          "short": "Transaction id.",
-          "type": "`$STRING`"
+          "title": "Id",
+          "type": "`$STRING`",
+          "short": "Transaction id."
         },
         {
           "name": "items",
+          "title": "Items",
           "type": "`$ARRAY`"
         },
         {
           "name": "level2",
+          "title": "Level2",
           "type": "`$OBJECT`"
         },
         {
           "name": "level3",
+          "title": "Level3",
           "type": "`$OBJECT`"
         },
         {
           "name": "overrides",
+          "title": "Overrides",
           "type": "`$OBJECT`"
         },
         {
           "name": "shippingAddress",
+          "title": "Shipping Address",
+          "type": "`$OBJECT`",
+          "req": true,
           "op": {
             "update": {
               "type": "`$OBJECT`"
             }
-          },
-          "req": true,
-          "type": "`$OBJECT`"
+          }
         },
         {
           "name": "status",
+          "title": "Status",
+          "type": "`$STRING`",
           "req": true,
-          "short": "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???",
-          "type": "`$STRING`"
+          "short": "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???"
         },
         {
-          "format": "date-time",
           "name": "timestamp",
-          "type": "`$STRING`"
+          "title": "Timestamp",
+          "type": "`$STRING`",
+          "format": "date-time"
         },
         {
           "name": "trace",
+          "title": "Trace",
           "type": "`$OBJECT`"
         }
       ],
@@ -4105,35 +4163,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": 1861,
-                    "kind": "param",
-                    "name": "transaction_id",
-                    "orig": "transaction_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "transactionId": "transaction_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -4154,16 +4186,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "transaction_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "transaction_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -4171,7 +4193,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "payments",
                 "{transaction_id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "transactionId": "transaction_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  },
+                  {
+                    "name": "transaction_id",
+                    "orig": "transaction_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 1861
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "transaction_id"
+                ]
+              }
             }
           ]
         },
@@ -4180,35 +4238,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "update",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": 1861,
-                    "kind": "param",
-                    "name": "transaction_id",
-                    "orig": "transaction_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/payments/{transactionId}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "transactionId": "transaction_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -4229,16 +4261,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "transaction_id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "transaction_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -4246,38 +4268,72 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "payments",
                 "{transaction_id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "transactionId": "transaction_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  },
+                  {
+                    "name": "transaction_id",
+                    "orig": "transaction_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 1861
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "transaction_id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account",
-            "payment"
-          ]
-        ]
+        "ancestors": []
       }
     },
     "webhook": {
       "fields": [
         {
           "name": "event",
-          "req": true,
-          "type": "`$STRING`"
+          "title": "Event",
+          "type": "`$STRING`",
+          "req": true
         },
         {
-          "format": "uuid",
           "name": "id",
-          "type": "`$STRING`"
+          "title": "Id",
+          "type": "`$STRING`",
+          "format": "uuid"
         },
         {
-          "format": "url",
           "name": "url",
+          "title": "Url",
+          "type": "`$STRING`",
           "req": true,
           "short": "Where we should sent a notification about updates",
-          "type": "`$STRING`"
+          "format": "url"
         }
       ],
       "id": {
@@ -4291,26 +4347,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "create",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "POST",
               "orig": "/api/v4/accounts/{accountId}/webhooks",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -4328,22 +4367,39 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "webhooks"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
                 "accounts",
                 "{account_id}",
                 "webhooks"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -4352,26 +4408,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "list",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": "120615523104",
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/webhooks",
-              "rename": {
-                "param": {
-                  "accountId": "account_id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -4389,22 +4428,39 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "lit": "webhooks"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
                 "accounts",
                 "{account_id}",
                 "webhooks"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "120615523104"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id"
+                ]
+              }
             }
           ]
         },
@@ -4413,35 +4469,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "load",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "wbh_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "webhook_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "GET",
               "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "webhookID": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -4462,16 +4492,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -4479,7 +4499,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "webhooks",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "webhookID": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "id",
+                    "orig": "webhook_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "wbh_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         },
@@ -4488,35 +4544,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "remove",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "wbh_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "webhook_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "DELETE",
               "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "webhookID": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -4537,16 +4567,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -4554,7 +4574,43 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "webhooks",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "webhookID": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "id",
+                    "orig": "webhook_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "wbh_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         },
@@ -4563,35 +4619,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "update",
           "points": [
             {
-              "args": {
-                "params": [
-                  {
-                    "example": 120615523104,
-                    "kind": "param",
-                    "name": "account_id",
-                    "orig": "account_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  },
-                  {
-                    "example": "wbh_d193148ac2624de7b43a191682a8822f",
-                    "kind": "param",
-                    "name": "id",
-                    "orig": "webhook_id",
-                    "reqd": true,
-                    "type": "`$STRING`"
-                  }
-                ]
-              },
               "kind": "http",
               "method": "PATCH",
               "orig": "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-              "rename": {
-                "param": {
-                  "accountId": "account_id",
-                  "webhookID": "id"
-                }
-              },
               "segments": [
                 {
                   "lit": "api"
@@ -4612,16 +4642,6 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "var": "id"
                 }
               ],
-              "select": {
-                "exist": [
-                  "account_id",
-                  "id"
-                ]
-              },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
               "parts": [
                 "api",
                 "v4",
@@ -4629,17 +4649,49 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "{account_id}",
                 "webhooks",
                 "{id}"
-              ]
+              ],
+              "rename": {
+                "param": {
+                  "accountId": "account_id",
+                  "webhookID": "id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "id",
+                    "orig": "webhook_id",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "wbh_d193148ac2624de7b43a191682a8822f"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "id"
+                ]
+              }
             }
           ]
         }
       },
       "relations": {
-        "ancestors": [
-          [
-            "account"
-          ]
-        ]
+        "ancestors": []
       }
     }
   }

@@ -80,8 +80,6 @@ class ThreeDSecureBrowserInitEntityTest {
       idnames.add("three_d_secure_browser_init02")
       idnames.add("three_d_secure_browser_init03")
       idnames.add("account01")
-      idnames.add("account02")
-      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +

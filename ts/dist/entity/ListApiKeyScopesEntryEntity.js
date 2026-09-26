@@ -2,7 +2,6 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ListApiKeyScopesEntryEntity = void 0;
 const BluefinPayconexEntityBase_1 = require("../BluefinPayconexEntityBase");
-// TODO: needs Entity superclass
 class ListApiKeyScopesEntryEntity extends BluefinPayconexEntityBase_1.BluefinPayconexEntityBase {
     constructor(client, entopts) {
         super(client, entopts);

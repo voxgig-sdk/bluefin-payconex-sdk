@@ -184,8 +184,6 @@ public class WebhookEntityTest {
     idnames.add("webhook02");
     idnames.add("webhook03");
     idnames.add("account01");
-    idnames.add("account02");
-    idnames.add("account03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","

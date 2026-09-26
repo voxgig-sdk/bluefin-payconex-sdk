@@ -38,8 +38,8 @@ describe("ThreeDSecureAuthEntity", function()
     local three_d_secure_auth_ref01_ent = client:ThreeDSecureAuth(nil)
     local three_d_secure_auth_ref01_data = helpers.to_map(vs.getprop(
       vs.getpath(setup.data, "new.three_d_secure_auth"), "three_d_secure_auth_ref01"))
-    three_d_secure_auth_ref01_data["3_d_id"] = setup.idmap["3_d01"]
     three_d_secure_auth_ref01_data["account_id"] = setup.idmap["account01"]
+    three_d_secure_auth_ref01_data["resource_id"] = setup.idmap["resource01"]
 
     local three_d_secure_auth_ref01_data_result, err = three_d_secure_auth_ref01_ent:create(three_d_secure_auth_ref01_data, nil)
     assert.is_nil(err)
@@ -69,7 +69,7 @@ function three_d_secure_auth_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "account02", "account03", "3_d01", "3_d02", "3_d03" },
+    { "three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "resource01" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",

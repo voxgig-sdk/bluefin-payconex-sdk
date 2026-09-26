@@ -58,7 +58,7 @@ fn payment_iframe_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("payment_iframe01"), Value::str("payment_iframe02"), Value::str("payment_iframe03"), Value::str("account01"), Value::str("account02"), Value::str("account03")]),
+        &ja(vec![Value::str("payment_iframe01"), Value::str("payment_iframe02"), Value::str("payment_iframe03")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![

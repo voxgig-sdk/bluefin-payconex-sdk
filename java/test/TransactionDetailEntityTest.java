@@ -109,11 +109,6 @@ public class TransactionDetailEntityTest {
     idnames.add("transaction_detail02");
     idnames.add("transaction_detail03");
     idnames.add("account01");
-    idnames.add("account02");
-    idnames.add("account03");
-    idnames.add("payment01");
-    idnames.add("payment02");
-    idnames.add("payment03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","

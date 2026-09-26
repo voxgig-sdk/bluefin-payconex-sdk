@@ -28,9 +28,6 @@ object PaymentIframeEntityTest {
       idmap.put("payment_iframe01", "PAYMENT_IFRAME01")
       idmap.put("payment_iframe02", "PAYMENT_IFRAME02")
       idmap.put("payment_iframe03", "PAYMENT_IFRAME03")
-      idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
     }
   }

@@ -127,8 +127,6 @@ class ApplePayMerchantDetailEntityTest {
       idnames.add("apple_pay_merchant_detail02")
       idnames.add("apple_pay_merchant_detail03")
       idnames.add("account01")
-      idnames.add("account02")
-      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +

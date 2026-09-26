@@ -1,0 +1,159 @@
+# Entity: apple_pay_session
+
+main: kit: entity: apple_pay_session: {
+
+  alias: field: {}
+
+  fields: {
+    displayName: {
+      h: "Display Name"
+      n: "displayName"
+      r: false
+      sh: "The name that will be printed on the button"
+      t: "`$STRING`"
+    }
+    display_name: {
+      h: "Display Name"
+      n: "display_name"
+      r: false
+      sh: "The name to be displayed on the payment sheet"
+      t: "`$STRING`"
+    }
+    domainName: {
+      h: "Domain Name"
+      n: "domainName"
+      r: false
+      sh: "The domain that requested the payment session"
+      t: "`$STRING`"
+    }
+    epochTimestamp: {
+      h: "Epoch Timestamp"
+      n: "epochTimestamp"
+      r: false
+      sh: "The timestamp for when the session was requested"
+      t: "`$INTEGER`"
+    }
+    expiresAt: {
+      h: "Expires At"
+      n: "expiresAt"
+      r: false
+      sh: "When the session expires"
+      t: "`$INTEGER`"
+    }
+    merchantIdentifier: {
+      h: "Merchant Identifier"
+      n: "merchantIdentifier"
+      r: false
+      sh: "The Base64 representation of the merhchant identifier"
+      t: "`$STRING`"
+    }
+    merchantSessionIdentifier: {
+      h: "Merchant Session Identifier"
+      n: "merchantSessionIdentifier"
+      r: false
+      sh: "The identifier for the current session"
+      t: "`$STRING`"
+    }
+    nonce: {
+      h: "Nonce"
+      n: "nonce"
+      r: false
+      sh: "A unique nonce"
+      t: "`$INTEGER`"
+    }
+    operationalAnalyticsIdentifier: {
+      h: "Operational Analytics Identifier"
+      n: "operationalAnalyticsIdentifier"
+      r: false
+      sh: "Identifier for Apple Analytics"
+      t: "`$STRING`"
+    }
+    referrer: {
+      h: "Referrer"
+      n: "referrer"
+      r: true
+      sh: "The domain that the button will be loaded on"
+      t: "`$STRING`"
+    }
+    retries: {
+      h: "Retries"
+      n: "retries"
+      r: false
+      sh: "The number of retries"
+      t: "`$INTEGER`"
+    }
+    signature: {
+      h: "Signature"
+      n: "signature"
+      r: false
+      sh: "The signature returned by Apple"
+      t: "`$STRING`"
+    }
+  }
+
+  name: "apple_pay_session"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          co: {
+            id: "POST /api/v4/accounts/{accountId}/applePay/session"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$INTEGER`"
+              }
+            ]
+          }
+          m: "POST"
+          o: "/api/v4/accounts/{accountId}/applePay/session"
+          q: {
+            exist: [
+              "account_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "applePay"
+            }
+            {
+              lit: "session"
+            }
+          ]
+          t: {
+            req: "`reqdata`"
+            res: "`body`"
+          }
+        }
+      ]
+    }
+  }
+
+
+
+}

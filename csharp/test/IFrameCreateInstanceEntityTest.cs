@@ -81,7 +81,7 @@ public class IFrameCreateInstanceEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "i_frame_create_instance01", "i_frame_create_instance02", "i_frame_create_instance03", "account01", "account02", "account03", "payment_iframe01", "payment_iframe02", "payment_iframe03" },
+            new List<object?> { "i_frame_create_instance01", "i_frame_create_instance02", "i_frame_create_instance03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

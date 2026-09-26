@@ -152,7 +152,7 @@ def webhook_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["webhook01", "webhook02", "webhook03", "account01", "account02", "account03"],
+    ["webhook01", "webhook02", "webhook03", "account01"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",

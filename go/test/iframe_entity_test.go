@@ -204,7 +204,7 @@ func iframeBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"iframe01", "iframe02", "iframe03", "account01", "account02", "account03", "payment_iframe01", "payment_iframe02", "payment_iframe03"},
+		[]any{"iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

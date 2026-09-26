@@ -40,15 +40,15 @@ options.put("apikey", System.getenv("BLUEFIN_PAYCONEX_APIKEY"))
 val client = new BluefinPayconexSDK(options)
 ```
 
-### 3. Load an accountupdatersubscriptionwithresult
+### 3. Load an iframeinstance
 
-AccountUpdaterSubscriptionWithResult is nested under account, so provide the `account_id`.
+IFrameInstance is nested under account, so provide the `account_id`.
 `load()` returns the ENTITY — call data() for the record — and raises on error.
 
 ```scala
 try {
-    val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWithResult(null).load(java.util.Map.of("account_id", "example_account_id", "subscription_id", "example_subscription_id"), null)
-    println(accountUpdaterSubscriptionWithResult)
+    val iFrameInstance = client.iFrameInstance(null).load(java.util.Map.of("account_id", "example_account_id", "payment_iframe_id", "example_payment_iframe_id", "id", "example_id"), null)
+    println(iFrameInstance)
 }
 catch {
     case err: RuntimeException => println("load failed: " + err.getMessage)
@@ -69,7 +69,7 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 
 ```ts
 try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ '3_d_id': "example", account_id: "example" })
+  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
   console.log(threedsecurestatus)
 } catch (err) {
   console.error('load failed:', err)
@@ -1158,8 +1158,8 @@ Create an instance: `val threeDSecureAuth = client.threeDSecureAuth(null)`
 
 ```scala
 val threeDSecureAuth = client.threeDSecureAuth(null).create(java.util.Map.of(
-    "3_d_id", "example_3_d_id",  // String
     "account_id", "example_account_id",  // String
+    "resource_id", "example_resource_id",  // String
     "browser", java.util.Map.of(),  // java.util.Map[String, Object]
     "card", java.util.Map.of(),  // java.util.Map[String, Object]
     "purchase", java.util.Map.of(),  // java.util.Map[String, Object]
@@ -1228,7 +1228,7 @@ Create an instance: `val threeDSecureStatus = client.threeDSecureStatus(null)`
 #### Example: Load
 
 ```scala
-val threeDSecureStatus = client.threeDSecureStatus(null).load(java.util.Map.of("3_d_id", "3_d_id", "account_id", "account_id"), null)
+val threeDSecureStatus = client.threeDSecureStatus(null).load(java.util.Map.of("account_id", "account_id", "resource_id", "resource_id"), null)
 ```
 
 
@@ -1324,18 +1324,18 @@ above:
 
 | Feature | What it does |
 |---|---|
-| [`audit`](#audit) | Structured audit trail of operations |
-| [`clienttrack`](#clienttrack) | Client identity and per-request correlation headers |
-| [`debug`](#debug) | Request/response capture ring buffer for debugging |
-| [`idempotency`](#idempotency) | Idempotency keys for safe retries of mutating operations |
-| [`log`](#log) | Structured request and response logging |
-| [`metrics`](#metrics) | Statistics capture: per-operation counters and latency |
-| [`paging`](#paging) | Pagination signals for list operations |
-| [`ratelimit`](#ratelimit) | Client-side rate limiting via a token bucket |
-| [`retry`](#retry) | Automatic retry of transient failures with exponential backoff |
-| [`telemetry`](#telemetry) | Distributed tracing spans with W3C trace-context propagation |
-| [`test`](#test) | In-memory mock transport for testing without a live server |
-| [`timeout`](#timeout) | Per-request timeout with transport abort |
+| [`audit`](#audit) | Audit trail |
+| [`clienttrack`](#clienttrack) | Client tracking |
+| [`debug`](#debug) | Debug capture |
+| [`idempotency`](#idempotency) | Idempotency |
+| [`log`](#log) | Logging |
+| [`metrics`](#metrics) | Metrics |
+| [`paging`](#paging) | Paging |
+| [`ratelimit`](#ratelimit) | Rate limiting |
+| [`retry`](#retry) | Retry |
+| [`telemetry`](#telemetry) | Telemetry |
+| [`test`](#test) | Test transport |
+| [`timeout`](#timeout) | Timeout |
 
 > **Order matters for `ratelimit`, `retry`, `timeout`.** These wrap the
 > transport, so each one wraps whatever is already installed: the order you
@@ -1344,7 +1344,7 @@ above:
 
 ### audit
 
-Structured audit trail of operations.
+Audit trail.
 
 | Option | Default |
 |---|---|
@@ -1356,7 +1356,7 @@ Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
 
-Client identity and per-request correlation headers.
+Client tracking.
 
 | Option | Default |
 |---|---|
@@ -1367,7 +1367,7 @@ Set `feature.clienttrack.active` to enable it, then override any of the options 
 
 ### debug
 
-Request/response capture ring buffer for debugging.
+Debug capture.
 
 | Option | Default |
 |---|---|
@@ -1379,7 +1379,7 @@ Set `feature.debug.active` to enable it, then override any of the options above.
 
 ### idempotency
 
-Idempotency keys for safe retries of mutating operations.
+Idempotency.
 
 | Option | Default |
 |---|---|
@@ -1392,7 +1392,7 @@ Set `feature.idempotency.active` to enable it, then override any of the options 
 
 ### log
 
-Structured request and response logging.
+Logging.
 
 | Option | Default |
 |---|---|
@@ -1402,7 +1402,7 @@ Set `feature.log.active` to enable it, then override any of the options above.
 
 ### metrics
 
-Statistics capture: per-operation counters and latency.
+Metrics.
 
 | Option | Default |
 |---|---|
@@ -1412,7 +1412,7 @@ Set `feature.metrics.active` to enable it, then override any of the options abov
 
 ### paging
 
-Pagination signals for list operations.
+Paging.
 
 | Option | Default |
 |---|---|
@@ -1428,7 +1428,7 @@ Set `feature.paging.active` to enable it, then override any of the options above
 
 ### ratelimit
 
-Client-side rate limiting via a token bucket.
+Rate limiting.
 
 | Option | Default |
 |---|---|
@@ -1444,7 +1444,7 @@ activated earlier.
 
 ### retry
 
-Automatic retry of transient failures with exponential backoff.
+Retry.
 
 | Option | Default |
 |---|---|
@@ -1463,7 +1463,7 @@ activated earlier.
 
 ### telemetry
 
-Distributed tracing spans with W3C trace-context propagation.
+Telemetry.
 
 | Option | Default |
 |---|---|
@@ -1473,7 +1473,7 @@ Set `feature.telemetry.active` to enable it, then override any of the options ab
 
 ### test
 
-In-memory mock transport for testing without a live server.
+Test transport.
 
 | Option | Default |
 |---|---|
@@ -1483,7 +1483,7 @@ Set `feature.test.active` to enable it, then override any of the options above.
 
 ### timeout
 
-Per-request timeout with transport abort.
+Timeout.
 
 | Option | Default |
 |---|---|
@@ -1535,18 +1535,18 @@ a function that receives the context.
 
 The SDK ships with built-in features:
 
-- **AuditFeature**: Structured audit trail of operations
-- **ClienttrackFeature**: Client identity and per-request correlation headers
-- **DebugFeature**: Request/response capture ring buffer for debugging
-- **IdempotencyFeature**: Idempotency keys for safe retries of mutating operations
-- **LogFeature**: Structured request and response logging
-- **MetricsFeature**: Statistics capture: per-operation counters and latency
-- **PagingFeature**: Pagination signals for list operations
-- **RatelimitFeature**: Client-side rate limiting via a token bucket
-- **RetryFeature**: Automatic retry of transient failures with exponential backoff
-- **TelemetryFeature**: Distributed tracing spans with W3C trace-context propagation
-- **TestFeature**: In-memory mock transport for testing without a live server
-- **TimeoutFeature**: Per-request timeout with transport abort
+- **AuditFeature**: Audit trail
+- **ClienttrackFeature**: Client tracking
+- **DebugFeature**: Debug capture
+- **IdempotencyFeature**: Idempotency
+- **LogFeature**: Logging
+- **MetricsFeature**: Metrics
+- **PagingFeature**: Paging
+- **RatelimitFeature**: Rate limiting
+- **RetryFeature**: Retry
+- **TelemetryFeature**: Telemetry
+- **TestFeature**: Test transport
+- **TimeoutFeature**: Timeout
 
 Features are initialized in order. Hooks fire in the order features
 were added, so later features can override earlier ones.
@@ -1589,7 +1589,7 @@ calls on the same instance can rely on this state.
 
 ```ts
 const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ '3_d_id': "example", account_id: "example" })
+await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
 
 // threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
 // threedsecurestatus.match() returns the last match criteria

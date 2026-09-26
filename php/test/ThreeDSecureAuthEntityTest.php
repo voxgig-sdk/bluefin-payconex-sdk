@@ -42,8 +42,8 @@ class ThreeDSecureAuthEntityTest extends TestCase
         $three_d_secure_auth_ref01_ent = $client->ThreeDSecureAuth(null);
         $three_d_secure_auth_ref01_data = Helpers::to_map(Vs::getprop(
             Vs::getpath($setup["data"], "new.three_d_secure_auth"), "three_d_secure_auth_ref01"));
-        $three_d_secure_auth_ref01_data["3_d_id"] = $setup["idmap"]["3_d01"];
         $three_d_secure_auth_ref01_data["account_id"] = $setup["idmap"]["account01"];
+        $three_d_secure_auth_ref01_data["resource_id"] = $setup["idmap"]["resource01"];
 
         $three_d_secure_auth_ref01_data_result = $three_d_secure_auth_ref01_ent->create($three_d_secure_auth_ref01_data, null);
         $three_d_secure_auth_ref01_data = Helpers::to_map(is_object($three_d_secure_auth_ref01_data_result) && method_exists($three_d_secure_auth_ref01_data_result, 'data_get') ? $three_d_secure_auth_ref01_data_result->data_get() : $three_d_secure_auth_ref01_data_result);
@@ -67,7 +67,7 @@ function three_d_secure_auth_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "account02", "account03", "3_d01", "3_d02", "3_d03"] as $k) {
+    foreach (["three_d_secure_auth01", "three_d_secure_auth02", "three_d_secure_auth03", "account01", "resource01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

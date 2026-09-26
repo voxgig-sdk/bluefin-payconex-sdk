@@ -8,10 +8,6 @@ const node_assert_1 = __importDefault(require("node:assert"));
 const live_runner_1 = require("../../live-runner");
 const __1 = require("../../..");
 const utility_1 = require("../../utility");
-// AFTER the imports on purpose: TypeScript hoists `import` above any
-// statement in the emitted CommonJS, so a loader placed above them would
-// run only after every imported module had already been evaluated - and
-// anything reading process.env at module scope would miss these values.
 (0, utility_1.loadEnvLocal)(__dirname + '/../../../.env.local');
 (0, node_test_1.describe)('ThreeDSecureStatusDirect', async () => {
     // Per-test live pacing. Delay is read from sdk-test-control.json's
@@ -19,9 +15,6 @@ const utility_1 = require("../../utility");
     (0, node_test_1.afterEach)((0, utility_1.liveDelay)('BLUEFIN_PAYCONEX_TEST_LIVE'));
     (0, node_test_1.test)('direct-exists', async () => {
         const sdk = new __1.BluefinPayconexSDK({
-            // Concrete base: a live construction must satisfy any server
-            // variables a templated base URL declares; overriding base with a
-            // literal (as the direct flow tests do) sidesteps the requirement.
             base: 'http://localhost:8080',
             system: { fetch: async () => ({}) }
         });
@@ -40,15 +33,15 @@ const utility_1 = require("../../utility");
         const params = {};
         const query = {};
         if (setup.live) {
-            params["3_d_id"] = "tds_23d0e53de3c64e94887116da65abc8ce";
             params.account_id = "120615523104";
+            params.resource_id = "tds_23d0e53de3c64e94887116da65abc8ce";
         }
         else {
-            params["3_d_id"] = 'direct01';
-            params.account_id = 'direct02';
+            params.account_id = 'direct01';
+            params.resource_id = 'direct02';
         }
         const result = await client.direct({
-            path: 'api/v4/accounts/{account_id}/3DS/{3_d_id}/status',
+            path: 'api/v4/accounts/{account_id}/3DS/{resource_id}/status',
             method: 'GET',
             params,
             query,

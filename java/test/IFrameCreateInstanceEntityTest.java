@@ -86,12 +86,10 @@ public class IFrameCreateInstanceEntityTest {
     idnames.add("i_frame_create_instance01");
     idnames.add("i_frame_create_instance02");
     idnames.add("i_frame_create_instance03");
-    idnames.add("account01");
-    idnames.add("account02");
-    idnames.add("account03");
     idnames.add("payment_iframe01");
     idnames.add("payment_iframe02");
     idnames.add("payment_iframe03");
+    idnames.add("account01");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","

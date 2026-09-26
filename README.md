@@ -10,7 +10,7 @@ Learn more about Voxgig SDKs at [voxgig.com/sdk](https://voxgig.com/sdk/).
 
 > TypeScript, Python, PHP, Golang, Ruby, Lua, C, Clojure, C++, C#, Dart, Elixir, Haskell, Java, JavaScript, Kotlin, Lean, OCaml, Perl, Rust, Scala, Swift, Zig SDKs, a CLI with an interactive REPL, and an MCP server for AI agents — all generated from one OpenAPI spec by [@voxgig/sdkgen](https://github.com/voxgig/sdkgen).
 
-> **Features:** `audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `ratelimit`, `retry`, `telemetry`, `test`, `timeout` — opt-in,
+> **Features:** `undefined`, `undefined`, `undefined`, `undefined`, `undefined`, `undefined`, `undefined`, `undefined`, `undefined`, `undefined`, `undefined`, `undefined` — opt-in,
 > inactive until switched on, and configured per client. See the Features
 > section of any SDK README below for what each one does.
 
@@ -46,7 +46,7 @@ const client = BluefinPayconexSDK.test({
     },
   },
 })
-const threedsecurestatus = await client.ThreeDSecureStatus().load({ '3_d_id': 'example_3_d_id', account_id: 'example_account_id' })
+const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: 'example_account_id', resource_id: 'example_resource_id' })
 // threedsecurestatus is the ThreeDSecureStatus entity, populated with mock data
 // — call threedsecurestatus.data() for the record itself
 console.log(threedsecurestatus)
@@ -56,7 +56,7 @@ console.log(threedsecurestatus)
 
 ```python
 client = BluefinPayconexSDK.test()
-threedsecurestatus = client.ThreeDSecureStatus().load({"3_d_id": "example", "account_id": "example"})
+threedsecurestatus = client.ThreeDSecureStatus().load({"account_id": "example", "resource_id": "example"})
 print(threedsecurestatus)
 ```
 
@@ -67,7 +67,7 @@ print(threedsecurestatus)
 $client = BluefinPayconexSDK::test([
     "entity" => ["threedsecurestatus" => ["test01" => []]],
 ]);
-$threedsecurestatus = $client->ThreeDSecureStatus()->load(["3_d_id" => "example", "account_id" => "example"]);
+$threedsecurestatus = $client->ThreeDSecureStatus()->load(["account_id" => "example", "resource_id" => "example"]);
 ```
 
 ### Golang
@@ -86,14 +86,14 @@ result, err := client.ThreeDSecureStatus(nil).Load(
 client = BluefinPayconexSDK.test({
   "entity" => { "threedsecurestatus" => { "test01" => {} } },
 })
-threedsecurestatus = client.ThreeDSecureStatus.load({ "3_d_id" => "example", "account_id" => "example" })
+threedsecurestatus = client.ThreeDSecureStatus.load({ "account_id" => "example", "resource_id" => "example" })
 ```
 
 ### Lua
 
 ```lua
 local client = sdk.test()
-local result, err = client:ThreeDSecureStatus():load({ ["3_d_id"] = "example", account_id = "example" })
+local result, err = client:ThreeDSecureStatus():load({ account_id = "example", resource_id = "example" })
 ```
 
 ### C
@@ -104,7 +104,7 @@ local result, err = client:ThreeDSecureStatus():load({ ["3_d_id"] = "example", a
 BluefinPayconexSDK* client = test_sdk(NULL, NULL);
 PNError* err = NULL;
 Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NULL);
-voxgig_value* three_d_secure_status_rec = three_d_secure_status->vt->load(three_d_secure_status, cmap(2, "3_d_id", v_str("example"), "account_id", v_str("example")), NULL, &err);
+voxgig_value* three_d_secure_status_rec = three_d_secure_status->vt->load(three_d_secure_status, cmap(2, "account_id", v_str("example"), "resource_id", v_str("example")), NULL, &err);
 printf("%s\n", voxgig_to_json(three_d_secure_status_rec));
 ```
 
@@ -116,7 +116,7 @@ printf("%s\n", voxgig_to_json(three_d_secure_status_rec));
          '[voxgig.struct :as vs])
 
 (def client (api/test-sdk nil nil))
-(def three_d_secure_status (e-three_d_secure_status/load (api/three_d_secure_status client nil) (vs/jm "3_d_id" "example" "account_id" "example") nil))
+(def three_d_secure_status (e-three_d_secure_status/load (api/three_d_secure_status client nil) (vs/jm "account_id" "example" "resource_id" "example") nil))
 (println three_d_secure_status)
 ```
 
@@ -124,7 +124,7 @@ printf("%s\n", voxgig_to_json(three_d_secure_status_rec));
 
 ```cpp
 auto client = BluefinPayconexSDK::testSDK();
-Value three_d_secure_status = client->three_d_secure_status()->load(vmap({{"3_d_id", Value("example")}, {"account_id", Value("example")}}), Value::undef());
+Value three_d_secure_status = client->three_d_secure_status()->load(vmap({{"account_id", Value("example")}, {"resource_id", Value("example")}}), Value::undef());
 std::cout << Struct::jsonify(three_d_secure_status) << std::endl;
 ```
 
@@ -132,7 +132,7 @@ std::cout << Struct::jsonify(three_d_secure_status) << std::endl;
 
 ```csharp
 var client = BluefinPayconexSDK.TestSDK(null, null);
-var threeDSecureStatus = client.ThreeDSecureStatus().Load(new Dictionary<string, object?> { ["3_d_id"] = "example", ["account_id"] = "example" });
+var threeDSecureStatus = client.ThreeDSecureStatus().Load(new Dictionary<string, object?> { ["account_id"] = "example", ["resource_id"] = "example" });
 Console.WriteLine(threeDSecureStatus);
 ```
 
@@ -143,7 +143,7 @@ import 'package:bluefin_payconex_sdk/BluefinPayconexSDK.dart';
 
 Future<void> main() async {
   final client = BluefinPayconexSDK.test();
-  final threedsecurestatus = await client.ThreeDSecureStatus().load({'3_d_id': 'example', 'account_id': 'example'});
+  final threedsecurestatus = await client.ThreeDSecureStatus().load({'account_id': 'example', 'resource_id': 'example'});
   print(threedsecurestatus);
 }
 ```
@@ -155,7 +155,7 @@ alias BluefinPayconex.Helpers, as: H
 
 sdk = BluefinPayconex.test()
 three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)
-record = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, H.deep(%{"3_d_id" => "example", "account_id" => "example"}))
+record = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, H.deep(%{"account_id" => "example", "resource_id" => "example"}))
 IO.inspect(record)
 ```
 
@@ -170,7 +170,7 @@ main :: IO ()
 main = do
   sdk <- Sdk.testSdk0
   ent <- Sdk.three_d_secure_status sdk VNoval
-  arg <- jo [("3_d_id", VStr "example"), ("account_id", VStr "example")]
+  arg <- jo [("account_id", VStr "example"), ("resource_id", VStr "example")]
   ctrl <- emptyMap
   three_d_secure_status <- Sdk.eLoad ent arg ctrl
   print three_d_secure_status
@@ -180,7 +180,7 @@ main = do
 
 ```java
 BluefinPayconexSDK client = BluefinPayconexSDK.testSDK(null, null);
-Object threeDSecureStatus = client.threeDSecureStatus(null).load(Map.of("3_d_id", "example", "account_id", "example"), null);
+Object threeDSecureStatus = client.threeDSecureStatus(null).load(Map.of("account_id", "example", "resource_id", "example"), null);
 System.out.println(threeDSecureStatus);
 ```
 
@@ -188,7 +188,7 @@ System.out.println(threeDSecureStatus);
 
 ```js
 const client = BluefinPayconexSDK.test()
-const threedsecurestatus = await client.ThreeDSecureStatus().load({ '3_d_id': 'example_3_d_id', account_id: 'example_account_id' })
+const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: 'example_account_id', resource_id: 'example_resource_id' })
 // threedsecurestatus is the entity, populated with mock data
 // — call threedsecurestatus.data() for the record itself
 console.log(threedsecurestatus)
@@ -198,7 +198,7 @@ console.log(threedsecurestatus)
 
 ```kotlin
 val client = BluefinPayconexSDK.testSDK(null, null)
-val threeDSecureStatus = client.threeDSecureStatus(null).load(mutableMapOf<String, Any?>("3_d_id" to "example", "account_id" to "example"), null)
+val threeDSecureStatus = client.threeDSecureStatus(null).load(mutableMapOf<String, Any?>("account_id" to "example", "resource_id" to "example"), null)
 println(threeDSecureStatus)
 ```
 
@@ -220,7 +220,7 @@ lake exe runner         # entity behaviour (offline; add SDK_TEST_BASE for live)
 ```ocaml
 let () =
   let client = Sdk_client.test () in
-  let result = (Sdk_client.three_d_secure_status client Noval).e_load (jo [("3_d_id", (Str "example")); ("account_id", (Str "example"))]) Noval in
+  let result = (Sdk_client.three_d_secure_status client Noval).e_load (jo [("account_id", (Str "example")); ("resource_id", (Str "example"))]) Noval in
   print_endline (stringify (result.e_data_get ()))
 ```
 
@@ -231,7 +231,7 @@ use lib 'perl/lib';
 use BluefinPayconexSDK;
 
 my $client = BluefinPayconexSDK->test(undef, undef);
-my $threedsecurestatus = $client->ThreeDSecureStatus->load({ '3_d_id' => 'example', 'account_id' => 'example' });
+my $threedsecurestatus = $client->ThreeDSecureStatus->load({ 'account_id' => 'example', 'resource_id' => 'example' });
 print "$threedsecurestatus->{id}\n";
 ```
 
@@ -241,7 +241,7 @@ print "$threedsecurestatus->{id}\n";
 use bluefin_payconex_sdk::{jo, test_sdk, Value};
 
 let client = test_sdk(Value::Noval, Value::Noval);
-let three_d_secure_status = client.three_d_secure_status(Value::Noval).load(jo(vec![("3_d_id", Value::str("example")), ("account_id", Value::str("example"))]), Value::Noval).unwrap();
+let three_d_secure_status = client.three_d_secure_status(Value::Noval).load(jo(vec![("account_id", Value::str("example")), ("resource_id", Value::str("example"))]), Value::Noval).unwrap();
 println!("{:?}", three_d_secure_status);
 ```
 
@@ -249,7 +249,7 @@ println!("{:?}", three_d_secure_status);
 
 ```scala
 val client = BluefinPayconexSDK.testSDK(null, null)
-val threeDSecureStatus = client.threeDSecureStatus(null).load(java.util.Map.of("3_d_id", "example", "account_id", "example"), null)
+val threeDSecureStatus = client.threeDSecureStatus(null).load(java.util.Map.of("account_id", "example", "resource_id", "example"), null)
 println(threeDSecureStatus)
 ```
 
@@ -257,7 +257,7 @@ println(threeDSecureStatus)
 
 ```swift
 let client = BluefinPayconexSDK.testSDK(nil, nil)
-let threeDSecureStatus = try client.ThreeDSecureStatus().load(VMap([("3_d_id", .string("example")), ("account_id", .string("example"))]), nil)
+let threeDSecureStatus = try client.ThreeDSecureStatus().load(VMap([("account_id", .string("example")), ("resource_id", .string("example"))]), nil)
 print(threeDSecureStatus)
 ```
 
@@ -269,7 +269,7 @@ const sdk = @import("sdk");
 const h = sdk.h;
 
 const client = sdk.test_sdk(h.vnull(), h.vnull());
-switch (client.three_d_secure_status(h.vnull()).load(h.jo(&.{.{ "3_d_id", h.vstr("example") }, .{ "account_id", h.vstr("example") }}), h.vnull())) {
+switch (client.three_d_secure_status(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "resource_id", h.vstr("example") }}), h.vnull())) {
     .ok => |three_d_secure_status| std.debug.print("{s}\n", .{h.stringify(three_d_secure_status)}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
@@ -279,29 +279,29 @@ switch (client.three_d_secure_status(h.vnull()).load(h.jo(&.{.{ "3_d_id", h.vstr
 
 | Language | Package | Install |
 | --- | --- | --- |
-| TypeScript | `@voxgig-sdk/bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Python | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| PHP | `voxgig-sdk/bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
+| TypeScript | `@voxgig-sdk/bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Python | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| PHP | `voxgig-sdk/bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
 | Golang | `github.com/voxgig-sdk/bluefin-payconex-sdk/go` | `go get github.com/voxgig-sdk/bluefin-payconex-sdk/go@latest` |
-| Ruby | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Lua | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| C | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Clojure | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| C++ | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| C# | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Dart | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Elixir | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Haskell | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Java | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| JavaScript | `@voxgig-sdk/bluefin-payconex-js` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Kotlin | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Lean | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| OCaml | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Perl | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Rust | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Scala | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Swift | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
-| Zig | `voxgig-sdk-bluefin-payconex` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) |
+| Ruby | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Lua | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| C | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Clojure | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| C++ | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| C# | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Dart | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Elixir | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Haskell | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Java | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| JavaScript | `@voxgig-sdk/bluefin-payconex-sdk-js` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Kotlin | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Lean | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| OCaml | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Perl | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Rust | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Scala | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Swift | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
+| Zig | `voxgig-sdk-bluefin-payconex-sdk` | publish pending — [install from git tag](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) |
 | Go CLI | `github.com/voxgig-sdk/bluefin-payconex-sdk/go-cli` | `go install github.com/voxgig-sdk/bluefin-payconex-sdk/go-cli/cmd/bluefin-payconex@latest` |
 | Go MCP server | `github.com/voxgig-sdk/bluefin-payconex-sdk/go-mcp` | `go get github.com/voxgig-sdk/bluefin-payconex-sdk/go-mcp@latest` |
 
@@ -310,7 +310,7 @@ switch (client.three_d_secure_status(h.vnull()).load(h.jo(&.{.{ "3_d_id", h.vstr
 ### TypeScript
 
 ```ts
-import { BluefinPayconexSDK } from '@voxgig-sdk/bluefin-payconex'
+import { BluefinPayconexSDK } from '@voxgig-sdk/bluefin-payconex-sdk'
 
 const client = new BluefinPayconexSDK({
   apikey: process.env.BLUEFIN_PAYCONEX_APIKEY,
@@ -318,12 +318,13 @@ const client = new BluefinPayconexSDK({
 })
 
 
-// Load a specific accountupdatersubscriptionwithresult (returns a AccountUpdaterSubscriptionWithResult)
-const accountupdatersubscriptionwithresult = await client.AccountUpdaterSubscriptionWithResult().load({
+// Load a specific iframeinstance (returns a IFrameInstance)
+const iframeinstance = await client.IFrameInstance().load({
   account_id: 'example_account_id',
-  subscription_id: 'example_subscription_id',
+  payment_iframe_id: 'example_payment_iframe_id',
+  id: 'example_id',
 })
-console.log(accountupdatersubscriptionwithresult)
+console.log(iframeinstance)
 ```
 
 See the [TypeScript README](ts/README.md) for the full guide.
@@ -424,14 +425,14 @@ client := sdk.NewBluefinPayconexSDK(map[string]any{
 })
 
 
-// Load a specific accountupdatersubscriptionwithresult
-accountUpdaterSubscriptionWithResult, err := client.AccountUpdaterSubscriptionWithResult(nil).Load(
-    map[string]any{"account_id": "example_account_id", "subscription_id": "example_subscription_id"}, nil,
+// Load a specific iframeinstance
+iFrameInstance, err := client.IFrameInstance(nil).Load(
+    map[string]any{"account_id": "example_account_id", "payment_iframe_id": "example_payment_iframe_id", "id": "example_id"}, nil,
 )
 if err != nil {
     panic(err)
 }
-fmt.Println(accountUpdaterSubscriptionWithResult)
+fmt.Println(iFrameInstance)
 ```
 
 ### Ruby
@@ -558,19 +559,20 @@ BluefinPayconexSDK client = new BluefinPayconexSDK(options);
 ### JavaScript
 
 ```js
-const { BluefinPayconexSDK } = require('@voxgig-sdk/bluefin-payconex-js')
+const { BluefinPayconexSDK } = require('@voxgig-sdk/bluefin-payconex-sdk-js')
 
 const client = new BluefinPayconexSDK({
   apikey: process.env.BLUEFIN_PAYCONEX_APIKEY,
 })
 
 
-// Load a specific accountupdatersubscriptionwithresult (returns the entity)
-const accountupdatersubscriptionwithresult = await client.AccountUpdaterSubscriptionWithResult().load({
+// Load a specific iframeinstance (returns the entity)
+const iframeinstance = await client.IFrameInstance().load({
   account_id: 'example_account_id',
-  subscription_id: 'example_subscription_id',
+  payment_iframe_id: 'example_payment_iframe_id',
+  id: 'example_id',
 })
-console.log(accountupdatersubscriptionwithresult)
+console.log(iframeinstance)
 ```
 
 ### Kotlin
@@ -930,18 +932,18 @@ forking the SDK.
 
 | Feature | Purpose |
 | --- | --- |
-| **AuditFeature** | Structured audit trail of operations |
-| **ClienttrackFeature** | Client identity and per-request correlation headers |
-| **DebugFeature** | Request/response capture ring buffer for debugging |
-| **IdempotencyFeature** | Idempotency keys for safe retries of mutating operations |
-| **LogFeature** | Structured request and response logging |
-| **MetricsFeature** | Statistics capture: per-operation counters and latency |
-| **PagingFeature** | Pagination signals for list operations |
-| **RatelimitFeature** | Client-side rate limiting via a token bucket |
-| **RetryFeature** | Automatic retry of transient failures with exponential backoff |
-| **TelemetryFeature** | Distributed tracing spans with W3C trace-context propagation |
-| **TestFeature** | In-memory mock transport for testing without a live server |
-| **TimeoutFeature** | Per-request timeout with transport abort |
+| **AuditFeature** | Audit trail |
+| **ClienttrackFeature** | Client tracking |
+| **DebugFeature** | Debug capture |
+| **IdempotencyFeature** | Idempotency |
+| **LogFeature** | Logging |
+| **MetricsFeature** | Metrics |
+| **PagingFeature** | Paging |
+| **RatelimitFeature** | Rate limiting |
+| **RetryFeature** | Retry |
+| **TelemetryFeature** | Telemetry |
+| **TestFeature** | Test transport |
+| **TimeoutFeature** | Timeout |
 
 Pass custom features via the `extend` option at construction time.
 

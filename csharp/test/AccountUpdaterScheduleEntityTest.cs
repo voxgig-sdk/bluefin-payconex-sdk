@@ -80,7 +80,7 @@ public class AccountUpdaterScheduleEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "account_updater_schedule01", "account_updater_schedule02", "account_updater_schedule03", "account01", "account02", "account03" },
+            new List<object?> { "account_updater_schedule01", "account_updater_schedule02", "account_updater_schedule03", "account01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

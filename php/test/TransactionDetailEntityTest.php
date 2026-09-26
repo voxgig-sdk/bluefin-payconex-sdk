@@ -90,7 +90,7 @@ function transaction_detail_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01", "account02", "account03", "payment01", "payment02", "payment03"] as $k) {
+    foreach (["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

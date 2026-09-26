@@ -85,7 +85,7 @@ func payment_iframeBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"payment_iframe01", "payment_iframe02", "payment_iframe03", "account01", "account02", "account03"},
+		[]any{"payment_iframe01", "payment_iframe02", "payment_iframe03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

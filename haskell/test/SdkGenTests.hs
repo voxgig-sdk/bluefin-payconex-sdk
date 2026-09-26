@@ -341,11 +341,11 @@ account_updater_subscription_with_resultBasicTest c = do
     created <- eCreate ent d ctrl
     cd <- eDataGet created
     cid <- getp cd "id"
-    upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
+    upd <- jo [("id", cid), ("createdAt", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
-    uv <- getp ud "0"
+    uv <- getp ud "createdAt"
     pure (ismap ud && vstring uv == "UpdatedMark")
 
 account_updater_subscription_with_resultDirectTest :: Counters -> IO ()
@@ -466,11 +466,11 @@ api_keyBasicTest c = do
     created <- eCreate ent d ctrl
     cd <- eDataGet created
     cid <- getp cd "id"
-    upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
+    upd <- jo [("id", cid), ("accounts", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
-    uv <- getp ud "0"
+    uv <- getp ud "accounts"
     pure (ismap ud && vstring uv == "UpdatedMark")
   runTest c "api_key.remove" $ do
     sdk <- C.testSdk opts VNoval
@@ -763,11 +763,11 @@ dynamic_descriptorBasicTest c = do
     created <- eCreate ent d ctrl
     cd <- eDataGet created
     cid <- getp cd "id"
-    upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
+    upd <- jo [("id", cid), ("city", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
-    uv <- getp ud "0"
+    uv <- getp ud "city"
     pure (ismap ud && vstring uv == "UpdatedMark")
   runTest c "dynamic_descriptor.remove" $ do
     sdk <- C.testSdk opts VNoval
@@ -999,11 +999,11 @@ iframeBasicTest c = do
     created <- eCreate ent d ctrl
     cd <- eDataGet created
     cid <- getp cd "id"
-    upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
+    upd <- jo [("id", cid), ("achSettings", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
-    uv <- getp ud "0"
+    uv <- getp ud "achSettings"
     pure (ismap ud && vstring uv == "UpdatedMark")
 
 iframeDirectTest :: Counters -> IO ()
@@ -1477,11 +1477,11 @@ webhookBasicTest c = do
     created <- eCreate ent d ctrl
     cd <- eDataGet created
     cid <- getp cd "id"
-    upd <- jo [("id", cid), ("0", VStr "UpdatedMark")]
+    upd <- jo [("id", cid), ("event", VStr "UpdatedMark")]
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
-    uv <- getp ud "0"
+    uv <- getp ud "event"
     pure (ismap ud && vstring uv == "UpdatedMark")
   runTest c "webhook.remove" $ do
     sdk <- C.testSdk opts VNoval

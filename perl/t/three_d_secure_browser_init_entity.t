@@ -71,7 +71,7 @@ sub three_d_secure_browser_init_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['three_d_secure_browser_init01', 'three_d_secure_browser_init02', 'three_d_secure_browser_init03', 'account01', 'account02', 'account03'],
+    ['three_d_secure_browser_init01', 'three_d_secure_browser_init02', 'three_d_secure_browser_init03', 'account01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',

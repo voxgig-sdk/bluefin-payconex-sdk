@@ -88,11 +88,6 @@ public class ThreeDSecureStatusEntityTest {
     idnames.add("three_d_secure_status02");
     idnames.add("three_d_secure_status03");
     idnames.add("account01");
-    idnames.add("account02");
-    idnames.add("account03");
-    idnames.add("3_d01");
-    idnames.add("3_d02");
-    idnames.add("3_d03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","

@@ -48,8 +48,8 @@ class ThreeDSecureAuthEntityTest {
     val threeDSecureAuthRef01Ent = client.threeDSecureAuth(null)
     var threeDSecureAuthRef01Data: MutableMap<String, Any?> = (Helpers.toMapAny(Struct.getprop(
         Struct.getpath(setup.data, "new.three_d_secure_auth"), "three_d_secure_auth_ref01")) ?: linkedMapOf())
-    threeDSecureAuthRef01Data["3_d_id"] = setup.idmap!!["3_d01"]
     threeDSecureAuthRef01Data["account_id"] = setup.idmap!!["account01"]
+    threeDSecureAuthRef01Data["resource_id"] = setup.idmap!!["resource01"]
 
     val threeDSecureAuthRef01DataResult = threeDSecureAuthRef01Ent.create(threeDSecureAuthRef01Data, null)
     threeDSecureAuthRef01Data = Helpers.toMapAny(if (threeDSecureAuthRef01DataResult is SdkEntity) threeDSecureAuthRef01DataResult.data() else threeDSecureAuthRef01DataResult) ?: linkedMapOf()
@@ -81,11 +81,7 @@ class ThreeDSecureAuthEntityTest {
       idnames.add("three_d_secure_auth02")
       idnames.add("three_d_secure_auth03")
       idnames.add("account01")
-      idnames.add("account02")
-      idnames.add("account03")
-      idnames.add("3_d01")
-      idnames.add("3_d02")
-      idnames.add("3_d03")
+      idnames.add("resource01")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +

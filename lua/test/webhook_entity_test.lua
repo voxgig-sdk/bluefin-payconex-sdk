@@ -172,7 +172,7 @@ function webhook_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "webhook01", "webhook02", "webhook03", "account01", "account02", "account03" },
+    { "webhook01", "webhook02", "webhook03", "account01" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",

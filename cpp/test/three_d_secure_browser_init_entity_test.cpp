@@ -27,7 +27,7 @@ static ThreeDSecureBrowserInitSetup three_d_secure_browser_init_basic_setup(cons
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("three_d_secure_browser_init01"), Value("three_d_secure_browser_init02"), Value("three_d_secure_browser_init03"), Value("account01"), Value("account02"), Value("account03")}),
+      vlist({Value("three_d_secure_browser_init01"), Value("three_d_secure_browser_init02"), Value("three_d_secure_browser_init03"), Value("account01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static ThreeDSecureBrowserInitSetup three_d_secure_browser_init_basic_setup(cons
 
   ThreeDSecureBrowserInitSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

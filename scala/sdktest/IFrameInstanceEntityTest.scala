@@ -28,12 +28,10 @@ object IFrameInstanceEntityTest {
       idmap.put("i_frame_instance01", "I_FRAME_INSTANCE01")
       idmap.put("i_frame_instance02", "I_FRAME_INSTANCE02")
       idmap.put("i_frame_instance03", "I_FRAME_INSTANCE03")
-      idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       idmap.put("payment_iframe01", "PAYMENT_IFRAME01")
       idmap.put("payment_iframe02", "PAYMENT_IFRAME02")
       idmap.put("payment_iframe03", "PAYMENT_IFRAME03")
+      idmap.put("account01", "ACCOUNT01")
       val now = System.currentTimeMillis()
       val iFrameInstanceRef01DataRaw = Struct.items(Helpers.toMapAny(
           Struct.getpath(entityData, "existing.i_frame_instance")))

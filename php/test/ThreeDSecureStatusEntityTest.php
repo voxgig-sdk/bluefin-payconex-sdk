@@ -70,7 +70,7 @@ function three_d_secure_status_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["three_d_secure_status01", "three_d_secure_status02", "three_d_secure_status03", "account01", "account02", "account03", "3_d01", "3_d02", "3_d03"] as $k) {
+    foreach (["three_d_secure_status01", "three_d_secure_status02", "three_d_secure_status03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

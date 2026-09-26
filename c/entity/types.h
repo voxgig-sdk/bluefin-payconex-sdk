@@ -1,7 +1,7 @@
 // Typed models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types are mapped
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types are mapped
 // from the canonical type sentinels. Do not edit by hand.
 //
 // These are DOCUMENTARY: the SDK runtime is dynamic (ops take/return
@@ -486,8 +486,8 @@ typedef struct {
 
 // ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
 typedef struct {
-  char*_3_d_id;
   char*account_id;
+  char*resource_id;
   voxgig_value*browser;
   voxgig_value*card;
   voxgig_value*customer;  // optional
@@ -542,8 +542,8 @@ typedef struct {
 
 // ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.load.
 typedef struct {
-  char*_3_d_id;
   char*account_id;
+  char*resource_id;
 } ThreeDSecureStatusLoadMatch;
 
 // TransactionDetail is the typed data model for the transaction_detail entity.

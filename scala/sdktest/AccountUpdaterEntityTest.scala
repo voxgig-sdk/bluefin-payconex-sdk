@@ -28,15 +28,6 @@ object AccountUpdaterEntityTest {
       idmap.put("account_updater01", "ACCOUNT_UPDATER01")
       idmap.put("account_updater02", "ACCOUNT_UPDATER02")
       idmap.put("account_updater03", "ACCOUNT_UPDATER03")
-      idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
-      idmap.put("subscription01", "SUBSCRIPTION01")
-      idmap.put("subscription02", "SUBSCRIPTION02")
-      idmap.put("subscription03", "SUBSCRIPTION03")
-      idmap.put("record01", "RECORD01")
-      idmap.put("record02", "RECORD02")
-      idmap.put("record03", "RECORD03")
       val now = System.currentTimeMillis()
     }
   }

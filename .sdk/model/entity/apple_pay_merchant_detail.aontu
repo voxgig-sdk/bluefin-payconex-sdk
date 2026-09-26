@@ -1,0 +1,168 @@
+# Entity: apple_pay_merchant_detail
+
+main: kit: entity: apple_pay_merchant_detail: {
+
+  alias: field: {}
+
+  fields: {
+    domains: {
+      h: "Domains"
+      n: "domains"
+      r: true
+      sh: "The list of domains registered with ApplePay"
+      t: "`$ARRAY`"
+    }
+    merchantUrl: {
+      h: "Merchant Url"
+      n: "merchantUrl"
+      op: {
+        create: {
+          req: false
+          type: "`$STRING`"
+        }
+      }
+      r: true
+      sh: "The Merchant URL"
+      t: "`$STRING`"
+    }
+    partnerMerchantName: {
+      h: "Partner Merchant Name"
+      n: "partnerMerchantName"
+      r: false
+      sh: "The display name of the merchant"
+      t: "`$STRING`"
+    }
+    payconexAccountId: {
+      h: "Payconex Account Id"
+      n: "payconexAccountId"
+      r: true
+      sh: "The Account ID of the account that made the request"
+      t: "`$STRING`"
+    }
+  }
+
+  name: "apple_pay_merchant_detail"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          co: {
+            id: "POST /api/v4/accounts/{accountId}/applePay/enrollment"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$INTEGER`"
+              }
+            ]
+          }
+          m: "POST"
+          o: "/api/v4/accounts/{accountId}/applePay/enrollment"
+          q: {
+            exist: [
+              "account_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "applePay"
+            }
+            {
+              lit: "enrollment"
+            }
+          ]
+          t: {
+            req: "`reqdata`"
+            res: "`body`"
+          }
+        }
+      ]
+    }
+    list: {
+      name: "list"
+      points: [
+        {
+          co: {
+            id: "GET /api/v4/accounts/{accountId}/applePay/enrollment"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$INTEGER`"
+              }
+            ]
+          }
+          m: "GET"
+          o: "/api/v4/accounts/{accountId}/applePay/enrollment"
+          q: {
+            exist: [
+              "account_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "applePay"
+            }
+            {
+              lit: "enrollment"
+            }
+          ]
+          t: {
+            req: "`reqdata`"
+            res: "`body.domains`"
+          }
+        }
+      ]
+    }
+  }
+
+
+
+}

@@ -293,51 +293,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "record_id",
-                                                ["orig"] = "record_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "DELETE",
                                     ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["recordId"] = "record_id",
-                                            ["subscriptionId"] = "subscription_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -377,20 +335,6 @@ public static class SdkConfig
                                             ["var"] = "record_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "record_id",
-                                            "subscription_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -403,44 +347,68 @@ public static class SdkConfig
                                         "records",
                                         "{record_id}",
                                     },
-                                },
-                                new Dictionary<string, object?>
-                                {
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["account"] = "account_id",
+                                            ["recordId"] = "record_id",
+                                            ["subscriptionId"] = "subscription_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
                                     ["args"] = new Dictionary<string, object?>
                                     {
                                         ["params"] = new List<object?>
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account",
-                                                ["reqd"] = true,
                                                 ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
                                             },
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = 120615523104L,
+                                                ["name"] = "record_id",
+                                                ["orig"] = "record_id",
+                                                ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
                                                 ["name"] = "subscription_id",
                                                 ["orig"] = "subscription_id",
-                                                ["reqd"] = true,
                                                 ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
                                             },
                                         },
                                     },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "record_id",
+                                            "subscription_id",
+                                        },
+                                    },
+                                },
+                                new Dictionary<string, object?>
+                                {
                                     ["kind"] = "http",
                                     ["method"] = "DELETE",
                                     ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["subscriptionId"] = "subscription_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -472,19 +440,6 @@ public static class SdkConfig
                                             ["var"] = "subscription_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "subscription_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -495,26 +450,58 @@ public static class SdkConfig
                                         "subscriptions",
                                         "{subscription_id}",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["account"] = "account_id",
+                                            ["subscriptionId"] = "subscription_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "subscription_id",
+                                                ["orig"] = "subscription_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "subscription_id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                                "subscription",
-                            },
-                            new List<object?>
-                            {
-                                "account",
-                                "subscription",
-                                "record",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["account_updater_schedule"] = new Dictionary<string, object?>
@@ -524,40 +511,39 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
-                            ["short"] = "Whether the schedule is enabled or disabled",
+                            ["title"] = "Enabled",
                             ["type"] = "`$BOOLEAN`",
+                            ["short"] = "Whether the schedule is enabled or disabled",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date",
                             ["name"] = "periodDate",
-                            ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
+                            ["title"] = "Period Date",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
+                            ["format"] = "date",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodId",
+                            ["title"] = "Period Id",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "How often a specified action should happen.",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseFormat",
-                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+                            ["title"] = "Response Format",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "tokens",
-                            ["req"] = true,
+                            ["title"] = "Tokens",
                             ["type"] = "`$ARRAY`",
-                            ["union"] = new Dictionary<string, object?>
-                            {
-                                ["branches"] = 2,
-                                ["count"] = 1,
-                                ["depth"] = 3,
-                            },
+                            ["req"] = true,
                         },
                     },
                     ["name"] = "account_updater_schedule",
@@ -571,31 +557,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -627,11 +591,21 @@ public static class SdkConfig
                                             ["lit"] = "subscribe",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "account-updater",
+                                        "payconex",
+                                        "subscribe",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
+                                            ["accountId"] = "account_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -646,15 +620,27 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "account-updater",
-                                        "payconex",
-                                        "subscribe",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -662,13 +648,7 @@ public static class SdkConfig
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["account_updater_schedule_with_result"] = new Dictionary<string, object?>
@@ -678,20 +658,24 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "cards",
-                            ["req"] = true,
+                            ["title"] = "Cards",
                             ["type"] = "`$ARRAY`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date-time",
                             ["name"] = "createdAt",
+                            ["title"] = "Created At",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "When this record was created",
-                            ["type"] = "`$STRING`",
+                            ["format"] = "date-time",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
+                            ["title"] = "Enabled",
+                            ["type"] = "`$BOOLEAN`",
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["list"] = new Dictionary<string, object?>
@@ -701,81 +685,84 @@ public static class SdkConfig
                                 },
                             },
                             ["short"] = "Whether the schedule is enabled or disabled",
-                            ["type"] = "`$BOOLEAN`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiry",
-                            ["short"] = "The card expiration of the record",
+                            ["title"] = "Expiry",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The card expiration of the record",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "uuid",
                             ["name"] = "id",
-                            ["readOnly"] = true,
+                            ["title"] = "Id",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "The ID of this record",
-                            ["type"] = "`$STRING`",
+                            ["readOnly"] = true,
+                            ["format"] = "uuid",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "mostRecentUpdate",
+                            ["title"] = "Most Recent Update",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date",
                             ["name"] = "periodDate",
-                            ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
+                            ["title"] = "Period Date",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The date that should be used for calculating when a token should be sent to card_sync",
+                            ["format"] = "date",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodId",
+                            ["title"] = "Period Id",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "How often a specified action should happen.",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseFormat",
-                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+                            ["title"] = "Response Format",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "token",
+                            ["title"] = "Token",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "The token that can be used to fetch the real PAN to be updated",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "tokens",
-                            ["req"] = true,
+                            ["title"] = "Tokens",
                             ["type"] = "`$ARRAY`",
-                            ["union"] = new Dictionary<string, object?>
-                            {
-                                ["branches"] = 2,
-                                ["count"] = 1,
-                                ["depth"] = 3,
-                            },
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "type",
+                            ["title"] = "Type",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date-time",
                             ["name"] = "updatedAt",
+                            ["title"] = "Updated At",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "When this record was updated",
-                            ["type"] = "`$STRING`",
+                            ["format"] = "date-time",
                         },
                     },
                     ["id"] = new Dictionary<string, object?>
@@ -794,31 +781,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -850,11 +815,21 @@ public static class SdkConfig
                                             ["lit"] = "subscribe",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "account-updater",
+                                        "pan",
+                                        "subscribe",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
+                                            ["accountId"] = "account_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -869,44 +844,34 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
-                                    {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "account-updater",
-                                        "pan",
-                                        "subscribe",
-                                    },
-                                },
-                                new Dictionary<string, object?>
-                                {
                                     ["args"] = new Dictionary<string, object?>
                                     {
                                         ["params"] = new List<object?>
                                         {
                                             new Dictionary<string, object?>
                                             {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
                                                 ["name"] = "account_id",
                                                 ["orig"] = "account_id",
-                                                ["reqd"] = true,
                                                 ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
                                             },
                                         },
                                     },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
+                                    },
+                                },
+                                new Dictionary<string, object?>
+                                {
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -938,11 +903,21 @@ public static class SdkConfig
                                             ["lit"] = "subscribe",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "account-updater",
+                                        "shieldconex",
+                                        "subscribe",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
+                                            ["accountId"] = "account_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -957,15 +932,27 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "account-updater",
-                                        "shieldconex",
-                                        "subscribe",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -978,41 +965,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
-                                                ["kind"] = "param",
-                                                ["name"] = "schedule_id",
-                                                ["orig"] = "schedule_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["scheduleId"] = "schedule_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -1048,19 +1003,6 @@ public static class SdkConfig
                                             ["lit"] = "results",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "schedule_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body.records`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -1072,24 +1014,58 @@ public static class SdkConfig
                                         "{schedule_id}",
                                         "results",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["account"] = "account_id",
+                                            ["scheduleId"] = "schedule_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body.records`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "schedule_id",
+                                                ["orig"] = "schedule_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "schedule_id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                            new List<object?>
-                            {
-                                "account",
-                                "schedule",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["account_updater_subscription_with_result"] = new Dictionary<string, object?>
@@ -1098,59 +1074,68 @@ public static class SdkConfig
                     {
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date-time",
                             ["name"] = "createdAt",
-                            ["short"] = "When this schedule was created",
+                            ["title"] = "Created At",
                             ["type"] = "`$STRING`",
+                            ["short"] = "When this schedule was created",
+                            ["format"] = "date-time",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
-                            ["short"] = "Whether this schedule is enabled or not",
+                            ["title"] = "Enabled",
                             ["type"] = "`$BOOLEAN`",
+                            ["short"] = "Whether this schedule is enabled or not",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
-                            ["short"] = "The ID of the schedule",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The ID of the schedule",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date",
                             ["name"] = "periodDate",
-                            ["short"] = "The date that should be used to calculate when a schedule should run",
+                            ["title"] = "Period Date",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The date that should be used to calculate when a schedule should run",
+                            ["format"] = "date",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "periodId",
-                            ["short"] = "How often a specified action should happen.",
+                            ["title"] = "Period Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "How often a specified action should happen.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "records",
+                            ["title"] = "Records",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseFormat",
-                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+                            ["title"] = "Response Format",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "templateRef",
-                            ["short"] = "The ShieldConex template reference",
+                            ["title"] = "Template Ref",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The ShieldConex template reference",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date-time",
                             ["name"] = "updatedAt",
-                            ["short"] = "When this record was last updated",
+                            ["title"] = "Updated At",
                             ["type"] = "`$STRING`",
+                            ["short"] = "When this record was last updated",
+                            ["format"] = "date-time",
                         },
                     },
                     ["id"] = new Dictionary<string, object?>
@@ -1169,41 +1154,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
-                                                ["kind"] = "param",
-                                                ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["subscriptionId"] = "subscription_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -1239,19 +1192,6 @@ public static class SdkConfig
                                             ["lit"] = "pan",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "subscription_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -1263,36 +1203,6 @@ public static class SdkConfig
                                         "{subscription_id}",
                                         "pan",
                                     },
-                                },
-                                new Dictionary<string, object?>
-                                {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
-                                                ["kind"] = "param",
-                                                ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
-                                    ["kind"] = "http",
-                                    ["method"] = "POST",
-                                    ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
                                     ["rename"] = new Dictionary<string, object?>
                                     {
                                         ["param"] = new Dictionary<string, object?>
@@ -1301,6 +1211,49 @@ public static class SdkConfig
                                             ["subscriptionId"] = "subscription_id",
                                         },
                                     },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "subscription_id",
+                                                ["orig"] = "subscription_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "subscription_id",
+                                        },
+                                    },
+                                },
+                                new Dictionary<string, object?>
+                                {
+                                    ["kind"] = "http",
+                                    ["method"] = "POST",
+                                    ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -1336,19 +1289,6 @@ public static class SdkConfig
                                             ["lit"] = "payconex",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "subscription_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -1360,36 +1300,6 @@ public static class SdkConfig
                                         "{subscription_id}",
                                         "payconex",
                                     },
-                                },
-                                new Dictionary<string, object?>
-                                {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
-                                                ["kind"] = "param",
-                                                ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
-                                    ["kind"] = "http",
-                                    ["method"] = "POST",
-                                    ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
                                     ["rename"] = new Dictionary<string, object?>
                                     {
                                         ["param"] = new Dictionary<string, object?>
@@ -1398,6 +1308,49 @@ public static class SdkConfig
                                             ["subscriptionId"] = "subscription_id",
                                         },
                                     },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "subscription_id",
+                                                ["orig"] = "subscription_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "subscription_id",
+                                        },
+                                    },
+                                },
+                                new Dictionary<string, object?>
+                                {
+                                    ["kind"] = "http",
+                                    ["method"] = "POST",
+                                    ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -1433,19 +1386,6 @@ public static class SdkConfig
                                             ["lit"] = "shieldconex",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "subscription_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -1456,6 +1396,51 @@ public static class SdkConfig
                                         "subscriptions",
                                         "{subscription_id}",
                                         "shieldconex",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["account"] = "account_id",
+                                            ["subscriptionId"] = "subscription_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "subscription_id",
+                                                ["orig"] = "subscription_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "subscription_id",
+                                        },
                                     },
                                 },
                             },
@@ -1468,41 +1453,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
-                                                ["kind"] = "param",
-                                                ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["subscriptionId"] = "subscription_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -1534,19 +1487,6 @@ public static class SdkConfig
                                             ["var"] = "subscription_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "subscription_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -1556,6 +1496,51 @@ public static class SdkConfig
                                         "account-updater",
                                         "subscriptions",
                                         "{subscription_id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["account"] = "account_id",
+                                            ["subscriptionId"] = "subscription_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "subscription_id",
+                                                ["orig"] = "subscription_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "subscription_id",
+                                        },
                                     },
                                 },
                             },
@@ -1568,41 +1553,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
-                                                ["kind"] = "param",
-                                                ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "PATCH",
                                     ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["subscriptionId"] = "subscription_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -1634,12 +1587,22 @@ public static class SdkConfig
                                             ["var"] = "subscription_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "account-updater",
+                                        "subscriptions",
+                                        "{subscription_id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
-                                            "subscription_id",
+                                            ["account"] = "account_id",
+                                            ["subscriptionId"] = "subscription_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -1653,15 +1616,37 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "account-updater",
-                                        "subscriptions",
-                                        "{subscription_id}",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "subscription_id",
+                                                ["orig"] = "subscription_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "subscription_id",
+                                        },
                                     },
                                 },
                             },
@@ -1669,14 +1654,7 @@ public static class SdkConfig
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                                "subscription",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["account_updater_update"] = new Dictionary<string, object?>
@@ -1686,69 +1664,80 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "accountUpdaterScheduleRecordId",
-                            ["short"] = "The Account Updater Schedule record associated with this update",
+                            ["title"] = "Account Updater Schedule Record Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The Account Updater Schedule record associated with this update",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "format",
-                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+                            ["title"] = "Format",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
-                            ["short"] = "The ID of this specific update",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The ID of this specific update",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "newExpiry",
-                            ["short"] = "The new expiry that was fetched from the Account Updater",
+                            ["title"] = "New Expiry",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The new expiry that was fetched from the Account Updater",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "newToken",
-                            ["short"] = "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
+                            ["title"] = "New Token",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, or a raw PAN, depending on the requested format)",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "oldExpiry",
-                            ["short"] = "The old expiry from before the update happened",
+                            ["title"] = "Old Expiry",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The old expiry from before the update happened",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "oldToken",
-                            ["short"] = "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
+                            ["title"] = "Old Token",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The old token that was provided to be updated (Note: this can be either a ShieldConex or PayConex token, depending on how the schedule was created)",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "recurringSchedules",
-                            ["short"] = "The list of PayConex recurring schedules associated with this update",
+                            ["title"] = "Recurring Schedules",
                             ["type"] = "`$ARRAY`",
+                            ["short"] = "The list of PayConex recurring schedules associated with this update",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "status",
-                            ["short"] = "The status that was returned for a specific update request from the AccountUpdater Service.",
+                            ["title"] = "Status",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The status that was returned for a specific update request from the AccountUpdater Service.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "updateId",
-                            ["short"] = "The ID linking updates together",
+                            ["title"] = "Update Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The ID linking updates together",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date-time",
                             ["name"] = "updatedAt",
-                            ["short"] = "The time that the record was updated at",
+                            ["title"] = "Updated At",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The time that the record was updated at",
+                            ["format"] = "date-time",
                         },
                     },
                     ["id"] = new Dictionary<string, object?>
@@ -1767,41 +1756,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "update_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{account}/account-updater/updates/{updateId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["updateId"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -1833,19 +1790,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -1856,19 +1800,58 @@ public static class SdkConfig
                                         "updates",
                                         "{id}",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["account"] = "account_id",
+                                            ["updateId"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "update_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["api_key"] = new Dictionary<string, object?>
@@ -1878,36 +1861,43 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "accounts",
+                            ["title"] = "Accounts",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
-                            ["short"] = "Indicates if the key is enabled.",
+                            ["title"] = "Enabled",
                             ["type"] = "`$BOOLEAN`",
+                            ["short"] = "Indicates if the key is enabled.",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date-time",
                             ["name"] = "expiresAt",
-                            ["short"] = "Timestamp at which point this API Key will expire.",
+                            ["title"] = "Expires At",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Timestamp at which point this API Key will expire.",
+                            ["format"] = "date-time",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiresIn",
-                            ["short"] = "How long this key should live for.",
+                            ["title"] = "Expires In",
                             ["type"] = "`$STRING`",
+                            ["short"] = "How long this key should live for.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
-                            ["short"] = "The ID of this APIKey",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The ID of this APIKey",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "label",
+                            ["title"] = "Label",
+                            ["type"] = "`$STRING`",
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["create"] = new Dictionary<string, object?>
@@ -1917,16 +1907,18 @@ public static class SdkConfig
                                 },
                             },
                             ["short"] = "A word or short phrase that describes an API Key.",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "methods",
+                            ["title"] = "Methods",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "scopes",
+                            ["title"] = "Scopes",
+                            ["type"] = "`$ARRAY`",
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["create"] = new Dictionary<string, object?>
@@ -1935,13 +1927,13 @@ public static class SdkConfig
                                     ["type"] = "`$ARRAY`",
                                 },
                             },
-                            ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "secret",
-                            ["short"] = "Secret Key.",
+                            ["title"] = "Secret",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Secret Key.",
                         },
                     },
                     ["id"] = new Dictionary<string, object?>
@@ -1960,31 +1952,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/api-keys",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2008,11 +1978,19 @@ public static class SdkConfig
                                             ["lit"] = "api-keys",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "api-keys",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
+                                            ["accountId"] = "account_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -2029,13 +2007,27 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "api-keys",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -2048,58 +2040,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                        ["query"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 25,
-                                                ["kind"] = "query",
-                                                ["name"] = "limit",
-                                                ["orig"] = "limit",
-                                                ["type"] = "`$INTEGER`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 5,
-                                                ["kind"] = "query",
-                                                ["name"] = "page",
-                                                ["orig"] = "page",
-                                                ["type"] = "`$INTEGER`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "words to search",
-                                                ["kind"] = "query",
-                                                ["name"] = "query",
-                                                ["orig"] = "query",
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/api-keys",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2121,6 +2064,68 @@ public static class SdkConfig
                                         new Dictionary<string, object?>
                                         {
                                             ["lit"] = "api-keys",
+                                        },
+                                    },
+                                    ["parts"] = new List<object?>
+                                    {
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "api-keys",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                        },
+                                        ["query"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "limit",
+                                                ["orig"] = "limit",
+                                                ["type"] = "`$INTEGER`",
+                                                ["kind"] = "query",
+                                                ["example"] = 25,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "page",
+                                                ["orig"] = "page",
+                                                ["type"] = "`$INTEGER`",
+                                                ["kind"] = "query",
+                                                ["example"] = 5,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "query",
+                                                ["orig"] = "query",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "query",
+                                                ["example"] = "words to search",
+                                            },
                                         },
                                     },
                                     ["select"] = new Dictionary<string, object?>
@@ -2133,19 +2138,6 @@ public static class SdkConfig
                                             "query",
                                         },
                                     },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
-                                    ["parts"] = new List<object?>
-                                    {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "api-keys",
-                                    },
                                 },
                             },
                         },
@@ -2157,41 +2149,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "api_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "resource_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["resourceId"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2219,19 +2179,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -2240,6 +2187,51 @@ public static class SdkConfig
                                         "{account_id}",
                                         "api-keys",
                                         "{id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["resourceId"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "resource_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "api_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
                                     },
                                 },
                             },
@@ -2252,41 +2244,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "api_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "resource_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "DELETE",
                                     ["orig"] = "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["resourceId"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2314,19 +2274,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -2335,6 +2282,51 @@ public static class SdkConfig
                                         "{account_id}",
                                         "api-keys",
                                         "{id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["resourceId"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "resource_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "api_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
                                     },
                                 },
                             },
@@ -2347,41 +2339,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "api_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "resource_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "PATCH",
                                     ["orig"] = "/api/v4/accounts/{accountId}/api-keys/{resourceId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["resourceId"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2409,12 +2369,21 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "api-keys",
+                                        "{id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
-                                            "id",
+                                            ["accountId"] = "account_id",
+                                            ["resourceId"] = "id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -2431,14 +2400,37 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "api-keys",
-                                        "{id}",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "resource_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "api_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
                                     },
                                 },
                             },
@@ -2446,13 +2438,7 @@ public static class SdkConfig
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["apple_pay_merchant_detail"] = new Dictionary<string, object?>
@@ -2462,13 +2448,17 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "domains",
+                            ["title"] = "Domains",
+                            ["type"] = "`$ARRAY`",
                             ["req"] = true,
                             ["short"] = "The list of domains registered with ApplePay",
-                            ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "merchantUrl",
+                            ["title"] = "Merchant Url",
+                            ["type"] = "`$STRING`",
+                            ["req"] = true,
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["create"] = new Dictionary<string, object?>
@@ -2476,22 +2466,22 @@ public static class SdkConfig
                                     ["type"] = "`$STRING`",
                                 },
                             },
-                            ["req"] = true,
                             ["short"] = "The Merchant URL",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "partnerMerchantName",
-                            ["short"] = "The display name of the merchant",
+                            ["title"] = "Partner Merchant Name",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The display name of the merchant",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "payconexAccountId",
+                            ["title"] = "Payconex Account Id",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "The Account ID of the account that made the request",
-                            ["type"] = "`$STRING`",
                         },
                     },
                     ["name"] = "apple_pay_merchant_detail",
@@ -2505,30 +2495,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$INTEGER`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/applePay/enrollment",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2556,18 +2525,6 @@ public static class SdkConfig
                                             ["lit"] = "enrollment",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -2576,6 +2533,39 @@ public static class SdkConfig
                                         "{account_id}",
                                         "applePay",
                                         "enrollment",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$INTEGER`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -2588,30 +2578,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$INTEGER`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/applePay/enrollment",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2639,18 +2608,6 @@ public static class SdkConfig
                                             ["lit"] = "enrollment",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body.domains`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -2660,19 +2617,46 @@ public static class SdkConfig
                                         "applePay",
                                         "enrollment",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body.domains`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$INTEGER`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["apple_pay_session"] = new Dictionary<string, object?>
@@ -2682,75 +2666,87 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "displayName",
-                            ["short"] = "The name that will be printed on the button",
+                            ["title"] = "Display Name",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The name that will be printed on the button",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "display_name",
-                            ["short"] = "The name to be displayed on the payment sheet",
+                            ["title"] = "Display Name",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The name to be displayed on the payment sheet",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "domainName",
-                            ["short"] = "The domain that requested the payment session",
+                            ["title"] = "Domain Name",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The domain that requested the payment session",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "epochTimestamp",
-                            ["short"] = "The timestamp for when the session was requested",
+                            ["title"] = "Epoch Timestamp",
                             ["type"] = "`$INTEGER`",
+                            ["short"] = "The timestamp for when the session was requested",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiresAt",
-                            ["short"] = "When the session expires",
+                            ["title"] = "Expires At",
                             ["type"] = "`$INTEGER`",
+                            ["short"] = "When the session expires",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "merchantIdentifier",
-                            ["short"] = "The Base64 representation of the merhchant identifier",
+                            ["title"] = "Merchant Identifier",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The Base64 representation of the merhchant identifier",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "merchantSessionIdentifier",
-                            ["short"] = "The identifier for the current session",
+                            ["title"] = "Merchant Session Identifier",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The identifier for the current session",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "nonce",
-                            ["short"] = "A unique nonce",
+                            ["title"] = "Nonce",
                             ["type"] = "`$INTEGER`",
+                            ["short"] = "A unique nonce",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "operationalAnalyticsIdentifier",
-                            ["short"] = "Identifier for Apple Analytics",
+                            ["title"] = "Operational Analytics Identifier",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Identifier for Apple Analytics",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "referrer",
+                            ["title"] = "Referrer",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "The domain that the button will be loaded on",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "retries",
-                            ["short"] = "The number of retries",
+                            ["title"] = "Retries",
                             ["type"] = "`$INTEGER`",
+                            ["short"] = "The number of retries",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "signature",
-                            ["short"] = "The signature returned by Apple",
+                            ["title"] = "Signature",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The signature returned by Apple",
                         },
                     },
                     ["name"] = "apple_pay_session",
@@ -2764,30 +2760,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$INTEGER`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/applePay/session",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2815,18 +2790,6 @@ public static class SdkConfig
                                             ["lit"] = "session",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -2836,19 +2799,46 @@ public static class SdkConfig
                                         "applePay",
                                         "session",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$INTEGER`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["dynamic_descriptor"] = new Dictionary<string, object?>
@@ -2858,31 +2848,36 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "city",
-                            ["short"] = "City for the dynamic descriptor",
+                            ["title"] = "City",
                             ["type"] = "`$STRING`",
+                            ["short"] = "City for the dynamic descriptor",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "descriptor",
-                            ["short"] = "Descriptor content",
+                            ["title"] = "Descriptor",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Descriptor content",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
-                            ["readOnly"] = true,
-                            ["short"] = "The Alphanumeric ID of the dynamic descriptor",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The Alphanumeric ID of the dynamic descriptor",
+                            ["readOnly"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "name",
-                            ["short"] = "Name of the dynamic descriptor",
+                            ["title"] = "Name",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Name of the dynamic descriptor",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "state",
+                            ["title"] = "State",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -2902,31 +2897,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -2950,18 +2923,6 @@ public static class SdkConfig
                                             ["lit"] = "dynamic_descriptors",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -2969,6 +2930,40 @@ public static class SdkConfig
                                         "accounts",
                                         "{account_id}",
                                         "dynamic_descriptors",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -2981,58 +2976,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                        ["query"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 25,
-                                                ["kind"] = "query",
-                                                ["name"] = "limit",
-                                                ["orig"] = "limit",
-                                                ["type"] = "`$INTEGER`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 5,
-                                                ["kind"] = "query",
-                                                ["name"] = "page",
-                                                ["orig"] = "page",
-                                                ["type"] = "`$INTEGER`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "words to search",
-                                                ["kind"] = "query",
-                                                ["name"] = "query",
-                                                ["orig"] = "query",
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3054,6 +3000,68 @@ public static class SdkConfig
                                         new Dictionary<string, object?>
                                         {
                                             ["lit"] = "dynamic_descriptors",
+                                        },
+                                    },
+                                    ["parts"] = new List<object?>
+                                    {
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "dynamic_descriptors",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                        },
+                                        ["query"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "limit",
+                                                ["orig"] = "limit",
+                                                ["type"] = "`$INTEGER`",
+                                                ["kind"] = "query",
+                                                ["example"] = 25,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "page",
+                                                ["orig"] = "page",
+                                                ["type"] = "`$INTEGER`",
+                                                ["kind"] = "query",
+                                                ["example"] = 5,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "query",
+                                                ["orig"] = "query",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "query",
+                                                ["example"] = "words to search",
+                                            },
                                         },
                                     },
                                     ["select"] = new Dictionary<string, object?>
@@ -3066,19 +3074,6 @@ public static class SdkConfig
                                             "query",
                                         },
                                     },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
-                                    ["parts"] = new List<object?>
-                                    {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "dynamic_descriptors",
-                                    },
                                 },
                             },
                         },
@@ -3090,40 +3085,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ddesc_1669911404412ae74cd5eef8f463495d6b",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3151,19 +3115,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -3172,6 +3123,50 @@ public static class SdkConfig
                                         "{account_id}",
                                         "dynamic_descriptors",
                                         "{id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ddesc_1669911404412ae74cd5eef8f463495d6b",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
                                     },
                                 },
                             },
@@ -3184,40 +3179,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ddesc_1669911404412ae74cd5eef8f463495d6b",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "DELETE",
                                     ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3245,19 +3209,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -3266,6 +3217,50 @@ public static class SdkConfig
                                         "{account_id}",
                                         "dynamic_descriptors",
                                         "{id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ddesc_1669911404412ae74cd5eef8f463495d6b",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
                                     },
                                 },
                             },
@@ -3278,40 +3273,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 180000027666L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ddesc_1669911404412ae74cd5eef8f463495d6b",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "PATCH",
                                     ["orig"] = "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3339,19 +3303,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -3361,19 +3312,57 @@ public static class SdkConfig
                                         "dynamic_descriptors",
                                         "{id}",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 180000027666L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ddesc_1669911404412ae74cd5eef8f463495d6b",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["i_frame_create_instance"] = new Dictionary<string, object?>
@@ -3383,52 +3372,61 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "amount",
-                            ["short"] = "The amount that the payment iFrame is for",
+                            ["title"] = "Amount",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The amount that the payment iFrame is for",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "currency",
+                            ["title"] = "Currency",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "customer",
+                            ["title"] = "Customer",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "initializeTransaction",
-                            ["short"] = "Make a tranaction init in the background",
+                            ["title"] = "Initialize Transaction",
                             ["type"] = "`$BOOLEAN`",
+                            ["short"] = "Make a tranaction init in the background",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "label",
+                            ["title"] = "Label",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "A word or short phrase that describes the iframe instance.",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "language",
+                            ["title"] = "Language",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "reference",
-                            ["short"] = "Merchant reference.",
+                            ["title"] = "Reference",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Merchant reference.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "timeout",
-                            ["short"] = "timeout in seconds",
+                            ["title"] = "Timeout",
                             ["type"] = "`$NUMBER`",
+                            ["short"] = "timeout in seconds",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "tokens",
+                            ["title"] = "Tokens",
                             ["type"] = "`$ARRAY`",
                         },
                     },
@@ -3443,41 +3441,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                                                ["kind"] = "param",
-                                                ["name"] = "payment_iframe_id",
-                                                ["orig"] = "iframe_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["iframeId"] = "payment_iframe_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3513,12 +3479,23 @@ public static class SdkConfig
                                             ["lit"] = "init",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "payment-iframe",
+                                        "{payment_iframe_id}",
+                                        "instance",
+                                        "init",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
-                                            "payment_iframe_id",
+                                            ["accountId"] = "account_id",
+                                            ["iframeId"] = "payment_iframe_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -3537,16 +3514,37 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "payment-iframe",
-                                        "{payment_iframe_id}",
-                                        "instance",
-                                        "init",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "payment_iframe_id",
+                                                ["orig"] = "iframe_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "payment_iframe_id",
+                                        },
                                     },
                                 },
                             },
@@ -3558,8 +3556,7 @@ public static class SdkConfig
                         {
                             new List<object?>
                             {
-                                "account",
-                                "payment_iframe",
+                                "$.main.kit.entity.payment_iframe",
                             },
                         },
                     },
@@ -3571,6 +3568,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -3590,51 +3588,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "iframe_instance_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                                                ["kind"] = "param",
-                                                ["name"] = "payment_iframe_id",
-                                                ["orig"] = "iframe_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["iframeId"] = "payment_iframe_id",
-                                            ["iframeInstanceId"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3670,20 +3626,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                            "payment_iframe_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -3695,6 +3637,62 @@ public static class SdkConfig
                                         "instance",
                                         "{id}",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["iframeId"] = "payment_iframe_id",
+                                            ["iframeInstanceId"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "iframe_instance_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "payment_iframe_id",
+                                                ["orig"] = "iframe_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                            "payment_iframe_id",
+                                        },
+                                    },
                                 },
                             },
                         },
@@ -3705,8 +3703,7 @@ public static class SdkConfig
                         {
                             new List<object?>
                             {
-                                "account",
-                                "payment_iframe",
+                                "$.main.kit.entity.payment_iframe",
                             },
                         },
                     },
@@ -3718,11 +3715,15 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "achSettings",
+                            ["title"] = "Ach Settings",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "allowedParentDomains",
+                            ["title"] = "Allowed Parent Domains",
+                            ["type"] = "`$ARRAY`",
+                            ["req"] = true,
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["list"] = new Dictionary<string, object?>
@@ -3734,13 +3735,14 @@ public static class SdkConfig
                                     ["type"] = "`$ARRAY`",
                                 },
                             },
-                            ["req"] = true,
                             ["short"] = "Only load the iframe if the parent page's domain matches one of the values.",
-                            ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "allowedPaymentMethods",
+                            ["title"] = "Allowed Payment Methods",
+                            ["type"] = "`$ARRAY`",
+                            ["req"] = true,
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["list"] = new Dictionary<string, object?>
@@ -3752,34 +3754,39 @@ public static class SdkConfig
                                     ["type"] = "`$ARRAY`",
                                 },
                             },
-                            ["req"] = true,
-                            ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "cardSettings",
+                            ["title"] = "Card Settings",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "clickToPaySettings",
-                            ["short"] = "Settings for Click to Pay",
+                            ["title"] = "Click To Pay Settings",
                             ["type"] = "`$OBJECT`",
+                            ["short"] = "Settings for Click to Pay",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "currency",
+                            ["title"] = "Currency",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "uuid",
                             ["name"] = "id",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
+                            ["format"] = "uuid",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "label",
+                            ["title"] = "Label",
+                            ["type"] = "`$STRING`",
+                            ["req"] = true,
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["list"] = new Dictionary<string, object?>
@@ -3791,21 +3798,21 @@ public static class SdkConfig
                                     ["type"] = "`$STRING`",
                                 },
                             },
-                            ["req"] = true,
                             ["short"] = "A word or short phrase that describes the iframe instance.",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "language",
-                            ["short"] = "The language to render the payment form in",
+                            ["title"] = "Language",
                             ["type"] = "`$STRING`",
+                            ["short"] = "The language to render the payment form in",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "timeout",
-                            ["short"] = "timeout in seconds",
+                            ["title"] = "Timeout",
                             ["type"] = "`$NUMBER`",
+                            ["short"] = "timeout in seconds",
                         },
                     },
                     ["id"] = new Dictionary<string, object?>
@@ -3824,31 +3831,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3872,11 +3857,19 @@ public static class SdkConfig
                                             ["lit"] = "payment-iframe",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "payment-iframe",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
+                                            ["accountId"] = "account_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -3895,13 +3888,27 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "payment-iframe",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -3914,31 +3921,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -3962,18 +3947,6 @@ public static class SdkConfig
                                             ["lit"] = "payment-iframe",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -3981,6 +3954,40 @@ public static class SdkConfig
                                         "accounts",
                                         "{account_id}",
                                         "payment-iframe",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -3993,41 +4000,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ifr_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "iframe_id",
-                                                ["orig"] = "iframe_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["iframeId"] = "iframe_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -4055,19 +4030,6 @@ public static class SdkConfig
                                             ["var"] = "iframe_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "iframe_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -4076,6 +4038,51 @@ public static class SdkConfig
                                         "{account_id}",
                                         "payment-iframe",
                                         "{iframe_id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["iframeId"] = "iframe_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "iframe_id",
+                                                ["orig"] = "iframe_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ifr_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "iframe_id",
+                                        },
                                     },
                                 },
                             },
@@ -4088,41 +4095,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ifr_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "iframe_id",
-                                                ["orig"] = "iframe_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "PATCH",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["iframeId"] = "iframe_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -4150,12 +4125,21 @@ public static class SdkConfig
                                             ["var"] = "iframe_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "payment-iframe",
+                                        "{iframe_id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
-                                            "iframe_id",
+                                            ["accountId"] = "account_id",
+                                            ["iframeId"] = "iframe_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -4174,14 +4158,37 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "payment-iframe",
-                                        "{iframe_id}",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "iframe_id",
+                                                ["orig"] = "iframe_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ifr_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "iframe_id",
+                                        },
                                     },
                                 },
                             },
@@ -4193,12 +4200,7 @@ public static class SdkConfig
                         {
                             new List<object?>
                             {
-                                "account",
-                            },
-                            new List<object?>
-                            {
-                                "account",
-                                "payment_iframe",
+                                "$.main.kit.entity.payment_iframe",
                             },
                         },
                     },
@@ -4210,37 +4212,44 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "customer",
+                            ["title"] = "Customer",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "description",
+                            ["title"] = "Description",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "items",
+                            ["title"] = "Items",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "level2",
+                            ["title"] = "Level2",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "level3",
+                            ["title"] = "Level3",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "shippingAddress",
-                            ["req"] = true,
+                            ["title"] = "Shipping Address",
                             ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "trace",
+                            ["title"] = "Trace",
                             ["type"] = "`$OBJECT`",
                         },
                     },
@@ -4255,31 +4264,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payments/init",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -4307,18 +4294,6 @@ public static class SdkConfig
                                             ["lit"] = "init",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -4328,19 +4303,47 @@ public static class SdkConfig
                                         "payments",
                                         "init",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["list_api_key_scopes_entry"] = new Dictionary<string, object?>
@@ -4350,32 +4353,37 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "category",
-                            ["short"] = "Scoped category",
+                            ["title"] = "Category",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Scoped category",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "description",
-                            ["short"] = "A short description for the scope",
+                            ["title"] = "Description",
                             ["type"] = "`$STRING`",
+                            ["short"] = "A short description for the scope",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "enabled",
-                            ["short"] = "Indicates if the scope is enabled.",
+                            ["title"] = "Enabled",
                             ["type"] = "`$BOOLEAN`",
+                            ["short"] = "Indicates if the scope is enabled.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "level",
-                            ["short"] = "The scopes level.",
+                            ["title"] = "Level",
                             ["type"] = "`$INTEGER`",
+                            ["short"] = "The scopes level.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "scope",
-                            ["short"] = "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
+                            ["title"] = "Scope",
                             ["type"] = "`$STRING`",
+                            ["short"] = "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
                         },
                     },
                     ["name"] = "list_api_key_scopes_entry",
@@ -4389,7 +4397,6 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>(),
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/api-key-scopes",
@@ -4408,18 +4415,20 @@ public static class SdkConfig
                                             ["lit"] = "api-key-scopes",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>(),
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
                                         "v4",
                                         "api-key-scopes",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>(),
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>(),
+                                    ["select"] = new Dictionary<string, object?>(),
                                 },
                             },
                         },
@@ -4436,6 +4445,7 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
                         },
                     },
@@ -4455,41 +4465,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "ifr_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "iframe_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "DELETE",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["iframeId"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -4517,19 +4495,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -4539,19 +4504,58 @@ public static class SdkConfig
                                         "payment-iframe",
                                         "{id}",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["iframeId"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "iframe_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "ifr_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["three_d_secure_auth"] = new Dictionary<string, object?>
@@ -4561,64 +4565,75 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "browser",
-                            ["req"] = true,
+                            ["title"] = "Browser",
                             ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "card",
-                            ["req"] = true,
+                            ["title"] = "Card",
                             ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "customer",
+                            ["title"] = "Customer",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "form",
+                            ["title"] = "Form",
                             ["type"] = "`$ANY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "purchase",
-                            ["req"] = true,
+                            ["title"] = "Purchase",
                             ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseCode",
-                            ["short"] = "Response code",
+                            ["title"] = "Response Code",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Response code",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "responseMessage",
-                            ["short"] = "Response Message",
+                            ["title"] = "Response Message",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Response Message",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "shipping",
-                            ["req"] = true,
+                            ["title"] = "Shipping",
                             ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecureChallengeIndicator",
+                            ["title"] = "Three D Secure Challenge Indicator",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "trace",
+                            ["title"] = "Trace",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "transactionID",
-                            ["short"] = "3D Secure Id",
+                            ["title"] = "Transaction Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "3D Secure Id",
                         },
                     },
                     ["name"] = "three_d_secure_auth",
@@ -4632,41 +4647,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "tds_23d0e53de3c64e94887116da65abc8ce",
-                                                ["kind"] = "param",
-                                                ["name"] = "3_d_id",
-                                                ["orig"] = "resource_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["resourceId"] = "3_d_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -4691,19 +4674,29 @@ public static class SdkConfig
                                         },
                                         new Dictionary<string, object?>
                                         {
-                                            ["var"] = "3_d_id",
+                                            ["var"] = "resource_id",
                                         },
                                         new Dictionary<string, object?>
                                         {
                                             ["lit"] = "browser-authenticate",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "3DS",
+                                        "{resource_id}",
+                                        "browser-authenticate",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "3_d_id",
-                                            "account_id",
+                                            ["accountId"] = "account_id",
+                                            ["resourceId"] = "resource_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -4720,15 +4713,37 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body.challenge`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "3DS",
-                                        "{3_d_id}",
-                                        "browser-authenticate",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "resource_id",
+                                                ["orig"] = "resource_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "tds_23d0e53de3c64e94887116da65abc8ce",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "resource_id",
+                                        },
                                     },
                                 },
                             },
@@ -4736,14 +4751,7 @@ public static class SdkConfig
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                                "3_d",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["three_d_secure_browser_init"] = new Dictionary<string, object?>
@@ -4753,64 +4761,74 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "acsResultUrl",
-                            ["short"] = "acs result checker url",
+                            ["title"] = "Acs Result Url",
                             ["type"] = "`$STRING`",
+                            ["short"] = "acs result checker url",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "acsUrl",
-                            ["short"] = "acs url",
+                            ["title"] = "Acs Url",
                             ["type"] = "`$STRING`",
+                            ["short"] = "acs url",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "number",
                             ["name"] = "cvv",
+                            ["title"] = "Cvv",
                             ["type"] = "`$STRING`",
+                            ["format"] = "number",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "expiry",
+                            ["title"] = "Expiry",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "The expiration date of the card",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "number",
                             ["name"] = "pan",
-                            ["req"] = true,
+                            ["title"] = "Pan",
                             ["type"] = "`$STRING`",
+                            ["req"] = true,
+                            ["format"] = "number",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "paymentDetailsReference",
-                            ["short"] = "This is a reference to your payment details, separate to your Bluefin Payment token reference",
+                            ["title"] = "Payment Details Reference",
                             ["type"] = "`$STRING`",
+                            ["short"] = "This is a reference to your payment details, separate to your Bluefin Payment token reference",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "serverTransactionID",
-                            ["short"] = "server transaction id",
+                            ["title"] = "Server Transaction Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "server transaction id",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "status",
-                            ["short"] = "3DS Internal status",
+                            ["title"] = "Status",
                             ["type"] = "`$STRING`",
+                            ["short"] = "3DS Internal status",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecureData",
-                            ["short"] = "Acs method base 64 encoded url and token",
+                            ["title"] = "Three D Secure Data",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Acs method base 64 encoded url and token",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecureId",
-                            ["short"] = "3DSecure transaction id",
+                            ["title"] = "Three D Secure Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "3DSecure transaction id",
                         },
                     },
                     ["name"] = "three_d_secure_browser_init",
@@ -4824,31 +4842,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/3DS/init-card-details",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -4876,11 +4872,20 @@ public static class SdkConfig
                                             ["lit"] = "init-card-details",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
+                                    ["parts"] = new List<object?>
                                     {
-                                        ["exist"] = new List<object?>
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "3DS",
+                                        "init-card-details",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
                                         {
-                                            "account_id",
+                                            ["accountId"] = "account_id",
                                         },
                                     },
                                     ["transform"] = new Dictionary<string, object?>
@@ -4893,14 +4898,27 @@ public static class SdkConfig
                                         },
                                         ["res"] = "`body`",
                                     },
-                                    ["parts"] = new List<object?>
+                                    ["args"] = new Dictionary<string, object?>
                                     {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "3DS",
-                                        "init-card-details",
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -4908,13 +4926,7 @@ public static class SdkConfig
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["three_d_secure_status"] = new Dictionary<string, object?>
@@ -4924,35 +4936,41 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "error",
+                            ["title"] = "Error",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "info",
+                            ["title"] = "Info",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "serverTransactionID",
-                            ["short"] = "server transaction id",
+                            ["title"] = "Server Transaction Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "server transaction id",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "status",
-                            ["short"] = "3DS Internal status",
+                            ["title"] = "Status",
                             ["type"] = "`$STRING`",
+                            ["short"] = "3DS Internal status",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecure",
+                            ["title"] = "Three D Secure",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "threeDSecureId",
-                            ["short"] = "3DSecure transaction id",
+                            ["title"] = "Three D Secure Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "3DSecure transaction id",
                         },
                     },
                     ["name"] = "three_d_secure_status",
@@ -4966,41 +4984,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "tds_23d0e53de3c64e94887116da65abc8ce",
-                                                ["kind"] = "param",
-                                                ["name"] = "3_d_id",
-                                                ["orig"] = "resource_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["resourceId"] = "3_d_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5025,25 +5011,12 @@ public static class SdkConfig
                                         },
                                         new Dictionary<string, object?>
                                         {
-                                            ["var"] = "3_d_id",
+                                            ["var"] = "resource_id",
                                         },
                                         new Dictionary<string, object?>
                                         {
                                             ["lit"] = "status",
                                         },
-                                    },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "3_d_id",
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
                                     },
                                     ["parts"] = new List<object?>
                                     {
@@ -5052,8 +5025,53 @@ public static class SdkConfig
                                         "accounts",
                                         "{account_id}",
                                         "3DS",
-                                        "{3_d_id}",
+                                        "{resource_id}",
                                         "status",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["resourceId"] = "resource_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "resource_id",
+                                                ["orig"] = "resource_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "tds_23d0e53de3c64e94887116da65abc8ce",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "resource_id",
+                                        },
                                     },
                                 },
                             },
@@ -5061,14 +5079,7 @@ public static class SdkConfig
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                                "3_d",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["transaction_detail"] = new Dictionary<string, object?>
@@ -5078,60 +5089,73 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "amounts",
-                            ["req"] = true,
+                            ["title"] = "Amounts",
                             ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "auth",
-                            ["req"] = true,
+                            ["title"] = "Auth",
                             ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "card",
-                            ["short"] = "Details about the card used for the transaction",
+                            ["title"] = "Card",
                             ["type"] = "`$OBJECT`",
+                            ["short"] = "Details about the card used for the transaction",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "customer",
+                            ["title"] = "Customer",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "description",
+                            ["title"] = "Description",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "id",
-                            ["short"] = "Transaction id.",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
+                            ["short"] = "Transaction id.",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "items",
+                            ["title"] = "Items",
                             ["type"] = "`$ARRAY`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "level2",
+                            ["title"] = "Level2",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "level3",
+                            ["title"] = "Level3",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "overrides",
+                            ["title"] = "Overrides",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "shippingAddress",
+                            ["title"] = "Shipping Address",
+                            ["type"] = "`$OBJECT`",
+                            ["req"] = true,
                             ["op"] = new Dictionary<string, object?>
                             {
                                 ["update"] = new Dictionary<string, object?>
@@ -5139,25 +5163,26 @@ public static class SdkConfig
                                     ["type"] = "`$OBJECT`",
                                 },
                             },
-                            ["req"] = true,
-                            ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "status",
+                            ["title"] = "Status",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ???",
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "date-time",
                             ["name"] = "timestamp",
+                            ["title"] = "Timestamp",
                             ["type"] = "`$STRING`",
+                            ["format"] = "date-time",
                         },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "trace",
+                            ["title"] = "Trace",
                             ["type"] = "`$OBJECT`",
                         },
                     },
@@ -5177,41 +5202,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 1861,
-                                                ["kind"] = "param",
-                                                ["name"] = "transaction_id",
-                                                ["orig"] = "transaction_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payments/{transactionId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["transactionId"] = "transaction_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5239,19 +5232,6 @@ public static class SdkConfig
                                             ["var"] = "transaction_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "transaction_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -5260,6 +5240,51 @@ public static class SdkConfig
                                         "{account_id}",
                                         "payments",
                                         "{transaction_id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["transactionId"] = "transaction_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "transaction_id",
+                                                ["orig"] = "transaction_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 1861,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "transaction_id",
+                                        },
                                     },
                                 },
                             },
@@ -5272,41 +5297,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 1861,
-                                                ["kind"] = "param",
-                                                ["name"] = "transaction_id",
-                                                ["orig"] = "transaction_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "PATCH",
                                     ["orig"] = "/api/v4/accounts/{accountId}/payments/{transactionId}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["transactionId"] = "transaction_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5334,19 +5327,6 @@ public static class SdkConfig
                                             ["var"] = "transaction_id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "transaction_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -5356,20 +5336,58 @@ public static class SdkConfig
                                         "payments",
                                         "{transaction_id}",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["transactionId"] = "transaction_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "transaction_id",
+                                                ["orig"] = "transaction_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 1861,
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "transaction_id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                                "payment",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
                 ["webhook"] = new Dictionary<string, object?>
@@ -5379,22 +5397,25 @@ public static class SdkConfig
                         new Dictionary<string, object?>
                         {
                             ["name"] = "event",
+                            ["title"] = "Event",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
-                            ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "uuid",
                             ["name"] = "id",
+                            ["title"] = "Id",
                             ["type"] = "`$STRING`",
+                            ["format"] = "uuid",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["format"] = "url",
                             ["name"] = "url",
+                            ["title"] = "Url",
+                            ["type"] = "`$STRING`",
                             ["req"] = true,
                             ["short"] = "Where we should sent a notification about updates",
-                            ["type"] = "`$STRING`",
+                            ["format"] = "url",
                         },
                     },
                     ["id"] = new Dictionary<string, object?>
@@ -5413,31 +5434,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "POST",
                                     ["orig"] = "/api/v4/accounts/{accountId}/webhooks",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5461,18 +5460,6 @@ public static class SdkConfig
                                             ["lit"] = "webhooks",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -5480,6 +5467,40 @@ public static class SdkConfig
                                         "accounts",
                                         "{account_id}",
                                         "webhooks",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -5492,31 +5513,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "120615523104",
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/webhooks",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5540,18 +5539,6 @@ public static class SdkConfig
                                             ["lit"] = "webhooks",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -5559,6 +5546,40 @@ public static class SdkConfig
                                         "accounts",
                                         "{account_id}",
                                         "webhooks",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "120615523104",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                        },
                                     },
                                 },
                             },
@@ -5571,41 +5592,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "wbh_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "webhook_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "GET",
                                     ["orig"] = "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["webhookID"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5633,19 +5622,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -5654,6 +5630,51 @@ public static class SdkConfig
                                         "{account_id}",
                                         "webhooks",
                                         "{id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["webhookID"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "webhook_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "wbh_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
                                     },
                                 },
                             },
@@ -5666,41 +5687,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "wbh_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "webhook_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "DELETE",
                                     ["orig"] = "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["webhookID"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5728,19 +5717,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -5749,6 +5725,51 @@ public static class SdkConfig
                                         "{account_id}",
                                         "webhooks",
                                         "{id}",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["webhookID"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "webhook_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "wbh_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
                                     },
                                 },
                             },
@@ -5761,41 +5782,9 @@ public static class SdkConfig
                             {
                                 new Dictionary<string, object?>
                                 {
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = 120615523104L,
-                                                ["kind"] = "param",
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["example"] = "wbh_d193148ac2624de7b43a191682a8822f",
-                                                ["kind"] = "param",
-                                                ["name"] = "id",
-                                                ["orig"] = "webhook_id",
-                                                ["reqd"] = true,
-                                                ["type"] = "`$STRING`",
-                                            },
-                                        },
-                                    },
                                     ["kind"] = "http",
                                     ["method"] = "PATCH",
                                     ["orig"] = "/api/v4/accounts/{accountId}/webhooks/{webhookID}",
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["accountId"] = "account_id",
-                                            ["webhookID"] = "id",
-                                        },
-                                    },
                                     ["segments"] = new List<object?>
                                     {
                                         new Dictionary<string, object?>
@@ -5823,19 +5812,6 @@ public static class SdkConfig
                                             ["var"] = "id",
                                         },
                                     },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
                                     ["parts"] = new List<object?>
                                     {
                                         "api",
@@ -5845,19 +5821,58 @@ public static class SdkConfig
                                         "webhooks",
                                         "{id}",
                                     },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["accountId"] = "account_id",
+                                            ["webhookID"] = "id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "id",
+                                                ["orig"] = "webhook_id",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "wbh_d193148ac2624de7b43a191682a8822f",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "id",
+                                        },
+                                    },
                                 },
                             },
                         },
                     },
                     ["relations"] = new Dictionary<string, object?>
                     {
-                        ["ancestors"] = new List<object?>
-                        {
-                            new List<object?>
-                            {
-                                "account",
-                            },
-                        },
+                        ["ancestors"] = new List<object?>(),
                     },
                 },
             },

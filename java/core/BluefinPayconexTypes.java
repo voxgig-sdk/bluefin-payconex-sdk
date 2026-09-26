@@ -2,8 +2,8 @@ package voxgig.bluefinpayconexsdk.core;
 
 // Typed reference models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types come from the
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types come from the
 // canonical type sentinels (source of truth: @voxgig/apidef VALID_CANON). Do
 // not edit by hand.
 //
@@ -112,7 +112,7 @@ public final class BluefinPayconexTypes {
 
   public record ThreeDSecureAuth(Map<String, Object> browser, Map<String, Object> card, Map<String, Object> customer, Object form, Map<String, Object> purchase, String responseCode, String responseMessage, Map<String, Object> shipping, String threeDSecureChallengeIndicator, Map<String, Object> trace, String transactionID) {}
 
-  public record ThreeDSecureAuthCreateData(String account_id, Map<String, Object> browser, Map<String, Object> card, Map<String, Object> customer, Object form, Map<String, Object> purchase, String responseCode, String responseMessage, Map<String, Object> shipping, String threeDSecureChallengeIndicator, Map<String, Object> trace, String transactionID) {}
+  public record ThreeDSecureAuthCreateData(String account_id, String resource_id, Map<String, Object> browser, Map<String, Object> card, Map<String, Object> customer, Object form, Map<String, Object> purchase, String responseCode, String responseMessage, Map<String, Object> shipping, String threeDSecureChallengeIndicator, Map<String, Object> trace, String transactionID) {}
 
   public record ThreeDSecureBrowserInit(String acsResultUrl, String acsUrl, String cvv, String expiry, String pan, String paymentDetailsReference, String serverTransactionID, String status, String threeDSecureData, String threeDSecureId) {}
 
@@ -120,7 +120,7 @@ public final class BluefinPayconexTypes {
 
   public record ThreeDSecureStatus(Map<String, Object> error, Map<String, Object> info, String serverTransactionID, String status, Map<String, Object> threeDSecure, String threeDSecureId) {}
 
-  public record ThreeDSecureStatusLoadMatch(String account_id) {}
+  public record ThreeDSecureStatusLoadMatch(String account_id, String resource_id) {}
 
   public record TransactionDetail(Map<String, Object> amounts, Map<String, Object> auth, Map<String, Object> card, Map<String, Object> customer, String description, String id, List<Object> items, Map<String, Object> level2, Map<String, Object> level3, Map<String, Object> overrides, Map<String, Object> shippingAddress, String status, String timestamp, Map<String, Object> trace) {}
 

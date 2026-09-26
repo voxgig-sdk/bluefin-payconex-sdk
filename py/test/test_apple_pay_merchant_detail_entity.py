@@ -108,7 +108,7 @@ def _apple_pay_merchant_detail_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01", "account02", "account03"],
+        ["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",

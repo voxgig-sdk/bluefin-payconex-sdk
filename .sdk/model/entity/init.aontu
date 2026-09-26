@@ -1,0 +1,118 @@
+# Entity: init
+
+main: kit: entity: init: {
+
+  alias: field: {}
+
+  fields: {
+    customer: {
+      h: "Customer"
+      n: "customer"
+      r: false
+      t: "`$OBJECT`"
+    }
+    description: {
+      h: "Description"
+      n: "description"
+      r: false
+      t: "`$STRING`"
+    }
+    items: {
+      h: "Items"
+      n: "items"
+      r: false
+      t: "`$ARRAY`"
+    }
+    level2: {
+      h: "Level2"
+      n: "level2"
+      r: false
+      t: "`$OBJECT`"
+    }
+    level3: {
+      h: "Level3"
+      n: "level3"
+      r: false
+      t: "`$OBJECT`"
+    }
+    shippingAddress: {
+      h: "Shipping Address"
+      n: "shippingAddress"
+      r: true
+      t: "`$OBJECT`"
+    }
+    trace: {
+      h: "Trace"
+      n: "trace"
+      r: false
+      t: "`$OBJECT`"
+    }
+  }
+
+  name: "init"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          co: {
+            id: "POST /api/v4/accounts/{accountId}/payments/init"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: "120615523104"
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "POST"
+          o: "/api/v4/accounts/{accountId}/payments/init"
+          q: {
+            exist: [
+              "account_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payments"
+            }
+            {
+              lit: "init"
+            }
+          ]
+          t: {
+            req: "`reqdata`"
+            res: "`body`"
+          }
+        }
+      ]
+    }
+  }
+
+
+
+}

@@ -2,8 +2,8 @@ package voxgig.bluefinpayconexsdk.core
 
 // Typed reference models for the BluefinPayconex SDK.
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
-// params (op.<name>.points[].args.params[]). Field/param types come from the
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
+// params (op.<name>.points[].g.params[]). Field/param types come from the
 // canonical type sentinels (source of truth: @voxgig/apidef VALID_CANON). Do
 // not edit by hand.
 //
@@ -108,7 +108,7 @@ object BluefinPayconexTypes {
 
   final case class ThreeDSecureAuth(browser: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], form: Object, purchase: java.util.Map[String, Object], responseCode: String, responseMessage: String, shipping: java.util.Map[String, Object], threeDSecureChallengeIndicator: String, trace: java.util.Map[String, Object], transactionID: String)
 
-  final case class ThreeDSecureAuthCreateData(account_id: String, browser: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], form: Object, purchase: java.util.Map[String, Object], responseCode: String, responseMessage: String, shipping: java.util.Map[String, Object], threeDSecureChallengeIndicator: String, trace: java.util.Map[String, Object], transactionID: String)
+  final case class ThreeDSecureAuthCreateData(account_id: String, resource_id: String, browser: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], form: Object, purchase: java.util.Map[String, Object], responseCode: String, responseMessage: String, shipping: java.util.Map[String, Object], threeDSecureChallengeIndicator: String, trace: java.util.Map[String, Object], transactionID: String)
 
   final case class ThreeDSecureBrowserInit(acsResultUrl: String, acsUrl: String, cvv: String, expiry: String, pan: String, paymentDetailsReference: String, serverTransactionID: String, status: String, threeDSecureData: String, threeDSecureId: String)
 
@@ -116,7 +116,7 @@ object BluefinPayconexTypes {
 
   final case class ThreeDSecureStatus(error: java.util.Map[String, Object], info: java.util.Map[String, Object], serverTransactionID: String, status: String, threeDSecure: java.util.Map[String, Object], threeDSecureId: String)
 
-  final case class ThreeDSecureStatusLoadMatch(account_id: String)
+  final case class ThreeDSecureStatusLoadMatch(account_id: String, resource_id: String)
 
   final case class TransactionDetail(amounts: java.util.Map[String, Object], auth: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], description: String, id: String, items: java.util.List[Object], level2: java.util.Map[String, Object], level3: java.util.Map[String, Object], overrides: java.util.Map[String, Object], shippingAddress: java.util.Map[String, Object], status: String, timestamp: String, trace: java.util.Map[String, Object])
 

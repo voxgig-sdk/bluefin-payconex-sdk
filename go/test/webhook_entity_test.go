@@ -232,7 +232,7 @@ func webhookBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"webhook01", "webhook02", "webhook03", "account01", "account02", "account03"},
+		[]any{"webhook01", "webhook02", "webhook03", "account01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",

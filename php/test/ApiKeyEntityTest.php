@@ -163,7 +163,7 @@ function api_key_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["api_key01", "api_key02", "api_key03", "account01", "account02", "account03"] as $k) {
+    foreach (["api_key01", "api_key02", "api_key03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

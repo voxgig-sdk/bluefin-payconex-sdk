@@ -66,7 +66,7 @@ function account_updater_schedule_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["account_updater_schedule01", "account_updater_schedule02", "account_updater_schedule03", "account01", "account02", "account03"] as $k) {
+    foreach (["account_updater_schedule01", "account_updater_schedule02", "account_updater_schedule03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

@@ -80,8 +80,6 @@ class ApplePaySessionEntityTest {
       idnames.add("apple_pay_session02")
       idnames.add("apple_pay_session03")
       idnames.add("account01")
-      idnames.add("account02")
-      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +

@@ -194,7 +194,7 @@ public class ApiKeyEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "api_key01", "api_key02", "api_key03", "account01", "account02", "account03" },
+            new List<object?> { "api_key01", "api_key02", "api_key03", "account01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>

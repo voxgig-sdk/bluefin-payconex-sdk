@@ -144,7 +144,7 @@ function iframe_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["iframe01", "iframe02", "iframe03", "account01", "account02", "account03", "payment_iframe01", "payment_iframe02", "payment_iframe03"] as $k) {
+    foreach (["iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 

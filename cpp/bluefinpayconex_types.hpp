@@ -1,6 +1,6 @@
 // Typed reference models for the BluefinPayconex SDK (C++).
 //
-// GENERATED from the API model: main.kit.entity.<e>.fields[] and per-op
+// GENERATED from the API model: main.kit.entity.<e>.fields{} and per-op
 // params. The C++ SDK runtime is Value-based, so these structs are
 // DOCUMENTATION / convenience types only — the SDK neither includes nor
 // requires this header. Array fields surface as std::vector<Value>, object
@@ -445,6 +445,7 @@ struct ThreeDSecureAuth {
 
 struct ThreeDSecureAuthCreateData {
   std::string account_id;
+  std::string resource_id;
   std::map<std::string, Value> browser;
   std::map<std::string, Value> card;
   std::map<std::string, Value> customer;  // optional
@@ -496,6 +497,7 @@ struct ThreeDSecureStatus {
 
 struct ThreeDSecureStatusLoadMatch {
   std::string account_id;
+  std::string resource_id;
 };
 
 struct TransactionDetail {

@@ -1,0 +1,164 @@
+# Entity: i_frame_create_instance
+
+main: kit: entity: i_frame_create_instance: {
+
+  alias: field: {}
+
+  fields: {
+    amount: {
+      h: "Amount"
+      n: "amount"
+      r: false
+      sh: "The amount that the payment iFrame is for"
+      t: "`$STRING`"
+    }
+    currency: {
+      h: "Currency"
+      n: "currency"
+      r: false
+      t: "`$STRING`"
+    }
+    customer: {
+      h: "Customer"
+      n: "customer"
+      r: false
+      t: "`$OBJECT`"
+    }
+    initializeTransaction: {
+      h: "Initialize Transaction"
+      n: "initializeTransaction"
+      r: false
+      sh: "Make a tranaction init in the background"
+      t: "`$BOOLEAN`"
+    }
+    label: {
+      h: "Label"
+      n: "label"
+      r: true
+      sh: "A word or short phrase that describes the iframe instance."
+      t: "`$STRING`"
+    }
+    language: {
+      h: "Language"
+      n: "language"
+      r: false
+      t: "`$STRING`"
+    }
+    reference: {
+      h: "Reference"
+      n: "reference"
+      r: false
+      sh: "Merchant reference."
+      t: "`$STRING`"
+    }
+    timeout: {
+      h: "Timeout"
+      n: "timeout"
+      r: false
+      sh: "timeout in seconds"
+      t: "`$NUMBER`"
+    }
+    tokens: {
+      h: "Tokens"
+      n: "tokens"
+      r: false
+      t: "`$ARRAY`"
+    }
+  }
+
+  name: "i_frame_create_instance"
+  op: {
+    create: {
+      name: "create"
+      points: [
+        {
+          co: {
+            id: "POST /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: 120615523104
+                k: "param"
+                n: "account_id"
+                or: "account_id"
+                r: true
+                t: "`$STRING`"
+              }
+              {
+                ex: "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
+                k: "param"
+                n: "payment_iframe_id"
+                or: "iframe_id"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "POST"
+          o: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"
+          q: {
+            exist: [
+              "account_id"
+              "payment_iframe_id"
+            ]
+          }
+          r: {
+            param: {
+              accountId: "account_id"
+              iframeId: "payment_iframe_id"
+            }
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "payment-iframe"
+            }
+            {
+              var: "payment_iframe_id"
+            }
+            {
+              lit: "instance"
+            }
+            {
+              lit: "init"
+            }
+          ]
+          t: {
+            req: {
+              amount: "`reqdata.amount`"
+              currency: "`reqdata.currency`"
+              customer: "`reqdata.customer`"
+              initializeTransaction: "`reqdata.initialize_transaction`"
+              label: "`reqdata.label`"
+              language: "`reqdata.language`"
+              reference: "`reqdata.reference`"
+              timeout: "`reqdata.timeout`"
+              tokens: "`reqdata.token`"
+            }
+            res: "`body`"
+          }
+        }
+      ]
+    }
+  }
+
+
+  relations: ancestors: [
+    [path("$.main.kit.entity.payment_iframe")]
+  ]
+
+}

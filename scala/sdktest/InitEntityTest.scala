@@ -29,8 +29,6 @@ object InitEntityTest {
       idmap.put("init02", "INIT02")
       idmap.put("init03", "INIT03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
 
       // CREATE

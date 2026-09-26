@@ -27,7 +27,7 @@ static AccountUpdaterScheduleWithResultSetup account_updater_schedule_with_resul
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("account_updater_schedule_with_result01"), Value("account_updater_schedule_with_result02"), Value("account_updater_schedule_with_result03"), Value("account01"), Value("account02"), Value("account03"), Value("schedule01"), Value("schedule02"), Value("schedule03")}),
+      vlist({Value("account_updater_schedule_with_result01"), Value("account_updater_schedule_with_result02"), Value("account_updater_schedule_with_result03"), Value("account01"), Value("schedule01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static AccountUpdaterScheduleWithResultSetup account_updater_schedule_with_resul
 
   AccountUpdaterScheduleWithResultSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

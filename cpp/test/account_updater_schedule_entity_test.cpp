@@ -27,7 +27,7 @@ static AccountUpdaterScheduleSetup account_updater_schedule_basic_setup(const Va
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("account_updater_schedule01"), Value("account_updater_schedule02"), Value("account_updater_schedule03"), Value("account01"), Value("account02"), Value("account03")}),
+      vlist({Value("account_updater_schedule01"), Value("account_updater_schedule02"), Value("account_updater_schedule03"), Value("account01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static AccountUpdaterScheduleSetup account_updater_schedule_basic_setup(const Va
 
   AccountUpdaterScheduleSetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

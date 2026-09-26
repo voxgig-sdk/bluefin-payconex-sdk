@@ -29,8 +29,6 @@ object AccountUpdaterUpdateEntityTest {
       idmap.put("account_updater_update02", "ACCOUNT_UPDATER_UPDATE02")
       idmap.put("account_updater_update03", "ACCOUNT_UPDATER_UPDATE03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
       val accountUpdaterUpdateRef01DataRaw = Struct.items(Helpers.toMapAny(
           Struct.getpath(entityData, "existing.account_updater_update")))

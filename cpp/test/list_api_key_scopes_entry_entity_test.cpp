@@ -50,7 +50,7 @@ static ListApiKeyScopesEntrySetup list_api_key_scopes_entry_basic_setup(const Va
 
   ListApiKeyScopesEntrySetup s;
   s.client = client;
-  s.data = entity_data;
+  s.d = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;

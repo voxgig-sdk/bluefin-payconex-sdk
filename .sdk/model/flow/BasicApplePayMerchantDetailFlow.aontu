@@ -1,0 +1,38 @@
+# BasicApplePayMerchantDetailFlow
+
+main: kit: flow: BasicApplePayMerchantDetailFlow:
+{
+  entity: "apple_pay_merchant_detail",
+  kind: "basic",
+  name: "BasicApplePayMerchantDetailFlow",
+  step: [
+    {
+      i: {
+        ref: "apple_pay_merchant_detail_ref01"
+      }
+
+      m: {
+        account_id: "account01"
+      }
+
+      o: "create"
+    }
+
+    {
+      m: {
+        account_id: "account01"
+      }
+
+      o: "list",
+      v: [
+        {
+          apply: "ItemExists",
+          def: {
+            ref: "apple_pay_merchant_detail_ref01"
+          }
+        }
+      ]
+    }
+  ],
+  "key$": "BasicApplePayMerchantDetailFlow"
+}

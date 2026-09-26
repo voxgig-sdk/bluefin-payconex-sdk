@@ -41,12 +41,12 @@ describe('ThreeDSecureStatusDirect', async () => {
 
     const params = {}
     if (!setup.live) {
-      params["3_d_id"] = 'direct01'
-      params.account_id = 'direct02'
+      params.account_id = 'direct01'
+      params.resource_id = 'direct02'
     }
 
     const result = await client.direct({
-      path: 'api/v4/accounts/{account_id}/3DS/{3_d_id}/status',
+      path: 'api/v4/accounts/{account_id}/3DS/{resource_id}/status',
       method: 'GET',
       params,
     })

@@ -105,7 +105,7 @@ fn three_d_secure_status_direct_load() {
         return;
     }
     if setup.live {
-        for live_key in ["3_d01", "account01"] {
+        for live_key in ["account01", "resource01"] {
             if getp(&setup.idmap, live_key).is_noval() {
                 eprintln!("skip: live test needs {} via *_ENTID env var (synthetic IDs only)", live_key);
                 return;
@@ -116,19 +116,19 @@ fn three_d_secure_status_direct_load() {
 
     let params = Value::empty_map();
     if setup.live {
-        setp(&params, "3_d_id", getp(&setup.idmap, "3_d01"));
-    } else {
-        setp(&params, "3_d_id", Value::str("direct01"));
-    }
-    if setup.live {
         setp(&params, "account_id", getp(&setup.idmap, "account01"));
     } else {
-        setp(&params, "account_id", Value::str("direct02"));
+        setp(&params, "account_id", Value::str("direct01"));
+    }
+    if setup.live {
+        setp(&params, "resource_id", getp(&setup.idmap, "resource01"));
+    } else {
+        setp(&params, "resource_id", Value::str("direct02"));
     }
 
     let result = client
         .direct(jo(vec![
-            ("path", Value::str("api/v4/accounts/{account_id}/3DS/{3_d_id}/status")),
+            ("path", Value::str("api/v4/accounts/{account_id}/3DS/{resource_id}/status")),
             ("method", Value::str("GET")),
             ("params", params.clone()),
         ]))

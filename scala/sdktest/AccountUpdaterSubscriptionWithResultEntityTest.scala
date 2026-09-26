@@ -29,11 +29,7 @@ object AccountUpdaterSubscriptionWithResultEntityTest {
       idmap.put("account_updater_subscription_with_result02", "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT02")
       idmap.put("account_updater_subscription_with_result03", "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account02", "ACCOUNT02")
-      idmap.put("account03", "ACCOUNT03")
       idmap.put("subscription01", "SUBSCRIPTION01")
-      idmap.put("subscription02", "SUBSCRIPTION02")
-      idmap.put("subscription03", "SUBSCRIPTION03")
       idmap.put("account_id", "ACCOUNT01")
       val now = System.currentTimeMillis()
 

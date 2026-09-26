@@ -54,8 +54,8 @@ public class ThreeDSecureAuthEntityTest {
     SdkEntity threeDSecureAuthRef01Ent = client.threeDSecureAuth(null);
     Map<String, Object> threeDSecureAuthRef01Data = Helpers.toMapAny(Struct.getprop(
         Struct.getpath(setup.data, "new.three_d_secure_auth"), "three_d_secure_auth_ref01"));
-    threeDSecureAuthRef01Data.put("3_d_id", setup.idmap.get("3_d01"));
     threeDSecureAuthRef01Data.put("account_id", setup.idmap.get("account01"));
+    threeDSecureAuthRef01Data.put("resource_id", setup.idmap.get("resource01"));
 
     Object threeDSecureAuthRef01DataResult = threeDSecureAuthRef01Ent.create(threeDSecureAuthRef01Data, null);
     threeDSecureAuthRef01Data = Helpers.toMapAny(threeDSecureAuthRef01DataResult instanceof SdkEntity ? ((SdkEntity) threeDSecureAuthRef01DataResult).data() : threeDSecureAuthRef01DataResult);
@@ -87,11 +87,7 @@ public class ThreeDSecureAuthEntityTest {
     idnames.add("three_d_secure_auth02");
     idnames.add("three_d_secure_auth03");
     idnames.add("account01");
-    idnames.add("account02");
-    idnames.add("account03");
-    idnames.add("3_d01");
-    idnames.add("3_d02");
-    idnames.add("3_d03");
+    idnames.add("resource01");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","

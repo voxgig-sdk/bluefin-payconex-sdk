@@ -39,9 +39,9 @@ int main(void) {
     voxgig_value* mockres = cmap(1, "id", v_str("direct01"));
     BluefinPayconexSDK* sdk = i_frame_instance_direct_setup(mockres);
     voxgig_value* params = v_map();
-    setp(params, "account_id", v_str("direct01"));
-    setp(params, "id", v_str("direct02"));
-    setp(params, "payment_iframe_id", v_str("direct03"));
+    setp(params, "undefined", v_str("direct01"));
+    setp(params, "undefined", v_str("direct02"));
+    setp(params, "undefined", v_str("direct03"));
     PNError* err = NULL;
     voxgig_value* result = sdk_direct(sdk, cmap(3,
       "path", v_str("api/v4/accounts/{account_id}/payment-iframe/{payment_iframe_id}/instance/{id}"),

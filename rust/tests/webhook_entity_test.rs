@@ -222,7 +222,7 @@ fn webhook_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("webhook01"), Value::str("webhook02"), Value::str("webhook03"), Value::str("account01"), Value::str("account02"), Value::str("account03")]),
+        &ja(vec![Value::str("webhook01"), Value::str("webhook02"), Value::str("webhook03"), Value::str("account01")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![

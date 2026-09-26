@@ -141,11 +141,7 @@ public class AccountUpdaterScheduleWithResultEntityTest {
     idnames.add("account_updater_schedule_with_result02");
     idnames.add("account_updater_schedule_with_result03");
     idnames.add("account01");
-    idnames.add("account02");
-    idnames.add("account03");
     idnames.add("schedule01");
-    idnames.add("schedule02");
-    idnames.add("schedule03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","
