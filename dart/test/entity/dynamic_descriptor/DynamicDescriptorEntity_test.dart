@@ -17,46 +17,8 @@ void tests() {
       ok(null != ent);
     });
 
-test('stream', (t) async {
-      // stream() runs the list op through the full pipeline and yields each
-      // result item. Seed two entities via test mode; with the `streaming`
-      // feature active it yields the feature's incremental items, else it
-      // falls back to the materialised items — either way every item yields.
-      final seed = <String, dynamic>{
-        'entity': {
-          'dynamic_descriptor': {
-            'strm01': <String, dynamic>{'id': 'strm01'},
-            'strm02': <String, dynamic>{'id': 'strm02'},
-          }
-        }
-      };
 
-      final sdkopts = <String, dynamic>{};
-      if (null != config.feature['streaming']) {
-        sdkopts['feature'] = {
-          'streaming': {'active': true}
-        };
-      }
 
-      final testsdk = BluefinPayconexSDK.test(seed, sdkopts);
-      final ent = testsdk.DynamicDescriptor();
-
-      final seen = [];
-      await for (final item in ent.stream('list', <String, dynamic>{})) {
-        seen.add(item);
-      }
-      equal(2, seen.length);
-
-      // Fallback: with streaming inactive, stream() still yields both items
-      // from the materialised result.
-      final plainsdk = BluefinPayconexSDK.test(seed);
-      final plainent = plainsdk.DynamicDescriptor();
-      final seen2 = [];
-      await for (final item in plainent.stream('list', <String, dynamic>{})) {
-        seen2.add(item);
-      }
-      equal(2, seen2.length);
-    });
 
 
     test('basic', (t) async {
@@ -106,7 +68,7 @@ test('stream', (t) async {
       // UPDATE
       final dynamic_descriptor_ref01_data_up0 = <String, dynamic>{};
       dynamic_descriptor_ref01_data_up0['id'] = dynamic_descriptor_ref01_data['id'];
-      dynamic_descriptor_ref01_data_up0['account_id'] = setup['idmap']['account_id'];
+      dynamic_descriptor_ref01_data_up0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
 
       final dynamic_descriptor_ref01_markdef_up0 = <String, dynamic>{
         'name': 'city',
@@ -123,12 +85,14 @@ test('stream', (t) async {
       // LOAD
       final dynamic_descriptor_ref01_match_dt0 = <String, dynamic>{};
       dynamic_descriptor_ref01_match_dt0['id'] = dynamic_descriptor_ref01_data['id'];
+      dynamic_descriptor_ref01_match_dt0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
       final dynamic_descriptor_ref01_data_dt0 = (await dynamic_descriptor_ref01_ent.load(dynamic_descriptor_ref01_match_dt0)).data();
       ok(dynamic_descriptor_ref01_data_dt0['id'] == dynamic_descriptor_ref01_data['id']);
 
 
       // REMOVE
       final dynamic_descriptor_ref01_match_rm0 = <String, dynamic>{'id': dynamic_descriptor_ref01_data['id']};
+      dynamic_descriptor_ref01_match_rm0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
       await dynamic_descriptor_ref01_ent.remove(dynamic_descriptor_ref01_match_rm0);
 
 

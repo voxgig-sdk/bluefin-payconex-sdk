@@ -39,8 +39,8 @@ int main(void) {
     voxgig_value* mockres = cmap(1, "id", v_str("direct01"));
     BluefinPayconexSDK* sdk = account_updater_subscription_with_result_direct_setup(mockres);
     voxgig_value* params = v_map();
-    setp(params, "undefined", v_str("direct01"));
-    setp(params, "undefined", v_str("direct02"));
+    setp(params, "account_id", v_str("direct01"));
+    setp(params, "subscription_id", v_str("direct02"));
     PNError* err = NULL;
     voxgig_value* result = sdk_direct(sdk, cmap(3,
       "path", v_str("api/v4/accounts/{account_id}/account-updater/subscriptions/{subscription_id}"),

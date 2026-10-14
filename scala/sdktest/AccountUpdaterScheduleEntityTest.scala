@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object AccountUpdaterScheduleEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("account_updater_schedule.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.accountUpdaterSchedule(null)
       rep.check("account_updater_schedule.instance", ent != null, "expected non-null account_updater_schedule entity")
+    }
+
+    rep.scope("account_updater_schedule.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.accountUpdaterSchedule(null).create(om("account_id" -> I(1), "periodId" -> "x", "tokens" -> "x"), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("account_updater_schedule.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("account_updater_schedule.basic") {

@@ -30,13 +30,13 @@ object BluefinPayconexTypes {
 
   data class AccountUpdaterScheduleWithResultCreateData(val account_id: String?, val cards: List<Any?>?, val createdAt: String?, val enabled: Boolean?, val expiry: String?, val id: String?, val mostRecentUpdate: Map<String, Any?>?, val periodDate: String?, val periodId: String?, val responseFormat: String?, val token: String?, val tokens: List<Any?>?, val type: String?, val updatedAt: String?)
 
-  data class AccountUpdaterSubscriptionWithResult(val createdAt: String?, val enabled: Boolean?, val id: String?, val periodDate: String?, val periodId: String?, val records: List<Any?>?, val responseFormat: String?, val templateRef: String?, val updatedAt: String?)
+  data class AccountUpdaterSubscriptionWithResult(val account_updater_pan_updates: List<Any?>?, val account_updater_shieldconex_updates: List<Any?>?, val account_updater_token_updates: List<Any?>?, val createdAt: String?, val enabled: Boolean?, val id: String?, val periodDate: String?, val periodId: String?, val records: List<Any?>?, val responseFormat: String?, val templateRef: String?, val updatedAt: String?)
 
   data class AccountUpdaterSubscriptionWithResultLoadMatch(val account_id: String?, val subscription_id: String?)
 
-  data class AccountUpdaterSubscriptionWithResultCreateData(val account_id: String?, val subscription_id: String?, val createdAt: String?, val enabled: Boolean?, val id: String?, val periodDate: String?, val periodId: String?, val records: List<Any?>?, val responseFormat: String?, val templateRef: String?, val updatedAt: String?)
+  data class AccountUpdaterSubscriptionWithResultCreateData(val account_id: String?, val subscription_id: String?, val account_updater_pan_updates: List<Any?>?, val account_updater_shieldconex_updates: List<Any?>?, val account_updater_token_updates: List<Any?>?, val createdAt: String?, val enabled: Boolean?, val id: String?, val periodDate: String?, val periodId: String?, val records: List<Any?>?, val responseFormat: String?, val templateRef: String?, val updatedAt: String?)
 
-  data class AccountUpdaterSubscriptionWithResultUpdateData(val account_id: String?, val subscription_id: String?, val createdAt: String?, val enabled: Boolean?, val id: String?, val periodDate: String?, val periodId: String?, val records: List<Any?>?, val responseFormat: String?, val templateRef: String?, val updatedAt: String?)
+  data class AccountUpdaterSubscriptionWithResultUpdateData(val account_id: String?, val subscription_id: String?, val account_updater_pan_updates: List<Any?>?, val account_updater_shieldconex_updates: List<Any?>?, val account_updater_token_updates: List<Any?>?, val createdAt: String?, val enabled: Boolean?, val id: String?, val periodDate: String?, val periodId: String?, val records: List<Any?>?, val responseFormat: String?, val templateRef: String?, val updatedAt: String?)
 
   data class AccountUpdaterUpdate(val accountUpdaterScheduleRecordId: String?, val format: String?, val id: String?, val newExpiry: String?, val newToken: String?, val oldExpiry: String?, val oldToken: String?, val recurringSchedules: List<Any?>?, val status: String?, val updateId: String?, val updatedAt: String?)
 
@@ -106,9 +106,9 @@ object BluefinPayconexTypes {
 
   data class PaymentIframeRemoveMatch(val account_id: String?, val id: String?)
 
-  data class ThreeDSecureAuth(val browser: Map<String, Any?>?, val card: Map<String, Any?>?, val customer: Map<String, Any?>?, val form: Any?, val purchase: Map<String, Any?>?, val responseCode: String?, val responseMessage: String?, val shipping: Map<String, Any?>?, val threeDSecureChallengeIndicator: String?, val trace: Map<String, Any?>?, val transactionID: String?)
+  data class ThreeDSecureAuth(val browser: Map<String, Any?>?, val card: Map<String, Any?>?, val challenge: Map<String, Any?>?, val customer: Map<String, Any?>?, val purchase: Map<String, Any?>?, val serverTransactionID: String?, val shipping: Map<String, Any?>?, val status: String?, val threeDSecureChallengeIndicator: String?, val threeDSecureId: String?, val trace: Map<String, Any?>?)
 
-  data class ThreeDSecureAuthCreateData(val account_id: String?, val resource_id: String?, val browser: Map<String, Any?>?, val card: Map<String, Any?>?, val customer: Map<String, Any?>?, val form: Any?, val purchase: Map<String, Any?>?, val responseCode: String?, val responseMessage: String?, val shipping: Map<String, Any?>?, val threeDSecureChallengeIndicator: String?, val trace: Map<String, Any?>?, val transactionID: String?)
+  data class ThreeDSecureAuthCreateData(val account_id: String?, val resource_id: String?, val browser: Map<String, Any?>?, val card: Map<String, Any?>?, val challenge: Map<String, Any?>?, val customer: Map<String, Any?>?, val purchase: Map<String, Any?>?, val serverTransactionID: String?, val shipping: Map<String, Any?>?, val status: String?, val threeDSecureChallengeIndicator: String?, val threeDSecureId: String?, val trace: Map<String, Any?>?)
 
   data class ThreeDSecureBrowserInit(val acsResultUrl: String?, val acsUrl: String?, val cvv: String?, val expiry: String?, val pan: String?, val paymentDetailsReference: String?, val serverTransactionID: String?, val status: String?, val threeDSecureData: String?, val threeDSecureId: String?)
 

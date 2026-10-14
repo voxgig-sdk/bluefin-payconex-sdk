@@ -1,7 +1,7 @@
 # BluefinPayconex SDK AccountUpdaterUpdate entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.AccountUpdaterUpdate do
@@ -26,9 +26,10 @@ defmodule BluefinPayconex.Entity.AccountUpdaterUpdate do
     do: EntityBase.stream(ent, action, args, callopts)
 
   
-  # Returns the account_updater_update entity map (BluefinPayconex.Types.account_updater_update/0) on
-  # success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the account_updater_update entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.account_updater_update/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec load(map(), BluefinPayconex.Types.account_updater_update_load_match() | nil, map() | nil) :: term()
   def load(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -61,6 +62,8 @@ defmodule BluefinPayconex.Entity.AccountUpdaterUpdate do
   end
 
 
+
+  
 
   
 

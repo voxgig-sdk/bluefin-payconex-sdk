@@ -19,6 +19,8 @@ void tests() {
 
 
 
+
+
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
@@ -49,6 +51,8 @@ void tests() {
       final i_frame_instance_ref01_ent = client.IFrameInstance();
       final i_frame_instance_ref01_match_dt0 = <String, dynamic>{};
       i_frame_instance_ref01_match_dt0['id'] = i_frame_instance_ref01_data['id'];
+      i_frame_instance_ref01_match_dt0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
+      i_frame_instance_ref01_match_dt0['payment_iframe_id'] = setup['idmap']['payment_iframe_id'] ?? setup['idmap']['payment_iframe01'];
       final i_frame_instance_ref01_data_dt0 = (await i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0)).data();
       ok(i_frame_instance_ref01_data_dt0['id'] == i_frame_instance_ref01_data['id']);
 

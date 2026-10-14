@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object ThreeDSecureStatusEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("three_d_secure_status.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.threeDSecureStatus(null)
       rep.check("three_d_secure_status.instance", ent != null, "expected non-null three_d_secure_status entity")
+    }
+
+    rep.scope("three_d_secure_status.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.threeDSecureStatus(null).load(om("account_id" -> I(1), "resource_id" -> "x"), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("three_d_secure_status.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("three_d_secure_status.basic") {
@@ -28,14 +48,7 @@ object ThreeDSecureStatusEntityTest {
       idmap.put("three_d_secure_status01", "THREE_D_SECURE_STATUS01")
       idmap.put("three_d_secure_status02", "THREE_D_SECURE_STATUS02")
       idmap.put("three_d_secure_status03", "THREE_D_SECURE_STATUS03")
-      idmap.put("account01", "ACCOUNT01")
       val now = System.currentTimeMillis()
-
-      // LOAD
-      val threeDSecureStatusRef01Ent = client.threeDSecureStatus(null)
-      val threeDSecureStatusRef01MatchDt0 = new LinkedHashMap[String, Object]()
-      val threeDSecureStatusRef01DataDt0Loaded = threeDSecureStatusRef01Ent.load(threeDSecureStatusRef01MatchDt0, null)
-      rep.check("three_d_secure_status.load.nonnull", threeDSecureStatusRef01DataDt0Loaded != null, "expected load result to be non-null")
     }
   }
 }

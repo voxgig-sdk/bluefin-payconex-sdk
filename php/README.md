@@ -12,9 +12,14 @@ The SDK exposes the API as capitalised, semantic **Entities** — for example `$
 
 ## Install
 This package is not yet published to Packagist. Install it from the
-GitHub release tag (`php/vX.Y.Z`):
+GitHub release tag (`php/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)), or
+from a clone as a Composer path repository:
 
-- Releases: [https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)
+```bash
+git clone https://github.com/voxgig-sdk/bluefin-payconex-sdk
+composer config repositories.bluefin-payconex-sdk path ./bluefin-payconex-sdk/php
+composer require voxgig-sdk/bluefin-payconex-sdk:@dev
+```
 
 
 ## Tutorial: your first API call
@@ -134,13 +139,13 @@ data via the `entity` option so offline calls resolve without a live server:
 
 ```php
 $client = BluefinPayconexSDK::test([
-    "entity" => ["dynamicdescriptor" => ["test01" => ["id" => "test01"]]],
+    "entity" => ["account_updater_update" => ["test01" => ["id" => "test01"]]],
 ]);
 
-// list() returns entity instances (throws on error);
+// Entity ops return the ENTITY (throws on error);
 // call data_get() for the mock record.
-$dynamicdescriptor = $client->DynamicDescriptor()->list();
-print_r(array_map(fn($item) => $item->data_get(), $dynamicdescriptor));
+$accountupdaterupdate = $client->AccountUpdaterUpdate()->load(["id" => "test01", "account_id" => "example"]);
+print_r($accountupdaterupdate->data_get());
 ```
 
 ### Use a custom fetch function
@@ -248,11 +253,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `($reqmatch, $ctrl): array` | Load a single entity by match criteria. |
-| `list` | `(?array $reqmatch = null, $ctrl): array` | List entities matching the criteria (call with no argument to list all). |
-| `create` | `($reqdata, $ctrl): array` | Create a new entity. |
-| `update` | `($reqdata, $ctrl): array` | Update an existing entity. |
-| `remove` | `($reqmatch, $ctrl): array` | Remove an entity. |
+| `load` | `($reqmatch, $ctrl): mixed` | Load a single entity by match criteria, and return it. |
+| `list` | `(?array $reqmatch = null, $ctrl): mixed` | List entities matching the criteria (call with no argument to list all), one per record. |
+| `create` | `($reqdata, $ctrl): mixed` | Create a new entity, and return it. |
+| `update` | `($reqdata, $ctrl): mixed` | Update an existing entity, and return it. |
+| `remove` | `($reqmatch, $ctrl): mixed` | Remove an entity, and return it marked as deleted. |
 | `data_get` | `(): array` | Get entity data. |
 | `data_set` | `($data): void` | Set entity data. |
 | `match_get` | `(): array` | Get entity match criteria. |
@@ -262,9 +267,9 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the ENTITY (call data_get() for the record) (an `array` for single-entity
-ops, a `list` for `list`) and throw on error. Wrap calls in
-`try`/`catch` to handle failures.
+Entity operations return the entity, and `list` an `array` of entities, one
+per record; an entity's `data_get()` reads its record (an `array`). They
+throw on error, so wrap calls in `try`/`catch` to handle failures.
 
 The `direct()` escape hatch never throws — it returns a result `array`
 you branch on via `$result["ok"]`:
@@ -329,6 +334,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -522,15 +530,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -684,8 +692,8 @@ Create an instance: `$account_updater_schedule_with_result = $client->AccountUpd
 #### Example: List
 
 ```php
-// list() returns an array of AccountUpdaterScheduleWithResult records (throws on error).
-$account_updater_schedule_with_results = $client->AccountUpdaterScheduleWithResult()->list();
+// list() returns an array of AccountUpdaterScheduleWithResult entities, one per record (throws on error).
+$account_updater_schedule_with_results = $client->AccountUpdaterScheduleWithResult()->list(["account_id" => "example", "schedule_id" => "example"]);
 ```
 
 #### Example: Create
@@ -721,6 +729,9 @@ Create an instance: `$account_updater_subscription_with_result = $client->Accoun
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `array` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `array` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `array` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -820,8 +831,8 @@ $api_key = $client->ApiKey()->load(["id" => "api_key_id", "account_id" => "accou
 #### Example: List
 
 ```php
-// list() returns an array of ApiKey records (throws on error).
-$api_keys = $client->ApiKey()->list();
+// list() returns an array of ApiKey entities, one per record (throws on error).
+$api_keys = $client->ApiKey()->list(["account_id" => "example"]);
 ```
 
 #### Example: Create
@@ -856,8 +867,8 @@ Create an instance: `$apple_pay_merchant_detail = $client->ApplePayMerchantDetai
 #### Example: List
 
 ```php
-// list() returns an array of ApplePayMerchantDetail records (throws on error).
-$apple_pay_merchant_details = $client->ApplePayMerchantDetail()->list();
+// list() returns an array of ApplePayMerchantDetail entities, one per record (throws on error).
+$apple_pay_merchant_details = $client->ApplePayMerchantDetail()->list(["account_id" => 1]);
 ```
 
 #### Example: Create
@@ -943,8 +954,8 @@ $dynamic_descriptor = $client->DynamicDescriptor()->load(["id" => "dynamic_descr
 #### Example: List
 
 ```php
-// list() returns an array of DynamicDescriptor records (throws on error).
-$dynamic_descriptors = $client->DynamicDescriptor()->list();
+// list() returns an array of DynamicDescriptor entities, one per record (throws on error).
+$dynamic_descriptors = $client->DynamicDescriptor()->list(["account_id" => "example"]);
 ```
 
 #### Example: Create
@@ -1053,8 +1064,8 @@ $iframe = $client->Iframe()->load(["account_id" => "account_id", "iframe_id" => 
 #### Example: List
 
 ```php
-// list() returns an array of Iframe records (throws on error).
-$iframes = $client->Iframe()->list();
+// list() returns an array of Iframe entities, one per record (throws on error).
+$iframes = $client->Iframe()->list(["account_id" => "example"]);
 ```
 
 #### Example: Create
@@ -1124,7 +1135,7 @@ Create an instance: `$list_api_key_scopes_entry = $client->ListApiKeyScopesEntry
 #### Example: List
 
 ```php
-// list() returns an array of ListApiKeyScopesEntry records (throws on error).
+// list() returns an array of ListApiKeyScopesEntry entities, one per record (throws on error).
 $list_api_key_scopes_entrys = $client->ListApiKeyScopesEntry()->list();
 ```
 
@@ -1162,15 +1173,15 @@ Create an instance: `$three_d_secure_auth = $client->ThreeDSecureAuth();`
 | --- | --- | --- |
 | `browser` | `array` |  |
 | `card` | `array` |  |
+| `challenge` | `array` |  |
 | `customer` | `array` |  |
-| `form` | `mixed` |  |
 | `purchase` | `array` |  |
-| `responseCode` | `string` | Response code |
-| `responseMessage` | `string` | Response Message |
+| `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `array` |  |
+| `status` | `string` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` |  |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 | `trace` | `array` |  |
-| `transactionID` | `string` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1321,8 +1332,8 @@ $webhook = $client->Webhook()->load(["id" => "webhook_id", "account_id" => "acco
 #### Example: List
 
 ```php
-// list() returns an array of Webhook records (throws on error).
-$webhooks = $client->Webhook()->list();
+// list() returns an array of Webhook entities, one per record (throws on error).
+$webhooks = $client->Webhook()->list(["account_id" => "example"]);
 ```
 
 #### Example: Create

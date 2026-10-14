@@ -93,6 +93,9 @@ class AccountUpdaterScheduleWithResultCreateData
 /** AccountUpdaterSubscriptionWithResult entity data model. */
 class AccountUpdaterSubscriptionWithResult
 {
+    public ?array $account_updater_pan_updates = null;
+    public ?array $account_updater_shieldconex_updates = null;
+    public ?array $account_updater_token_updates = null;
     public ?string $createdAt = null;
     public ?bool $enabled = null;
     public ?string $id = null;
@@ -116,6 +119,9 @@ class AccountUpdaterSubscriptionWithResultCreateData
 {
     public string $account_id;
     public string $subscription_id;
+    public ?array $account_updater_pan_updates = null;
+    public ?array $account_updater_shieldconex_updates = null;
+    public ?array $account_updater_token_updates = null;
     public ?string $createdAt = null;
     public ?bool $enabled = null;
     public ?string $id = null;
@@ -132,6 +138,9 @@ class AccountUpdaterSubscriptionWithResultUpdateData
 {
     public string $account_id;
     public string $subscription_id;
+    public ?array $account_updater_pan_updates = null;
+    public ?array $account_updater_shieldconex_updates = null;
+    public ?array $account_updater_token_updates = null;
     public ?string $createdAt = null;
     public ?bool $enabled = null;
     public ?string $id = null;
@@ -516,15 +525,15 @@ class ThreeDSecureAuth
 {
     public array $browser;
     public array $card;
+    public ?array $challenge = null;
     public ?array $customer = null;
-    public mixed $form = null;
     public array $purchase;
-    public ?string $responseCode = null;
-    public ?string $responseMessage = null;
+    public ?string $serverTransactionID = null;
     public array $shipping;
+    public ?string $status = null;
     public ?string $threeDSecureChallengeIndicator = null;
+    public ?string $threeDSecureId = null;
     public ?array $trace = null;
-    public ?string $transactionID = null;
 }
 
 /** Request payload for ThreeDSecureAuth#create. */
@@ -534,15 +543,15 @@ class ThreeDSecureAuthCreateData
     public string $resource_id;
     public array $browser;
     public array $card;
+    public ?array $challenge = null;
     public ?array $customer = null;
-    public mixed $form = null;
     public array $purchase;
-    public ?string $responseCode = null;
-    public ?string $responseMessage = null;
+    public ?string $serverTransactionID = null;
     public array $shipping;
+    public ?string $status = null;
     public ?string $threeDSecureChallengeIndicator = null;
+    public ?string $threeDSecureId = null;
     public ?array $trace = null;
-    public ?string $transactionID = null;
 }
 
 /** ThreeDSecureBrowserInit entity data model. */

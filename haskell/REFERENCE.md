@@ -169,7 +169,7 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and raises on
 
 #### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.account_updater sdk VNoval
@@ -223,7 +223,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_schedule sdk VNoval
@@ -308,7 +308,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_schedule_with_result sdk VNoval
@@ -330,7 +330,7 @@ Create a new entity with the given data. Resolves to the ENTITY (read the record
 
 #### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one entity per record and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_schedule_with_result sdk VNoval
@@ -375,6 +375,9 @@ The entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `[Value]` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `[Value]` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `[Value]` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `Bool` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -389,7 +392,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_subscription_with_result sdk VNoval
@@ -404,7 +407,7 @@ Create a new entity with the given data. Resolves to the ENTITY (read the record
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_subscription_with_result sdk VNoval
@@ -415,7 +418,7 @@ Load a single entity matching the given criteria. Resolves to the ENTITY (read t
 
 #### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_subscription_with_result sdk VNoval
@@ -479,7 +482,7 @@ The entity name.
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.account_updater_update sdk VNoval
@@ -551,7 +554,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -565,7 +568,7 @@ Create a new entity with the given data. Resolves to the ENTITY (read the record
 
 #### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one entity per record and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -577,7 +580,7 @@ List entities matching the given criteria. The match is optional — pass an emp
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -588,7 +591,7 @@ Load a single entity matching the given criteria. Resolves to the ENTITY (read t
 
 #### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -599,7 +602,7 @@ Remove the entity matching the given criteria. Resolves to the ENTITY, marked de
 
 #### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity and raises on error.
 
 ```haskell
   ent <- Sdk.api_key sdk VNoval
@@ -665,7 +668,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.apple_pay_merchant_detail sdk VNoval
@@ -682,7 +685,7 @@ Create a new entity with the given data. Resolves to the ENTITY (read the record
 
 #### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one entity per record and raises on error.
 
 ```haskell
   ent <- Sdk.apple_pay_merchant_detail sdk VNoval
@@ -744,7 +747,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.apple_pay_session sdk VNoval
@@ -798,11 +801,21 @@ The entity name.
 | `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -816,7 +829,7 @@ Create a new entity with the given data. Resolves to the ENTITY (read the record
 
 #### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one entity per record and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -828,7 +841,7 @@ List entities matching the given criteria. The match is optional — pass an emp
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -839,7 +852,7 @@ Load a single entity matching the given criteria. Resolves to the ENTITY (read t
 
 #### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -850,7 +863,7 @@ Remove the entity matching the given criteria. Resolves to the ENTITY, marked de
 
 #### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity and raises on error.
 
 ```haskell
   ent <- Sdk.dynamic_descriptor sdk VNoval
@@ -912,7 +925,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.i_frame_create_instance sdk VNoval
@@ -967,7 +980,7 @@ The entity name.
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.i_frame_instance sdk VNoval
@@ -1041,7 +1054,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
@@ -1058,7 +1071,7 @@ Create a new entity with the given data. Resolves to the ENTITY (read the record
 
 #### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one entity per record and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
@@ -1070,7 +1083,7 @@ List entities matching the given criteria. The match is optional — pass an emp
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
@@ -1081,7 +1094,7 @@ Load a single entity matching the given criteria. Resolves to the ENTITY (read t
 
 #### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity and raises on error.
 
 ```haskell
   ent <- Sdk.iframe sdk VNoval
@@ -1141,7 +1154,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.init sdk VNoval
@@ -1199,7 +1212,7 @@ The entity name.
 
 #### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one entity per record and raises on error.
 
 ```haskell
   ent <- Sdk.list_api_key_scopes_entry sdk VNoval
@@ -1250,11 +1263,11 @@ The entity name.
 
 #### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.payment_iframe sdk VNoval
-  match <- jo [("account_id", VStr "account_id"), ("id", VStr "id")]
+  match <- jo [("id", VStr "payment_iframe_id"), ("account_id", VStr "account_id")]
   ctrl <- emptyMap
   result <- Sdk.eRemove ent match ctrl
 ```
@@ -1296,21 +1309,21 @@ The entity name.
 | --- | --- | --- | --- |
 | `browser` | `Value` | Yes |  |
 | `card` | `Value` | Yes |  |
+| `challenge` | `Value` | No |  |
 | `customer` | `Value` | No |  |
-| `form` | `Value` | No |  |
 | `purchase` | `Value` | Yes |  |
-| `responseCode` | `String` | No | Response code |
-| `responseMessage` | `String` | No | Response Message |
+| `serverTransactionID` | `String` | No | server transaction id |
 | `shipping` | `Value` | Yes |  |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 | `trace` | `Value` | No |  |
-| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.three_d_secure_auth sdk VNoval
@@ -1377,7 +1390,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.three_d_secure_browser_init sdk VNoval
@@ -1437,7 +1450,7 @@ The entity name.
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.three_d_secure_status sdk VNoval
@@ -1519,7 +1532,7 @@ The entity name.
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.transaction_detail sdk VNoval
@@ -1530,7 +1543,7 @@ Load a single entity matching the given criteria. Resolves to the ENTITY (read t
 
 #### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity and raises on error.
 
 ```haskell
   ent <- Sdk.transaction_detail sdk VNoval
@@ -1586,7 +1599,7 @@ The entity name.
 
 #### `eCreate ent data ctrl :: IO Entity`
 
-Create a new entity with the given data. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Create a new entity with the given data. Resolves to the created entity and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
@@ -1602,7 +1615,7 @@ Create a new entity with the given data. Resolves to the ENTITY (read the record
 
 #### `eList ent match ctrl :: IO [Entity]`
 
-List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one ENTITY per record and raises on error.
+List entities matching the given criteria. The match is optional — pass an empty map to list all records. Resolves to one entity per record and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
@@ -1614,7 +1627,7 @@ List entities matching the given criteria. The match is optional — pass an emp
 
 #### `eLoad ent match ctrl :: IO Entity`
 
-Load a single entity matching the given criteria. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `eDataGet` reads, and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
@@ -1625,7 +1638,7 @@ Load a single entity matching the given criteria. Resolves to the ENTITY (read t
 
 #### `eRemove ent match ctrl :: IO Entity`
 
-Remove the entity matching the given criteria. Resolves to the ENTITY, marked deleted (`eDeleted`); it keeps the data it held. Raises on error.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted (`eDeleted`); it keeps the data it held. Raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval
@@ -1636,7 +1649,7 @@ Remove the entity matching the given criteria. Resolves to the ENTITY, marked de
 
 #### `eUpdate ent data ctrl :: IO Entity`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the ENTITY (read the record with `eDataGet`) and raises on error.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity and raises on error.
 
 ```haskell
   ent <- Sdk.webhook sdk VNoval

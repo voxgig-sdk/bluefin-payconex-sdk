@@ -17,17 +17,17 @@ main: kit: entity: three_d_secure_auth: {
       r: true
       t: "`$OBJECT`"
     }
+    challenge: {
+      h: "Challenge"
+      n: "challenge"
+      r: false
+      t: "`$OBJECT`"
+    }
     customer: {
       h: "Customer"
       n: "customer"
       r: false
       t: "`$OBJECT`"
-    }
-    form: {
-      h: "Form"
-      n: "form"
-      r: false
-      t: "`$ANY`"
     }
     purchase: {
       h: "Purchase"
@@ -35,18 +35,11 @@ main: kit: entity: three_d_secure_auth: {
       r: true
       t: "`$OBJECT`"
     }
-    responseCode: {
-      h: "Response Code"
-      n: "responseCode"
+    serverTransactionID: {
+      h: "Server Transaction Id"
+      n: "serverTransactionID"
       r: false
-      sh: "Response code"
-      t: "`$STRING`"
-    }
-    responseMessage: {
-      h: "Response Message"
-      n: "responseMessage"
-      r: false
-      sh: "Response Message"
+      sh: "server transaction id"
       t: "`$STRING`"
     }
     shipping: {
@@ -55,10 +48,24 @@ main: kit: entity: three_d_secure_auth: {
       r: true
       t: "`$OBJECT`"
     }
+    status: {
+      h: "Status"
+      n: "status"
+      r: false
+      sh: "3DS Internal status"
+      t: "`$STRING`"
+    }
     threeDSecureChallengeIndicator: {
       h: "Three D Secure Challenge Indicator"
       n: "threeDSecureChallengeIndicator"
       r: false
+      t: "`$STRING`"
+    }
+    threeDSecureId: {
+      h: "Three D Secure Id"
+      n: "threeDSecureId"
+      r: false
+      sh: "3DSecure transaction id"
       t: "`$STRING`"
     }
     trace: {
@@ -66,13 +73,6 @@ main: kit: entity: three_d_secure_auth: {
       n: "trace"
       r: false
       t: "`$OBJECT`"
-    }
-    transactionID: {
-      h: "Transaction Id"
-      n: "transactionID"
-      r: false
-      sh: "3D Secure Id"
-      t: "`$STRING`"
     }
   }
 
@@ -82,6 +82,15 @@ main: kit: entity: three_d_secure_auth: {
       name: "create"
       points: [
         {
+          bf: [
+            "browser"
+            "card"
+            "customer"
+            "purchase"
+            "shipping"
+            "threeDSecureChallengeIndicator"
+            "trace"
+          ]
           co: {
             id: "POST /api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate"
             source: "openapi3"
@@ -93,7 +102,7 @@ main: kit: entity: three_d_secure_auth: {
                 ex: "120615523104"
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -101,7 +110,7 @@ main: kit: entity: three_d_secure_auth: {
                 ex: "tds_23d0e53de3c64e94887116da65abc8ce"
                 k: "param"
                 n: "resource_id"
-                or: "resource_id"
+                or: "resourceId"
                 r: true
                 t: "`$STRING`"
               }
@@ -120,6 +129,10 @@ main: kit: entity: three_d_secure_auth: {
               accountId: "account_id"
               resourceId: "resource_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -154,7 +167,7 @@ main: kit: entity: three_d_secure_auth: {
               threeDSecureChallengeIndicator: "`reqdata.three_d_secure_challenge_indicator`"
               trace: "`reqdata.trace`"
             }
-            res: "`body.challenge`"
+            res: "`body`"
           }
         }
       ]

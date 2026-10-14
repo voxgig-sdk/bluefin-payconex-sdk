@@ -12,6 +12,7 @@ import 'pipeline_test.dart' as pipeline_test;
 import 'feature_test.dart' as feature_test;
 import 'netsim_test.dart' as netsim_test;
 import 'custom_test.dart' as custom_test;
+import 'clean_test.dart' as clean_test;
 import 'readme_examples_test.dart' as readme_examples_test;
 import 'entity/account_updater/AccountUpdaterEntity_test.dart' as account_updater_entity_test;
 import 'entity/account_updater_schedule/AccountUpdaterScheduleEntity_test.dart' as account_updater_schedule_entity_test;
@@ -55,6 +56,7 @@ Future<void> main() async {
   feature_test.tests();
   netsim_test.tests();
   custom_test.tests();
+  clean_test.tests();
   readme_examples_test.tests();
   account_updater_entity_test.tests();
   account_updater_schedule_entity_test.tests();

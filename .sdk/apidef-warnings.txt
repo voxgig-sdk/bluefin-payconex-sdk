@@ -1,0 +1,11 @@
+{
+  point: "warning"
+  note: "Points POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe and POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe on entity=account_updater_schedule_with_result op=create have the same selector (exist: account_id), so only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe is ever chosen. An action or another entity in guide.aontu tells them apart."
+  entity: "account_updater_schedule_with_result"
+  op: "create"
+  points: [
+    "POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe"
+    "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"
+  ]
+
+}

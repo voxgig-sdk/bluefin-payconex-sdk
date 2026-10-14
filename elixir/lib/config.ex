@@ -190,6 +190,7 @@ defmodule BluefinPayconex.Config do
           },
           "optspec" => %{
             "clearTimer" => "`$FUNCTION`",
+            "now" => "`$FUNCTION`",
             "setTimer" => "`$FUNCTION`"
           },
           "strict" => false,
@@ -304,7 +305,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "record_id",
-                        "orig" => "record_id",
+                        "orig" => "recordId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -312,7 +313,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "subscription_id",
-                        "orig" => "subscription_id",
+                        "orig" => "subscriptionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -386,7 +387,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "subscription_id",
-                        "orig" => "subscription_id",
+                        "orig" => "subscriptionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -504,7 +505,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -516,6 +517,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -687,7 +692,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -699,6 +704,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 },
                 %{
@@ -756,7 +765,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -768,6 +777,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -838,7 +851,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "schedule_id",
-                        "orig" => "schedule_id",
+                        "orig" => "scheduleId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -851,6 +864,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "schedule_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -862,6 +879,24 @@ defmodule BluefinPayconex.Config do
         },
         "account_updater_subscription_with_result" => %{
           "fields" => [
+            %{
+              "name" => "account_updater_pan_updates",
+              "title" => "Account Updater Pan Updates",
+              "type" => "`$ARRAY`",
+              "short" => "Details about the subscription to create"
+            },
+            %{
+              "name" => "account_updater_shieldconex_updates",
+              "title" => "Account Updater Shieldconex Updates",
+              "type" => "`$ARRAY`",
+              "short" => "Details about the records to add to the existing subscription"
+            },
+            %{
+              "name" => "account_updater_token_updates",
+              "title" => "Account Updater Token Updates",
+              "type" => "`$ARRAY`",
+              "short" => "Details about the subscription to create"
+            },
             %{
               "name" => "createdAt",
               "title" => "Created At",
@@ -976,7 +1011,7 @@ defmodule BluefinPayconex.Config do
                     }
                   },
                   "transform" => %{
-                    "req" => "`reqdata`",
+                    "req" => "`reqdata.account_updater_pan_updates`",
                     "res" => "`body`"
                   },
                   "args" => %{
@@ -991,7 +1026,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "subscription_id",
-                        "orig" => "subscription_id",
+                        "orig" => "subscriptionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1002,85 +1037,13 @@ defmodule BluefinPayconex.Config do
                   "select" => %{
                     "exist" => [
                       "account_id",
+                      "account_updater_pan_updates",
                       "subscription_id"
                     ]
-                  }
-                },
-                %{
-                  "kind" => "http",
-                  "method" => "POST",
-                  "orig" => "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-                  "segments" => [
-                    %{
-                      "lit" => "api"
-                    },
-                    %{
-                      "lit" => "v4"
-                    },
-                    %{
-                      "lit" => "accounts"
-                    },
-                    %{
-                      "var" => "account_id"
-                    },
-                    %{
-                      "lit" => "account-updater"
-                    },
-                    %{
-                      "lit" => "subscriptions"
-                    },
-                    %{
-                      "var" => "subscription_id"
-                    },
-                    %{
-                      "lit" => "payconex"
-                    }
-                  ],
-                  "parts" => [
-                    "api",
-                    "v4",
-                    "accounts",
-                    "{account_id}",
-                    "account-updater",
-                    "subscriptions",
-                    "{subscription_id}",
-                    "payconex"
-                  ],
-                  "rename" => %{
-                    "param" => %{
-                      "account" => "account_id",
-                      "subscriptionId" => "subscription_id"
-                    }
                   },
-                  "transform" => %{
-                    "req" => "`reqdata`",
-                    "res" => "`body`"
-                  },
-                  "args" => %{
-                    "params" => [
-                      %{
-                        "name" => "account_id",
-                        "orig" => "account",
-                        "type" => "`$STRING`",
-                        "kind" => "param",
-                        "reqd" => true,
-                        "example" => 120615523104
-                      },
-                      %{
-                        "name" => "subscription_id",
-                        "orig" => "subscription_id",
-                        "type" => "`$STRING`",
-                        "kind" => "param",
-                        "reqd" => true,
-                        "example" => "css_42ffe2fd59e74d719970f1c966430323"
-                      }
-                    ]
-                  },
-                  "select" => %{
-                    "exist" => [
-                      "account_id",
-                      "subscription_id"
-                    ]
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 },
                 %{
@@ -1130,7 +1093,7 @@ defmodule BluefinPayconex.Config do
                     }
                   },
                   "transform" => %{
-                    "req" => "`reqdata`",
+                    "req" => "`reqdata.account_updater_shieldconex_updates`",
                     "res" => "`body`"
                   },
                   "args" => %{
@@ -1145,7 +1108,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "subscription_id",
-                        "orig" => "subscription_id",
+                        "orig" => "subscriptionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1156,8 +1119,95 @@ defmodule BluefinPayconex.Config do
                   "select" => %{
                     "exist" => [
                       "account_id",
+                      "account_updater_shieldconex_updates",
                       "subscription_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
+                  }
+                },
+                %{
+                  "kind" => "http",
+                  "method" => "POST",
+                  "orig" => "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
+                  "segments" => [
+                    %{
+                      "lit" => "api"
+                    },
+                    %{
+                      "lit" => "v4"
+                    },
+                    %{
+                      "lit" => "accounts"
+                    },
+                    %{
+                      "var" => "account_id"
+                    },
+                    %{
+                      "lit" => "account-updater"
+                    },
+                    %{
+                      "lit" => "subscriptions"
+                    },
+                    %{
+                      "var" => "subscription_id"
+                    },
+                    %{
+                      "lit" => "payconex"
+                    }
+                  ],
+                  "parts" => [
+                    "api",
+                    "v4",
+                    "accounts",
+                    "{account_id}",
+                    "account-updater",
+                    "subscriptions",
+                    "{subscription_id}",
+                    "payconex"
+                  ],
+                  "rename" => %{
+                    "param" => %{
+                      "account" => "account_id",
+                      "subscriptionId" => "subscription_id"
+                    }
+                  },
+                  "transform" => %{
+                    "req" => "`reqdata.account_updater_token_updates`",
+                    "res" => "`body`"
+                  },
+                  "args" => %{
+                    "params" => [
+                      %{
+                        "name" => "account_id",
+                        "orig" => "account",
+                        "type" => "`$STRING`",
+                        "kind" => "param",
+                        "reqd" => true,
+                        "example" => 120615523104
+                      },
+                      %{
+                        "name" => "subscription_id",
+                        "orig" => "subscriptionId",
+                        "type" => "`$STRING`",
+                        "kind" => "param",
+                        "reqd" => true,
+                        "example" => "css_42ffe2fd59e74d719970f1c966430323"
+                      }
+                    ]
+                  },
+                  "select" => %{
+                    "exist" => [
+                      "account_id",
+                      "account_updater_token_updates",
+                      "subscription_id"
+                    ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -1224,7 +1274,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "subscription_id",
-                        "orig" => "subscription_id",
+                        "orig" => "subscriptionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1237,6 +1287,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "subscription_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -1308,7 +1362,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "subscription_id",
-                        "orig" => "subscription_id",
+                        "orig" => "subscriptionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1321,6 +1375,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "subscription_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -1468,7 +1526,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "update_id",
+                        "orig" => "updateId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1481,6 +1539,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -1616,7 +1678,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1628,6 +1690,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -1677,7 +1743,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1710,11 +1776,12 @@ defmodule BluefinPayconex.Config do
                   },
                   "select" => %{
                     "exist" => [
-                      "account_id",
-                      "limit",
-                      "page",
-                      "query"
+                      "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -1769,7 +1836,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1777,7 +1844,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "resource_id",
+                        "orig" => "resourceId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1790,6 +1857,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -1844,7 +1915,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1852,7 +1923,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "resource_id",
+                        "orig" => "resourceId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1927,7 +1998,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1935,7 +2006,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "resource_id",
+                        "orig" => "resourceId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -1948,6 +2019,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2043,7 +2118,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$INTEGER`",
                         "kind" => "param",
                         "reqd" => true
@@ -2054,6 +2129,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2107,7 +2186,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$INTEGER`",
                         "kind" => "param",
                         "reqd" => true
@@ -2118,6 +2197,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2254,7 +2337,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$INTEGER`",
                         "kind" => "param",
                         "reqd" => true
@@ -2265,6 +2348,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2280,12 +2367,24 @@ defmodule BluefinPayconex.Config do
               "name" => "city",
               "title" => "City",
               "type" => "`$STRING`",
+              "op" => %{
+                "create" => %{
+                  "req" => true,
+                  "type" => "`$STRING`"
+                }
+              },
               "short" => "City for the dynamic descriptor"
             },
             %{
               "name" => "descriptor",
               "title" => "Descriptor",
               "type" => "`$STRING`",
+              "op" => %{
+                "create" => %{
+                  "req" => true,
+                  "type" => "`$STRING`"
+                }
+              },
               "short" => "Descriptor content"
             },
             %{
@@ -2299,12 +2398,24 @@ defmodule BluefinPayconex.Config do
               "name" => "name",
               "title" => "Name",
               "type" => "`$STRING`",
+              "op" => %{
+                "create" => %{
+                  "req" => true,
+                  "type" => "`$STRING`"
+                }
+              },
               "short" => "Name of the dynamic descriptor"
             },
             %{
               "name" => "state",
               "title" => "State",
-              "type" => "`$STRING`"
+              "type" => "`$STRING`",
+              "op" => %{
+                "create" => %{
+                  "req" => true,
+                  "type" => "`$STRING`"
+                }
+              }
             }
           ],
           "id" => %{
@@ -2358,7 +2469,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2370,6 +2481,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2419,7 +2534,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2452,11 +2567,12 @@ defmodule BluefinPayconex.Config do
                   },
                   "select" => %{
                     "exist" => [
-                      "account_id",
-                      "limit",
-                      "page",
-                      "query"
+                      "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2510,7 +2626,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2531,6 +2647,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2584,7 +2704,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2658,7 +2778,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2679,6 +2799,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2812,7 +2936,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2820,7 +2944,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "payment_iframe_id",
-                        "orig" => "iframe_id",
+                        "orig" => "iframeId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2833,6 +2957,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "payment_iframe_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -2919,7 +3047,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2927,7 +3055,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "iframe_instance_id",
+                        "orig" => "iframeInstanceId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2935,7 +3063,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "payment_iframe_id",
-                        "orig" => "iframe_id",
+                        "orig" => "iframeId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -2949,6 +3077,10 @@ defmodule BluefinPayconex.Config do
                       "id",
                       "payment_iframe_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -3109,7 +3241,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3121,6 +3253,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -3170,7 +3306,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3182,6 +3318,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -3236,7 +3376,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3244,7 +3384,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "iframe_id",
-                        "orig" => "iframe_id",
+                        "orig" => "iframeId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3257,6 +3397,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "iframe_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -3321,7 +3465,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3329,7 +3473,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "iframe_id",
-                        "orig" => "iframe_id",
+                        "orig" => "iframeId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3342,6 +3486,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "iframe_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -3445,7 +3593,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3457,6 +3605,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -3531,7 +3683,11 @@ defmodule BluefinPayconex.Config do
                     "res" => "`body`"
                   },
                   "args" => %{},
-                  "select" => %{}
+                  "select" => %{},
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
+                  }
                 }
               ]
             }
@@ -3604,7 +3760,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3612,7 +3768,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "iframe_id",
+                        "orig" => "iframeId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3649,14 +3805,14 @@ defmodule BluefinPayconex.Config do
               "req" => true
             },
             %{
-              "name" => "customer",
-              "title" => "Customer",
+              "name" => "challenge",
+              "title" => "Challenge",
               "type" => "`$OBJECT`"
             },
             %{
-              "name" => "form",
-              "title" => "Form",
-              "type" => "`$ANY`"
+              "name" => "customer",
+              "title" => "Customer",
+              "type" => "`$OBJECT`"
             },
             %{
               "name" => "purchase",
@@ -3665,16 +3821,10 @@ defmodule BluefinPayconex.Config do
               "req" => true
             },
             %{
-              "name" => "responseCode",
-              "title" => "Response Code",
+              "name" => "serverTransactionID",
+              "title" => "Server Transaction Id",
               "type" => "`$STRING`",
-              "short" => "Response code"
-            },
-            %{
-              "name" => "responseMessage",
-              "title" => "Response Message",
-              "type" => "`$STRING`",
-              "short" => "Response Message"
+              "short" => "server transaction id"
             },
             %{
               "name" => "shipping",
@@ -3683,20 +3833,26 @@ defmodule BluefinPayconex.Config do
               "req" => true
             },
             %{
+              "name" => "status",
+              "title" => "Status",
+              "type" => "`$STRING`",
+              "short" => "3DS Internal status"
+            },
+            %{
               "name" => "threeDSecureChallengeIndicator",
               "title" => "Three D Secure Challenge Indicator",
               "type" => "`$STRING`"
             },
             %{
+              "name" => "threeDSecureId",
+              "title" => "Three D Secure Id",
+              "type" => "`$STRING`",
+              "short" => "3DSecure transaction id"
+            },
+            %{
               "name" => "trace",
               "title" => "Trace",
               "type" => "`$OBJECT`"
-            },
-            %{
-              "name" => "transactionID",
-              "title" => "Transaction Id",
-              "type" => "`$STRING`",
-              "short" => "3D Secure Id"
             }
           ],
           "name" => "three_d_secure_auth",
@@ -3757,13 +3913,13 @@ defmodule BluefinPayconex.Config do
                       "threeDSecureChallengeIndicator" => "`reqdata.three_d_secure_challenge_indicator`",
                       "trace" => "`reqdata.trace`"
                     },
-                    "res" => "`body.challenge`"
+                    "res" => "`body`"
                   },
                   "args" => %{
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3771,7 +3927,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "resource_id",
-                        "orig" => "resource_id",
+                        "orig" => "resourceId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3784,6 +3940,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "resource_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -3913,7 +4073,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -3925,6 +4085,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -4026,7 +4190,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4034,7 +4198,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "resource_id",
-                        "orig" => "resource_id",
+                        "orig" => "resourceId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4047,6 +4211,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "resource_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -4198,7 +4366,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4206,7 +4374,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "transaction_id",
-                        "orig" => "transaction_id",
+                        "orig" => "transactionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4219,6 +4387,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "transaction_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -4273,7 +4445,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4281,7 +4453,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "transaction_id",
-                        "orig" => "transaction_id",
+                        "orig" => "transactionId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4294,6 +4466,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "transaction_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -4377,7 +4553,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4389,6 +4565,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -4438,7 +4618,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4450,6 +4630,10 @@ defmodule BluefinPayconex.Config do
                     "exist" => [
                       "account_id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -4504,7 +4688,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4512,7 +4696,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "webhook_id",
+                        "orig" => "webhookID",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4525,6 +4709,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]
@@ -4579,7 +4767,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4587,7 +4775,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "webhook_id",
+                        "orig" => "webhookID",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4654,7 +4842,7 @@ defmodule BluefinPayconex.Config do
                     "params" => [
                       %{
                         "name" => "account_id",
-                        "orig" => "account_id",
+                        "orig" => "accountId",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4662,7 +4850,7 @@ defmodule BluefinPayconex.Config do
                       },
                       %{
                         "name" => "id",
-                        "orig" => "webhook_id",
+                        "orig" => "webhookID",
                         "type" => "`$STRING`",
                         "kind" => "param",
                         "reqd" => true,
@@ -4675,6 +4863,10 @@ defmodule BluefinPayconex.Config do
                       "account_id",
                       "id"
                     ]
+                  },
+                  "response" => %{
+                    "kind" => "json",
+                    "media" => "application/json"
                   }
                 }
               ]

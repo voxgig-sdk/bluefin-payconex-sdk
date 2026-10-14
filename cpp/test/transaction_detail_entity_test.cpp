@@ -27,7 +27,7 @@ static TransactionDetailSetup transaction_detail_basic_setup(const Value& extra)
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("transaction_detail01"), Value("transaction_detail02"), Value("transaction_detail03"), Value("account01")}),
+      vlist({Value("transaction_detail01"), Value("transaction_detail02"), Value("transaction_detail03")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -46,15 +46,11 @@ static TransactionDetailSetup transaction_detail_basic_setup(const Value& extra)
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
-  if (getp(idmap_resolved, "account_id").is_undef()) {
-    setp(idmap_resolved, "account_id", getp(idmap_resolved, "account01"));
-  }
-
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   TransactionDetailSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -70,10 +66,31 @@ static void transaction_detail_entity_instance() {
 }
 
 
+static bool transaction_detail_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
+
+static void transaction_detail_entity_validate() {
+  if (!transaction_detail_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->transaction_detail()->load(vmap({{"account_id", Value(1)}, {"transaction_id", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
+}
+
 static void transaction_detail_entity_basic() {
   auto setup = transaction_detail_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
-  for (const std::string& op : std::vector<std::string>{"update", "load"}) {
+  for (const std::string& op : std::vector<std::string>{}) {
     auto sk = is_control_skipped("entityOp", std::string("transaction_detail.") + op, mode);
     if (sk.first) { std::cerr << "skip: " << (sk.second.empty()? "sdk-test-control.json" : sk.second) << "\n"; return; }
   }
@@ -90,31 +107,11 @@ static void transaction_detail_entity_basic() {
     transaction_detail_ref01_data = its.empty() ? vmap() : Helpers::toMapAny(pair_val(its[0]));
     if (!transaction_detail_ref01_data.is_map()) transaction_detail_ref01_data = vmap();
   }
-  // UPDATE
-  auto transaction_detail_ref01_ent = client->transaction_detail();
-  Value transaction_detail_ref01_data_up0_up = vmap();
-  setp(transaction_detail_ref01_data_up0_up, "id", getp(transaction_detail_ref01_data, "id"));
-  setp(transaction_detail_ref01_data_up0_up, "account_id", getp(setup.idmap, "account_id"));
-  std::string transaction_detail_ref01_data_up0_markval = std::string("Mark01-transaction_detail_ref01_") + std::to_string(setup.now);
-  setp(transaction_detail_ref01_data_up0_up, "description", Value(transaction_detail_ref01_data_up0_markval));
-  Value transaction_detail_ref01_resdata_up0_result = transaction_detail_ref01_ent->update(Struct::clone(transaction_detail_ref01_data_up0_up), Value::undef())->data();
-  Value transaction_detail_ref01_resdata_up0 = Helpers::toMapAny(transaction_detail_ref01_resdata_up0_result);
-  if (!transaction_detail_ref01_resdata_up0.is_map()) transaction_detail_ref01_resdata_up0 = vmap();
-  ASSERT_TRUE(transaction_detail_ref01_resdata_up0.is_map(), "expected update result to be a map");
-  ASSERT_EQ_VAL(getp(transaction_detail_ref01_resdata_up0, "id"), getp(transaction_detail_ref01_data_up0_up, "id"), "expected update result id to match");
-  ASSERT_EQ_VAL(getp(transaction_detail_ref01_resdata_up0, "description"), Value(transaction_detail_ref01_data_up0_markval), "expected description to be updated");
-
-  // LOAD
-  Value transaction_detail_ref01_match_dt0 = vmap({{"id", getp(transaction_detail_ref01_data, "id")}});
-  Value transaction_detail_ref01_data_dt0_loaded = transaction_detail_ref01_ent->load(Struct::clone(transaction_detail_ref01_match_dt0), Value::undef())->data();
-  Value transaction_detail_ref01_data_dt0_load_result = Helpers::toMapAny(transaction_detail_ref01_data_dt0_loaded);
-  ASSERT_TRUE(transaction_detail_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
-  ASSERT_EQ_VAL(getp(transaction_detail_ref01_data_dt0_load_result, "id"), getp(transaction_detail_ref01_data, "id"), "expected load result id to match");
-
 }
 
 int main() {
   T_RUN(transaction_detail_entity_instance);
+  T_RUN(transaction_detail_entity_validate);
   T_RUN(transaction_detail_entity_basic);
   return sdktest::summary("transaction_detail_entity_test");
 }

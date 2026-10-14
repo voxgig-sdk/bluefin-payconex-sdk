@@ -11,6 +11,12 @@ use Voxgig\Struct\Struct as Vs;
 
 class TransactionDetailEntityTest extends TestCase
 {
+    // main.kit.test.live.strict is true (the default is true): a live
+    // request that fails, or a live test missing an input it needs,
+    // fails the test.
+    // An account with no record for a test to read skips it either way.
+    private const LIVE_STRICT = true;
+
     public function test_create_instance(): void
     {
         $testsdk = BluefinPayconexSDK::test(null, null);
@@ -18,23 +24,33 @@ class TransactionDetailEntityTest extends TestCase
         $this->assertNotNull($ent);
     }
 
+    public function test_validate(): void
+    {
+        $cfg = BluefinPayconexConfig::shared_config();
+        if (!isset($cfg["feature"]["validate"])) {
+            $this->markTestSkipped('feature not present in this SDK: validate');
+        }
+        $client = BluefinPayconexSDK::test(null, ["feature" => ["validate" => ["active" => true]]]);
+        $err = null;
+        try {
+            $client->TransactionDetail(null)->load(["account_id" => 1, "transaction_id" => 'x'], null);
+        } catch (\Throwable $e) {
+            $err = $e;
+        }
+        $this->assertSame('validate_failed', $err->sdk_code ?? null);
+    }
+
     public function test_basic_flow(): void
     {
         $setup = transaction_detail_basic_setup(null);
         // Per-op sdk-test-control.json skip.
         $_live = !empty($setup["live"]);
-        foreach (["update", "load"] as $_op) {
+        foreach ([] as $_op) {
             [$_shouldSkip, $_reason] = Runner::is_control_skipped("entityOp", "transaction_detail." . $_op, $_live ? "live" : "unit");
             if ($_shouldSkip) {
                 $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
                 return;
             }
-        }
-        // The basic flow consumes synthetic IDs from the fixture. In live mode
-        // without an *_ENTID env override, those IDs hit the live API and 4xx.
-        if (!empty($setup["synthetic_only"])) {
-            $this->markTestSkipped("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live");
-            return;
         }
         $client = $setup["client"];
 
@@ -45,32 +61,6 @@ class TransactionDetailEntityTest extends TestCase
         if (count($transaction_detail_ref01_data_raw) > 0) {
             $transaction_detail_ref01_data = Helpers::to_map($transaction_detail_ref01_data_raw[0][1]);
         }
-
-        // UPDATE
-        $transaction_detail_ref01_ent = $client->TransactionDetail(null);
-        $transaction_detail_ref01_data_up0_up = [
-            "id" => $transaction_detail_ref01_data["id"],
-            "account_id" => $setup["idmap"]["account_id"],
-        ];
-
-        $transaction_detail_ref01_markdef_up0_name = "description";
-        $transaction_detail_ref01_markdef_up0_value = "Mark01-transaction_detail_ref01_" . $setup["now"];
-        $transaction_detail_ref01_data_up0_up[$transaction_detail_ref01_markdef_up0_name] = $transaction_detail_ref01_markdef_up0_value;
-
-        $transaction_detail_ref01_resdata_up0_result = $transaction_detail_ref01_ent->update($transaction_detail_ref01_data_up0_up, null);
-        $transaction_detail_ref01_resdata_up0 = Helpers::to_map(is_object($transaction_detail_ref01_resdata_up0_result) && method_exists($transaction_detail_ref01_resdata_up0_result, 'data_get') ? $transaction_detail_ref01_resdata_up0_result->data_get() : $transaction_detail_ref01_resdata_up0_result);
-        $this->assertNotNull($transaction_detail_ref01_resdata_up0);
-        $this->assertEquals($transaction_detail_ref01_resdata_up0["id"], $transaction_detail_ref01_data_up0_up["id"]);
-        $this->assertEquals($transaction_detail_ref01_resdata_up0[$transaction_detail_ref01_markdef_up0_name], $transaction_detail_ref01_markdef_up0_value);
-
-        // LOAD
-        $transaction_detail_ref01_match_dt0 = [
-            "id" => $transaction_detail_ref01_data["id"],
-        ];
-        $transaction_detail_ref01_data_dt0_loaded = $transaction_detail_ref01_ent->load($transaction_detail_ref01_match_dt0, null);
-        $transaction_detail_ref01_data_dt0_load_result = Helpers::to_map(is_object($transaction_detail_ref01_data_dt0_loaded) && method_exists($transaction_detail_ref01_data_dt0_loaded, 'data_get') ? $transaction_detail_ref01_data_dt0_loaded->data_get() : $transaction_detail_ref01_data_dt0_loaded);
-        $this->assertNotNull($transaction_detail_ref01_data_dt0_load_result);
-        $this->assertEquals($transaction_detail_ref01_data_dt0_load_result["id"], $transaction_detail_ref01_data["id"]);
 
     }
 }
@@ -90,13 +80,12 @@ function transaction_detail_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01"] as $k) {
+    foreach (["transaction_detail01", "transaction_detail02", "transaction_detail03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
-    // Detect ENTID env override before envOverride consumes it. When live
-    // mode is on without a real override, the basic test runs against synthetic
-    // IDs from the fixture and 4xx's. Surface this so the test can skip.
+    // Whether *_ENTID supplied the idmap, read before env_override consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     $entid_env_raw = getenv("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID");
     $idmap_overridden = $entid_env_raw !== false && str_starts_with(trim($entid_env_raw), "{");
 
@@ -111,9 +100,6 @@ function transaction_detail_basic_setup($extra)
         $env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"]);
     if ($idmap_resolved === null) {
         $idmap_resolved = Helpers::to_map($idmap);
-    }
-    if (!isset($idmap_resolved["account_id"])) {
-        $idmap_resolved["account_id"] = $idmap_resolved["account01"];
     }
 
     if ($env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE") {

@@ -79,6 +79,9 @@
 
 /**
  * @typedef {Object} AccountUpdaterSubscriptionWithResult
+ * @property {Array} [account_updater_pan_updates]
+ * @property {Array} [account_updater_shieldconex_updates]
+ * @property {Array} [account_updater_token_updates]
  * @property {string} [createdAt]
  * @property {boolean} [enabled]
  * @property {string} [id]
@@ -100,6 +103,9 @@
  * @typedef {Object} AccountUpdaterSubscriptionWithResultCreateData
  * @property {string} account_id
  * @property {string} subscription_id
+ * @property {Array} [account_updater_pan_updates]
+ * @property {Array} [account_updater_shieldconex_updates]
+ * @property {Array} [account_updater_token_updates]
  * @property {string} [createdAt]
  * @property {boolean} [enabled]
  * @property {string} [id]
@@ -115,6 +121,9 @@
  * @typedef {Object} AccountUpdaterSubscriptionWithResultUpdateData
  * @property {string} account_id
  * @property {string} subscription_id
+ * @property {Array} [account_updater_pan_updates]
+ * @property {Array} [account_updater_shieldconex_updates]
+ * @property {Array} [account_updater_token_updates]
  * @property {string} [createdAt]
  * @property {boolean} [enabled]
  * @property {string} [id]
@@ -464,15 +473,15 @@
  * @typedef {Object} ThreeDSecureAuth
  * @property {Object} browser
  * @property {Object} card
+ * @property {Object} [challenge]
  * @property {Object} [customer]
- * @property {*} [form]
  * @property {Object} purchase
- * @property {string} [responseCode]
- * @property {string} [responseMessage]
+ * @property {string} [serverTransactionID]
  * @property {Object} shipping
+ * @property {string} [status]
  * @property {string} [threeDSecureChallengeIndicator]
+ * @property {string} [threeDSecureId]
  * @property {Object} [trace]
- * @property {string} [transactionID]
  */
 
 /**
@@ -481,15 +490,15 @@
  * @property {string} resource_id
  * @property {Object} browser
  * @property {Object} card
+ * @property {Object} [challenge]
  * @property {Object} [customer]
- * @property {*} [form]
  * @property {Object} purchase
- * @property {string} [responseCode]
- * @property {string} [responseMessage]
+ * @property {string} [serverTransactionID]
  * @property {Object} shipping
+ * @property {string} [status]
  * @property {string} [threeDSecureChallengeIndicator]
+ * @property {string} [threeDSecureId]
  * @property {Object} [trace]
- * @property {string} [transactionID]
  */
 
 /**

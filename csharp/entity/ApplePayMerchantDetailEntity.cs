@@ -70,5 +70,7 @@ public class ApplePayMerchantDetailEntity : BluefinPayconexEntityBase
 
     // (update not defined by this API - base class throws UnsupportedOp)
 
+    // (patch not defined by this API - base class throws UnsupportedOp)
+
     // (remove not defined by this API - base class throws UnsupportedOp)
 }

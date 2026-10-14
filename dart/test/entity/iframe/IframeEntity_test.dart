@@ -17,52 +17,14 @@ void tests() {
       ok(null != ent);
     });
 
-test('stream', (t) async {
-      // stream() runs the list op through the full pipeline and yields each
-      // result item. Seed two entities via test mode; with the `streaming`
-      // feature active it yields the feature's incremental items, else it
-      // falls back to the materialised items — either way every item yields.
-      final seed = <String, dynamic>{
-        'entity': {
-          'iframe': {
-            'strm01': <String, dynamic>{'id': 'strm01'},
-            'strm02': <String, dynamic>{'id': 'strm02'},
-          }
-        }
-      };
 
-      final sdkopts = <String, dynamic>{};
-      if (null != config.feature['streaming']) {
-        sdkopts['feature'] = {
-          'streaming': {'active': true}
-        };
-      }
 
-      final testsdk = BluefinPayconexSDK.test(seed, sdkopts);
-      final ent = testsdk.Iframe();
-
-      final seen = [];
-      await for (final item in ent.stream('list', <String, dynamic>{})) {
-        seen.add(item);
-      }
-      equal(2, seen.length);
-
-      // Fallback: with streaming inactive, stream() still yields both items
-      // from the materialised result.
-      final plainsdk = BluefinPayconexSDK.test(seed);
-      final plainent = plainsdk.Iframe();
-      final seen2 = [];
-      await for (final item in plainent.stream('list', <String, dynamic>{})) {
-        seen2.add(item);
-      }
-      equal(2, seen2.length);
-    });
 
 
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
-      for (final op in ['create', 'list', 'update', 'load']) {
+      for (final op in ['create', 'list']) {
         if (maybeSkipControl(t, 'entityOp', 'iframe.' + op, live)) {
           return;
         }
@@ -101,30 +63,6 @@ test('stream', (t) async {
       ok(!isempty(select(
           iframe_ref01_list,
           {'id': iframe_ref01_data['id']})));
-
-
-      // UPDATE
-      final iframe_ref01_data_up0 = <String, dynamic>{};
-      iframe_ref01_data_up0['id'] = iframe_ref01_data['id'];
-      iframe_ref01_data_up0['account_id'] = setup['idmap']['account_id'];
-
-      final iframe_ref01_markdef_up0 = <String, dynamic>{
-        'name': 'currency',
-        'value': 'Mark01-iframe_ref01_' + setup['now'].toString(),
-      };
-      iframe_ref01_data_up0[iframe_ref01_markdef_up0['name']] = iframe_ref01_markdef_up0['value'];
-
-      final iframe_ref01_resdata_up0 = (await iframe_ref01_ent.update(iframe_ref01_data_up0)).data();
-      ok(iframe_ref01_resdata_up0['id'] == iframe_ref01_data_up0['id']);
-
-      ok(iframe_ref01_resdata_up0[iframe_ref01_markdef_up0['name']] == iframe_ref01_markdef_up0['value']);
-
-
-      // LOAD
-      final iframe_ref01_match_dt0 = <String, dynamic>{};
-      iframe_ref01_match_dt0['id'] = iframe_ref01_data['id'];
-      final iframe_ref01_data_dt0 = (await iframe_ref01_ent.load(iframe_ref01_match_dt0)).data();
-      ok(iframe_ref01_data_dt0['id'] == iframe_ref01_data['id']);
 
 
     });

@@ -177,13 +177,16 @@ Entity* account_updater = bluefinpayconex_account_updater(client, NULL);
 
 ### Operations
 
-#### `vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Remove the entity matching the given criteria. Sets `*err` on failure.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater = bluefinpayconex_account_updater(client, NULL);
-voxgig_value* result = account_updater->vt->remove(account_updater, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
+Entity* result = account_updater->vt->remove(account_updater, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
 ### Common Methods
@@ -225,13 +228,13 @@ Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(clie
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(client, NULL);
-voxgig_value* result = account_updater_schedule->vt->create(account_updater_schedule, cmap(3,
+Entity* result = account_updater_schedule->vt->create(account_updater_schedule, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
     "periodId", v_str("example_periodId"),  // char*
     "tokens", v_list())  // voxgig_value* (list)
@@ -303,13 +306,13 @@ Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_s
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
-voxgig_value* result = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(9,
+Entity* result = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(9,
     "account_id", v_str("example_account_id"),  // char*
     "cards", v_list(),  // voxgig_value* (list)
     "createdAt", v_str("example_createdAt"),  // char*
@@ -322,15 +325,15 @@ voxgig_value* result = account_updater_schedule_with_result->vt->create(account_
 , NULL, &err);
 ```
 
-#### `vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a List.
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
-voxgig_value* results = account_updater_schedule_with_result->vt->list(account_updater_schedule_with_result, NULL, NULL, &err);
-for (size_t i = 0; i < (size_t)voxgig_size(results); i++) {
-    printf("%s\n", voxgig_to_json(voxgig_getelem(results, v_int(i), NULL)));
+Entity** results = account_updater_schedule_with_result->vt->list(account_updater_schedule_with_result, cmap(2, "account_id", v_str("example"), "schedule_id", v_str("example")), NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
@@ -365,6 +368,9 @@ Entity* account_updater_subscription_with_result = bluefinpayconex_account_updat
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `voxgig_value* (list)` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `voxgig_value* (list)` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `voxgig_value* (list)` | No | Details about the subscription to create |
 | `createdAt` | `char*` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `char*` | No | The ID of the schedule |
@@ -377,34 +383,37 @@ Entity* account_updater_subscription_with_result = bluefinpayconex_account_updat
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_subscription_with_result = bluefinpayconex_account_updater_subscription_with_result(client, NULL);
-voxgig_value* result = account_updater_subscription_with_result->vt->create(account_updater_subscription_with_result, cmap(2,
+Entity* result = account_updater_subscription_with_result->vt->create(account_updater_subscription_with_result, cmap(2,
     "account_id", v_str("example_account_id"),  // char*
     "subscription_id", v_str("example_subscription_id"))  // char*
 , NULL, &err);
 ```
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_subscription_with_result = bluefinpayconex_account_updater_subscription_with_result(client, NULL);
-voxgig_value* result = account_updater_subscription_with_result->vt->load(account_updater_subscription_with_result, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
+Entity* result = account_updater_subscription_with_result->vt->load(account_updater_subscription_with_result, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data.
+Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_subscription_with_result = bluefinpayconex_account_updater_subscription_with_result(client, NULL);
-voxgig_value* result = account_updater_subscription_with_result->vt->update(account_updater_subscription_with_result, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
+Entity* result = account_updater_subscription_with_result->vt->update(account_updater_subscription_with_result, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -452,13 +461,16 @@ Entity* account_updater_update = bluefinpayconex_account_updater_update(client, 
 
 ### Operations
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_update = bluefinpayconex_account_updater_update(client, NULL);
-voxgig_value* result = account_updater_update->vt->load(account_updater_update, cmap(2, "id", v_str("account_updater_update_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = account_updater_update->vt->load(account_updater_update, cmap(2, "id", v_str("account_updater_update_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
 ### Common Methods
@@ -518,54 +530,60 @@ Entity* api_key = bluefinpayconex_api_key(client, NULL);
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
-voxgig_value* result = api_key->vt->create(api_key, cmap(1,
+Entity* result = api_key->vt->create(api_key, cmap(1,
     "account_id", v_str("example_account_id"))  // char*
 , NULL, &err);
 ```
 
-#### `vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a List.
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
-voxgig_value* results = api_key->vt->list(api_key, NULL, NULL, &err);
-for (size_t i = 0; i < (size_t)voxgig_size(results); i++) {
-    printf("%s\n", voxgig_to_json(voxgig_getelem(results, v_int(i), NULL)));
+Entity** results = api_key->vt->list(api_key, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
-voxgig_value* result = api_key->vt->load(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = api_key->vt->load(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Remove the entity matching the given criteria. Sets `*err` on failure.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
-voxgig_value* result = api_key->vt->remove(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = api_key->vt->remove(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data.
+Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
-voxgig_value* result = api_key->vt->update(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = api_key->vt->update(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -615,13 +633,13 @@ Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(cl
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-voxgig_value* result = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(4,
+Entity* result = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(4,
     "account_id", v_num(1),  // int64_t
     "domains", v_list(),  // voxgig_value* (list)
     "merchantUrl", v_str("example_merchantUrl"),  // char*
@@ -629,15 +647,15 @@ voxgig_value* result = apple_pay_merchant_detail->vt->create(apple_pay_merchant_
 , NULL, &err);
 ```
 
-#### `vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a List.
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-voxgig_value* results = apple_pay_merchant_detail->vt->list(apple_pay_merchant_detail, NULL, NULL, &err);
-for (size_t i = 0; i < (size_t)voxgig_size(results); i++) {
-    printf("%s\n", voxgig_to_json(voxgig_getelem(results, v_int(i), NULL)));
+Entity** results = apple_pay_merchant_detail->vt->list(apple_pay_merchant_detail, cmap(1, "account_id", v_num(1)), NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
@@ -687,13 +705,13 @@ Entity* apple_pay_session = bluefinpayconex_apple_pay_session(client, NULL);
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* apple_pay_session = bluefinpayconex_apple_pay_session(client, NULL);
-voxgig_value* result = apple_pay_session->vt->create(apple_pay_session, cmap(2,
+Entity* result = apple_pay_session->vt->create(apple_pay_session, cmap(2,
     "account_id", v_num(1),  // int64_t
     "referrer", v_str("example_referrer"))  // char*
 , NULL, &err);
@@ -736,56 +754,72 @@ Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
 | `name` | `char*` | No | Name of the dynamic descriptor |
 | `state` | `char*` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-voxgig_value* result = dynamic_descriptor->vt->create(dynamic_descriptor, cmap(1,
+Entity* result = dynamic_descriptor->vt->create(dynamic_descriptor, cmap(1,
     "account_id", v_str("example_account_id"))  // char*
 , NULL, &err);
 ```
 
-#### `vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a List.
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-voxgig_value* results = dynamic_descriptor->vt->list(dynamic_descriptor, NULL, NULL, &err);
-for (size_t i = 0; i < (size_t)voxgig_size(results); i++) {
-    printf("%s\n", voxgig_to_json(voxgig_getelem(results, v_int(i), NULL)));
+Entity** results = dynamic_descriptor->vt->list(dynamic_descriptor, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-voxgig_value* result = dynamic_descriptor->vt->load(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = dynamic_descriptor->vt->load(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Remove the entity matching the given criteria. Sets `*err` on failure.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-voxgig_value* result = dynamic_descriptor->vt->remove(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = dynamic_descriptor->vt->remove(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data.
+Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-voxgig_value* result = dynamic_descriptor->vt->update(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = dynamic_descriptor->vt->update(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -831,13 +865,13 @@ Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client, NULL);
-voxgig_value* result = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(3,
+Entity* result = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
     "payment_iframe_id", v_str("example_payment_iframe_id"),  // char*
     "label", v_str("example_label"))  // char*
@@ -879,13 +913,16 @@ Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);
 
 ### Operations
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);
-voxgig_value* result = i_frame_instance->vt->load(i_frame_instance, cmap(3, "id", v_str("i_frame_instance_id"), "account_id", v_str("account_id"), "payment_iframe_id", v_str("payment_iframe_id")), NULL, &err);
+Entity* result = i_frame_instance->vt->load(i_frame_instance, cmap(3, "id", v_str("i_frame_instance_id"), "account_id", v_str("account_id"), "payment_iframe_id", v_str("payment_iframe_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
 ### Common Methods
@@ -947,13 +984,13 @@ Entity* iframe = bluefinpayconex_iframe(client, NULL);
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
-voxgig_value* result = iframe->vt->create(iframe, cmap(4,
+Entity* result = iframe->vt->create(iframe, cmap(4,
     "account_id", v_str("example_account_id"),  // char*
     "allowedParentDomains", v_list(),  // voxgig_value* (list)
     "allowedPaymentMethods", v_list(),  // voxgig_value* (list)
@@ -961,34 +998,37 @@ voxgig_value* result = iframe->vt->create(iframe, cmap(4,
 , NULL, &err);
 ```
 
-#### `vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a List.
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
-voxgig_value* results = iframe->vt->list(iframe, NULL, NULL, &err);
-for (size_t i = 0; i < (size_t)voxgig_size(results); i++) {
-    printf("%s\n", voxgig_to_json(voxgig_getelem(results, v_int(i), NULL)));
+Entity** results = iframe->vt->list(iframe, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
-voxgig_value* result = iframe->vt->load(iframe, cmap(2, "account_id", v_str("account_id"), "iframe_id", v_str("iframe_id")), NULL, &err);
+Entity* result = iframe->vt->load(iframe, cmap(2, "account_id", v_str("account_id"), "iframe_id", v_str("iframe_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data.
+Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
-voxgig_value* result = iframe->vt->update(iframe, cmap(2, "account_id", v_str("account_id"), "iframe_id", v_str("iframe_id")), NULL, &err);
+Entity* result = iframe->vt->update(iframe, cmap(2, "account_id", v_str("account_id"), "iframe_id", v_str("iframe_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -1032,13 +1072,13 @@ Entity* init = bluefinpayconex_init(client, NULL);
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* init = bluefinpayconex_init(client, NULL);
-voxgig_value* result = init->vt->create(init, cmap(2,
+Entity* result = init->vt->create(init, cmap(2,
     "account_id", v_str("example_account_id"),  // char*
     "shippingAddress", v_map())  // voxgig_value* (map)
 , NULL, &err);
@@ -1083,15 +1123,15 @@ Entity* list_api_key_scopes_entry = bluefinpayconex_list_api_key_scopes_entry(cl
 
 ### Operations
 
-#### `vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a List.
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* list_api_key_scopes_entry = bluefinpayconex_list_api_key_scopes_entry(client, NULL);
-voxgig_value* results = list_api_key_scopes_entry->vt->list(list_api_key_scopes_entry, NULL, NULL, &err);
-for (size_t i = 0; i < (size_t)voxgig_size(results); i++) {
-    printf("%s\n", voxgig_to_json(voxgig_getelem(results, v_int(i), NULL)));
+Entity** results = list_api_key_scopes_entry->vt->list(list_api_key_scopes_entry, NULL, NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
@@ -1130,13 +1170,16 @@ Entity* payment_iframe = bluefinpayconex_payment_iframe(client, NULL);
 
 ### Operations
 
-#### `vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Remove the entity matching the given criteria. Sets `*err` on failure.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* payment_iframe = bluefinpayconex_payment_iframe(client, NULL);
-voxgig_value* result = payment_iframe->vt->remove(payment_iframe, cmap(2, "account_id", v_str("account_id"), "id", v_str("id")), NULL, &err);
+Entity* result = payment_iframe->vt->remove(payment_iframe, cmap(2, "id", v_str("payment_iframe_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
 ### Common Methods
@@ -1172,25 +1215,25 @@ Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
 | --- | --- | --- | --- |
 | `browser` | `voxgig_value* (map)` | Yes |  |
 | `card` | `voxgig_value* (map)` | Yes |  |
+| `challenge` | `voxgig_value* (map)` | No |  |
 | `customer` | `voxgig_value* (map)` | No |  |
-| `form` | `voxgig_value*` | No |  |
 | `purchase` | `voxgig_value* (map)` | Yes |  |
-| `responseCode` | `char*` | No | Response code |
-| `responseMessage` | `char*` | No | Response Message |
+| `serverTransactionID` | `char*` | No | server transaction id |
 | `shipping` | `voxgig_value* (map)` | Yes |  |
+| `status` | `char*` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `char*` | No |  |
+| `threeDSecureId` | `char*` | No | 3DSecure transaction id |
 | `trace` | `voxgig_value* (map)` | No |  |
-| `transactionID` | `char*` | No | 3D Secure Id |
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
-voxgig_value* result = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(6,
+Entity* result = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(6,
     "account_id", v_str("example_account_id"),  // char*
     "resource_id", v_str("example_resource_id"),  // char*
     "browser", v_map(),  // voxgig_value* (map)
@@ -1244,13 +1287,13 @@ Entity* three_d_secure_browser_init = bluefinpayconex_three_d_secure_browser_ini
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* three_d_secure_browser_init = bluefinpayconex_three_d_secure_browser_init(client, NULL);
-voxgig_value* result = three_d_secure_browser_init->vt->create(three_d_secure_browser_init, cmap(3,
+Entity* result = three_d_secure_browser_init->vt->create(three_d_secure_browser_init, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
     "expiry", v_str("example_expiry"),  // char*
     "pan", v_str("example_pan"))  // char*
@@ -1297,13 +1340,16 @@ Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NU
 
 ### Operations
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NULL);
-voxgig_value* result = three_d_secure_status->vt->load(three_d_secure_status, cmap(2, "account_id", v_str("account_id"), "resource_id", v_str("resource_id")), NULL, &err);
+Entity* result = three_d_secure_status->vt->load(three_d_secure_status, cmap(2, "account_id", v_str("account_id"), "resource_id", v_str("resource_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
 ### Common Methods
@@ -1373,22 +1419,25 @@ Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
 
 ### Operations
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
-voxgig_value* result = transaction_detail->vt->load(transaction_detail, cmap(2, "account_id", v_str("account_id"), "transaction_id", v_str("transaction_id")), NULL, &err);
+Entity* result = transaction_detail->vt->load(transaction_detail, cmap(2, "account_id", v_str("account_id"), "transaction_id", v_str("transaction_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data.
+Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
-voxgig_value* result = transaction_detail->vt->update(transaction_detail, cmap(2, "account_id", v_str("account_id"), "transaction_id", v_str("transaction_id")), NULL, &err);
+Entity* result = transaction_detail->vt->update(transaction_detail, cmap(2, "account_id", v_str("account_id"), "transaction_id", v_str("transaction_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -1428,56 +1477,62 @@ Entity* webhook = bluefinpayconex_webhook(client, NULL);
 
 ### Operations
 
-#### `vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Create a new entity with the given data. Returns the created entity data and sets `*err` on failure.
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-voxgig_value* result = webhook->vt->create(webhook, cmap(3,
+Entity* result = webhook->vt->create(webhook, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
     "event", v_str("example_event"),  // char*
     "url", v_str("example_url"))  // char*
 , NULL, &err);
 ```
 
-#### `vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a List.
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-voxgig_value* results = webhook->vt->list(webhook, NULL, NULL, &err);
-for (size_t i = 0; i < (size_t)voxgig_size(results); i++) {
-    printf("%s\n", voxgig_to_json(voxgig_getelem(results, v_int(i), NULL)));
+Entity** results = webhook->vt->list(webhook, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
-#### `vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity data and sets `*err` on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-voxgig_value* result = webhook->vt->load(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = webhook->vt->load(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Remove the entity matching the given criteria. Sets `*err` on failure.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-voxgig_value* result = webhook->vt->remove(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = webhook->vt->remove(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
-#### `vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data.
+Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-voxgig_value* result = webhook->vt->update(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* result = webhook->vt->update(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -1921,6 +1976,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

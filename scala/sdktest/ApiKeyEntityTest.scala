@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object ApiKeyEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("api_key.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.apiKey(null)
       rep.check("api_key.instance", ent != null, "expected non-null api_key entity")
+    }
+
+    rep.scope("api_key.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.apiKey(null).list(om("account_id" -> I(1)), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("api_key.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("api_key.basic") {
@@ -68,6 +88,7 @@ object ApiKeyEntityTest {
       // LOAD
       val apiKeyRef01MatchDt0 = new LinkedHashMap[String, Object]()
       apiKeyRef01MatchDt0.put("id", apiKeyRef01Data.get("id"))
+      apiKeyRef01MatchDt0.put("account_id", Option(idmap.get("account_id")).getOrElse(idmap.get("account01")))
       val apiKeyRef01DataDt0Loaded = apiKeyRef01Ent.load(apiKeyRef01MatchDt0, null)
       val apiKeyRef01DataDt0LoadResult = Helpers.toMapAny(apiKeyRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("api_key.load.map", apiKeyRef01DataDt0LoadResult != null, "expected load result to be a map")
@@ -76,6 +97,7 @@ object ApiKeyEntityTest {
       // REMOVE
       val apiKeyRef01MatchRm0 = new LinkedHashMap[String, Object]()
       apiKeyRef01MatchRm0.put("id", apiKeyRef01Data.get("id"))
+      apiKeyRef01MatchRm0.put("account_id", Option(idmap.get("account_id")).getOrElse(idmap.get("account01")))
       apiKeyRef01Ent.remove(apiKeyRef01MatchRm0, null)
 
       // LIST

@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object ApplePayMerchantDetailEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("apple_pay_merchant_detail.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.applePayMerchantDetail(null)
       rep.check("apple_pay_merchant_detail.instance", ent != null, "expected non-null apple_pay_merchant_detail entity")
+    }
+
+    rep.scope("apple_pay_merchant_detail.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.applePayMerchantDetail(null).list(om("account_id" -> "x"), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("apple_pay_merchant_detail.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("apple_pay_merchant_detail.basic") {

@@ -84,6 +84,9 @@ public record AccountUpdaterScheduleWithResultCreateData
 
 public record AccountUpdaterSubscriptionWithResult
 {
+    public List<object?>? account_updater_pan_updates { get; init; }
+    public List<object?>? account_updater_shieldconex_updates { get; init; }
+    public List<object?>? account_updater_token_updates { get; init; }
     public string? createdAt { get; init; }
     public bool? enabled { get; init; }
     public string? id { get; init; }
@@ -105,6 +108,9 @@ public record AccountUpdaterSubscriptionWithResultCreateData
 {
     public string account_id { get; init; }
     public string subscription_id { get; init; }
+    public List<object?>? account_updater_pan_updates { get; init; }
+    public List<object?>? account_updater_shieldconex_updates { get; init; }
+    public List<object?>? account_updater_token_updates { get; init; }
     public string? createdAt { get; init; }
     public bool? enabled { get; init; }
     public string? id { get; init; }
@@ -120,6 +126,9 @@ public record AccountUpdaterSubscriptionWithResultUpdateData
 {
     public string account_id { get; init; }
     public string subscription_id { get; init; }
+    public List<object?>? account_updater_pan_updates { get; init; }
+    public List<object?>? account_updater_shieldconex_updates { get; init; }
+    public List<object?>? account_updater_token_updates { get; init; }
     public string? createdAt { get; init; }
     public bool? enabled { get; init; }
     public string? id { get; init; }
@@ -469,15 +478,15 @@ public record ThreeDSecureAuth
 {
     public Dictionary<string, object?> browser { get; init; }
     public Dictionary<string, object?> card { get; init; }
+    public Dictionary<string, object?>? challenge { get; init; }
     public Dictionary<string, object?>? customer { get; init; }
-    public object? form { get; init; }
     public Dictionary<string, object?> purchase { get; init; }
-    public string? responseCode { get; init; }
-    public string? responseMessage { get; init; }
+    public string? serverTransactionID { get; init; }
     public Dictionary<string, object?> shipping { get; init; }
+    public string? status { get; init; }
     public string? threeDSecureChallengeIndicator { get; init; }
+    public string? threeDSecureId { get; init; }
     public Dictionary<string, object?>? trace { get; init; }
-    public string? transactionID { get; init; }
 }
 
 public record ThreeDSecureAuthCreateData
@@ -486,15 +495,15 @@ public record ThreeDSecureAuthCreateData
     public string resource_id { get; init; }
     public Dictionary<string, object?> browser { get; init; }
     public Dictionary<string, object?> card { get; init; }
+    public Dictionary<string, object?>? challenge { get; init; }
     public Dictionary<string, object?>? customer { get; init; }
-    public object? form { get; init; }
     public Dictionary<string, object?> purchase { get; init; }
-    public string? responseCode { get; init; }
-    public string? responseMessage { get; init; }
+    public string? serverTransactionID { get; init; }
     public Dictionary<string, object?> shipping { get; init; }
+    public string? status { get; init; }
     public string? threeDSecureChallengeIndicator { get; init; }
+    public string? threeDSecureId { get; init; }
     public Dictionary<string, object?>? trace { get; init; }
-    public string? transactionID { get; init; }
 }
 
 public record ThreeDSecureBrowserInit

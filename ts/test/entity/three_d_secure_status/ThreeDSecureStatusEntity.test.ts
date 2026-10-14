@@ -9,7 +9,7 @@ import { createLiveTransport } from '../../live-runner'
 import { runLiveEntity } from '../../live-entity'
 
 
-import { BluefinPayconexSDK, BaseFeature, stdutil } from '../../..'
+import { BluefinPayconexSDK, BaseFeature, config, stdutil } from '../../..'
 
 import {
   envOverride,
@@ -41,17 +41,29 @@ describe('ThreeDSecureStatusEntity', async () => {
   })
 
 
+  test('validate', async (t) => {
+    if (null == (config as any).feature?.validate) {
+      t.skip('feature not present in this SDK: validate')
+      return
+    }
+    const client = BluefinPayconexSDK.test(undefined, { feature: { validate: { active: true } } })
+    await assert.rejects(client.ThreeDSecureStatus().load({"account_id":1,"resource_id":"x"} as any),
+      (err: any) => 'validate_failed' === err.code)
+  })
+
+
+
   test('basic', async (t) => {
 
     const live = 'TRUE' === process.env.BLUEFIN_PAYCONEX_TEST_LIVE
-    for (const op of ['load']) {
+    for (const op of []) {
       if (!live && maybeSkipControl(t, 'entityOp', 'three_d_secure_status.' + op, live)) return
     }
 
     
     const setup = basicSetup()
     if (setup.live) {
-      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{"error":{"a":true,"h":"Error","n":"error","r":false,"t":"`$OBJECT`","key$":"error","index$":0},"info":{"a":true,"h":"Info","n":"info","r":false,"t":"`$OBJECT`","key$":"info","index$":1},"serverTransactionID":{"a":true,"h":"Server Transaction Id","n":"serverTransactionID","r":false,"sh":"server transaction id","t":"`$STRING`","key$":"serverTransactionID","index$":2},"status":{"a":true,"h":"Status","n":"status","r":false,"sh":"3DS Internal status","t":"`$STRING`","key$":"status","index$":3},"threeDSecure":{"a":true,"h":"Three D Secure","n":"threeDSecure","r":false,"t":"`$OBJECT`","key$":"threeDSecure","index$":4},"threeDSecureId":{"a":true,"h":"Three D Secure Id","n":"threeDSecureId","r":false,"sh":"3DSecure transaction id","t":"`$STRING`","key$":"threeDSecureId","index$":5}},"name":"three_d_secure_status","op":{"load":{"input":"data","name":"load","points":[{"a":true,"co":{"id":"GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status","source":"openapi3","version":2},"g":{"params":[{"a":true,"ex":"120615523104","k":"param","n":"account_id","or":"account_id","r":true,"t":"`$STRING`","index$":0},{"a":true,"ex":"tds_23d0e53de3c64e94887116da65abc8ce","k":"param","n":"resource_id","or":"resource_id","r":true,"t":"`$STRING`","index$":1}]},"k":"http","m":"GET","o":"/api/v4/accounts/{accountId}/3DS/{resourceId}/status","q":{"exist":["account_id","resource_id"]},"r":{"param":{"accountId":"account_id","resourceId":"resource_id"}},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"3DS"},{"var":"resource_id"},{"lit":"status"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0}],"key$":"load"}},"relations":{"ancestors":[]},"key$":"three_d_secure_status","name__orig":"three_d_secure_status","Name":"ThreeDSecureStatus","name_":"three_d_secure_status","name-":"three-d-secure-status","NAME":"THREE_D_SECURE_STATUS","index$":17}, {"active":true,"entity":"three_d_secure_status","key$":"BasicThreeDSecureStatusFlow","kind":"basic","name":"BasicThreeDSecureStatusFlow","param":{},"step":[{"a":true,"d":{},"i":{"ref":"three_d_secure_status_ref01","srcdatavar":"three_d_secure_status_ref01_data","suffix":"_dt0"},"m":{"account_id":"account01","id":"three_d_secure_status01"},"o":"load","s":[],"v":[{"apply":"TextFieldMark","def":{"mark":"Mark01-three_d_secure_status_ref01"}}],"index$":0}]}, 'ThreeDSecureStatus', {"GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status":{"protocol":"http","parameters":[{"name":"accountId","in":"path","required":true,"schema":{"type":"string","example":"120615523104","pattern":"^\\d{12}$"},"index$":0},{"name":"resourceId","in":"path","required":true,"schema":{"type":"string","example":"tds_23d0e53de3c64e94887116da65abc8ce","pattern":"^tds_[0-9a-fA-F]{32}$"},"index$":1}]}})
+      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{"error":{"a":true,"h":"Error","n":"error","r":false,"t":"`$OBJECT`","key$":"error","index$":0},"info":{"a":true,"h":"Info","n":"info","r":false,"t":"`$OBJECT`","key$":"info","index$":1},"serverTransactionID":{"a":true,"h":"Server Transaction Id","n":"serverTransactionID","r":false,"sh":"server transaction id","t":"`$STRING`","key$":"serverTransactionID","index$":2},"status":{"a":true,"h":"Status","n":"status","r":false,"sh":"3DS Internal status","t":"`$STRING`","key$":"status","index$":3},"threeDSecure":{"a":true,"h":"Three D Secure","n":"threeDSecure","r":false,"t":"`$OBJECT`","key$":"threeDSecure","index$":4},"threeDSecureId":{"a":true,"h":"Three D Secure Id","n":"threeDSecureId","r":false,"sh":"3DSecure transaction id","t":"`$STRING`","key$":"threeDSecureId","index$":5}},"name":"three_d_secure_status","op":{"load":{"input":"data","name":"load","points":[{"a":true,"co":{"id":"GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status","source":"openapi3","version":2},"g":{"params":[{"a":true,"ex":"120615523104","k":"param","n":"account_id","or":"accountId","r":true,"t":"`$STRING`","index$":0},{"a":true,"ex":"tds_23d0e53de3c64e94887116da65abc8ce","k":"param","n":"resource_id","or":"resourceId","r":true,"t":"`$STRING`","index$":1}]},"k":"http","m":"GET","o":"/api/v4/accounts/{accountId}/3DS/{resourceId}/status","q":{"exist":["account_id","resource_id"]},"r":{"param":{"accountId":"account_id","resourceId":"resource_id"}},"rs":{"kind":"json","media":"application/json"},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"3DS"},{"var":"resource_id"},{"lit":"status"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0}],"key$":"load"}},"relations":{"ancestors":[]},"key$":"three_d_secure_status","name__orig":"three_d_secure_status","Name":"ThreeDSecureStatus","name_":"three_d_secure_status","name-":"three-d-secure-status","NAME":"THREE_D_SECURE_STATUS","index$":17}, {"active":true,"entity":"three_d_secure_status","key$":"BasicThreeDSecureStatusFlow","kind":"basic","name":"BasicThreeDSecureStatusFlow","param":{},"step":[{"a":false,"d":{},"i":{"ref":"three_d_secure_status_ref01","srcdatavar":"three_d_secure_status_ref01_data","suffix":"_dt0"},"m":{"account_id":"account01","id":"three_d_secure_status01"},"o":"load","s":[],"v":[{"apply":"TextFieldMark","def":{"mark":"Mark01-three_d_secure_status_ref01"}}],"unreachable":true}]}, 'ThreeDSecureStatus', {"GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status":{"protocol":"http","parameters":[{"name":"accountId","in":"path","required":true,"schema":{"type":"string","example":"120615523104","pattern":"^\\d{12}$"},"index$":0},{"name":"resourceId","in":"path","required":true,"schema":{"type":"string","example":"tds_23d0e53de3c64e94887116da65abc8ce","pattern":"^tds_[0-9a-fA-F]{32}$"},"index$":1}]}}, { strict: LIVE_STRICT, t })
     }
     const client = setup.client
     const struct = setup.struct
@@ -61,15 +73,16 @@ describe('ThreeDSecureStatusEntity', async () => {
 
     let three_d_secure_status_ref01_data = Object.values(setup.data.existing.three_d_secure_status)[0] as any
 
-    // LOAD: skipped — no entity id field and load requires path params.
-    // Entity-var is declared here so later flow steps still compile.
-    const three_d_secure_status_ref01_ent = client.ThreeDSecureStatus()
-
-
   })
 })
 
 
+
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true
 
 function basicSetup(extra?: any) {
   // TODO: fix test def options
@@ -94,7 +107,7 @@ function basicSetup(extra?: any) {
   const transform = struct.transform
 
   let idmap = transform(
-    ['three_d_secure_status01','three_d_secure_status02','three_d_secure_status03','account01'],
+    ['three_d_secure_status01','three_d_secure_status02','three_d_secure_status03'],
     {
       '`$PACK`': ['', {
         '`$KEY`': '`$COPY`',

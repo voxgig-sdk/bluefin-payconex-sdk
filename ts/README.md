@@ -15,9 +15,13 @@ predictable and low-friction for both humans and AI agents.
 
 ## Install
 This package is not yet published to npm. Install it from the GitHub
-release tag (`ts/vX.Y.Z`):
+release tag (`ts/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)), or from a
+clone, which carries the compiled `dist/`:
 
-- Releases: [https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)
+```bash
+git clone https://github.com/voxgig-sdk/bluefin-payconex-sdk
+npm install ./bluefin-payconex-sdk/ts
+```
 
 
 ## Tutorial: your first API call
@@ -39,7 +43,7 @@ const client = new BluefinPayconexSDK({
 ### 3. Load an iframeinstance
 
 IFrameInstance is nested under account, so provide the `account_id`.
-`load()` returns the entity directly and throws on failure:
+`load()` returns the entity and throws on failure; `.data()` reads its record:
 
 ```ts
 try {
@@ -48,7 +52,7 @@ try {
     payment_iframe_id: 'example_payment_iframe_id',
     id: 'example_id',
   })
-  console.log(iframeinstance)
+  console.log(iframeinstance.data())
 } catch (err) {
   console.error('load failed:', err)
 }
@@ -72,14 +76,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -88,8 +93,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -107,9 +112,6 @@ const result = await client.direct({
   params: { id: 'example' },
 })
 
-if (result instanceof Error) {
-  throw result
-}
 if (result.ok) {
   console.log(result.status)  // 200
   console.log(result.data)    // response body
@@ -139,9 +141,8 @@ Create a mock client for unit testing — no server required:
 const client = BluefinPayconexSDK.test()
 
 const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: 'example_account_id', resource_id: 'example_resource_id' })
-// threedsecurestatus is the entity, populated with mock response data
-// — call threedsecurestatus.data() for the record itself
-console.log(threedsecurestatus)
+// threedsecurestatus is the ThreeDSecureStatus entity; .data() reads its mock record
+console.log(threedsecurestatus.data())
 ```
 
 You can also use the instance method:
@@ -283,11 +284,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `load(reqmatch?, ctrl?): Promise<Entity>` | Load a single entity by match criteria. |
-| `list` | `list(reqmatch?, ctrl?): Promise<Entity[]>` | List entities matching the criteria. |
-| `create` | `create(reqdata?, ctrl?): Promise<Entity>` | Create a new entity. |
-| `update` | `update(reqdata?, ctrl?): Promise<Entity>` | Update an existing entity. |
-| `remove` | `remove(reqmatch?, ctrl?): Promise<void>` | Remove an entity. |
+| `load` | `load(reqmatch?, ctrl?): Promise<Entity>` | Load a single entity by match criteria, and return it. |
+| `list` | `list(reqmatch?, ctrl?): Promise<Entity[]>` | List entities matching the criteria, one per record. |
+| `create` | `create(reqdata?, ctrl?): Promise<Entity>` | Create a new entity, and return it. |
+| `update` | `update(reqdata?, ctrl?): Promise<Entity>` | Update an existing entity, and return it. |
+| `remove` | `remove(reqmatch?, ctrl?): Promise<Entity>` | Remove an entity, and return it marked as deleted. |
 | `data` | `data(data?: Partial<Entity>): Entity` | Get or set entity data. |
 | `match` | `match(match?: Partial<Entity>): Partial<Entity>` | Get or set entity match criteria. |
 | `make` | `make(): Entity` | Create a new instance with the same options. |
@@ -296,13 +297,13 @@ All entities share the same interface.
 
 #### Return values
 
-Entity operations resolve to the entity data directly — there is no
-result envelope:
+Entity operations resolve to the entity itself — there is no result
+envelope, and an entity's `data()` reads its record:
 
 - `load`, `create` and `update` resolve to a single entity object.
 - `list` resolves to an **array** of entity objects (iterate it directly;
   there is no `.data` and no `.ok`).
-- `remove` resolves to `void`.
+- `remove` resolves to the entity, marked as deleted.
 
 On a failed request these methods **throw**, so wrap calls in
 `try`/`catch` to handle errors. Only `direct()` returns the result
@@ -387,6 +388,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -580,15 +584,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: create.
 
@@ -778,6 +782,9 @@ Create an instance: `const account_updater_subscription_with_result = client.Acc
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `any[]` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `any[]` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `any[]` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `boolean` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -1208,15 +1215,15 @@ Create an instance: `const three_d_secure_auth = client.ThreeDSecureAuth()`
 | --- | --- | --- |
 | `browser` | `Record<string, any>` |  |
 | `card` | `Record<string, any>` |  |
+| `challenge` | `Record<string, any>` |  |
 | `customer` | `Record<string, any>` |  |
-| `form` | `any` |  |
 | `purchase` | `Record<string, any>` |  |
-| `responseCode` | `string` | Response code |
-| `responseMessage` | `string` | Response Message |
+| `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `Record<string, any>` |  |
+| `status` | `string` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` |  |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 | `trace` | `Record<string, any>` |  |
-| `transactionID` | `string` | 3D Secure Id |
 
 #### Example: Create
 

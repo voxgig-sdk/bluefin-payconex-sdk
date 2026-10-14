@@ -240,7 +240,6 @@ guide: {
       rename: param: "accountId": *"account_id"
       rename: param: "resourceId": *"resource_id"
       op: create: method: *POST
-      op: create: transform: res: *("`body.challenge`")|top
       op: create: transform: req: "browser": *("`reqdata.browser`")|top
       op: create: transform: req: "card": *("`reqdata.card`")|top
       op: create: transform: req: "customer": *("`reqdata.customer`")|top

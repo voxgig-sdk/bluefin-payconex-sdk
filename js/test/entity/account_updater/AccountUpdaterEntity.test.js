@@ -38,12 +38,24 @@ describe('AccountUpdaterEntity', async () => {
   })
 
 
+  test('validate', async (t) => {
+    if (null == config.feature?.validate) {
+      t.skip('feature not present in this SDK: validate')
+      return
+    }
+    const client = BluefinPayconexSDK.test(undefined, { feature: { validate: { active: true } } })
+    await assert.rejects(client.AccountUpdater().remove({"account_id":1,"subscription_id":"x"}),
+      (err) => 'validate_failed' === err.code)
+  })
+
+
+
   test('basic', async (t) => {
 
     
     const setup = basicSetup()
     if (setup.live) {
-      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{},"name":"account_updater","op":{"remove":{"input":"data","name":"remove","points":[{"a":true,"co":{"id":"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}","source":"openapi3","version":2},"g":{"params":[{"a":true,"ex":120615523104,"k":"param","n":"account_id","or":"account","r":true,"t":"`$STRING`","index$":0},{"a":true,"ex":120615523104,"k":"param","n":"record_id","or":"record_id","r":true,"t":"`$STRING`","index$":1},{"a":true,"ex":120615523104,"k":"param","n":"subscription_id","or":"subscription_id","r":true,"t":"`$STRING`","index$":2}]},"k":"http","m":"DELETE","o":"/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}","q":{"exist":["account_id","record_id","subscription_id"]},"r":{"param":{"account":"account_id","recordId":"record_id","subscriptionId":"subscription_id"}},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"account-updater"},{"lit":"subscriptions"},{"var":"subscription_id"},{"lit":"records"},{"var":"record_id"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0},{"a":true,"co":{"id":"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}","source":"openapi3","version":2},"g":{"params":[{"a":true,"ex":120615523104,"k":"param","n":"account_id","or":"account","r":true,"t":"`$STRING`","index$":0},{"a":true,"ex":120615523104,"k":"param","n":"subscription_id","or":"subscription_id","r":true,"t":"`$STRING`","index$":1}]},"k":"http","m":"DELETE","o":"/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}","q":{"exist":["account_id","subscription_id"]},"r":{"param":{"account":"account_id","subscriptionId":"subscription_id"}},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"account-updater"},{"lit":"subscriptions"},{"var":"subscription_id"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":1}],"key$":"remove"}},"relations":{"ancestors":[]},"key$":"account_updater","name__orig":"account_updater","Name":"AccountUpdater","name_":"account_updater","name-":"account-updater","NAME":"ACCOUNT_UPDATER","index$":0}, {"active":true,"entity":"account_updater","key$":"BasicAccountUpdaterFlow","kind":"basic","name":"BasicAccountUpdaterFlow","param":{},"step":[]}, 'AccountUpdater', {"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}":{"protocol":"http","parameters":[{"name":"account","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^\\d{12}$"},"index$":0},{"name":"subscriptionId","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^css_[\\dA-Za-z]{32}$"},"index$":1},{"name":"recordId","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^cssr_[\\dA-Za-z]{32}$"},"index$":2}]},"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}":{"protocol":"http","parameters":[{"name":"account","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^\\d{12}$"},"index$":0},{"name":"subscriptionId","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^css_[\\dA-Za-z]{32}$"},"index$":1}]}})
+      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{},"name":"account_updater","op":{"remove":{"input":"data","name":"remove","points":[{"a":true,"co":{"id":"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}","source":"openapi3","version":2},"g":{"params":[{"a":true,"ex":120615523104,"k":"param","n":"account_id","or":"account","r":true,"t":"`$STRING`","index$":0},{"a":true,"ex":120615523104,"k":"param","n":"record_id","or":"recordId","r":true,"t":"`$STRING`","index$":1},{"a":true,"ex":120615523104,"k":"param","n":"subscription_id","or":"subscriptionId","r":true,"t":"`$STRING`","index$":2}]},"k":"http","m":"DELETE","o":"/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}","q":{"exist":["account_id","record_id","subscription_id"]},"r":{"param":{"account":"account_id","recordId":"record_id","subscriptionId":"subscription_id"}},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"account-updater"},{"lit":"subscriptions"},{"var":"subscription_id"},{"lit":"records"},{"var":"record_id"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0},{"a":true,"co":{"id":"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}","source":"openapi3","version":2},"g":{"params":[{"a":true,"ex":120615523104,"k":"param","n":"account_id","or":"account","r":true,"t":"`$STRING`","index$":0},{"a":true,"ex":120615523104,"k":"param","n":"subscription_id","or":"subscriptionId","r":true,"t":"`$STRING`","index$":1}]},"k":"http","m":"DELETE","o":"/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}","q":{"exist":["account_id","subscription_id"]},"r":{"param":{"account":"account_id","subscriptionId":"subscription_id"}},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"account-updater"},{"lit":"subscriptions"},{"var":"subscription_id"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":1}],"key$":"remove"}},"relations":{"ancestors":[]},"key$":"account_updater","name__orig":"account_updater","Name":"AccountUpdater","name_":"account_updater","name-":"account-updater","NAME":"ACCOUNT_UPDATER","index$":0}, {"active":true,"entity":"account_updater","key$":"BasicAccountUpdaterFlow","kind":"basic","name":"BasicAccountUpdaterFlow","param":{},"step":[]}, 'AccountUpdater', {"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}":{"protocol":"http","parameters":[{"name":"account","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^\\d{12}$"},"index$":0},{"name":"subscriptionId","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^css_[\\dA-Za-z]{32}$"},"index$":1},{"name":"recordId","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^cssr_[\\dA-Za-z]{32}$"},"index$":2}]},"DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}":{"protocol":"http","parameters":[{"name":"account","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^\\d{12}$"},"index$":0},{"name":"subscriptionId","in":"path","required":true,"schema":{"type":"string","example":120615523104,"pattern":"^css_[\\dA-Za-z]{32}$"},"index$":1}]}}, { strict: LIVE_STRICT, t })
     }
     const client = setup.client
     const struct = setup.struct
@@ -57,6 +69,12 @@ describe('AccountUpdaterEntity', async () => {
 })
 
 
+
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true
 
 function basicSetup(extra) {
   // TODO: fix test def options

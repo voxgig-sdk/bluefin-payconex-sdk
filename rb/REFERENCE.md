@@ -170,7 +170,7 @@ account_updater = client.AccountUpdater
 
 #### `remove(reqmatch, ctrl = nil) -> result`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```ruby
 result = client.AccountUpdater.remove({ "account_id" => "account_id", "subscription_id" => "subscription_id" })
@@ -226,7 +226,7 @@ account_updater_schedule = client.AccountUpdaterSchedule
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.AccountUpdaterSchedule.create({
@@ -312,7 +312,7 @@ account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.AccountUpdaterScheduleWithResult.create({
@@ -330,10 +330,11 @@ result = client.AccountUpdaterScheduleWithResult.create({
 
 #### `list(reqmatch = nil, ctrl = nil) -> Array`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array. Raises on error.
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record; `data_get` reads each record. Raises on error.
 
 ```ruby
-results = client.AccountUpdaterScheduleWithResult.list
+results = client.AccountUpdaterScheduleWithResult.list({ "account_id" => "example", "schedule_id" => "example" })
+results.each { |item| puts item.data_get }
 ```
 
 ### Common Methods
@@ -376,6 +377,9 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `Array` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `Array` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `Array` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `Boolean` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -390,7 +394,7 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.AccountUpdaterSubscriptionWithResult.create({
@@ -401,7 +405,7 @@ result = client.AccountUpdaterSubscriptionWithResult.create({
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.AccountUpdaterSubscriptionWithResult.load({ "account_id" => "account_id", "subscription_id" => "subscription_id" })
@@ -409,7 +413,7 @@ result = client.AccountUpdaterSubscriptionWithResult.load({ "account_id" => "acc
 
 #### `update(reqdata, ctrl = nil) -> result`
 
-Update an existing entity. The data must include the entity `id`. Raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```ruby
 result = client.AccountUpdaterSubscriptionWithResult.update({
@@ -475,7 +479,7 @@ account_updater_update = client.AccountUpdaterUpdate
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.AccountUpdaterUpdate.load({ "id" => "account_updater_update_id", "account_id" => "account_id" })
@@ -549,7 +553,7 @@ api_key = client.ApiKey
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.ApiKey.create({
@@ -559,15 +563,16 @@ result = client.ApiKey.create({
 
 #### `list(reqmatch = nil, ctrl = nil) -> Array`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array. Raises on error.
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record; `data_get` reads each record. Raises on error.
 
 ```ruby
-results = client.ApiKey.list
+results = client.ApiKey.list({ "account_id" => "example" })
+results.each { |item| puts item.data_get }
 ```
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.ApiKey.load({ "id" => "api_key_id", "account_id" => "account_id" })
@@ -575,7 +580,7 @@ result = client.ApiKey.load({ "id" => "api_key_id", "account_id" => "account_id"
 
 #### `remove(reqmatch, ctrl = nil) -> result`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```ruby
 result = client.ApiKey.remove({ "id" => "api_key_id", "account_id" => "account_id" })
@@ -583,7 +588,7 @@ result = client.ApiKey.remove({ "id" => "api_key_id", "account_id" => "account_i
 
 #### `update(reqdata, ctrl = nil) -> result`
 
-Update an existing entity. The data must include the entity `id`. Raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```ruby
 result = client.ApiKey.update({
@@ -651,7 +656,7 @@ apple_pay_merchant_detail = client.ApplePayMerchantDetail
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.ApplePayMerchantDetail.create({
@@ -664,10 +669,11 @@ result = client.ApplePayMerchantDetail.create({
 
 #### `list(reqmatch = nil, ctrl = nil) -> Array`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array. Raises on error.
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record; `data_get` reads each record. Raises on error.
 
 ```ruby
-results = client.ApplePayMerchantDetail.list
+results = client.ApplePayMerchantDetail.list({ "account_id" => 1 })
+results.each { |item| puts item.data_get }
 ```
 
 ### Common Methods
@@ -727,7 +733,7 @@ apple_pay_session = client.ApplePaySession
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.ApplePaySession.create({
@@ -782,11 +788,21 @@ dynamic_descriptor = client.DynamicDescriptor
 | `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.DynamicDescriptor.create({
@@ -796,15 +812,16 @@ result = client.DynamicDescriptor.create({
 
 #### `list(reqmatch = nil, ctrl = nil) -> Array`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array. Raises on error.
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record; `data_get` reads each record. Raises on error.
 
 ```ruby
-results = client.DynamicDescriptor.list
+results = client.DynamicDescriptor.list({ "account_id" => "example" })
+results.each { |item| puts item.data_get }
 ```
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.DynamicDescriptor.load({ "id" => "dynamic_descriptor_id", "account_id" => "account_id" })
@@ -812,7 +829,7 @@ result = client.DynamicDescriptor.load({ "id" => "dynamic_descriptor_id", "accou
 
 #### `remove(reqmatch, ctrl = nil) -> result`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```ruby
 result = client.DynamicDescriptor.remove({ "id" => "dynamic_descriptor_id", "account_id" => "account_id" })
@@ -820,7 +837,7 @@ result = client.DynamicDescriptor.remove({ "id" => "dynamic_descriptor_id", "acc
 
 #### `update(reqdata, ctrl = nil) -> result`
 
-Update an existing entity. The data must include the entity `id`. Raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```ruby
 result = client.DynamicDescriptor.update({
@@ -884,7 +901,7 @@ i_frame_create_instance = client.IFrameCreateInstance
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.IFrameCreateInstance.create({
@@ -940,7 +957,7 @@ i_frame_instance = client.IFrameInstance
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.IFrameInstance.load({ "id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id" })
@@ -1016,7 +1033,7 @@ iframe = client.Iframe
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.Iframe.create({
@@ -1029,15 +1046,16 @@ result = client.Iframe.create({
 
 #### `list(reqmatch = nil, ctrl = nil) -> Array`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array. Raises on error.
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record; `data_get` reads each record. Raises on error.
 
 ```ruby
-results = client.Iframe.list
+results = client.Iframe.list({ "account_id" => "example" })
+results.each { |item| puts item.data_get }
 ```
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.Iframe.load({ "account_id" => "account_id", "iframe_id" => "iframe_id" })
@@ -1045,7 +1063,7 @@ result = client.Iframe.load({ "account_id" => "account_id", "iframe_id" => "ifra
 
 #### `update(reqdata, ctrl = nil) -> result`
 
-Update an existing entity. The data must include the entity `id`. Raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```ruby
 result = client.Iframe.update({
@@ -1107,7 +1125,7 @@ init = client.Init
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.Init.create({
@@ -1166,10 +1184,11 @@ list_api_key_scopes_entry = client.ListApiKeyScopesEntry
 
 #### `list(reqmatch = nil, ctrl = nil) -> Array`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array. Raises on error.
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record; `data_get` reads each record. Raises on error.
 
 ```ruby
 results = client.ListApiKeyScopesEntry.list
+results.each { |item| puts item.data_get }
 ```
 
 ### Common Methods
@@ -1218,10 +1237,10 @@ payment_iframe = client.PaymentIframe
 
 #### `remove(reqmatch, ctrl = nil) -> result`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```ruby
-result = client.PaymentIframe.remove({ "account_id" => "account_id", "id" => "id" })
+result = client.PaymentIframe.remove({ "id" => "payment_iframe_id", "account_id" => "account_id" })
 ```
 
 ### Common Methods
@@ -1266,21 +1285,21 @@ three_d_secure_auth = client.ThreeDSecureAuth
 | --- | --- | --- | --- |
 | `browser` | `Hash` | Yes |  |
 | `card` | `Hash` | Yes |  |
+| `challenge` | `Hash` | No |  |
 | `customer` | `Hash` | No |  |
-| `form` | `Object` | No |  |
 | `purchase` | `Hash` | Yes |  |
-| `responseCode` | `String` | No | Response code |
-| `responseMessage` | `String` | No | Response Message |
+| `serverTransactionID` | `String` | No | server transaction id |
 | `shipping` | `Hash` | Yes |  |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 | `trace` | `Hash` | No |  |
-| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.ThreeDSecureAuth.create({
@@ -1348,7 +1367,7 @@ three_d_secure_browser_init = client.ThreeDSecureBrowserInit
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.ThreeDSecureBrowserInit.create({
@@ -1409,7 +1428,7 @@ three_d_secure_status = client.ThreeDSecureStatus
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.ThreeDSecureStatus.load({ "account_id" => "account_id", "resource_id" => "resource_id" })
@@ -1493,7 +1512,7 @@ transaction_detail = client.TransactionDetail
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.TransactionDetail.load({ "account_id" => "account_id", "transaction_id" => "transaction_id" })
@@ -1501,7 +1520,7 @@ result = client.TransactionDetail.load({ "account_id" => "account_id", "transact
 
 #### `update(reqdata, ctrl = nil) -> result`
 
-Update an existing entity. The data must include the entity `id`. Raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```ruby
 result = client.TransactionDetail.update({
@@ -1559,7 +1578,7 @@ webhook = client.Webhook
 
 #### `create(reqdata, ctrl = nil) -> result`
 
-Create a new entity with the given data. Raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```ruby
 result = client.Webhook.create({
@@ -1571,15 +1590,16 @@ result = client.Webhook.create({
 
 #### `list(reqmatch = nil, ctrl = nil) -> Array`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array. Raises on error.
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record; `data_get` reads each record. Raises on error.
 
 ```ruby
-results = client.Webhook.list
+results = client.Webhook.list({ "account_id" => "example" })
+results.each { |item| puts item.data_get }
 ```
 
 #### `load(reqmatch, ctrl = nil) -> result`
 
-Load a single entity matching the given criteria. Raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and raises on error.
 
 ```ruby
 result = client.Webhook.load({ "id" => "webhook_id", "account_id" => "account_id" })
@@ -1587,7 +1607,7 @@ result = client.Webhook.load({ "id" => "webhook_id", "account_id" => "account_id
 
 #### `remove(reqmatch, ctrl = nil) -> result`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```ruby
 result = client.Webhook.remove({ "id" => "webhook_id", "account_id" => "account_id" })
@@ -1595,7 +1615,7 @@ result = client.Webhook.remove({ "id" => "webhook_id", "account_id" => "account_
 
 #### `update(reqdata, ctrl = nil) -> result`
 
-Update an existing entity. The data must include the entity `id`. Raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```ruby
 result = client.Webhook.update({
@@ -2056,6 +2076,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

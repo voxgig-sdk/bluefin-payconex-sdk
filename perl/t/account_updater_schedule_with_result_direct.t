@@ -11,6 +11,18 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
+sub live_ok {
+  my ($result) = @_;
+  my $status = BluefinPayconexHelpers::to_int($result->{status});
+  return !defined $result->{err} && $result->{ok} && $status >= 200 && $status < 300;
+}
+
 DIRECT_LIST: {
   my $setup = account_updater_schedule_with_result_direct_setup([
     { 'id' => 'direct01' },
@@ -24,29 +36,17 @@ DIRECT_LIST: {
     last DIRECT_LIST;
   }
   if ($setup->{live}) {
-    for my $_live_key ('account01', 'schedule01') {
-      if (!defined $setup->{idmap}{$_live_key}) {
-        note("live test needs $_live_key via *_ENTID env var (synthetic IDs only)");
-        pass('direct-list-account_updater_schedule_with_result: skipped');
-        last DIRECT_LIST;
-      }
+    my @missing = grep { !defined $setup->{idmap}{$_} } ('account01', 'schedule01');
+    if (@missing) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-account_updater_schedule_with_result', 'Live test blocked: needs ' . join(', ', @missing) . ' via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID');
+      last DIRECT_LIST;
     }
   }
   my $client = $setup->{client};
 
   my $params = {};
-  if ($setup->{live}) {
-    $params->{'account_id'} = $setup->{idmap}{'account01'};
-  }
-  else {
-    $params->{'account_id'} = 'direct01';
-  }
-  if ($setup->{live}) {
-    $params->{'schedule_id'} = $setup->{idmap}{'schedule01'};
-  }
-  else {
-    $params->{'schedule_id'} = 'direct01';
-  }
+  $params->{'account_id'} = $setup->{live} ? $setup->{idmap}{'account01'} : 'direct01';
+  $params->{'schedule_id'} = $setup->{live} ? $setup->{idmap}{'schedule01'} : 'direct02';
 
   my $result = $client->direct({
     'path' => 'api/v4/accounts/{account_id}/account-updater/schedules/{schedule_id}/results',
@@ -54,23 +54,12 @@ DIRECT_LIST: {
     'params' => $params,
   });
   if ($setup->{live}) {
-    # Live mode is lenient: synthetic IDs frequently 4xx and the list-
-    # response shape varies wildly across public APIs. Skip rather than
-    # fail when the call doesn't return a usable list.
-    if (defined $result->{err}) {
-      note("list call failed (likely synthetic IDs against live API): $result->{err}");
-      pass('direct-list-account_updater_schedule_with_result: skipped (live)');
+    if (!live_ok($result)) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-account_updater_schedule_with_result', 'Live list failed: ' . BluefinPayconexTestRunner::live_describe($result));
       last DIRECT_LIST;
     }
-    unless ($result->{ok}) {
-      note('list call not ok (likely synthetic IDs against live API)');
-      pass('direct-list-account_updater_schedule_with_result: skipped (live)');
-      last DIRECT_LIST;
-    }
-    my $status = BluefinPayconexHelpers::to_int($result->{status});
-    if ($status < 200 || $status >= 300) {
-      note("expected 2xx status, got $status");
-      pass('direct-list-account_updater_schedule_with_result: skipped (live)');
+    if (!defined BluefinPayconexTestRunner::live_list($result->{data})) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-account_updater_schedule_with_result', 'Live list returned no list: ' . BluefinPayconexTestRunner::live_describe($result));
       last DIRECT_LIST;
     }
     pass('direct-list-account_updater_schedule_with_result: live ok');
@@ -108,11 +97,12 @@ sub account_updater_schedule_with_result_direct_setup {
       %{ BluefinPayconexTestRunner::live_client_options() },
       'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
     });
+    my $idmap = $env->{'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID'};
     return {
       'client' => $client,
       'calls' => $calls,
       'live' => 1,
-      'idmap' => {},
+      'idmap' => ref $idmap eq 'HASH' ? $idmap : {},
     };
   }
 

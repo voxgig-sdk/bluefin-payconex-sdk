@@ -46,15 +46,11 @@ static IframeSetup iframe_basic_setup(const Value& extra) {
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
-  if (getp(idmap_resolved, "account_id").is_undef()) {
-    setp(idmap_resolved, "account_id", getp(idmap_resolved, "account01"));
-  }
-
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
 
   IframeSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -70,32 +66,31 @@ static void iframe_entity_instance() {
 }
 
 
-static void iframe_entity_stream() {
-  // stream() runs the list op through the full pipeline and returns the
-  // result items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  Value seed = vmap({{"entity", vmap({{"iframe", vmap({
-      {"strm01", vmap({{"id", Value("strm01")}})},
-      {"strm02", vmap({{"id", Value("strm02")}})}})}})}});
-  Value sdkopts = vmap({{"feature",
-      vmap({{"streaming", vmap({{"active", Value(true)}})}})}});
+static bool iframe_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
 
-  auto strsdk = BluefinPayconexSDK::testSDK(seed, sdkopts);
-  auto se = strsdk->iframe();
-  std::vector<Value> items = se->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)items.size(), 2, "stream yields both seeded items");
-
-  auto plainsdk = BluefinPayconexSDK::testSDK(seed, Value::undef());
-  auto pe = plainsdk->iframe();
-  std::vector<Value> pitems = pe->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)pitems.size(), 2, "fallback stream yields both items");
+static void iframe_entity_validate() {
+  if (!iframe_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->iframe()->list(vmap({{"account_id", Value(1)}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
 static void iframe_entity_basic() {
   auto setup = iframe_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
-  for (const std::string& op : std::vector<std::string>{"create", "list", "update", "load"}) {
+  for (const std::string& op : std::vector<std::string>{"create", "list"}) {
     auto sk = is_control_skipped("entityOp", std::string("iframe.") + op, mode);
     if (sk.first) { std::cerr << "skip: " << (sk.second.empty()? "sdk-test-control.json" : sk.second) << "\n"; return; }
   }
@@ -126,31 +121,11 @@ static void iframe_entity_basic() {
     ASSERT_TRUE(!found.empty(), "expected to find created entity in list");
   }
 
-  // UPDATE
-  Value iframe_ref01_data_up0_up = vmap();
-  setp(iframe_ref01_data_up0_up, "id", getp(iframe_ref01_data, "id"));
-  setp(iframe_ref01_data_up0_up, "account_id", getp(setup.idmap, "account_id"));
-  std::string iframe_ref01_data_up0_markval = std::string("Mark01-iframe_ref01_") + std::to_string(setup.now);
-  setp(iframe_ref01_data_up0_up, "currency", Value(iframe_ref01_data_up0_markval));
-  Value iframe_ref01_resdata_up0_result = iframe_ref01_ent->update(Struct::clone(iframe_ref01_data_up0_up), Value::undef())->data();
-  Value iframe_ref01_resdata_up0 = Helpers::toMapAny(iframe_ref01_resdata_up0_result);
-  if (!iframe_ref01_resdata_up0.is_map()) iframe_ref01_resdata_up0 = vmap();
-  ASSERT_TRUE(iframe_ref01_resdata_up0.is_map(), "expected update result to be a map");
-  ASSERT_EQ_VAL(getp(iframe_ref01_resdata_up0, "id"), getp(iframe_ref01_data_up0_up, "id"), "expected update result id to match");
-  ASSERT_EQ_VAL(getp(iframe_ref01_resdata_up0, "currency"), Value(iframe_ref01_data_up0_markval), "expected currency to be updated");
-
-  // LOAD
-  Value iframe_ref01_match_dt0 = vmap({{"id", getp(iframe_ref01_data, "id")}});
-  Value iframe_ref01_data_dt0_loaded = iframe_ref01_ent->load(Struct::clone(iframe_ref01_match_dt0), Value::undef())->data();
-  Value iframe_ref01_data_dt0_load_result = Helpers::toMapAny(iframe_ref01_data_dt0_loaded);
-  ASSERT_TRUE(iframe_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
-  ASSERT_EQ_VAL(getp(iframe_ref01_data_dt0_load_result, "id"), getp(iframe_ref01_data, "id"), "expected load result id to match");
-
 }
 
 int main() {
   T_RUN(iframe_entity_instance);
-  T_RUN(iframe_entity_stream);
+  T_RUN(iframe_entity_validate);
   T_RUN(iframe_entity_basic);
   return sdktest::summary("iframe_entity_test");
 }

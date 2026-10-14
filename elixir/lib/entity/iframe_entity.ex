@@ -1,7 +1,7 @@
 # BluefinPayconex SDK Iframe entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.Iframe do
@@ -26,9 +26,10 @@ defmodule BluefinPayconex.Entity.Iframe do
     do: EntityBase.stream(ent, action, args, callopts)
 
   
-  # Returns the iframe entity map (BluefinPayconex.Types.iframe/0) on
-  # success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the iframe entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.iframe/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec load(map(), BluefinPayconex.Types.iframe_load_match() | nil, map() | nil) :: term()
   def load(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -63,9 +64,10 @@ defmodule BluefinPayconex.Entity.Iframe do
 
 
   
-  # Returns a list of iframe entity maps (BluefinPayconex.Types.iframe/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns a list of iframe entities, one per record, whose data_get/1
+  # reads each record (BluefinPayconex.Types.iframe/0), on success; pipeline
+  # errors surface as the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec list(map(), BluefinPayconex.Types.iframe_list_match() | nil, map() | nil) :: term()
   def list(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -98,9 +100,10 @@ defmodule BluefinPayconex.Entity.Iframe do
 
 
   
-  # Returns the created iframe entity map (BluefinPayconex.Types.iframe/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the created iframe entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.iframe/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec create(map(), BluefinPayconex.Types.iframe_create_data() | nil, map() | nil) :: term()
   def create(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -131,9 +134,10 @@ defmodule BluefinPayconex.Entity.Iframe do
 
 
   
-  # Returns the updated iframe entity map (BluefinPayconex.Types.iframe/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the updated iframe entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.iframe/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec update(map(), BluefinPayconex.Types.iframe_update_data() | nil, map() | nil) :: term()
   def update(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -164,6 +168,8 @@ defmodule BluefinPayconex.Entity.Iframe do
   end
 
 
+
+  
 
   
 end

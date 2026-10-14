@@ -55,6 +55,10 @@ main: kit: entity: list_api_key_scopes_entry: {
           }
           m: "GET"
           o: "/api/v4/api-key-scopes"
+          rs: {
+            kind: "json"
+            media: "application/json"
+          }
           s: [
             {
               lit: "api"

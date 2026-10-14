@@ -79,6 +79,9 @@ type AccountUpdaterSubscriptionWithResultLoadMatch struct {
 type AccountUpdaterSubscriptionWithResultCreateData struct {
 	AccountId string `json:"account_id"`
 	SubscriptionId string `json:"subscription_id"`
+	AccountUpdaterPanUpdates *[]any `json:"account_updater_pan_updates,omitempty"`
+	AccountUpdaterShieldconexUpdates *[]any `json:"account_updater_shieldconex_updates,omitempty"`
+	AccountUpdaterTokenUpdates *[]any `json:"account_updater_token_updates,omitempty"`
 	CreatedAt *string `json:"createdAt,omitempty"`
 	Enabled *bool `json:"enabled,omitempty"`
 	Id *string `json:"id,omitempty"`
@@ -94,6 +97,9 @@ type AccountUpdaterSubscriptionWithResultCreateData struct {
 type AccountUpdaterSubscriptionWithResultUpdateData struct {
 	AccountId string `json:"account_id"`
 	SubscriptionId string `json:"subscription_id"`
+	AccountUpdaterPanUpdates *[]any `json:"account_updater_pan_updates,omitempty"`
+	AccountUpdaterShieldconexUpdates *[]any `json:"account_updater_shieldconex_updates,omitempty"`
+	AccountUpdaterTokenUpdates *[]any `json:"account_updater_token_updates,omitempty"`
 	CreatedAt *string `json:"createdAt,omitempty"`
 	Enabled *bool `json:"enabled,omitempty"`
 	Id *string `json:"id,omitempty"`
@@ -375,15 +381,15 @@ type ThreeDSecureAuthCreateData struct {
 	ResourceId string `json:"resource_id"`
 	Browser map[string]any `json:"browser"`
 	Card map[string]any `json:"card"`
+	Challenge *map[string]any `json:"challenge,omitempty"`
 	Customer *map[string]any `json:"customer,omitempty"`
-	Form *any `json:"form,omitempty"`
 	Purchase map[string]any `json:"purchase"`
-	ResponseCode *string `json:"responseCode,omitempty"`
-	ResponseMessage *string `json:"responseMessage,omitempty"`
+	ServerTransactionID *string `json:"serverTransactionID,omitempty"`
 	Shipping map[string]any `json:"shipping"`
+	Status *string `json:"status,omitempty"`
 	ThreeDSecureChallengeIndicator *string `json:"threeDSecureChallengeIndicator,omitempty"`
+	ThreeDSecureId *string `json:"threeDSecureId,omitempty"`
 	Trace *map[string]any `json:"trace,omitempty"`
-	TransactionID *string `json:"transactionID,omitempty"`
 }
 
 // ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.

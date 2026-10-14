@@ -317,8 +317,10 @@ Make a direct HTTP request to any API endpoint.
 | `fetchargs.headers` | `object` | Request headers (merged with defaults). |
 | `fetchargs.body` | `any` | Request body (objects are JSON-serialized). |
 | `fetchargs.ctrl` | `object` | Control options (e.g. `{ explain: true }`). |
+| `fetchargs.ctrl.signal` | `AbortSignal` | Aborts the request in flight: `ok` is then `false` and `err.code` is `request_aborted`. |
 
-**Returns:** `Promise<{ ok, status, headers, data } | Error>`
+**Returns:** `Promise<{ ok, status, headers, data }>`. On a failure
+`ok` is `false` and `err` holds the error.
 
 #### `prepare(fetchargs?: object)`
 
@@ -333,6 +335,15 @@ Alias for `BluefinPayconexSDK.test()`.
 
 **Returns:** `BluefinPayconexSDK` instance in test mode.
 
+#### Cancelling a call
+
+Every entity operation takes an optional `ctrl` object after its match or
+data, and an `AbortSignal` in `ctrl.signal` cancels the request in flight.
+The operation then rejects with an error whose `code` is
+`request_aborted` and whose `cause` is the signal's reason. A request
+whose signal has already aborted is not sent. `stream()` takes the signal
+as `callopts.signal`, and ends when it aborts.
+
 
 ---
 
@@ -346,7 +357,7 @@ const account_updater = client.AccountUpdater()
 
 #### `remove(match: object, ctrl?: object)`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
 
 ```ts
 const result = await client.AccountUpdater().remove({ account_id: 'account_id', subscription_id: 'subscription_id' })
@@ -400,7 +411,7 @@ const account_updater_schedule = client.AccountUpdaterSchedule()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.AccountUpdaterSchedule().create({
@@ -484,7 +495,7 @@ const account_updater_schedule_with_result = client.AccountUpdaterScheduleWithRe
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.AccountUpdaterScheduleWithResult().create({
@@ -502,7 +513,7 @@ const result = await client.AccountUpdaterScheduleWithResult().create({
 
 #### `list(match: object, ctrl?: object)`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
 ```ts
 const results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" })
@@ -546,6 +557,9 @@ const account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `any[]` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `any[]` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `any[]` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `boolean` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -560,7 +574,7 @@ const account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.AccountUpdaterSubscriptionWithResult().create({
@@ -571,7 +585,7 @@ const result = await client.AccountUpdaterSubscriptionWithResult().create({
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.AccountUpdaterSubscriptionWithResult().load({ account_id: 'account_id', subscription_id: 'subscription_id' })
@@ -579,7 +593,7 @@ const result = await client.AccountUpdaterSubscriptionWithResult().load({ accoun
 
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
 ```ts
 const result = await client.AccountUpdaterSubscriptionWithResult().update({
@@ -643,7 +657,7 @@ const account_updater_update = client.AccountUpdaterUpdate()
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.AccountUpdaterUpdate().load({ id: 'account_updater_update_id', account_id: 'account_id' })
@@ -715,7 +729,7 @@ const api_key = client.ApiKey()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.ApiKey().create({
@@ -725,7 +739,7 @@ const result = await client.ApiKey().create({
 
 #### `list(match: object, ctrl?: object)`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
 ```ts
 const results = await client.ApiKey().list({ account_id: "example" })
@@ -733,7 +747,7 @@ const results = await client.ApiKey().list({ account_id: "example" })
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.ApiKey().load({ id: 'api_key_id', account_id: 'account_id' })
@@ -741,7 +755,7 @@ const result = await client.ApiKey().load({ id: 'api_key_id', account_id: 'accou
 
 #### `remove(match: object, ctrl?: object)`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
 
 ```ts
 const result = await client.ApiKey().remove({ id: 'api_key_id', account_id: 'account_id' })
@@ -749,7 +763,7 @@ const result = await client.ApiKey().remove({ id: 'api_key_id', account_id: 'acc
 
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
 ```ts
 const result = await client.ApiKey().update({
@@ -815,7 +829,7 @@ const apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.ApplePayMerchantDetail().create({
@@ -828,7 +842,7 @@ const result = await client.ApplePayMerchantDetail().create({
 
 #### `list(match: object, ctrl?: object)`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
 ```ts
 const results = await client.ApplePayMerchantDetail().list({ account_id: 1 })
@@ -889,7 +903,7 @@ const apple_pay_session = client.ApplePaySession()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.ApplePaySession().create({
@@ -942,11 +956,21 @@ const dynamic_descriptor = client.DynamicDescriptor()
 | `name` | `string` | No | Name of the dynamic descriptor |
 | `state` | `string` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.DynamicDescriptor().create({
@@ -956,7 +980,7 @@ const result = await client.DynamicDescriptor().create({
 
 #### `list(match: object, ctrl?: object)`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
 ```ts
 const results = await client.DynamicDescriptor().list({ account_id: "example" })
@@ -964,7 +988,7 @@ const results = await client.DynamicDescriptor().list({ account_id: "example" })
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.DynamicDescriptor().load({ id: 'dynamic_descriptor_id', account_id: 'account_id' })
@@ -972,7 +996,7 @@ const result = await client.DynamicDescriptor().load({ id: 'dynamic_descriptor_i
 
 #### `remove(match: object, ctrl?: object)`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
 
 ```ts
 const result = await client.DynamicDescriptor().remove({ id: 'dynamic_descriptor_id', account_id: 'account_id' })
@@ -980,7 +1004,7 @@ const result = await client.DynamicDescriptor().remove({ id: 'dynamic_descriptor
 
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
 ```ts
 const result = await client.DynamicDescriptor().update({
@@ -1042,7 +1066,7 @@ const i_frame_create_instance = client.IFrameCreateInstance()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.IFrameCreateInstance().create({
@@ -1096,7 +1120,7 @@ const i_frame_instance = client.IFrameInstance()
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.IFrameInstance().load({ id: 'i_frame_instance_id', account_id: 'account_id', payment_iframe_id: 'payment_iframe_id' })
@@ -1170,7 +1194,7 @@ const iframe = client.Iframe()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.Iframe().create({
@@ -1183,7 +1207,7 @@ const result = await client.Iframe().create({
 
 #### `list(match: object, ctrl?: object)`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
 ```ts
 const results = await client.Iframe().list({ account_id: "example" })
@@ -1191,7 +1215,7 @@ const results = await client.Iframe().list({ account_id: "example" })
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.Iframe().load({ account_id: 'account_id', iframe_id: 'iframe_id' })
@@ -1199,7 +1223,7 @@ const result = await client.Iframe().load({ account_id: 'account_id', iframe_id:
 
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
 ```ts
 const result = await client.Iframe().update({
@@ -1259,7 +1283,7 @@ const init = client.Init()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.Init().create({
@@ -1316,7 +1340,7 @@ const list_api_key_scopes_entry = client.ListApiKeyScopesEntry()
 
 #### `list(match: object, ctrl?: object)`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
 ```ts
 const results = await client.ListApiKeyScopesEntry().list()
@@ -1366,10 +1390,10 @@ const payment_iframe = client.PaymentIframe()
 
 #### `remove(match: object, ctrl?: object)`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
 
 ```ts
-const result = await client.PaymentIframe().remove({ account_id: 'account_id', id: 'id' })
+const result = await client.PaymentIframe().remove({ id: 'payment_iframe_id', account_id: 'account_id' })
 ```
 
 ### Common Methods
@@ -1412,21 +1436,21 @@ const three_d_secure_auth = client.ThreeDSecureAuth()
 | --- | --- | --- | --- |
 | `browser` | `Record<string, any>` | Yes |  |
 | `card` | `Record<string, any>` | Yes |  |
+| `challenge` | `Record<string, any>` | No |  |
 | `customer` | `Record<string, any>` | No |  |
-| `form` | `any` | No |  |
 | `purchase` | `Record<string, any>` | Yes |  |
-| `responseCode` | `string` | No | Response code |
-| `responseMessage` | `string` | No | Response Message |
+| `serverTransactionID` | `string` | No | server transaction id |
 | `shipping` | `Record<string, any>` | Yes |  |
+| `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 | `trace` | `Record<string, any>` | No |  |
-| `transactionID` | `string` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.ThreeDSecureAuth().create({
@@ -1492,7 +1516,7 @@ const three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.ThreeDSecureBrowserInit().create({
@@ -1551,7 +1575,7 @@ const three_d_secure_status = client.ThreeDSecureStatus()
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.ThreeDSecureStatus().load({ account_id: 'account_id', resource_id: 'resource_id' })
@@ -1633,7 +1657,7 @@ const transaction_detail = client.TransactionDetail()
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.TransactionDetail().load({ account_id: 'account_id', transaction_id: 'transaction_id' })
@@ -1641,7 +1665,7 @@ const result = await client.TransactionDetail().load({ account_id: 'account_id',
 
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
 ```ts
 const result = await client.TransactionDetail().update({
@@ -1697,7 +1721,7 @@ const webhook = client.Webhook()
 
 #### `create(data: object, ctrl?: object)`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Resolves to the created entity.
 
 ```ts
 const result = await client.Webhook().create({
@@ -1709,7 +1733,7 @@ const result = await client.Webhook().create({
 
 #### `list(match: object, ctrl?: object)`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
 ```ts
 const results = await client.Webhook().list({ account_id: "example" })
@@ -1717,7 +1741,7 @@ const results = await client.Webhook().list({ account_id: "example" })
 
 #### `load(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
 ```ts
 const result = await client.Webhook().load({ id: 'webhook_id', account_id: 'account_id' })
@@ -1725,7 +1749,7 @@ const result = await client.Webhook().load({ id: 'webhook_id', account_id: 'acco
 
 #### `remove(match: object, ctrl?: object)`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
 
 ```ts
 const result = await client.Webhook().remove({ id: 'webhook_id', account_id: 'account_id' })
@@ -1733,7 +1757,7 @@ const result = await client.Webhook().remove({ id: 'webhook_id', account_id: 'ac
 
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
 ```ts
 const result = await client.Webhook().update({
@@ -2192,6 +2216,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

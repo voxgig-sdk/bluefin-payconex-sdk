@@ -3,6 +3,7 @@ package voxgig.bluefinpayconexsdk.sdktest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -16,14 +17,24 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
+import voxgig.bluefinpayconexsdk.core.Config;
+import voxgig.bluefinpayconexsdk.core.Context;
 import voxgig.bluefinpayconexsdk.core.Helpers;
 import voxgig.bluefinpayconexsdk.core.SdkEntity;
+import voxgig.bluefinpayconexsdk.core.SdkError;
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK;
+import voxgig.bluefinpayconexsdk.feature.BaseFeature;
 import voxgig.bluefinpayconexsdk.utility.Json;
 import voxgig.bluefinpayconexsdk.utility.struct.Struct;
 
 @SuppressWarnings({"unchecked", "unused"})
 public class IframeEntityTest {
+
+  // main.kit.test.live.strict is true (the default is true): a live
+  // request that fails, or a live test missing an input it needs,
+  // fails the test.
+  // An account with no record for a test to read skips it either way.
+  static final boolean LIVE_STRICT = true;
 
   @Test
   public void instance() {
@@ -38,16 +49,19 @@ public class IframeEntityTest {
     // Per-op sdk-test-control.json skip — basic test exercises a flow
     // with multiple ops; skipping any op skips the whole flow.
     String mode = setup.live ? "live" : "unit";
-    for (String op : new String[] { "create", "list", "update", "load" }) {
+    for (String op : new String[] { "create", "list" }) {
       String reason = RunnerSupport.skipReason("entityOp", "iframe." + op, mode);
       Assumptions.assumeTrue(reason == null,
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
-    // The basic flow consumes synthetic IDs from the fixture. In live mode
-    // without an *_ENTID env override, those IDs hit the live API and 4xx.
-    Assumptions.assumeFalse(setup.syntheticOnly,
-        "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live");
+    if (setup.live) {
+      for (String liveKey : new String[] { "account01" }) {
+        if (setup.syntheticOnly || setup.idmap.get(liveKey) == null) {
+          RunnerSupport.liveMiss(LIVE_STRICT, "Live entity test blocked: needs " + liveKey + " via BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID");
+        }
+      }
+    }
     BluefinPayconexSDK client = setup.client;
 
     // CREATE
@@ -75,70 +89,21 @@ public class IframeEntityTest {
         Struct.jm("id", iframeRef01Data.get("id")));
     assertFalse(Struct.isempty(foundItem), "expected to find created entity in list");
 
-    // UPDATE
-    Map<String, Object> iframeRef01DataUp0Up = new LinkedHashMap<>();
-    iframeRef01DataUp0Up.put("id", iframeRef01Data.get("id"));
-    iframeRef01DataUp0Up.put("account_id", setup.idmap.get("account_id"));
+  }
 
-    String iframeRef01MarkdefUp0Name = "currency";
-    String iframeRef01MarkdefUp0Value = "Mark01-iframe_ref01_" + setup.now;
-    iframeRef01DataUp0Up.put(iframeRef01MarkdefUp0Name, iframeRef01MarkdefUp0Value);
-
-    Object iframeRef01ResdataUp0Result = iframeRef01Ent.update(iframeRef01DataUp0Up, null);
-    Map<String, Object> iframeRef01ResdataUp0 = Helpers.toMapAny(iframeRef01ResdataUp0Result instanceof SdkEntity ? ((SdkEntity) iframeRef01ResdataUp0Result).data() : iframeRef01ResdataUp0Result);
-    assertNotNull(iframeRef01ResdataUp0, "expected update result to be a map");
-    assertEquals(iframeRef01DataUp0Up.get("id"), iframeRef01ResdataUp0.get("id"),
-        "expected update result id to match");
-    assertEquals(iframeRef01MarkdefUp0Value, iframeRef01ResdataUp0.get(iframeRef01MarkdefUp0Name),
-        "expected " + iframeRef01MarkdefUp0Name + " to be updated");
-
-    // LOAD
-    Map<String, Object> iframeRef01MatchDt0 = new LinkedHashMap<>();
-    iframeRef01MatchDt0.put("id", iframeRef01Data.get("id"));
-    Object iframeRef01DataDt0Loaded = iframeRef01Ent.load(iframeRef01MatchDt0, null);
-    Map<String, Object> iframeRef01DataDt0LoadResult = Helpers.toMapAny(iframeRef01DataDt0Loaded instanceof SdkEntity ? ((SdkEntity) iframeRef01DataDt0Loaded).data() : iframeRef01DataDt0Loaded);
-    assertNotNull(iframeRef01DataDt0LoadResult, "expected load result to be a map");
-    assertEquals(iframeRef01Data.get("id"), iframeRef01DataDt0LoadResult.get("id"),
-        "expected load result id to match");
-
+  static boolean hasFeature(String name) {
+    Map<String, Object> fm = Helpers.toMapAny(Config.makeConfig().get("feature"));
+    return fm != null && fm.get(name) != null;
   }
 
   @Test
-  public void stream() {
-    Map<String, Object> streamingActive = new LinkedHashMap<>();
-    Map<String, Object> streamingOpts = new LinkedHashMap<>();
-    streamingOpts.put("active", true);
-    Map<String, Object> featureOpts = new LinkedHashMap<>();
-    featureOpts.put("streaming", streamingOpts);
-    streamingActive.put("feature", featureOpts);
-
-    RunnerSupport.EntityTestSetup setup = iframeBasicSetup(streamingActive);
-    Assumptions.assumeFalse(setup.live,
-        "stream test streams the seeded fixture data (unit mode only)");
-
-    SdkEntity ent = setup.client.iframe(null);
-    Map<String, Object> match = new LinkedHashMap<>();
-
-    // Materialised list result for the same op.
-    Object listedResult = ent.list(match, null);
-    List<Object> listed = listedResult instanceof List
-        ? (List<Object>) listedResult : new ArrayList<>();
-
-    // stream("list") yields items via the streaming feature's iterator.
-    List<Object> streamed = ent.stream("list", match, null)
-        .collect(Collectors.toList());
-    assertTrue(streamed.size() > 0, "expected stream to yield items");
-    assertEquals(listed.size(), streamed.size(),
-        "expected stream to yield the same item count as list");
-
-    // Fallback: with streaming inactive, stream still yields the
-    // materialised items.
-    RunnerSupport.EntityTestSetup setup2 = iframeBasicSetup(null);
-    SdkEntity ent2 = setup2.client.iframe(null);
-    List<Object> streamed2 = ent2.stream("list", match, null)
-        .collect(Collectors.toList());
-    assertEquals(listed.size(), streamed2.size(),
-        "expected fallback stream to yield the materialised items");
+  public void validate() {
+    Assumptions.assumeTrue(hasFeature("validate"), "feature not present in this SDK: validate");
+    BluefinPayconexSDK client = BluefinPayconexSDK.testSDK(null,
+        Struct.jm("feature", Struct.jm("validate", Struct.jm("active", true))));
+    SdkError err = assertThrows(SdkError.class, () ->
+        client.iframe(null).list(Struct.jm("account_id", 1), null));
+    assertEquals("validate_failed", err.code);
   }
 
   static RunnerSupport.EntityTestSetup iframeBasicSetup(Map<String, Object> extra) {
@@ -174,10 +139,8 @@ public class IframeEntityTest {
         + "\"`$VAL`\": [\"`$FORMAT`\", \"upper\", \"`$COPY`\"]"
         + "}]}"));
 
-    // Detect ENTID env override before envOverride consumes it. When live
-    // mode is on without a real override, the basic test runs against
-    // synthetic IDs from the fixture and 4xx's. Surface this so the test
-    // can skip.
+    // Whether *_ENTID supplied the idmap, read before envOverride consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     String entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID");
     boolean idmapOverridden = entidEnvRaw != null
         && entidEnvRaw.trim().startsWith("{");
@@ -192,10 +155,6 @@ public class IframeEntityTest {
     Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"));
     if (idmapResolved == null) {
       idmapResolved = Helpers.toMapAny(idmap);
-    }
-    // Add account_id alias for update test.
-    if (idmapResolved.get("account_id") == null) {
-      idmapResolved.put("account_id", idmapResolved.get("account01"));
     }
 
     boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));

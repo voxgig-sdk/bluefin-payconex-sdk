@@ -11,11 +11,33 @@ use Voxgig\Struct\Struct as Vs;
 
 class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
 {
+    // main.kit.test.live.strict is true (the default is true): a live
+    // request that fails, or a live test missing an input it needs,
+    // fails the test.
+    // An account with no record for a test to read skips it either way.
+    private const LIVE_STRICT = true;
+
     public function test_create_instance(): void
     {
         $testsdk = BluefinPayconexSDK::test(null, null);
         $ent = $testsdk->AccountUpdaterSubscriptionWithResult(null);
         $this->assertNotNull($ent);
+    }
+
+    public function test_validate(): void
+    {
+        $cfg = BluefinPayconexConfig::shared_config();
+        if (!isset($cfg["feature"]["validate"])) {
+            $this->markTestSkipped('feature not present in this SDK: validate');
+        }
+        $client = BluefinPayconexSDK::test(null, ["feature" => ["validate" => ["active" => true]]]);
+        $err = null;
+        try {
+            $client->AccountUpdaterSubscriptionWithResult(null)->load(["account_id" => 1, "subscription_id" => 'x'], null);
+        } catch (\Throwable $e) {
+            $err = $e;
+        }
+        $this->assertSame('validate_failed', $err->sdk_code ?? null);
     }
 
     public function test_basic_flow(): void
@@ -30,11 +52,12 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
                 return;
             }
         }
-        // The basic flow consumes synthetic IDs from the fixture. In live mode
-        // without an *_ENTID env override, those IDs hit the live API and 4xx.
-        if (!empty($setup["synthetic_only"])) {
-            $this->markTestSkipped("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live");
-            return;
+        if (!empty($setup["live"])) {
+            foreach (["account01", "subscription01"] as $_liveKey) {
+                if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
+                    Runner::live_miss(self::LIVE_STRICT, "Live entity test blocked: needs " . $_liveKey . " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
+                }
+            }
         }
         $client = $setup["client"];
 
@@ -70,6 +93,7 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
         $account_updater_subscription_with_result_ref01_match_dt0 = [
             "id" => $account_updater_subscription_with_result_ref01_data["id"],
         ];
+        $account_updater_subscription_with_result_ref01_match_dt0["account_id"] = $setup["idmap"]["account_id"] ?? $setup["idmap"]["account01"] ?? null;
         $account_updater_subscription_with_result_ref01_data_dt0_loaded = $account_updater_subscription_with_result_ref01_ent->load($account_updater_subscription_with_result_ref01_match_dt0, null);
         $account_updater_subscription_with_result_ref01_data_dt0_load_result = Helpers::to_map(is_object($account_updater_subscription_with_result_ref01_data_dt0_loaded) && method_exists($account_updater_subscription_with_result_ref01_data_dt0_loaded, 'data_get') ? $account_updater_subscription_with_result_ref01_data_dt0_loaded->data_get() : $account_updater_subscription_with_result_ref01_data_dt0_loaded);
         $this->assertNotNull($account_updater_subscription_with_result_ref01_data_dt0_load_result);
@@ -97,9 +121,8 @@ function account_updater_subscription_with_result_basic_setup($extra)
         $idmap[$k] = strtoupper($k);
     }
 
-    // Detect ENTID env override before envOverride consumes it. When live
-    // mode is on without a real override, the basic test runs against synthetic
-    // IDs from the fixture and 4xx's. Surface this so the test can skip.
+    // Whether *_ENTID supplied the idmap, read before env_override consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     $entid_env_raw = getenv("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID");
     $idmap_overridden = $entid_env_raw !== false && str_starts_with(trim($entid_env_raw), "{");
 

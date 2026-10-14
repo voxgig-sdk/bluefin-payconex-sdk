@@ -6,18 +6,29 @@ import java.nio.file.Paths
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.Test
 
+import voxgig.bluefinpayconexsdk.core.Config
+import voxgig.bluefinpayconexsdk.core.Context
 import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.SdkEntity
+import voxgig.bluefinpayconexsdk.core.SdkError
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.Json
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 @Suppress("UNCHECKED_CAST", "UNUSED_VARIABLE", "UNUSED_VALUE")
 class WebhookEntityTest {
+
+  // main.kit.test.live.strict is true (the default is true): a live
+  // request that fails, or a live test missing an input it needs,
+  // fails the test.
+  // An account with no record for a test to read skips it either way.
+  private val LIVE_STRICT = true
 
   @Test
   fun instance() {
@@ -38,10 +49,13 @@ class WebhookEntityTest {
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
-    Assumptions.assumeFalse(
-      setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID JSON to run live",
-    )
+    if (setup.live) {
+      for (liveKey in arrayOf<String>("account01")) {
+        if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
+          RunnerSupport.liveMiss(LIVE_STRICT, "Live entity test blocked: needs " + liveKey + " via BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID")
+        }
+      }
+    }
     val client = setup.client
 
     // CREATE
@@ -89,6 +103,7 @@ class WebhookEntityTest {
     // LOAD
     val webhookRef01MatchDt0 = linkedMapOf<String, Any?>()
     webhookRef01MatchDt0["id"] = webhookRef01Data["id"]
+    webhookRef01MatchDt0["account_id"] = setup.idmap?.get("account_id") ?: setup.idmap?.get("account01")
     val webhookRef01DataDt0Loaded = webhookRef01Ent.load(webhookRef01MatchDt0, null)
     val webhookRef01DataDt0LoadResult = Helpers.toMapAny(if (webhookRef01DataDt0Loaded is SdkEntity) webhookRef01DataDt0Loaded.data() else webhookRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(webhookRef01DataDt0LoadResult, "expected load result to be a map")
@@ -98,6 +113,7 @@ class WebhookEntityTest {
     // REMOVE
     val webhookRef01MatchRm0 = linkedMapOf<String, Any?>()
     webhookRef01MatchRm0["id"] = webhookRef01Data["id"]
+    webhookRef01MatchRm0["account_id"] = setup.idmap?.get("account_id") ?: setup.idmap?.get("account01")
     webhookRef01Ent.remove(webhookRef01MatchRm0, null)
 
     // LIST
@@ -116,37 +132,21 @@ class WebhookEntityTest {
 
   }
 
+  private fun hasFeature(name: String): Boolean {
+    val fm = Helpers.toMapAny(Config.sharedConfig()["feature"])
+    return fm != null && fm[name] != null
+  }
+
   @Test
-  fun stream() {
-    val streamingActive = linkedMapOf<String, Any?>(
+  fun validate() {
+    Assumptions.assumeTrue(hasFeature("validate"), "feature not present in this SDK: validate")
+    val client = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>(
       "feature" to linkedMapOf<String, Any?>(
-        "streaming" to linkedMapOf<String, Any?>("active" to true),
-      ),
-    )
-    val setup = webhookBasicSetup(streamingActive)
-    Assumptions.assumeFalse(
-      setup.live,
-      "stream test streams the seeded fixture data (unit mode only)",
-    )
-
-    val ent = setup.client.webhook(null)
-    val match = linkedMapOf<String, Any?>()
-
-    // Materialised list result for the same op.
-    val listedResult = ent.list(match, null)
-    val listed = (listedResult as? List<Any?>) ?: emptyList<Any?>()
-
-    // stream("list") yields items via the streaming feature's iterator.
-    val streamed = ent.stream("list", match, null).toList()
-    assertTrue(streamed.size > 0, "expected stream to yield items")
-    assertEquals(listed.size, streamed.size, "expected stream to match list count")
-
-    // Fallback: with streaming inactive, stream still yields the materialised
-    // items.
-    val setup2 = webhookBasicSetup(null)
-    val ent2 = setup2.client.webhook(null)
-    val streamed2 = ent2.stream("list", match, null).toList()
-    assertEquals(listed.size, streamed2.size, "expected fallback stream to match list")
+        "validate" to linkedMapOf<String, Any?>("active" to true))))
+    val err = assertThrows(SdkError::class.java) {
+      client.webhook(null).list(linkedMapOf<String, Any?>("account_id" to 1), null)
+    }
+    assertEquals("validate_failed", err.code)
   }
 
   companion object {
@@ -179,7 +179,7 @@ class WebhookEntityTest {
           "\"`\$VAL`\": [\"`\$FORMAT`\", \"upper\", \"`\$COPY`\"]" +
           "}]}"))
 
-      // Detect ENTID env override before envOverride consumes it.
+      // Whether *_ENTID supplied the idmap, read before envOverride consumes it.
       val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 

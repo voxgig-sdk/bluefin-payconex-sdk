@@ -15,8 +15,10 @@ keeps the cognitive load low.
 
 
 ## Install
+The SDK needs perl 5.18 or later.
+
 This package is not yet published to CPAN. Install it from the GitHub
-release tag (`perl/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) or
+release tag (`perl/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) or
 from a source checkout.
 
 The SDK is pure Perl with zero non-core runtime dependencies, so no build
@@ -55,7 +57,7 @@ if (my $err = $@) {
     print "load failed: $err\n";
 }
 else {
-    print "$iframeinstance->{id}\n";
+    print $iframeinstance->data_get->{id}, "\n";
 }
 ```
 
@@ -74,14 +76,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -90,8 +93,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -143,10 +146,9 @@ Create a mock client for unit testing — no server required:
 ```perl
 my $client = BluefinPayconexSDK->test(undef, undef);
 
-# Entity ops return the ENTITY and dies on error;
-# call data_get for the record.
+# Entity ops return the entity, and list one per record; they die on error.
 my $threedsecurestatus = $client->ThreeDSecureStatus->load();
-# $threedsecurestatus contains the mock response record
+# data_get on an entity reads its mock response record
 ```
 
 ### Use a custom fetch function
@@ -252,11 +254,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `($reqmatch, $ctrl) -> hashref` | Load a single entity by match criteria. Dies on error. |
-| `list` | `($reqmatch, $ctrl) -> arrayref` | List entities matching the criteria. Dies on error. |
-| `create` | `($reqdata, $ctrl) -> hashref` | Create a new entity. Dies on error. |
-| `update` | `($reqdata, $ctrl) -> hashref` | Update an existing entity. Dies on error. |
-| `remove` | `($reqmatch, $ctrl) -> hashref` | Remove an entity. Dies on error. |
+| `load` | `($reqmatch, $ctrl) -> entity` | Load a single entity by match criteria, and return it. Dies on error. |
+| `list` | `($reqmatch, $ctrl) -> arrayref` | List entities matching the criteria, one per record. Dies on error. |
+| `create` | `($reqdata, $ctrl) -> entity` | Create a new entity, and return it. Dies on error. |
+| `update` | `($reqdata, $ctrl) -> entity` | Update an existing entity, and return it. Dies on error. |
+| `remove` | `($reqmatch, $ctrl) -> entity` | Remove an entity, and return it marked as deleted. Dies on error. |
 | `data_get` | `() -> hashref` | Get entity data. |
 | `data_set` | `($data)` | Set entity data. |
 | `match_get` | `() -> hashref` | Get entity match criteria. |
@@ -266,9 +268,10 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the ENTITY (call data_get for the record) (a `hashref` for single-entity
-ops, an `arrayref` for `list`) and die on error. Wrap calls in
-`eval { ... }` and inspect `$@` to handle failures.
+Entity operations return the entity, and `list` an `arrayref` of
+entities, one per record; `data_get` reads an entity's record (a
+`hashref`). They die on error, so wrap calls in `eval { ... }` and
+inspect `$@` to handle failures.
 
 The `direct()` escape hatch never dies — it returns a result `hashref`
 you branch on via `$result->{ok}`:
@@ -333,6 +336,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -526,15 +532,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -688,7 +694,9 @@ Create an instance: `my $account_updater_schedule_with_result = $client->Account
 #### Example: List
 
 ```perl
-my $account_updater_schedule_with_results = $client->AccountUpdaterScheduleWithResult->list;
+# an arrayref of entities, one per record; data_get reads each record
+my $account_updater_schedule_with_results = $client->AccountUpdaterScheduleWithResult->list({ 'account_id' => 'example', 'schedule_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$account_updater_schedule_with_results;
 ```
 
 #### Example: Create
@@ -724,6 +732,9 @@ Create an instance: `my $account_updater_subscription_with_result = $client->Acc
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `arrayref` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `arrayref` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `arrayref` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `boolean` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -820,7 +831,9 @@ my $api_key = $client->ApiKey->load({ 'id' => 'api_key_id', 'account_id' => 'acc
 #### Example: List
 
 ```perl
-my $api_keys = $client->ApiKey->list;
+# an arrayref of entities, one per record; data_get reads each record
+my $api_keys = $client->ApiKey->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$api_keys;
 ```
 
 #### Example: Create
@@ -855,7 +868,9 @@ Create an instance: `my $apple_pay_merchant_detail = $client->ApplePayMerchantDe
 #### Example: List
 
 ```perl
-my $apple_pay_merchant_details = $client->ApplePayMerchantDetail->list;
+# an arrayref of entities, one per record; data_get reads each record
+my $apple_pay_merchant_details = $client->ApplePayMerchantDetail->list({ 'account_id' => 1 });
+print $_->data_get->{id}, "\n" for @$apple_pay_merchant_details;
 ```
 
 #### Example: Create
@@ -940,7 +955,9 @@ my $dynamic_descriptor = $client->DynamicDescriptor->load({ 'id' => 'dynamic_des
 #### Example: List
 
 ```perl
-my $dynamic_descriptors = $client->DynamicDescriptor->list;
+# an arrayref of entities, one per record; data_get reads each record
+my $dynamic_descriptors = $client->DynamicDescriptor->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$dynamic_descriptors;
 ```
 
 #### Example: Create
@@ -1047,7 +1064,9 @@ my $iframe = $client->Iframe->load({ 'account_id' => 'account_id', 'iframe_id' =
 #### Example: List
 
 ```perl
-my $iframes = $client->Iframe->list;
+# an arrayref of entities, one per record; data_get reads each record
+my $iframes = $client->Iframe->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$iframes;
 ```
 
 #### Example: Create
@@ -1117,7 +1136,9 @@ Create an instance: `my $list_api_key_scopes_entry = $client->ListApiKeyScopesEn
 #### Example: List
 
 ```perl
+# an arrayref of entities, one per record; data_get reads each record
 my $list_api_key_scopes_entrys = $client->ListApiKeyScopesEntry->list;
+print $_->data_get->{id}, "\n" for @$list_api_key_scopes_entrys;
 ```
 
 
@@ -1154,15 +1175,15 @@ Create an instance: `my $three_d_secure_auth = $client->ThreeDSecureAuth;`
 | --- | --- | --- |
 | `browser` | `hashref` |  |
 | `card` | `hashref` |  |
+| `challenge` | `hashref` |  |
 | `customer` | `hashref` |  |
-| `form` | `scalar` |  |
 | `purchase` | `hashref` |  |
-| `responseCode` | `string` | Response code |
-| `responseMessage` | `string` | Response Message |
+| `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `hashref` |  |
+| `status` | `string` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` |  |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 | `trace` | `hashref` |  |
-| `transactionID` | `string` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1310,7 +1331,9 @@ my $webhook = $client->Webhook->load({ 'id' => 'webhook_id', 'account_id' => 'ac
 #### Example: List
 
 ```perl
-my $webhooks = $client->Webhook->list;
+# an arrayref of entities, one per record; data_get reads each record
+my $webhooks = $client->Webhook->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$webhooks;
 ```
 
 #### Example: Create

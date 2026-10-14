@@ -50,7 +50,7 @@ static AccountUpdaterSetup account_updater_basic_setup(const Value& extra) {
 
   AccountUpdaterSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -65,6 +65,27 @@ static void account_updater_entity_instance() {
   ASSERT_EQ(ent->getName(), std::string("account_updater"), "entity name");
 }
 
+
+static bool account_updater_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
+
+static void account_updater_entity_validate() {
+  if (!account_updater_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->account_updater()->remove(vmap({{"account_id", Value(1)}, {"subscription_id", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
+}
 
 static void account_updater_entity_basic() {
   auto setup = account_updater_basic_setup(Value::undef());
@@ -90,6 +111,7 @@ static void account_updater_entity_basic() {
 
 int main() {
   T_RUN(account_updater_entity_instance);
+  T_RUN(account_updater_entity_validate);
   T_RUN(account_updater_entity_basic);
   return sdktest::summary("account_updater_entity_test");
 }

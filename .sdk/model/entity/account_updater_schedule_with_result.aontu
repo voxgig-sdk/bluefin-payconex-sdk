@@ -122,6 +122,13 @@ main: kit: entity: account_updater_schedule_with_result: {
       name: "create"
       points: [
         {
+          bf: [
+            "cards"
+            "enabled"
+            "periodDate"
+            "periodId"
+            "responseFormat"
+          ]
           co: {
             id: "POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe"
             source: "openapi3"
@@ -133,7 +140,7 @@ main: kit: entity: account_updater_schedule_with_result: {
                 ex: "120615523104"
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -150,6 +157,10 @@ main: kit: entity: account_updater_schedule_with_result: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -186,6 +197,13 @@ main: kit: entity: account_updater_schedule_with_result: {
           }
         }
         {
+          bf: [
+            "enabled"
+            "periodDate"
+            "periodId"
+            "responseFormat"
+            "tokens"
+          ]
           co: {
             id: "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"
             source: "openapi3"
@@ -197,7 +215,7 @@ main: kit: entity: account_updater_schedule_with_result: {
                 ex: "120615523104"
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -214,6 +232,10 @@ main: kit: entity: account_updater_schedule_with_result: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -274,7 +296,7 @@ main: kit: entity: account_updater_schedule_with_result: {
                 ex: "css_42ffe2fd59e74d719970f1c966430323"
                 k: "param"
                 n: "schedule_id"
-                or: "schedule_id"
+                or: "scheduleId"
                 r: true
                 t: "`$STRING`"
               }
@@ -293,6 +315,10 @@ main: kit: entity: account_updater_schedule_with_result: {
               account: "account_id"
               scheduleId: "schedule_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {

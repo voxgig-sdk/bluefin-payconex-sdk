@@ -50,7 +50,7 @@ static AccountUpdaterScheduleWithResultSetup account_updater_schedule_with_resul
 
   AccountUpdaterScheduleWithResultSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -66,26 +66,25 @@ static void account_updater_schedule_with_result_entity_instance() {
 }
 
 
-static void account_updater_schedule_with_result_entity_stream() {
-  // stream() runs the list op through the full pipeline and returns the
-  // result items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  Value seed = vmap({{"entity", vmap({{"account_updater_schedule_with_result", vmap({
-      {"strm01", vmap({{"id", Value("strm01")}})},
-      {"strm02", vmap({{"id", Value("strm02")}})}})}})}});
-  Value sdkopts = vmap({{"feature",
-      vmap({{"streaming", vmap({{"active", Value(true)}})}})}});
+static bool account_updater_schedule_with_result_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
 
-  auto strsdk = BluefinPayconexSDK::testSDK(seed, sdkopts);
-  auto se = strsdk->account_updater_schedule_with_result();
-  std::vector<Value> items = se->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)items.size(), 2, "stream yields both seeded items");
-
-  auto plainsdk = BluefinPayconexSDK::testSDK(seed, Value::undef());
-  auto pe = plainsdk->account_updater_schedule_with_result();
-  std::vector<Value> pitems = pe->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)pitems.size(), 2, "fallback stream yields both items");
+static void account_updater_schedule_with_result_entity_validate() {
+  if (!account_updater_schedule_with_result_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->account_updater_schedule_with_result()->list(vmap({{"account_id", Value(1)}, {"schedule_id", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
 static void account_updater_schedule_with_result_entity_basic() {
@@ -128,7 +127,7 @@ static void account_updater_schedule_with_result_entity_basic() {
 
 int main() {
   T_RUN(account_updater_schedule_with_result_entity_instance);
-  T_RUN(account_updater_schedule_with_result_entity_stream);
+  T_RUN(account_updater_schedule_with_result_entity_validate);
   T_RUN(account_updater_schedule_with_result_entity_basic);
   return sdktest::summary("account_updater_schedule_with_result_entity_test");
 }

@@ -11,6 +11,18 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
+sub live_ok {
+  my ($result) = @_;
+  my $status = BluefinPayconexHelpers::to_int($result->{status});
+  return !defined $result->{err} && $result->{ok} && $status >= 200 && $status < 300;
+}
+
 DIRECT_LIST: {
   my $setup = list_api_key_scopes_entry_direct_setup([
     { 'id' => 'direct01' },
@@ -25,29 +37,20 @@ DIRECT_LIST: {
   }
   my $client = $setup->{client};
 
+  my $params = {};
+
   my $result = $client->direct({
     'path' => 'api/v4/api-key-scopes',
     'method' => 'GET',
-    'params' => {},
+    'params' => $params,
   });
   if ($setup->{live}) {
-    # Live mode is lenient: synthetic IDs frequently 4xx and the list-
-    # response shape varies wildly across public APIs. Skip rather than
-    # fail when the call doesn't return a usable list.
-    if (defined $result->{err}) {
-      note("list call failed (likely synthetic IDs against live API): $result->{err}");
-      pass('direct-list-list_api_key_scopes_entry: skipped (live)');
+    if (!live_ok($result)) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-list_api_key_scopes_entry', 'Live list failed: ' . BluefinPayconexTestRunner::live_describe($result));
       last DIRECT_LIST;
     }
-    unless ($result->{ok}) {
-      note('list call not ok (likely synthetic IDs against live API)');
-      pass('direct-list-list_api_key_scopes_entry: skipped (live)');
-      last DIRECT_LIST;
-    }
-    my $status = BluefinPayconexHelpers::to_int($result->{status});
-    if ($status < 200 || $status >= 300) {
-      note("expected 2xx status, got $status");
-      pass('direct-list-list_api_key_scopes_entry: skipped (live)');
+    if (!defined BluefinPayconexTestRunner::live_list($result->{data})) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-list_api_key_scopes_entry', 'Live list returned no list: ' . BluefinPayconexTestRunner::live_describe($result));
       last DIRECT_LIST;
     }
     pass('direct-list-list_api_key_scopes_entry: live ok');
@@ -85,11 +88,12 @@ sub list_api_key_scopes_entry_direct_setup {
       %{ BluefinPayconexTestRunner::live_client_options() },
       'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
     });
+    my $idmap = $env->{'BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID'};
     return {
       'client' => $client,
       'calls' => $calls,
       'live' => 1,
-      'idmap' => {},
+      'idmap' => ref $idmap eq 'HASH' ? $idmap : {},
     };
   }
 

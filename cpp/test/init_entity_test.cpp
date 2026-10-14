@@ -50,7 +50,7 @@ static InitSetup init_basic_setup(const Value& extra) {
 
   InitSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -65,6 +65,27 @@ static void init_entity_instance() {
   ASSERT_EQ(ent->getName(), std::string("init"), "entity name");
 }
 
+
+static bool init_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
+
+static void init_entity_validate() {
+  if (!init_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->init()->create(vmap({{"account_id", Value(1)}, {"shippingAddress", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
+}
 
 static void init_entity_basic() {
   auto setup = init_basic_setup(Value::undef());
@@ -90,6 +111,7 @@ static void init_entity_basic() {
 
 int main() {
   T_RUN(init_entity_instance);
+  T_RUN(init_entity_validate);
   T_RUN(init_entity_basic);
   return sdktest::summary("init_entity_test");
 }

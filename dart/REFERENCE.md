@@ -163,7 +163,7 @@ final account_updater = client.AccountUpdater();
 
 #### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
 
 ```dart
 final result = await client.AccountUpdater().remove({'account_id': 'account_id', 'subscription_id': 'subscription_id'});
@@ -210,7 +210,7 @@ final account_updater_schedule = client.AccountUpdaterSchedule();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.AccountUpdaterSchedule().create({
@@ -287,7 +287,7 @@ final account_updater_schedule_with_result = client.AccountUpdaterScheduleWithRe
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.AccountUpdaterScheduleWithResult().create({
@@ -305,7 +305,7 @@ final result = await client.AccountUpdaterScheduleWithResult().create({
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
 
 ```dart
 final results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" });
@@ -345,6 +345,9 @@ final account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `List<dynamic>` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `List<dynamic>` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `List<dynamic>` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -359,7 +362,7 @@ final account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.AccountUpdaterSubscriptionWithResult().create({
@@ -370,7 +373,7 @@ final result = await client.AccountUpdaterSubscriptionWithResult().create({
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.AccountUpdaterSubscriptionWithResult().load({'account_id': 'account_id', 'subscription_id': 'subscription_id'});
@@ -378,7 +381,7 @@ final result = await client.AccountUpdaterSubscriptionWithResult().load({'accoun
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.AccountUpdaterSubscriptionWithResult().update({
@@ -435,7 +438,7 @@ final account_updater_update = client.AccountUpdaterUpdate();
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.AccountUpdaterUpdate().load({'id': 'account_updater_update_id', 'account_id': 'account_id'});
@@ -500,7 +503,7 @@ final api_key = client.ApiKey();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.ApiKey().create({
@@ -510,7 +513,7 @@ final result = await client.ApiKey().create({
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
 
 ```dart
 final results = await client.ApiKey().list({ account_id: "example" });
@@ -521,7 +524,7 @@ for (final api_key in results) {
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.ApiKey().load({'id': 'api_key_id', 'account_id': 'account_id'});
@@ -529,7 +532,7 @@ final result = await client.ApiKey().load({'id': 'api_key_id', 'account_id': 'ac
 
 #### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
 
 ```dart
 final result = await client.ApiKey().remove({'id': 'api_key_id', 'account_id': 'account_id'});
@@ -537,7 +540,7 @@ final result = await client.ApiKey().remove({'id': 'api_key_id', 'account_id': '
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.ApiKey().update({
@@ -596,7 +599,7 @@ final apple_pay_merchant_detail = client.ApplePayMerchantDetail();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.ApplePayMerchantDetail().create({
@@ -609,7 +612,7 @@ final result = await client.ApplePayMerchantDetail().create({
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
 
 ```dart
 final results = await client.ApplePayMerchantDetail().list({ account_id: 1 });
@@ -666,7 +669,7 @@ final apple_pay_session = client.ApplePaySession();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.ApplePaySession().create({
@@ -712,11 +715,21 @@ final dynamic_descriptor = client.DynamicDescriptor();
 | `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.DynamicDescriptor().create({
@@ -726,7 +739,7 @@ final result = await client.DynamicDescriptor().create({
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
 
 ```dart
 final results = await client.DynamicDescriptor().list({ account_id: "example" });
@@ -737,7 +750,7 @@ for (final dynamic_descriptor in results) {
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.DynamicDescriptor().load({'id': 'dynamic_descriptor_id', 'account_id': 'account_id'});
@@ -745,7 +758,7 @@ final result = await client.DynamicDescriptor().load({'id': 'dynamic_descriptor_
 
 #### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
 
 ```dart
 final result = await client.DynamicDescriptor().remove({'id': 'dynamic_descriptor_id', 'account_id': 'account_id'});
@@ -753,7 +766,7 @@ final result = await client.DynamicDescriptor().remove({'id': 'dynamic_descripto
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.DynamicDescriptor().update({
@@ -808,7 +821,7 @@ final i_frame_create_instance = client.IFrameCreateInstance();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.IFrameCreateInstance().create({
@@ -855,7 +868,7 @@ final i_frame_instance = client.IFrameInstance();
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.IFrameInstance().load({'id': 'i_frame_instance_id', 'account_id': 'account_id', 'payment_iframe_id': 'payment_iframe_id'});
@@ -922,7 +935,7 @@ final iframe = client.Iframe();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.Iframe().create({
@@ -935,7 +948,7 @@ final result = await client.Iframe().create({
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
 
 ```dart
 final results = await client.Iframe().list({ account_id: "example" });
@@ -946,7 +959,7 @@ for (final iframe in results) {
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.Iframe().load({'account_id': 'account_id', 'iframe_id': 'iframe_id'});
@@ -954,7 +967,7 @@ final result = await client.Iframe().load({'account_id': 'account_id', 'iframe_i
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.Iframe().update({
@@ -1007,7 +1020,7 @@ final init = client.Init();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.Init().create({
@@ -1057,7 +1070,7 @@ final list_api_key_scopes_entry = client.ListApiKeyScopesEntry();
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
 
 ```dart
 final results = await client.ListApiKeyScopesEntry().list();
@@ -1103,10 +1116,10 @@ final payment_iframe = client.PaymentIframe();
 
 #### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
 
 ```dart
-final result = await client.PaymentIframe().remove({'account_id': 'account_id', 'id': 'id'});
+final result = await client.PaymentIframe().remove({'id': 'payment_iframe_id', 'account_id': 'account_id'});
 ```
 
 ### Common Methods
@@ -1142,21 +1155,21 @@ final three_d_secure_auth = client.ThreeDSecureAuth();
 | --- | --- | --- | --- |
 | `browser` | `Map<String, dynamic>` | Yes |  |
 | `card` | `Map<String, dynamic>` | Yes |  |
+| `challenge` | `Map<String, dynamic>` | No |  |
 | `customer` | `Map<String, dynamic>` | No |  |
-| `form` | `dynamic` | No |  |
 | `purchase` | `Map<String, dynamic>` | Yes |  |
-| `responseCode` | `String` | No | Response code |
-| `responseMessage` | `String` | No | Response Message |
+| `serverTransactionID` | `String` | No | server transaction id |
 | `shipping` | `Map<String, dynamic>` | Yes |  |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 | `trace` | `Map<String, dynamic>` | No |  |
-| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.ThreeDSecureAuth().create({
@@ -1215,7 +1228,7 @@ final three_d_secure_browser_init = client.ThreeDSecureBrowserInit();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.ThreeDSecureBrowserInit().create({
@@ -1267,7 +1280,7 @@ final three_d_secure_status = client.ThreeDSecureStatus();
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.ThreeDSecureStatus().load({'account_id': 'account_id', 'resource_id': 'resource_id'});
@@ -1342,7 +1355,7 @@ final transaction_detail = client.TransactionDetail();
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.TransactionDetail().load({'account_id': 'account_id', 'transaction_id': 'transaction_id'});
@@ -1350,7 +1363,7 @@ final result = await client.TransactionDetail().load({'account_id': 'account_id'
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.TransactionDetail().update({
@@ -1399,7 +1412,7 @@ final webhook = client.Webhook();
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
 final result = await client.Webhook().create({
@@ -1411,7 +1424,7 @@ final result = await client.Webhook().create({
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entity instances and throws on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
 
 ```dart
 final results = await client.Webhook().list({ account_id: "example" });
@@ -1422,7 +1435,7 @@ for (final webhook in results) {
 
 #### `load(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```dart
 final result = await client.Webhook().load({'id': 'webhook_id', 'account_id': 'account_id'});
@@ -1430,7 +1443,7 @@ final result = await client.Webhook().load({'id': 'webhook_id', 'account_id': 'a
 
 #### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
 
 ```dart
 final result = await client.Webhook().remove({'id': 'webhook_id', 'account_id': 'account_id'});
@@ -1438,7 +1451,7 @@ final result = await client.Webhook().remove({'id': 'webhook_id', 'account_id': 
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.Webhook().update({
@@ -1890,6 +1903,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

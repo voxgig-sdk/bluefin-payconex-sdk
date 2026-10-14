@@ -50,7 +50,7 @@ static ApplePayMerchantDetailSetup apple_pay_merchant_detail_basic_setup(const V
 
   ApplePayMerchantDetailSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -66,26 +66,25 @@ static void apple_pay_merchant_detail_entity_instance() {
 }
 
 
-static void apple_pay_merchant_detail_entity_stream() {
-  // stream() runs the list op through the full pipeline and returns the
-  // result items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  Value seed = vmap({{"entity", vmap({{"apple_pay_merchant_detail", vmap({
-      {"strm01", vmap({{"id", Value("strm01")}})},
-      {"strm02", vmap({{"id", Value("strm02")}})}})}})}});
-  Value sdkopts = vmap({{"feature",
-      vmap({{"streaming", vmap({{"active", Value(true)}})}})}});
+static bool apple_pay_merchant_detail_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
 
-  auto strsdk = BluefinPayconexSDK::testSDK(seed, sdkopts);
-  auto se = strsdk->apple_pay_merchant_detail();
-  std::vector<Value> items = se->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)items.size(), 2, "stream yields both seeded items");
-
-  auto plainsdk = BluefinPayconexSDK::testSDK(seed, Value::undef());
-  auto pe = plainsdk->apple_pay_merchant_detail();
-  std::vector<Value> pitems = pe->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)pitems.size(), 2, "fallback stream yields both items");
+static void apple_pay_merchant_detail_entity_validate() {
+  if (!apple_pay_merchant_detail_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->apple_pay_merchant_detail()->list(vmap({{"account_id", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
 static void apple_pay_merchant_detail_entity_basic() {
@@ -125,7 +124,7 @@ static void apple_pay_merchant_detail_entity_basic() {
 
 int main() {
   T_RUN(apple_pay_merchant_detail_entity_instance);
-  T_RUN(apple_pay_merchant_detail_entity_stream);
+  T_RUN(apple_pay_merchant_detail_entity_validate);
   T_RUN(apple_pay_merchant_detail_entity_basic);
   return sdktest::summary("apple_pay_merchant_detail_entity_test");
 }

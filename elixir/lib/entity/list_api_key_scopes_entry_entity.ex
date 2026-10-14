@@ -1,12 +1,11 @@
 # BluefinPayconex SDK ListApiKeyScopesEntry entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.ListApiKeyScopesEntry do
   alias Voxgig.Struct, as: S
-  alias BluefinPayconex.Helpers, as: H
   alias BluefinPayconex.{EntityBase, Context, Pipeline}
 
   def new(client, entopts \\ nil) do
@@ -28,9 +27,10 @@ defmodule BluefinPayconex.Entity.ListApiKeyScopesEntry do
   
 
   
-  # Returns a list of list_api_key_scopes_entry entity maps (BluefinPayconex.Types.list_api_key_scopes_entry/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns a list of list_api_key_scopes_entry entities, one per record, whose data_get/1
+  # reads each record (BluefinPayconex.Types.list_api_key_scopes_entry/0), on success; pipeline
+  # errors surface as the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec list(map(), BluefinPayconex.Types.list_api_key_scopes_entry_list_match() | nil, map() | nil) :: term()
   def list(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -61,6 +61,8 @@ defmodule BluefinPayconex.Entity.ListApiKeyScopesEntry do
   end
 
 
+
+  
 
   
 

@@ -54,7 +54,7 @@ static AccountUpdaterSubscriptionWithResultSetup account_updater_subscription_wi
 
   AccountUpdaterSubscriptionWithResultSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -69,6 +69,27 @@ static void account_updater_subscription_with_result_entity_instance() {
   ASSERT_EQ(ent->getName(), std::string("account_updater_subscription_with_result"), "entity name");
 }
 
+
+static bool account_updater_subscription_with_result_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
+
+static void account_updater_subscription_with_result_entity_validate() {
+  if (!account_updater_subscription_with_result_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->account_updater_subscription_with_result()->load(vmap({{"account_id", Value(1)}, {"subscription_id", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
+}
 
 static void account_updater_subscription_with_result_entity_basic() {
   auto setup = account_updater_subscription_with_result_basic_setup(Value::undef());
@@ -107,6 +128,11 @@ static void account_updater_subscription_with_result_entity_basic() {
 
   // LOAD
   Value account_updater_subscription_with_result_ref01_match_dt0 = vmap({{"id", getp(account_updater_subscription_with_result_ref01_data, "id")}});
+  {
+    Value parent_id = getp(setup.idmap, "account_id");
+    if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "account01");
+    setp(account_updater_subscription_with_result_ref01_match_dt0, "account_id", parent_id);
+  }
   Value account_updater_subscription_with_result_ref01_data_dt0_loaded = account_updater_subscription_with_result_ref01_ent->load(Struct::clone(account_updater_subscription_with_result_ref01_match_dt0), Value::undef())->data();
   Value account_updater_subscription_with_result_ref01_data_dt0_load_result = Helpers::toMapAny(account_updater_subscription_with_result_ref01_data_dt0_loaded);
   ASSERT_TRUE(account_updater_subscription_with_result_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
@@ -116,6 +142,7 @@ static void account_updater_subscription_with_result_entity_basic() {
 
 int main() {
   T_RUN(account_updater_subscription_with_result_entity_instance);
+  T_RUN(account_updater_subscription_with_result_entity_validate);
   T_RUN(account_updater_subscription_with_result_entity_basic);
   return sdktest::summary("account_updater_subscription_with_result_entity_test");
 }

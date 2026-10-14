@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object IframeEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("iframe.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.iframe(null)
       rep.check("iframe.instance", ent != null, "expected non-null iframe entity")
+    }
+
+    rep.scope("iframe.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.iframe(null).list(om("account_id" -> I(1)), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("iframe.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("iframe.basic") {
@@ -32,7 +52,6 @@ object IframeEntityTest {
       idmap.put("payment_iframe02", "PAYMENT_IFRAME02")
       idmap.put("payment_iframe03", "PAYMENT_IFRAME03")
       idmap.put("account01", "ACCOUNT01")
-      idmap.put("account_id", "ACCOUNT01")
       val now = System.currentTimeMillis()
 
       // CREATE
@@ -54,27 +73,6 @@ object IframeEntityTest {
       val iframeRef01ListFound = Struct.select(
           SdkTestSupport.entityListToData(iframeRef01List), SdkTestSupport.om("id" -> iframeRef01Data.get("id")))
       rep.check("iframe.list.exists", !Struct.isempty(iframeRef01ListFound), "expected to find created entity in list")
-
-      // UPDATE
-      val iframeRef01DataUp0Up = new LinkedHashMap[String, Object]()
-      iframeRef01DataUp0Up.put("id", iframeRef01Data.get("id"))
-      iframeRef01DataUp0Up.put("account_id", idmap.get("account_id"))
-      val iframeRef01MarkdefUp0Name = "currency"
-      val iframeRef01MarkdefUp0Value = "Mark01-iframe_ref01_" + now
-      iframeRef01DataUp0Up.put(iframeRef01MarkdefUp0Name, iframeRef01MarkdefUp0Value)
-      val iframeRef01ResdataUp0Result = iframeRef01Ent.update(iframeRef01DataUp0Up, null)
-      val iframeRef01ResdataUp0 = Helpers.toMapAny(iframeRef01ResdataUp0Result match { case e: SdkEntity => e.data(); case o => o })
-      rep.check("iframe.update.map", iframeRef01ResdataUp0 != null, "expected update result to be a map")
-      rep.eq("iframe.update.id", iframeRef01DataUp0Up.get("id"), iframeRef01ResdataUp0.get("id"))
-      rep.eq("iframe.update.mark", iframeRef01MarkdefUp0Value, iframeRef01ResdataUp0.get(iframeRef01MarkdefUp0Name))
-
-      // LOAD
-      val iframeRef01MatchDt0 = new LinkedHashMap[String, Object]()
-      iframeRef01MatchDt0.put("id", iframeRef01Data.get("id"))
-      val iframeRef01DataDt0Loaded = iframeRef01Ent.load(iframeRef01MatchDt0, null)
-      val iframeRef01DataDt0LoadResult = Helpers.toMapAny(iframeRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
-      rep.check("iframe.load.map", iframeRef01DataDt0LoadResult != null, "expected load result to be a map")
-      rep.eq("iframe.load.id", iframeRef01Data.get("id"), iframeRef01DataDt0LoadResult.get("id"))
     }
   }
 }

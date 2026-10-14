@@ -185,7 +185,7 @@ val accountUpdater = client.accountUpdater(null)
 
 #### `remove(reqmatch, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```kotlin
 val result = client.accountUpdater(null).remove(mutableMapOf<String, Any?>("account_id" to "account_id", "subscription_id" to "subscription_id"), null)
@@ -232,7 +232,7 @@ val accountUpdaterSchedule = client.accountUpdaterSchedule(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.accountUpdaterSchedule(null).create(mutableMapOf<String, Any?>(
@@ -309,7 +309,7 @@ val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(n
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.accountUpdaterScheduleWithResult(null).create(mutableMapOf<String, Any?>(
@@ -327,11 +327,13 @@ val result = client.accountUpdaterScheduleWithResult(null).create(mutableMapOf<S
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val results = client.accountUpdaterScheduleWithResult(null).list(null, null)
-println(results)
+val results = client.accountUpdaterScheduleWithResult(null).list(mutableMapOf<String, Any?>("account_id" to "example", "schedule_id" to "example"), null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 ### Common Methods
@@ -365,6 +367,9 @@ val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `List<Any?>?` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `List<Any?>?` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `List<Any?>?` | No | Details about the subscription to create |
 | `createdAt` | `String?` | No | When this schedule was created |
 | `enabled` | `Boolean?` | No | Whether this schedule is enabled or not |
 | `id` | `String?` | No | The ID of the schedule |
@@ -379,7 +384,7 @@ val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWith
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.accountUpdaterSubscriptionWithResult(null).create(mutableMapOf<String, Any?>(
@@ -390,7 +395,7 @@ val result = client.accountUpdaterSubscriptionWithResult(null).create(mutableMap
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.accountUpdaterSubscriptionWithResult(null).load(mutableMapOf<String, Any?>("account_id" to "account_id", "subscription_id" to "subscription_id"), null)
@@ -398,7 +403,7 @@ val result = client.accountUpdaterSubscriptionWithResult(null).load(mutableMapOf
 
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.accountUpdaterSubscriptionWithResult(null).update(mutableMapOf<String, Any?>(
@@ -454,7 +459,7 @@ val accountUpdaterUpdate = client.accountUpdaterUpdate(null)
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.accountUpdaterUpdate(null).load(mutableMapOf<String, Any?>("id" to "account_updater_update_id", "account_id" to "account_id"), null)
@@ -519,7 +524,7 @@ val apiKey = client.apiKey(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.apiKey(null).create(mutableMapOf<String, Any?>(
@@ -529,16 +534,18 @@ val result = client.apiKey(null).create(mutableMapOf<String, Any?>(
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val results = client.apiKey(null).list(null, null)
-println(results)
+val results = client.apiKey(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.apiKey(null).load(mutableMapOf<String, Any?>("id" to "api_key_id", "account_id" to "account_id"), null)
@@ -546,7 +553,7 @@ val result = client.apiKey(null).load(mutableMapOf<String, Any?>("id" to "api_ke
 
 #### `remove(reqmatch, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```kotlin
 val result = client.apiKey(null).remove(mutableMapOf<String, Any?>("id" to "api_key_id", "account_id" to "account_id"), null)
@@ -554,7 +561,7 @@ val result = client.apiKey(null).remove(mutableMapOf<String, Any?>("id" to "api_
 
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.apiKey(null).update(mutableMapOf<String, Any?>(
@@ -612,7 +619,7 @@ val applePayMerchantDetail = client.applePayMerchantDetail(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.applePayMerchantDetail(null).create(mutableMapOf<String, Any?>(
@@ -625,11 +632,13 @@ val result = client.applePayMerchantDetail(null).create(mutableMapOf<String, Any
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val results = client.applePayMerchantDetail(null).list(null, null)
-println(results)
+val results = client.applePayMerchantDetail(null).list(mutableMapOf<String, Any?>("account_id" to 1L), null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 ### Common Methods
@@ -680,7 +689,7 @@ val applePaySession = client.applePaySession(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.applePaySession(null).create(mutableMapOf<String, Any?>(
@@ -726,11 +735,21 @@ val dynamicDescriptor = client.dynamicDescriptor(null)
 | `name` | `String?` | No | Name of the dynamic descriptor |
 | `state` | `String?` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.dynamicDescriptor(null).create(mutableMapOf<String, Any?>(
@@ -740,16 +759,18 @@ val result = client.dynamicDescriptor(null).create(mutableMapOf<String, Any?>(
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val results = client.dynamicDescriptor(null).list(null, null)
-println(results)
+val results = client.dynamicDescriptor(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.dynamicDescriptor(null).load(mutableMapOf<String, Any?>("id" to "dynamic_descriptor_id", "account_id" to "account_id"), null)
@@ -757,7 +778,7 @@ val result = client.dynamicDescriptor(null).load(mutableMapOf<String, Any?>("id"
 
 #### `remove(reqmatch, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```kotlin
 val result = client.dynamicDescriptor(null).remove(mutableMapOf<String, Any?>("id" to "dynamic_descriptor_id", "account_id" to "account_id"), null)
@@ -765,7 +786,7 @@ val result = client.dynamicDescriptor(null).remove(mutableMapOf<String, Any?>("i
 
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.dynamicDescriptor(null).update(mutableMapOf<String, Any?>(
@@ -819,7 +840,7 @@ val iFrameCreateInstance = client.iFrameCreateInstance(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.iFrameCreateInstance(null).create(mutableMapOf<String, Any?>(
@@ -866,7 +887,7 @@ val iFrameInstance = client.iFrameInstance(null)
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.iFrameInstance(null).load(mutableMapOf<String, Any?>("id" to "i_frame_instance_id", "account_id" to "account_id", "payment_iframe_id" to "payment_iframe_id"), null)
@@ -933,7 +954,7 @@ val iframe = client.iframe(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.iframe(null).create(mutableMapOf<String, Any?>(
@@ -946,16 +967,18 @@ val result = client.iframe(null).create(mutableMapOf<String, Any?>(
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val results = client.iframe(null).list(null, null)
-println(results)
+val results = client.iframe(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.iframe(null).load(mutableMapOf<String, Any?>("account_id" to "account_id", "iframe_id" to "iframe_id"), null)
@@ -963,7 +986,7 @@ val result = client.iframe(null).load(mutableMapOf<String, Any?>("account_id" to
 
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.iframe(null).update(mutableMapOf<String, Any?>(
@@ -1015,7 +1038,7 @@ val init = client.init(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.init(null).create(mutableMapOf<String, Any?>(
@@ -1065,11 +1088,13 @@ val listApiKeyScopesEntry = client.listApiKeyScopesEntry(null)
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val results = client.listApiKeyScopesEntry(null).list(null, null)
-println(results)
+val results = client.listApiKeyScopesEntry(null).list(null, null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 ### Common Methods
@@ -1109,10 +1134,10 @@ val paymentIframe = client.paymentIframe(null)
 
 #### `remove(reqmatch, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```kotlin
-val result = client.paymentIframe(null).remove(mutableMapOf<String, Any?>("account_id" to "account_id", "id" to "id"), null)
+val result = client.paymentIframe(null).remove(mutableMapOf<String, Any?>("id" to "payment_iframe_id", "account_id" to "account_id"), null)
 ```
 
 ### Common Methods
@@ -1148,21 +1173,21 @@ val threeDSecureAuth = client.threeDSecureAuth(null)
 | --- | --- | --- | --- |
 | `browser` | `Map<String, Any?>?` | Yes |  |
 | `card` | `Map<String, Any?>?` | Yes |  |
+| `challenge` | `Map<String, Any?>?` | No |  |
 | `customer` | `Map<String, Any?>?` | No |  |
-| `form` | `Any?` | No |  |
 | `purchase` | `Map<String, Any?>?` | Yes |  |
-| `responseCode` | `String?` | No | Response code |
-| `responseMessage` | `String?` | No | Response Message |
+| `serverTransactionID` | `String?` | No | server transaction id |
 | `shipping` | `Map<String, Any?>?` | Yes |  |
+| `status` | `String?` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String?` | No |  |
+| `threeDSecureId` | `String?` | No | 3DSecure transaction id |
 | `trace` | `Map<String, Any?>?` | No |  |
-| `transactionID` | `String?` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.threeDSecureAuth(null).create(mutableMapOf<String, Any?>(
@@ -1221,7 +1246,7 @@ val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.threeDSecureBrowserInit(null).create(mutableMapOf<String, Any?>(
@@ -1273,7 +1298,7 @@ val threeDSecureStatus = client.threeDSecureStatus(null)
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.threeDSecureStatus(null).load(mutableMapOf<String, Any?>("account_id" to "account_id", "resource_id" to "resource_id"), null)
@@ -1348,7 +1373,7 @@ val transactionDetail = client.transactionDetail(null)
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.transactionDetail(null).load(mutableMapOf<String, Any?>("account_id" to "account_id", "transaction_id" to "transaction_id"), null)
@@ -1356,7 +1381,7 @@ val result = client.transactionDetail(null).load(mutableMapOf<String, Any?>("acc
 
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.transactionDetail(null).update(mutableMapOf<String, Any?>(
@@ -1404,7 +1429,7 @@ val webhook = client.webhook(null)
 
 #### `create(reqdata, ctrl) -> Any?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
 val result = client.webhook(null).create(mutableMapOf<String, Any?>(
@@ -1416,16 +1441,18 @@ val result = client.webhook(null).create(mutableMapOf<String, Any?>(
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val results = client.webhook(null).list(null, null)
-println(results)
+val results = client.webhook(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```kotlin
 val result = client.webhook(null).load(mutableMapOf<String, Any?>("id" to "webhook_id", "account_id" to "account_id"), null)
@@ -1433,7 +1460,7 @@ val result = client.webhook(null).load(mutableMapOf<String, Any?>("id" to "webho
 
 #### `remove(reqmatch, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```kotlin
 val result = client.webhook(null).remove(mutableMapOf<String, Any?>("id" to "webhook_id", "account_id" to "account_id"), null)
@@ -1441,7 +1468,7 @@ val result = client.webhook(null).remove(mutableMapOf<String, Any?>("id" to "web
 
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.webhook(null).update(mutableMapOf<String, Any?>(
@@ -1891,6 +1918,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

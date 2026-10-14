@@ -29,7 +29,7 @@ main: kit: entity: account_updater: {
                 ex: 120615523104
                 k: "param"
                 n: "record_id"
-                or: "record_id"
+                or: "recordId"
                 r: true
                 t: "`$STRING`"
               }
@@ -37,7 +37,7 @@ main: kit: entity: account_updater: {
                 ex: 120615523104
                 k: "param"
                 n: "subscription_id"
-                or: "subscription_id"
+                or: "subscriptionId"
                 r: true
                 t: "`$STRING`"
               }
@@ -113,7 +113,7 @@ main: kit: entity: account_updater: {
                 ex: 120615523104
                 k: "param"
                 n: "subscription_id"
-                or: "subscription_id"
+                or: "subscriptionId"
                 r: true
                 t: "`$STRING`"
               }

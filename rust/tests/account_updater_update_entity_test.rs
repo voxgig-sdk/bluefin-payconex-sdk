@@ -13,11 +13,34 @@ use bluefin_payconex_sdk::core::helpers::{getp, getpath, ja, jo, now_ms, setp, t
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
 use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntity, BluefinPayconexSDK, Value};
 
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT: bool = true;
+
 #[test]
 fn account_updater_update_entity_instance() {
     let testsdk = test_sdk(Value::Noval, Value::Noval);
     let ent = testsdk.account_updater_update(Value::Noval);
     assert_eq!(ent.get_name(), "account_updater_update");
+}
+
+#[test]
+fn account_updater_update_entity_validate() {
+    if getp(&getp(&bluefin_payconex_sdk::make_config(), "feature"), "validate").is_noval() {
+        return;
+    }
+    let client = test_sdk(Value::Noval, jo(vec![(
+        "feature",
+        jo(vec![("validate", jo(vec![("active", Value::Bool(true))]))]),
+    )]));
+    let err = client
+        .account_updater_update(Value::Noval)
+        .load(jo(vec![("account_id", Value::Num(1.0)), ("id", Value::str("x"))]), Value::Noval)
+        .err()
+        .expect("an invalid request should fail");
+    assert_eq!(err.code, "validate_failed");
 }
 
 #[test]
@@ -38,10 +61,8 @@ fn account_updater_update_entity_basic() {
             return;
         }
     }
-    // The basic flow consumes synthetic IDs from the fixture. In live mode
-    // without an *_ENTID env override, those IDs hit the live API and 4xx.
-    if setup.synthetic_only {
-        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID JSON to run live");
+    if setup.live {
+        live_miss(LIVE_STRICT, "Live entity test blocked: the flow loads a account_updater_update record it has no list to find");
         return;
     }
     let client = setup.client.clone();
@@ -56,6 +77,10 @@ fn account_updater_update_entity_basic() {
     // LOAD
     let account_updater_update_ref01_ent = client.account_updater_update(Value::Noval);
     let account_updater_update_ref01_match_dt0 = jo(vec![("id", getp(&account_updater_update_ref01_data, "id"))]);
+    setp(&account_updater_update_ref01_match_dt0, "account_id", match getp(&setup.idmap, "account_id") {
+        v if v.is_nullish() => getp(&setup.idmap, "account01"),
+        v => v,
+    });
     let account_updater_update_ref01_data_dt0_loaded = account_updater_update_ref01_ent
         .load(account_updater_update_ref01_match_dt0.clone(), Value::Noval)
         .expect("load failed");
@@ -113,9 +138,8 @@ fn account_updater_update_basic_setup(extra: Value) -> EntityTestSetup {
     )
     .unwrap_or_else(|_| Value::empty_map());
 
-    // Detect ENTID env override before env_override consumes it. When live
-    // mode is on without a real override, the basic test runs against
-    // synthetic IDs from the fixture and 4xx's.
+    // Whether *_ENTID supplied the idmap, read before env_override consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     let entid_env_raw = std::env::var("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID").unwrap_or_default();
     let idmap_overridden =
         !entid_env_raw.trim().is_empty() && entid_env_raw.trim().starts_with('{');

@@ -132,9 +132,15 @@ class IFrameInstanceEntity extends BluefinPayconexEntityBase<IFrameInstance> {
       return (ctx.result && ctx.result.ok) ? this : out
     }
     catch (err: any) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr: any) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 
@@ -143,11 +149,12 @@ class IFrameInstanceEntity extends BluefinPayconexEntityBase<IFrameInstance> {
       }
       else {
         // Off-happy-path (throw disabled): typed as any so the method's
-        // Promise<IFrameInstance> return stays clean under strict null checks.
+        // Promise<IFrameInstanceEntity> return stays clean under strict null checks.
         return undefined as any
       }
     }
   }
+
 
 
 

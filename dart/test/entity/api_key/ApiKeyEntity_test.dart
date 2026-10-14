@@ -17,46 +17,8 @@ void tests() {
       ok(null != ent);
     });
 
-test('stream', (t) async {
-      // stream() runs the list op through the full pipeline and yields each
-      // result item. Seed two entities via test mode; with the `streaming`
-      // feature active it yields the feature's incremental items, else it
-      // falls back to the materialised items — either way every item yields.
-      final seed = <String, dynamic>{
-        'entity': {
-          'api_key': {
-            'strm01': <String, dynamic>{'id': 'strm01'},
-            'strm02': <String, dynamic>{'id': 'strm02'},
-          }
-        }
-      };
 
-      final sdkopts = <String, dynamic>{};
-      if (null != config.feature['streaming']) {
-        sdkopts['feature'] = {
-          'streaming': {'active': true}
-        };
-      }
 
-      final testsdk = BluefinPayconexSDK.test(seed, sdkopts);
-      final ent = testsdk.ApiKey();
-
-      final seen = [];
-      await for (final item in ent.stream('list', <String, dynamic>{})) {
-        seen.add(item);
-      }
-      equal(2, seen.length);
-
-      // Fallback: with streaming inactive, stream() still yields both items
-      // from the materialised result.
-      final plainsdk = BluefinPayconexSDK.test(seed);
-      final plainent = plainsdk.ApiKey();
-      final seen2 = [];
-      await for (final item in plainent.stream('list', <String, dynamic>{})) {
-        seen2.add(item);
-      }
-      equal(2, seen2.length);
-    });
 
 
     test('basic', (t) async {
@@ -106,7 +68,7 @@ test('stream', (t) async {
       // UPDATE
       final api_key_ref01_data_up0 = <String, dynamic>{};
       api_key_ref01_data_up0['id'] = api_key_ref01_data['id'];
-      api_key_ref01_data_up0['account_id'] = setup['idmap']['account_id'];
+      api_key_ref01_data_up0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
 
       final api_key_ref01_markdef_up0 = <String, dynamic>{
         'name': 'expiresAt',
@@ -123,12 +85,14 @@ test('stream', (t) async {
       // LOAD
       final api_key_ref01_match_dt0 = <String, dynamic>{};
       api_key_ref01_match_dt0['id'] = api_key_ref01_data['id'];
+      api_key_ref01_match_dt0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
       final api_key_ref01_data_dt0 = (await api_key_ref01_ent.load(api_key_ref01_match_dt0)).data();
       ok(api_key_ref01_data_dt0['id'] == api_key_ref01_data['id']);
 
 
       // REMOVE
       final api_key_ref01_match_rm0 = <String, dynamic>{'id': api_key_ref01_data['id']};
+      api_key_ref01_match_rm0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
       await api_key_ref01_ent.remove(api_key_ref01_match_rm0);
 
 

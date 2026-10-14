@@ -200,6 +200,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       },
       "optspec": {
         "clearTimer": "`$FUNCTION`",
+        "now": "`$FUNCTION`",
         "setTimer": "`$FUNCTION`"
       },
       "strict": false,
@@ -314,7 +315,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "record_id",
-                    "orig": "record_id",
+                    "orig": "recordId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -322,7 +323,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "subscription_id",
-                    "orig": "subscription_id",
+                    "orig": "subscriptionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -396,7 +397,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "subscription_id",
-                    "orig": "subscription_id",
+                    "orig": "subscriptionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -514,7 +515,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -526,6 +527,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -697,7 +702,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -709,6 +714,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             },
             {
@@ -766,7 +775,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -778,6 +787,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -848,7 +861,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "schedule_id",
-                    "orig": "schedule_id",
+                    "orig": "scheduleId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -861,6 +874,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "schedule_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -872,6 +889,24 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
     },
     "account_updater_subscription_with_result": {
       "fields": [
+        {
+          "name": "account_updater_pan_updates",
+          "title": "Account Updater Pan Updates",
+          "type": "`$ARRAY`",
+          "short": "Details about the subscription to create"
+        },
+        {
+          "name": "account_updater_shieldconex_updates",
+          "title": "Account Updater Shieldconex Updates",
+          "type": "`$ARRAY`",
+          "short": "Details about the records to add to the existing subscription"
+        },
+        {
+          "name": "account_updater_token_updates",
+          "title": "Account Updater Token Updates",
+          "type": "`$ARRAY`",
+          "short": "Details about the subscription to create"
+        },
         {
           "name": "createdAt",
           "title": "Created At",
@@ -986,7 +1021,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 }
               },
               "transform": {
-                "req": "`reqdata`",
+                "req": "`reqdata.account_updater_pan_updates`",
                 "res": "`body`"
               },
               "args": {
@@ -1001,7 +1036,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "subscription_id",
-                    "orig": "subscription_id",
+                    "orig": "subscriptionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1012,85 +1047,13 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
               "select": {
                 "exist": [
                   "account_id",
+                  "account_updater_pan_updates",
                   "subscription_id"
                 ]
-              }
-            },
-            {
-              "kind": "http",
-              "method": "POST",
-              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-              "segments": [
-                {
-                  "lit": "api"
-                },
-                {
-                  "lit": "v4"
-                },
-                {
-                  "lit": "accounts"
-                },
-                {
-                  "var": "account_id"
-                },
-                {
-                  "lit": "account-updater"
-                },
-                {
-                  "lit": "subscriptions"
-                },
-                {
-                  "var": "subscription_id"
-                },
-                {
-                  "lit": "payconex"
-                }
-              ],
-              "parts": [
-                "api",
-                "v4",
-                "accounts",
-                "{account_id}",
-                "account-updater",
-                "subscriptions",
-                "{subscription_id}",
-                "payconex"
-              ],
-              "rename": {
-                "param": {
-                  "account": "account_id",
-                  "subscriptionId": "subscription_id"
-                }
               },
-              "transform": {
-                "req": "`reqdata`",
-                "res": "`body`"
-              },
-              "args": {
-                "params": [
-                  {
-                    "name": "account_id",
-                    "orig": "account",
-                    "type": "`$STRING`",
-                    "kind": "param",
-                    "reqd": true,
-                    "example": 120615523104
-                  },
-                  {
-                    "name": "subscription_id",
-                    "orig": "subscription_id",
-                    "type": "`$STRING`",
-                    "kind": "param",
-                    "reqd": true,
-                    "example": "css_42ffe2fd59e74d719970f1c966430323"
-                  }
-                ]
-              },
-              "select": {
-                "exist": [
-                  "account_id",
-                  "subscription_id"
-                ]
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             },
             {
@@ -1140,7 +1103,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 }
               },
               "transform": {
-                "req": "`reqdata`",
+                "req": "`reqdata.account_updater_shieldconex_updates`",
                 "res": "`body`"
               },
               "args": {
@@ -1155,7 +1118,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "subscription_id",
-                    "orig": "subscription_id",
+                    "orig": "subscriptionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1166,8 +1129,95 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
               "select": {
                 "exist": [
                   "account_id",
+                  "account_updater_shieldconex_updates",
                   "subscription_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
+              }
+            },
+            {
+              "kind": "http",
+              "method": "POST",
+              "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
+              "segments": [
+                {
+                  "lit": "api"
+                },
+                {
+                  "lit": "v4"
+                },
+                {
+                  "lit": "accounts"
+                },
+                {
+                  "var": "account_id"
+                },
+                {
+                  "lit": "account-updater"
+                },
+                {
+                  "lit": "subscriptions"
+                },
+                {
+                  "var": "subscription_id"
+                },
+                {
+                  "lit": "payconex"
+                }
+              ],
+              "parts": [
+                "api",
+                "v4",
+                "accounts",
+                "{account_id}",
+                "account-updater",
+                "subscriptions",
+                "{subscription_id}",
+                "payconex"
+              ],
+              "rename": {
+                "param": {
+                  "account": "account_id",
+                  "subscriptionId": "subscription_id"
+                }
+              },
+              "transform": {
+                "req": "`reqdata.account_updater_token_updates`",
+                "res": "`body`"
+              },
+              "args": {
+                "params": [
+                  {
+                    "name": "account_id",
+                    "orig": "account",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": 120615523104
+                  },
+                  {
+                    "name": "subscription_id",
+                    "orig": "subscriptionId",
+                    "type": "`$STRING`",
+                    "kind": "param",
+                    "reqd": true,
+                    "example": "css_42ffe2fd59e74d719970f1c966430323"
+                  }
+                ]
+              },
+              "select": {
+                "exist": [
+                  "account_id",
+                  "account_updater_token_updates",
+                  "subscription_id"
+                ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -1234,7 +1284,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "subscription_id",
-                    "orig": "subscription_id",
+                    "orig": "subscriptionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1247,6 +1297,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "subscription_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -1318,7 +1372,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "subscription_id",
-                    "orig": "subscription_id",
+                    "orig": "subscriptionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1331,6 +1385,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "subscription_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -1478,7 +1536,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "update_id",
+                    "orig": "updateId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1491,6 +1549,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -1626,7 +1688,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1638,6 +1700,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -1687,7 +1753,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1720,11 +1786,12 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
               },
               "select": {
                 "exist": [
-                  "account_id",
-                  "limit",
-                  "page",
-                  "query"
+                  "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -1779,7 +1846,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1787,7 +1854,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "resource_id",
+                    "orig": "resourceId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1800,6 +1867,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -1854,7 +1925,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1862,7 +1933,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "resource_id",
+                    "orig": "resourceId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1937,7 +2008,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1945,7 +2016,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "resource_id",
+                    "orig": "resourceId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -1958,6 +2029,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2053,7 +2128,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$INTEGER`",
                     "kind": "param",
                     "reqd": true
@@ -2064,6 +2139,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2117,7 +2196,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$INTEGER`",
                     "kind": "param",
                     "reqd": true
@@ -2128,6 +2207,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2264,7 +2347,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$INTEGER`",
                     "kind": "param",
                     "reqd": true
@@ -2275,6 +2358,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2290,12 +2377,24 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "city",
           "title": "City",
           "type": "`$STRING`",
+          "op": {
+            "create": {
+              "req": true,
+              "type": "`$STRING`"
+            }
+          },
           "short": "City for the dynamic descriptor"
         },
         {
           "name": "descriptor",
           "title": "Descriptor",
           "type": "`$STRING`",
+          "op": {
+            "create": {
+              "req": true,
+              "type": "`$STRING`"
+            }
+          },
           "short": "Descriptor content"
         },
         {
@@ -2309,12 +2408,24 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "name": "name",
           "title": "Name",
           "type": "`$STRING`",
+          "op": {
+            "create": {
+              "req": true,
+              "type": "`$STRING`"
+            }
+          },
           "short": "Name of the dynamic descriptor"
         },
         {
           "name": "state",
           "title": "State",
-          "type": "`$STRING`"
+          "type": "`$STRING`",
+          "op": {
+            "create": {
+              "req": true,
+              "type": "`$STRING`"
+            }
+          }
         }
       ],
       "id": {
@@ -2368,7 +2479,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2380,6 +2491,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2429,7 +2544,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2462,11 +2577,12 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
               },
               "select": {
                 "exist": [
-                  "account_id",
-                  "limit",
-                  "page",
-                  "query"
+                  "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2520,7 +2636,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2541,6 +2657,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2594,7 +2714,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2668,7 +2788,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2689,6 +2809,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2822,7 +2946,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2830,7 +2954,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "payment_iframe_id",
-                    "orig": "iframe_id",
+                    "orig": "iframeId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2843,6 +2967,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "payment_iframe_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -2929,7 +3057,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2937,7 +3065,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "iframe_instance_id",
+                    "orig": "iframeInstanceId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2945,7 +3073,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "payment_iframe_id",
-                    "orig": "iframe_id",
+                    "orig": "iframeId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -2959,6 +3087,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id",
                   "payment_iframe_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -3119,7 +3251,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3131,6 +3263,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -3180,7 +3316,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3192,6 +3328,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -3246,7 +3386,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3254,7 +3394,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "iframe_id",
-                    "orig": "iframe_id",
+                    "orig": "iframeId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3267,6 +3407,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "iframe_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -3331,7 +3475,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3339,7 +3483,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "iframe_id",
-                    "orig": "iframe_id",
+                    "orig": "iframeId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3352,6 +3496,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "iframe_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -3455,7 +3603,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3467,6 +3615,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -3541,7 +3693,11 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "res": "`body`"
               },
               "args": {},
-              "select": {}
+              "select": {},
+              "response": {
+                "kind": "json",
+                "media": "application/json"
+              }
             }
           ]
         }
@@ -3614,7 +3770,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3622,7 +3778,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "iframe_id",
+                    "orig": "iframeId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3659,14 +3815,14 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "req": true
         },
         {
-          "name": "customer",
-          "title": "Customer",
+          "name": "challenge",
+          "title": "Challenge",
           "type": "`$OBJECT`"
         },
         {
-          "name": "form",
-          "title": "Form",
-          "type": "`$ANY`"
+          "name": "customer",
+          "title": "Customer",
+          "type": "`$OBJECT`"
         },
         {
           "name": "purchase",
@@ -3675,16 +3831,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "req": true
         },
         {
-          "name": "responseCode",
-          "title": "Response Code",
+          "name": "serverTransactionID",
+          "title": "Server Transaction Id",
           "type": "`$STRING`",
-          "short": "Response code"
-        },
-        {
-          "name": "responseMessage",
-          "title": "Response Message",
-          "type": "`$STRING`",
-          "short": "Response Message"
+          "short": "server transaction id"
         },
         {
           "name": "shipping",
@@ -3693,20 +3843,26 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
           "req": true
         },
         {
+          "name": "status",
+          "title": "Status",
+          "type": "`$STRING`",
+          "short": "3DS Internal status"
+        },
+        {
           "name": "threeDSecureChallengeIndicator",
           "title": "Three D Secure Challenge Indicator",
           "type": "`$STRING`"
         },
         {
+          "name": "threeDSecureId",
+          "title": "Three D Secure Id",
+          "type": "`$STRING`",
+          "short": "3DSecure transaction id"
+        },
+        {
           "name": "trace",
           "title": "Trace",
           "type": "`$OBJECT`"
-        },
-        {
-          "name": "transactionID",
-          "title": "Transaction Id",
-          "type": "`$STRING`",
-          "short": "3D Secure Id"
         }
       ],
       "name": "three_d_secure_auth",
@@ -3767,13 +3923,13 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "threeDSecureChallengeIndicator": "`reqdata.three_d_secure_challenge_indicator`",
                   "trace": "`reqdata.trace`"
                 },
-                "res": "`body.challenge`"
+                "res": "`body`"
               },
               "args": {
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3781,7 +3937,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "resource_id",
-                    "orig": "resource_id",
+                    "orig": "resourceId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3794,6 +3950,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "resource_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -3923,7 +4083,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -3935,6 +4095,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -4036,7 +4200,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4044,7 +4208,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "resource_id",
-                    "orig": "resource_id",
+                    "orig": "resourceId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4057,6 +4221,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "resource_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -4208,7 +4376,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4216,7 +4384,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "transaction_id",
-                    "orig": "transaction_id",
+                    "orig": "transactionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4229,6 +4397,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "transaction_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -4283,7 +4455,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4291,7 +4463,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "transaction_id",
-                    "orig": "transaction_id",
+                    "orig": "transactionId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4304,6 +4476,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "transaction_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -4387,7 +4563,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4399,6 +4575,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -4448,7 +4628,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4460,6 +4640,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "exist": [
                   "account_id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -4514,7 +4698,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4522,7 +4706,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "webhook_id",
+                    "orig": "webhookID",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4535,6 +4719,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]
@@ -4589,7 +4777,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4597,7 +4785,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "webhook_id",
+                    "orig": "webhookID",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4664,7 +4852,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                 "params": [
                   {
                     "name": "account_id",
-                    "orig": "account_id",
+                    "orig": "accountId",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4672,7 +4860,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   },
                   {
                     "name": "id",
-                    "orig": "webhook_id",
+                    "orig": "webhookID",
                     "type": "`$STRING`",
                     "kind": "param",
                     "reqd": true,
@@ -4685,6 +4873,10 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
+              },
+              "response": {
+                "kind": "json",
+                "media": "application/json"
               }
             }
           ]

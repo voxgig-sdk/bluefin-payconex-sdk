@@ -11,10 +11,25 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
 {
   my $testsdk = BluefinPayconexSDK->test(undef, undef);
   my $ent = $testsdk->IFrameCreateInstance(undef);
   ok(defined $ent, 'i_frame_create_instance: create instance');
+}
+
+SKIP: {
+  skip('feature not present in this SDK: validate', 1)
+    unless BluefinPayconexConfig::shared_config()->{feature}{validate};
+  my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
+  my $err = eval { $client->IFrameCreateInstance(undef)->create({ 'account_id' => 1, 'payment_iframe_id' => 'x', 'label' => 'x' }, undef); undef } // $@;
+  is(ref $err ? $err->{code} : undef, 'validate_failed',
+    'i_frame_create_instance: an invalid request fails with validate_failed');
 }
 
 BASIC_FLOW: {
@@ -30,12 +45,12 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
-  # The basic flow consumes synthetic IDs from the fixture. In live mode
-  # without an *_ENTID env override, those IDs hit the live API and 4xx.
-  if ($setup->{synthetic_only}) {
-    note('live entity test uses synthetic IDs from fixture - set BLUEFIN_PAYCONEX_TEST_I_FRAME_CREATE_INSTANCE_ENTID JSON to run live');
-    pass('i_frame_create_instance: basic flow skipped (synthetic IDs only)');
-    last BASIC_FLOW;
+  if ($setup->{live}) {
+    my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01', 'payment_iframe01');
+    if (@missing) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'i_frame_create_instance: basic flow', 'Live entity test blocked: needs ' . join(', ', @missing) . ' via BLUEFIN_PAYCONEX_TEST_I_FRAME_CREATE_INSTANCE_ENTID');
+      last BASIC_FLOW;
+    }
   }
   my $client = $setup->{client};
   my %V;
@@ -81,10 +96,8 @@ sub i_frame_create_instance_basic_setup {
     }
   );
 
-  # Detect ENTID env override before env_override consumes it. When live
-  # mode is on without a real override, the basic test runs against
-  # synthetic IDs from the fixture and 4xx's. Surface this so the test can
-  # skip.
+  # Whether *_ENTID supplied the idmap, read before env_override consumes
+  # it: without it, the ids a live flow binds are the fixture's synthetic ones.
   my $entid_env_raw = $ENV{'BLUEFIN_PAYCONEX_TEST_I_FRAME_CREATE_INSTANCE_ENTID'};
   my $idmap_overridden = (defined $entid_env_raw && $entid_env_raw =~ /^\s*\{/) ? 1 : 0;
 

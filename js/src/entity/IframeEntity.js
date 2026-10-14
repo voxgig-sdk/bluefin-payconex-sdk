@@ -24,7 +24,7 @@ class IframeEntity extends BluefinPayconexEntityBase {
   /**
    * @param {IframeLoadMatch} [reqmatch]
    * @param {Object} [ctrl]
-   * @returns {Promise<Iframe>}
+   * @returns {Promise<IframeEntity>}
    */
   async load(reqmatch, ctrl) {
 
@@ -129,9 +129,15 @@ class IframeEntity extends BluefinPayconexEntityBase {
       return (ctx.result && ctx.result.ok) ? this : out
     }
     catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 
@@ -149,7 +155,7 @@ class IframeEntity extends BluefinPayconexEntityBase {
   /**
    * @param {IframeListMatch} [reqmatch]
    * @param {Object} [ctrl]
-   * @returns {Promise<Iframe[]>}
+   * @returns {Promise<IframeEntity[]>}
    */
   async list(reqmatch, ctrl) {
 
@@ -242,9 +248,15 @@ class IframeEntity extends BluefinPayconexEntityBase {
       return done(ctx)
     }
     catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 
@@ -262,7 +274,7 @@ class IframeEntity extends BluefinPayconexEntityBase {
   /**
    * @param {IframeCreateData} [reqdata]
    * @param {Object} [ctrl]
-   * @returns {Promise<Iframe>}
+   * @returns {Promise<IframeEntity>}
    */
   async create(reqdata, ctrl) {
 
@@ -362,9 +374,15 @@ class IframeEntity extends BluefinPayconexEntityBase {
       return (ctx.result && ctx.result.ok) ? this : out
     }
     catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 
@@ -382,7 +400,7 @@ class IframeEntity extends BluefinPayconexEntityBase {
   /**
    * @param {IframeUpdateData} [reqdata]
    * @param {Object} [ctrl]
-   * @returns {Promise<Iframe>}
+   * @returns {Promise<IframeEntity>}
    */
   async update(reqdata, ctrl) {
 
@@ -488,9 +506,15 @@ class IframeEntity extends BluefinPayconexEntityBase {
       return (ctx.result && ctx.result.ok) ? this : out
     }
     catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 
@@ -502,6 +526,7 @@ class IframeEntity extends BluefinPayconexEntityBase {
       }
     }
   }
+
 
 
 

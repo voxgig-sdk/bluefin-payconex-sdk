@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object IFrameInstanceEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("i_frame_instance.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.iFrameInstance(null)
       rep.check("i_frame_instance.instance", ent != null, "expected non-null i_frame_instance entity")
+    }
+
+    rep.scope("i_frame_instance.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.iFrameInstance(null).load(om("account_id" -> I(1), "id" -> "x", "payment_iframe_id" -> "x"), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("i_frame_instance.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("i_frame_instance.basic") {
@@ -41,6 +61,8 @@ object IFrameInstanceEntityTest {
       val iFrameInstanceRef01Ent = client.iFrameInstance(null)
       val iFrameInstanceRef01MatchDt0 = new LinkedHashMap[String, Object]()
       iFrameInstanceRef01MatchDt0.put("id", iFrameInstanceRef01Data.get("id"))
+      iFrameInstanceRef01MatchDt0.put("account_id", Option(idmap.get("account_id")).getOrElse(idmap.get("account01")))
+      iFrameInstanceRef01MatchDt0.put("payment_iframe_id", Option(idmap.get("payment_iframe_id")).getOrElse(idmap.get("payment_iframe01")))
       val iFrameInstanceRef01DataDt0Loaded = iFrameInstanceRef01Ent.load(iFrameInstanceRef01MatchDt0, null)
       val iFrameInstanceRef01DataDt0LoadResult = Helpers.toMapAny(iFrameInstanceRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("i_frame_instance.load.map", iFrameInstanceRef01DataDt0LoadResult != null, "expected load result to be a map")

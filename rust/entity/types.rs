@@ -92,6 +92,9 @@ pub struct AccountUpdaterScheduleWithResultCreateData {
 /// AccountUpdaterSubscriptionWithResult is the typed data model for the account_updater_subscription_with_result entity.
 #[derive(Debug, Clone)]
 pub struct AccountUpdaterSubscriptionWithResult {
+    pub account_updater_pan_updates: Option<Vec<Value>>,
+    pub account_updater_shieldconex_updates: Option<Vec<Value>>,
+    pub account_updater_token_updates: Option<Vec<Value>>,
     pub createdat: Option<String>,
     pub enabled: Option<bool>,
     pub id: Option<String>,
@@ -115,6 +118,9 @@ pub struct AccountUpdaterSubscriptionWithResultLoadMatch {
 pub struct AccountUpdaterSubscriptionWithResultCreateData {
     pub account_id: String,
     pub subscription_id: String,
+    pub account_updater_pan_updates: Option<Vec<Value>>,
+    pub account_updater_shieldconex_updates: Option<Vec<Value>>,
+    pub account_updater_token_updates: Option<Vec<Value>>,
     pub createdat: Option<String>,
     pub enabled: Option<bool>,
     pub id: Option<String>,
@@ -131,6 +137,9 @@ pub struct AccountUpdaterSubscriptionWithResultCreateData {
 pub struct AccountUpdaterSubscriptionWithResultUpdateData {
     pub account_id: String,
     pub subscription_id: String,
+    pub account_updater_pan_updates: Option<Vec<Value>>,
+    pub account_updater_shieldconex_updates: Option<Vec<Value>>,
+    pub account_updater_token_updates: Option<Vec<Value>>,
     pub createdat: Option<String>,
     pub enabled: Option<bool>,
     pub id: Option<String>,
@@ -515,15 +524,15 @@ pub struct PaymentIframeRemoveMatch {
 pub struct ThreeDSecureAuth {
     pub browser: std::collections::HashMap<String, Value>,
     pub card: std::collections::HashMap<String, Value>,
+    pub challenge: Option<std::collections::HashMap<String, Value>>,
     pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub form: Option<Value>,
     pub purchase: std::collections::HashMap<String, Value>,
-    pub responsecode: Option<String>,
-    pub responsemessage: Option<String>,
+    pub servertransactionid: Option<String>,
     pub shipping: std::collections::HashMap<String, Value>,
+    pub status: Option<String>,
     pub threedsecurechallengeindicator: Option<String>,
+    pub threedsecureid: Option<String>,
     pub trace: Option<std::collections::HashMap<String, Value>>,
-    pub transactionid: Option<String>,
 }
 
 /// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
@@ -533,15 +542,15 @@ pub struct ThreeDSecureAuthCreateData {
     pub resource_id: String,
     pub browser: std::collections::HashMap<String, Value>,
     pub card: std::collections::HashMap<String, Value>,
+    pub challenge: Option<std::collections::HashMap<String, Value>>,
     pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub form: Option<Value>,
     pub purchase: std::collections::HashMap<String, Value>,
-    pub responsecode: Option<String>,
-    pub responsemessage: Option<String>,
+    pub servertransactionid: Option<String>,
     pub shipping: std::collections::HashMap<String, Value>,
+    pub status: Option<String>,
     pub threedsecurechallengeindicator: Option<String>,
+    pub threedsecureid: Option<String>,
     pub trace: Option<std::collections::HashMap<String, Value>>,
-    pub transactionid: Option<String>,
 }
 
 /// ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.

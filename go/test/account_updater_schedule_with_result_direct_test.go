@@ -10,6 +10,12 @@ import (
 	"github.com/voxgig-sdk/bluefin-payconex-sdk/go/core"
 )
 
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const account_updater_schedule_with_resultDirectLiveStrict = true
+
 func TestAccountUpdaterScheduleWithResultDirect(t *testing.T) {
 	t.Run("direct-list-account_updater_schedule_with_result", func(t *testing.T) {
 		setup := account_updater_schedule_with_resultDirectSetup([]any{
@@ -30,7 +36,7 @@ func TestAccountUpdaterScheduleWithResultDirect(t *testing.T) {
 		if setup.live {
 			for _, _liveKey := range []string{"account01", "schedule01"} {
 				if v := setup.idmap[_liveKey]; v == nil {
-					t.Skipf("live test needs %s via *_ENTID env var (synthetic IDs only)", _liveKey)
+					liveMiss(t, account_updater_schedule_with_resultDirectLiveStrict, "Live test blocked: needs %s via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID", _liveKey)
 					return
 				}
 			}
@@ -55,19 +61,14 @@ func TestAccountUpdaterScheduleWithResultDirect(t *testing.T) {
 			"params": params,
 		})
 		if setup.live {
-			// Live-mode leniency is a model decision
-			// (main.kit.test.live.strict): synthetic IDs 4xx constantly
-			// against an arbitrary public API, so the default SKIPS here.
-			// A project that owns its test server sets strict and FAILS.
 			if err != nil {
-				t.Fatalf("list call failed (likely synthetic IDs against live API): %v", err)
+				liveMiss(t, account_updater_schedule_with_resultDirectLiveStrict, "Live list failed: %v", err)
 			}
-			if result["ok"] != true {
-				t.Fatalf("list call not ok (likely synthetic IDs against live API): %v", result)
+			if status := core.ToInt(result["status"]); result["ok"] != true || status < 200 || status >= 300 {
+				liveMiss(t, account_updater_schedule_with_resultDirectLiveStrict, "Live list failed: %s", liveDescribe(result))
 			}
-			status := core.ToInt(result["status"])
-			if status < 200 || status >= 300 {
-				t.Fatalf("expected 2xx status, got %v", result["status"])
+			if _, ok := liveList(result["data"]); !ok {
+				liveMiss(t, account_updater_schedule_with_resultDirectLiveStrict, "Live list returned no list: %s", liveDescribe(result))
 			}
 		} else {
 			if err != nil {

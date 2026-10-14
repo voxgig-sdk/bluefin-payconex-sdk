@@ -83,6 +83,9 @@ public struct AccountUpdaterScheduleWithResultCreateData {
 
 /// AccountUpdaterSubscriptionWithResult is the typed data model for the account_updater_subscription_with_result entity.
 public struct AccountUpdaterSubscriptionWithResult {
+  public var accountUpdaterPanUpdates: [Value]?
+  public var accountUpdaterShieldconexUpdates: [Value]?
+  public var accountUpdaterTokenUpdates: [Value]?
   public var createdAt: String?
   public var enabled: Bool?
   public var id: String?
@@ -104,6 +107,9 @@ public struct AccountUpdaterSubscriptionWithResultLoadMatch {
 public struct AccountUpdaterSubscriptionWithResultCreateData {
   public var accountId: String
   public var subscriptionId: String
+  public var accountUpdaterPanUpdates: [Value]?
+  public var accountUpdaterShieldconexUpdates: [Value]?
+  public var accountUpdaterTokenUpdates: [Value]?
   public var createdAt: String?
   public var enabled: Bool?
   public var id: String?
@@ -119,6 +125,9 @@ public struct AccountUpdaterSubscriptionWithResultCreateData {
 public struct AccountUpdaterSubscriptionWithResultUpdateData {
   public var accountId: String
   public var subscriptionId: String
+  public var accountUpdaterPanUpdates: [Value]?
+  public var accountUpdaterShieldconexUpdates: [Value]?
+  public var accountUpdaterTokenUpdates: [Value]?
   public var createdAt: String?
   public var enabled: Bool?
   public var id: String?
@@ -466,15 +475,15 @@ public struct PaymentIframeRemoveMatch {
 public struct ThreeDSecureAuth {
   public var browser: VMap
   public var card: VMap
+  public var challenge: VMap?
   public var customer: VMap?
-  public var form: Value?
   public var purchase: VMap
-  public var responseCode: String?
-  public var responseMessage: String?
+  public var serverTransactionId: String?
   public var shipping: VMap
+  public var status: String?
   public var threeDSecureChallengeIndicator: String?
+  public var threeDSecureId: String?
   public var trace: VMap?
-  public var transactionId: String?
 }
 
 /// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
@@ -483,15 +492,15 @@ public struct ThreeDSecureAuthCreateData {
   public var resourceId: String
   public var browser: VMap
   public var card: VMap
+  public var challenge: VMap?
   public var customer: VMap?
-  public var form: Value?
   public var purchase: VMap
-  public var responseCode: String?
-  public var responseMessage: String?
+  public var serverTransactionId: String?
   public var shipping: VMap
+  public var status: String?
   public var threeDSecureChallengeIndicator: String?
+  public var threeDSecureId: String?
   public var trace: VMap?
-  public var transactionId: String?
 }
 
 /// ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.

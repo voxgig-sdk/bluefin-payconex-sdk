@@ -64,6 +64,9 @@
 ---@field updatedAt string
 
 ---@class AccountUpdaterSubscriptionWithResult
+---@field account_updater_pan_updates? table
+---@field account_updater_shieldconex_updates? table
+---@field account_updater_token_updates? table
 ---@field createdAt? string
 ---@field enabled? boolean
 ---@field id? string
@@ -81,6 +84,9 @@
 ---@class AccountUpdaterSubscriptionWithResultCreateData
 ---@field account_id string
 ---@field subscription_id string
+---@field account_updater_pan_updates? table
+---@field account_updater_shieldconex_updates? table
+---@field account_updater_token_updates? table
 ---@field createdAt? string
 ---@field enabled? boolean
 ---@field id? string
@@ -94,6 +100,9 @@
 ---@class AccountUpdaterSubscriptionWithResultUpdateData
 ---@field account_id string
 ---@field subscription_id string
+---@field account_updater_pan_updates? table
+---@field account_updater_shieldconex_updates? table
+---@field account_updater_token_updates? table
 ---@field createdAt? string
 ---@field enabled? boolean
 ---@field id? string
@@ -373,30 +382,30 @@
 ---@class ThreeDSecureAuth
 ---@field browser table
 ---@field card table
+---@field challenge? table
 ---@field customer? table
----@field form? any
 ---@field purchase table
----@field responseCode? string
----@field responseMessage? string
+---@field serverTransactionID? string
 ---@field shipping table
+---@field status? string
 ---@field threeDSecureChallengeIndicator? string
+---@field threeDSecureId? string
 ---@field trace? table
----@field transactionID? string
 
 ---@class ThreeDSecureAuthCreateData
 ---@field account_id string
 ---@field resource_id string
 ---@field browser table
 ---@field card table
+---@field challenge? table
 ---@field customer? table
----@field form? any
 ---@field purchase table
----@field responseCode? string
----@field responseMessage? string
+---@field serverTransactionID? string
 ---@field shipping table
+---@field status? string
 ---@field threeDSecureChallengeIndicator? string
+---@field threeDSecureId? string
 ---@field trace? table
----@field transactionID? string
 
 ---@class ThreeDSecureBrowserInit
 ---@field acsResultUrl? string

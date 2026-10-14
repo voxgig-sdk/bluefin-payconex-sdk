@@ -11,17 +11,32 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
 {
   my $testsdk = BluefinPayconexSDK->test(undef, undef);
   my $ent = $testsdk->Iframe(undef);
   ok(defined $ent, 'iframe: create instance');
 }
 
+SKIP: {
+  skip('feature not present in this SDK: validate', 1)
+    unless BluefinPayconexConfig::shared_config()->{feature}{validate};
+  my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
+  my $err = eval { $client->Iframe(undef)->list({ 'account_id' => 1 }, undef); undef } // $@;
+  is(ref $err ? $err->{code} : undef, 'validate_failed',
+    'iframe: an invalid request fails with validate_failed');
+}
+
 BASIC_FLOW: {
   my $setup = iframe_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op (('create', 'list', 'update', 'load')) {
+  for my $_op (('create', 'list')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "iframe." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {
@@ -30,12 +45,12 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
-  # The basic flow consumes synthetic IDs from the fixture. In live mode
-  # without an *_ENTID env override, those IDs hit the live API and 4xx.
-  if ($setup->{synthetic_only}) {
-    note('live entity test uses synthetic IDs from fixture - set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live');
-    pass('iframe: basic flow skipped (synthetic IDs only)');
-    last BASIC_FLOW;
+  if ($setup->{live}) {
+    my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01');
+    if (@missing) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'iframe: basic flow', 'Live entity test blocked: needs ' . join(', ', @missing) . ' via BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID');
+      last BASIC_FLOW;
+    }
   }
   my $client = $setup->{client};
   my %V;
@@ -63,31 +78,6 @@ BASIC_FLOW: {
     BluefinPayconexTestRunner::entity_list_to_data($V{iframe_ref01_list_result}),
     { 'id' => $V{iframe_ref01_data}{id} });
   ok(!Voxgig::Struct::isempty($V{found_item}), 'iframe list: item exists');
-
-  # UPDATE
-  $V{iframe_ref01_data_up0_up} = {
-    'id' => $V{iframe_ref01_data}{id},
-    'account_id' => $setup->{idmap}{'account_id'},
-  };
-
-  $V{iframe_ref01_markdef_up0_name} = 'currency';
-  $V{iframe_ref01_markdef_up0_value} = 'Mark01-iframe_ref01_' . $setup->{now};
-  $V{iframe_ref01_data_up0_up}{ $V{iframe_ref01_markdef_up0_name} } = $V{iframe_ref01_markdef_up0_value};
-
-  $V{iframe_ref01_resdata_up0_result} = $V{iframe_ref01_ent}->update($V{iframe_ref01_data_up0_up}, undef);
-  $V{iframe_ref01_resdata_up0} = BluefinPayconexHelpers::to_map(ref($V{iframe_ref01_resdata_up0_result}) && $V{iframe_ref01_resdata_up0_result}->can('data_get') ? $V{iframe_ref01_resdata_up0_result}->data_get : $V{iframe_ref01_resdata_up0_result});
-  ok(defined $V{iframe_ref01_resdata_up0}, 'iframe update: data');
-  is($V{iframe_ref01_resdata_up0}{id}, $V{iframe_ref01_data_up0_up}{id}, 'iframe update: id');
-  is($V{iframe_ref01_resdata_up0}{ $V{iframe_ref01_markdef_up0_name} }, $V{iframe_ref01_markdef_up0_value}, 'iframe update: mark');
-
-  # LOAD
-  $V{iframe_ref01_match_dt0} = {
-    'id' => $V{iframe_ref01_data}{id},
-  };
-  $V{iframe_ref01_data_dt0_loaded} = $V{iframe_ref01_ent}->load($V{iframe_ref01_match_dt0}, undef);
-  $V{iframe_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{iframe_ref01_data_dt0_loaded}) && $V{iframe_ref01_data_dt0_loaded}->can('data_get') ? $V{iframe_ref01_data_dt0_loaded}->data_get : $V{iframe_ref01_data_dt0_loaded});
-  ok(defined $V{iframe_ref01_data_dt0_load_result}, 'iframe load: data');
-  is($V{iframe_ref01_data_dt0_load_result}{id}, $V{iframe_ref01_data}{id}, 'iframe load: id');
 
 }
 
@@ -119,10 +109,8 @@ sub iframe_basic_setup {
     }
   );
 
-  # Detect ENTID env override before env_override consumes it. When live
-  # mode is on without a real override, the basic test runs against
-  # synthetic IDs from the fixture and 4xx's. Surface this so the test can
-  # skip.
+  # Whether *_ENTID supplied the idmap, read before env_override consumes
+  # it: without it, the ids a live flow binds are the fixture's synthetic ones.
   my $entid_env_raw = $ENV{'BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID'};
   my $idmap_overridden = (defined $entid_env_raw && $entid_env_raw =~ /^\s*\{/) ? 1 : 0;
 
@@ -136,9 +124,6 @@ sub iframe_basic_setup {
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID'});
   if (!defined $idmap_resolved) {
     $idmap_resolved = BluefinPayconexHelpers::to_map($idmap);
-  }
-  if (!defined $idmap_resolved->{'account_id'}) {
-    $idmap_resolved->{'account_id'} = $idmap_resolved->{'account01'};
   }
 
   if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {

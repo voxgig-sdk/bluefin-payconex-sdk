@@ -91,6 +91,15 @@ main: kit: entity: api_key: {
       name: "create"
       points: [
         {
+          bf: [
+            "accounts"
+            "enabled"
+            "expiresAt"
+            "expiresIn"
+            "label"
+            "methods"
+            "scopes"
+          ]
           co: {
             id: "POST /api/v4/accounts/{accountId}/api-keys"
             source: "openapi3"
@@ -102,7 +111,7 @@ main: kit: entity: api_key: {
                 ex: "120615523104"
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -119,6 +128,10 @@ main: kit: entity: api_key: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -167,7 +180,7 @@ main: kit: entity: api_key: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -204,15 +217,16 @@ main: kit: entity: api_key: {
           q: {
             exist: [
               "account_id"
-              "limit"
-              "page"
-              "query"
             ]
           }
           r: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -253,7 +267,7 @@ main: kit: entity: api_key: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -261,7 +275,7 @@ main: kit: entity: api_key: {
                 ex: "api_d193148ac2624de7b43a191682a8822f"
                 k: "param"
                 n: "id"
-                or: "resource_id"
+                or: "resourceId"
                 r: true
                 t: "`$STRING`"
               }
@@ -280,6 +294,10 @@ main: kit: entity: api_key: {
               accountId: "account_id"
               resourceId: "id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -323,7 +341,7 @@ main: kit: entity: api_key: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -331,7 +349,7 @@ main: kit: entity: api_key: {
                 ex: "api_d193148ac2624de7b43a191682a8822f"
                 k: "param"
                 n: "id"
-                or: "resource_id"
+                or: "resourceId"
                 r: true
                 t: "`$STRING`"
               }
@@ -382,6 +400,15 @@ main: kit: entity: api_key: {
       name: "update"
       points: [
         {
+          bf: [
+            "accounts"
+            "enabled"
+            "expiresAt"
+            "expiresIn"
+            "label"
+            "methods"
+            "scopes"
+          ]
           co: {
             id: "PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}"
             source: "openapi3"
@@ -393,7 +420,7 @@ main: kit: entity: api_key: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -401,7 +428,7 @@ main: kit: entity: api_key: {
                 ex: "api_d193148ac2624de7b43a191682a8822f"
                 k: "param"
                 n: "id"
-                or: "resource_id"
+                or: "resourceId"
                 r: true
                 t: "`$STRING`"
               }
@@ -420,6 +447,10 @@ main: kit: entity: api_key: {
               accountId: "account_id"
               resourceId: "id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {

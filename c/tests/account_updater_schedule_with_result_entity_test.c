@@ -10,34 +10,13 @@ int main(void) {
   CHECK(e != NULL, "entity instance");
   CHECK_STR_EQ(e->vt->get_name(e), "account_updater_schedule_with_result", "entity get_name");
 
-  // stream(): runs the list op through the full pipeline and returns a List
-  // of items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  {
-    voxgig_value* seed = cmap(1, "entity",
-      cmap(1, "account_updater_schedule_with_result",
-        cmap(2,
-          "strm01", cmap(1, "id", v_str("strm01")),
-          "strm02", cmap(1, "id", v_str("strm02")))));
-    voxgig_value* sdkopts = cmap(1, "feature",
-      cmap(1, "streaming", cmap(1, "active", v_bool(true))));
-
-    BluefinPayconexSDK* strsdk = test_sdk(seed, sdkopts);
-    Entity* se = bluefinpayconex_account_updater_schedule_with_result(strsdk, NULL);
-    PNError* serr = NULL;
-    voxgig_value* items = account_updater_schedule_with_result_stream(se, "list", NULL, NULL, &serr);
-    CHECK(serr == NULL, "stream: no error");
-    CHECK(v_is_list(items), "stream: returns a list");
-    CHECK_INT_EQ((int64_t)voxgig_as_list(items)->len, 2, "stream: yields both items");
-
-    // Fallback: streaming inactive still yields both materialised items.
-    BluefinPayconexSDK* plainsdk = test_sdk(seed, NULL);
-    Entity* pe = bluefinpayconex_account_updater_schedule_with_result(plainsdk, NULL);
-    PNError* perr = NULL;
-    voxgig_value* pitems = account_updater_schedule_with_result_stream(pe, "list", NULL, NULL, &perr);
-    CHECK(perr == NULL, "stream fallback: no error");
-    CHECK_INT_EQ((int64_t)voxgig_as_list(pitems)->len, 2, "stream fallback: yields both items");
+  if (!v_is_noval(getp(getp(shared_config(), "feature"), "validate"))) {
+    PNError* verr = NULL;
+    Entity* ve = bluefinpayconex_account_updater_schedule_with_result(test_sdk(NULL, cmap(1, "feature",
+      cmap(1, "validate", cmap(1, "active", v_bool(true))))), NULL);
+    ve->vt->list(ve, cmap(2, "account_id", v_num(1), "schedule_id", v_str("x")), NULL, &verr);
+    CHECK(NULL != verr && 0 == strcmp(verr->code, "validate_failed"),
+      "an invalid request fails with validate_failed");
   }
 
   TEST_SUMMARY("account_updater_schedule_with_result_entity");

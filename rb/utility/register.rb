@@ -33,6 +33,8 @@ require_relative 'transform_response'
 
 BluefinPayconexUtility.registrar = ->(u) {
   u.clean = BluefinPayconexUtilities::Clean
+  u.clean_add = BluefinPayconexUtilities::CleanAdd
+  u.clean_explain = BluefinPayconexUtilities::CleanExplain
   u.done = BluefinPayconexUtilities::Done
   u.make_error = BluefinPayconexUtilities::MakeError
   u.feature_add = BluefinPayconexUtilities::FeatureAdd

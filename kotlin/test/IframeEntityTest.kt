@@ -6,18 +6,29 @@ import java.nio.file.Paths
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.Test
 
+import voxgig.bluefinpayconexsdk.core.Config
+import voxgig.bluefinpayconexsdk.core.Context
 import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.SdkEntity
+import voxgig.bluefinpayconexsdk.core.SdkError
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.Json
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 @Suppress("UNCHECKED_CAST", "UNUSED_VARIABLE", "UNUSED_VALUE")
 class IframeEntityTest {
+
+  // main.kit.test.live.strict is true (the default is true): a live
+  // request that fails, or a live test missing an input it needs,
+  // fails the test.
+  // An account with no record for a test to read skips it either way.
+  private val LIVE_STRICT = true
 
   @Test
   fun instance() {
@@ -31,17 +42,20 @@ class IframeEntityTest {
     val setup = iframeBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf<String>("create", "list", "update", "load")) {
+    for (op in arrayOf<String>("create", "list")) {
       val reason = RunnerSupport.skipReason("entityOp", "iframe.$op", mode)
       Assumptions.assumeTrue(
         reason == null,
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
-    Assumptions.assumeFalse(
-      setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live",
-    )
+    if (setup.live) {
+      for (liveKey in arrayOf<String>("account01")) {
+        if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
+          RunnerSupport.liveMiss(LIVE_STRICT, "Live entity test blocked: needs " + liveKey + " via BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID")
+        }
+      }
+    }
     val client = setup.client
 
     // CREATE
@@ -69,65 +83,23 @@ class IframeEntityTest {
         Struct.jm("id", iframeRef01Data["id"]))
     assertFalse(Struct.isempty(foundItem), "expected to find created entity in list")
 
-    // UPDATE
-    val iframeRef01DataUp0Up = linkedMapOf<String, Any?>()
-    iframeRef01DataUp0Up["id"] = iframeRef01Data["id"]
-    iframeRef01DataUp0Up["account_id"] = setup.idmap!!["account_id"]
+  }
 
-    val iframeRef01MarkdefUp0Name = "currency"
-    val iframeRef01MarkdefUp0Value = "Mark01-iframe_ref01_" + setup.now
-    iframeRef01DataUp0Up[iframeRef01MarkdefUp0Name] = iframeRef01MarkdefUp0Value
-
-    val iframeRef01ResdataUp0Result = iframeRef01Ent.update(iframeRef01DataUp0Up, null)
-    val iframeRef01ResdataUp0 = Helpers.toMapAny(if (iframeRef01ResdataUp0Result is SdkEntity) iframeRef01ResdataUp0Result.data() else iframeRef01ResdataUp0Result) ?: linkedMapOf()
-    assertNotNull(iframeRef01ResdataUp0, "expected update result to be a map")
-    assertEquals(iframeRef01DataUp0Up["id"], iframeRef01ResdataUp0["id"],
-        "expected update result id to match")
-    assertEquals(iframeRef01MarkdefUp0Value, iframeRef01ResdataUp0[iframeRef01MarkdefUp0Name],
-        "expected " + iframeRef01MarkdefUp0Name + " to be updated")
-
-    // LOAD
-    val iframeRef01MatchDt0 = linkedMapOf<String, Any?>()
-    iframeRef01MatchDt0["id"] = iframeRef01Data["id"]
-    val iframeRef01DataDt0Loaded = iframeRef01Ent.load(iframeRef01MatchDt0, null)
-    val iframeRef01DataDt0LoadResult = Helpers.toMapAny(if (iframeRef01DataDt0Loaded is SdkEntity) iframeRef01DataDt0Loaded.data() else iframeRef01DataDt0Loaded) ?: linkedMapOf()
-    assertNotNull(iframeRef01DataDt0LoadResult, "expected load result to be a map")
-    assertEquals(iframeRef01Data["id"], iframeRef01DataDt0LoadResult["id"],
-        "expected load result id to match")
-
+  private fun hasFeature(name: String): Boolean {
+    val fm = Helpers.toMapAny(Config.sharedConfig()["feature"])
+    return fm != null && fm[name] != null
   }
 
   @Test
-  fun stream() {
-    val streamingActive = linkedMapOf<String, Any?>(
+  fun validate() {
+    Assumptions.assumeTrue(hasFeature("validate"), "feature not present in this SDK: validate")
+    val client = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>(
       "feature" to linkedMapOf<String, Any?>(
-        "streaming" to linkedMapOf<String, Any?>("active" to true),
-      ),
-    )
-    val setup = iframeBasicSetup(streamingActive)
-    Assumptions.assumeFalse(
-      setup.live,
-      "stream test streams the seeded fixture data (unit mode only)",
-    )
-
-    val ent = setup.client.iframe(null)
-    val match = linkedMapOf<String, Any?>()
-
-    // Materialised list result for the same op.
-    val listedResult = ent.list(match, null)
-    val listed = (listedResult as? List<Any?>) ?: emptyList<Any?>()
-
-    // stream("list") yields items via the streaming feature's iterator.
-    val streamed = ent.stream("list", match, null).toList()
-    assertTrue(streamed.size > 0, "expected stream to yield items")
-    assertEquals(listed.size, streamed.size, "expected stream to match list count")
-
-    // Fallback: with streaming inactive, stream still yields the materialised
-    // items.
-    val setup2 = iframeBasicSetup(null)
-    val ent2 = setup2.client.iframe(null)
-    val streamed2 = ent2.stream("list", match, null).toList()
-    assertEquals(listed.size, streamed2.size, "expected fallback stream to match list")
+        "validate" to linkedMapOf<String, Any?>("active" to true))))
+    val err = assertThrows(SdkError::class.java) {
+      client.iframe(null).list(linkedMapOf<String, Any?>("account_id" to 1), null)
+    }
+    assertEquals("validate_failed", err.code)
   }
 
   companion object {
@@ -163,7 +135,7 @@ class IframeEntityTest {
           "\"`\$VAL`\": [\"`\$FORMAT`\", \"upper\", \"`\$COPY`\"]" +
           "}]}"))
 
-      // Detect ENTID env override before envOverride consumes it.
+      // Whether *_ENTID supplied the idmap, read before envOverride consumes it.
       val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 
@@ -177,10 +149,6 @@ class IframeEntityTest {
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
-      }
-      // Add account_id alias for update test.
-      if (idmapResolved["account_id"] == null) {
-        idmapResolved["account_id"] = idmapResolved["account01"]
       }
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]

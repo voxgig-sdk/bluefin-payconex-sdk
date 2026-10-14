@@ -15,7 +15,7 @@ keeps the cognitive load low.
 
 ## Install
 This package is not yet published to NuGet. Install it from the GitHub
-release tag (`csharp/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) or
+release tag (`csharp/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) or
 from a source checkout — build the library and add a project reference:
 
 ```bash
@@ -32,6 +32,7 @@ loading a specific record.
 
 ```csharp
 using BluefinPayconexSdk;
+using Voxgig.Struct;
 
 var client = new BluefinPayconexSDK(new Dictionary<string, object?>
 {
@@ -42,13 +43,14 @@ var client = new BluefinPayconexSDK(new Dictionary<string, object?>
 ### 3. Load an iframeinstance
 
 IFrameInstance is nested under account, so provide the `account_id`.
-`Load()` returns the bare record (as `object?`) and raises on error.
+`Load()` returns the entity (as `object?`) and raises on error; an entity's
+`Data()` reads its record.
 
 ```csharp
 try
 {
-    var iFrameInstance = client.IFrameInstance().Load(new Dictionary<string, object?> { ["account_id"] = "example_account_id", ["payment_iframe_id"] = "example_payment_iframe_id", ["id"] = "example_id" });
-    Console.WriteLine(iFrameInstance);
+    var iFrameInstance = (IEntity)client.IFrameInstance().Load(new Dictionary<string, object?> { ["account_id"] = "example_account_id", ["payment_iframe_id"] = "example_payment_iframe_id", ["id"] = "example_id" })!;
+    Console.WriteLine(StructUtils.Jsonify(iFrameInstance.Data()));
 }
 catch (Exception err)
 {
@@ -71,14 +73,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -87,8 +90,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -146,10 +149,10 @@ Create a mock client for unit testing — no server required:
 ```csharp
 var client = BluefinPayconexSDK.TestSDK(null, null);
 
-// Entity ops return the bare record and raise on error.
-var threeDSecureStatus = client.ThreeDSecureStatus().Load(null);
-// threeDSecureStatus holds the mock response record
-Console.WriteLine(threeDSecureStatus);
+// Entity ops return the entity; they raise on error.
+var threeDSecureStatus = (IEntity)client.ThreeDSecureStatus().Load(null)!;
+// Data() reads the entity's mock record
+Console.WriteLine(StructUtils.Jsonify(threeDSecureStatus.Data()));
 ```
 
 ### Use a custom fetch function
@@ -257,11 +260,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `Load` | `(reqmatch, ctrl) -> object?` | Load a single entity by match criteria. Raises on error. |
-| `List` | `(reqmatch, ctrl) -> object?` | List entities matching the criteria (an aggregate list). Raises on error. |
-| `Create` | `(reqdata, ctrl) -> object?` | Create a new entity. Raises on error. |
-| `Update` | `(reqdata, ctrl) -> object?` | Update an existing entity. Raises on error. |
-| `Remove` | `(reqmatch, ctrl) -> object?` | Remove an entity. Raises on error. |
+| `Load` | `(reqmatch, ctrl) -> object?` | Load a single entity by match criteria, and return it. Raises on error. |
+| `List` | `(reqmatch, ctrl) -> object?` | List entities matching the criteria, one per record. Raises on error. |
+| `Create` | `(reqdata, ctrl) -> object?` | Create a new entity, and return it. Raises on error. |
+| `Update` | `(reqdata, ctrl) -> object?` | Update an existing entity, and return it. Raises on error. |
+| `Remove` | `(reqmatch, ctrl) -> object?` | Remove an entity, and return it marked as deleted. Raises on error. |
 | `Data` | `(newdata) -> object?` | Get or set entity data. |
 | `Match` | `(newmatch) -> object?` | Get or set entity match criteria. |
 | `Make` | `() -> IEntity` | Create a new instance with the same options. |
@@ -269,9 +272,10 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a `Dictionary` for
-single-entity ops, an aggregate list for `List`) as `object?` and raise on
-error. Wrap calls in `try`/`catch` to handle failures.
+Entity operations return the entity, and `List` a list of entities, one per
+record, as `object?`; an entity is an `IEntity`, whose `Data()` reads its
+record. They raise on error, so wrap calls in `try`/`catch` to handle
+failures.
 
 The `Direct()` escape hatch never raises — it returns a result
 `Dictionary<string, object?>` you branch on via `result["ok"]`:
@@ -336,6 +340,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -529,15 +536,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -692,7 +699,7 @@ Create an instance: `var accountUpdaterScheduleWithResult = client.AccountUpdate
 #### Example: List
 
 ```csharp
-var accountUpdaterScheduleWithResultList = client.AccountUpdaterScheduleWithResult().List(null);
+var accountUpdaterScheduleWithResultList = client.AccountUpdaterScheduleWithResult().List(new Dictionary<string, object?> { ["account_id"] = "example", ["schedule_id"] = "example" });
 ```
 
 #### Example: Create
@@ -729,6 +736,9 @@ Create an instance: `var accountUpdaterSubscriptionWithResult = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `List<object?>` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `List<object?>` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `List<object?>` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -826,7 +836,7 @@ var apiKey = client.ApiKey().Load(new Dictionary<string, object?> { ["id"] = "ap
 #### Example: List
 
 ```csharp
-var apiKeyList = client.ApiKey().List(null);
+var apiKeyList = client.ApiKey().List(new Dictionary<string, object?> { ["account_id"] = "example" });
 ```
 
 #### Example: Create
@@ -862,7 +872,7 @@ Create an instance: `var applePayMerchantDetail = client.ApplePayMerchantDetail(
 #### Example: List
 
 ```csharp
-var applePayMerchantDetailList = client.ApplePayMerchantDetail().List(null);
+var applePayMerchantDetailList = client.ApplePayMerchantDetail().List(new Dictionary<string, object?> { ["account_id"] = 1L });
 ```
 
 #### Example: Create
@@ -949,7 +959,7 @@ var dynamicDescriptor = client.DynamicDescriptor().Load(new Dictionary<string, o
 #### Example: List
 
 ```csharp
-var dynamicDescriptorList = client.DynamicDescriptor().List(null);
+var dynamicDescriptorList = client.DynamicDescriptor().List(new Dictionary<string, object?> { ["account_id"] = "example" });
 ```
 
 #### Example: Create
@@ -1058,7 +1068,7 @@ var iframe = client.Iframe().Load(new Dictionary<string, object?> { ["account_id
 #### Example: List
 
 ```csharp
-var iframeList = client.Iframe().List(null);
+var iframeList = client.Iframe().List(new Dictionary<string, object?> { ["account_id"] = "example" });
 ```
 
 #### Example: Create
@@ -1167,15 +1177,15 @@ Create an instance: `var threeDSecureAuth = client.ThreeDSecureAuth();`
 | --- | --- | --- |
 | `browser` | `Dictionary<string, object?>` |  |
 | `card` | `Dictionary<string, object?>` |  |
+| `challenge` | `Dictionary<string, object?>` |  |
 | `customer` | `Dictionary<string, object?>` |  |
-| `form` | `object?` |  |
 | `purchase` | `Dictionary<string, object?>` |  |
-| `responseCode` | `string` | Response code |
-| `responseMessage` | `string` | Response Message |
+| `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `Dictionary<string, object?>` |  |
+| `status` | `string` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` |  |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 | `trace` | `Dictionary<string, object?>` |  |
-| `transactionID` | `string` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1325,7 +1335,7 @@ var webhook = client.Webhook().Load(new Dictionary<string, object?> { ["id"] = "
 #### Example: List
 
 ```csharp
-var webhookList = client.Webhook().List(null);
+var webhookList = client.Webhook().List(new Dictionary<string, object?> { ["account_id"] = "example" });
 ```
 
 #### Example: Create

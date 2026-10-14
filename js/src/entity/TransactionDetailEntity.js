@@ -24,7 +24,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase {
   /**
    * @param {TransactionDetailLoadMatch} [reqmatch]
    * @param {Object} [ctrl]
-   * @returns {Promise<TransactionDetail>}
+   * @returns {Promise<TransactionDetailEntity>}
    */
   async load(reqmatch, ctrl) {
 
@@ -129,9 +129,15 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase {
       return (ctx.result && ctx.result.ok) ? this : out
     }
     catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 
@@ -151,7 +157,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase {
   /**
    * @param {TransactionDetailUpdateData} [reqdata]
    * @param {Object} [ctrl]
-   * @returns {Promise<TransactionDetail>}
+   * @returns {Promise<TransactionDetailEntity>}
    */
   async update(reqdata, ctrl) {
 
@@ -257,9 +263,15 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase {
       return (ctx.result && ctx.result.ok) ? this : out
     }
     catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 
@@ -271,6 +283,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase {
       }
     }
   }
+
 
 
 

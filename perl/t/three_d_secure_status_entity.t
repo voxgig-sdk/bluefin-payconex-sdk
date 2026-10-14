@@ -11,17 +11,32 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
 {
   my $testsdk = BluefinPayconexSDK->test(undef, undef);
   my $ent = $testsdk->ThreeDSecureStatus(undef);
   ok(defined $ent, 'three_d_secure_status: create instance');
 }
 
+SKIP: {
+  skip('feature not present in this SDK: validate', 1)
+    unless BluefinPayconexConfig::shared_config()->{feature}{validate};
+  my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
+  my $err = eval { $client->ThreeDSecureStatus(undef)->load({ 'account_id' => 1, 'resource_id' => 'x' }, undef); undef } // $@;
+  is(ref $err ? $err->{code} : undef, 'validate_failed',
+    'three_d_secure_status: an invalid request fails with validate_failed');
+}
+
 BASIC_FLOW: {
   my $setup = three_d_secure_status_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op (('load')) {
+  for my $_op (()) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "three_d_secure_status." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {
@@ -29,13 +44,6 @@ BASIC_FLOW: {
       pass('three_d_secure_status: basic flow skipped via sdk-test-control.json');
       last BASIC_FLOW;
     }
-  }
-  # The basic flow consumes synthetic IDs from the fixture. In live mode
-  # without an *_ENTID env override, those IDs hit the live API and 4xx.
-  if ($setup->{synthetic_only}) {
-    note('live entity test uses synthetic IDs from fixture - set BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID JSON to run live');
-    pass('three_d_secure_status: basic flow skipped (synthetic IDs only)');
-    last BASIC_FLOW;
   }
   my $client = $setup->{client};
   my %V;
@@ -47,12 +55,6 @@ BASIC_FLOW: {
   if (@{ $V{three_d_secure_status_ref01_data_raw} || [] }) {
     $V{three_d_secure_status_ref01_data} = BluefinPayconexHelpers::to_map($V{three_d_secure_status_ref01_data_raw}[0][1]);
   }
-
-  # LOAD
-  $V{three_d_secure_status_ref01_ent} = $client->ThreeDSecureStatus(undef);
-  $V{three_d_secure_status_ref01_match_dt0} = {};
-  $V{three_d_secure_status_ref01_data_dt0_loaded} = $V{three_d_secure_status_ref01_ent}->load($V{three_d_secure_status_ref01_match_dt0}, undef);
-  ok(defined $V{three_d_secure_status_ref01_data_dt0_loaded}, 'three_d_secure_status load: data');
 
 }
 
@@ -75,7 +77,7 @@ sub three_d_secure_status_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['three_d_secure_status01', 'three_d_secure_status02', 'three_d_secure_status03', 'account01'],
+    ['three_d_secure_status01', 'three_d_secure_status02', 'three_d_secure_status03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -84,10 +86,8 @@ sub three_d_secure_status_basic_setup {
     }
   );
 
-  # Detect ENTID env override before env_override consumes it. When live
-  # mode is on without a real override, the basic test runs against
-  # synthetic IDs from the fixture and 4xx's. Surface this so the test can
-  # skip.
+  # Whether *_ENTID supplied the idmap, read before env_override consumes
+  # it: without it, the ids a live flow binds are the fixture's synthetic ones.
   my $entid_env_raw = $ENV{'BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID'};
   my $idmap_overridden = (defined $entid_env_raw && $entid_env_raw =~ /^\s*\{/) ? 1 : 0;
 

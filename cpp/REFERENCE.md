@@ -165,12 +165,13 @@ auto account_updater = client->account_updater();
 
 ### Operations
 
-#### `remove(reqmatch, ctrl) -> Value`
+#### `remove(reqmatch, ctrl) -> SdkEntityPtr`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```cpp
-Value result = client->account_updater()->remove(vmap({{"account_id", Value("account_id")}, {"subscription_id", Value("subscription_id")}}), Value::undef());
+SdkEntityPtr result = client->account_updater()->remove(vmap({{"account_id", Value("account_id")}, {"subscription_id", Value("subscription_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
 ### Common Methods
@@ -212,12 +213,12 @@ auto account_updater_schedule = client->account_updater_schedule();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->account_updater_schedule()->create(vmap({
+SdkEntityPtr result = client->account_updater_schedule()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"periodId", Value("example_periodId")},  // std::string
     {"tokens", vlist()},  // std::vector<Value>
@@ -289,12 +290,12 @@ auto account_updater_schedule_with_result = client->account_updater_schedule_wit
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->account_updater_schedule_with_result()->create(vmap({
+SdkEntityPtr result = client->account_updater_schedule_with_result()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"cards", vlist()},  // std::vector<Value>
     {"createdAt", Value("example_createdAt")},  // std::string
@@ -307,14 +308,14 @@ Value result = client->account_updater_schedule_with_result()->create(vmap({
 }), Value::undef());
 ```
 
-#### `list(reqmatch, ctrl) -> Value`
+#### `list(reqmatch, ctrl) -> std::vector<SdkEntityPtr>`
 
-List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns one entity per record and throws on error.
 
 ```cpp
-Value results = client->account_updater_schedule_with_result()->list(Value::undef(), Value::undef());
-for (const auto& account_updater_schedule_with_result : *results.as_list()) {
-  std::cout << Struct::jsonify(account_updater_schedule_with_result) << std::endl;
+std::vector<SdkEntityPtr> results = client->account_updater_schedule_with_result()->list(vmap({{"account_id", Value("example")}, {"schedule_id", Value("example")}}), Value::undef());
+for (const auto& account_updater_schedule_with_result : results) {
+  std::cout << Struct::jsonify(account_updater_schedule_with_result->data()) << std::endl;
 }
 ```
 
@@ -349,6 +350,9 @@ auto account_updater_subscription_with_result = client->account_updater_subscrip
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `std::vector<Value>` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `std::vector<Value>` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `std::vector<Value>` | No | Details about the subscription to create |
 | `createdAt` | `std::string` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `std::string` | No | The ID of the schedule |
@@ -361,31 +365,32 @@ auto account_updater_subscription_with_result = client->account_updater_subscrip
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->account_updater_subscription_with_result()->create(vmap({
+SdkEntityPtr result = client->account_updater_subscription_with_result()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"subscription_id", Value("example_subscription_id")},  // std::string
 }), Value::undef());
 ```
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->account_updater_subscription_with_result()->load(vmap({{"account_id", Value("account_id")}, {"subscription_id", Value("subscription_id")}}), Value::undef());
+SdkEntityPtr result = client->account_updater_subscription_with_result()->load(vmap({{"account_id", Value("account_id")}, {"subscription_id", Value("subscription_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `update(reqdata, ctrl) -> Value`
+#### `update(reqdata, ctrl) -> SdkEntityPtr`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```cpp
-Value result = client->account_updater_subscription_with_result()->update(vmap({
+SdkEntityPtr result = client->account_updater_subscription_with_result()->update(vmap({
     {"account_id", Value("account_id")},
     {"subscription_id", Value("subscription_id")},
     // Fields to update
@@ -437,12 +442,13 @@ auto account_updater_update = client->account_updater_update();
 
 ### Operations
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->account_updater_update()->load(vmap({{"id", Value("account_updater_update_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr result = client->account_updater_update()->load(vmap({{"id", Value("account_updater_update_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
 ### Common Methods
@@ -502,49 +508,51 @@ auto api_key = client->api_key();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->api_key()->create(vmap({
+SdkEntityPtr result = client->api_key()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
 }), Value::undef());
 ```
 
-#### `list(reqmatch, ctrl) -> Value`
+#### `list(reqmatch, ctrl) -> std::vector<SdkEntityPtr>`
 
-List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns one entity per record and throws on error.
 
 ```cpp
-Value results = client->api_key()->list(Value::undef(), Value::undef());
-for (const auto& api_key : *results.as_list()) {
-  std::cout << Struct::jsonify(api_key) << std::endl;
+std::vector<SdkEntityPtr> results = client->api_key()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& api_key : results) {
+  std::cout << Struct::jsonify(api_key->data()) << std::endl;
 }
 ```
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->api_key()->load(vmap({{"id", Value("api_key_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr result = client->api_key()->load(vmap({{"id", Value("api_key_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `remove(reqmatch, ctrl) -> Value`
+#### `remove(reqmatch, ctrl) -> SdkEntityPtr`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```cpp
-Value result = client->api_key()->remove(vmap({{"id", Value("api_key_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr result = client->api_key()->remove(vmap({{"id", Value("api_key_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `update(reqdata, ctrl) -> Value`
+#### `update(reqdata, ctrl) -> SdkEntityPtr`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```cpp
-Value result = client->api_key()->update(vmap({
+SdkEntityPtr result = client->api_key()->update(vmap({
     {"id", Value("api_key_id")},
     {"account_id", Value("account_id")},
     // Fields to update
@@ -598,12 +606,12 @@ auto apple_pay_merchant_detail = client->apple_pay_merchant_detail();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->apple_pay_merchant_detail()->create(vmap({
+SdkEntityPtr result = client->apple_pay_merchant_detail()->create(vmap({
     {"account_id", Value(1)},  // int64_t
     {"domains", vlist()},  // std::vector<Value>
     {"merchantUrl", Value("example_merchantUrl")},  // std::string
@@ -611,14 +619,14 @@ Value result = client->apple_pay_merchant_detail()->create(vmap({
 }), Value::undef());
 ```
 
-#### `list(reqmatch, ctrl) -> Value`
+#### `list(reqmatch, ctrl) -> std::vector<SdkEntityPtr>`
 
-List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns one entity per record and throws on error.
 
 ```cpp
-Value results = client->apple_pay_merchant_detail()->list(Value::undef(), Value::undef());
-for (const auto& apple_pay_merchant_detail : *results.as_list()) {
-  std::cout << Struct::jsonify(apple_pay_merchant_detail) << std::endl;
+std::vector<SdkEntityPtr> results = client->apple_pay_merchant_detail()->list(vmap({{"account_id", Value(1)}}), Value::undef());
+for (const auto& apple_pay_merchant_detail : results) {
+  std::cout << Struct::jsonify(apple_pay_merchant_detail->data()) << std::endl;
 }
 ```
 
@@ -668,12 +676,12 @@ auto apple_pay_session = client->apple_pay_session();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->apple_pay_session()->create(vmap({
+SdkEntityPtr result = client->apple_pay_session()->create(vmap({
     {"account_id", Value(1)},  // int64_t
     {"referrer", Value("example_referrer")},  // std::string
 }), Value::undef());
@@ -716,51 +724,63 @@ auto dynamic_descriptor = client->dynamic_descriptor();
 | `name` | `std::string` | No | Name of the dynamic descriptor |
 | `state` | `std::string` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->dynamic_descriptor()->create(vmap({
+SdkEntityPtr result = client->dynamic_descriptor()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
 }), Value::undef());
 ```
 
-#### `list(reqmatch, ctrl) -> Value`
+#### `list(reqmatch, ctrl) -> std::vector<SdkEntityPtr>`
 
-List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns one entity per record and throws on error.
 
 ```cpp
-Value results = client->dynamic_descriptor()->list(Value::undef(), Value::undef());
-for (const auto& dynamic_descriptor : *results.as_list()) {
-  std::cout << Struct::jsonify(dynamic_descriptor) << std::endl;
+std::vector<SdkEntityPtr> results = client->dynamic_descriptor()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& dynamic_descriptor : results) {
+  std::cout << Struct::jsonify(dynamic_descriptor->data()) << std::endl;
 }
 ```
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->dynamic_descriptor()->load(vmap({{"id", Value("dynamic_descriptor_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr result = client->dynamic_descriptor()->load(vmap({{"id", Value("dynamic_descriptor_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `remove(reqmatch, ctrl) -> Value`
+#### `remove(reqmatch, ctrl) -> SdkEntityPtr`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```cpp
-Value result = client->dynamic_descriptor()->remove(vmap({{"id", Value("dynamic_descriptor_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr result = client->dynamic_descriptor()->remove(vmap({{"id", Value("dynamic_descriptor_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `update(reqdata, ctrl) -> Value`
+#### `update(reqdata, ctrl) -> SdkEntityPtr`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```cpp
-Value result = client->dynamic_descriptor()->update(vmap({
+SdkEntityPtr result = client->dynamic_descriptor()->update(vmap({
     {"id", Value("dynamic_descriptor_id")},
     {"account_id", Value("account_id")},
     // Fields to update
@@ -810,12 +830,12 @@ auto i_frame_create_instance = client->i_frame_create_instance();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->i_frame_create_instance()->create(vmap({
+SdkEntityPtr result = client->i_frame_create_instance()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"payment_iframe_id", Value("example_payment_iframe_id")},  // std::string
     {"label", Value("example_label")},  // std::string
@@ -857,12 +877,13 @@ auto i_frame_instance = client->i_frame_instance();
 
 ### Operations
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->i_frame_instance()->load(vmap({{"id", Value("i_frame_instance_id")}, {"account_id", Value("account_id")}, {"payment_iframe_id", Value("payment_iframe_id")}}), Value::undef());
+SdkEntityPtr result = client->i_frame_instance()->load(vmap({{"id", Value("i_frame_instance_id")}, {"account_id", Value("account_id")}, {"payment_iframe_id", Value("payment_iframe_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
 ### Common Methods
@@ -924,12 +945,12 @@ auto iframe = client->iframe();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->iframe()->create(vmap({
+SdkEntityPtr result = client->iframe()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"allowedParentDomains", vlist()},  // std::vector<Value>
     {"allowedPaymentMethods", vlist()},  // std::vector<Value>
@@ -937,31 +958,32 @@ Value result = client->iframe()->create(vmap({
 }), Value::undef());
 ```
 
-#### `list(reqmatch, ctrl) -> Value`
+#### `list(reqmatch, ctrl) -> std::vector<SdkEntityPtr>`
 
-List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns one entity per record and throws on error.
 
 ```cpp
-Value results = client->iframe()->list(Value::undef(), Value::undef());
-for (const auto& iframe : *results.as_list()) {
-  std::cout << Struct::jsonify(iframe) << std::endl;
+std::vector<SdkEntityPtr> results = client->iframe()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& iframe : results) {
+  std::cout << Struct::jsonify(iframe->data()) << std::endl;
 }
 ```
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->iframe()->load(vmap({{"account_id", Value("account_id")}, {"iframe_id", Value("iframe_id")}}), Value::undef());
+SdkEntityPtr result = client->iframe()->load(vmap({{"account_id", Value("account_id")}, {"iframe_id", Value("iframe_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `update(reqdata, ctrl) -> Value`
+#### `update(reqdata, ctrl) -> SdkEntityPtr`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```cpp
-Value result = client->iframe()->update(vmap({
+SdkEntityPtr result = client->iframe()->update(vmap({
     {"account_id", Value("account_id")},
     {"iframe_id", Value("iframe_id")},
     // Fields to update
@@ -1009,12 +1031,12 @@ auto init = client->init();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->init()->create(vmap({
+SdkEntityPtr result = client->init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"shippingAddress", vmap()},  // std::map<std::string, Value>
 }), Value::undef());
@@ -1059,14 +1081,14 @@ auto list_api_key_scopes_entry = client->list_api_key_scopes_entry();
 
 ### Operations
 
-#### `list(reqmatch, ctrl) -> Value`
+#### `list(reqmatch, ctrl) -> std::vector<SdkEntityPtr>`
 
-List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns one entity per record and throws on error.
 
 ```cpp
-Value results = client->list_api_key_scopes_entry()->list(Value::undef(), Value::undef());
-for (const auto& list_api_key_scopes_entry : *results.as_list()) {
-  std::cout << Struct::jsonify(list_api_key_scopes_entry) << std::endl;
+std::vector<SdkEntityPtr> results = client->list_api_key_scopes_entry()->list(Value::undef(), Value::undef());
+for (const auto& list_api_key_scopes_entry : results) {
+  std::cout << Struct::jsonify(list_api_key_scopes_entry->data()) << std::endl;
 }
 ```
 
@@ -1105,12 +1127,13 @@ auto payment_iframe = client->payment_iframe();
 
 ### Operations
 
-#### `remove(reqmatch, ctrl) -> Value`
+#### `remove(reqmatch, ctrl) -> SdkEntityPtr`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```cpp
-Value result = client->payment_iframe()->remove(vmap({{"account_id", Value("account_id")}, {"id", Value("id")}}), Value::undef());
+SdkEntityPtr result = client->payment_iframe()->remove(vmap({{"id", Value("payment_iframe_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
 ### Common Methods
@@ -1146,24 +1169,24 @@ auto three_d_secure_auth = client->three_d_secure_auth();
 | --- | --- | --- | --- |
 | `browser` | `std::map<std::string, Value>` | Yes |  |
 | `card` | `std::map<std::string, Value>` | Yes |  |
+| `challenge` | `std::map<std::string, Value>` | No |  |
 | `customer` | `std::map<std::string, Value>` | No |  |
-| `form` | `Value` | No |  |
 | `purchase` | `std::map<std::string, Value>` | Yes |  |
-| `responseCode` | `std::string` | No | Response code |
-| `responseMessage` | `std::string` | No | Response Message |
+| `serverTransactionID` | `std::string` | No | server transaction id |
 | `shipping` | `std::map<std::string, Value>` | Yes |  |
+| `status` | `std::string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `std::string` | No |  |
+| `threeDSecureId` | `std::string` | No | 3DSecure transaction id |
 | `trace` | `std::map<std::string, Value>` | No |  |
-| `transactionID` | `std::string` | No | 3D Secure Id |
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->three_d_secure_auth()->create(vmap({
+SdkEntityPtr result = client->three_d_secure_auth()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"resource_id", Value("example_resource_id")},  // std::string
     {"browser", vmap()},  // std::map<std::string, Value>
@@ -1217,12 +1240,12 @@ auto three_d_secure_browser_init = client->three_d_secure_browser_init();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->three_d_secure_browser_init()->create(vmap({
+SdkEntityPtr result = client->three_d_secure_browser_init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"expiry", Value("example_expiry")},  // std::string
     {"pan", Value("example_pan")},  // std::string
@@ -1269,12 +1292,13 @@ auto three_d_secure_status = client->three_d_secure_status();
 
 ### Operations
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->three_d_secure_status()->load(vmap({{"account_id", Value("account_id")}, {"resource_id", Value("resource_id")}}), Value::undef());
+SdkEntityPtr result = client->three_d_secure_status()->load(vmap({{"account_id", Value("account_id")}, {"resource_id", Value("resource_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
 ### Common Methods
@@ -1344,20 +1368,21 @@ auto transaction_detail = client->transaction_detail();
 
 ### Operations
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->transaction_detail()->load(vmap({{"account_id", Value("account_id")}, {"transaction_id", Value("transaction_id")}}), Value::undef());
+SdkEntityPtr result = client->transaction_detail()->load(vmap({{"account_id", Value("account_id")}, {"transaction_id", Value("transaction_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `update(reqdata, ctrl) -> Value`
+#### `update(reqdata, ctrl) -> SdkEntityPtr`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```cpp
-Value result = client->transaction_detail()->update(vmap({
+SdkEntityPtr result = client->transaction_detail()->update(vmap({
     {"account_id", Value("account_id")},
     {"transaction_id", Value("transaction_id")},
     // Fields to update
@@ -1401,51 +1426,53 @@ auto webhook = client->webhook();
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Value`
+#### `create(reqdata, ctrl) -> SdkEntityPtr`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```cpp
-Value result = client->webhook()->create(vmap({
+SdkEntityPtr result = client->webhook()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"event", Value("example_event")},  // std::string
     {"url", Value("example_url")},  // std::string
 }), Value::undef());
 ```
 
-#### `list(reqmatch, ctrl) -> Value`
+#### `list(reqmatch, ctrl) -> std::vector<SdkEntityPtr>`
 
-List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — pass `Value::undef()` to list all records. Returns one entity per record and throws on error.
 
 ```cpp
-Value results = client->webhook()->list(Value::undef(), Value::undef());
-for (const auto& webhook : *results.as_list()) {
-  std::cout << Struct::jsonify(webhook) << std::endl;
+std::vector<SdkEntityPtr> results = client->webhook()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& webhook : results) {
+  std::cout << Struct::jsonify(webhook->data()) << std::endl;
 }
 ```
 
-#### `load(reqmatch, ctrl) -> Value`
+#### `load(reqmatch, ctrl) -> SdkEntityPtr`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
 
 ```cpp
-Value result = client->webhook()->load(vmap({{"id", Value("webhook_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr result = client->webhook()->load(vmap({{"id", Value("webhook_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `remove(reqmatch, ctrl) -> Value`
+#### `remove(reqmatch, ctrl) -> SdkEntityPtr`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```cpp
-Value result = client->webhook()->remove(vmap({{"id", Value("webhook_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr result = client->webhook()->remove(vmap({{"id", Value("webhook_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(result->data()) << std::endl;
 ```
 
-#### `update(reqdata, ctrl) -> Value`
+#### `update(reqdata, ctrl) -> SdkEntityPtr`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```cpp
-Value result = client->webhook()->update(vmap({
+SdkEntityPtr result = client->webhook()->update(vmap({
     {"id", Value("webhook_id")},
     {"account_id", Value("account_id")},
     // Fields to update
@@ -1894,6 +1921,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

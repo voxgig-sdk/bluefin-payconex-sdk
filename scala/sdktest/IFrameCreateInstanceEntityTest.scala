@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object IFrameCreateInstanceEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("i_frame_create_instance.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.iFrameCreateInstance(null)
       rep.check("i_frame_create_instance.instance", ent != null, "expected non-null i_frame_create_instance entity")
+    }
+
+    rep.scope("i_frame_create_instance.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.iFrameCreateInstance(null).create(om("account_id" -> I(1), "payment_iframe_id" -> "x", "label" -> "x"), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("i_frame_create_instance.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("i_frame_create_instance.basic") {

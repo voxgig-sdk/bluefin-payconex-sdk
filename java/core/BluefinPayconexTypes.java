@@ -34,13 +34,13 @@ public final class BluefinPayconexTypes {
 
   public record AccountUpdaterScheduleWithResultCreateData(String account_id, List<Object> cards, String createdAt, Boolean enabled, String expiry, String id, Map<String, Object> mostRecentUpdate, String periodDate, String periodId, String responseFormat, String token, List<Object> tokens, String type, String updatedAt) {}
 
-  public record AccountUpdaterSubscriptionWithResult(String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
+  public record AccountUpdaterSubscriptionWithResult(List<Object> account_updater_pan_updates, List<Object> account_updater_shieldconex_updates, List<Object> account_updater_token_updates, String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
 
   public record AccountUpdaterSubscriptionWithResultLoadMatch(String account_id, String subscription_id) {}
 
-  public record AccountUpdaterSubscriptionWithResultCreateData(String account_id, String subscription_id, String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
+  public record AccountUpdaterSubscriptionWithResultCreateData(String account_id, String subscription_id, List<Object> account_updater_pan_updates, List<Object> account_updater_shieldconex_updates, List<Object> account_updater_token_updates, String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
 
-  public record AccountUpdaterSubscriptionWithResultUpdateData(String account_id, String subscription_id, String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
+  public record AccountUpdaterSubscriptionWithResultUpdateData(String account_id, String subscription_id, List<Object> account_updater_pan_updates, List<Object> account_updater_shieldconex_updates, List<Object> account_updater_token_updates, String createdAt, Boolean enabled, String id, String periodDate, String periodId, List<Object> records, String responseFormat, String templateRef, String updatedAt) {}
 
   public record AccountUpdaterUpdate(String accountUpdaterScheduleRecordId, String format, String id, String newExpiry, String newToken, String oldExpiry, String oldToken, List<Object> recurringSchedules, String status, String updateId, String updatedAt) {}
 
@@ -110,9 +110,9 @@ public final class BluefinPayconexTypes {
 
   public record PaymentIframeRemoveMatch(String account_id, String id) {}
 
-  public record ThreeDSecureAuth(Map<String, Object> browser, Map<String, Object> card, Map<String, Object> customer, Object form, Map<String, Object> purchase, String responseCode, String responseMessage, Map<String, Object> shipping, String threeDSecureChallengeIndicator, Map<String, Object> trace, String transactionID) {}
+  public record ThreeDSecureAuth(Map<String, Object> browser, Map<String, Object> card, Map<String, Object> challenge, Map<String, Object> customer, Map<String, Object> purchase, String serverTransactionID, Map<String, Object> shipping, String status, String threeDSecureChallengeIndicator, String threeDSecureId, Map<String, Object> trace) {}
 
-  public record ThreeDSecureAuthCreateData(String account_id, String resource_id, Map<String, Object> browser, Map<String, Object> card, Map<String, Object> customer, Object form, Map<String, Object> purchase, String responseCode, String responseMessage, Map<String, Object> shipping, String threeDSecureChallengeIndicator, Map<String, Object> trace, String transactionID) {}
+  public record ThreeDSecureAuthCreateData(String account_id, String resource_id, Map<String, Object> browser, Map<String, Object> card, Map<String, Object> challenge, Map<String, Object> customer, Map<String, Object> purchase, String serverTransactionID, Map<String, Object> shipping, String status, String threeDSecureChallengeIndicator, String threeDSecureId, Map<String, Object> trace) {}
 
   public record ThreeDSecureBrowserInit(String acsResultUrl, String acsUrl, String cvv, String expiry, String pan, String paymentDetailsReference, String serverTransactionID, String status, String threeDSecureData, String threeDSecureId) {}
 

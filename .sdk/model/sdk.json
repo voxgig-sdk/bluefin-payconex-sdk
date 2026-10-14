@@ -53,7 +53,7 @@
         },
         "edition": {
           "github-pages": {
-            "active": true,
+            "active": false,
             "base": "node_modules/@voxgig/docgen/project/.sdk",
             "brand": {},
             "filter": {
@@ -158,7 +158,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "record_id",
-                        "or": "record_id",
+                        "or": "recordId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -167,7 +167,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "subscription_id",
-                        "or": "subscription_id",
+                        "or": "subscriptionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -247,7 +247,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "subscription_id",
-                        "or": "subscription_id",
+                        "or": "subscriptionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -363,6 +363,13 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "enabled",
+                    "periodDate",
+                    "periodId",
+                    "responseFormat",
+                    "tokens"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
                     "source": "openapi3",
@@ -375,7 +382,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -393,6 +400,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -571,6 +582,13 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "cards",
+                    "enabled",
+                    "periodDate",
+                    "periodId",
+                    "responseFormat"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe",
                     "source": "openapi3",
@@ -583,7 +601,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -601,6 +619,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -638,6 +660,13 @@
                 },
                 {
                   "a": true,
+                  "bf": [
+                    "enabled",
+                    "periodDate",
+                    "periodId",
+                    "responseFormat",
+                    "tokens"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
                     "source": "openapi3",
@@ -650,7 +679,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -668,6 +697,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -732,7 +765,7 @@
                         "ex": "css_42ffe2fd59e74d719970f1c966430323",
                         "k": "param",
                         "n": "schedule_id",
-                        "or": "schedule_id",
+                        "or": "scheduleId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -752,6 +785,10 @@
                       "account": "account_id",
                       "scheduleId": "schedule_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -797,6 +834,30 @@
             "field": {}
           },
           "fields": {
+            "account_updater_pan_updates": {
+              "a": true,
+              "h": "Account Updater Pan Updates",
+              "n": "account_updater_pan_updates",
+              "r": false,
+              "sh": "Details about the subscription to create",
+              "t": "`$ARRAY`"
+            },
+            "account_updater_shieldconex_updates": {
+              "a": true,
+              "h": "Account Updater Shieldconex Updates",
+              "n": "account_updater_shieldconex_updates",
+              "r": false,
+              "sh": "Details about the records to add to the existing subscription",
+              "t": "`$ARRAY`"
+            },
+            "account_updater_token_updates": {
+              "a": true,
+              "h": "Account Updater Token Updates",
+              "n": "account_updater_token_updates",
+              "r": false,
+              "sh": "Details about the subscription to create",
+              "t": "`$ARRAY`"
+            },
             "createdAt": {
               "a": true,
               "fo": "date-time",
@@ -884,6 +945,9 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "account_updater_pan_updates"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan",
                     "source": "openapi3",
@@ -905,7 +969,7 @@
                         "ex": "css_42ffe2fd59e74d719970f1c966430323",
                         "k": "param",
                         "n": "subscription_id",
-                        "or": "subscription_id",
+                        "or": "subscriptionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -917,6 +981,7 @@
                   "q": {
                     "exist": [
                       "account_id",
+                      "account_updater_pan_updates",
                       "subscription_id"
                     ]
                   },
@@ -925,6 +990,10 @@
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -953,87 +1022,15 @@
                     }
                   ],
                   "t": {
-                    "req": "`reqdata`",
+                    "req": "`reqdata.account_updater_pan_updates`",
                     "res": "`body`"
                   }
                 },
                 {
                   "a": true,
-                  "co": {
-                    "id": "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "account",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": "css_42ffe2fd59e74d719970f1c966430323",
-                        "k": "param",
-                        "n": "subscription_id",
-                        "or": "subscription_id",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "POST",
-                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "subscription_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "account": "account_id",
-                      "subscriptionId": "subscription_id"
-                    }
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "account-updater"
-                    },
-                    {
-                      "lit": "subscriptions"
-                    },
-                    {
-                      "var": "subscription_id"
-                    },
-                    {
-                      "lit": "payconex"
-                    }
+                  "bf": [
+                    "account_updater_shieldconex_updates"
                   ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                },
-                {
-                  "a": true,
                   "co": {
                     "id": "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
                     "source": "openapi3",
@@ -1055,7 +1052,7 @@
                         "ex": "css_42ffe2fd59e74d719970f1c966430323",
                         "k": "param",
                         "n": "subscription_id",
-                        "or": "subscription_id",
+                        "or": "subscriptionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1067,6 +1064,7 @@
                   "q": {
                     "exist": [
                       "account_id",
+                      "account_updater_shieldconex_updates",
                       "subscription_id"
                     ]
                   },
@@ -1075,6 +1073,10 @@
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -1103,7 +1105,90 @@
                     }
                   ],
                   "t": {
-                    "req": "`reqdata`",
+                    "req": "`reqdata.account_updater_shieldconex_updates`",
+                    "res": "`body`"
+                  }
+                },
+                {
+                  "a": true,
+                  "bf": [
+                    "account_updater_token_updates"
+                  ],
+                  "co": {
+                    "id": "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "account",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": "css_42ffe2fd59e74d719970f1c966430323",
+                        "k": "param",
+                        "n": "subscription_id",
+                        "or": "subscriptionId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "POST",
+                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
+                  "q": {
+                    "exist": [
+                      "account_id",
+                      "account_updater_token_updates",
+                      "subscription_id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "account": "account_id",
+                      "subscriptionId": "subscription_id"
+                    }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    },
+                    {
+                      "lit": "payconex"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata.account_updater_token_updates`",
                     "res": "`body`"
                   }
                 }
@@ -1136,7 +1221,7 @@
                         "ex": "css_42ffe2fd59e74d719970f1c966430323",
                         "k": "param",
                         "n": "subscription_id",
-                        "or": "subscription_id",
+                        "or": "subscriptionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1156,6 +1241,10 @@
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -1193,6 +1282,12 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "enabled",
+                    "periodDate",
+                    "periodId",
+                    "responseFormat"
+                  ],
                   "co": {
                     "id": "PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
                     "source": "openapi3",
@@ -1214,7 +1309,7 @@
                         "ex": "css_42ffe2fd59e74d719970f1c966430323",
                         "k": "param",
                         "n": "subscription_id",
-                        "or": "subscription_id",
+                        "or": "subscriptionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1234,6 +1329,10 @@
                       "account": "account_id",
                       "subscriptionId": "subscription_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -1404,7 +1503,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "id",
-                        "or": "update_id",
+                        "or": "updateId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1424,6 +1523,10 @@
                       "account": "account_id",
                       "updateId": "id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -1561,6 +1664,15 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "accounts",
+                    "enabled",
+                    "expiresAt",
+                    "expiresIn",
+                    "label",
+                    "methods",
+                    "scopes"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/api-keys",
                     "source": "openapi3",
@@ -1573,7 +1685,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1591,6 +1703,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -1642,7 +1758,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1682,16 +1798,17 @@
                   "o": "/api/v4/accounts/{accountId}/api-keys",
                   "q": {
                     "exist": [
-                      "account_id",
-                      "limit",
-                      "page",
-                      "query"
+                      "account_id"
                     ]
                   },
                   "r": {
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -1735,7 +1852,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -1744,7 +1861,7 @@
                         "ex": "api_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "id",
-                        "or": "resource_id",
+                        "or": "resourceId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1764,6 +1881,10 @@
                       "accountId": "account_id",
                       "resourceId": "id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -1810,7 +1931,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -1819,7 +1940,7 @@
                         "ex": "api_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "id",
-                        "or": "resource_id",
+                        "or": "resourceId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1873,6 +1994,15 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "accounts",
+                    "enabled",
+                    "expiresAt",
+                    "expiresIn",
+                    "label",
+                    "methods",
+                    "scopes"
+                  ],
                   "co": {
                     "id": "PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}",
                     "source": "openapi3",
@@ -1885,7 +2015,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -1894,7 +2024,7 @@
                         "ex": "api_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "id",
-                        "or": "resource_id",
+                        "or": "resourceId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -1914,6 +2044,10 @@
                       "accountId": "account_id",
                       "resourceId": "id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2008,6 +2142,10 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "domains",
+                    "merchantUrl"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/applePay/enrollment",
                     "source": "openapi3",
@@ -2019,7 +2157,7 @@
                         "a": true,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$INTEGER`"
                       }
@@ -2037,6 +2175,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2082,7 +2224,7 @@
                         "a": true,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$INTEGER`"
                       }
@@ -2100,6 +2242,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2244,6 +2390,10 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "display_name",
+                    "referrer"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/applePay/session",
                     "source": "openapi3",
@@ -2255,7 +2405,7 @@
                         "a": true,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$INTEGER`"
                       }
@@ -2273,6 +2423,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2316,6 +2470,12 @@
               "a": true,
               "h": "City",
               "n": "city",
+              "op": {
+                "create": {
+                  "req": true,
+                  "type": "`$STRING`"
+                }
+              },
               "r": false,
               "sh": "City for the dynamic descriptor",
               "t": "`$STRING`"
@@ -2324,6 +2484,12 @@
               "a": true,
               "h": "Descriptor",
               "n": "descriptor",
+              "op": {
+                "create": {
+                  "req": true,
+                  "type": "`$STRING`"
+                }
+              },
               "r": false,
               "sh": "Descriptor content",
               "t": "`$STRING`"
@@ -2341,6 +2507,12 @@
               "a": true,
               "h": "Name",
               "n": "name",
+              "op": {
+                "create": {
+                  "req": true,
+                  "type": "`$STRING`"
+                }
+              },
               "r": false,
               "sh": "Name of the dynamic descriptor",
               "t": "`$STRING`"
@@ -2349,6 +2521,12 @@
               "a": true,
               "h": "State",
               "n": "state",
+              "op": {
+                "create": {
+                  "req": true,
+                  "type": "`$STRING`"
+                }
+              },
               "r": false,
               "t": "`$STRING`"
             }
@@ -2365,6 +2543,12 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "city",
+                    "descriptor",
+                    "name",
+                    "state"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/dynamic_descriptors",
                     "source": "openapi3",
@@ -2377,7 +2561,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -2395,6 +2579,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2438,7 +2626,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -2478,16 +2666,17 @@
                   "o": "/api/v4/accounts/{accountId}/dynamic_descriptors",
                   "q": {
                     "exist": [
-                      "account_id",
-                      "limit",
-                      "page",
-                      "query"
+                      "account_id"
                     ]
                   },
                   "r": {
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2531,7 +2720,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -2559,6 +2748,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2605,7 +2798,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -2667,6 +2860,12 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "city",
+                    "descriptor",
+                    "name",
+                    "state"
+                  ],
                   "co": {
                     "id": "PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}",
                     "source": "openapi3",
@@ -2679,7 +2878,7 @@
                         "ex": 180000027666,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -2707,6 +2906,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2823,6 +3026,17 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "amount",
+                    "currency",
+                    "customer",
+                    "initializeTransaction",
+                    "label",
+                    "language",
+                    "reference",
+                    "timeout",
+                    "tokens"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
                     "source": "openapi3",
@@ -2835,7 +3049,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -2844,7 +3058,7 @@
                         "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
                         "k": "param",
                         "n": "payment_iframe_id",
-                        "or": "iframe_id",
+                        "or": "iframeId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -2864,6 +3078,10 @@
                       "accountId": "account_id",
                       "iframeId": "payment_iframe_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -2955,7 +3173,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -2964,7 +3182,7 @@
                         "ex": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
                         "k": "param",
                         "n": "id",
-                        "or": "iframe_instance_id",
+                        "or": "iframeInstanceId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -2973,7 +3191,7 @@
                         "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
                         "k": "param",
                         "n": "payment_iframe_id",
-                        "or": "iframe_id",
+                        "or": "iframeId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -2995,6 +3213,10 @@
                       "iframeId": "payment_iframe_id",
                       "iframeInstanceId": "id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -3163,6 +3385,17 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "achSettings",
+                    "allowedParentDomains",
+                    "allowedPaymentMethods",
+                    "cardSettings",
+                    "clickToPaySettings",
+                    "currency",
+                    "label",
+                    "language",
+                    "timeout"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/payment-iframe",
                     "source": "openapi3",
@@ -3175,7 +3408,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -3193,6 +3426,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -3246,7 +3483,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -3264,6 +3501,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -3307,7 +3548,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -3316,7 +3557,7 @@
                         "ex": "ifr_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "iframe_id",
-                        "or": "iframe_id",
+                        "or": "iframeId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -3336,6 +3577,10 @@
                       "accountId": "account_id",
                       "iframeId": "iframe_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -3370,6 +3615,17 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "achSettings",
+                    "allowedParentDomains",
+                    "allowedPaymentMethods",
+                    "cardSettings",
+                    "clickToPaySettings",
+                    "currency",
+                    "label",
+                    "language",
+                    "timeout"
+                  ],
                   "co": {
                     "id": "PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
                     "source": "openapi3",
@@ -3382,7 +3638,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -3391,7 +3647,7 @@
                         "ex": "ifr_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "iframe_id",
-                        "or": "iframe_id",
+                        "or": "iframeId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -3411,6 +3667,10 @@
                       "accountId": "account_id",
                       "iframeId": "iframe_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -3522,6 +3782,15 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "customer",
+                    "description",
+                    "items",
+                    "level2",
+                    "level3",
+                    "shippingAddress",
+                    "trace"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/payments/init",
                     "source": "openapi3",
@@ -3534,7 +3803,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -3552,6 +3821,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -3651,6 +3924,10 @@
                   "o": "/api/v4/api-key-scopes",
                   "q": {},
                   "r": {},
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
                   "s": [
                     {
                       "lit": "api"
@@ -3712,7 +3989,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -3721,7 +3998,7 @@
                         "ex": "ifr_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "id",
-                        "or": "iframe_id",
+                        "or": "iframeId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -3794,19 +4071,19 @@
               "r": true,
               "t": "`$OBJECT`"
             },
+            "challenge": {
+              "a": true,
+              "h": "Challenge",
+              "n": "challenge",
+              "r": false,
+              "t": "`$OBJECT`"
+            },
             "customer": {
               "a": true,
               "h": "Customer",
               "n": "customer",
               "r": false,
               "t": "`$OBJECT`"
-            },
-            "form": {
-              "a": true,
-              "h": "Form",
-              "n": "form",
-              "r": false,
-              "t": "`$ANY`"
             },
             "purchase": {
               "a": true,
@@ -3815,20 +4092,12 @@
               "r": true,
               "t": "`$OBJECT`"
             },
-            "responseCode": {
+            "serverTransactionID": {
               "a": true,
-              "h": "Response Code",
-              "n": "responseCode",
+              "h": "Server Transaction Id",
+              "n": "serverTransactionID",
               "r": false,
-              "sh": "Response code",
-              "t": "`$STRING`"
-            },
-            "responseMessage": {
-              "a": true,
-              "h": "Response Message",
-              "n": "responseMessage",
-              "r": false,
-              "sh": "Response Message",
+              "sh": "server transaction id",
               "t": "`$STRING`"
             },
             "shipping": {
@@ -3838,11 +4107,27 @@
               "r": true,
               "t": "`$OBJECT`"
             },
+            "status": {
+              "a": true,
+              "h": "Status",
+              "n": "status",
+              "r": false,
+              "sh": "3DS Internal status",
+              "t": "`$STRING`"
+            },
             "threeDSecureChallengeIndicator": {
               "a": true,
               "h": "Three D Secure Challenge Indicator",
               "n": "threeDSecureChallengeIndicator",
               "r": false,
+              "t": "`$STRING`"
+            },
+            "threeDSecureId": {
+              "a": true,
+              "h": "Three D Secure Id",
+              "n": "threeDSecureId",
+              "r": false,
+              "sh": "3DSecure transaction id",
               "t": "`$STRING`"
             },
             "trace": {
@@ -3851,14 +4136,6 @@
               "n": "trace",
               "r": false,
               "t": "`$OBJECT`"
-            },
-            "transactionID": {
-              "a": true,
-              "h": "Transaction Id",
-              "n": "transactionID",
-              "r": false,
-              "sh": "3D Secure Id",
-              "t": "`$STRING`"
             }
           },
           "name": "three_d_secure_auth",
@@ -3869,6 +4146,15 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "browser",
+                    "card",
+                    "customer",
+                    "purchase",
+                    "shipping",
+                    "threeDSecureChallengeIndicator",
+                    "trace"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate",
                     "source": "openapi3",
@@ -3881,7 +4167,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -3890,7 +4176,7 @@
                         "ex": "tds_23d0e53de3c64e94887116da65abc8ce",
                         "k": "param",
                         "n": "resource_id",
-                        "or": "resource_id",
+                        "or": "resourceId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -3910,6 +4196,10 @@
                       "accountId": "account_id",
                       "resourceId": "resource_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -3944,7 +4234,7 @@
                       "threeDSecureChallengeIndicator": "`reqdata.three_d_secure_challenge_indicator`",
                       "trace": "`reqdata.trace`"
                     },
-                    "res": "`body.challenge`"
+                    "res": "`body`"
                   }
                 }
               ]
@@ -4049,6 +4339,11 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "cvv",
+                    "expiry",
+                    "pan"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/3DS/init-card-details",
                     "source": "openapi3",
@@ -4061,7 +4356,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4079,6 +4374,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4188,7 +4487,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -4197,7 +4496,7 @@
                         "ex": "tds_23d0e53de3c64e94887116da65abc8ce",
                         "k": "param",
                         "n": "resource_id",
-                        "or": "resource_id",
+                        "or": "resourceId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4217,6 +4516,10 @@
                       "accountId": "account_id",
                       "resourceId": "resource_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4392,7 +4695,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -4401,7 +4704,7 @@
                         "ex": 1861,
                         "k": "param",
                         "n": "transaction_id",
-                        "or": "transaction_id",
+                        "or": "transactionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4421,6 +4724,10 @@
                       "accountId": "account_id",
                       "transactionId": "transaction_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4455,6 +4762,14 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "customer",
+                    "description",
+                    "items",
+                    "level3",
+                    "overrides",
+                    "shippingAddress"
+                  ],
                   "co": {
                     "id": "PATCH /api/v4/accounts/{accountId}/payments/{transactionId}",
                     "source": "openapi3",
@@ -4467,7 +4782,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -4476,7 +4791,7 @@
                         "ex": 1861,
                         "k": "param",
                         "n": "transaction_id",
-                        "or": "transaction_id",
+                        "or": "transactionId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4496,6 +4811,10 @@
                       "accountId": "account_id",
                       "transactionId": "transaction_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4572,6 +4891,10 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "event",
+                    "url"
+                  ],
                   "co": {
                     "id": "POST /api/v4/accounts/{accountId}/webhooks",
                     "source": "openapi3",
@@ -4584,7 +4907,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4602,6 +4925,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4645,7 +4972,7 @@
                         "ex": "120615523104",
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4663,6 +4990,10 @@
                     "param": {
                       "accountId": "account_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4706,7 +5037,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -4715,7 +5046,7 @@
                         "ex": "wbh_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "id",
-                        "or": "webhook_id",
+                        "or": "webhookID",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4735,6 +5066,10 @@
                       "accountId": "account_id",
                       "webhookID": "id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4781,7 +5116,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -4790,7 +5125,7 @@
                         "ex": "wbh_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "id",
-                        "or": "webhook_id",
+                        "or": "webhookID",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4844,6 +5179,10 @@
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "event",
+                    "url"
+                  ],
                   "co": {
                     "id": "PATCH /api/v4/accounts/{accountId}/webhooks/{webhookID}",
                     "source": "openapi3",
@@ -4856,7 +5195,7 @@
                         "ex": 120615523104,
                         "k": "param",
                         "n": "account_id",
-                        "or": "account_id",
+                        "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
                       },
@@ -4865,7 +5204,7 @@
                         "ex": "wbh_d193148ac2624de7b43a191682a8822f",
                         "k": "param",
                         "n": "id",
-                        "or": "webhook_id",
+                        "or": "webhookID",
                         "r": true,
                         "t": "`$STRING`"
                       }
@@ -4885,6 +5224,10 @@
                       "accountId": "account_id",
                       "webhookID": "id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -6678,6 +7021,7 @@
             },
             "optspec": {
               "clearTimer": "`$FUNCTION`",
+              "now": "`$FUNCTION`",
               "setTimer": "`$FUNCTION`"
             },
             "strict": false
@@ -7791,7 +8135,7 @@
       "optspec": {
         "allow": {
           "method": "GET,PUT,POST,PATCH,DELETE,OPTIONS",
-          "op": "create,update,load,list,remove,command,direct,graphql"
+          "op": "create,update,patch,load,list,remove,command,direct,graphql"
         },
         "apikey": "",
         "auth": {
@@ -7802,7 +8146,12 @@
         },
         "base": "http://localhost:8000",
         "clean": {
-          "keys": "key,token,id"
+          "active": true,
+          "hint": "0",
+          "keys": "key,secret,token,password,passwd,authorization,cookie,credential,signature",
+          "mask": "[redacted]",
+          "min": "4",
+          "values": ""
         },
         "entity": {
           "`$CHILD`": {
@@ -7839,6 +8188,11 @@
         "top": {
           "active": true
         }
+      },
+      "publisher": {
+        "name": "",
+        "security": "",
+        "url": ""
       },
       "repo": {
         "host": "github.com",
@@ -8476,7 +8830,10 @@
             "version": "0.1.1"
           },
           "superseded": [],
-          "title": "Go MCP server"
+          "title": "Go MCP server",
+          "tool": {
+            "write": false
+          }
         },
         "haskell": {
           "active": true,
@@ -9631,6 +9988,17 @@
           "base": "",
           "strict": true
         }
+      },
+      "text": {
+        "about_md": "",
+        "docs_url": "",
+        "entity_desc": {},
+        "homepage": "",
+        "meta_source": "",
+        "summary": "",
+        "tagline": "",
+        "title": "",
+        "website": ""
       }
     }
   },

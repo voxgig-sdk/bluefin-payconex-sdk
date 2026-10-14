@@ -16,7 +16,7 @@ go get github.com/voxgig-sdk/bluefin-payconex-sdk/go@latest
 ```
 
 The Go module proxy resolves the version from the `go/vX.Y.Z` GitHub
-release tag — see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases) for the available versions.
+release tag — see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags) for the available versions.
 
 To vendor from a local checkout instead, clone this repo alongside your
 project and add a `replace` directive pointing at the checked-out
@@ -35,9 +35,10 @@ loading a specific record.
 ### Quickstart
 
 A complete program: create a client, then call the entity operations.
-Each operation returns `(value, error)` — the value is the data itself
-(there is no `{ok, data}` wrapper), so check `err` and use the value
-directly.
+Each operation returns `(value, error)` — the value is the entity, and for
+`List` a `[]any` of entities, one per record (there is no `{ok, data}`
+wrapper), so check `err` and read a record through the entity's
+`Data()`.
 
 ```go
 package main
@@ -58,7 +59,7 @@ func main() {
     if err != nil {
         panic(err)
     }
-    fmt.Println(removed)
+    fmt.Println(removed.(sdk.Entity).Data())
 }
 ```
 
@@ -144,7 +145,7 @@ threeDSecureStatus, err := client.ThreeDSecureStatus(nil).Load(
 if err != nil {
     panic(err)
 }
-fmt.Println(threeDSecureStatus) // the returned mock data
+fmt.Println(threeDSecureStatus.(sdk.Entity).Data()) // the entity's mock record
 ```
 
 ### Use a custom fetch function
@@ -250,11 +251,11 @@ All entities implement the `BluefinPayconexEntity` interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `Load` | `(reqmatch, ctrl map[string]any) (any, error)` | Load a single entity by match criteria. |
-| `List` | `(reqmatch, ctrl map[string]any) (any, error)` | List entities matching the criteria. |
-| `Create` | `(reqdata, ctrl map[string]any) (any, error)` | Create a new entity. |
-| `Update` | `(reqdata, ctrl map[string]any) (any, error)` | Update an existing entity. |
-| `Remove` | `(reqmatch, ctrl map[string]any) (any, error)` | Remove an entity. |
+| `Load` | `(reqmatch, ctrl map[string]any) (any, error)` | Load a single entity by match criteria, and return it. |
+| `List` | `(reqmatch, ctrl map[string]any) (any, error)` | List entities matching the criteria, one per record. |
+| `Create` | `(reqdata, ctrl map[string]any) (any, error)` | Create a new entity, and return it. |
+| `Update` | `(reqdata, ctrl map[string]any) (any, error)` | Update an existing entity, and return it. |
+| `Remove` | `(reqmatch, ctrl map[string]any) (any, error)` | Remove an entity, and return it marked as deleted. |
 | `Data` | `(args ...any) any` | Get or set entity data. |
 | `Match` | `(args ...any) any` | Get or set entity match criteria. |
 | `Make` | `() Entity` | Create a new instance with the same options. |
@@ -262,13 +263,13 @@ All entities implement the `BluefinPayconexEntity` interface.
 
 ### Result shape
 
-Entity operations return `(value, error)`. The `value` is the
-operation's data **directly** — there is no wrapper:
+Entity operations return `(value, error)`. The `value` is the entity
+itself — there is no wrapper:
 
 | Operation | `value` |
 | --- | --- |
-| `Load` / `Create` / `Update` / `Remove` | the entity record (`map[string]any`) |
-| `List` | a `[]any` of entity records |
+| `Load` / `Create` / `Update` / `Remove` | the entity, whose `Data()` reads its record (`map[string]any`) |
+| `List` | a `[]any` of entities, one per record |
 
 Check `err` first, then use the value directly (or the typed
 `...Typed` variants, which return the entity's model struct and a typed
@@ -276,7 +277,7 @@ slice):
 
     accountUpdater, err := client.AccountUpdater(nil).Remove(nil, nil)
     if err != nil { /* handle */ }
-    // accountUpdater is the returned record
+    // accountUpdater is the entity; accountUpdater.(sdk.Entity).Data() reads its record
 
 Only `Direct()` returns a response envelope — a `map[string]any` with
 `"ok"`, `"status"`, `"headers"`, and `"data"` keys.
@@ -332,6 +333,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `"account_updater_pan_updates"` | Details about the subscription to create |
+| `"account_updater_shieldconex_updates"` | Details about the records to add to the existing subscription |
+| `"account_updater_token_updates"` | Details about the subscription to create |
 | `"createdAt"` | When this schedule was created |
 | `"enabled"` | Whether this schedule is enabled or not |
 | `"id"` | The ID of the schedule |
@@ -525,15 +529,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `"browser"` |  |
 | `"card"` |  |
+| `"challenge"` |  |
 | `"customer"` |  |
-| `"form"` |  |
 | `"purchase"` |  |
-| `"responseCode"` | Response code |
-| `"responseMessage"` | Response Message |
+| `"serverTransactionID"` | server transaction id |
 | `"shipping"` |  |
+| `"status"` | 3DS Internal status |
 | `"threeDSecureChallengeIndicator"` |  |
+| `"threeDSecureId"` | 3DSecure transaction id |
 | `"trace"` |  |
-| `"transactionID"` | 3D Secure Id |
 
 Operations: Create.
 
@@ -655,7 +659,7 @@ result, err := client.AccountUpdaterSchedule(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -691,11 +695,14 @@ Create an instance: `accountUpdaterScheduleWithResult := client.AccountUpdaterSc
 #### Example: List
 
 ```go
-accountUpdaterScheduleWithResults, err := client.AccountUpdaterScheduleWithResult(nil).List(nil, nil)
+accountUpdaterScheduleWithResults, err := client.AccountUpdaterScheduleWithResult(nil).List(map[string]any{"account_id": "example", "schedule_id": "example"}, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(accountUpdaterScheduleWithResults) // the array of records
+// A []any of entities, one per record.
+for _, item := range accountUpdaterScheduleWithResults.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 #### Example: Create
@@ -715,7 +722,7 @@ result, err := client.AccountUpdaterScheduleWithResult(nil).Create(map[string]an
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -735,6 +742,9 @@ Create an instance: `accountUpdaterSubscriptionWithResult := client.AccountUpdat
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `[]any` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `[]any` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `[]any` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -752,7 +762,7 @@ accountUpdaterSubscriptionWithResult, err := client.AccountUpdaterSubscriptionWi
 if err != nil {
     panic(err)
 }
-fmt.Println(accountUpdaterSubscriptionWithResult) // the loaded record
+fmt.Println(accountUpdaterSubscriptionWithResult.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 #### Example: Create
@@ -765,7 +775,7 @@ result, err := client.AccountUpdaterSubscriptionWithResult(nil).Create(map[strin
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -802,7 +812,7 @@ accountUpdaterUpdate, err := client.AccountUpdaterUpdate(nil).Load(map[string]an
 if err != nil {
     panic(err)
 }
-fmt.Println(accountUpdaterUpdate) // the loaded record
+fmt.Println(accountUpdaterUpdate.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 
@@ -841,17 +851,20 @@ apiKey, err := client.ApiKey(nil).Load(map[string]any{"id": "api_key_id", "accou
 if err != nil {
     panic(err)
 }
-fmt.Println(apiKey) // the loaded record
+fmt.Println(apiKey.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 #### Example: List
 
 ```go
-apiKeys, err := client.ApiKey(nil).List(nil, nil)
+apiKeys, err := client.ApiKey(nil).List(map[string]any{"account_id": "example"}, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(apiKeys) // the array of records
+// A []any of entities, one per record.
+for _, item := range apiKeys.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 #### Example: Create
@@ -863,7 +876,7 @@ result, err := client.ApiKey(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -890,11 +903,14 @@ Create an instance: `applePayMerchantDetail := client.ApplePayMerchantDetail(nil
 #### Example: List
 
 ```go
-applePayMerchantDetails, err := client.ApplePayMerchantDetail(nil).List(nil, nil)
+applePayMerchantDetails, err := client.ApplePayMerchantDetail(nil).List(map[string]any{"account_id": 1}, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(applePayMerchantDetails) // the array of records
+// A []any of entities, one per record.
+for _, item := range applePayMerchantDetails.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 #### Example: Create
@@ -909,7 +925,7 @@ result, err := client.ApplePayMerchantDetail(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -950,7 +966,7 @@ result, err := client.ApplePaySession(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -985,17 +1001,20 @@ dynamicDescriptor, err := client.DynamicDescriptor(nil).Load(map[string]any{"id"
 if err != nil {
     panic(err)
 }
-fmt.Println(dynamicDescriptor) // the loaded record
+fmt.Println(dynamicDescriptor.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 #### Example: List
 
 ```go
-dynamicDescriptors, err := client.DynamicDescriptor(nil).List(nil, nil)
+dynamicDescriptors, err := client.DynamicDescriptor(nil).List(map[string]any{"account_id": "example"}, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(dynamicDescriptors) // the array of records
+// A []any of entities, one per record.
+for _, item := range dynamicDescriptors.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 #### Example: Create
@@ -1007,7 +1026,7 @@ result, err := client.DynamicDescriptor(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -1046,7 +1065,7 @@ result, err := client.IFrameCreateInstance(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -1073,7 +1092,7 @@ iFrameInstance, err := client.IFrameInstance(nil).Load(map[string]any{"id": "i_f
 if err != nil {
     panic(err)
 }
-fmt.Println(iFrameInstance) // the loaded record
+fmt.Println(iFrameInstance.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 
@@ -1112,17 +1131,20 @@ iframe, err := client.Iframe(nil).Load(map[string]any{"account_id": "account_id"
 if err != nil {
     panic(err)
 }
-fmt.Println(iframe) // the loaded record
+fmt.Println(iframe.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 #### Example: List
 
 ```go
-iframes, err := client.Iframe(nil).List(nil, nil)
+iframes, err := client.Iframe(nil).List(map[string]any{"account_id": "example"}, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(iframes) // the array of records
+// A []any of entities, one per record.
+for _, item := range iframes.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 #### Example: Create
@@ -1137,7 +1159,7 @@ result, err := client.Iframe(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -1173,7 +1195,7 @@ result, err := client.Init(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -1204,7 +1226,10 @@ listApiKeyScopesEntrys, err := client.ListApiKeyScopesEntry(nil).List(nil, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(listApiKeyScopesEntrys) // the array of records
+// A []any of entities, one per record.
+for _, item := range listApiKeyScopesEntrys.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 
@@ -1241,15 +1266,15 @@ Create an instance: `threeDSecureAuth := client.ThreeDSecureAuth(nil)`
 | --- | --- | --- |
 | `browser` | `map[string]any` |  |
 | `card` | `map[string]any` |  |
+| `challenge` | `map[string]any` |  |
 | `customer` | `map[string]any` |  |
-| `form` | `any` |  |
 | `purchase` | `map[string]any` |  |
-| `responseCode` | `string` | Response code |
-| `responseMessage` | `string` | Response Message |
+| `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `map[string]any` |  |
+| `status` | `string` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` |  |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 | `trace` | `map[string]any` |  |
-| `transactionID` | `string` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1265,7 +1290,7 @@ result, err := client.ThreeDSecureAuth(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -1305,7 +1330,7 @@ result, err := client.ThreeDSecureBrowserInit(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 
@@ -1337,7 +1362,7 @@ threeDSecureStatus, err := client.ThreeDSecureStatus(nil).Load(map[string]any{"a
 if err != nil {
     panic(err)
 }
-fmt.Println(threeDSecureStatus) // the loaded record
+fmt.Println(threeDSecureStatus.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 
@@ -1378,7 +1403,7 @@ transactionDetail, err := client.TransactionDetail(nil).Load(map[string]any{"acc
 if err != nil {
     panic(err)
 }
-fmt.Println(transactionDetail) // the loaded record
+fmt.Println(transactionDetail.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 
@@ -1411,17 +1436,20 @@ webhook, err := client.Webhook(nil).Load(map[string]any{"id": "webhook_id", "acc
 if err != nil {
     panic(err)
 }
-fmt.Println(webhook) // the loaded record
+fmt.Println(webhook.(sdk.Entity).Data()) // the loaded entity's record
 ```
 
 #### Example: List
 
 ```go
-webhooks, err := client.Webhook(nil).List(nil, nil)
+webhooks, err := client.Webhook(nil).List(map[string]any{"account_id": "example"}, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(webhooks) // the array of records
+// A []any of entities, one per record.
+for _, item := range webhooks.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 #### Example: Create
@@ -1435,7 +1463,7 @@ result, err := client.Webhook(nil).Create(map[string]any{
 if err != nil {
     panic(err)
 }
-fmt.Println(result)
+fmt.Println(result.(sdk.Entity).Data()) // the created entity's record
 ```
 
 ## Features
@@ -1682,7 +1710,9 @@ The Go SDK uses `map[string]any` throughout rather than typed structs.
 This mirrors the dynamic nature of the API and keeps the SDK
 flexible — no code generation is needed when the API schema changes.
 
-Use `core.ToMapAny()` to safely cast results and nested data.
+An operation returns the entity, and its `Data()` returns the record. Use
+`core.ToMapAny()` to safely cast that record, or data nested in it, to
+`map[string]any`: it returns `nil` for anything else, an entity included.
 
 ### Package structure
 

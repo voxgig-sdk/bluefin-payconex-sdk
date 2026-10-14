@@ -184,7 +184,7 @@ let accountUpdater = client.AccountUpdater()
 
 #### `remove(reqmatch, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```swift
 let result = try client.AccountUpdater().remove(VMap([("account_id", .string("account_id")), ("subscription_id", .string("subscription_id"))]), nil)
@@ -231,7 +231,7 @@ let accountUpdaterSchedule = client.AccountUpdaterSchedule()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.AccountUpdaterSchedule().create(VMap([
@@ -308,7 +308,7 @@ let accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.AccountUpdaterScheduleWithResult().create(VMap([
@@ -326,11 +326,15 @@ let result = try client.AccountUpdaterScheduleWithResult().create(VMap([
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
-let results = try client.AccountUpdaterScheduleWithResult().list(nil, nil)
-print(results)
+let results = try client.AccountUpdaterScheduleWithResult().list(VMap([("account_id", .string("example")), ("schedule_id", .string("example"))]), nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 ### Common Methods
@@ -364,6 +368,9 @@ let accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `[Value]` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `[Value]` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `[Value]` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `Bool` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -378,7 +385,7 @@ let accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.AccountUpdaterSubscriptionWithResult().create(VMap([
@@ -389,7 +396,7 @@ let result = try client.AccountUpdaterSubscriptionWithResult().create(VMap([
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.AccountUpdaterSubscriptionWithResult().load(VMap([("account_id", .string("account_id")), ("subscription_id", .string("subscription_id"))]), nil)
@@ -397,7 +404,7 @@ let result = try client.AccountUpdaterSubscriptionWithResult().load(VMap([("acco
 
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.AccountUpdaterSubscriptionWithResult().update(VMap([
@@ -453,7 +460,7 @@ let accountUpdaterUpdate = client.AccountUpdaterUpdate()
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.AccountUpdaterUpdate().load(VMap([("id", .string("account_updater_update_id")), ("account_id", .string("account_id"))]), nil)
@@ -518,7 +525,7 @@ let apiKey = client.ApiKey()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.ApiKey().create(VMap([
@@ -528,16 +535,20 @@ let result = try client.ApiKey().create(VMap([
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
-let results = try client.ApiKey().list(nil, nil)
-print(results)
+let results = try client.ApiKey().list(VMap([("account_id", .string("example"))]), nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.ApiKey().load(VMap([("id", .string("api_key_id")), ("account_id", .string("account_id"))]), nil)
@@ -545,7 +556,7 @@ let result = try client.ApiKey().load(VMap([("id", .string("api_key_id")), ("acc
 
 #### `remove(reqmatch, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```swift
 let result = try client.ApiKey().remove(VMap([("id", .string("api_key_id")), ("account_id", .string("account_id"))]), nil)
@@ -553,7 +564,7 @@ let result = try client.ApiKey().remove(VMap([("id", .string("api_key_id")), ("a
 
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.ApiKey().update(VMap([
@@ -611,7 +622,7 @@ let applePayMerchantDetail = client.ApplePayMerchantDetail()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.ApplePayMerchantDetail().create(VMap([
@@ -624,11 +635,15 @@ let result = try client.ApplePayMerchantDetail().create(VMap([
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
-let results = try client.ApplePayMerchantDetail().list(nil, nil)
-print(results)
+let results = try client.ApplePayMerchantDetail().list(VMap([("account_id", .int(1))]), nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 ### Common Methods
@@ -679,7 +694,7 @@ let applePaySession = client.ApplePaySession()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.ApplePaySession().create(VMap([
@@ -725,11 +740,21 @@ let dynamicDescriptor = client.DynamicDescriptor()
 | `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.DynamicDescriptor().create(VMap([
@@ -739,16 +764,20 @@ let result = try client.DynamicDescriptor().create(VMap([
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
-let results = try client.DynamicDescriptor().list(nil, nil)
-print(results)
+let results = try client.DynamicDescriptor().list(VMap([("account_id", .string("example"))]), nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.DynamicDescriptor().load(VMap([("id", .string("dynamic_descriptor_id")), ("account_id", .string("account_id"))]), nil)
@@ -756,7 +785,7 @@ let result = try client.DynamicDescriptor().load(VMap([("id", .string("dynamic_d
 
 #### `remove(reqmatch, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```swift
 let result = try client.DynamicDescriptor().remove(VMap([("id", .string("dynamic_descriptor_id")), ("account_id", .string("account_id"))]), nil)
@@ -764,7 +793,7 @@ let result = try client.DynamicDescriptor().remove(VMap([("id", .string("dynamic
 
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.DynamicDescriptor().update(VMap([
@@ -818,7 +847,7 @@ let iFrameCreateInstance = client.IFrameCreateInstance()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.IFrameCreateInstance().create(VMap([
@@ -865,7 +894,7 @@ let iFrameInstance = client.IFrameInstance()
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.IFrameInstance().load(VMap([("id", .string("i_frame_instance_id")), ("account_id", .string("account_id")), ("payment_iframe_id", .string("payment_iframe_id"))]), nil)
@@ -932,7 +961,7 @@ let iframe = client.Iframe()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.Iframe().create(VMap([
@@ -945,16 +974,20 @@ let result = try client.Iframe().create(VMap([
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
-let results = try client.Iframe().list(nil, nil)
-print(results)
+let results = try client.Iframe().list(VMap([("account_id", .string("example"))]), nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.Iframe().load(VMap([("account_id", .string("account_id")), ("iframe_id", .string("iframe_id"))]), nil)
@@ -962,7 +995,7 @@ let result = try client.Iframe().load(VMap([("account_id", .string("account_id")
 
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.Iframe().update(VMap([
@@ -1014,7 +1047,7 @@ let init_ = client.Init()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.Init().create(VMap([
@@ -1064,11 +1097,15 @@ let listApiKeyScopesEntry = client.ListApiKeyScopesEntry()
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
 let results = try client.ListApiKeyScopesEntry().list(nil, nil)
-print(results)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 ### Common Methods
@@ -1108,10 +1145,10 @@ let paymentIframe = client.PaymentIframe()
 
 #### `remove(reqmatch, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```swift
-let result = try client.PaymentIframe().remove(VMap([("account_id", .string("account_id")), ("id", .string("id"))]), nil)
+let result = try client.PaymentIframe().remove(VMap([("id", .string("payment_iframe_id")), ("account_id", .string("account_id"))]), nil)
 ```
 
 ### Common Methods
@@ -1147,21 +1184,21 @@ let threeDSecureAuth = client.ThreeDSecureAuth()
 | --- | --- | --- | --- |
 | `browser` | `VMap` | Yes |  |
 | `card` | `VMap` | Yes |  |
+| `challenge` | `VMap` | No |  |
 | `customer` | `VMap` | No |  |
-| `form` | `Value` | No |  |
 | `purchase` | `VMap` | Yes |  |
-| `responseCode` | `String` | No | Response code |
-| `responseMessage` | `String` | No | Response Message |
+| `serverTransactionID` | `String` | No | server transaction id |
 | `shipping` | `VMap` | Yes |  |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 | `trace` | `VMap` | No |  |
-| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.ThreeDSecureAuth().create(VMap([
@@ -1220,7 +1257,7 @@ let threeDSecureBrowserInit = client.ThreeDSecureBrowserInit()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.ThreeDSecureBrowserInit().create(VMap([
@@ -1272,7 +1309,7 @@ let threeDSecureStatus = client.ThreeDSecureStatus()
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.ThreeDSecureStatus().load(VMap([("account_id", .string("account_id")), ("resource_id", .string("resource_id"))]), nil)
@@ -1347,7 +1384,7 @@ let transactionDetail = client.TransactionDetail()
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.TransactionDetail().load(VMap([("account_id", .string("account_id")), ("transaction_id", .string("transaction_id"))]), nil)
@@ -1355,7 +1392,7 @@ let result = try client.TransactionDetail().load(VMap([("account_id", .string("a
 
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.TransactionDetail().update(VMap([
@@ -1403,7 +1440,7 @@ let webhook = client.Webhook()
 
 #### `create(reqdata, ctrl) throws -> Value`
 
-Create a new entity with the given data. Returns the created entity data and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
 let result = try client.Webhook().create(VMap([
@@ -1415,16 +1452,20 @@ let result = try client.Webhook().create(VMap([
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a Value list and throws on error.
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
-let results = try client.Webhook().list(nil, nil)
-print(results)
+let results = try client.Webhook().list(VMap([("account_id", .string("example"))]), nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 #### `load(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity data and throws on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
 
 ```swift
 let result = try client.Webhook().load(VMap([("id", .string("webhook_id")), ("account_id", .string("account_id"))]), nil)
@@ -1432,7 +1473,7 @@ let result = try client.Webhook().load(VMap([("id", .string("webhook_id")), ("ac
 
 #### `remove(reqmatch, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Throws on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```swift
 let result = try client.Webhook().remove(VMap([("id", .string("webhook_id")), ("account_id", .string("account_id"))]), nil)
@@ -1440,7 +1481,7 @@ let result = try client.Webhook().remove(VMap([("id", .string("webhook_id")), ("
 
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and throws on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.Webhook().update(VMap([
@@ -1891,6 +1932,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

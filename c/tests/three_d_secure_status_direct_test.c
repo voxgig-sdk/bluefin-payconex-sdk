@@ -39,8 +39,8 @@ int main(void) {
     voxgig_value* mockres = cmap(1, "id", v_str("direct01"));
     BluefinPayconexSDK* sdk = three_d_secure_status_direct_setup(mockres);
     voxgig_value* params = v_map();
-    setp(params, "undefined", v_str("direct01"));
-    setp(params, "undefined", v_str("direct02"));
+    setp(params, "account_id", v_str("direct01"));
+    setp(params, "resource_id", v_str("direct02"));
     PNError* err = NULL;
     voxgig_value* result = sdk_direct(sdk, cmap(3,
       "path", v_str("api/v4/accounts/{account_id}/3DS/{resource_id}/status"),

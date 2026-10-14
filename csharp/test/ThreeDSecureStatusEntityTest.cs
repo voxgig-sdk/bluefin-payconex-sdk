@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 
+using BluefinPayconexSdk.Feature;
 using Voxgig.Struct;
 using Xunit;
 
@@ -9,6 +10,12 @@ namespace BluefinPayconexSdk.Test;
 
 public class ThreeDSecureStatusEntityTest
 {
+    // main.kit.test.live.strict is true (the default is true): a live
+    // request that fails, or a live test missing an input it needs,
+    // fails the test.
+    // An account with no record for a test to read skips it either way.
+    private const bool LIVE_STRICT = true;
+
     [Fact]
     public void Instance()
     {
@@ -21,27 +28,6 @@ public class ThreeDSecureStatusEntityTest
     public void Basic()
     {
         var setup = ThreeDSecureStatusBasicSetup(null);
-        // Per-op sdk-test-control.json skip - basic test exercises a flow
-        // with multiple ops; skipping any op skips the whole flow.
-        var _mode = setup.Live ? "live" : "unit";
-        foreach (var _op in new[] { "load" })
-        {
-            var (_shouldSkip, _) = TestRunner.IsControlSkipped(
-                "entityOp", "three_d_secure_status." + _op, _mode);
-            if (_shouldSkip)
-            {
-                return; // skipped via sdk-test-control.json
-            }
-        }
-        // The basic flow consumes synthetic IDs from the fixture. In live
-        // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID JSON to run live.
-        if (setup.SyntheticOnly)
-        {
-            return;
-        }
-        var client = setup.Client;
-
         // Bootstrap entity data from existing test data (no create step in flow).
         var threeDSecureStatusRef01DataRaw = StructUtils.Items(
             Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.three_d_secure_status")));
@@ -49,12 +35,21 @@ public class ThreeDSecureStatusEntityTest
             ? Helpers.ToMapAny(threeDSecureStatusRef01DataRaw[0][1])
             : null;
 
-        // LOAD
-        var threeDSecureStatusRef01Ent = client.ThreeDSecureStatus();
-        var threeDSecureStatusRef01MatchDt0 = new Dictionary<string, object?>();
-        var threeDSecureStatusRef01DataDt0Loaded = threeDSecureStatusRef01Ent.Load(threeDSecureStatusRef01MatchDt0, null);
-        Assert.True(threeDSecureStatusRef01DataDt0Loaded != null, "expected load result to be non-null");
+    }
 
+    [Fact]
+    public void Validate()
+    {
+        if (!Fh.HasFeature("validate"))
+        {
+            Console.WriteLine("skip: feature not present in this SDK: validate");
+            return;
+        }
+        var client = BluefinPayconexSDK.TestSDK(null,
+            new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.ThreeDSecureStatus().Load(
+            new Dictionary<string, object?> { ["account_id"] = 1, ["resource_id"] = "x" }, null));
+        Assert.Equal("validate_failed", err.Code);
     }
 
     private static EntityTestSetup ThreeDSecureStatusBasicSetup(
@@ -82,7 +77,7 @@ public class ThreeDSecureStatusEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "three_d_secure_status01", "three_d_secure_status02", "three_d_secure_status03", "account01" },
+            new List<object?> { "three_d_secure_status01", "three_d_secure_status02", "three_d_secure_status03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -96,9 +91,8 @@ public class ThreeDSecureStatusEntityTest
                 },
             });
 
-        // Detect ENTID env override before EnvOverride consumes it. When
-        // live mode is on without a real override, the basic test runs
-        // against synthetic IDs from the fixture and 4xx's.
+        // Whether *_ENTID supplied the idmap, read before EnvOverride consumes
+        // it: without it, the ids a live flow binds are the fixture's synthetic ones.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
             "BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&

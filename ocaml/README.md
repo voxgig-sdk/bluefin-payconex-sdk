@@ -17,7 +17,7 @@ keeps the cognitive load low.
 
 ## Install
 This package is not yet published to the opam registry. Install it from the
-GitHub release tag (`ocaml/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases))
+GitHub release tag (`ocaml/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags))
 or from a source checkout. The SDK is dependency-free and compiles with the
 stock `ocamlc` — no opam packages, no dune:
 
@@ -36,6 +36,7 @@ loading a specific record.
 ```ocaml
 open Voxgig_struct
 open Sdk_helpers
+open Sdk_types
 
 let client = Sdk_client.make (jo [("apikey", Str (Sys.getenv "BLUEFIN_PAYCONEX_APIKEY"))])
 ```
@@ -69,14 +70,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -85,8 +87,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -178,6 +180,7 @@ cd ocaml && make test
 ```ocaml
 open Voxgig_struct
 open Sdk_helpers
+open Sdk_types
 
 let client = Sdk_client.make options
 ```
@@ -322,6 +325,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -515,15 +521,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -679,7 +685,7 @@ Create an instance: `let account_updater_schedule_with_result = Sdk_client.accou
 
 ```ocaml
 (* One ENTITY per record. *)
-let account_updater_schedule_with_results = (Sdk_client.account_updater_schedule_with_result client Noval).e_list (empty_map ()) Noval
+let account_updater_schedule_with_results = (Sdk_client.account_updater_schedule_with_result client Noval).e_list (jo [("account_id", (Str "example")); ("schedule_id", (Str "example"))]) Noval
 let account_updater_schedule_with_result_datas = List.map (fun e -> e.e_data_get ()) account_updater_schedule_with_results
 ```
 
@@ -717,6 +723,9 @@ Create an instance: `let account_updater_subscription_with_result = Sdk_client.a
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `value list` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `value list` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `value list` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -821,7 +830,7 @@ let api_key_data = api_key.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let api_keys = (Sdk_client.api_key client Noval).e_list (empty_map ()) Noval
+let api_keys = (Sdk_client.api_key client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
 let api_key_datas = List.map (fun e -> e.e_data_get ()) api_keys
 ```
 
@@ -859,7 +868,7 @@ Create an instance: `let apple_pay_merchant_detail = Sdk_client.apple_pay_mercha
 
 ```ocaml
 (* One ENTITY per record. *)
-let apple_pay_merchant_details = (Sdk_client.apple_pay_merchant_detail client Noval).e_list (empty_map ()) Noval
+let apple_pay_merchant_details = (Sdk_client.apple_pay_merchant_detail client Noval).e_list (jo [("account_id", (Num 1.))]) Noval
 let apple_pay_merchant_detail_datas = List.map (fun e -> e.e_data_get ()) apple_pay_merchant_details
 ```
 
@@ -950,7 +959,7 @@ let dynamic_descriptor_data = dynamic_descriptor.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let dynamic_descriptors = (Sdk_client.dynamic_descriptor client Noval).e_list (empty_map ()) Noval
+let dynamic_descriptors = (Sdk_client.dynamic_descriptor client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
 let dynamic_descriptor_datas = List.map (fun e -> e.e_data_get ()) dynamic_descriptors
 ```
 
@@ -1065,7 +1074,7 @@ let iframe_data = iframe.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let iframes = (Sdk_client.iframe client Noval).e_list (empty_map ()) Noval
+let iframes = (Sdk_client.iframe client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
 let iframe_datas = List.map (fun e -> e.e_data_get ()) iframes
 ```
 
@@ -1177,15 +1186,15 @@ Create an instance: `let three_d_secure_auth = Sdk_client.three_d_secure_auth cl
 | --- | --- | --- |
 | `browser` | `value map` |  |
 | `card` | `value map` |  |
+| `challenge` | `value map` |  |
 | `customer` | `value map` |  |
-| `form` | `value` |  |
 | `purchase` | `value map` |  |
-| `responseCode` | `string` | Response code |
-| `responseMessage` | `string` | Response Message |
+| `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `value map` |  |
+| `status` | `string` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` |  |
+| `threeDSecureId` | `string` | 3DSecure transaction id |
 | `trace` | `value map` |  |
-| `transactionID` | `string` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1342,7 +1351,7 @@ let webhook_data = webhook.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let webhooks = (Sdk_client.webhook client Noval).e_list (empty_map ()) Noval
+let webhooks = (Sdk_client.webhook client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
 let webhook_datas = List.map (fun e -> e.e_data_get ()) webhooks
 ```
 

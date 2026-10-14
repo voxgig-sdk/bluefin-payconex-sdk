@@ -162,9 +162,9 @@ account_updater = client.AccountUpdater()
 
 ### Operations
 
-#### `remove(reqmatch, ctrl=None) -> dict`
+#### `remove(reqmatch, ctrl=None) -> AccountUpdaterEntity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```python
 result = client.AccountUpdater().remove({"account_id": "account_id", "subscription_id": "subscription_id"})
@@ -217,9 +217,9 @@ account_updater_schedule = client.AccountUpdaterSchedule()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> AccountUpdaterScheduleEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.AccountUpdaterSchedule().create({
@@ -302,9 +302,9 @@ account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> AccountUpdaterScheduleWithResultEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.AccountUpdaterScheduleWithResult().create({
@@ -320,14 +320,14 @@ result = client.AccountUpdaterScheduleWithResult().create({
 })
 ```
 
-#### `list(reqmatch=None, ctrl=None) -> list`
+#### `list(reqmatch=None, ctrl=None) -> list[AccountUpdaterScheduleWithResultEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.AccountUpdaterScheduleWithResult().list({"account_id": "example", "schedule_id": "example"})
 for account_updater_schedule_with_result in results:
-    print(account_updater_schedule_with_result)
+    print(account_updater_schedule_with_result.data_get())
 ```
 
 ### Common Methods
@@ -369,6 +369,9 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `list` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `list` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `list` | No | Details about the subscription to create |
 | `createdAt` | `str` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `str` | No | The ID of the schedule |
@@ -381,9 +384,9 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> AccountUpdaterSubscriptionWithResultEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.AccountUpdaterSubscriptionWithResult().create({
@@ -392,17 +395,17 @@ result = client.AccountUpdaterSubscriptionWithResult().create({
 })
 ```
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> AccountUpdaterSubscriptionWithResultEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.AccountUpdaterSubscriptionWithResult().load({"account_id": "account_id", "subscription_id": "subscription_id"})
 ```
 
-#### `update(reqdata, ctrl=None) -> dict`
+#### `update(reqdata, ctrl=None) -> AccountUpdaterSubscriptionWithResultEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```python
 result = client.AccountUpdaterSubscriptionWithResult().update({
@@ -465,9 +468,9 @@ account_updater_update = client.AccountUpdaterUpdate()
 
 ### Operations
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> AccountUpdaterUpdateEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.AccountUpdaterUpdate().load({"id": "account_updater_update_id", "account_id": "account_id"})
@@ -538,9 +541,9 @@ api_key = client.ApiKey()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> ApiKeyEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.ApiKey().create({
@@ -548,35 +551,35 @@ result = client.ApiKey().create({
 })
 ```
 
-#### `list(reqmatch=None, ctrl=None) -> list`
+#### `list(reqmatch=None, ctrl=None) -> list[ApiKeyEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.ApiKey().list({"account_id": "example"})
 for api_key in results:
-    print(api_key)
+    print(api_key.data_get())
 ```
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> ApiKeyEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.ApiKey().load({"id": "api_key_id", "account_id": "account_id"})
 ```
 
-#### `remove(reqmatch, ctrl=None) -> dict`
+#### `remove(reqmatch, ctrl=None) -> ApiKeyEntity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```python
 result = client.ApiKey().remove({"id": "api_key_id", "account_id": "account_id"})
 ```
 
-#### `update(reqdata, ctrl=None) -> dict`
+#### `update(reqdata, ctrl=None) -> ApiKeyEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```python
 result = client.ApiKey().update({
@@ -641,9 +644,9 @@ apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> ApplePayMerchantDetailEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.ApplePayMerchantDetail().create({
@@ -654,14 +657,14 @@ result = client.ApplePayMerchantDetail().create({
 })
 ```
 
-#### `list(reqmatch=None, ctrl=None) -> list`
+#### `list(reqmatch=None, ctrl=None) -> list[ApplePayMerchantDetailEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.ApplePayMerchantDetail().list({"account_id": 1})
 for apple_pay_merchant_detail in results:
-    print(apple_pay_merchant_detail)
+    print(apple_pay_merchant_detail.data_get())
 ```
 
 ### Common Methods
@@ -718,9 +721,9 @@ apple_pay_session = client.ApplePaySession()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> ApplePaySessionEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.ApplePaySession().create({
@@ -774,11 +777,21 @@ dynamic_descriptor = client.DynamicDescriptor()
 | `name` | `str` | No | Name of the dynamic descriptor |
 | `state` | `str` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> DynamicDescriptorEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.DynamicDescriptor().create({
@@ -786,35 +799,35 @@ result = client.DynamicDescriptor().create({
 })
 ```
 
-#### `list(reqmatch=None, ctrl=None) -> list`
+#### `list(reqmatch=None, ctrl=None) -> list[DynamicDescriptorEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.DynamicDescriptor().list({"account_id": "example"})
 for dynamic_descriptor in results:
-    print(dynamic_descriptor)
+    print(dynamic_descriptor.data_get())
 ```
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> DynamicDescriptorEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.DynamicDescriptor().load({"id": "dynamic_descriptor_id", "account_id": "account_id"})
 ```
 
-#### `remove(reqmatch, ctrl=None) -> dict`
+#### `remove(reqmatch, ctrl=None) -> DynamicDescriptorEntity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```python
 result = client.DynamicDescriptor().remove({"id": "dynamic_descriptor_id", "account_id": "account_id"})
 ```
 
-#### `update(reqdata, ctrl=None) -> dict`
+#### `update(reqdata, ctrl=None) -> DynamicDescriptorEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```python
 result = client.DynamicDescriptor().update({
@@ -875,9 +888,9 @@ i_frame_create_instance = client.IFrameCreateInstance()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> IFrameCreateInstanceEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.IFrameCreateInstance().create({
@@ -930,9 +943,9 @@ i_frame_instance = client.IFrameInstance()
 
 ### Operations
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> IFrameInstanceEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.IFrameInstance().load({"id": "i_frame_instance_id", "account_id": "account_id", "payment_iframe_id": "payment_iframe_id"})
@@ -1005,9 +1018,9 @@ iframe = client.Iframe()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> IframeEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.Iframe().create({
@@ -1018,27 +1031,27 @@ result = client.Iframe().create({
 })
 ```
 
-#### `list(reqmatch=None, ctrl=None) -> list`
+#### `list(reqmatch=None, ctrl=None) -> list[IframeEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.Iframe().list({"account_id": "example"})
 for iframe in results:
-    print(iframe)
+    print(iframe.data_get())
 ```
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> IframeEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.Iframe().load({"account_id": "account_id", "iframe_id": "iframe_id"})
 ```
 
-#### `update(reqdata, ctrl=None) -> dict`
+#### `update(reqdata, ctrl=None) -> IframeEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```python
 result = client.Iframe().update({
@@ -1097,9 +1110,9 @@ init = client.Init()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> InitEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.Init().create({
@@ -1155,14 +1168,14 @@ list_api_key_scopes_entry = client.ListApiKeyScopesEntry()
 
 ### Operations
 
-#### `list(reqmatch=None, ctrl=None) -> list`
+#### `list(reqmatch=None, ctrl=None) -> list[ListApiKeyScopesEntryEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.ListApiKeyScopesEntry().list()
 for list_api_key_scopes_entry in results:
-    print(list_api_key_scopes_entry)
+    print(list_api_key_scopes_entry.data_get())
 ```
 
 ### Common Methods
@@ -1208,12 +1221,12 @@ payment_iframe = client.PaymentIframe()
 
 ### Operations
 
-#### `remove(reqmatch, ctrl=None) -> dict`
+#### `remove(reqmatch, ctrl=None) -> PaymentIframeEntity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```python
-result = client.PaymentIframe().remove({"account_id": "account_id", "id": "id"})
+result = client.PaymentIframe().remove({"id": "payment_iframe_id", "account_id": "account_id"})
 ```
 
 ### Common Methods
@@ -1257,21 +1270,21 @@ three_d_secure_auth = client.ThreeDSecureAuth()
 | --- | --- | --- | --- |
 | `browser` | `dict` | Yes |  |
 | `card` | `dict` | Yes |  |
+| `challenge` | `dict` | No |  |
 | `customer` | `dict` | No |  |
-| `form` | `Any` | No |  |
 | `purchase` | `dict` | Yes |  |
-| `responseCode` | `str` | No | Response code |
-| `responseMessage` | `str` | No | Response Message |
+| `serverTransactionID` | `str` | No | server transaction id |
 | `shipping` | `dict` | Yes |  |
+| `status` | `str` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `str` | No |  |
+| `threeDSecureId` | `str` | No | 3DSecure transaction id |
 | `trace` | `dict` | No |  |
-| `transactionID` | `str` | No | 3D Secure Id |
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> ThreeDSecureAuthEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.ThreeDSecureAuth().create({
@@ -1336,9 +1349,9 @@ three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> ThreeDSecureBrowserInitEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.ThreeDSecureBrowserInit().create({
@@ -1396,9 +1409,9 @@ three_d_secure_status = client.ThreeDSecureStatus()
 
 ### Operations
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> ThreeDSecureStatusEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.ThreeDSecureStatus().load({"account_id": "account_id", "resource_id": "resource_id"})
@@ -1479,17 +1492,17 @@ transaction_detail = client.TransactionDetail()
 
 ### Operations
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> TransactionDetailEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.TransactionDetail().load({"account_id": "account_id", "transaction_id": "transaction_id"})
 ```
 
-#### `update(reqdata, ctrl=None) -> dict`
+#### `update(reqdata, ctrl=None) -> TransactionDetailEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```python
 result = client.TransactionDetail().update({
@@ -1544,9 +1557,9 @@ webhook = client.Webhook()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> dict`
+#### `create(reqdata, ctrl=None) -> WebhookEntity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
 result = client.Webhook().create({
@@ -1556,35 +1569,35 @@ result = client.Webhook().create({
 })
 ```
 
-#### `list(reqmatch=None, ctrl=None) -> list`
+#### `list(reqmatch=None, ctrl=None) -> list[WebhookEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.Webhook().list({"account_id": "example"})
 for webhook in results:
-    print(webhook)
+    print(webhook.data_get())
 ```
 
-#### `load(reqmatch, ctrl=None) -> dict`
+#### `load(reqmatch, ctrl=None) -> WebhookEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
 
 ```python
 result = client.Webhook().load({"id": "webhook_id", "account_id": "account_id"})
 ```
 
-#### `remove(reqmatch, ctrl=None) -> dict`
+#### `remove(reqmatch, ctrl=None) -> WebhookEntity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```python
 result = client.Webhook().remove({"id": "webhook_id", "account_id": "account_id"})
 ```
 
-#### `update(reqdata, ctrl=None) -> dict`
+#### `update(reqdata, ctrl=None) -> WebhookEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```python
 result = client.Webhook().update({
@@ -2044,6 +2057,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

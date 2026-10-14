@@ -250,6 +250,7 @@ class Config {
       },
       'optspec': <String, dynamic>{
         'clearTimer': '`\$FUNCTION`',
+        'now': '`\$FUNCTION`',
         'setTimer': '`\$FUNCTION`',
       },
       'strict': false,
@@ -372,7 +373,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'record_id',
-                    'orig': 'record_id',
+                    'orig': 'recordId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -380,7 +381,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'subscription_id',
-                    'orig': 'subscription_id',
+                    'orig': 'subscriptionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -454,7 +455,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'subscription_id',
-                    'orig': 'subscription_id',
+                    'orig': 'subscriptionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -572,7 +573,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -584,6 +585,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -755,7 +760,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -767,6 +772,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
             <String, dynamic>{
@@ -824,7 +833,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -836,6 +845,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -906,7 +919,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'schedule_id',
-                    'orig': 'schedule_id',
+                    'orig': 'scheduleId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -920,6 +933,10 @@ class Config {
                   'schedule_id',
                 ],
               },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
             },
           ],
         },
@@ -930,6 +947,24 @@ class Config {
     },
     'account_updater_subscription_with_result': <String, dynamic>{
       'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'account_updater_pan_updates',
+          'title': 'Account Updater Pan Updates',
+          'type': '`\$ARRAY`',
+          'short': 'Details about the subscription to create',
+        },
+        <String, dynamic>{
+          'name': 'account_updater_shieldconex_updates',
+          'title': 'Account Updater Shieldconex Updates',
+          'type': '`\$ARRAY`',
+          'short': 'Details about the records to add to the existing subscription',
+        },
+        <String, dynamic>{
+          'name': 'account_updater_token_updates',
+          'title': 'Account Updater Token Updates',
+          'type': '`\$ARRAY`',
+          'short': 'Details about the subscription to create',
+        },
         <String, dynamic>{
           'name': 'createdAt',
           'title': 'Created At',
@@ -1044,7 +1079,7 @@ class Config {
                 },
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': '`reqdata.account_updater_pan_updates`',
                 'res': '`body`',
               },
               'args': <String, dynamic>{
@@ -1059,7 +1094,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'subscription_id',
-                    'orig': 'subscription_id',
+                    'orig': 'subscriptionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1070,85 +1105,13 @@ class Config {
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
+                  'account_updater_pan_updates',
                   'subscription_id',
                 ],
               },
-            },
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'POST',
-              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'account-updater',
-                },
-                <String, dynamic>{
-                  'lit': 'subscriptions',
-                },
-                <String, dynamic>{
-                  'var': 'subscription_id',
-                },
-                <String, dynamic>{
-                  'lit': 'payconex',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-                'payconex',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'account': 'account_id',
-                  'subscriptionId': 'subscription_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'account',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'subscription_id',
-                    'orig': 'subscription_id',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 'css_42ffe2fd59e74d719970f1c966430323',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                  'subscription_id',
-                ],
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
             <String, dynamic>{
@@ -1198,7 +1161,7 @@ class Config {
                 },
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': '`reqdata.account_updater_shieldconex_updates`',
                 'res': '`body`',
               },
               'args': <String, dynamic>{
@@ -1213,7 +1176,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'subscription_id',
-                    'orig': 'subscription_id',
+                    'orig': 'subscriptionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1224,8 +1187,95 @@ class Config {
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
+                  'account_updater_shieldconex_updates',
                   'subscription_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'POST',
+              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payconex',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+                'payconex',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'account': 'account_id',
+                  'subscriptionId': 'subscription_id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': '`reqdata.account_updater_token_updates`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'account',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'subscription_id',
+                    'orig': 'subscriptionId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 'css_42ffe2fd59e74d719970f1c966430323',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                  'account_updater_token_updates',
+                  'subscription_id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -1292,7 +1342,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'subscription_id',
-                    'orig': 'subscription_id',
+                    'orig': 'subscriptionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1305,6 +1355,10 @@ class Config {
                   'account_id',
                   'subscription_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -1376,7 +1430,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'subscription_id',
-                    'orig': 'subscription_id',
+                    'orig': 'subscriptionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1389,6 +1443,10 @@ class Config {
                   'account_id',
                   'subscription_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -1536,7 +1594,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'update_id',
+                    'orig': 'updateId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1549,6 +1607,10 @@ class Config {
                   'account_id',
                   'id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -1684,7 +1746,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1696,6 +1758,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -1745,7 +1811,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1779,10 +1845,11 @@ class Config {
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
-                  'limit',
-                  'page',
-                  'query',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -1837,7 +1904,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1845,7 +1912,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'resource_id',
+                    'orig': 'resourceId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1858,6 +1925,10 @@ class Config {
                   'account_id',
                   'id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -1912,7 +1983,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1920,7 +1991,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'resource_id',
+                    'orig': 'resourceId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -1995,7 +2066,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2003,7 +2074,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'resource_id',
+                    'orig': 'resourceId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2016,6 +2087,10 @@ class Config {
                   'account_id',
                   'id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2111,7 +2186,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$INTEGER`',
                     'kind': 'param',
                     'reqd': true,
@@ -2122,6 +2197,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2175,7 +2254,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$INTEGER`',
                     'kind': 'param',
                     'reqd': true,
@@ -2186,6 +2265,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2322,7 +2405,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$INTEGER`',
                     'kind': 'param',
                     'reqd': true,
@@ -2333,6 +2416,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2348,12 +2435,24 @@ class Config {
           'name': 'city',
           'title': 'City',
           'type': '`\$STRING`',
+          'op': <String, dynamic>{
+            'create': <String, dynamic>{
+              'req': true,
+              'type': '`\$STRING`',
+            },
+          },
           'short': 'City for the dynamic descriptor',
         },
         <String, dynamic>{
           'name': 'descriptor',
           'title': 'Descriptor',
           'type': '`\$STRING`',
+          'op': <String, dynamic>{
+            'create': <String, dynamic>{
+              'req': true,
+              'type': '`\$STRING`',
+            },
+          },
           'short': 'Descriptor content',
         },
         <String, dynamic>{
@@ -2367,12 +2466,24 @@ class Config {
           'name': 'name',
           'title': 'Name',
           'type': '`\$STRING`',
+          'op': <String, dynamic>{
+            'create': <String, dynamic>{
+              'req': true,
+              'type': '`\$STRING`',
+            },
+          },
           'short': 'Name of the dynamic descriptor',
         },
         <String, dynamic>{
           'name': 'state',
           'title': 'State',
           'type': '`\$STRING`',
+          'op': <String, dynamic>{
+            'create': <String, dynamic>{
+              'req': true,
+              'type': '`\$STRING`',
+            },
+          },
         },
       ],
       'id': <String, dynamic>{
@@ -2426,7 +2537,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2438,6 +2549,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2487,7 +2602,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2521,10 +2636,11 @@ class Config {
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
-                  'limit',
-                  'page',
-                  'query',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2578,7 +2694,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2599,6 +2715,10 @@ class Config {
                   'account_id',
                   'id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2652,7 +2772,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2726,7 +2846,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2747,6 +2867,10 @@ class Config {
                   'account_id',
                   'id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2880,7 +3004,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2888,7 +3012,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'payment_iframe_id',
-                    'orig': 'iframe_id',
+                    'orig': 'iframeId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2901,6 +3025,10 @@ class Config {
                   'account_id',
                   'payment_iframe_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -2987,7 +3115,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -2995,7 +3123,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'iframe_instance_id',
+                    'orig': 'iframeInstanceId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3003,7 +3131,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'payment_iframe_id',
-                    'orig': 'iframe_id',
+                    'orig': 'iframeId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3017,6 +3145,10 @@ class Config {
                   'id',
                   'payment_iframe_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -3177,7 +3309,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3189,6 +3321,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -3238,7 +3374,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3250,6 +3386,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -3304,7 +3444,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3312,7 +3452,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'iframe_id',
-                    'orig': 'iframe_id',
+                    'orig': 'iframeId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3325,6 +3465,10 @@ class Config {
                   'account_id',
                   'iframe_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -3389,7 +3533,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3397,7 +3541,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'iframe_id',
-                    'orig': 'iframe_id',
+                    'orig': 'iframeId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3410,6 +3554,10 @@ class Config {
                   'account_id',
                   'iframe_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -3513,7 +3661,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3525,6 +3673,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -3600,6 +3752,10 @@ class Config {
               },
               'args': <String, dynamic>{},
               'select': <String, dynamic>{},
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
             },
           ],
         },
@@ -3672,7 +3828,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3680,7 +3836,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'iframe_id',
+                    'orig': 'iframeId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3717,14 +3873,14 @@ class Config {
           'req': true,
         },
         <String, dynamic>{
-          'name': 'customer',
-          'title': 'Customer',
+          'name': 'challenge',
+          'title': 'Challenge',
           'type': '`\$OBJECT`',
         },
         <String, dynamic>{
-          'name': 'form',
-          'title': 'Form',
-          'type': '`\$ANY`',
+          'name': 'customer',
+          'title': 'Customer',
+          'type': '`\$OBJECT`',
         },
         <String, dynamic>{
           'name': 'purchase',
@@ -3733,16 +3889,10 @@ class Config {
           'req': true,
         },
         <String, dynamic>{
-          'name': 'responseCode',
-          'title': 'Response Code',
+          'name': 'serverTransactionID',
+          'title': 'Server Transaction Id',
           'type': '`\$STRING`',
-          'short': 'Response code',
-        },
-        <String, dynamic>{
-          'name': 'responseMessage',
-          'title': 'Response Message',
-          'type': '`\$STRING`',
-          'short': 'Response Message',
+          'short': 'server transaction id',
         },
         <String, dynamic>{
           'name': 'shipping',
@@ -3751,20 +3901,26 @@ class Config {
           'req': true,
         },
         <String, dynamic>{
+          'name': 'status',
+          'title': 'Status',
+          'type': '`\$STRING`',
+          'short': '3DS Internal status',
+        },
+        <String, dynamic>{
           'name': 'threeDSecureChallengeIndicator',
           'title': 'Three D Secure Challenge Indicator',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
+          'name': 'threeDSecureId',
+          'title': 'Three D Secure Id',
+          'type': '`\$STRING`',
+          'short': '3DSecure transaction id',
+        },
+        <String, dynamic>{
           'name': 'trace',
           'title': 'Trace',
           'type': '`\$OBJECT`',
-        },
-        <String, dynamic>{
-          'name': 'transactionID',
-          'title': 'Transaction Id',
-          'type': '`\$STRING`',
-          'short': '3D Secure Id',
         },
       ],
       'name': 'three_d_secure_auth',
@@ -3825,13 +3981,13 @@ class Config {
                   'threeDSecureChallengeIndicator': '`reqdata.three_d_secure_challenge_indicator`',
                   'trace': '`reqdata.trace`',
                 },
-                'res': '`body.challenge`',
+                'res': '`body`',
               },
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3839,7 +3995,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'resource_id',
-                    'orig': 'resource_id',
+                    'orig': 'resourceId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3852,6 +4008,10 @@ class Config {
                   'account_id',
                   'resource_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -3981,7 +4141,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -3993,6 +4153,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -4094,7 +4258,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4102,7 +4266,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'resource_id',
-                    'orig': 'resource_id',
+                    'orig': 'resourceId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4115,6 +4279,10 @@ class Config {
                   'account_id',
                   'resource_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -4266,7 +4434,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4274,7 +4442,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'transaction_id',
-                    'orig': 'transaction_id',
+                    'orig': 'transactionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4287,6 +4455,10 @@ class Config {
                   'account_id',
                   'transaction_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -4341,7 +4513,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4349,7 +4521,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'transaction_id',
-                    'orig': 'transaction_id',
+                    'orig': 'transactionId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4362,6 +4534,10 @@ class Config {
                   'account_id',
                   'transaction_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -4445,7 +4621,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4457,6 +4633,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -4506,7 +4686,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4518,6 +4698,10 @@ class Config {
                 'exist': <dynamic>[
                   'account_id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -4572,7 +4756,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4580,7 +4764,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'webhook_id',
+                    'orig': 'webhookID',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4593,6 +4777,10 @@ class Config {
                   'account_id',
                   'id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],
@@ -4647,7 +4835,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4655,7 +4843,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'webhook_id',
+                    'orig': 'webhookID',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4722,7 +4910,7 @@ class Config {
                 'params': <dynamic>[
                   <String, dynamic>{
                     'name': 'account_id',
-                    'orig': 'account_id',
+                    'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4730,7 +4918,7 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
-                    'orig': 'webhook_id',
+                    'orig': 'webhookID',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
@@ -4743,6 +4931,10 @@ class Config {
                   'account_id',
                   'id',
                 ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
               },
             },
           ],

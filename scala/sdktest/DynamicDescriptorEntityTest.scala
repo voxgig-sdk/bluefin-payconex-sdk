@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object DynamicDescriptorEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("dynamic_descriptor.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.dynamicDescriptor(null)
       rep.check("dynamic_descriptor.instance", ent != null, "expected non-null dynamic_descriptor entity")
+    }
+
+    rep.scope("dynamic_descriptor.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.dynamicDescriptor(null).list(om("account_id" -> I(1)), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("dynamic_descriptor.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("dynamic_descriptor.basic") {
@@ -68,6 +88,7 @@ object DynamicDescriptorEntityTest {
       // LOAD
       val dynamicDescriptorRef01MatchDt0 = new LinkedHashMap[String, Object]()
       dynamicDescriptorRef01MatchDt0.put("id", dynamicDescriptorRef01Data.get("id"))
+      dynamicDescriptorRef01MatchDt0.put("account_id", Option(idmap.get("account_id")).getOrElse(idmap.get("account01")))
       val dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.load(dynamicDescriptorRef01MatchDt0, null)
       val dynamicDescriptorRef01DataDt0LoadResult = Helpers.toMapAny(dynamicDescriptorRef01DataDt0Loaded match { case e: SdkEntity => e.data(); case o => o })
       rep.check("dynamic_descriptor.load.map", dynamicDescriptorRef01DataDt0LoadResult != null, "expected load result to be a map")
@@ -76,6 +97,7 @@ object DynamicDescriptorEntityTest {
       // REMOVE
       val dynamicDescriptorRef01MatchRm0 = new LinkedHashMap[String, Object]()
       dynamicDescriptorRef01MatchRm0.put("id", dynamicDescriptorRef01Data.get("id"))
+      dynamicDescriptorRef01MatchRm0.put("account_id", Option(idmap.get("account_id")).getOrElse(idmap.get("account01")))
       dynamicDescriptorRef01Ent.remove(dynamicDescriptorRef01MatchRm0, null)
 
       // LIST

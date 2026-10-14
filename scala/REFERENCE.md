@@ -185,7 +185,7 @@ val accountUpdater = client.accountUpdater(null)
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```scala
 val result = client.accountUpdater(null).remove(java.util.Map.of("account_id", "account_id", "subscription_id", "subscription_id"), null)
@@ -232,7 +232,7 @@ val accountUpdaterSchedule = client.accountUpdaterSchedule(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.accountUpdaterSchedule(null).create(java.util.Map.of(
@@ -309,7 +309,7 @@ val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(n
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.accountUpdaterScheduleWithResult(null).create(java.util.Map.of(
@@ -327,11 +327,11 @@ val result = client.accountUpdaterScheduleWithResult(null).create(java.util.Map.
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```scala
-val results = client.accountUpdaterScheduleWithResult(null).list(null, null)
-println(results)
+val results = client.accountUpdaterScheduleWithResult(null).list(java.util.Map.of("account_id", "example", "schedule_id", "example"), null).asInstanceOf[java.util.List[SdkEntity]]
+results.forEach(item => println(item.data()))
 ```
 
 ### Common Methods
@@ -365,6 +365,9 @@ val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `java.util.List[Object]` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `java.util.List[Object]` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `java.util.List[Object]` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `java.lang.Boolean` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -379,7 +382,7 @@ val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWith
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.accountUpdaterSubscriptionWithResult(null).create(java.util.Map.of(
@@ -390,7 +393,7 @@ val result = client.accountUpdaterSubscriptionWithResult(null).create(java.util.
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.accountUpdaterSubscriptionWithResult(null).load(java.util.Map.of("account_id", "account_id", "subscription_id", "subscription_id"), null)
@@ -398,7 +401,7 @@ val result = client.accountUpdaterSubscriptionWithResult(null).load(java.util.Ma
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```scala
 val result = client.accountUpdaterSubscriptionWithResult(null).update(java.util.Map.of(
@@ -454,7 +457,7 @@ val accountUpdaterUpdate = client.accountUpdaterUpdate(null)
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.accountUpdaterUpdate(null).load(java.util.Map.of("id", "account_updater_update_id", "account_id", "account_id"), null)
@@ -519,7 +522,7 @@ val apiKey = client.apiKey(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.apiKey(null).create(java.util.Map.of(
@@ -529,16 +532,16 @@ val result = client.apiKey(null).create(java.util.Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```scala
-val results = client.apiKey(null).list(null, null)
-println(results)
+val results = client.apiKey(null).list(java.util.Map.of("account_id", "example"), null).asInstanceOf[java.util.List[SdkEntity]]
+results.forEach(item => println(item.data()))
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.apiKey(null).load(java.util.Map.of("id", "api_key_id", "account_id", "account_id"), null)
@@ -546,7 +549,7 @@ val result = client.apiKey(null).load(java.util.Map.of("id", "api_key_id", "acco
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```scala
 val result = client.apiKey(null).remove(java.util.Map.of("id", "api_key_id", "account_id", "account_id"), null)
@@ -554,7 +557,7 @@ val result = client.apiKey(null).remove(java.util.Map.of("id", "api_key_id", "ac
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```scala
 val result = client.apiKey(null).update(java.util.Map.of(
@@ -612,7 +615,7 @@ val applePayMerchantDetail = client.applePayMerchantDetail(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.applePayMerchantDetail(null).create(java.util.Map.of(
@@ -625,11 +628,11 @@ val result = client.applePayMerchantDetail(null).create(java.util.Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```scala
-val results = client.applePayMerchantDetail(null).list(null, null)
-println(results)
+val results = client.applePayMerchantDetail(null).list(java.util.Map.of("account_id", 1L), null).asInstanceOf[java.util.List[SdkEntity]]
+results.forEach(item => println(item.data()))
 ```
 
 ### Common Methods
@@ -680,7 +683,7 @@ val applePaySession = client.applePaySession(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.applePaySession(null).create(java.util.Map.of(
@@ -726,11 +729,21 @@ val dynamicDescriptor = client.dynamicDescriptor(null)
 | `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.dynamicDescriptor(null).create(java.util.Map.of(
@@ -740,16 +753,16 @@ val result = client.dynamicDescriptor(null).create(java.util.Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```scala
-val results = client.dynamicDescriptor(null).list(null, null)
-println(results)
+val results = client.dynamicDescriptor(null).list(java.util.Map.of("account_id", "example"), null).asInstanceOf[java.util.List[SdkEntity]]
+results.forEach(item => println(item.data()))
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.dynamicDescriptor(null).load(java.util.Map.of("id", "dynamic_descriptor_id", "account_id", "account_id"), null)
@@ -757,7 +770,7 @@ val result = client.dynamicDescriptor(null).load(java.util.Map.of("id", "dynamic
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```scala
 val result = client.dynamicDescriptor(null).remove(java.util.Map.of("id", "dynamic_descriptor_id", "account_id", "account_id"), null)
@@ -765,7 +778,7 @@ val result = client.dynamicDescriptor(null).remove(java.util.Map.of("id", "dynam
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```scala
 val result = client.dynamicDescriptor(null).update(java.util.Map.of(
@@ -819,7 +832,7 @@ val iFrameCreateInstance = client.iFrameCreateInstance(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.iFrameCreateInstance(null).create(java.util.Map.of(
@@ -866,7 +879,7 @@ val iFrameInstance = client.iFrameInstance(null)
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.iFrameInstance(null).load(java.util.Map.of("id", "i_frame_instance_id", "account_id", "account_id", "payment_iframe_id", "payment_iframe_id"), null)
@@ -933,7 +946,7 @@ val iframe = client.iframe(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.iframe(null).create(java.util.Map.of(
@@ -946,16 +959,16 @@ val result = client.iframe(null).create(java.util.Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```scala
-val results = client.iframe(null).list(null, null)
-println(results)
+val results = client.iframe(null).list(java.util.Map.of("account_id", "example"), null).asInstanceOf[java.util.List[SdkEntity]]
+results.forEach(item => println(item.data()))
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.iframe(null).load(java.util.Map.of("account_id", "account_id", "iframe_id", "iframe_id"), null)
@@ -963,7 +976,7 @@ val result = client.iframe(null).load(java.util.Map.of("account_id", "account_id
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```scala
 val result = client.iframe(null).update(java.util.Map.of(
@@ -1015,7 +1028,7 @@ val init = client.init(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.init(null).create(java.util.Map.of(
@@ -1065,11 +1078,11 @@ val listApiKeyScopesEntry = client.listApiKeyScopesEntry(null)
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```scala
-val results = client.listApiKeyScopesEntry(null).list(null, null)
-println(results)
+val results = client.listApiKeyScopesEntry(null).list(null, null).asInstanceOf[java.util.List[SdkEntity]]
+results.forEach(item => println(item.data()))
 ```
 
 ### Common Methods
@@ -1109,10 +1122,10 @@ val paymentIframe = client.paymentIframe(null)
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```scala
-val result = client.paymentIframe(null).remove(java.util.Map.of("account_id", "account_id", "id", "id"), null)
+val result = client.paymentIframe(null).remove(java.util.Map.of("id", "payment_iframe_id", "account_id", "account_id"), null)
 ```
 
 ### Common Methods
@@ -1148,21 +1161,21 @@ val threeDSecureAuth = client.threeDSecureAuth(null)
 | --- | --- | --- | --- |
 | `browser` | `java.util.Map[String, Object]` | Yes |  |
 | `card` | `java.util.Map[String, Object]` | Yes |  |
+| `challenge` | `java.util.Map[String, Object]` | No |  |
 | `customer` | `java.util.Map[String, Object]` | No |  |
-| `form` | `Object` | No |  |
 | `purchase` | `java.util.Map[String, Object]` | Yes |  |
-| `responseCode` | `String` | No | Response code |
-| `responseMessage` | `String` | No | Response Message |
+| `serverTransactionID` | `String` | No | server transaction id |
 | `shipping` | `java.util.Map[String, Object]` | Yes |  |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 | `trace` | `java.util.Map[String, Object]` | No |  |
-| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.threeDSecureAuth(null).create(java.util.Map.of(
@@ -1221,7 +1234,7 @@ val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.threeDSecureBrowserInit(null).create(java.util.Map.of(
@@ -1273,7 +1286,7 @@ val threeDSecureStatus = client.threeDSecureStatus(null)
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.threeDSecureStatus(null).load(java.util.Map.of("account_id", "account_id", "resource_id", "resource_id"), null)
@@ -1348,7 +1361,7 @@ val transactionDetail = client.transactionDetail(null)
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.transactionDetail(null).load(java.util.Map.of("account_id", "account_id", "transaction_id", "transaction_id"), null)
@@ -1356,7 +1369,7 @@ val result = client.transactionDetail(null).load(java.util.Map.of("account_id", 
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```scala
 val result = client.transactionDetail(null).update(java.util.Map.of(
@@ -1404,7 +1417,7 @@ val webhook = client.webhook(null)
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```scala
 val result = client.webhook(null).create(java.util.Map.of(
@@ -1416,16 +1429,16 @@ val result = client.webhook(null).create(java.util.Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```scala
-val results = client.webhook(null).list(null, null)
-println(results)
+val results = client.webhook(null).list(java.util.Map.of("account_id", "example"), null).asInstanceOf[java.util.List[SdkEntity]]
+results.forEach(item => println(item.data()))
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```scala
 val result = client.webhook(null).load(java.util.Map.of("id", "webhook_id", "account_id", "account_id"), null)
@@ -1433,7 +1446,7 @@ val result = client.webhook(null).load(java.util.Map.of("id", "webhook_id", "acc
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```scala
 val result = client.webhook(null).remove(java.util.Map.of("id", "webhook_id", "account_id", "account_id"), null)
@@ -1441,7 +1454,7 @@ val result = client.webhook(null).remove(java.util.Map.of("id", "webhook_id", "a
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```scala
 val result = client.webhook(null).update(java.util.Map.of(
@@ -1892,6 +1905,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

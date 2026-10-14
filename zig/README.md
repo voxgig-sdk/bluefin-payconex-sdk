@@ -15,7 +15,7 @@ keeps the cognitive load low.
 
 ## Install
 Zig has no central package registry, so this package is distributed as a
-git tag (`zig/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)). Add it to
+git tag (`zig/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)). Add it to
 your `build.zig.zon` dependencies, or build from a source checkout:
 
 ```bash
@@ -55,11 +55,12 @@ const client = sdk.BluefinPayconexSDK.new(h.jo(&.{
 ### 3. Load an iframeinstance
 
 IFrameInstance is nested under account, so provide the `account_id`.
-`load()`'s `.ok` carries the bare record.
+`load()`'s `.ok` carries the entity; `asEntity().data(null)` reads its
+record.
 
 ```zig
 switch (client.i_frame_instance(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("example_account_id") }, .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, .{ "id", h.vstr("example_id") }}), h.vnull())) {
-    .ok => |i_frame_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_instance)}),
+    .ok => |i_frame_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_instance.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -69,7 +70,7 @@ switch (client.i_frame_instance(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr(
 ```zig
 // Remove
 switch (client.account_updater(h.vnull()).remove(h.jo(&.{.{ "account_id", h.vstr("example_account_id") }, .{ "subscription_id", h.vstr("example_subscription_id") }}), h.vnull())) {
-    .ok => |_| std.debug.print("removed\n", .{}),
+    .ok => std.debug.print("removed\n", .{}),
     .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
 }
 ```
@@ -82,14 +83,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -98,8 +100,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -149,9 +151,9 @@ Create a mock client for unit testing — no server required:
 ```zig
 const client = sdk.test_sdk(h.vnull(), h.vnull());
 
-// Entity ops return an OpResult — .ok carries the record, .err the error.
+// Entity ops return a result union — .ok carries the entity, .err the error.
 switch (client.three_d_secure_status(h.vnull()).load(h.vnull(), h.vnull())) {
-    .ok => |three_d_secure_status| std.debug.print("{s}\n", .{h.stringify(three_d_secure_status)}), // the mock record
+    .ok => |three_d_secure_status| std.debug.print("{s}\n", .{h.stringify(three_d_secure_status.asEntity().data(null))}), // the mock record
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -249,21 +251,22 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch: Value, ctrl: Value) OpResult` | Load a single entity by match criteria. |
-| `list` | `(reqmatch: Value, ctrl: Value) OpResult` | List entities matching the criteria (`.ok` is a `Value` array). |
-| `create` | `(reqdata: Value, ctrl: Value) OpResult` | Create a new entity. |
-| `update` | `(reqdata: Value, ctrl: Value) OpResult` | Update an existing entity. |
-| `remove` | `(reqmatch: Value, ctrl: Value) OpResult` | Remove an entity. |
-| `stream` | `(action: []const u8, args: Value, callopts: Value) []Value` | Run an op through the pipeline and materialise its result items. |
+| `load` | `(reqmatch: Value, ctrl: Value) EntResult` | Load a single entity by match criteria. |
+| `list` | `(reqmatch: Value, ctrl: Value) EntListResult` | List entities matching the criteria (`.ok` is a slice of entities, one per record). |
+| `create` | `(reqdata: Value, ctrl: Value) EntResult` | Create a new entity. |
+| `update` | `(reqdata: Value, ctrl: Value) EntResult` | Update an existing entity. |
+| `remove` | `(reqmatch: Value, ctrl: Value) EntResult` | Remove an entity, which is returned marked as deleted. |
+| `stream` | `(action: []const u8, args: Value, callopts: Value) StreamResult` | Run an op through the pipeline: `.ok` with its result items, or `.err` with the error that failed it. |
 | `data` | `(args: ?Value) Value` | Get entity data (pass a map to set). |
 | `matchv` | `(args: ?Value) Value` | Get entity match criteria (pass a map to set). |
 | `get_name` | `() []const u8` | Return the entity name. |
 
 ### Result shape
 
-Entity operations return an `OpResult` union — `switch` on it: `.ok`
-carries the bare result data (a `Value` object for single-entity ops, a
-`Value` array for `list`), `.err` carries the branded error pointer.
+Entity operations return a result union — `switch` on it: `.ok` carries
+the entity (`EntResult`), or for `list` a slice of entities, one per record
+(`EntListResult`), and `asEntity().data(null)` reads an entity's record;
+`.err` carries the branded error pointer.
 
 The `direct()` escape hatch returns a result `Value` map directly (no
 error union) — even on a non-2xx response — that you branch on via
@@ -329,6 +332,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -522,15 +528,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -620,8 +626,9 @@ Create an instance: `const account_updater = client.account_updater(h.vnull());`
 | --- | --- |
 | `remove(reqmatch, ctrl)` | Remove the matching entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 
 ### AccountUpdaterSchedule
@@ -634,8 +641,9 @@ Create an instance: `const account_updater_schedule = client.account_updater_sch
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -655,7 +663,7 @@ switch (client.account_updater_schedule(h.vnull()).create(h.jo(&.{
     .{ "periodId", h.vstr("example_periodId") }, // []const u8
     .{ "tokens", h.olist() }, // Value (array)
 }), h.vnull())) {
-    .ok => |account_updater_schedule| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule)}),
+    .ok => |account_updater_schedule| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -672,8 +680,9 @@ Create an instance: `const account_updater_schedule_with_result = client.account
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -696,8 +705,12 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 #### Example: List
 
 ```zig
-switch (client.account_updater_schedule_with_result(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |account_updater_schedule_with_results| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule_with_results)}),
+switch (client.account_updater_schedule_with_result(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "schedule_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |account_updater_schedule_with_results| {
+        for (account_updater_schedule_with_results) |account_updater_schedule_with_result| {
+            std.debug.print("{s}\n", .{h.stringify(account_updater_schedule_with_result.asEntity().data(null))});
+        }
+    },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
@@ -716,7 +729,7 @@ switch (client.account_updater_schedule_with_result(h.vnull()).create(h.jo(&.{
     .{ "type", h.vstr("example_type") }, // []const u8
     .{ "updatedAt", h.vstr("example_updatedAt") }, // []const u8
 }), h.vnull())) {
-    .ok => |account_updater_schedule_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule_with_result)}),
+    .ok => |account_updater_schedule_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule_with_result.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -734,13 +747,17 @@ Create an instance: `const account_updater_subscription_with_result = client.acc
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `Value (array)` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `Value (array)` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `Value (array)` | Details about the subscription to create |
 | `createdAt` | `[]const u8` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `[]const u8` | The ID of the schedule |
@@ -755,7 +772,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.account_updater_subscription_with_result(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "subscription_id", h.vstr("subscription_id") }}), h.vnull())) {
-    .ok => |account_updater_subscription_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_subscription_with_result)}),
+    .ok => |account_updater_subscription_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_subscription_with_result.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -767,7 +784,7 @@ switch (client.account_updater_subscription_with_result(h.vnull()).create(h.jo(&
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
     .{ "subscription_id", h.vstr("example_subscription_id") }, // []const u8
 }), h.vnull())) {
-    .ok => |account_updater_subscription_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_subscription_with_result)}),
+    .ok => |account_updater_subscription_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_subscription_with_result.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -783,8 +800,9 @@ Create an instance: `const account_updater_update = client.account_updater_updat
 | --- | --- |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -806,7 +824,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.account_updater_update(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("account_updater_update_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
-    .ok => |account_updater_update| std.debug.print("{s}\n", .{h.stringify(account_updater_update)}),
+    .ok => |account_updater_update| std.debug.print("{s}\n", .{h.stringify(account_updater_update.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -826,8 +844,9 @@ Create an instance: `const api_key = client.api_key(h.vnull());`
 | `remove(reqmatch, ctrl)` | Remove the matching entity. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -847,7 +866,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.api_key(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("api_key_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
-    .ok => |api_key| std.debug.print("{s}\n", .{h.stringify(api_key)}),
+    .ok => |api_key| std.debug.print("{s}\n", .{h.stringify(api_key.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -855,8 +874,12 @@ switch (client.api_key(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("api_key_id") }, 
 #### Example: List
 
 ```zig
-switch (client.api_key(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |api_keys| std.debug.print("{s}\n", .{h.stringify(api_keys)}),
+switch (client.api_key(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |api_keys| {
+        for (api_keys) |api_key| {
+            std.debug.print("{s}\n", .{h.stringify(api_key.asEntity().data(null))});
+        }
+    },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
@@ -867,7 +890,7 @@ switch (client.api_key(h.vnull()).list(h.vnull(), h.vnull())) {
 switch (client.api_key(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
 }), h.vnull())) {
-    .ok => |api_key| std.debug.print("{s}\n", .{h.stringify(api_key)}),
+    .ok => |api_key| std.debug.print("{s}\n", .{h.stringify(api_key.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -884,8 +907,9 @@ Create an instance: `const apple_pay_merchant_detail = client.apple_pay_merchant
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -899,8 +923,12 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 #### Example: List
 
 ```zig
-switch (client.apple_pay_merchant_detail(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |apple_pay_merchant_details| std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_details)}),
+switch (client.apple_pay_merchant_detail(h.vnull()).list(h.jo(&.{.{ "account_id", h.vnum(1) }}), h.vnull())) {
+    .ok => |apple_pay_merchant_details| {
+        for (apple_pay_merchant_details) |apple_pay_merchant_detail| {
+            std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_detail.asEntity().data(null))});
+        }
+    },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
@@ -914,7 +942,7 @@ switch (client.apple_pay_merchant_detail(h.vnull()).create(h.jo(&.{
     .{ "merchantUrl", h.vstr("example_merchantUrl") }, // []const u8
     .{ "payconexAccountId", h.vstr("example_payconexAccountId") }, // []const u8
 }), h.vnull())) {
-    .ok => |apple_pay_merchant_detail| std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_detail)}),
+    .ok => |apple_pay_merchant_detail| std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_detail.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -930,8 +958,9 @@ Create an instance: `const apple_pay_session = client.apple_pay_session(h.vnull(
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -957,7 +986,7 @@ switch (client.apple_pay_session(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vnum(1) }, // i64
     .{ "referrer", h.vstr("example_referrer") }, // []const u8
 }), h.vnull())) {
-    .ok => |apple_pay_session| std.debug.print("{s}\n", .{h.stringify(apple_pay_session)}),
+    .ok => |apple_pay_session| std.debug.print("{s}\n", .{h.stringify(apple_pay_session.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -977,8 +1006,9 @@ Create an instance: `const dynamic_descriptor = client.dynamic_descriptor(h.vnul
 | `remove(reqmatch, ctrl)` | Remove the matching entity. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -994,7 +1024,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.dynamic_descriptor(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("dynamic_descriptor_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
-    .ok => |dynamic_descriptor| std.debug.print("{s}\n", .{h.stringify(dynamic_descriptor)}),
+    .ok => |dynamic_descriptor| std.debug.print("{s}\n", .{h.stringify(dynamic_descriptor.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1002,8 +1032,12 @@ switch (client.dynamic_descriptor(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("dynam
 #### Example: List
 
 ```zig
-switch (client.dynamic_descriptor(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |dynamic_descriptors| std.debug.print("{s}\n", .{h.stringify(dynamic_descriptors)}),
+switch (client.dynamic_descriptor(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |dynamic_descriptors| {
+        for (dynamic_descriptors) |dynamic_descriptor| {
+            std.debug.print("{s}\n", .{h.stringify(dynamic_descriptor.asEntity().data(null))});
+        }
+    },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1014,7 +1048,7 @@ switch (client.dynamic_descriptor(h.vnull()).list(h.vnull(), h.vnull())) {
 switch (client.dynamic_descriptor(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
 }), h.vnull())) {
-    .ok => |dynamic_descriptor| std.debug.print("{s}\n", .{h.stringify(dynamic_descriptor)}),
+    .ok => |dynamic_descriptor| std.debug.print("{s}\n", .{h.stringify(dynamic_descriptor.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1030,8 +1064,9 @@ Create an instance: `const i_frame_create_instance = client.i_frame_create_insta
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1055,7 +1090,7 @@ switch (client.i_frame_create_instance(h.vnull()).create(h.jo(&.{
     .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, // []const u8
     .{ "label", h.vstr("example_label") }, // []const u8
 }), h.vnull())) {
-    .ok => |i_frame_create_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_create_instance)}),
+    .ok => |i_frame_create_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_create_instance.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1071,8 +1106,9 @@ Create an instance: `const i_frame_instance = client.i_frame_instance(h.vnull())
 | --- | --- |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1084,7 +1120,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.i_frame_instance(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("i_frame_instance_id") }, .{ "account_id", h.vstr("account_id") }, .{ "payment_iframe_id", h.vstr("payment_iframe_id") }}), h.vnull())) {
-    .ok => |i_frame_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_instance)}),
+    .ok => |i_frame_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_instance.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1103,8 +1139,9 @@ Create an instance: `const iframe = client.iframe(h.vnull());`
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1125,7 +1162,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.iframe(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "iframe_id", h.vstr("iframe_id") }}), h.vnull())) {
-    .ok => |iframe| std.debug.print("{s}\n", .{h.stringify(iframe)}),
+    .ok => |iframe| std.debug.print("{s}\n", .{h.stringify(iframe.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1133,8 +1170,12 @@ switch (client.iframe(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_i
 #### Example: List
 
 ```zig
-switch (client.iframe(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |iframes| std.debug.print("{s}\n", .{h.stringify(iframes)}),
+switch (client.iframe(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |iframes| {
+        for (iframes) |iframe| {
+            std.debug.print("{s}\n", .{h.stringify(iframe.asEntity().data(null))});
+        }
+    },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1148,7 +1189,7 @@ switch (client.iframe(h.vnull()).create(h.jo(&.{
     .{ "allowedPaymentMethods", h.olist() }, // Value (array)
     .{ "label", h.vstr("example_label") }, // []const u8
 }), h.vnull())) {
-    .ok => |iframe| std.debug.print("{s}\n", .{h.stringify(iframe)}),
+    .ok => |iframe| std.debug.print("{s}\n", .{h.stringify(iframe.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1164,8 +1205,9 @@ Create an instance: `const init = client.init(h.vnull());`
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1186,7 +1228,7 @@ switch (client.init(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
     .{ "shippingAddress", h.omap() }, // Value (object)
 }), h.vnull())) {
-    .ok => |init| std.debug.print("{s}\n", .{h.stringify(init)}),
+    .ok => |init| std.debug.print("{s}\n", .{h.stringify(init.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1202,8 +1244,9 @@ Create an instance: `const list_api_key_scopes_entry = client.list_api_key_scope
 | --- | --- |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1219,7 +1262,11 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.list_api_key_scopes_entry(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |list_api_key_scopes_entrys| std.debug.print("{s}\n", .{h.stringify(list_api_key_scopes_entrys)}),
+    .ok => |list_api_key_scopes_entrys| {
+        for (list_api_key_scopes_entrys) |list_api_key_scopes_entry| {
+            std.debug.print("{s}\n", .{h.stringify(list_api_key_scopes_entry.asEntity().data(null))});
+        }
+    },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1235,8 +1282,9 @@ Create an instance: `const payment_iframe = client.payment_iframe(h.vnull());`
 | --- | --- |
 | `remove(reqmatch, ctrl)` | Remove the matching entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1255,8 +1303,9 @@ Create an instance: `const three_d_secure_auth = client.three_d_secure_auth(h.vn
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1264,15 +1313,15 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 | --- | --- | --- |
 | `browser` | `Value (object)` |  |
 | `card` | `Value (object)` |  |
+| `challenge` | `Value (object)` |  |
 | `customer` | `Value (object)` |  |
-| `form` | `Value` |  |
 | `purchase` | `Value (object)` |  |
-| `responseCode` | `[]const u8` | Response code |
-| `responseMessage` | `[]const u8` | Response Message |
+| `serverTransactionID` | `[]const u8` | server transaction id |
 | `shipping` | `Value (object)` |  |
+| `status` | `[]const u8` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `[]const u8` |  |
+| `threeDSecureId` | `[]const u8` | 3DSecure transaction id |
 | `trace` | `Value (object)` |  |
-| `transactionID` | `[]const u8` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1285,7 +1334,7 @@ switch (client.three_d_secure_auth(h.vnull()).create(h.jo(&.{
     .{ "purchase", h.omap() }, // Value (object)
     .{ "shipping", h.omap() }, // Value (object)
 }), h.vnull())) {
-    .ok => |three_d_secure_auth| std.debug.print("{s}\n", .{h.stringify(three_d_secure_auth)}),
+    .ok => |three_d_secure_auth| std.debug.print("{s}\n", .{h.stringify(three_d_secure_auth.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1301,8 +1350,9 @@ Create an instance: `const three_d_secure_browser_init = client.three_d_secure_b
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1327,7 +1377,7 @@ switch (client.three_d_secure_browser_init(h.vnull()).create(h.jo(&.{
     .{ "expiry", h.vstr("example_expiry") }, // []const u8
     .{ "pan", h.vstr("example_pan") }, // []const u8
 }), h.vnull())) {
-    .ok => |three_d_secure_browser_init| std.debug.print("{s}\n", .{h.stringify(three_d_secure_browser_init)}),
+    .ok => |three_d_secure_browser_init| std.debug.print("{s}\n", .{h.stringify(three_d_secure_browser_init.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1343,8 +1393,9 @@ Create an instance: `const three_d_secure_status = client.three_d_secure_status(
 | --- | --- |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1361,7 +1412,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.three_d_secure_status(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "resource_id", h.vstr("resource_id") }}), h.vnull())) {
-    .ok => |three_d_secure_status| std.debug.print("{s}\n", .{h.stringify(three_d_secure_status)}),
+    .ok => |three_d_secure_status| std.debug.print("{s}\n", .{h.stringify(three_d_secure_status.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1378,8 +1429,9 @@ Create an instance: `const transaction_detail = client.transaction_detail(h.vnul
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1404,7 +1456,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.transaction_detail(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "transaction_id", h.vstr("transaction_id") }}), h.vnull())) {
-    .ok => |transaction_detail| std.debug.print("{s}\n", .{h.stringify(transaction_detail)}),
+    .ok => |transaction_detail| std.debug.print("{s}\n", .{h.stringify(transaction_detail.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1424,8 +1476,9 @@ Create an instance: `const webhook = client.webhook(h.vnull());`
 | `remove(reqmatch, ctrl)` | Remove the matching entity. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
 
-Each operation returns an `OpResult` — `switch` on it: `.ok => |data|`
-carries the result `Value`, `.err => |e|` carries the branded error.
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
@@ -1439,7 +1492,7 @@ carries the result `Value`, `.err => |e|` carries the branded error.
 
 ```zig
 switch (client.webhook(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("webhook_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
-    .ok => |webhook| std.debug.print("{s}\n", .{h.stringify(webhook)}),
+    .ok => |webhook| std.debug.print("{s}\n", .{h.stringify(webhook.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1447,8 +1500,12 @@ switch (client.webhook(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("webhook_id") }, 
 #### Example: List
 
 ```zig
-switch (client.webhook(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |webhooks| std.debug.print("{s}\n", .{h.stringify(webhooks)}),
+switch (client.webhook(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |webhooks| {
+        for (webhooks) |webhook| {
+            std.debug.print("{s}\n", .{h.stringify(webhook.asEntity().data(null))});
+        }
+    },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1461,7 +1518,7 @@ switch (client.webhook(h.vnull()).create(h.jo(&.{
     .{ "event", h.vstr("example_event") }, // []const u8
     .{ "url", h.vstr("example_url") }, // []const u8
 }), h.vnull())) {
-    .ok => |webhook| std.debug.print("{s}\n", .{h.stringify(webhook)}),
+    .ok => |webhook| std.debug.print("{s}\n", .{h.stringify(webhook.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```

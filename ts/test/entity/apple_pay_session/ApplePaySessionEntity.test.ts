@@ -9,7 +9,7 @@ import { createLiveTransport } from '../../live-runner'
 import { runLiveEntity } from '../../live-entity'
 
 
-import { BluefinPayconexSDK, BaseFeature, stdutil } from '../../..'
+import { BluefinPayconexSDK, BaseFeature, config, stdutil } from '../../..'
 
 import {
   envOverride,
@@ -41,6 +41,18 @@ describe('ApplePaySessionEntity', async () => {
   })
 
 
+  test('validate', async (t) => {
+    if (null == (config as any).feature?.validate) {
+      t.skip('feature not present in this SDK: validate')
+      return
+    }
+    const client = BluefinPayconexSDK.test(undefined, { feature: { validate: { active: true } } })
+    await assert.rejects(client.ApplePaySession().create({"account_id":"x","referrer":"x"} as any),
+      (err: any) => 'validate_failed' === err.code)
+  })
+
+
+
   test('basic', async (t) => {
 
     const live = 'TRUE' === process.env.BLUEFIN_PAYCONEX_TEST_LIVE
@@ -51,7 +63,7 @@ describe('ApplePaySessionEntity', async () => {
     
     const setup = basicSetup()
     if (setup.live) {
-      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{"displayName":{"a":true,"h":"Display Name","n":"displayName","r":false,"sh":"The name that will be printed on the button","t":"`$STRING`","key$":"displayName","index$":0},"display_name":{"a":true,"h":"Display Name","n":"display_name","r":false,"sh":"The name to be displayed on the payment sheet","t":"`$STRING`","key$":"display_name","index$":1},"domainName":{"a":true,"h":"Domain Name","n":"domainName","r":false,"sh":"The domain that requested the payment session","t":"`$STRING`","key$":"domainName","index$":2},"epochTimestamp":{"a":true,"h":"Epoch Timestamp","n":"epochTimestamp","r":false,"sh":"The timestamp for when the session was requested","t":"`$INTEGER`","key$":"epochTimestamp","index$":3},"expiresAt":{"a":true,"h":"Expires At","n":"expiresAt","r":false,"sh":"When the session expires","t":"`$INTEGER`","key$":"expiresAt","index$":4},"merchantIdentifier":{"a":true,"h":"Merchant Identifier","n":"merchantIdentifier","r":false,"sh":"The Base64 representation of the merhchant identifier","t":"`$STRING`","key$":"merchantIdentifier","index$":5},"merchantSessionIdentifier":{"a":true,"h":"Merchant Session Identifier","n":"merchantSessionIdentifier","r":false,"sh":"The identifier for the current session","t":"`$STRING`","key$":"merchantSessionIdentifier","index$":6},"nonce":{"a":true,"h":"Nonce","n":"nonce","r":false,"sh":"A unique nonce","t":"`$INTEGER`","key$":"nonce","index$":7},"operationalAnalyticsIdentifier":{"a":true,"h":"Operational Analytics Identifier","n":"operationalAnalyticsIdentifier","r":false,"sh":"Identifier for Apple Analytics","t":"`$STRING`","key$":"operationalAnalyticsIdentifier","index$":8},"referrer":{"a":true,"h":"Referrer","n":"referrer","r":true,"sh":"The domain that the button will be loaded on","t":"`$STRING`","key$":"referrer","index$":9},"retries":{"a":true,"h":"Retries","n":"retries","r":false,"sh":"The number of retries","t":"`$INTEGER`","key$":"retries","index$":10},"signature":{"a":true,"h":"Signature","n":"signature","r":false,"sh":"The signature returned by Apple","t":"`$STRING`","key$":"signature","index$":11}},"name":"apple_pay_session","op":{"create":{"input":"data","name":"create","points":[{"a":true,"co":{"id":"POST /api/v4/accounts/{accountId}/applePay/session","source":"openapi3","version":2},"g":{"params":[{"a":true,"k":"param","n":"account_id","or":"account_id","r":true,"t":"`$INTEGER`","index$":0}]},"k":"http","m":"POST","o":"/api/v4/accounts/{accountId}/applePay/session","q":{"exist":["account_id"]},"r":{"param":{"accountId":"account_id"}},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"applePay"},{"lit":"session"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0}],"key$":"create"}},"relations":{"ancestors":[]},"key$":"apple_pay_session","name__orig":"apple_pay_session","Name":"ApplePaySession","name_":"apple_pay_session","name-":"apple-pay-session","NAME":"APPLE_PAY_SESSION","index$":7}, {"active":true,"entity":"apple_pay_session","key$":"BasicApplePaySessionFlow","kind":"basic","name":"BasicApplePaySessionFlow","param":{},"step":[{"a":true,"d":{},"i":{"ref":"apple_pay_session_ref01"},"m":{"account_id":"account01"},"o":"create","s":[],"v":[],"index$":0}]}, 'ApplePaySession', {"POST /api/v4/accounts/{accountId}/applePay/session":{"protocol":"http","requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"display_name":{"type":"string","description":"The name to be displayed on the payment sheet","key$":"display_name"},"referrer":{"type":"string","description":"The domain that the button will be loaded on","key$":"referrer"}},"required":["referrer"],"index$":1}}}},"parameters":[{"in":"path","name":"accountId","schema":{"type":"integer","pattern":"^\\d{12}$"},"required":true,"description":"Numeric ID of the account to get","index$":0}]}})
+      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{"displayName":{"a":true,"h":"Display Name","n":"displayName","r":false,"sh":"The name that will be printed on the button","t":"`$STRING`","key$":"displayName","index$":0},"display_name":{"a":true,"h":"Display Name","n":"display_name","r":false,"sh":"The name to be displayed on the payment sheet","t":"`$STRING`","key$":"display_name","index$":1},"domainName":{"a":true,"h":"Domain Name","n":"domainName","r":false,"sh":"The domain that requested the payment session","t":"`$STRING`","key$":"domainName","index$":2},"epochTimestamp":{"a":true,"h":"Epoch Timestamp","n":"epochTimestamp","r":false,"sh":"The timestamp for when the session was requested","t":"`$INTEGER`","key$":"epochTimestamp","index$":3},"expiresAt":{"a":true,"h":"Expires At","n":"expiresAt","r":false,"sh":"When the session expires","t":"`$INTEGER`","key$":"expiresAt","index$":4},"merchantIdentifier":{"a":true,"h":"Merchant Identifier","n":"merchantIdentifier","r":false,"sh":"The Base64 representation of the merhchant identifier","t":"`$STRING`","key$":"merchantIdentifier","index$":5},"merchantSessionIdentifier":{"a":true,"h":"Merchant Session Identifier","n":"merchantSessionIdentifier","r":false,"sh":"The identifier for the current session","t":"`$STRING`","key$":"merchantSessionIdentifier","index$":6},"nonce":{"a":true,"h":"Nonce","n":"nonce","r":false,"sh":"A unique nonce","t":"`$INTEGER`","key$":"nonce","index$":7},"operationalAnalyticsIdentifier":{"a":true,"h":"Operational Analytics Identifier","n":"operationalAnalyticsIdentifier","r":false,"sh":"Identifier for Apple Analytics","t":"`$STRING`","key$":"operationalAnalyticsIdentifier","index$":8},"referrer":{"a":true,"h":"Referrer","n":"referrer","r":true,"sh":"The domain that the button will be loaded on","t":"`$STRING`","key$":"referrer","index$":9},"retries":{"a":true,"h":"Retries","n":"retries","r":false,"sh":"The number of retries","t":"`$INTEGER`","key$":"retries","index$":10},"signature":{"a":true,"h":"Signature","n":"signature","r":false,"sh":"The signature returned by Apple","t":"`$STRING`","key$":"signature","index$":11}},"name":"apple_pay_session","op":{"create":{"input":"data","name":"create","points":[{"a":true,"bf":["display_name","referrer"],"co":{"id":"POST /api/v4/accounts/{accountId}/applePay/session","source":"openapi3","version":2},"g":{"params":[{"a":true,"k":"param","n":"account_id","or":"accountId","r":true,"t":"`$INTEGER`","index$":0}]},"k":"http","m":"POST","o":"/api/v4/accounts/{accountId}/applePay/session","q":{"exist":["account_id"]},"r":{"param":{"accountId":"account_id"}},"rs":{"kind":"json","media":"application/json"},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"applePay"},{"lit":"session"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0}],"key$":"create"}},"relations":{"ancestors":[]},"key$":"apple_pay_session","name__orig":"apple_pay_session","Name":"ApplePaySession","name_":"apple_pay_session","name-":"apple-pay-session","NAME":"APPLE_PAY_SESSION","index$":7}, {"active":true,"entity":"apple_pay_session","key$":"BasicApplePaySessionFlow","kind":"basic","name":"BasicApplePaySessionFlow","param":{},"step":[{"a":true,"d":{},"i":{"ref":"apple_pay_session_ref01"},"m":{"account_id":"account01"},"o":"create","s":[],"v":[],"index$":0}]}, 'ApplePaySession', {"POST /api/v4/accounts/{accountId}/applePay/session":{"protocol":"http","requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"display_name":{"type":"string","description":"The name to be displayed on the payment sheet","key$":"display_name"},"referrer":{"type":"string","description":"The domain that the button will be loaded on","key$":"referrer"}},"required":["referrer"],"index$":1}}}},"parameters":[{"in":"path","name":"accountId","schema":{"type":"integer","pattern":"^\\d{12}$"},"required":true,"description":"Numeric ID of the account to get","index$":0}]}}, { strict: LIVE_STRICT, t })
     }
     const client = setup.client
     const struct = setup.struct
@@ -73,6 +85,12 @@ describe('ApplePaySessionEntity', async () => {
 })
 
 
+
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true
 
 function basicSetup(extra?: any) {
   // TODO: fix test def options

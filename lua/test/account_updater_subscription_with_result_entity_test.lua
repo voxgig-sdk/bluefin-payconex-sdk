@@ -8,11 +8,29 @@ local runner = require("test.runner")
 
 local _test_dir = debug.getinfo(1, "S").source:match("^@(.+/)")  or "./"
 
+-- main.kit.test.live.strict is true (the default is true): a live
+-- request that fails, or a live test missing an input it needs,
+-- fails the test.
+-- An account with no record for a test to read skips it either way.
+local LIVE_STRICT = true
+
+
 describe("AccountUpdaterSubscriptionWithResultEntity", function()
   it("should create instance", function()
     local testsdk = sdk.test(nil, nil)
     local ent = testsdk:AccountUpdaterSubscriptionWithResult(nil)
     assert.is_not_nil(ent)
+  end)
+
+  it("should refuse an invalid request", function()
+    local config = require("config_shared")()
+    if type(config.feature) ~= "table" or config.feature.validate == nil then
+      pending("feature not present in this SDK: validate")
+      return
+    end
+    local client = sdk.test(nil, { feature = { validate = { active = true } } })
+    local _, err = client:AccountUpdaterSubscriptionWithResult(nil):load({ ["account_id"] = 1, ["subscription_id"] = "x" }, nil)
+    assert.are.equal("validate_failed", type(err) == "table" and err.code or nil)
   end)
 
   it("should run basic flow", function()
@@ -26,11 +44,12 @@ describe("AccountUpdaterSubscriptionWithResultEntity", function()
         return
       end
     end
-    -- The basic flow consumes synthetic IDs from the fixture. In live mode
-    -- without an *_ENTID env override, those IDs hit the live API and 4xx.
-    if setup.synthetic_only then
-      pending("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID JSON to run live")
-      return
+    if setup.live then
+      for _, _live_key in ipairs({"account01", "subscription01"}) do
+        if setup.synthetic_only or setup.idmap[_live_key] == nil then
+          runner.live_miss(pending, LIVE_STRICT, "Live entity test blocked: needs " .. _live_key .. " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID")
+        end
+      end
     end
     local client = setup.client
 
@@ -68,6 +87,7 @@ describe("AccountUpdaterSubscriptionWithResultEntity", function()
     local account_updater_subscription_with_result_ref01_match_dt0 = {
       id = account_updater_subscription_with_result_ref01_data["id"],
     }
+    account_updater_subscription_with_result_ref01_match_dt0["account_id"] = setup.idmap["account_id"] or setup.idmap["account01"]
     local account_updater_subscription_with_result_ref01_data_dt0_loaded, err = account_updater_subscription_with_result_ref01_ent:load(account_updater_subscription_with_result_ref01_match_dt0, nil)
     assert.is_nil(err)
     local account_updater_subscription_with_result_ref01_data_dt0_load_result = helpers.to_map(type(account_updater_subscription_with_result_ref01_data_dt0_loaded) == 'table' and account_updater_subscription_with_result_ref01_data_dt0_loaded.data_get and account_updater_subscription_with_result_ref01_data_dt0_loaded:data_get() or account_updater_subscription_with_result_ref01_data_dt0_loaded)
@@ -106,9 +126,8 @@ function account_updater_subscription_with_result_basic_setup(extra)
     }
   )
 
-  -- Detect ENTID env override before envOverride consumes it. When live
-  -- mode is on without a real override, the basic test runs against synthetic
-  -- IDs from the fixture and 4xx's. Surface this so the test can skip.
+  -- Whether *_ENTID supplied the idmap, read before env_override consumes
+  -- it: without it, the ids a live flow binds are the fixture's synthetic ones.
   local entid_env_raw = os.getenv("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID")
   local idmap_overridden = entid_env_raw ~= nil and entid_env_raw:match("^%s*{") ~= nil
 

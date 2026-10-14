@@ -54,6 +54,14 @@ const utility_1 = require("../../utility");
         const ent = testsdk.PaymentIframe();
         (0, node_assert_1.default)(null != ent);
     });
+    (0, node_test_1.test)('validate', async (t) => {
+        if (null == __1.config.feature?.validate) {
+            t.skip('feature not present in this SDK: validate');
+            return;
+        }
+        const client = __1.BluefinPayconexSDK.test(undefined, { feature: { validate: { active: true } } });
+        await node_assert_1.default.rejects(client.PaymentIframe().remove({ "account_id": 1, "id": "x" }), (err) => 'validate_failed' === err.code);
+    });
     (0, node_test_1.test)('basic', async (t) => {
         const live = 'TRUE' === process.env.BLUEFIN_PAYCONEX_TEST_LIVE;
         for (const op of []) {
@@ -62,7 +70,7 @@ const utility_1 = require("../../utility");
         }
         const setup = basicSetup();
         if (setup.live) {
-            return (0, live_entity_1.runLiveEntity)(setup, { "active": true, "alias": { "field": {} }, "fields": { "id": { "a": true, "h": "Id", "n": "id", "r": false, "t": "`$STRING`", "key$": "id", "index$": 0 } }, "id": { "field": "id", "name": "id" }, "name": "payment_iframe", "op": { "remove": { "input": "data", "name": "remove", "points": [{ "a": true, "co": { "id": "DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}", "source": "openapi3", "version": 2 }, "g": { "params": [{ "a": true, "ex": 120615523104, "k": "param", "n": "account_id", "or": "account_id", "r": true, "t": "`$STRING`", "index$": 0 }, { "a": true, "ex": "ifr_d193148ac2624de7b43a191682a8822f", "k": "param", "n": "id", "or": "iframe_id", "r": true, "t": "`$STRING`", "index$": 1 }] }, "k": "http", "m": "DELETE", "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}", "q": { "exist": ["account_id", "id"] }, "r": { "param": { "accountId": "account_id", "iframeId": "id" } }, "s": [{ "lit": "api" }, { "lit": "v4" }, { "lit": "accounts" }, { "var": "account_id" }, { "lit": "payment-iframe" }, { "var": "id" }], "t": { "req": "`reqdata`", "res": "`body`" }, "index$": 0 }], "key$": "remove" } }, "relations": { "ancestors": [] }, "key$": "payment_iframe", "name__orig": "payment_iframe", "Name": "PaymentIframe", "name_": "payment_iframe", "name-": "payment-iframe", "NAME": "PAYMENT_IFRAME", "index$": 14 }, { "active": true, "entity": "payment_iframe", "key$": "BasicPaymentIframeFlow", "kind": "basic", "name": "BasicPaymentIframeFlow", "param": {}, "step": [] }, 'PaymentIframe', { "DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}": { "protocol": "http", "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string", "example": 120615523104, "pattern": "^\\d{12}$" }, "index$": 0 }, { "name": "iframeId", "in": "path", "required": true, "schema": { "type": "string", "example": "ifr_d193148ac2624de7b43a191682a8822f" }, "index$": 1 }] } });
+            return (0, live_entity_1.runLiveEntity)(setup, { "active": true, "alias": { "field": {} }, "fields": { "id": { "a": true, "h": "Id", "n": "id", "r": false, "t": "`$STRING`", "key$": "id", "index$": 0 } }, "id": { "field": "id", "name": "id" }, "name": "payment_iframe", "op": { "remove": { "input": "data", "name": "remove", "points": [{ "a": true, "co": { "id": "DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}", "source": "openapi3", "version": 2 }, "g": { "params": [{ "a": true, "ex": 120615523104, "k": "param", "n": "account_id", "or": "accountId", "r": true, "t": "`$STRING`", "index$": 0 }, { "a": true, "ex": "ifr_d193148ac2624de7b43a191682a8822f", "k": "param", "n": "id", "or": "iframeId", "r": true, "t": "`$STRING`", "index$": 1 }] }, "k": "http", "m": "DELETE", "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}", "q": { "exist": ["account_id", "id"] }, "r": { "param": { "accountId": "account_id", "iframeId": "id" } }, "s": [{ "lit": "api" }, { "lit": "v4" }, { "lit": "accounts" }, { "var": "account_id" }, { "lit": "payment-iframe" }, { "var": "id" }], "t": { "req": "`reqdata`", "res": "`body`" }, "index$": 0 }], "key$": "remove" } }, "relations": { "ancestors": [] }, "key$": "payment_iframe", "name__orig": "payment_iframe", "Name": "PaymentIframe", "name_": "payment_iframe", "name-": "payment-iframe", "NAME": "PAYMENT_IFRAME", "index$": 14 }, { "active": true, "entity": "payment_iframe", "key$": "BasicPaymentIframeFlow", "kind": "basic", "name": "BasicPaymentIframeFlow", "param": {}, "step": [] }, 'PaymentIframe', { "DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}": { "protocol": "http", "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string", "example": 120615523104, "pattern": "^\\d{12}$" }, "index$": 0 }, { "name": "iframeId", "in": "path", "required": true, "schema": { "type": "string", "example": "ifr_d193148ac2624de7b43a191682a8822f" }, "index$": 1 }] } }, { strict: LIVE_STRICT, t });
         }
         const client = setup.client;
         const struct = setup.struct;
@@ -71,6 +79,11 @@ const utility_1 = require("../../utility");
         let payment_iframe_ref01_data = Object.values(setup.data.existing.payment_iframe)[0];
     });
 });
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true;
 function basicSetup(extra) {
     // TODO: fix test def options
     const options = {}; // null

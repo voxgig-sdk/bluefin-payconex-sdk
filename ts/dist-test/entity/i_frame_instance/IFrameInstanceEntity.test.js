@@ -54,6 +54,14 @@ const utility_1 = require("../../utility");
         const ent = testsdk.IFrameInstance();
         (0, node_assert_1.default)(null != ent);
     });
+    (0, node_test_1.test)('validate', async (t) => {
+        if (null == __1.config.feature?.validate) {
+            t.skip('feature not present in this SDK: validate');
+            return;
+        }
+        const client = __1.BluefinPayconexSDK.test(undefined, { feature: { validate: { active: true } } });
+        await node_assert_1.default.rejects(client.IFrameInstance().load({ "account_id": 1, "id": "x", "payment_iframe_id": "x" }), (err) => 'validate_failed' === err.code);
+    });
     (0, node_test_1.test)('basic', async (t) => {
         const live = 'TRUE' === process.env.BLUEFIN_PAYCONEX_TEST_LIVE;
         for (const op of ['load']) {
@@ -62,7 +70,7 @@ const utility_1 = require("../../utility");
         }
         const setup = basicSetup();
         if (setup.live) {
-            return (0, live_entity_1.runLiveEntity)(setup, { "active": true, "alias": { "field": {} }, "fields": { "id": { "a": true, "h": "Id", "n": "id", "r": false, "t": "`$STRING`", "key$": "id", "index$": 0 } }, "id": { "field": "id", "name": "id" }, "name": "i_frame_instance", "op": { "load": { "input": "data", "name": "load", "points": [{ "a": true, "co": { "id": "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}", "source": "openapi3", "version": 2 }, "g": { "params": [{ "a": true, "ex": 120615523104, "k": "param", "n": "account_id", "or": "account_id", "r": true, "t": "`$STRING`", "index$": 0 }, { "a": true, "ex": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "k": "param", "n": "id", "or": "iframe_instance_id", "r": true, "t": "`$STRING`", "index$": 1 }, { "a": true, "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "k": "param", "n": "payment_iframe_id", "or": "iframe_id", "r": true, "t": "`$STRING`", "index$": 2 }] }, "k": "http", "m": "GET", "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}", "q": { "exist": ["account_id", "id", "payment_iframe_id"] }, "r": { "param": { "accountId": "account_id", "iframeId": "payment_iframe_id", "iframeInstanceId": "id" } }, "s": [{ "lit": "api" }, { "lit": "v4" }, { "lit": "accounts" }, { "var": "account_id" }, { "lit": "payment-iframe" }, { "var": "payment_iframe_id" }, { "lit": "instance" }, { "var": "id" }], "t": { "req": "`reqdata`", "res": "`body`" }, "index$": 0 }], "key$": "load" } }, "relations": { "ancestors": [["$.main.kit.entity.payment_iframe"]] }, "key$": "i_frame_instance", "name__orig": "i_frame_instance", "Name": "IFrameInstance", "name_": "i_frame_instance", "name-": "i-frame-instance", "NAME": "I_FRAME_INSTANCE", "index$": 10 }, { "active": true, "entity": "i_frame_instance", "key$": "BasicIFrameInstanceFlow", "kind": "basic", "name": "BasicIFrameInstanceFlow", "param": {}, "step": [{ "a": true, "d": {}, "i": { "ref": "i_frame_instance_ref01", "srcdatavar": "i_frame_instance_ref01_data", "suffix": "_dt0" }, "m": { "account_id": "account01", "id": "i_frame_instance01", "payment_iframe_id": "payment_iframe01" }, "o": "load", "s": [], "v": [{ "apply": "TextFieldMark", "def": { "mark": "Mark01-i_frame_instance_ref01" } }], "index$": 0 }] }, 'IFrameInstance', { "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}": { "protocol": "http", "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string", "example": 120615523104, "pattern": "^\\d{12}$" }, "index$": 0 }, { "name": "iframeId", "in": "path", "required": true, "schema": { "type": "string", "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "pattern": "^ifr_[0-9a-fA-F]{32}$" }, "index$": 1 }, { "name": "iframeInstanceId", "in": "path", "required": true, "schema": { "type": "string", "example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "pattern": "^ifri_[0-9a-fA-F]{32}$" }, "index$": 2 }] } });
+            return (0, live_entity_1.runLiveEntity)(setup, { "active": true, "alias": { "field": {} }, "fields": { "id": { "a": true, "h": "Id", "n": "id", "r": false, "t": "`$STRING`", "key$": "id", "index$": 0 } }, "id": { "field": "id", "name": "id" }, "name": "i_frame_instance", "op": { "load": { "input": "data", "name": "load", "points": [{ "a": true, "co": { "id": "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}", "source": "openapi3", "version": 2 }, "g": { "params": [{ "a": true, "ex": 120615523104, "k": "param", "n": "account_id", "or": "accountId", "r": true, "t": "`$STRING`", "index$": 0 }, { "a": true, "ex": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "k": "param", "n": "id", "or": "iframeInstanceId", "r": true, "t": "`$STRING`", "index$": 1 }, { "a": true, "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "k": "param", "n": "payment_iframe_id", "or": "iframeId", "r": true, "t": "`$STRING`", "index$": 2 }] }, "k": "http", "m": "GET", "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}", "q": { "exist": ["account_id", "id", "payment_iframe_id"] }, "r": { "param": { "accountId": "account_id", "iframeId": "payment_iframe_id", "iframeInstanceId": "id" } }, "rs": { "kind": "json", "media": "application/json" }, "s": [{ "lit": "api" }, { "lit": "v4" }, { "lit": "accounts" }, { "var": "account_id" }, { "lit": "payment-iframe" }, { "var": "payment_iframe_id" }, { "lit": "instance" }, { "var": "id" }], "t": { "req": "`reqdata`", "res": "`body`" }, "index$": 0 }], "key$": "load" } }, "relations": { "ancestors": [["$.main.kit.entity.payment_iframe"]] }, "key$": "i_frame_instance", "name__orig": "i_frame_instance", "Name": "IFrameInstance", "name_": "i_frame_instance", "name-": "i-frame-instance", "NAME": "I_FRAME_INSTANCE", "index$": 10 }, { "active": true, "entity": "i_frame_instance", "key$": "BasicIFrameInstanceFlow", "kind": "basic", "name": "BasicIFrameInstanceFlow", "param": {}, "step": [{ "a": true, "d": {}, "i": { "ref": "i_frame_instance_ref01", "srcdatavar": "i_frame_instance_ref01_data", "suffix": "_dt0" }, "m": { "account_id": "account01", "id": "i_frame_instance01", "payment_iframe_id": "payment_iframe01" }, "o": "load", "s": [], "v": [{ "apply": "TextFieldMark", "def": { "mark": "Mark01-i_frame_instance_ref01" } }], "index$": 0 }] }, 'IFrameInstance', { "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}": { "protocol": "http", "parameters": [{ "name": "accountId", "in": "path", "required": true, "schema": { "type": "string", "example": 120615523104, "pattern": "^\\d{12}$" }, "index$": 0 }, { "name": "iframeId", "in": "path", "required": true, "schema": { "type": "string", "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "pattern": "^ifr_[0-9a-fA-F]{32}$" }, "index$": 1 }, { "name": "iframeInstanceId", "in": "path", "required": true, "schema": { "type": "string", "example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9", "pattern": "^ifri_[0-9a-fA-F]{32}$" }, "index$": 2 }] } }, { strict: LIVE_STRICT, t });
         }
         const client = setup.client;
         const struct = setup.struct;
@@ -73,10 +81,17 @@ const utility_1 = require("../../utility");
         const i_frame_instance_ref01_ent = client.IFrameInstance();
         const i_frame_instance_ref01_match_dt0 = {};
         i_frame_instance_ref01_match_dt0.id = i_frame_instance_ref01_data.id;
+        i_frame_instance_ref01_match_dt0['account_id'] = setup.idmap['account_id'] ?? setup.idmap['account01'];
+        i_frame_instance_ref01_match_dt0['payment_iframe_id'] = setup.idmap['payment_iframe_id'] ?? setup.idmap['payment_iframe01'];
         const i_frame_instance_ref01_data_dt0 = (await i_frame_instance_ref01_ent.load(i_frame_instance_ref01_match_dt0)).data();
         (0, node_assert_1.default)(i_frame_instance_ref01_data_dt0.id === i_frame_instance_ref01_data.id);
     });
 });
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true;
 function basicSetup(extra) {
     // TODO: fix test def options
     const options = {}; // null

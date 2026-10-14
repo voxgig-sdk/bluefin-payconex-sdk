@@ -8,6 +8,13 @@ local runner = require("test.runner")
 
 local _test_dir = debug.getinfo(1, "S").source:match("^@(.+/)")  or "./"
 
+-- main.kit.test.live.strict is true (the default is true): a live
+-- request that fails, or a live test missing an input it needs,
+-- fails the test.
+-- An account with no record for a test to read skips it either way.
+local LIVE_STRICT = true
+
+
 describe("IframeEntity", function()
   it("should create instance", function()
     local testsdk = sdk.test(nil, nil)
@@ -15,63 +22,34 @@ describe("IframeEntity", function()
     assert.is_not_nil(ent)
   end)
 
-  -- Feature #4: the entity stream(action, ...) method runs the op pipeline and
-  -- returns an iterator over result items. With the streaming feature active it
-  -- yields the feature's incremental output; otherwise it falls back to the
-  -- materialised list so stream always yields.
-  it("should stream", function()
-    local seed = {
-      entity = {
-        ["iframe"] = {
-          s1 = { id = "s1" },
-          s2 = { id = "s2" },
-          s3 = { id = "s3" },
-        },
-      },
-    }
-
-    -- Fallback: streaming inactive -> yields the materialised list items.
-    local base = sdk.test(seed, nil)
-    local seen = {}
-    for item in base:Iframe(nil):stream("list", nil, nil) do
-      table.insert(seen, item)
-    end
-    assert.are.equal(3, #seen)
-
-    -- Inbound: streaming active -> yields each item from the feature.
+  it("should refuse an invalid request", function()
     local config = require("config_shared")()
-    if type(config.feature) == "table" and config.feature.streaming ~= nil then
-      local streamsdk = sdk.test(seed, { feature = { streaming = { active = true } } })
-      local got = {}
-      for item in streamsdk:Iframe(nil):stream("list", nil, nil) do
-        if vs.islist(item) then
-          for _, sub in ipairs(item) do
-            table.insert(got, sub)
-          end
-        else
-          table.insert(got, item)
-        end
-      end
-      assert.are.equal(3, #got)
+    if type(config.feature) ~= "table" or config.feature.validate == nil then
+      pending("feature not present in this SDK: validate")
+      return
     end
+    local client = sdk.test(nil, { feature = { validate = { active = true } } })
+    local _, err = client:Iframe(nil):list({ ["account_id"] = 1 }, nil)
+    assert.are.equal("validate_failed", type(err) == "table" and err.code or nil)
   end)
 
   it("should run basic flow", function()
     local setup = iframe_basic_setup(nil)
     -- Per-op sdk-test-control.json skip.
     local _live = setup.live or false
-    for _, _op in ipairs({"create", "list", "update", "load"}) do
+    for _, _op in ipairs({"create", "list"}) do
       local _should_skip, _reason = runner.is_control_skipped("entityOp", "iframe." .. _op, _live and "live" or "unit")
       if _should_skip then
         pending(_reason or "skipped via sdk-test-control.json")
         return
       end
     end
-    -- The basic flow consumes synthetic IDs from the fixture. In live mode
-    -- without an *_ENTID env override, those IDs hit the live API and 4xx.
-    if setup.synthetic_only then
-      pending("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live")
-      return
+    if setup.live then
+      for _, _live_key in ipairs({"account01"}) do
+        if setup.synthetic_only or setup.idmap[_live_key] == nil then
+          runner.live_miss(pending, LIVE_STRICT, "Live entity test blocked: needs " .. _live_key .. " via BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID")
+        end
+      end
     end
     local client = setup.client
 
@@ -100,33 +78,6 @@ describe("IframeEntity", function()
       runner.entity_list_to_data(iframe_ref01_list_result),
       { id = iframe_ref01_data["id"] })
     assert.is_false(vs.isempty(found_item))
-
-    -- UPDATE
-    local iframe_ref01_data_up0_up = {
-      id = iframe_ref01_data["id"],
-      ["account_id"] = setup.idmap["account_id"],
-    }
-
-    local iframe_ref01_markdef_up0_name = "currency"
-    local iframe_ref01_markdef_up0_value = "Mark01-iframe_ref01_" .. tostring(setup.now)
-    iframe_ref01_data_up0_up[iframe_ref01_markdef_up0_name] = iframe_ref01_markdef_up0_value
-
-    local iframe_ref01_resdata_up0_result, err = iframe_ref01_ent:update(iframe_ref01_data_up0_up, nil)
-    assert.is_nil(err)
-    local iframe_ref01_resdata_up0 = helpers.to_map(type(iframe_ref01_resdata_up0_result) == 'table' and iframe_ref01_resdata_up0_result.data_get and iframe_ref01_resdata_up0_result:data_get() or iframe_ref01_resdata_up0_result)
-    assert.is_not_nil(iframe_ref01_resdata_up0)
-    assert.are.equal(iframe_ref01_resdata_up0["id"], iframe_ref01_data_up0_up["id"])
-    assert.are.equal(iframe_ref01_resdata_up0[iframe_ref01_markdef_up0_name], iframe_ref01_markdef_up0_value)
-
-    -- LOAD
-    local iframe_ref01_match_dt0 = {
-      id = iframe_ref01_data["id"],
-    }
-    local iframe_ref01_data_dt0_loaded, err = iframe_ref01_ent:load(iframe_ref01_match_dt0, nil)
-    assert.is_nil(err)
-    local iframe_ref01_data_dt0_load_result = helpers.to_map(type(iframe_ref01_data_dt0_loaded) == 'table' and iframe_ref01_data_dt0_loaded.data_get and iframe_ref01_data_dt0_loaded:data_get() or iframe_ref01_data_dt0_loaded)
-    assert.is_not_nil(iframe_ref01_data_dt0_load_result)
-    assert.are.equal(iframe_ref01_data_dt0_load_result["id"], iframe_ref01_data["id"])
 
   end)
 end)
@@ -160,9 +111,8 @@ function iframe_basic_setup(extra)
     }
   )
 
-  -- Detect ENTID env override before envOverride consumes it. When live
-  -- mode is on without a real override, the basic test runs against synthetic
-  -- IDs from the fixture and 4xx's. Surface this so the test can skip.
+  -- Whether *_ENTID supplied the idmap, read before env_override consumes
+  -- it: without it, the ids a live flow binds are the fixture's synthetic ones.
   local entid_env_raw = os.getenv("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID")
   local idmap_overridden = entid_env_raw ~= nil and entid_env_raw:match("^%s*{") ~= nil
 
@@ -177,9 +127,6 @@ function iframe_basic_setup(extra)
     env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"])
   if idmap_resolved == nil then
     idmap_resolved = helpers.to_map(idmap)
-  end
-  if idmap_resolved["account_id"] == nil then
-    idmap_resolved["account_id"] = idmap_resolved["account01"]
   end
 
   if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE" then

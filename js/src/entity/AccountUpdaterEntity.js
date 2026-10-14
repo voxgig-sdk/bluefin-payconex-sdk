@@ -25,10 +25,11 @@ class AccountUpdaterEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {AccountUpdaterRemoveMatch} [reqmatch]
    * @param {Object} [ctrl]
-   * @returns {Promise<AccountUpdater>}
+   * @returns {Promise<AccountUpdaterEntity>}
    */
   async remove(reqmatch, ctrl) {
 
@@ -140,9 +141,15 @@ class AccountUpdaterEntity extends BluefinPayconexEntityBase {
       return out
     }
     catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected')
-      if (fres instanceof Promise) { await fres }
+        fres = featureHook(ctx, 'PreUnexpected')
+        if (fres instanceof Promise) { await fres }
+      }
+      catch (hookerr) {
+        err = hookerr
+      }
 
       err = this._unexpected(ctx, err)
 

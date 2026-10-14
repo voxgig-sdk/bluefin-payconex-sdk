@@ -163,9 +163,9 @@ my $account_updater = $client->AccountUpdater;
 
 ### Operations
 
-#### `remove($reqmatch, $ctrl) -> hashref`
+#### `remove($reqmatch, $ctrl) -> AccountUpdaterEntity`
 
-Remove the entity matching the given criteria. Dies on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and dies on error.
 
 ```perl
 my $result = $client->AccountUpdater->remove({ 'account_id' => 'account_id', 'subscription_id' => 'subscription_id' });
@@ -218,9 +218,9 @@ my $account_updater_schedule = $client->AccountUpdaterSchedule;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> AccountUpdaterScheduleEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->AccountUpdaterSchedule->create({
@@ -303,9 +303,9 @@ my $account_updater_schedule_with_result = $client->AccountUpdaterScheduleWithRe
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> AccountUpdaterScheduleWithResultEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->AccountUpdaterScheduleWithResult->create({
@@ -323,12 +323,12 @@ my $result = $client->AccountUpdaterScheduleWithResult->create({
 
 #### `list($reqmatch, $ctrl) -> arrayref`
 
-List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref and dies on error.
+List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref of entities, one per record (`data_get` reads each record), and dies on error.
 
 ```perl
-my $results = $client->AccountUpdaterScheduleWithResult->list;
+my $results = $client->AccountUpdaterScheduleWithResult->list({ 'account_id' => 'example', 'schedule_id' => 'example' });
 for my $account_updater_schedule_with_result (@$results) {
-    print "$account_updater_schedule_with_result->{id}\n";
+    print $account_updater_schedule_with_result->data_get->{id}, "\n";
 }
 ```
 
@@ -371,6 +371,9 @@ my $account_updater_subscription_with_result = $client->AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `arrayref` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `arrayref` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `arrayref` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `boolean` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -383,9 +386,9 @@ my $account_updater_subscription_with_result = $client->AccountUpdaterSubscripti
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> AccountUpdaterSubscriptionWithResultEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->AccountUpdaterSubscriptionWithResult->create({
@@ -394,17 +397,17 @@ my $result = $client->AccountUpdaterSubscriptionWithResult->create({
 });
 ```
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> AccountUpdaterSubscriptionWithResultEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->AccountUpdaterSubscriptionWithResult->load({ 'account_id' => 'account_id', 'subscription_id' => 'subscription_id' });
 ```
 
-#### `update($reqdata, $ctrl) -> hashref`
+#### `update($reqdata, $ctrl) -> AccountUpdaterSubscriptionWithResultEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and dies on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and dies on error.
 
 ```perl
 my $result = $client->AccountUpdaterSubscriptionWithResult->update({
@@ -467,9 +470,9 @@ my $account_updater_update = $client->AccountUpdaterUpdate;
 
 ### Operations
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> AccountUpdaterUpdateEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->AccountUpdaterUpdate->load({ 'id' => 'account_updater_update_id', 'account_id' => 'account_id' });
@@ -540,9 +543,9 @@ my $api_key = $client->ApiKey;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> ApiKeyEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->ApiKey->create({
@@ -552,34 +555,34 @@ my $result = $client->ApiKey->create({
 
 #### `list($reqmatch, $ctrl) -> arrayref`
 
-List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref and dies on error.
+List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref of entities, one per record (`data_get` reads each record), and dies on error.
 
 ```perl
-my $results = $client->ApiKey->list;
+my $results = $client->ApiKey->list({ 'account_id' => 'example' });
 for my $api_key (@$results) {
-    print "$api_key->{id}\n";
+    print $api_key->data_get->{id}, "\n";
 }
 ```
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> ApiKeyEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->ApiKey->load({ 'id' => 'api_key_id', 'account_id' => 'account_id' });
 ```
 
-#### `remove($reqmatch, $ctrl) -> hashref`
+#### `remove($reqmatch, $ctrl) -> ApiKeyEntity`
 
-Remove the entity matching the given criteria. Dies on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and dies on error.
 
 ```perl
 my $result = $client->ApiKey->remove({ 'id' => 'api_key_id', 'account_id' => 'account_id' });
 ```
 
-#### `update($reqdata, $ctrl) -> hashref`
+#### `update($reqdata, $ctrl) -> ApiKeyEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and dies on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and dies on error.
 
 ```perl
 my $result = $client->ApiKey->update({
@@ -644,9 +647,9 @@ my $apple_pay_merchant_detail = $client->ApplePayMerchantDetail;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> ApplePayMerchantDetailEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->ApplePayMerchantDetail->create({
@@ -659,12 +662,12 @@ my $result = $client->ApplePayMerchantDetail->create({
 
 #### `list($reqmatch, $ctrl) -> arrayref`
 
-List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref and dies on error.
+List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref of entities, one per record (`data_get` reads each record), and dies on error.
 
 ```perl
-my $results = $client->ApplePayMerchantDetail->list;
+my $results = $client->ApplePayMerchantDetail->list({ 'account_id' => 1 });
 for my $apple_pay_merchant_detail (@$results) {
-    print "$apple_pay_merchant_detail->{id}\n";
+    print $apple_pay_merchant_detail->data_get->{id}, "\n";
 }
 ```
 
@@ -722,9 +725,9 @@ my $apple_pay_session = $client->ApplePaySession;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> ApplePaySessionEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->ApplePaySession->create({
@@ -778,11 +781,21 @@ my $dynamic_descriptor = $client->DynamicDescriptor;
 | `name` | `string` | No | Name of the dynamic descriptor |
 | `state` | `string` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> DynamicDescriptorEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->DynamicDescriptor->create({
@@ -792,34 +805,34 @@ my $result = $client->DynamicDescriptor->create({
 
 #### `list($reqmatch, $ctrl) -> arrayref`
 
-List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref and dies on error.
+List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref of entities, one per record (`data_get` reads each record), and dies on error.
 
 ```perl
-my $results = $client->DynamicDescriptor->list;
+my $results = $client->DynamicDescriptor->list({ 'account_id' => 'example' });
 for my $dynamic_descriptor (@$results) {
-    print "$dynamic_descriptor->{id}\n";
+    print $dynamic_descriptor->data_get->{id}, "\n";
 }
 ```
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> DynamicDescriptorEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->DynamicDescriptor->load({ 'id' => 'dynamic_descriptor_id', 'account_id' => 'account_id' });
 ```
 
-#### `remove($reqmatch, $ctrl) -> hashref`
+#### `remove($reqmatch, $ctrl) -> DynamicDescriptorEntity`
 
-Remove the entity matching the given criteria. Dies on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and dies on error.
 
 ```perl
 my $result = $client->DynamicDescriptor->remove({ 'id' => 'dynamic_descriptor_id', 'account_id' => 'account_id' });
 ```
 
-#### `update($reqdata, $ctrl) -> hashref`
+#### `update($reqdata, $ctrl) -> DynamicDescriptorEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and dies on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and dies on error.
 
 ```perl
 my $result = $client->DynamicDescriptor->update({
@@ -880,9 +893,9 @@ my $i_frame_create_instance = $client->IFrameCreateInstance;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> IFrameCreateInstanceEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->IFrameCreateInstance->create({
@@ -935,9 +948,9 @@ my $i_frame_instance = $client->IFrameInstance;
 
 ### Operations
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> IFrameInstanceEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->IFrameInstance->load({ 'id' => 'i_frame_instance_id', 'account_id' => 'account_id', 'payment_iframe_id' => 'payment_iframe_id' });
@@ -1010,9 +1023,9 @@ my $iframe = $client->Iframe;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> IframeEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->Iframe->create({
@@ -1025,26 +1038,26 @@ my $result = $client->Iframe->create({
 
 #### `list($reqmatch, $ctrl) -> arrayref`
 
-List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref and dies on error.
+List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref of entities, one per record (`data_get` reads each record), and dies on error.
 
 ```perl
-my $results = $client->Iframe->list;
+my $results = $client->Iframe->list({ 'account_id' => 'example' });
 for my $iframe (@$results) {
-    print "$iframe->{id}\n";
+    print $iframe->data_get->{id}, "\n";
 }
 ```
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> IframeEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->Iframe->load({ 'account_id' => 'account_id', 'iframe_id' => 'iframe_id' });
 ```
 
-#### `update($reqdata, $ctrl) -> hashref`
+#### `update($reqdata, $ctrl) -> IframeEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and dies on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and dies on error.
 
 ```perl
 my $result = $client->Iframe->update({
@@ -1103,9 +1116,9 @@ my $init = $client->Init;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> InitEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->Init->create({
@@ -1163,12 +1176,12 @@ my $list_api_key_scopes_entry = $client->ListApiKeyScopesEntry;
 
 #### `list($reqmatch, $ctrl) -> arrayref`
 
-List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref and dies on error.
+List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref of entities, one per record (`data_get` reads each record), and dies on error.
 
 ```perl
 my $results = $client->ListApiKeyScopesEntry->list;
 for my $list_api_key_scopes_entry (@$results) {
-    print "$list_api_key_scopes_entry->{id}\n";
+    print $list_api_key_scopes_entry->data_get->{id}, "\n";
 }
 ```
 
@@ -1215,12 +1228,12 @@ my $payment_iframe = $client->PaymentIframe;
 
 ### Operations
 
-#### `remove($reqmatch, $ctrl) -> hashref`
+#### `remove($reqmatch, $ctrl) -> PaymentIframeEntity`
 
-Remove the entity matching the given criteria. Dies on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and dies on error.
 
 ```perl
-my $result = $client->PaymentIframe->remove({ 'account_id' => 'account_id', 'id' => 'id' });
+my $result = $client->PaymentIframe->remove({ 'id' => 'payment_iframe_id', 'account_id' => 'account_id' });
 ```
 
 ### Common Methods
@@ -1264,21 +1277,21 @@ my $three_d_secure_auth = $client->ThreeDSecureAuth;
 | --- | --- | --- | --- |
 | `browser` | `hashref` | Yes |  |
 | `card` | `hashref` | Yes |  |
+| `challenge` | `hashref` | No |  |
 | `customer` | `hashref` | No |  |
-| `form` | `scalar` | No |  |
 | `purchase` | `hashref` | Yes |  |
-| `responseCode` | `string` | No | Response code |
-| `responseMessage` | `string` | No | Response Message |
+| `serverTransactionID` | `string` | No | server transaction id |
 | `shipping` | `hashref` | Yes |  |
+| `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 | `trace` | `hashref` | No |  |
-| `transactionID` | `string` | No | 3D Secure Id |
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> ThreeDSecureAuthEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->ThreeDSecureAuth->create({
@@ -1343,9 +1356,9 @@ my $three_d_secure_browser_init = $client->ThreeDSecureBrowserInit;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> ThreeDSecureBrowserInitEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->ThreeDSecureBrowserInit->create({
@@ -1403,9 +1416,9 @@ my $three_d_secure_status = $client->ThreeDSecureStatus;
 
 ### Operations
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> ThreeDSecureStatusEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->ThreeDSecureStatus->load({ 'account_id' => 'account_id', 'resource_id' => 'resource_id' });
@@ -1486,17 +1499,17 @@ my $transaction_detail = $client->TransactionDetail;
 
 ### Operations
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> TransactionDetailEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->TransactionDetail->load({ 'account_id' => 'account_id', 'transaction_id' => 'transaction_id' });
 ```
 
-#### `update($reqdata, $ctrl) -> hashref`
+#### `update($reqdata, $ctrl) -> TransactionDetailEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and dies on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and dies on error.
 
 ```perl
 my $result = $client->TransactionDetail->update({
@@ -1551,9 +1564,9 @@ my $webhook = $client->Webhook;
 
 ### Operations
 
-#### `create($reqdata, $ctrl) -> hashref`
+#### `create($reqdata, $ctrl) -> WebhookEntity`
 
-Create a new entity with the given data. Returns the created entity data and dies on error.
+Create a new entity with the given data. Returns the created entity and dies on error.
 
 ```perl
 my $result = $client->Webhook->create({
@@ -1565,34 +1578,34 @@ my $result = $client->Webhook->create({
 
 #### `list($reqmatch, $ctrl) -> arrayref`
 
-List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref and dies on error.
+List entities matching the given criteria. The match is optional — call `list` with no argument to list all records. Returns an arrayref of entities, one per record (`data_get` reads each record), and dies on error.
 
 ```perl
-my $results = $client->Webhook->list;
+my $results = $client->Webhook->list({ 'account_id' => 'example' });
 for my $webhook (@$results) {
-    print "$webhook->{id}\n";
+    print $webhook->data_get->{id}, "\n";
 }
 ```
 
-#### `load($reqmatch, $ctrl) -> hashref`
+#### `load($reqmatch, $ctrl) -> WebhookEntity`
 
-Load a single entity matching the given criteria. Returns the entity data and dies on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get` reads, and dies on error.
 
 ```perl
 my $result = $client->Webhook->load({ 'id' => 'webhook_id', 'account_id' => 'account_id' });
 ```
 
-#### `remove($reqmatch, $ctrl) -> hashref`
+#### `remove($reqmatch, $ctrl) -> WebhookEntity`
 
-Remove the entity matching the given criteria. Dies on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and dies on error.
 
 ```perl
 my $result = $client->Webhook->remove({ 'id' => 'webhook_id', 'account_id' => 'account_id' });
 ```
 
-#### `update($reqdata, $ctrl) -> hashref`
+#### `update($reqdata, $ctrl) -> WebhookEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and dies on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and dies on error.
 
 ```perl
 my $result = $client->Webhook->update({
@@ -2052,6 +2065,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

@@ -26,6 +26,19 @@ import { BluefinPayconexEntityBase } from './BluefinPayconexEntityBase';
 import { Utility } from './utility/Utility';
 import { BaseFeature } from './feature/base/BaseFeature';
 declare const stdutil: Utility;
+type DirectResult = {
+    ok: false;
+    err: any;
+    status?: undefined;
+    headers?: undefined;
+    data?: undefined;
+} | {
+    ok: boolean;
+    status: number;
+    headers: any;
+    data: any;
+    err?: any;
+};
 declare class BluefinPayconexSDK {
     _mode: string;
     _options: any;
@@ -36,32 +49,8 @@ declare class BluefinPayconexSDK {
     options(): any;
     utility(): any;
     prepare(fetchargs?: any): Promise<any>;
-    direct(fetchargs?: any): Promise<Error | {
-        ok: boolean;
-        status: number;
-        headers: any;
-        data: any;
-        err?: undefined;
-    } | {
-        ok: boolean;
-        err: any;
-        status?: undefined;
-        headers?: undefined;
-        data?: undefined;
-    }>;
-    _rawRequest(fetchargs?: any): Promise<Error | {
-        ok: boolean;
-        status: number;
-        headers: any;
-        data: any;
-        err?: undefined;
-    } | {
-        ok: boolean;
-        err: any;
-        status?: undefined;
-        headers?: undefined;
-        data?: undefined;
-    }>;
+    direct(fetchargs?: any): Promise<DirectResult>;
+    _rawRequest(fetchargs?: any): Promise<DirectResult>;
     graphql(query: string, variables?: any, ctrl?: any): Promise<any>;
     AccountUpdater(entopts?: Record<string, any>): AccountUpdaterEntity;
     AccountUpdaterSchedule(entopts?: Record<string, any>): AccountUpdaterScheduleEntity;
@@ -93,3 +82,4 @@ declare class BluefinPayconexSDK {
 }
 declare const SDK: typeof BluefinPayconexSDK;
 export { stdutil, config, BaseFeature, BluefinPayconexEntityBase, BluefinPayconexSDK, SDK, };
+export type { DirectResult };

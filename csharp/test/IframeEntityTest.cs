@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 
+using BluefinPayconexSdk.Feature;
 using Voxgig.Struct;
 using Xunit;
 
@@ -9,6 +10,12 @@ namespace BluefinPayconexSdk.Test;
 
 public class IframeEntityTest
 {
+    // main.kit.test.live.strict is true (the default is true): a live
+    // request that fails, or a live test missing an input it needs,
+    // fails the test.
+    // An account with no record for a test to read skips it either way.
+    private const bool LIVE_STRICT = true;
+
     [Fact]
     public void Instance()
     {
@@ -24,7 +31,7 @@ public class IframeEntityTest
         // Per-op sdk-test-control.json skip - basic test exercises a flow
         // with multiple ops; skipping any op skips the whole flow.
         var _mode = setup.Live ? "live" : "unit";
-        foreach (var _op in new[] { "create", "list", "update", "load" })
+        foreach (var _op in new[] { "create", "list" })
         {
             var (_shouldSkip, _) = TestRunner.IsControlSkipped(
                 "entityOp", "iframe." + _op, _mode);
@@ -33,12 +40,16 @@ public class IframeEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
-        // The basic flow consumes synthetic IDs from the fixture. In live
-        // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live.
-        if (setup.SyntheticOnly)
+        if (setup.Live)
         {
-            return;
+            foreach (var liveKey in new[] { "account01" })
+            {
+                if (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, liveKey) == null)
+                {
+                    TestRunner.LiveMiss(LIVE_STRICT, "Live entity test blocked: needs " + liveKey + " via BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID");
+                    return;
+                }
+            }
         }
         var client = setup.Client;
 
@@ -71,78 +82,21 @@ public class IframeEntityTest
         Assert.False(StructUtils.IsEmpty(iframeRef01ListFound),
             "expected to find created entity in list");
 
-        // UPDATE
-        var iframeRef01DataUp0Up = new Dictionary<string, object?>
-        {
-            ["id"] = iframeRef01Data!["id"],
-            ["account_id"] = setup.Idmap["account_id"],
-        };
-
-        var iframeRef01MarkdefUp0Name = "currency";
-        var iframeRef01MarkdefUp0Value = $"Mark01-iframe_ref01_{setup.Now}";
-        iframeRef01DataUp0Up[iframeRef01MarkdefUp0Name] = iframeRef01MarkdefUp0Value;
-
-        var iframeRef01ResdataUp0Result = iframeRef01Ent.Update(iframeRef01DataUp0Up, null);
-        var iframeRef01ResdataUp0 = Helpers.ToMapAny(iframeRef01ResdataUp0Result is IEntity ue ? ue.Data() : iframeRef01ResdataUp0Result);
-        Assert.True(iframeRef01ResdataUp0 != null, "expected update result to be a map");
-        Assert.True(StructRunner.DeepEqual(iframeRef01ResdataUp0!["id"], iframeRef01DataUp0Up["id"]),
-            "expected update result id to match");
-        Assert.True(Equals(iframeRef01ResdataUp0![iframeRef01MarkdefUp0Name], iframeRef01MarkdefUp0Value),
-            $"expected {iframeRef01MarkdefUp0Name} to be updated, got {iframeRef01ResdataUp0[iframeRef01MarkdefUp0Name]}");
-
-        // LOAD
-        var iframeRef01MatchDt0 = new Dictionary<string, object?>
-        {
-            ["id"] = iframeRef01Data!["id"],
-        };
-        var iframeRef01DataDt0Loaded = iframeRef01Ent.Load(iframeRef01MatchDt0, null);
-        var iframeRef01DataDt0LoadResult = Helpers.ToMapAny(iframeRef01DataDt0Loaded is IEntity le ? le.Data() : iframeRef01DataDt0Loaded);
-        Assert.True(iframeRef01DataDt0LoadResult != null, "expected load result to be a map");
-        Assert.True(StructRunner.DeepEqual(iframeRef01DataDt0LoadResult!["id"], iframeRef01Data["id"]),
-            "expected load result id to match");
-
     }
 
     [Fact]
-    public async Task Stream()
+    public void Validate()
     {
-        var setup = IframeBasicSetup(new Dictionary<string, object?>
+        if (!Fh.HasFeature("validate"))
         {
-            ["feature"] = new Dictionary<string, object?>
-            {
-                ["streaming"] = new Dictionary<string, object?> { ["active"] = true },
-            },
-        });
-        if (setup.Live)
-        {
-            return; // unit mode only - streams the seeded fixture data
+            Console.WriteLine("skip: feature not present in this SDK: validate");
+            return;
         }
-
-        var ent = setup.Client.Iframe();
-        var match = new Dictionary<string, object?>();
-
-        // Materialised list result for the same op.
-        var listed = ent.List(match, null) as List<object?> ?? new List<object?>();
-
-        // stream("list") yields items via the streaming feature's iterator.
-        var streamed = new List<object?>();
-        await foreach (var item in ent.Stream("list", match, null))
-        {
-            streamed.Add(item);
-        }
-        Assert.True(streamed.Count > 0, "expected stream to yield items");
-        Assert.Equal(listed.Count, streamed.Count);
-
-        // Fallback: with streaming inactive, stream still yields the
-        // materialised items.
-        var setup2 = IframeBasicSetup(null);
-        var ent2 = setup2.Client.Iframe();
-        var streamed2 = new List<object?>();
-        await foreach (var item in ent2.Stream("list", match, null))
-        {
-            streamed2.Add(item);
-        }
-        Assert.Equal(listed.Count, streamed2.Count);
+        var client = BluefinPayconexSDK.TestSDK(null,
+            new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.Iframe().List(
+            new Dictionary<string, object?> { ["account_id"] = 1 }, null));
+        Assert.Equal("validate_failed", err.Code);
     }
 
     private static EntityTestSetup IframeBasicSetup(
@@ -184,9 +138,8 @@ public class IframeEntityTest
                 },
             });
 
-        // Detect ENTID env override before EnvOverride consumes it. When
-        // live mode is on without a real override, the basic test runs
-        // against synthetic IDs from the fixture and 4xx's.
+        // Whether *_ENTID supplied the idmap, read before EnvOverride consumes
+        // it: without it, the ids a live flow binds are the fixture's synthetic ones.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
             "BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&
@@ -203,12 +156,6 @@ public class IframeEntityTest
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"])
             ?? Helpers.ToMapAny(idmap)
             ?? new Dictionary<string, object?>();
-
-        // Add account_id alias for the update test.
-        if (StructUtils.GetProp(idmapResolved, "account_id") == null)
-        {
-            idmapResolved["account_id"] = StructUtils.GetProp(idmapResolved, "account01");
-        }
 
         if (Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE"))
         {

@@ -19,10 +19,12 @@ void tests() {
 
 
 
+
+
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
-      for (final op in ['update', 'load']) {
+      for (final op in []) {
         if (maybeSkipControl(t, 'entityOp', 'transaction_detail.' + op, live)) {
           return;
         }
@@ -44,31 +46,6 @@ void tests() {
 
       final transaction_detail_ref01_data =
           (setup['data']['existing']['transaction_detail'] as Map).values.first;
-
-      // UPDATE
-      final transaction_detail_ref01_ent = client.TransactionDetail();
-      final transaction_detail_ref01_data_up0 = <String, dynamic>{};
-      transaction_detail_ref01_data_up0['id'] = transaction_detail_ref01_data['id'];
-      transaction_detail_ref01_data_up0['account_id'] = setup['idmap']['account_id'];
-
-      final transaction_detail_ref01_markdef_up0 = <String, dynamic>{
-        'name': 'description',
-        'value': 'Mark01-transaction_detail_ref01_' + setup['now'].toString(),
-      };
-      transaction_detail_ref01_data_up0[transaction_detail_ref01_markdef_up0['name']] = transaction_detail_ref01_markdef_up0['value'];
-
-      final transaction_detail_ref01_resdata_up0 = (await transaction_detail_ref01_ent.update(transaction_detail_ref01_data_up0)).data();
-      ok(transaction_detail_ref01_resdata_up0['id'] == transaction_detail_ref01_data_up0['id']);
-
-      ok(transaction_detail_ref01_resdata_up0[transaction_detail_ref01_markdef_up0['name']] == transaction_detail_ref01_markdef_up0['value']);
-
-
-      // LOAD
-      final transaction_detail_ref01_match_dt0 = <String, dynamic>{};
-      transaction_detail_ref01_match_dt0['id'] = transaction_detail_ref01_data['id'];
-      final transaction_detail_ref01_data_dt0 = (await transaction_detail_ref01_ent.load(transaction_detail_ref01_match_dt0)).data();
-      ok(transaction_detail_ref01_data_dt0['id'] == transaction_detail_ref01_data['id']);
-
 
     });
   });
@@ -93,7 +70,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
   final transform = struct.transform;
 
   dynamic idmap = transform(
-      <dynamic>['transaction_detail01', 'transaction_detail02', 'transaction_detail03', 'account01'],
+      <dynamic>['transaction_detail01', 'transaction_detail02', 'transaction_detail03'],
       <String, dynamic>{
         '`\$PACK`': <dynamic>[
           '',

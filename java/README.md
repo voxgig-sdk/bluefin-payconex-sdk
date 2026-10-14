@@ -15,7 +15,7 @@ keeps the cognitive load low.
 
 ## Install
 This package is not yet published to Maven Central. Install it from the GitHub
-release tag (`java/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) or
+release tag (`java/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) or
 from a source checkout — build the library with Maven:
 
 ```bash
@@ -31,7 +31,10 @@ loading a specific record.
 ### 1. Create a client
 
 ```java
+import java.util.List;
+import java.util.Map;
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK;
+import voxgig.bluefinpayconexsdk.core.SdkEntity;
 
 Map<String, Object> options = new java.util.LinkedHashMap<>();
 options.put("apikey", System.getenv("BLUEFIN_PAYCONEX_APIKEY"));
@@ -45,8 +48,8 @@ IFrameInstance is nested under account, so provide the `account_id`.
 
 ```java
 try {
-    Object iFrameInstance = client.iFrameInstance(null).load(Map.of("account_id", "example_account_id", "payment_iframe_id", "example_payment_iframe_id", "id", "example_id"), null);
-    System.out.println(iFrameInstance);
+    SdkEntity iFrameInstance = (SdkEntity) client.iFrameInstance(null).load(Map.of("account_id", "example_account_id", "payment_iframe_id", "example_payment_iframe_id", "id", "example_id"), null);
+    System.out.println(iFrameInstance.data());
 }
 catch (RuntimeException err) {
     System.out.println("load failed: " + err.getMessage());
@@ -68,14 +71,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -84,8 +88,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -135,11 +139,10 @@ Create a mock client for unit testing — no server required:
 ```java
 BluefinPayconexSDK client = BluefinPayconexSDK.testSDK(null, null);
 
-// Entity ops return the ENTITY and raises on error;
-// call data() for the record.
-Object threeDSecureStatus = client.threeDSecureStatus(null).load(null, null);
-// threeDSecureStatus holds the mock response record
-System.out.println(threeDSecureStatus);
+// Entity ops return the entity; they raise on error.
+SdkEntity threeDSecureStatus = (SdkEntity) client.threeDSecureStatus(null).load(null, null);
+// data() reads the entity's mock record
+System.out.println(threeDSecureStatus.data());
 ```
 
 ### Use a custom fetch function
@@ -243,11 +246,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch, ctrl) -> Object` | Load a single entity by match criteria. Raises on error. |
-| `list` | `(reqmatch, ctrl) -> Object` | List entities matching the criteria (an aggregate list). Raises on error. |
-| `create` | `(reqdata, ctrl) -> Object` | Create a new entity. Raises on error. |
-| `update` | `(reqdata, ctrl) -> Object` | Update an existing entity. Raises on error. |
-| `remove` | `(reqmatch, ctrl) -> Object` | Remove an entity. Raises on error. |
+| `load` | `(reqmatch, ctrl) -> Object` | Load a single entity by match criteria, and return it. Raises on error. |
+| `list` | `(reqmatch, ctrl) -> Object` | List entities matching the criteria, one per record. Raises on error. |
+| `create` | `(reqdata, ctrl) -> Object` | Create a new entity, and return it. Raises on error. |
+| `update` | `(reqdata, ctrl) -> Object` | Update an existing entity, and return it. Raises on error. |
+| `remove` | `(reqmatch, ctrl) -> Object` | Remove an entity, and return it marked as deleted. Raises on error. |
 | `data` | `(newdata...) -> Object` | Get or set entity data. |
 | `match` | `(newmatch...) -> Object` | Get or set entity match criteria. |
 | `make` | `() -> Entity` | Create a new instance with the same options. |
@@ -255,9 +258,10 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the ENTITY (call data() for the record) (a `Map` for single-entity
-ops, an aggregate `List` for `list`) as `Object` and raise on error. Wrap
-calls in `try`/`catch` to handle failures.
+Entity operations return the entity, and `list` a list of entities, one per
+record, as `Object`; an entity is an `SdkEntity`, whose `data()` reads its
+record. They raise on error, so wrap calls in `try`/`catch` to handle
+failures.
 
 The `direct()` escape hatch never raises — it returns a result
 `Map<String, Object>` you branch on via `result.get("ok")`:
@@ -322,6 +326,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -515,15 +522,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: create.
 
@@ -677,7 +684,7 @@ Create an instance: `SdkEntity accountUpdaterScheduleWithResult = client.account
 #### Example: List
 
 ```java
-Object accountUpdaterScheduleWithResultList = client.accountUpdaterScheduleWithResult(null).list(null, null);
+Object accountUpdaterScheduleWithResultList = client.accountUpdaterScheduleWithResult(null).list(Map.of("account_id", "example", "schedule_id", "example"), null);
 ```
 
 #### Example: Create
@@ -713,6 +720,9 @@ Create an instance: `SdkEntity accountUpdaterSubscriptionWithResult = client.acc
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `List<Object>` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `List<Object>` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `List<Object>` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `Boolean` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -809,7 +819,7 @@ Object apiKey = client.apiKey(null).load(Map.of("id", "api_key_id", "account_id"
 #### Example: List
 
 ```java
-Object apiKeyList = client.apiKey(null).list(null, null);
+Object apiKeyList = client.apiKey(null).list(Map.of("account_id", "example"), null);
 ```
 
 #### Example: Create
@@ -844,7 +854,7 @@ Create an instance: `SdkEntity applePayMerchantDetail = client.applePayMerchantD
 #### Example: List
 
 ```java
-Object applePayMerchantDetailList = client.applePayMerchantDetail(null).list(null, null);
+Object applePayMerchantDetailList = client.applePayMerchantDetail(null).list(Map.of("account_id", 1L), null);
 ```
 
 #### Example: Create
@@ -929,7 +939,7 @@ Object dynamicDescriptor = client.dynamicDescriptor(null).load(Map.of("id", "dyn
 #### Example: List
 
 ```java
-Object dynamicDescriptorList = client.dynamicDescriptor(null).list(null, null);
+Object dynamicDescriptorList = client.dynamicDescriptor(null).list(Map.of("account_id", "example"), null);
 ```
 
 #### Example: Create
@@ -1036,7 +1046,7 @@ Object iframe = client.iframe(null).load(Map.of("account_id", "account_id", "ifr
 #### Example: List
 
 ```java
-Object iframeList = client.iframe(null).list(null, null);
+Object iframeList = client.iframe(null).list(Map.of("account_id", "example"), null);
 ```
 
 #### Example: Create
@@ -1143,15 +1153,15 @@ Create an instance: `SdkEntity threeDSecureAuth = client.threeDSecureAuth(null);
 | --- | --- | --- |
 | `browser` | `Map<String, Object>` |  |
 | `card` | `Map<String, Object>` |  |
+| `challenge` | `Map<String, Object>` |  |
 | `customer` | `Map<String, Object>` |  |
-| `form` | `Object` |  |
 | `purchase` | `Map<String, Object>` |  |
-| `responseCode` | `String` | Response code |
-| `responseMessage` | `String` | Response Message |
+| `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `Map<String, Object>` |  |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 | `trace` | `Map<String, Object>` |  |
-| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1299,7 +1309,7 @@ Object webhook = client.webhook(null).load(Map.of("id", "webhook_id", "account_i
 #### Example: List
 
 ```java
-Object webhookList = client.webhook(null).list(null, null);
+Object webhookList = client.webhook(null).list(Map.of("account_id", "example"), null);
 ```
 
 #### Example: Create

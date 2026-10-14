@@ -83,6 +83,11 @@ main: kit: entity: three_d_secure_browser_init: {
       name: "create"
       points: [
         {
+          bf: [
+            "cvv"
+            "expiry"
+            "pan"
+          ]
           co: {
             id: "POST /api/v4/accounts/{accountId}/3DS/init-card-details"
             source: "openapi3"
@@ -94,7 +99,7 @@ main: kit: entity: three_d_secure_browser_init: {
                 ex: "120615523104"
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -111,6 +116,10 @@ main: kit: entity: three_d_secure_browser_init: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {

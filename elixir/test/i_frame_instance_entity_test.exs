@@ -4,23 +4,6 @@ defmodule BluefinPayconex.IFrameInstanceEntityTest do
   use ExUnit.Case
 
   alias Voxgig.Struct, as: S
-  alias BluefinPayconex.Helpers, as: H
-  alias BluefinPayconex.Json
-
-  defp fixture do
-    Json.parse(File.read!("../.sdk/test/entity/i_frame_instance/IFrameInstanceTestData.json"))
-  end
-
-  defp mk_sdk do
-    existing = H.or_(S.getpath(fixture(), "existing"), S.jm([]))
-    BluefinPayconex.test(S.jm(["entity", existing]))
-  end
-
-  defp first_id do
-    existing = H.or_(S.getpath(fixture(), "existing.i_frame_instance"), S.jm([]))
-    keys = S.keysof(existing)
-    if keys == [], do: nil, else: hd(keys)
-  end
 
   test "should create instance" do
     sdk = BluefinPayconex.test()
@@ -28,16 +11,16 @@ defmodule BluefinPayconex.IFrameInstanceEntityTest do
     assert ent != nil
   end
 
-  test "should load an existing record" do
-    id = first_id()
+  test "should refuse an invalid request" do
+    if BluefinPayconex.FeatureHarness.has_feature("validate") do
+      client = BluefinPayconex.test(nil, S.jm(["feature", S.jm(["validate", S.jm(["active", true])])]))
 
-    if id != nil do
-      sdk = mk_sdk()
-      ent = BluefinPayconex.i_frame_instance(sdk)
-      loaded = BluefinPayconex.Entity.IFrameInstance.load(ent, S.jm(["id", id]))
-      rec = BluefinPayconex.EntityBase.data_get(loaded)
-      assert S.ismap(rec)
-      assert S.getprop(rec, "id") == id
+      err =
+        assert_raise BluefinPayconex.Error, fn ->
+          BluefinPayconex.Entity.IFrameInstance.load(BluefinPayconex.i_frame_instance(client), S.jm(["account_id", 1, "id", "x", "payment_iframe_id", "x"]))
+        end
+
+      assert err.code == "validate_failed"
     end
   end
 end

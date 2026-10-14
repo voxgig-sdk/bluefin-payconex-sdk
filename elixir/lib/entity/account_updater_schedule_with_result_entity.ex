@@ -1,7 +1,7 @@
 # BluefinPayconex SDK AccountUpdaterScheduleWithResult entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.AccountUpdaterScheduleWithResult do
@@ -28,9 +28,10 @@ defmodule BluefinPayconex.Entity.AccountUpdaterScheduleWithResult do
   
 
   
-  # Returns a list of account_updater_schedule_with_result entity maps (BluefinPayconex.Types.account_updater_schedule_with_result/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns a list of account_updater_schedule_with_result entities, one per record, whose data_get/1
+  # reads each record (BluefinPayconex.Types.account_updater_schedule_with_result/0), on success; pipeline
+  # errors surface as the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec list(map(), BluefinPayconex.Types.account_updater_schedule_with_result_list_match() | nil, map() | nil) :: term()
   def list(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -63,9 +64,10 @@ defmodule BluefinPayconex.Entity.AccountUpdaterScheduleWithResult do
 
 
   
-  # Returns the created account_updater_schedule_with_result entity map (BluefinPayconex.Types.account_updater_schedule_with_result/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the created account_updater_schedule_with_result entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.account_updater_schedule_with_result/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec create(map(), BluefinPayconex.Types.account_updater_schedule_with_result_create_data() | nil, map() | nil) :: term()
   def create(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -94,6 +96,8 @@ defmodule BluefinPayconex.Entity.AccountUpdaterScheduleWithResult do
   end
 
 
+
+  
 
   
 

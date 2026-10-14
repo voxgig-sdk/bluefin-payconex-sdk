@@ -1,7 +1,7 @@
 # BluefinPayconex SDK ThreeDSecureAuth entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.ThreeDSecureAuth do
@@ -30,9 +30,10 @@ defmodule BluefinPayconex.Entity.ThreeDSecureAuth do
   
 
   
-  # Returns the created three_d_secure_auth entity map (BluefinPayconex.Types.three_d_secure_auth/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the created three_d_secure_auth entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.three_d_secure_auth/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec create(map(), BluefinPayconex.Types.three_d_secure_auth_create_data() | nil, map() | nil) :: term()
   def create(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -61,6 +62,8 @@ defmodule BluefinPayconex.Entity.ThreeDSecureAuth do
   end
 
 
+
+  
 
   
 

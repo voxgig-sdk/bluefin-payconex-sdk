@@ -38,12 +38,73 @@ describe('ListApiKeyScopesEntryEntity', async () => {
   })
 
 
+  class FailHook extends BaseFeature {
+    constructor() {
+      super()
+      this.name = 'failhook'
+      this.version = '0.0.1'
+      this.active = true
+      this.unexpected = 0
+    }
+    init() { }
+    PreSpec() { throw new Error('list_api_key_scopes_entry hook failed') }
+    PreUnexpected() { this.unexpected++ }
+  }
+
+  test('stream-error', async () => {
+    const offline = { net: { offline: true } }
+    await assert.rejects(async () => {
+      for await (const _item of BluefinPayconexSDK.test(offline).ListApiKeyScopesEntry().stream('list')) { }
+    }, /offline/)
+
+    for await (const _item of BluefinPayconexSDK.test(offline).ListApiKeyScopesEntry()
+      .stream('list', undefined, { ctrl: { throw: false } })) { }
+
+    if (null != config.feature?.rbac) {
+      const denied = BluefinPayconexSDK.test(undefined, { feature: { rbac: { active: true, deny: true } } })
+      await assert.rejects(async () => {
+        for await (const _item of denied.ListApiKeyScopesEntry().stream('list')) { }
+      }, (err) => 'rbac_denied' === err.code)
+    }
+  })
+
+  test('stream-ctrl', async () => {
+    const explain = {}
+    const ctrl = { explain }
+    for await (const _item of BluefinPayconexSDK.test().ListApiKeyScopesEntry().stream('list', undefined, { ctrl })) { }
+    assert.deepStrictEqual(Object.keys(ctrl), ['explain'])
+    assert(explain === ctrl.explain && 0 < Object.keys(explain).length)
+  })
+
+  test('unexpected', async () => {
+    const hook = new FailHook()
+    const client = new BluefinPayconexSDK({ feature: { test: { active: true } }, extend: [hook] })
+    await assert.rejects(client.ListApiKeyScopesEntry().list(), /hook failed/)
+    assert(0 < hook.unexpected)
+
+    const fired = hook.unexpected
+    assert.strictEqual(await client.ListApiKeyScopesEntry().list(undefined, { throw: false }), undefined)
+    assert(fired < hook.unexpected)
+  })
+
+  test('validate', async (t) => {
+    if (null == config.feature?.validate) {
+      t.skip('feature not present in this SDK: validate')
+      return
+    }
+    const client = BluefinPayconexSDK.test(undefined, { feature: { validate: { active: true } } })
+    await assert.rejects(client.ListApiKeyScopesEntry().list({"category":1}),
+      (err) => 'validate_failed' === err.code)
+  })
+
+
+
   test('basic', async (t) => {
 
     
     const setup = basicSetup()
     if (setup.live) {
-      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{"category":{"a":true,"h":"Category","n":"category","r":false,"sh":"Scoped category","t":"`$STRING`","key$":"category","index$":0},"description":{"a":true,"h":"Description","n":"description","r":false,"sh":"A short description for the scope","t":"`$STRING`","key$":"description","index$":1},"enabled":{"a":true,"h":"Enabled","n":"enabled","r":false,"sh":"Indicates if the scope is enabled.","t":"`$BOOLEAN`","key$":"enabled","index$":2},"level":{"a":true,"h":"Level","n":"level","r":false,"sh":"The scopes level.","t":"`$INTEGER`","key$":"level","index$":3},"scope":{"a":true,"h":"Scope","n":"scope","r":false,"sh":"| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…","t":"`$STRING`","key$":"scope","index$":4}},"name":"list_api_key_scopes_entry","op":{"list":{"input":"data","name":"list","points":[{"a":true,"co":{"id":"GET /api/v4/api-key-scopes","source":"openapi3","version":2},"g":{},"k":"http","m":"GET","o":"/api/v4/api-key-scopes","q":{},"r":{},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"api-key-scopes"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0}],"key$":"list"}},"relations":{"ancestors":[]},"key$":"list_api_key_scopes_entry","name__orig":"list_api_key_scopes_entry","Name":"ListApiKeyScopesEntry","name_":"list_api_key_scopes_entry","name-":"list-api-key-scopes-entry","NAME":"LIST_API_KEY_SCOPES_ENTRY","index$":13}, {"active":true,"entity":"list_api_key_scopes_entry","key$":"BasicListApiKeyScopesEntryFlow","kind":"basic","name":"BasicListApiKeyScopesEntryFlow","param":{},"step":[{"a":true,"d":{},"i":{},"m":{},"o":"list","s":[],"v":[{"apply":"ItemExists","def":{"ref":"list_api_key_scopes_entry_ref01"}}],"index$":0}]}, 'ListApiKeyScopesEntry', {"GET /api/v4/api-key-scopes":{"protocol":"http","parameters":[]}})
+      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{"category":{"a":true,"h":"Category","n":"category","r":false,"sh":"Scoped category","t":"`$STRING`","key$":"category","index$":0},"description":{"a":true,"h":"Description","n":"description","r":false,"sh":"A short description for the scope","t":"`$STRING`","key$":"description","index$":1},"enabled":{"a":true,"h":"Enabled","n":"enabled","r":false,"sh":"Indicates if the scope is enabled.","t":"`$BOOLEAN`","key$":"enabled","index$":2},"level":{"a":true,"h":"Level","n":"level","r":false,"sh":"The scopes level.","t":"`$INTEGER`","key$":"level","index$":3},"scope":{"a":true,"h":"Scope","n":"scope","r":false,"sh":"| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…","t":"`$STRING`","key$":"scope","index$":4}},"name":"list_api_key_scopes_entry","op":{"list":{"input":"data","name":"list","points":[{"a":true,"co":{"id":"GET /api/v4/api-key-scopes","source":"openapi3","version":2},"g":{},"k":"http","m":"GET","o":"/api/v4/api-key-scopes","q":{},"r":{},"rs":{"kind":"json","media":"application/json"},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"api-key-scopes"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0}],"key$":"list"}},"relations":{"ancestors":[]},"key$":"list_api_key_scopes_entry","name__orig":"list_api_key_scopes_entry","Name":"ListApiKeyScopesEntry","name_":"list_api_key_scopes_entry","name-":"list-api-key-scopes-entry","NAME":"LIST_API_KEY_SCOPES_ENTRY","index$":13}, {"active":true,"entity":"list_api_key_scopes_entry","key$":"BasicListApiKeyScopesEntryFlow","kind":"basic","name":"BasicListApiKeyScopesEntryFlow","param":{},"step":[{"a":true,"d":{},"i":{},"m":{},"o":"list","s":[],"v":[{"apply":"ItemExists","def":{"ref":"list_api_key_scopes_entry_ref01"}}],"index$":0}]}, 'ListApiKeyScopesEntry', {"GET /api/v4/api-key-scopes":{"protocol":"http","parameters":[]}}, { strict: LIVE_STRICT, t })
     }
     const client = setup.client
     const struct = setup.struct
@@ -64,6 +125,12 @@ describe('ListApiKeyScopesEntryEntity', async () => {
 })
 
 
+
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true
 
 function basicSetup(extra) {
   // TODO: fix test def options

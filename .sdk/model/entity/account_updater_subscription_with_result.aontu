@@ -5,6 +5,27 @@ main: kit: entity: account_updater_subscription_with_result: {
   alias: field: {}
 
   fields: {
+    account_updater_pan_updates: {
+      h: "Account Updater Pan Updates"
+      n: "account_updater_pan_updates"
+      r: false
+      sh: "Details about the subscription to create"
+      t: "`$ARRAY`"
+    }
+    account_updater_shieldconex_updates: {
+      h: "Account Updater Shieldconex Updates"
+      n: "account_updater_shieldconex_updates"
+      r: false
+      sh: "Details about the records to add to the existing subscription"
+      t: "`$ARRAY`"
+    }
+    account_updater_token_updates: {
+      h: "Account Updater Token Updates"
+      n: "account_updater_token_updates"
+      r: false
+      sh: "Details about the subscription to create"
+      t: "`$ARRAY`"
+    }
     createdAt: {
       fo: "date-time"
       h: "Created At"
@@ -83,6 +104,9 @@ main: kit: entity: account_updater_subscription_with_result: {
       name: "create"
       points: [
         {
+          bf: [
+            "account_updater_pan_updates"
+          ]
           co: {
             id: "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan"
             source: "openapi3"
@@ -102,7 +126,7 @@ main: kit: entity: account_updater_subscription_with_result: {
                 ex: "css_42ffe2fd59e74d719970f1c966430323"
                 k: "param"
                 n: "subscription_id"
-                or: "subscription_id"
+                or: "subscriptionId"
                 r: true
                 t: "`$STRING`"
               }
@@ -113,6 +137,7 @@ main: kit: entity: account_updater_subscription_with_result: {
           q: {
             exist: [
               "account_id"
+              "account_updater_pan_updates"
               "subscription_id"
             ]
           }
@@ -121,6 +146,10 @@ main: kit: entity: account_updater_subscription_with_result: {
               account: "account_id"
               subscriptionId: "subscription_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -149,82 +178,14 @@ main: kit: entity: account_updater_subscription_with_result: {
             }
           ]
           t: {
-            req: "`reqdata`"
+            req: "`reqdata.account_updater_pan_updates`"
             res: "`body`"
           }
         }
         {
-          co: {
-            id: "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
-            source: "openapi3"
-            version: 2
-          }
-          g: {
-            params: [
-              {
-                ex: 120615523104
-                k: "param"
-                n: "account_id"
-                or: "account"
-                r: true
-                t: "`$STRING`"
-              }
-              {
-                ex: "css_42ffe2fd59e74d719970f1c966430323"
-                k: "param"
-                n: "subscription_id"
-                or: "subscription_id"
-                r: true
-                t: "`$STRING`"
-              }
-            ]
-          }
-          m: "POST"
-          o: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
-          q: {
-            exist: [
-              "account_id"
-              "subscription_id"
-            ]
-          }
-          r: {
-            param: {
-              account: "account_id"
-              subscriptionId: "subscription_id"
-            }
-          }
-          s: [
-            {
-              lit: "api"
-            }
-            {
-              lit: "v4"
-            }
-            {
-              lit: "accounts"
-            }
-            {
-              var: "account_id"
-            }
-            {
-              lit: "account-updater"
-            }
-            {
-              lit: "subscriptions"
-            }
-            {
-              var: "subscription_id"
-            }
-            {
-              lit: "payconex"
-            }
+          bf: [
+            "account_updater_shieldconex_updates"
           ]
-          t: {
-            req: "`reqdata`"
-            res: "`body`"
-          }
-        }
-        {
           co: {
             id: "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
             source: "openapi3"
@@ -244,7 +205,7 @@ main: kit: entity: account_updater_subscription_with_result: {
                 ex: "css_42ffe2fd59e74d719970f1c966430323"
                 k: "param"
                 n: "subscription_id"
-                or: "subscription_id"
+                or: "subscriptionId"
                 r: true
                 t: "`$STRING`"
               }
@@ -255,6 +216,7 @@ main: kit: entity: account_updater_subscription_with_result: {
           q: {
             exist: [
               "account_id"
+              "account_updater_shieldconex_updates"
               "subscription_id"
             ]
           }
@@ -263,6 +225,10 @@ main: kit: entity: account_updater_subscription_with_result: {
               account: "account_id"
               subscriptionId: "subscription_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -291,7 +257,86 @@ main: kit: entity: account_updater_subscription_with_result: {
             }
           ]
           t: {
-            req: "`reqdata`"
+            req: "`reqdata.account_updater_shieldconex_updates`"
+            res: "`body`"
+          }
+        }
+        {
+          bf: [
+            "account_updater_token_updates"
+          ]
+          co: {
+            id: "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
+            source: "openapi3"
+            version: 2
+          }
+          g: {
+            params: [
+              {
+                ex: 120615523104
+                k: "param"
+                n: "account_id"
+                or: "account"
+                r: true
+                t: "`$STRING`"
+              }
+              {
+                ex: "css_42ffe2fd59e74d719970f1c966430323"
+                k: "param"
+                n: "subscription_id"
+                or: "subscriptionId"
+                r: true
+                t: "`$STRING`"
+              }
+            ]
+          }
+          m: "POST"
+          o: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
+          q: {
+            exist: [
+              "account_id"
+              "account_updater_token_updates"
+              "subscription_id"
+            ]
+          }
+          r: {
+            param: {
+              account: "account_id"
+              subscriptionId: "subscription_id"
+            }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "accounts"
+            }
+            {
+              var: "account_id"
+            }
+            {
+              lit: "account-updater"
+            }
+            {
+              lit: "subscriptions"
+            }
+            {
+              var: "subscription_id"
+            }
+            {
+              lit: "payconex"
+            }
+          ]
+          t: {
+            req: "`reqdata.account_updater_token_updates`"
             res: "`body`"
           }
         }
@@ -320,7 +365,7 @@ main: kit: entity: account_updater_subscription_with_result: {
                 ex: "css_42ffe2fd59e74d719970f1c966430323"
                 k: "param"
                 n: "subscription_id"
-                or: "subscription_id"
+                or: "subscriptionId"
                 r: true
                 t: "`$STRING`"
               }
@@ -339,6 +384,10 @@ main: kit: entity: account_updater_subscription_with_result: {
               account: "account_id"
               subscriptionId: "subscription_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -374,6 +423,12 @@ main: kit: entity: account_updater_subscription_with_result: {
       name: "update"
       points: [
         {
+          bf: [
+            "enabled"
+            "periodDate"
+            "periodId"
+            "responseFormat"
+          ]
           co: {
             id: "PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
             source: "openapi3"
@@ -393,7 +448,7 @@ main: kit: entity: account_updater_subscription_with_result: {
                 ex: "css_42ffe2fd59e74d719970f1c966430323"
                 k: "param"
                 n: "subscription_id"
-                or: "subscription_id"
+                or: "subscriptionId"
                 r: true
                 t: "`$STRING`"
               }
@@ -412,6 +467,10 @@ main: kit: entity: account_updater_subscription_with_result: {
               account: "account_id"
               subscriptionId: "subscription_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {

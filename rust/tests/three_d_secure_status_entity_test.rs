@@ -13,6 +13,12 @@ use bluefin_payconex_sdk::core::helpers::{getp, getpath, ja, jo, now_ms, setp, t
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
 use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntity, BluefinPayconexSDK, Value};
 
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT: bool = true;
+
 #[test]
 fn three_d_secure_status_entity_instance() {
     let testsdk = test_sdk(Value::Noval, Value::Noval);
@@ -21,30 +27,25 @@ fn three_d_secure_status_entity_instance() {
 }
 
 #[test]
-fn three_d_secure_status_entity_basic() {
-    let setup = three_d_secure_status_basic_setup(Value::Noval);
-    // Per-op sdk-test-control.json skip — the basic test exercises a flow
-    // with multiple ops; skipping any op skips the whole flow.
-    let mode = if setup.live { "live" } else { "unit" };
-    for op in ["load"] {
-        let (skip, reason) = is_control_skipped("entityOp", &format!("three_d_secure_status.{}", op), mode);
-        if skip {
-            let reason = if reason.is_empty() {
-                "skipped via sdk-test-control.json".to_string()
-            } else {
-                reason
-            };
-            eprintln!("skip: {}", reason);
-            return;
-        }
-    }
-    // The basic flow consumes synthetic IDs from the fixture. In live mode
-    // without an *_ENTID env override, those IDs hit the live API and 4xx.
-    if setup.synthetic_only {
-        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID JSON to run live");
+fn three_d_secure_status_entity_validate() {
+    if getp(&getp(&bluefin_payconex_sdk::make_config(), "feature"), "validate").is_noval() {
         return;
     }
-    let client = setup.client.clone();
+    let client = test_sdk(Value::Noval, jo(vec![(
+        "feature",
+        jo(vec![("validate", jo(vec![("active", Value::Bool(true))]))]),
+    )]));
+    let err = client
+        .three_d_secure_status(Value::Noval)
+        .load(jo(vec![("account_id", Value::Num(1.0)), ("resource_id", Value::str("x"))]), Value::Noval)
+        .err()
+        .expect("an invalid request should fail");
+    assert_eq!(err.code, "validate_failed");
+}
+
+#[test]
+fn three_d_secure_status_entity_basic() {
+    let setup = three_d_secure_status_basic_setup(Value::Noval);
 
     // Bootstrap entity data from existing test data (no create step in flow).
     let three_d_secure_status_ref01_data_raw = vs::items(&to_map(&getpath(&["existing", "three_d_secure_status"], &setup.data)));
@@ -53,18 +54,6 @@ fn three_d_secure_status_entity_basic() {
         &Value::Num(1.0),
         Value::Noval,
     ));
-    // LOAD
-    let three_d_secure_status_ref01_ent = client.three_d_secure_status(Value::Noval);
-    let three_d_secure_status_ref01_match_dt0 = Value::empty_map();
-    let three_d_secure_status_ref01_data_dt0_loaded = three_d_secure_status_ref01_ent
-        .load(three_d_secure_status_ref01_match_dt0.clone(), Value::Noval)
-        .expect("load failed");
-    // load resolves to the ENTITY; the record is reached through data().
-    assert!(
-        !three_d_secure_status_ref01_data_dt0_loaded.data(None).is_noval(),
-        "expected load result to carry data"
-    );
-
 }
 
 fn three_d_secure_status_basic_setup(extra: Value) -> EntityTestSetup {
@@ -86,7 +75,7 @@ fn three_d_secure_status_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("three_d_secure_status01"), Value::str("three_d_secure_status02"), Value::str("three_d_secure_status03"), Value::str("account01")]),
+        &ja(vec![Value::str("three_d_secure_status01"), Value::str("three_d_secure_status02"), Value::str("three_d_secure_status03")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![
@@ -108,9 +97,8 @@ fn three_d_secure_status_basic_setup(extra: Value) -> EntityTestSetup {
     )
     .unwrap_or_else(|_| Value::empty_map());
 
-    // Detect ENTID env override before env_override consumes it. When live
-    // mode is on without a real override, the basic test runs against
-    // synthetic IDs from the fixture and 4xx's.
+    // Whether *_ENTID supplied the idmap, read before env_override consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     let entid_env_raw = std::env::var("BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID").unwrap_or_default();
     let idmap_overridden =
         !entid_env_raw.trim().is_empty() && entid_env_raw.trim().starts_with('{');

@@ -109,6 +109,9 @@ defmodule BluefinPayconex.Types do
   AccountUpdaterSubscriptionWithResult entity data model.
 
   Members:
+    * `"account_updater_pan_updates"` — list() (optional)
+    * `"account_updater_shieldconex_updates"` — list() (optional)
+    * `"account_updater_token_updates"` — list() (optional)
     * `"createdAt"` — String.t() (optional)
     * `"enabled"` — boolean() (optional)
     * `"id"` — String.t() (optional)
@@ -136,6 +139,9 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"subscription_id"` — String.t() (required)
+    * `"account_updater_pan_updates"` — list() (optional)
+    * `"account_updater_shieldconex_updates"` — list() (optional)
+    * `"account_updater_token_updates"` — list() (optional)
     * `"createdAt"` — String.t() (optional)
     * `"enabled"` — boolean() (optional)
     * `"id"` — String.t() (optional)
@@ -154,6 +160,9 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"account_id"` — String.t() (required)
     * `"subscription_id"` — String.t() (required)
+    * `"account_updater_pan_updates"` — list() (optional)
+    * `"account_updater_shieldconex_updates"` — list() (optional)
+    * `"account_updater_token_updates"` — list() (optional)
     * `"createdAt"` — String.t() (optional)
     * `"enabled"` — boolean() (optional)
     * `"id"` — String.t() (optional)
@@ -608,15 +617,15 @@ defmodule BluefinPayconex.Types do
   Members:
     * `"browser"` — map() (required)
     * `"card"` — map() (required)
+    * `"challenge"` — map() (optional)
     * `"customer"` — map() (optional)
-    * `"form"` — any() (optional)
     * `"purchase"` — map() (required)
-    * `"responseCode"` — String.t() (optional)
-    * `"responseMessage"` — String.t() (optional)
+    * `"serverTransactionID"` — String.t() (optional)
     * `"shipping"` — map() (required)
+    * `"status"` — String.t() (optional)
     * `"threeDSecureChallengeIndicator"` — String.t() (optional)
+    * `"threeDSecureId"` — String.t() (optional)
     * `"trace"` — map() (optional)
-    * `"transactionID"` — String.t() (optional)
   """
   @type three_d_secure_auth :: %{optional(String.t()) => any()}
 
@@ -628,15 +637,15 @@ defmodule BluefinPayconex.Types do
     * `"resource_id"` — String.t() (required)
     * `"browser"` — map() (required)
     * `"card"` — map() (required)
+    * `"challenge"` — map() (optional)
     * `"customer"` — map() (optional)
-    * `"form"` — any() (optional)
     * `"purchase"` — map() (required)
-    * `"responseCode"` — String.t() (optional)
-    * `"responseMessage"` — String.t() (optional)
+    * `"serverTransactionID"` — String.t() (optional)
     * `"shipping"` — map() (required)
+    * `"status"` — String.t() (optional)
     * `"threeDSecureChallengeIndicator"` — String.t() (optional)
+    * `"threeDSecureId"` — String.t() (optional)
     * `"trace"` — map() (optional)
-    * `"transactionID"` — String.t() (optional)
   """
   @type three_d_secure_auth_create_data :: %{optional(String.t()) => any()}
 

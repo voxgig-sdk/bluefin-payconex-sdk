@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 
+using BluefinPayconexSdk.Feature;
 using Voxgig.Struct;
 using Xunit;
 
@@ -9,6 +10,12 @@ namespace BluefinPayconexSdk.Test;
 
 public class AccountUpdaterUpdateEntityTest
 {
+    // main.kit.test.live.strict is true (the default is true): a live
+    // request that fails, or a live test missing an input it needs,
+    // fails the test.
+    // An account with no record for a test to read skips it either way.
+    private const bool LIVE_STRICT = true;
+
     [Fact]
     public void Instance()
     {
@@ -33,11 +40,9 @@ public class AccountUpdaterUpdateEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
-        // The basic flow consumes synthetic IDs from the fixture. In live
-        // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID JSON to run live.
-        if (setup.SyntheticOnly)
+        if (setup.Live)
         {
+            TestRunner.LiveMiss(LIVE_STRICT, "Live entity test blocked: " + "the flow loads a account_updater_update record it has no list to find");
             return;
         }
         var client = setup.Client;
@@ -55,12 +60,28 @@ public class AccountUpdaterUpdateEntityTest
         {
             ["id"] = accountUpdaterUpdateRef01Data!["id"],
         };
+        accountUpdaterUpdateRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
         var accountUpdaterUpdateRef01DataDt0Loaded = accountUpdaterUpdateRef01Ent.Load(accountUpdaterUpdateRef01MatchDt0, null);
         var accountUpdaterUpdateRef01DataDt0LoadResult = Helpers.ToMapAny(accountUpdaterUpdateRef01DataDt0Loaded is IEntity le ? le.Data() : accountUpdaterUpdateRef01DataDt0Loaded);
         Assert.True(accountUpdaterUpdateRef01DataDt0LoadResult != null, "expected load result to be a map");
         Assert.True(StructRunner.DeepEqual(accountUpdaterUpdateRef01DataDt0LoadResult!["id"], accountUpdaterUpdateRef01Data["id"]),
             "expected load result id to match");
 
+    }
+
+    [Fact]
+    public void Validate()
+    {
+        if (!Fh.HasFeature("validate"))
+        {
+            Console.WriteLine("skip: feature not present in this SDK: validate");
+            return;
+        }
+        var client = BluefinPayconexSDK.TestSDK(null,
+            new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.AccountUpdaterUpdate().Load(
+            new Dictionary<string, object?> { ["account_id"] = 1, ["id"] = "x" }, null));
+        Assert.Equal("validate_failed", err.Code);
     }
 
     private static EntityTestSetup AccountUpdaterUpdateBasicSetup(
@@ -102,9 +123,8 @@ public class AccountUpdaterUpdateEntityTest
                 },
             });
 
-        // Detect ENTID env override before EnvOverride consumes it. When
-        // live mode is on without a real override, the basic test runs
-        // against synthetic IDs from the fixture and 4xx's.
+        // Whether *_ENTID supplied the idmap, read before EnvOverride consumes
+        // it: without it, the ids a live flow binds are the fixture's synthetic ones.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
             "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&

@@ -3,6 +3,7 @@ package voxgig.bluefinpayconexsdk.sdktest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -16,14 +17,24 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
+import voxgig.bluefinpayconexsdk.core.Config;
+import voxgig.bluefinpayconexsdk.core.Context;
 import voxgig.bluefinpayconexsdk.core.Helpers;
 import voxgig.bluefinpayconexsdk.core.SdkEntity;
+import voxgig.bluefinpayconexsdk.core.SdkError;
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK;
+import voxgig.bluefinpayconexsdk.feature.BaseFeature;
 import voxgig.bluefinpayconexsdk.utility.Json;
 import voxgig.bluefinpayconexsdk.utility.struct.Struct;
 
 @SuppressWarnings({"unchecked", "unused"})
 public class AccountUpdaterUpdateEntityTest {
+
+  // main.kit.test.live.strict is true (the default is true): a live
+  // request that fails, or a live test missing an input it needs,
+  // fails the test.
+  // An account with no record for a test to read skips it either way.
+  static final boolean LIVE_STRICT = true;
 
   @Test
   public void instance() {
@@ -44,10 +55,9 @@ public class AccountUpdaterUpdateEntityTest {
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
-    // The basic flow consumes synthetic IDs from the fixture. In live mode
-    // without an *_ENTID env override, those IDs hit the live API and 4xx.
-    Assumptions.assumeFalse(setup.syntheticOnly,
-        "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID JSON to run live");
+    if (setup.live) {
+      RunnerSupport.liveMiss(LIVE_STRICT, "Live entity test blocked: " + "the flow loads a account_updater_update record it has no list to find");
+    }
     BluefinPayconexSDK client = setup.client;
 
     // Bootstrap entity data from existing test data (no create step in flow).
@@ -60,12 +70,29 @@ public class AccountUpdaterUpdateEntityTest {
     SdkEntity accountUpdaterUpdateRef01Ent = client.accountUpdaterUpdate(null);
     Map<String, Object> accountUpdaterUpdateRef01MatchDt0 = new LinkedHashMap<>();
     accountUpdaterUpdateRef01MatchDt0.put("id", accountUpdaterUpdateRef01Data.get("id"));
+    accountUpdaterUpdateRef01MatchDt0.put("account_id", null != setup.idmap.get("account_id")
+        ? setup.idmap.get("account_id") : setup.idmap.get("account01"));
     Object accountUpdaterUpdateRef01DataDt0Loaded = accountUpdaterUpdateRef01Ent.load(accountUpdaterUpdateRef01MatchDt0, null);
     Map<String, Object> accountUpdaterUpdateRef01DataDt0LoadResult = Helpers.toMapAny(accountUpdaterUpdateRef01DataDt0Loaded instanceof SdkEntity ? ((SdkEntity) accountUpdaterUpdateRef01DataDt0Loaded).data() : accountUpdaterUpdateRef01DataDt0Loaded);
     assertNotNull(accountUpdaterUpdateRef01DataDt0LoadResult, "expected load result to be a map");
     assertEquals(accountUpdaterUpdateRef01Data.get("id"), accountUpdaterUpdateRef01DataDt0LoadResult.get("id"),
         "expected load result id to match");
 
+  }
+
+  static boolean hasFeature(String name) {
+    Map<String, Object> fm = Helpers.toMapAny(Config.makeConfig().get("feature"));
+    return fm != null && fm.get(name) != null;
+  }
+
+  @Test
+  public void validate() {
+    Assumptions.assumeTrue(hasFeature("validate"), "feature not present in this SDK: validate");
+    BluefinPayconexSDK client = BluefinPayconexSDK.testSDK(null,
+        Struct.jm("feature", Struct.jm("validate", Struct.jm("active", true))));
+    SdkError err = assertThrows(SdkError.class, () ->
+        client.accountUpdaterUpdate(null).load(Struct.jm("account_id", 1, "id", "x"), null));
+    assertEquals("validate_failed", err.code);
   }
 
   static RunnerSupport.EntityTestSetup accountUpdaterUpdateBasicSetup(Map<String, Object> extra) {
@@ -98,10 +125,8 @@ public class AccountUpdaterUpdateEntityTest {
         + "\"`$VAL`\": [\"`$FORMAT`\", \"upper\", \"`$COPY`\"]"
         + "}]}"));
 
-    // Detect ENTID env override before envOverride consumes it. When live
-    // mode is on without a real override, the basic test runs against
-    // synthetic IDs from the fixture and 4xx's. Surface this so the test
-    // can skip.
+    // Whether *_ENTID supplied the idmap, read before envOverride consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     String entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID");
     boolean idmapOverridden = entidEnvRaw != null
         && entidEnvRaw.trim().startsWith("{");

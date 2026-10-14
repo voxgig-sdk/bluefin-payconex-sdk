@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const sdk = @import("sdk");
+const fh = @import("fh.zig");
 const h = sdk.h;
 const Value = sdk.Value;
 
@@ -15,34 +16,31 @@ test "sdk_constructs_in_test_mode" {
     try std.testing.expect(std.mem.eql(u8, testsdk.mode, "test"));
 }
 
-test "account_updater_schedule_with_result_list_smoke" {
-    const fixture = h.jo(&.{.{ "account_updater_schedule_with_result", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.account_updater_schedule_with_result(vnull());
-    const res = e.list(vnull(), vnull());
-    try std.testing.expect(res == .ok);
+test "account_updater_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).account_updater(vnull()).remove(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "subscription_id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
 }
 
-test "account_updater_schedule_with_result_stream_smoke" {
-    // stream() runs the list op through the full pipeline and returns the
-    // result items. Seed two entities via test mode; with the streaming
-    // feature active it yields the feature's incremental items, else it falls
-    // back to the materialised items — either way every item is yielded.
-    const fixture = h.jo(&.{.{ "account_updater_schedule_with_result", h.jo(&.{
-        .{ "strm01", h.jo(&.{.{ "id", h.vstr("strm01") }}) },
-        .{ "strm02", h.jo(&.{.{ "id", h.vstr("strm02") }}) },
-    }) }});
-    const sdkopts = h.jo(&.{.{ "feature", h.jo(&.{.{ "streaming", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), sdkopts);
-    const e = testsdk.account_updater_schedule_with_result(vnull());
-    const items = e.stream("list", vnull(), vnull());
-    try std.testing.expect(items.len == 2);
+test "account_updater_schedule_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).account_updater_schedule(vnull()).create(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "periodId", h.vstr("x") }, .{ "tokens", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
+}
 
-    // Fallback: streaming inactive still yields both materialised items.
-    const plainsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const pe = plainsdk.account_updater_schedule_with_result(vnull());
-    const pitems = pe.stream("list", vnull(), vnull());
-    try std.testing.expect(pitems.len == 2);
+test "account_updater_schedule_with_result_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).account_updater_schedule_with_result(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "schedule_id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
 }
 
 test "account_updater_schedule_with_result_direct_smoke" {
@@ -75,26 +73,12 @@ test "account_updater_schedule_with_result_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "account_updater_subscription_with_result_load_smoke" {
-    const fixture = h.jo(&.{.{ "account_updater_subscription_with_result", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.account_updater_subscription_with_result(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("account_updater_subscription_with_result load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "account_updater_subscription_with_result_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).account_updater_subscription_with_result(vnull()).load(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "subscription_id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
 }
 
@@ -128,26 +112,12 @@ test "account_updater_subscription_with_result_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "account_updater_update_load_smoke" {
-    const fixture = h.jo(&.{.{ "account_updater_update", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.account_updater_update(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("account_updater_update load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "account_updater_update_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).account_updater_update(vnull()).load(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
 }
 
@@ -181,57 +151,13 @@ test "account_updater_update_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "api_key_load_smoke" {
-    const fixture = h.jo(&.{.{ "api_key", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.api_key(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("api_key load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "api_key_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).api_key(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
-}
-
-test "api_key_list_smoke" {
-    const fixture = h.jo(&.{.{ "api_key", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.api_key(vnull());
-    const res = e.list(vnull(), vnull());
-    try std.testing.expect(res == .ok);
-}
-
-test "api_key_stream_smoke" {
-    // stream() runs the list op through the full pipeline and returns the
-    // result items. Seed two entities via test mode; with the streaming
-    // feature active it yields the feature's incremental items, else it falls
-    // back to the materialised items — either way every item is yielded.
-    const fixture = h.jo(&.{.{ "api_key", h.jo(&.{
-        .{ "strm01", h.jo(&.{.{ "id", h.vstr("strm01") }}) },
-        .{ "strm02", h.jo(&.{.{ "id", h.vstr("strm02") }}) },
-    }) }});
-    const sdkopts = h.jo(&.{.{ "feature", h.jo(&.{.{ "streaming", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), sdkopts);
-    const e = testsdk.api_key(vnull());
-    const items = e.stream("list", vnull(), vnull());
-    try std.testing.expect(items.len == 2);
-
-    // Fallback: streaming inactive still yields both materialised items.
-    const plainsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const pe = plainsdk.api_key(vnull());
-    const pitems = pe.stream("list", vnull(), vnull());
-    try std.testing.expect(pitems.len == 2);
 }
 
 test "api_key_direct_smoke" {
@@ -264,34 +190,13 @@ test "api_key_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "apple_pay_merchant_detail_list_smoke" {
-    const fixture = h.jo(&.{.{ "apple_pay_merchant_detail", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.apple_pay_merchant_detail(vnull());
-    const res = e.list(vnull(), vnull());
-    try std.testing.expect(res == .ok);
-}
-
-test "apple_pay_merchant_detail_stream_smoke" {
-    // stream() runs the list op through the full pipeline and returns the
-    // result items. Seed two entities via test mode; with the streaming
-    // feature active it yields the feature's incremental items, else it falls
-    // back to the materialised items — either way every item is yielded.
-    const fixture = h.jo(&.{.{ "apple_pay_merchant_detail", h.jo(&.{
-        .{ "strm01", h.jo(&.{.{ "id", h.vstr("strm01") }}) },
-        .{ "strm02", h.jo(&.{.{ "id", h.vstr("strm02") }}) },
-    }) }});
-    const sdkopts = h.jo(&.{.{ "feature", h.jo(&.{.{ "streaming", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), sdkopts);
-    const e = testsdk.apple_pay_merchant_detail(vnull());
-    const items = e.stream("list", vnull(), vnull());
-    try std.testing.expect(items.len == 2);
-
-    // Fallback: streaming inactive still yields both materialised items.
-    const plainsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const pe = plainsdk.apple_pay_merchant_detail(vnull());
-    const pitems = pe.stream("list", vnull(), vnull());
-    try std.testing.expect(pitems.len == 2);
+test "apple_pay_merchant_detail_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).apple_pay_merchant_detail(vnull()).list(h.jo(&.{ .{ "account_id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
 }
 
 test "apple_pay_merchant_detail_direct_smoke" {
@@ -324,57 +229,22 @@ test "apple_pay_merchant_detail_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "dynamic_descriptor_load_smoke" {
-    const fixture = h.jo(&.{.{ "dynamic_descriptor", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.dynamic_descriptor(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("dynamic_descriptor load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "apple_pay_session_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).apple_pay_session(vnull()).create(h.jo(&.{ .{ "account_id", h.vstr("x") }, .{ "referrer", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
 }
 
-test "dynamic_descriptor_list_smoke" {
-    const fixture = h.jo(&.{.{ "dynamic_descriptor", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.dynamic_descriptor(vnull());
-    const res = e.list(vnull(), vnull());
-    try std.testing.expect(res == .ok);
-}
-
-test "dynamic_descriptor_stream_smoke" {
-    // stream() runs the list op through the full pipeline and returns the
-    // result items. Seed two entities via test mode; with the streaming
-    // feature active it yields the feature's incremental items, else it falls
-    // back to the materialised items — either way every item is yielded.
-    const fixture = h.jo(&.{.{ "dynamic_descriptor", h.jo(&.{
-        .{ "strm01", h.jo(&.{.{ "id", h.vstr("strm01") }}) },
-        .{ "strm02", h.jo(&.{.{ "id", h.vstr("strm02") }}) },
-    }) }});
-    const sdkopts = h.jo(&.{.{ "feature", h.jo(&.{.{ "streaming", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), sdkopts);
-    const e = testsdk.dynamic_descriptor(vnull());
-    const items = e.stream("list", vnull(), vnull());
-    try std.testing.expect(items.len == 2);
-
-    // Fallback: streaming inactive still yields both materialised items.
-    const plainsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const pe = plainsdk.dynamic_descriptor(vnull());
-    const pitems = pe.stream("list", vnull(), vnull());
-    try std.testing.expect(pitems.len == 2);
+test "dynamic_descriptor_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).dynamic_descriptor(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
 }
 
 test "dynamic_descriptor_direct_smoke" {
@@ -407,26 +277,21 @@ test "dynamic_descriptor_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "i_frame_instance_load_smoke" {
-    const fixture = h.jo(&.{.{ "i_frame_instance", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.i_frame_instance(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("i_frame_instance load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "i_frame_create_instance_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).i_frame_create_instance(vnull()).create(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "payment_iframe_id", h.vstr("x") }, .{ "label", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
+}
+
+test "i_frame_instance_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).i_frame_instance(vnull()).load(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "id", h.vstr("x") }, .{ "payment_iframe_id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
 }
 
@@ -460,57 +325,13 @@ test "i_frame_instance_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "iframe_load_smoke" {
-    const fixture = h.jo(&.{.{ "iframe", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.iframe(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("iframe load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "iframe_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).iframe(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
-}
-
-test "iframe_list_smoke" {
-    const fixture = h.jo(&.{.{ "iframe", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.iframe(vnull());
-    const res = e.list(vnull(), vnull());
-    try std.testing.expect(res == .ok);
-}
-
-test "iframe_stream_smoke" {
-    // stream() runs the list op through the full pipeline and returns the
-    // result items. Seed two entities via test mode; with the streaming
-    // feature active it yields the feature's incremental items, else it falls
-    // back to the materialised items — either way every item is yielded.
-    const fixture = h.jo(&.{.{ "iframe", h.jo(&.{
-        .{ "strm01", h.jo(&.{.{ "id", h.vstr("strm01") }}) },
-        .{ "strm02", h.jo(&.{.{ "id", h.vstr("strm02") }}) },
-    }) }});
-    const sdkopts = h.jo(&.{.{ "feature", h.jo(&.{.{ "streaming", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), sdkopts);
-    const e = testsdk.iframe(vnull());
-    const items = e.stream("list", vnull(), vnull());
-    try std.testing.expect(items.len == 2);
-
-    // Fallback: streaming inactive still yields both materialised items.
-    const plainsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const pe = plainsdk.iframe(vnull());
-    const pitems = pe.stream("list", vnull(), vnull());
-    try std.testing.expect(pitems.len == 2);
 }
 
 test "iframe_direct_smoke" {
@@ -543,6 +364,15 @@ test "iframe_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
+test "init_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).init(vnull()).create(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "shippingAddress", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
+}
+
 test "list_api_key_scopes_entry_list_smoke" {
     const fixture = h.jo(&.{.{ "list_api_key_scopes_entry", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
     const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
@@ -564,13 +394,52 @@ test "list_api_key_scopes_entry_stream_smoke" {
     const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), sdkopts);
     const e = testsdk.list_api_key_scopes_entry(vnull());
     const items = e.stream("list", vnull(), vnull());
-    try std.testing.expect(items.len == 2);
+    try std.testing.expect(items == .ok and items.ok.len == 2);
 
     // Fallback: streaming inactive still yields both materialised items.
     const plainsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
     const pe = plainsdk.list_api_key_scopes_entry(vnull());
     const pitems = pe.stream("list", vnull(), vnull());
-    try std.testing.expect(pitems.len == 2);
+    try std.testing.expect(pitems == .ok and pitems.ok.len == 2);
+}
+
+test "list_api_key_scopes_entry_stream_error" {
+    const offline = h.jo(&.{.{ "net", h.jo(&.{.{ "offline", h.vbool(true) }}) }});
+    switch (sdk.test_sdk(offline, vnull()).list_api_key_scopes_entry(vnull()).stream("list", vnull(), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.indexOf(u8, er.msg, "offline") != null),
+        .ok => try std.testing.expect(false),
+    }
+
+    const quiet = h.jo(&.{.{ "ctrl", h.jo(&.{.{ "throw", h.vbool(false) }}) }});
+    try std.testing.expect(sdk.test_sdk(offline, vnull()).list_api_key_scopes_entry(vnull()).stream("list", vnull(), quiet) == .ok);
+
+    if (fh.fh_has_feature("rbac")) {
+        const deny = h.jo(&.{.{ "feature", h.jo(&.{.{ "rbac", h.jo(&.{
+            .{ "active", h.vbool(true) },
+            .{ "deny", h.vbool(true) },
+        }) }}) }});
+        switch (sdk.test_sdk(vnull(), deny).list_api_key_scopes_entry(vnull()).stream("list", vnull(), vnull())) {
+            .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "rbac_denied")),
+            .ok => try std.testing.expect(false),
+        }
+    }
+}
+
+test "list_api_key_scopes_entry_stream_ctrl" {
+    const explain = h.omap();
+    const ctrl = h.jo(&.{.{ "explain", explain }});
+    _ = sdk.test_sdk(vnull(), vnull()).list_api_key_scopes_entry(vnull()).stream("list", vnull(), h.jo(&.{.{ "ctrl", ctrl }}));
+    try std.testing.expect(h.is_noval(h.getp(ctrl, "stream")));
+    try std.testing.expect(0 < explain.object.count());
+}
+
+test "list_api_key_scopes_entry_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).list_api_key_scopes_entry(vnull()).list(h.jo(&.{ .{ "category", h.vnum(1) } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
 }
 
 test "list_api_key_scopes_entry_direct_smoke" {
@@ -603,26 +472,39 @@ test "list_api_key_scopes_entry_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "three_d_secure_status_load_smoke" {
-    const fixture = h.jo(&.{.{ "three_d_secure_status", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.three_d_secure_status(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("three_d_secure_status load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "payment_iframe_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).payment_iframe(vnull()).remove(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
+}
+
+test "three_d_secure_auth_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).three_d_secure_auth(vnull()).create(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "resource_id", h.vstr("x") }, .{ "browser", h.vstr("x") }, .{ "card", h.vstr("x") }, .{ "purchase", h.vstr("x") }, .{ "shipping", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
+}
+
+test "three_d_secure_browser_init_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).three_d_secure_browser_init(vnull()).create(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "expiry", h.vstr("x") }, .{ "pan", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
+    }
+}
+
+test "three_d_secure_status_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).three_d_secure_status(vnull()).load(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "resource_id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
 }
 
@@ -656,26 +538,12 @@ test "three_d_secure_status_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "transaction_detail_load_smoke" {
-    const fixture = h.jo(&.{.{ "transaction_detail", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.transaction_detail(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("transaction_detail load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "transaction_detail_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).transaction_detail(vnull()).load(h.jo(&.{ .{ "account_id", h.vnum(1) }, .{ "transaction_id", h.vstr("x") } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
 }
 
@@ -709,57 +577,13 @@ test "transaction_detail_prepare_smoke" {
     try std.testing.expect(std.mem.eql(u8, h.get_str(fetchdef, "method") orelse "", "GET"));
 }
 
-test "webhook_load_smoke" {
-    const fixture = h.jo(&.{.{ "webhook", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.webhook(vnull());
-    const res = e.load(h.jo(&.{.{ "id", h.vstr("t01") }}), vnull());
-    switch (res) {
-        .ok => |ent| {
-            // EVERY operation resolves to the ENTITY, not the record: the
-            // payload of EntResult.ok is the entity pointer, and the record is
-            // reached through data(). Destructuring it as a Value was a
-            // compile error ("expected type 'struct.JsonValue', found
-            // '*entity.<name>.<Name>Entity'"), so no generated zig SDK with a
-            // loadable entity could build its own test suite.
-            const rec = ent.asEntity().data(null);
-            try std.testing.expect(std.mem.eql(u8, h.get_str(rec, "id") orelse "", "t01"));
-        },
-        .err => |er| {
-            std.debug.print("webhook load failed: {s}\n", .{er.msg});
-            try std.testing.expect(false);
-        },
+test "webhook_validate" {
+    if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
+    const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
+    switch (sdk.test_sdk(vnull(), opts).webhook(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+        .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
+        .ok => try std.testing.expect(false),
     }
-}
-
-test "webhook_list_smoke" {
-    const fixture = h.jo(&.{.{ "webhook", h.jo(&.{.{ "t01", h.jo(&.{.{ "id", h.vstr("t01") }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const e = testsdk.webhook(vnull());
-    const res = e.list(vnull(), vnull());
-    try std.testing.expect(res == .ok);
-}
-
-test "webhook_stream_smoke" {
-    // stream() runs the list op through the full pipeline and returns the
-    // result items. Seed two entities via test mode; with the streaming
-    // feature active it yields the feature's incremental items, else it falls
-    // back to the materialised items — either way every item is yielded.
-    const fixture = h.jo(&.{.{ "webhook", h.jo(&.{
-        .{ "strm01", h.jo(&.{.{ "id", h.vstr("strm01") }}) },
-        .{ "strm02", h.jo(&.{.{ "id", h.vstr("strm02") }}) },
-    }) }});
-    const sdkopts = h.jo(&.{.{ "feature", h.jo(&.{.{ "streaming", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    const testsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), sdkopts);
-    const e = testsdk.webhook(vnull());
-    const items = e.stream("list", vnull(), vnull());
-    try std.testing.expect(items.len == 2);
-
-    // Fallback: streaming inactive still yields both materialised items.
-    const plainsdk = sdk.test_sdk(h.jo(&.{.{ "entity", fixture }}), vnull());
-    const pe = plainsdk.webhook(vnull());
-    const pitems = pe.stream("list", vnull(), vnull());
-    try std.testing.expect(pitems.len == 2);
 }
 
 test "webhook_direct_smoke" {

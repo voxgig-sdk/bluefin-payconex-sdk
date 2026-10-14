@@ -11,10 +11,106 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
 {
   my $testsdk = BluefinPayconexSDK->test(undef, undef);
   my $ent = $testsdk->ListApiKeyScopesEntry(undef);
   ok(defined $ent, 'list_api_key_scopes_entry: create instance');
+}
+
+{
+  package BluefinPayconexEntityTestListApiKeyScopesEntryFailHook;
+  our @ISA = ('BluefinPayconexBaseFeature');
+
+  sub new {
+    my ($class) = @_;
+    my $self = BluefinPayconexBaseFeature::new($class);
+    $self->{name} = 'failhook';
+    $self->{unexpected} = 0;
+    return $self;
+  }
+
+  sub init { }
+  sub PreSpec { die "list_api_key_scopes_entry hook failed\n" }
+  sub PreUnexpected { $_[0]->{unexpected}++; return }
+}
+
+{
+  my $offline = { net => { offline => 1 } };
+  my $died = !eval {
+    my $next = BluefinPayconexSDK->test($offline, undef)->ListApiKeyScopesEntry(undef)->stream('list', undef, undef);
+    1 while defined $next->();
+    1;
+  };
+  like($died ? "$@" : '', qr/offline/, 'list_api_key_scopes_entry: a failed stream raises');
+
+  ok(eval {
+    my $next = BluefinPayconexSDK->test($offline, undef)->ListApiKeyScopesEntry(undef)
+      ->stream('list', undef, { ctrl => { throw => 0 } });
+    1 while defined $next->();
+    1;
+  }, 'list_api_key_scopes_entry: under throw false a failed stream ends');
+
+  if (BluefinPayconexConfig::shared_config()->{feature}{rbac}) {
+    my $denied = BluefinPayconexSDK->test(undef, { feature => { rbac => { active => 1, deny => 1 } } });
+    my $denyerr = eval {
+      my $next = $denied->ListApiKeyScopesEntry(undef)->stream('list', undef, undef);
+      1 while defined $next->();
+      undef;
+    } // $@;
+    is(ref $denyerr ? $denyerr->{code} : undef, 'rbac_denied',
+      'list_api_key_scopes_entry: a denied stream raises');
+  }
+}
+
+{
+  my $explain = {};
+  my $ctrl = { explain => $explain };
+  my $next = BluefinPayconexSDK->test(undef, undef)->ListApiKeyScopesEntry(undef)
+    ->stream('list', undef, { ctrl => $ctrl });
+  1 while defined $next->();
+  is_deeply([sort keys %$ctrl], ['explain'], 'list_api_key_scopes_entry: the stream leaves the caller ctrl');
+  ok($explain == $ctrl->{explain} && 0 < keys %$explain,
+    'list_api_key_scopes_entry: the caller explain record is filled');
+}
+
+{
+  my $hook = BluefinPayconexEntityTestListApiKeyScopesEntryFailHook->new;
+  my $client = BluefinPayconexSDK->new({ feature => { test => { active => 1 } }, extend => [$hook] });
+
+  my $err = eval { $client->ListApiKeyScopesEntry(undef)->list(undef, undef); undef } // $@;
+  like("$err", qr/hook failed/, 'list_api_key_scopes_entry: a dying hook fails the operation');
+  ok(0 < $hook->{unexpected}, 'list_api_key_scopes_entry: PreUnexpected fired');
+
+  my $fired = $hook->{unexpected};
+  my $out = eval { $client->ListApiKeyScopesEntry(undef)->list(undef, { throw => 0 }) };
+  ok(!$@ && !defined $out, 'list_api_key_scopes_entry: under throw false the call returns undef');
+  ok($fired < $hook->{unexpected}, 'list_api_key_scopes_entry: PreUnexpected fired under throw false');
+}
+
+{
+  my $seed = { entity => { 'list_api_key_scopes_entry' => { l1 => { id => 'l1' }, l2 => { id => 'l2' } } } };
+  my $items = BluefinPayconexSDK->test($seed, undef)->ListApiKeyScopesEntry(undef)->list(undef, undef);
+  # list resolves to one entity per record; data_get reads the record.
+  is(scalar(@$items), 2, 'list_api_key_scopes_entry: list answers each seeded record');
+  my $entities = grep {
+    Scalar::Util::blessed($_) && $_->can('data_get') && Voxgig::Struct::ismap($_->data_get)
+  } @$items;
+  is($entities, 2, 'list_api_key_scopes_entry: each listed item is an entity carrying its record');
+}
+
+SKIP: {
+  skip('feature not present in this SDK: validate', 1)
+    unless BluefinPayconexConfig::shared_config()->{feature}{validate};
+  my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
+  my $err = eval { $client->ListApiKeyScopesEntry(undef)->list({ 'category' => 1 }, undef); undef } // $@;
+  is(ref $err ? $err->{code} : undef, 'validate_failed',
+    'list_api_key_scopes_entry: an invalid request fails with validate_failed');
 }
 
 BASIC_FLOW: {
@@ -29,13 +125,6 @@ BASIC_FLOW: {
       pass('list_api_key_scopes_entry: basic flow skipped via sdk-test-control.json');
       last BASIC_FLOW;
     }
-  }
-  # The basic flow consumes synthetic IDs from the fixture. In live mode
-  # without an *_ENTID env override, those IDs hit the live API and 4xx.
-  if ($setup->{synthetic_only}) {
-    note('live entity test uses synthetic IDs from fixture - set BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID JSON to run live');
-    pass('list_api_key_scopes_entry: basic flow skipped (synthetic IDs only)');
-    last BASIC_FLOW;
   }
   my $client = $setup->{client};
   my %V;
@@ -85,10 +174,8 @@ sub list_api_key_scopes_entry_basic_setup {
     }
   );
 
-  # Detect ENTID env override before env_override consumes it. When live
-  # mode is on without a real override, the basic test runs against
-  # synthetic IDs from the fixture and 4xx's. Surface this so the test can
-  # skip.
+  # Whether *_ENTID supplied the idmap, read before env_override consumes
+  # it: without it, the ids a live flow binds are the fixture's synthetic ones.
   my $entid_env_raw = $ENV{'BLUEFIN_PAYCONEX_TEST_LIST_API_KEY_SCOPES_ENTRY_ENTID'};
   my $idmap_overridden = (defined $entid_env_raw && $entid_env_raw =~ /^\s*\{/) ? 1 : 0;
 

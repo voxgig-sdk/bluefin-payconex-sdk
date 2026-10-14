@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 
+using BluefinPayconexSdk.Feature;
 using Voxgig.Struct;
 using Xunit;
 
@@ -9,6 +10,12 @@ namespace BluefinPayconexSdk.Test;
 
 public class TransactionDetailEntityTest
 {
+    // main.kit.test.live.strict is true (the default is true): a live
+    // request that fails, or a live test missing an input it needs,
+    // fails the test.
+    // An account with no record for a test to read skips it either way.
+    private const bool LIVE_STRICT = true;
+
     [Fact]
     public void Instance()
     {
@@ -21,27 +28,6 @@ public class TransactionDetailEntityTest
     public void Basic()
     {
         var setup = TransactionDetailBasicSetup(null);
-        // Per-op sdk-test-control.json skip - basic test exercises a flow
-        // with multiple ops; skipping any op skips the whole flow.
-        var _mode = setup.Live ? "live" : "unit";
-        foreach (var _op in new[] { "update", "load" })
-        {
-            var (_shouldSkip, _) = TestRunner.IsControlSkipped(
-                "entityOp", "transaction_detail." + _op, _mode);
-            if (_shouldSkip)
-            {
-                return; // skipped via sdk-test-control.json
-            }
-        }
-        // The basic flow consumes synthetic IDs from the fixture. In live
-        // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live.
-        if (setup.SyntheticOnly)
-        {
-            return;
-        }
-        var client = setup.Client;
-
         // Bootstrap entity data from existing test data (no create step in flow).
         var transactionDetailRef01DataRaw = StructUtils.Items(
             Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.transaction_detail")));
@@ -49,37 +35,21 @@ public class TransactionDetailEntityTest
             ? Helpers.ToMapAny(transactionDetailRef01DataRaw[0][1])
             : null;
 
-        // UPDATE
-        var transactionDetailRef01Ent = client.TransactionDetail();
-        var transactionDetailRef01DataUp0Up = new Dictionary<string, object?>
+    }
+
+    [Fact]
+    public void Validate()
+    {
+        if (!Fh.HasFeature("validate"))
         {
-            ["id"] = transactionDetailRef01Data!["id"],
-            ["account_id"] = setup.Idmap["account_id"],
-        };
-
-        var transactionDetailRef01MarkdefUp0Name = "description";
-        var transactionDetailRef01MarkdefUp0Value = $"Mark01-transaction_detail_ref01_{setup.Now}";
-        transactionDetailRef01DataUp0Up[transactionDetailRef01MarkdefUp0Name] = transactionDetailRef01MarkdefUp0Value;
-
-        var transactionDetailRef01ResdataUp0Result = transactionDetailRef01Ent.Update(transactionDetailRef01DataUp0Up, null);
-        var transactionDetailRef01ResdataUp0 = Helpers.ToMapAny(transactionDetailRef01ResdataUp0Result is IEntity ue ? ue.Data() : transactionDetailRef01ResdataUp0Result);
-        Assert.True(transactionDetailRef01ResdataUp0 != null, "expected update result to be a map");
-        Assert.True(StructRunner.DeepEqual(transactionDetailRef01ResdataUp0!["id"], transactionDetailRef01DataUp0Up["id"]),
-            "expected update result id to match");
-        Assert.True(Equals(transactionDetailRef01ResdataUp0![transactionDetailRef01MarkdefUp0Name], transactionDetailRef01MarkdefUp0Value),
-            $"expected {transactionDetailRef01MarkdefUp0Name} to be updated, got {transactionDetailRef01ResdataUp0[transactionDetailRef01MarkdefUp0Name]}");
-
-        // LOAD
-        var transactionDetailRef01MatchDt0 = new Dictionary<string, object?>
-        {
-            ["id"] = transactionDetailRef01Data!["id"],
-        };
-        var transactionDetailRef01DataDt0Loaded = transactionDetailRef01Ent.Load(transactionDetailRef01MatchDt0, null);
-        var transactionDetailRef01DataDt0LoadResult = Helpers.ToMapAny(transactionDetailRef01DataDt0Loaded is IEntity le ? le.Data() : transactionDetailRef01DataDt0Loaded);
-        Assert.True(transactionDetailRef01DataDt0LoadResult != null, "expected load result to be a map");
-        Assert.True(StructRunner.DeepEqual(transactionDetailRef01DataDt0LoadResult!["id"], transactionDetailRef01Data["id"]),
-            "expected load result id to match");
-
+            Console.WriteLine("skip: feature not present in this SDK: validate");
+            return;
+        }
+        var client = BluefinPayconexSDK.TestSDK(null,
+            new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.TransactionDetail().Load(
+            new Dictionary<string, object?> { ["account_id"] = 1, ["transaction_id"] = "x" }, null));
+        Assert.Equal("validate_failed", err.Code);
     }
 
     private static EntityTestSetup TransactionDetailBasicSetup(
@@ -107,7 +77,7 @@ public class TransactionDetailEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "transaction_detail01", "transaction_detail02", "transaction_detail03", "account01" },
+            new List<object?> { "transaction_detail01", "transaction_detail02", "transaction_detail03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -121,9 +91,8 @@ public class TransactionDetailEntityTest
                 },
             });
 
-        // Detect ENTID env override before EnvOverride consumes it. When
-        // live mode is on without a real override, the basic test runs
-        // against synthetic IDs from the fixture and 4xx's.
+        // Whether *_ENTID supplied the idmap, read before EnvOverride consumes
+        // it: without it, the ids a live flow binds are the fixture's synthetic ones.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
             "BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&
@@ -140,12 +109,6 @@ public class TransactionDetailEntityTest
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
             ?? Helpers.ToMapAny(idmap)
             ?? new Dictionary<string, object?>();
-
-        // Add account_id alias for the update test.
-        if (StructUtils.GetProp(idmapResolved, "account_id") == null)
-        {
-            idmapResolved["account_id"] = StructUtils.GetProp(idmapResolved, "account01");
-        }
 
         if (Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE"))
         {

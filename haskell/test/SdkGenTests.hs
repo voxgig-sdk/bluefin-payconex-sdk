@@ -22,7 +22,7 @@ loadFixture entName = do
   -- plain lowercase of the CamelCase entName (createresult) misses the
   -- underscores for multi-word entities. Convert CamelCase -> snake_case.
   let lname = camelToSnake entName
-  raw <- readFile ("../.sdk/test/entity/" ++ lname ++ "/" ++ entName ++ "TestData.json")
+  raw <- readUtf8 ("../.sdk/test/entity/" ++ lname ++ "/" ++ entName ++ "TestData.json")
   jsonRead raw
   where
     toLowerCh ch = if ch >= 'A' && ch <= 'Z' then toEnum (fromEnum ch + 32) else ch
@@ -205,6 +205,10 @@ account_updater_schedule_with_resultBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_schedule_with_result sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
+    entmap <- getp existing "account_updater_schedule_with_result"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp em1 "account_id" =<< getp rec0 "account_id"
+    setp em1 "schedule_id" =<< getp rec0 "schedule_id"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
     -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
@@ -246,10 +250,11 @@ account_updater_schedule_with_resultDirectTest c = runTest c "account_updater_sc
 
 account_updater_schedule_with_resultStreamTest :: Counters -> IO ()
 account_updater_schedule_with_resultStreamTest c = do
-  let mkSeed = do
-        r1 <- jo [("id", VStr "S1"), ("name", VStr "a")]
-        r2 <- jo [("id", VStr "S2"), ("name", VStr "b")]
-        r3 <- jo [("id", VStr "S3"), ("name", VStr "c")]
+  let parentVals = [("account_id", VStr "P1"), ("schedule_id", VStr "P1")]
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
         recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
         jo [("account_updater_schedule_with_result", recs)]
       hasStreaming = do
@@ -261,14 +266,14 @@ account_updater_schedule_with_resultStreamTest c = do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_schedule_with_result sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     items <- eStream ent "list" em1 VNoval
     pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
   runTest c "account_updater_schedule_with_result.stream_signal" $ do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_schedule_with_result sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     n <- newIORef (0 :: Int)
     let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
     co <- jo [("signal", sig)]
@@ -281,7 +286,7 @@ account_updater_schedule_with_resultStreamTest c = do
       stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.account_updater_schedule_with_result sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       items <- eStream ent "list" em1 VNoval
       pure (length items == 3)
   runTest c "account_updater_schedule_with_result.stream_chunk" $ do
@@ -291,7 +296,7 @@ account_updater_schedule_with_resultStreamTest c = do
       stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.account_updater_schedule_with_result sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
@@ -315,6 +320,9 @@ account_updater_subscription_with_resultBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        setp m "subscription_id" =<< getp rec0 "subscription_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -341,12 +349,16 @@ account_updater_subscription_with_resultBasicTest c = do
     created <- eCreate ent d ctrl
     cd <- eDataGet created
     cid <- getp cd "id"
-    upd <- jo [("id", cid), ("createdAt", VStr "UpdatedMark")]
+    upd <- jo [("id", cid), ("account_updater_pan_updates", VStr "UpdatedMark")]
+    setp upd "account_id" =<< getp cd "account_id"
+    setp upd "subscription_id" =<< getp cd "subscription_id"
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
-    uv <- getp ud "createdAt"
-    pure (ismap ud && vstring uv == "UpdatedMark")
+    uv <- getp ud "account_updater_pan_updates"
+    um <- readIORef (eMatch updated)
+    umid <- getp um "id"
+    pure (ismap ud && vstring uv == "UpdatedMark" && vstring umid == vstring cid)
 
 account_updater_subscription_with_resultDirectTest :: Counters -> IO ()
 account_updater_subscription_with_resultDirectTest c = runTest c "account_updater_subscription_with_result.direct" $ do
@@ -387,6 +399,8 @@ account_updater_updateBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -426,6 +440,12 @@ api_keyBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
+    entmap <- getp existing "api_key"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp em1 "account_id" =<< getp rec0 "account_id"
+    setp em1 "limit" =<< getp rec0 "limit"
+    setp em1 "page" =<< getp rec0 "page"
+    setp em1 "query" =<< getp rec0 "query"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
     -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
@@ -440,6 +460,8 @@ api_keyBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -467,11 +489,14 @@ api_keyBasicTest c = do
     cd <- eDataGet created
     cid <- getp cd "id"
     upd <- jo [("id", cid), ("accounts", VStr "UpdatedMark")]
+    setp upd "account_id" =<< getp cd "account_id"
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
     uv <- getp ud "accounts"
-    pure (ismap ud && vstring uv == "UpdatedMark")
+    um <- readIORef (eMatch updated)
+    umid <- getp um "id"
+    pure (ismap ud && vstring uv == "UpdatedMark" && vstring umid == vstring cid)
   runTest c "api_key.remove" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
@@ -481,6 +506,7 @@ api_keyBasicTest c = do
     cd <- eDataGet created
     cid <- getp cd "id"
     rm <- jo [("id", cid)]; ctrl2 <- emptyMap
+    setp rm "account_id" =<< getp cd "account_id"
     -- `remove` resolves to the entity, marked. It KEEPS the data it held.
     removed <- eRemove ent rm ctrl2
     gone <- readIORef (eDeleted removed)
@@ -509,10 +535,11 @@ api_keyDirectTest c = runTest c "api_key.direct" $ do
 
 api_keyStreamTest :: Counters -> IO ()
 api_keyStreamTest c = do
-  let mkSeed = do
-        r1 <- jo [("id", VStr "S1"), ("name", VStr "a")]
-        r2 <- jo [("id", VStr "S2"), ("name", VStr "b")]
-        r3 <- jo [("id", VStr "S3"), ("name", VStr "c")]
+  let parentVals = [("account_id", VStr "P1"), ("limit", VStr "P1"), ("page", VStr "P1"), ("query", VStr "P1")]
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
         recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
         jo [("api_key", recs)]
       hasStreaming = do
@@ -524,14 +551,14 @@ api_keyStreamTest c = do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     items <- eStream ent "list" em1 VNoval
     pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
   runTest c "api_key.stream_signal" $ do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     n <- newIORef (0 :: Int)
     let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
     co <- jo [("signal", sig)]
@@ -544,7 +571,7 @@ api_keyStreamTest c = do
       stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.api_key sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       items <- eStream ent "list" em1 VNoval
       pure (length items == 3)
   runTest c "api_key.stream_chunk" $ do
@@ -554,7 +581,7 @@ api_keyStreamTest c = do
       stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.api_key sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
@@ -573,6 +600,9 @@ apple_pay_merchant_detailBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_merchant_detail sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
+    entmap <- getp existing "apple_pay_merchant_detail"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp em1 "account_id" =<< getp rec0 "account_id"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
     -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
@@ -614,10 +644,11 @@ apple_pay_merchant_detailDirectTest c = runTest c "apple_pay_merchant_detail.dir
 
 apple_pay_merchant_detailStreamTest :: Counters -> IO ()
 apple_pay_merchant_detailStreamTest c = do
-  let mkSeed = do
-        r1 <- jo [("id", VStr "S1"), ("name", VStr "a")]
-        r2 <- jo [("id", VStr "S2"), ("name", VStr "b")]
-        r3 <- jo [("id", VStr "S3"), ("name", VStr "c")]
+  let parentVals = [("account_id", VStr "P1")]
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
         recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
         jo [("apple_pay_merchant_detail", recs)]
       hasStreaming = do
@@ -629,14 +660,14 @@ apple_pay_merchant_detailStreamTest c = do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_merchant_detail sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     items <- eStream ent "list" em1 VNoval
     pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
   runTest c "apple_pay_merchant_detail.stream_signal" $ do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_merchant_detail sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     n <- newIORef (0 :: Int)
     let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
     co <- jo [("signal", sig)]
@@ -649,7 +680,7 @@ apple_pay_merchant_detailStreamTest c = do
       stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.apple_pay_merchant_detail sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       items <- eStream ent "list" em1 VNoval
       pure (length items == 3)
   runTest c "apple_pay_merchant_detail.stream_chunk" $ do
@@ -659,7 +690,7 @@ apple_pay_merchant_detailStreamTest c = do
       stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.apple_pay_merchant_detail sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
@@ -723,6 +754,12 @@ dynamic_descriptorBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
+    entmap <- getp existing "dynamic_descriptor"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp em1 "account_id" =<< getp rec0 "account_id"
+    setp em1 "limit" =<< getp rec0 "limit"
+    setp em1 "page" =<< getp rec0 "page"
+    setp em1 "query" =<< getp rec0 "query"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
     -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
@@ -737,6 +774,8 @@ dynamic_descriptorBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -764,11 +803,14 @@ dynamic_descriptorBasicTest c = do
     cd <- eDataGet created
     cid <- getp cd "id"
     upd <- jo [("id", cid), ("city", VStr "UpdatedMark")]
+    setp upd "account_id" =<< getp cd "account_id"
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
     uv <- getp ud "city"
-    pure (ismap ud && vstring uv == "UpdatedMark")
+    um <- readIORef (eMatch updated)
+    umid <- getp um "id"
+    pure (ismap ud && vstring uv == "UpdatedMark" && vstring umid == vstring cid)
   runTest c "dynamic_descriptor.remove" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
@@ -778,6 +820,7 @@ dynamic_descriptorBasicTest c = do
     cd <- eDataGet created
     cid <- getp cd "id"
     rm <- jo [("id", cid)]; ctrl2 <- emptyMap
+    setp rm "account_id" =<< getp cd "account_id"
     -- `remove` resolves to the entity, marked. It KEEPS the data it held.
     removed <- eRemove ent rm ctrl2
     gone <- readIORef (eDeleted removed)
@@ -806,10 +849,11 @@ dynamic_descriptorDirectTest c = runTest c "dynamic_descriptor.direct" $ do
 
 dynamic_descriptorStreamTest :: Counters -> IO ()
 dynamic_descriptorStreamTest c = do
-  let mkSeed = do
-        r1 <- jo [("id", VStr "S1"), ("name", VStr "a")]
-        r2 <- jo [("id", VStr "S2"), ("name", VStr "b")]
-        r3 <- jo [("id", VStr "S3"), ("name", VStr "c")]
+  let parentVals = [("account_id", VStr "P1"), ("limit", VStr "P1"), ("page", VStr "P1"), ("query", VStr "P1")]
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
         recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
         jo [("dynamic_descriptor", recs)]
       hasStreaming = do
@@ -821,14 +865,14 @@ dynamic_descriptorStreamTest c = do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     items <- eStream ent "list" em1 VNoval
     pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
   runTest c "dynamic_descriptor.stream_signal" $ do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     n <- newIORef (0 :: Int)
     let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
     co <- jo [("signal", sig)]
@@ -841,7 +885,7 @@ dynamic_descriptorStreamTest c = do
       stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.dynamic_descriptor sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       items <- eStream ent "list" em1 VNoval
       pure (length items == 3)
   runTest c "dynamic_descriptor.stream_chunk" $ do
@@ -851,7 +895,7 @@ dynamic_descriptorStreamTest c = do
       stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.dynamic_descriptor sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
@@ -920,6 +964,9 @@ i_frame_instanceBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        setp m "payment_iframe_id" =<< getp rec0 "payment_iframe_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -959,6 +1006,9 @@ iframeBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
+    entmap <- getp existing "iframe"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp em1 "account_id" =<< getp rec0 "account_id"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
     -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
@@ -973,6 +1023,9 @@ iframeBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        setp m "iframe_id" =<< getp rec0 "iframe_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -1000,11 +1053,15 @@ iframeBasicTest c = do
     cd <- eDataGet created
     cid <- getp cd "id"
     upd <- jo [("id", cid), ("achSettings", VStr "UpdatedMark")]
+    setp upd "account_id" =<< getp cd "account_id"
+    setp upd "iframe_id" =<< getp cd "iframe_id"
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
     uv <- getp ud "achSettings"
-    pure (ismap ud && vstring uv == "UpdatedMark")
+    um <- readIORef (eMatch updated)
+    umid <- getp um "id"
+    pure (ismap ud && vstring uv == "UpdatedMark" && vstring umid == vstring cid)
 
 iframeDirectTest :: Counters -> IO ()
 iframeDirectTest c = runTest c "iframe.direct" $ do
@@ -1027,10 +1084,11 @@ iframeDirectTest c = runTest c "iframe.direct" $ do
 
 iframeStreamTest :: Counters -> IO ()
 iframeStreamTest c = do
-  let mkSeed = do
-        r1 <- jo [("id", VStr "S1"), ("name", VStr "a")]
-        r2 <- jo [("id", VStr "S2"), ("name", VStr "b")]
-        r3 <- jo [("id", VStr "S3"), ("name", VStr "c")]
+  let parentVals = [("account_id", VStr "P1")]
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
         recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
         jo [("iframe", recs)]
       hasStreaming = do
@@ -1042,14 +1100,14 @@ iframeStreamTest c = do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     items <- eStream ent "list" em1 VNoval
     pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
   runTest c "iframe.stream_signal" $ do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     n <- newIORef (0 :: Int)
     let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
     co <- jo [("signal", sig)]
@@ -1062,7 +1120,7 @@ iframeStreamTest c = do
       stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.iframe sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       items <- eStream ent "list" em1 VNoval
       pure (length items == 3)
   runTest c "iframe.stream_chunk" $ do
@@ -1072,7 +1130,7 @@ iframeStreamTest c = do
       stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.iframe sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
@@ -1163,10 +1221,11 @@ list_api_key_scopes_entryDirectTest c = runTest c "list_api_key_scopes_entry.dir
 
 list_api_key_scopes_entryStreamTest :: Counters -> IO ()
 list_api_key_scopes_entryStreamTest c = do
-  let mkSeed = do
-        r1 <- jo [("id", VStr "S1"), ("name", VStr "a")]
-        r2 <- jo [("id", VStr "S2"), ("name", VStr "b")]
-        r3 <- jo [("id", VStr "S3"), ("name", VStr "c")]
+  let parentVals = []
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
         recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
         jo [("list_api_key_scopes_entry", recs)]
       hasStreaming = do
@@ -1178,14 +1237,14 @@ list_api_key_scopes_entryStreamTest c = do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.list_api_key_scopes_entry sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     items <- eStream ent "list" em1 VNoval
     pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
   runTest c "list_api_key_scopes_entry.stream_signal" $ do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.list_api_key_scopes_entry sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     n <- newIORef (0 :: Int)
     let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
     co <- jo [("signal", sig)]
@@ -1198,7 +1257,7 @@ list_api_key_scopes_entryStreamTest c = do
       stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.list_api_key_scopes_entry sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       items <- eStream ent "list" em1 VNoval
       pure (length items == 3)
   runTest c "list_api_key_scopes_entry.stream_chunk" $ do
@@ -1208,7 +1267,7 @@ list_api_key_scopes_entryStreamTest c = do
       stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.list_api_key_scopes_entry sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
@@ -1354,6 +1413,9 @@ three_d_secure_statusBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        setp m "resource_id" =<< getp rec0 "resource_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -1398,6 +1460,9 @@ transaction_detailBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        setp m "transaction_id" =<< getp rec0 "transaction_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -1437,6 +1502,9 @@ webhookBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
     em1 <- emptyMap; em2 <- emptyMap
+    entmap <- getp existing "webhook"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp em1 "account_id" =<< getp rec0 "account_id"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
     -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
@@ -1451,6 +1519,8 @@ webhookBasicTest c = do
       [] -> pure True
       (id0 : _) -> do
         m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
         loaded <- eLoad ent m ctrl
         ld <- eDataGet loaded
         lid <- getp ld "id"
@@ -1478,11 +1548,14 @@ webhookBasicTest c = do
     cd <- eDataGet created
     cid <- getp cd "id"
     upd <- jo [("id", cid), ("event", VStr "UpdatedMark")]
+    setp upd "account_id" =<< getp cd "account_id"
     ctrl2 <- emptyMap
     updated <- eUpdate ent upd ctrl2
     ud <- eDataGet updated
     uv <- getp ud "event"
-    pure (ismap ud && vstring uv == "UpdatedMark")
+    um <- readIORef (eMatch updated)
+    umid <- getp um "id"
+    pure (ismap ud && vstring uv == "UpdatedMark" && vstring umid == vstring cid)
   runTest c "webhook.remove" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
@@ -1492,6 +1565,7 @@ webhookBasicTest c = do
     cd <- eDataGet created
     cid <- getp cd "id"
     rm <- jo [("id", cid)]; ctrl2 <- emptyMap
+    setp rm "account_id" =<< getp cd "account_id"
     -- `remove` resolves to the entity, marked. It KEEPS the data it held.
     removed <- eRemove ent rm ctrl2
     gone <- readIORef (eDeleted removed)
@@ -1520,10 +1594,11 @@ webhookDirectTest c = runTest c "webhook.direct" $ do
 
 webhookStreamTest :: Counters -> IO ()
 webhookStreamTest c = do
-  let mkSeed = do
-        r1 <- jo [("id", VStr "S1"), ("name", VStr "a")]
-        r2 <- jo [("id", VStr "S2"), ("name", VStr "b")]
-        r3 <- jo [("id", VStr "S3"), ("name", VStr "c")]
+  let parentVals = [("account_id", VStr "P1")]
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
         recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
         jo [("webhook", recs)]
       hasStreaming = do
@@ -1535,14 +1610,14 @@ webhookStreamTest c = do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     items <- eStream ent "list" em1 VNoval
     pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
   runTest c "webhook.stream_signal" $ do
     seed <- mkSeed; opts <- jo [("entity", seed)]
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
-    em1 <- emptyMap
+    em1 <- jo parentVals
     n <- newIORef (0 :: Int)
     let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
     co <- jo [("signal", sig)]
@@ -1555,7 +1630,7 @@ webhookStreamTest c = do
       stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.webhook sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       items <- eStream ent "list" em1 VNoval
       pure (length items == 3)
   runTest c "webhook.stream_chunk" $ do
@@ -1565,6 +1640,6 @@ webhookStreamTest c = do
       stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
       sdk <- C.testSdk opts sopts
       ent <- C.webhook sdk VNoval
-      em1 <- emptyMap
+      em1 <- jo parentVals
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)

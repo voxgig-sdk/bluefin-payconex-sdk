@@ -30,13 +30,13 @@ object BluefinPayconexTypes {
 
   final case class AccountUpdaterScheduleWithResultCreateData(account_id: String, cards: java.util.List[Object], createdAt: String, enabled: java.lang.Boolean, expiry: String, id: String, mostRecentUpdate: java.util.Map[String, Object], periodDate: String, periodId: String, responseFormat: String, token: String, tokens: java.util.List[Object], updatedAt: String)
 
-  final case class AccountUpdaterSubscriptionWithResult(createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
+  final case class AccountUpdaterSubscriptionWithResult(account_updater_pan_updates: java.util.List[Object], account_updater_shieldconex_updates: java.util.List[Object], account_updater_token_updates: java.util.List[Object], createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
 
   final case class AccountUpdaterSubscriptionWithResultLoadMatch(account_id: String, subscription_id: String)
 
-  final case class AccountUpdaterSubscriptionWithResultCreateData(account_id: String, subscription_id: String, createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
+  final case class AccountUpdaterSubscriptionWithResultCreateData(account_id: String, subscription_id: String, account_updater_pan_updates: java.util.List[Object], account_updater_shieldconex_updates: java.util.List[Object], account_updater_token_updates: java.util.List[Object], createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
 
-  final case class AccountUpdaterSubscriptionWithResultUpdateData(account_id: String, subscription_id: String, createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
+  final case class AccountUpdaterSubscriptionWithResultUpdateData(account_id: String, subscription_id: String, account_updater_pan_updates: java.util.List[Object], account_updater_shieldconex_updates: java.util.List[Object], account_updater_token_updates: java.util.List[Object], createdAt: String, enabled: java.lang.Boolean, id: String, periodDate: String, periodId: String, records: java.util.List[Object], responseFormat: String, templateRef: String, updatedAt: String)
 
   final case class AccountUpdaterUpdate(accountUpdaterScheduleRecordId: String, format: String, id: String, newExpiry: String, newToken: String, oldExpiry: String, oldToken: String, recurringSchedules: java.util.List[Object], status: String, updateId: String, updatedAt: String)
 
@@ -106,9 +106,9 @@ object BluefinPayconexTypes {
 
   final case class PaymentIframeRemoveMatch(account_id: String, id: String)
 
-  final case class ThreeDSecureAuth(browser: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], form: Object, purchase: java.util.Map[String, Object], responseCode: String, responseMessage: String, shipping: java.util.Map[String, Object], threeDSecureChallengeIndicator: String, trace: java.util.Map[String, Object], transactionID: String)
+  final case class ThreeDSecureAuth(browser: java.util.Map[String, Object], card: java.util.Map[String, Object], challenge: java.util.Map[String, Object], customer: java.util.Map[String, Object], purchase: java.util.Map[String, Object], serverTransactionID: String, shipping: java.util.Map[String, Object], status: String, threeDSecureChallengeIndicator: String, threeDSecureId: String, trace: java.util.Map[String, Object])
 
-  final case class ThreeDSecureAuthCreateData(account_id: String, resource_id: String, browser: java.util.Map[String, Object], card: java.util.Map[String, Object], customer: java.util.Map[String, Object], form: Object, purchase: java.util.Map[String, Object], responseCode: String, responseMessage: String, shipping: java.util.Map[String, Object], threeDSecureChallengeIndicator: String, trace: java.util.Map[String, Object], transactionID: String)
+  final case class ThreeDSecureAuthCreateData(account_id: String, resource_id: String, browser: java.util.Map[String, Object], card: java.util.Map[String, Object], challenge: java.util.Map[String, Object], customer: java.util.Map[String, Object], purchase: java.util.Map[String, Object], serverTransactionID: String, shipping: java.util.Map[String, Object], status: String, threeDSecureChallengeIndicator: String, threeDSecureId: String, trace: java.util.Map[String, Object])
 
   final case class ThreeDSecureBrowserInit(acsResultUrl: String, acsUrl: String, cvv: String, expiry: String, pan: String, paymentDetailsReference: String, serverTransactionID: String, status: String, threeDSecureData: String, threeDSecureId: String)
 

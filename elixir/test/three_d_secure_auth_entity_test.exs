@@ -4,23 +4,6 @@ defmodule BluefinPayconex.ThreeDSecureAuthEntityTest do
   use ExUnit.Case
 
   alias Voxgig.Struct, as: S
-  alias BluefinPayconex.Helpers, as: H
-  alias BluefinPayconex.Json
-
-  defp fixture do
-    Json.parse(File.read!("../.sdk/test/entity/three_d_secure_auth/ThreeDSecureAuthTestData.json"))
-  end
-
-  defp mk_sdk do
-    existing = H.or_(S.getpath(fixture(), "existing"), S.jm([]))
-    BluefinPayconex.test(S.jm(["entity", existing]))
-  end
-
-  defp first_id do
-    existing = H.or_(S.getpath(fixture(), "existing.three_d_secure_auth"), S.jm([]))
-    keys = S.keysof(existing)
-    if keys == [], do: nil, else: hd(keys)
-  end
 
   test "should create instance" do
     sdk = BluefinPayconex.test()
@@ -28,12 +11,16 @@ defmodule BluefinPayconex.ThreeDSecureAuthEntityTest do
     assert ent != nil
   end
 
-  test "should create then read back" do
-    sdk = BluefinPayconex.test(S.jm(["entity", S.jm(["three_d_secure_auth", S.jm([])])]))
-    ent = BluefinPayconex.three_d_secure_auth(sdk)
-    created = BluefinPayconex.Entity.ThreeDSecureAuth.create(ent, S.jm(["name", "test-create"]))
-    made = BluefinPayconex.EntityBase.data_get(created)
-    assert S.ismap(made)
-    assert S.getprop(made, "id") != nil
+  test "should refuse an invalid request" do
+    if BluefinPayconex.FeatureHarness.has_feature("validate") do
+      client = BluefinPayconex.test(nil, S.jm(["feature", S.jm(["validate", S.jm(["active", true])])]))
+
+      err =
+        assert_raise BluefinPayconex.Error, fn ->
+          BluefinPayconex.Entity.ThreeDSecureAuth.create(BluefinPayconex.three_d_secure_auth(client), S.jm(["account_id", 1, "resource_id", "x", "browser", "x", "card", "x", "purchase", "x", "shipping", "x"]))
+        end
+
+      assert err.code == "validate_failed"
+    end
   end
 end

@@ -40,8 +40,9 @@ loading a specific record.
 
 ```haskell
 import System.Environment (lookupEnv)
+import Data.IORef (readIORef)
 import qualified SdkClient as Sdk
-import VoxgigStruct (Value (..), emptyMap)
+import VoxgigStruct (Value (..), emptyMap, stringify)
 import SdkHelpers (jo)
 
 main :: IO ()
@@ -51,9 +52,9 @@ main = do
   sdk <- Sdk.newSdk opts
 ```
 
-Entity operations raise on error (via `Control.Exception.throwIO`) and
-return the bare result `Value`. Wrap a call in `Control.Exception.try`
-to recover from failures.
+Entity operations return the entity, whose record `eDataGet` reads, and
+raise on error (via `Control.Exception.throwIO`). Wrap a call in
+`Control.Exception.try` to recover from failures.
 
 ### 3. Load an iframeinstance
 
@@ -66,7 +67,7 @@ record.
   m <- jo [("account_id", VStr "example_account_id"), ("payment_iframe_id", VStr "example_payment_iframe_id"), ("id", VStr "example_id")]
   ctrl2 <- emptyMap
   i_frame_instance <- Sdk.eLoad i_frame_instanceEnt m ctrl2
-  print =<< Sdk.eDataGet i_frame_instance
+  putStrLn =<< stringify =<< Sdk.eDataGet i_frame_instance
 ```
 
 ### 4. Create, update, and remove
@@ -75,7 +76,7 @@ record.
   removeEnt <- Sdk.account_updater sdk VNoval
   rm <- jo [("account_id", VStr "example_account_id"), ("subscription_id", VStr "example_subscription_id")]
   rctrl <- emptyMap
-  -- Resolves to the entity, marked deleted; it keeps the data it held.
+  -- Resolves to the entity, marked as deleted; it keeps the data it held.
   removed <- Sdk.eRemove removeEnt rm rctrl
   print =<< readIORef (Sdk.eDeleted removed)
 ```
@@ -88,14 +89,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -104,8 +106,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -120,7 +122,7 @@ raises and returns a result `Value` you branch on via its `ok` field:
 ```haskell
 import qualified SdkClient as Sdk
 import qualified SdkFeatures as F
-import VoxgigStruct (Value (..))
+import VoxgigStruct (Value (..), stringify)
 import SdkHelpers (jo, getp)
 
 main :: IO ()
@@ -134,13 +136,15 @@ main = do
     VBool True -> do
       status <- getp result "status"   -- e.g. VNum 200
       body <- getp result "data"       -- the response body
-      print (status, body)
+      putStrLn =<< stringify status
+      putStrLn =<< stringify body
     _ -> do
       -- A non-2xx response carries status + data (the error body); a
       -- transport-level failure carries err instead.
       status <- getp result "status"
       err <- getp result "err"
-      print (status, err)
+      putStrLn =<< stringify status
+      putStrLn =<< stringify err
 ```
 
 ### Prepare a request without sending it
@@ -148,7 +152,7 @@ main = do
 ```haskell
 import qualified SdkClient as Sdk
 import qualified SdkFeatures as F
-import VoxgigStruct (Value (..))
+import VoxgigStruct (Value (..), stringify)
 import SdkHelpers (jo, getp)
 
 main :: IO ()
@@ -160,7 +164,8 @@ main = do
   fetchdef <- F.prepare sdk args
   url <- getp fetchdef "url"
   method <- getp fetchdef "method"
-  print (url, method)
+  putStrLn =<< stringify url
+  putStrLn =<< stringify method
 ```
 
 ### Use test mode
@@ -170,7 +175,7 @@ Create a mock client for unit testing — no server required:
 ```haskell
 import qualified SdkClient as Sdk
 import qualified SdkFeatures as F
-import VoxgigStruct (Value (..), emptyMap)
+import VoxgigStruct (Value (..), emptyMap, stringify)
 import SdkHelpers (jo)
 
 main :: IO ()
@@ -179,9 +184,10 @@ main = do
   ent <- Sdk.three_d_secure_status sdk VNoval
   arg <- emptyMap
   ctrl <- emptyMap
-  -- Entity ops return the bare record and raise on error.
+  -- Entity ops return the entity and raise on error;
+  -- eDataGet reads its mock record.
   three_d_secure_status <- Sdk.eLoad ent arg ctrl
-  print three_d_secure_status
+  putStrLn =<< stringify =<< Sdk.eDataGet three_d_secure_status
 ```
 
 ### Use a custom fetch function
@@ -297,7 +303,7 @@ All entities share the same record interface (fields of the `Entity` type).
 | `eList` | `Value -> Value -> IO [Entity]` | List entities matching the criteria. Resolves to one entity per record. Raises on error. |
 | `eCreate` | `Value -> Value -> IO Entity` | Create a new entity. Resolves to the entity. Raises on error. |
 | `eUpdate` | `Value -> Value -> IO Entity` | Update an existing entity. Resolves to the entity. Raises on error. |
-| `eRemove` | `Value -> Value -> IO Entity` | Remove an entity. Resolves to the entity, marked deleted. Raises on error. |
+| `eRemove` | `Value -> Value -> IO Entity` | Remove an entity. Resolves to the entity, marked as deleted. Raises on error. |
 | `eDataGet` | `IO Value` | Get entity data. |
 | `eDataSet` | `Value -> IO ()` | Set entity data. |
 | `eStream` | `String -> Value -> Value -> IO [Value]` | Run an op as a lazy stream of items. |
@@ -309,7 +315,7 @@ All entities share the same record interface (fields of the `Entity` type).
 Entity operations resolve to the ENTITY, not the raw record — `eList` to
 one entity per record — and raise on error. The record is reached through
 `eDataGet`, which returns the entity's data container. `eRemove` resolves to
-the entity marked deleted (`eDeleted`); it keeps the data it held. Wrap calls
+the entity marked as deleted (`eDeleted`); it keeps the data it held. Wrap calls
 in `Control.Exception.try` to handle failures.
 
 The `direct` escape hatch never raises — it returns a result `Value`
@@ -375,6 +381,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -568,15 +577,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -664,7 +673,7 @@ Create an instance: `account_updater <- Sdk.account_updater sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 
 
 ### AccountUpdaterSchedule
@@ -779,6 +788,9 @@ Create an instance: `account_updater_subscription_with_result <- Sdk.account_upd
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `[Value]` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `[Value]` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `[Value]` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `Bool` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -863,7 +875,7 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
 | `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 | `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
@@ -1014,7 +1026,7 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
 | `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 | `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
@@ -1271,7 +1283,7 @@ Create an instance: `payment_iframe <- Sdk.payment_iframe sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 
 #### Fields
 
@@ -1296,15 +1308,15 @@ Create an instance: `three_d_secure_auth <- Sdk.three_d_secure_auth sdk VNoval`
 | --- | --- | --- |
 | `browser` | `Value` |  |
 | `card` | `Value` |  |
+| `challenge` | `Value` |  |
 | `customer` | `Value` |  |
-| `form` | `Value` |  |
 | `purchase` | `Value` |  |
-| `responseCode` | `String` | Response code |
-| `responseMessage` | `String` | Response Message |
+| `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `Value` |  |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 | `trace` | `Value` |  |
-| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1450,7 +1462,7 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
 | `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 | `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields

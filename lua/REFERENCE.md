@@ -167,7 +167,7 @@ local account_updater = client:AccountUpdater(nil)
 
 #### `remove(reqmatch, ctrl) -> any, err`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:AccountUpdater():remove({ account_id = "account_id", subscription_id = "subscription_id" })
@@ -223,7 +223,7 @@ local account_updater_schedule = client:AccountUpdaterSchedule(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:AccountUpdaterSchedule():create({
@@ -309,7 +309,7 @@ local account_updater_schedule_with_result = client:AccountUpdaterScheduleWithRe
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:AccountUpdaterScheduleWithResult():create({
@@ -327,10 +327,10 @@ local result, err = client:AccountUpdaterScheduleWithResult():create({
 
 #### `list(reqmatch, ctrl) -> any, err`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
-local results, err = client:AccountUpdaterScheduleWithResult():list()
+local results, err = client:AccountUpdaterScheduleWithResult():list({ account_id = "example", schedule_id = "example" })
 ```
 
 ### Common Methods
@@ -373,6 +373,9 @@ local account_updater_subscription_with_result = client:AccountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `table` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `table` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `table` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `boolean` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -387,7 +390,7 @@ local account_updater_subscription_with_result = client:AccountUpdaterSubscripti
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:AccountUpdaterSubscriptionWithResult():create({
@@ -398,7 +401,7 @@ local result, err = client:AccountUpdaterSubscriptionWithResult():create({
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:AccountUpdaterSubscriptionWithResult():load({ account_id = "account_id", subscription_id = "subscription_id" })
@@ -406,7 +409,7 @@ local result, err = client:AccountUpdaterSubscriptionWithResult():load({ account
 
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:AccountUpdaterSubscriptionWithResult():update({
@@ -472,7 +475,7 @@ local account_updater_update = client:AccountUpdaterUpdate(nil)
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:AccountUpdaterUpdate():load({ id = "account_updater_update_id", account_id = "account_id" })
@@ -546,7 +549,7 @@ local api_key = client:ApiKey(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ApiKey():create({
@@ -556,15 +559,15 @@ local result, err = client:ApiKey():create({
 
 #### `list(reqmatch, ctrl) -> any, err`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
-local results, err = client:ApiKey():list()
+local results, err = client:ApiKey():list({ account_id = "example" })
 ```
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ApiKey():load({ id = "api_key_id", account_id = "account_id" })
@@ -572,7 +575,7 @@ local result, err = client:ApiKey():load({ id = "api_key_id", account_id = "acco
 
 #### `remove(reqmatch, ctrl) -> any, err`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ApiKey():remove({ id = "api_key_id", account_id = "account_id" })
@@ -580,7 +583,7 @@ local result, err = client:ApiKey():remove({ id = "api_key_id", account_id = "ac
 
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ApiKey():update({
@@ -648,7 +651,7 @@ local apple_pay_merchant_detail = client:ApplePayMerchantDetail(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ApplePayMerchantDetail():create({
@@ -661,10 +664,10 @@ local result, err = client:ApplePayMerchantDetail():create({
 
 #### `list(reqmatch, ctrl) -> any, err`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
-local results, err = client:ApplePayMerchantDetail():list()
+local results, err = client:ApplePayMerchantDetail():list({ account_id = 1 })
 ```
 
 ### Common Methods
@@ -724,7 +727,7 @@ local apple_pay_session = client:ApplePaySession(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ApplePaySession():create({
@@ -779,11 +782,21 @@ local dynamic_descriptor = client:DynamicDescriptor(nil)
 | `name` | `string` | No | Name of the dynamic descriptor |
 | `state` | `string` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:DynamicDescriptor():create({
@@ -793,15 +806,15 @@ local result, err = client:DynamicDescriptor():create({
 
 #### `list(reqmatch, ctrl) -> any, err`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
-local results, err = client:DynamicDescriptor():list()
+local results, err = client:DynamicDescriptor():list({ account_id = "example" })
 ```
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:DynamicDescriptor():load({ id = "dynamic_descriptor_id", account_id = "account_id" })
@@ -809,7 +822,7 @@ local result, err = client:DynamicDescriptor():load({ id = "dynamic_descriptor_i
 
 #### `remove(reqmatch, ctrl) -> any, err`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:DynamicDescriptor():remove({ id = "dynamic_descriptor_id", account_id = "account_id" })
@@ -817,7 +830,7 @@ local result, err = client:DynamicDescriptor():remove({ id = "dynamic_descriptor
 
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:DynamicDescriptor():update({
@@ -881,7 +894,7 @@ local i_frame_create_instance = client:IFrameCreateInstance(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:IFrameCreateInstance():create({
@@ -937,7 +950,7 @@ local i_frame_instance = client:IFrameInstance(nil)
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:IFrameInstance():load({ id = "i_frame_instance_id", account_id = "account_id", payment_iframe_id = "payment_iframe_id" })
@@ -1013,7 +1026,7 @@ local iframe = client:Iframe(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Iframe():create({
@@ -1026,15 +1039,15 @@ local result, err = client:Iframe():create({
 
 #### `list(reqmatch, ctrl) -> any, err`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
-local results, err = client:Iframe():list()
+local results, err = client:Iframe():list({ account_id = "example" })
 ```
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Iframe():load({ account_id = "account_id", iframe_id = "iframe_id" })
@@ -1042,7 +1055,7 @@ local result, err = client:Iframe():load({ account_id = "account_id", iframe_id 
 
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Iframe():update({
@@ -1104,7 +1117,7 @@ local init = client:Init(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Init():create({
@@ -1163,7 +1176,7 @@ local list_api_key_scopes_entry = client:ListApiKeyScopesEntry(nil)
 
 #### `list(reqmatch, ctrl) -> any, err`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
 local results, err = client:ListApiKeyScopesEntry():list()
@@ -1215,10 +1228,10 @@ local payment_iframe = client:PaymentIframe(nil)
 
 #### `remove(reqmatch, ctrl) -> any, err`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:PaymentIframe():remove({ account_id = "account_id", id = "id" })
+local result, err = client:PaymentIframe():remove({ id = "payment_iframe_id", account_id = "account_id" })
 ```
 
 ### Common Methods
@@ -1263,21 +1276,21 @@ local three_d_secure_auth = client:ThreeDSecureAuth(nil)
 | --- | --- | --- | --- |
 | `browser` | `table` | Yes |  |
 | `card` | `table` | Yes |  |
+| `challenge` | `table` | No |  |
 | `customer` | `table` | No |  |
-| `form` | `any` | No |  |
 | `purchase` | `table` | Yes |  |
-| `responseCode` | `string` | No | Response code |
-| `responseMessage` | `string` | No | Response Message |
+| `serverTransactionID` | `string` | No | server transaction id |
 | `shipping` | `table` | Yes |  |
+| `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 | `trace` | `table` | No |  |
-| `transactionID` | `string` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ThreeDSecureAuth():create({
@@ -1345,7 +1358,7 @@ local three_d_secure_browser_init = client:ThreeDSecureBrowserInit(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ThreeDSecureBrowserInit():create({
@@ -1406,7 +1419,7 @@ local three_d_secure_status = client:ThreeDSecureStatus(nil)
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:ThreeDSecureStatus():load({ account_id = "account_id", resource_id = "resource_id" })
@@ -1490,7 +1503,7 @@ local transaction_detail = client:TransactionDetail(nil)
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:TransactionDetail():load({ account_id = "account_id", transaction_id = "transaction_id" })
@@ -1498,7 +1511,7 @@ local result, err = client:TransactionDetail():load({ account_id = "account_id",
 
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:TransactionDetail():update({
@@ -1556,7 +1569,7 @@ local webhook = client:Webhook(nil)
 
 #### `create(reqdata, ctrl) -> any, err`
 
-Create a new entity with the given data.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Webhook():create({
@@ -1568,15 +1581,15 @@ local result, err = client:Webhook():create({
 
 #### `list(reqmatch, ctrl) -> any, err`
 
-List entities matching the given criteria. Returns an array.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
-local results, err = client:Webhook():list()
+local results, err = client:Webhook():list({ account_id = "example" })
 ```
 
 #### `load(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Webhook():load({ id = "webhook_id", account_id = "account_id" })
@@ -1584,7 +1597,7 @@ local result, err = client:Webhook():load({ id = "webhook_id", account_id = "acc
 
 #### `remove(reqmatch, ctrl) -> any, err`
 
-Remove the entity matching the given criteria.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Webhook():remove({ id = "webhook_id", account_id = "account_id" })
@@ -1592,7 +1605,7 @@ local result, err = client:Webhook():remove({ id = "webhook_id", account_id = "a
 
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Webhook():update({
@@ -2053,6 +2066,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

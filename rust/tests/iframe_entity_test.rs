@@ -13,6 +13,12 @@ use bluefin_payconex_sdk::core::helpers::{getp, getpath, ja, jo, now_ms, setp, t
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
 use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntity, BluefinPayconexSDK, Value};
 
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT: bool = true;
+
 #[test]
 fn iframe_entity_instance() {
     let testsdk = test_sdk(Value::Noval, Value::Noval);
@@ -21,43 +27,20 @@ fn iframe_entity_instance() {
 }
 
 #[test]
-fn iframe_entity_stream() {
-    // stream() runs the list op through the full pipeline and yields each
-    // result item. Seed two entities via test mode; with the `streaming`
-    // feature active it yields the feature's incremental items, else it
-    // falls back to the materialised items — either way every item yields.
-    let seed = jo(vec![(
-        "entity",
-        jo(vec![(
-            "iframe",
-            jo(vec![
-                ("strm01", jo(vec![("id", Value::str("strm01"))])),
-                ("strm02", jo(vec![("id", Value::str("strm02"))])),
-            ]),
-        )]),
-    )]);
-
-    let sdkopts = jo(vec![(
+fn iframe_entity_validate() {
+    if getp(&getp(&bluefin_payconex_sdk::make_config(), "feature"), "validate").is_noval() {
+        return;
+    }
+    let client = test_sdk(Value::Noval, jo(vec![(
         "feature",
-        jo(vec![("streaming", jo(vec![("active", Value::Bool(true))]))]),
-    )]);
-
-    let testsdk = test_sdk(seed.clone(), sdkopts);
-    let ent = testsdk.iframe(Value::Noval);
-    let items: Vec<Value> = ent
-        .stream("list", Value::empty_map(), Value::empty_map())
-        .expect("stream failed")
-        .collect();
-    assert_eq!(items.len(), 2, "stream should yield both seeded items");
-
-    // Fallback: streaming inactive still yields both materialised items.
-    let plainsdk = test_sdk(seed, Value::Noval);
-    let plainent = plainsdk.iframe(Value::Noval);
-    let plain_items: Vec<Value> = plainent
-        .stream("list", Value::empty_map(), Value::empty_map())
-        .expect("stream failed")
-        .collect();
-    assert_eq!(plain_items.len(), 2, "fallback stream should yield both items");
+        jo(vec![("validate", jo(vec![("active", Value::Bool(true))]))]),
+    )]));
+    let err = client
+        .iframe(Value::Noval)
+        .list(jo(vec![("account_id", Value::Num(1.0))]), Value::Noval)
+        .err()
+        .expect("an invalid request should fail");
+    assert_eq!(err.code, "validate_failed");
 }
 
 #[test]
@@ -66,7 +49,7 @@ fn iframe_entity_basic() {
     // Per-op sdk-test-control.json skip — the basic test exercises a flow
     // with multiple ops; skipping any op skips the whole flow.
     let mode = if setup.live { "live" } else { "unit" };
-    for op in ["create", "list", "update", "load"] {
+    for op in ["create", "list"] {
         let (skip, reason) = is_control_skipped("entityOp", &format!("iframe.{}", op), mode);
         if skip {
             let reason = if reason.is_empty() {
@@ -78,11 +61,13 @@ fn iframe_entity_basic() {
             return;
         }
     }
-    // The basic flow consumes synthetic IDs from the fixture. In live mode
-    // without an *_ENTID env override, those IDs hit the live API and 4xx.
-    if setup.synthetic_only {
-        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID JSON to run live");
-        return;
+    if setup.live {
+        for live_key in ["account01"] {
+            if setup.synthetic_only || getp(&setup.idmap, live_key).is_noval() {
+                live_miss(LIVE_STRICT, &format!("Live entity test blocked: needs {} via BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID", live_key));
+                return;
+            }
+        }
     }
     let client = setup.client.clone();
     // CREATE
@@ -124,55 +109,6 @@ fn iframe_entity_basic() {
     assert!(
         !vs::is_empty(&found_item),
         "expected to find created entity in list"
-    );
-
-    // UPDATE
-    let iframe_ref01_data_up0_up = Value::empty_map();
-    setp(&iframe_ref01_data_up0_up, "id", getp(&iframe_ref01_data, "id"));
-    setp(&iframe_ref01_data_up0_up, "account_id", getp(&setup.idmap, "account_id"));
-
-    let iframe_ref01_markdef_up0_name = "currency";
-    let iframe_ref01_markdef_up0_value = format!("Mark01-iframe_ref01_{}", setup.now);
-    setp(
-        &iframe_ref01_data_up0_up,
-        iframe_ref01_markdef_up0_name,
-        Value::str(iframe_ref01_markdef_up0_value.clone()),
-    );
-
-    let iframe_ref01_resdata_up0_result = iframe_ref01_ent
-        .update(iframe_ref01_data_up0_up.clone(), Value::Noval)
-        .expect("update failed");
-    let iframe_ref01_resdata_up0 = to_map(&iframe_ref01_resdata_up0_result.data(None));
-    assert!(
-        matches!(iframe_ref01_resdata_up0, Value::Map(_)),
-        "expected update result to be a map"
-    );
-    assert_eq!(
-        getp(&iframe_ref01_resdata_up0, "id"),
-        getp(&iframe_ref01_data_up0_up, "id"),
-        "expected update result id to match"
-    );
-    assert_eq!(
-        getp(&iframe_ref01_resdata_up0, iframe_ref01_markdef_up0_name),
-        Value::str(iframe_ref01_markdef_up0_value.clone()),
-        "expected {} to be updated",
-        iframe_ref01_markdef_up0_name
-    );
-
-    // LOAD
-    let iframe_ref01_match_dt0 = jo(vec![("id", getp(&iframe_ref01_data, "id"))]);
-    let iframe_ref01_data_dt0_loaded = iframe_ref01_ent
-        .load(iframe_ref01_match_dt0.clone(), Value::Noval)
-        .expect("load failed");
-    let iframe_ref01_data_dt0_load_result = to_map(&iframe_ref01_data_dt0_loaded.data(None));
-    assert!(
-        matches!(iframe_ref01_data_dt0_load_result, Value::Map(_)),
-        "expected load result to be a map"
-    );
-    assert_eq!(
-        getp(&iframe_ref01_data_dt0_load_result, "id"),
-        getp(&iframe_ref01_data, "id"),
-        "expected load result id to match"
     );
 
 }
@@ -218,9 +154,8 @@ fn iframe_basic_setup(extra: Value) -> EntityTestSetup {
     )
     .unwrap_or_else(|_| Value::empty_map());
 
-    // Detect ENTID env override before env_override consumes it. When live
-    // mode is on without a real override, the basic test runs against
-    // synthetic IDs from the fixture and 4xx's.
+    // Whether *_ENTID supplied the idmap, read before env_override consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     let entid_env_raw = std::env::var("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID").unwrap_or_default();
     let idmap_overridden =
         !entid_env_raw.trim().is_empty() && entid_env_raw.trim().starts_with('{');
@@ -236,12 +171,6 @@ fn iframe_basic_setup(extra: Value) -> EntityTestSetup {
         Value::Map(m) => Value::Map(m),
         _ => to_map(&idmap),
     };
-
-    // Add account_id alias for the update test.
-    if getp(&idmap_resolved, "account_id").is_noval() {
-        let aliased = getp(&idmap_resolved, "account01");
-        setp(&idmap_resolved, "account_id", aliased);
-    }
 
     let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
 

@@ -27,7 +27,7 @@ static ThreeDSecureStatusSetup three_d_secure_status_basic_setup(const Value& ex
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("three_d_secure_status01"), Value("three_d_secure_status02"), Value("three_d_secure_status03"), Value("account01")}),
+      vlist({Value("three_d_secure_status01"), Value("three_d_secure_status02"), Value("three_d_secure_status03")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -50,7 +50,7 @@ static ThreeDSecureStatusSetup three_d_secure_status_basic_setup(const Value& ex
 
   ThreeDSecureStatusSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -66,10 +66,31 @@ static void three_d_secure_status_entity_instance() {
 }
 
 
+static bool three_d_secure_status_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
+
+static void three_d_secure_status_entity_validate() {
+  if (!three_d_secure_status_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->three_d_secure_status()->load(vmap({{"account_id", Value(1)}, {"resource_id", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
+}
+
 static void three_d_secure_status_entity_basic() {
   auto setup = three_d_secure_status_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
-  for (const std::string& op : std::vector<std::string>{"load"}) {
+  for (const std::string& op : std::vector<std::string>{}) {
     auto sk = is_control_skipped("entityOp", std::string("three_d_secure_status.") + op, mode);
     if (sk.first) { std::cerr << "skip: " << (sk.second.empty()? "sdk-test-control.json" : sk.second) << "\n"; return; }
   }
@@ -86,16 +107,11 @@ static void three_d_secure_status_entity_basic() {
     three_d_secure_status_ref01_data = its.empty() ? vmap() : Helpers::toMapAny(pair_val(its[0]));
     if (!three_d_secure_status_ref01_data.is_map()) three_d_secure_status_ref01_data = vmap();
   }
-  // LOAD
-  auto three_d_secure_status_ref01_ent = client->three_d_secure_status();
-  Value three_d_secure_status_ref01_match_dt0 = vmap();
-  Value three_d_secure_status_ref01_data_dt0_loaded = three_d_secure_status_ref01_ent->load(three_d_secure_status_ref01_match_dt0, Value::undef())->data();
-  ASSERT_TRUE(!three_d_secure_status_ref01_data_dt0_loaded.is_undef(), "expected load result to be non-nil");
-
 }
 
 int main() {
   T_RUN(three_d_secure_status_entity_instance);
+  T_RUN(three_d_secure_status_entity_validate);
   T_RUN(three_d_secure_status_entity_basic);
   return sdktest::summary("three_d_secure_status_entity_test");
 }

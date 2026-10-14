@@ -17,7 +17,7 @@ keeps the cognitive load low.
 This package is not yet published to a SwiftPM registry. The generated SDK
 is a dependency-free SwiftPM package (Foundation only, plus the vendored
 Voxgig Struct port). Depend on it from the GitHub release tag
-(`swift/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) by adding it to
+(`swift/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) by adding it to
 your `Package.swift`:
 
 ```swift
@@ -58,7 +58,9 @@ IFrameInstance is nested under account, so provide the `account_id`.
 ```swift
 do {
     let iFrameInstance = try client.IFrameInstance().load(VMap([("account_id", .string("example_account_id")), ("payment_iframe_id", .string("example_payment_iframe_id")), ("id", .string("example_id"))]), nil)
-    print(iFrameInstance)
+    if let iFrameInstanceEntity = iFrameInstance.asNative as? Entity {
+        print(iFrameInstanceEntity.data())
+    }
 }
 catch {
     print("load failed: \(error)")
@@ -80,14 +82,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -96,8 +99,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -149,11 +152,12 @@ Create a mock client for unit testing — no server required:
 ```swift
 let client = BluefinPayconexSDK.testSDK(nil, nil)
 
-// Entity ops return the ENTITY and throws on error;
-// call data() for the record.
+// Entity ops return the entity, wrapped in a Value; they throw on error.
 let threeDSecureStatus = try client.ThreeDSecureStatus().load(nil, nil)
-// threeDSecureStatus holds the mock response record
-print(threeDSecureStatus)
+// data() reads the entity's mock record
+if let threeDSecureStatusEntity = threeDSecureStatus.asNative as? Entity {
+    print(threeDSecureStatusEntity.data())
+}
 ```
 
 ### Use a custom fetch function
@@ -257,11 +261,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch, ctrl) throws -> Value` | Load a single entity by match criteria. Throws on error. |
-| `list` | `(reqmatch, ctrl) throws -> Value` | List entities matching the criteria (a Value list). Throws on error. |
-| `create` | `(reqdata, ctrl) throws -> Value` | Create a new entity. Throws on error. |
-| `update` | `(reqdata, ctrl) throws -> Value` | Update an existing entity. Throws on error. |
-| `remove` | `(reqmatch, ctrl) throws -> Value` | Remove an entity. Throws on error. |
+| `load` | `(reqmatch, ctrl) throws -> Value` | Load a single entity by match criteria, and return it. Throws on error. |
+| `list` | `(reqmatch, ctrl) throws -> Value` | List entities matching the criteria, one per record. Throws on error. |
+| `create` | `(reqdata, ctrl) throws -> Value` | Create a new entity, and return it. Throws on error. |
+| `update` | `(reqdata, ctrl) throws -> Value` | Update an existing entity, and return it. Throws on error. |
+| `remove` | `(reqmatch, ctrl) throws -> Value` | Remove an entity, and return it marked as deleted. Throws on error. |
 | `data` | `(newdata?) -> Value` | Get or set entity data. |
 | `matchv` | `(newmatch?) -> Value` | Get or set entity match criteria. |
 | `make` | `() -> Entity` | Create a new instance with the same options. |
@@ -269,9 +273,10 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the ENTITY (call data() for the record) (a `Value` map for
-single-entity ops, a `Value` list for `list`) and throw on error. Wrap
-calls in `do`/`catch` to handle failures.
+Entity operations return the entity, and `list` a `Value` list of entities,
+one per record; each entity comes wrapped in a native `Value`, which
+`asNative as? Entity` unwraps, and its `data()` reads the record. They
+throw on error, so wrap calls in `do`/`catch` to handle failures.
 
 The `direct()` escape hatch never throws — it returns a result `VMap` you
 branch on via `result.entries["ok"]`:
@@ -336,6 +341,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -529,15 +537,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -691,7 +699,7 @@ Create an instance: `let accountUpdaterScheduleWithResult = client.AccountUpdate
 #### Example: List
 
 ```swift
-let accountUpdaterScheduleWithResultList = try client.AccountUpdaterScheduleWithResult().list(nil, nil)
+let accountUpdaterScheduleWithResultList = try client.AccountUpdaterScheduleWithResult().list(VMap([("account_id", .string("example")), ("schedule_id", .string("example"))]), nil)
 ```
 
 #### Example: Create
@@ -727,6 +735,9 @@ Create an instance: `let accountUpdaterSubscriptionWithResult = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `[Value]` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `[Value]` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `[Value]` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `Bool` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -823,7 +834,7 @@ let apiKey = try client.ApiKey().load(VMap([("id", .string("api_key_id")), ("acc
 #### Example: List
 
 ```swift
-let apiKeyList = try client.ApiKey().list(nil, nil)
+let apiKeyList = try client.ApiKey().list(VMap([("account_id", .string("example"))]), nil)
 ```
 
 #### Example: Create
@@ -858,7 +869,7 @@ Create an instance: `let applePayMerchantDetail = client.ApplePayMerchantDetail(
 #### Example: List
 
 ```swift
-let applePayMerchantDetailList = try client.ApplePayMerchantDetail().list(nil, nil)
+let applePayMerchantDetailList = try client.ApplePayMerchantDetail().list(VMap([("account_id", .int(1))]), nil)
 ```
 
 #### Example: Create
@@ -943,7 +954,7 @@ let dynamicDescriptor = try client.DynamicDescriptor().load(VMap([("id", .string
 #### Example: List
 
 ```swift
-let dynamicDescriptorList = try client.DynamicDescriptor().list(nil, nil)
+let dynamicDescriptorList = try client.DynamicDescriptor().list(VMap([("account_id", .string("example"))]), nil)
 ```
 
 #### Example: Create
@@ -1050,7 +1061,7 @@ let iframe = try client.Iframe().load(VMap([("account_id", .string("account_id")
 #### Example: List
 
 ```swift
-let iframeList = try client.Iframe().list(nil, nil)
+let iframeList = try client.Iframe().list(VMap([("account_id", .string("example"))]), nil)
 ```
 
 #### Example: Create
@@ -1157,15 +1168,15 @@ Create an instance: `let threeDSecureAuth = client.ThreeDSecureAuth()`
 | --- | --- | --- |
 | `browser` | `VMap` |  |
 | `card` | `VMap` |  |
+| `challenge` | `VMap` |  |
 | `customer` | `VMap` |  |
-| `form` | `Value` |  |
 | `purchase` | `VMap` |  |
-| `responseCode` | `String` | Response code |
-| `responseMessage` | `String` | Response Message |
+| `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `VMap` |  |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 | `trace` | `VMap` |  |
-| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1313,7 +1324,7 @@ let webhook = try client.Webhook().load(VMap([("id", .string("webhook_id")), ("a
 #### Example: List
 
 ```swift
-let webhookList = try client.Webhook().list(nil, nil)
+let webhookList = try client.Webhook().list(VMap([("account_id", .string("example"))]), nil)
 ```
 
 #### Example: Create

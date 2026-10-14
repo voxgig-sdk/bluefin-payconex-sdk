@@ -192,6 +192,7 @@ pub fn make_config() -> Value {
                 ])),
                 ("optspec".to_string(), Value::map_of([
                     ("clearTimer".to_string(), Value::str("`$FUNCTION`")),
+                    ("now".to_string(), Value::str("`$FUNCTION`")),
                     ("setTimer".to_string(), Value::str("`$FUNCTION`")),
                 ])),
                 ("strict".to_string(), Value::Bool(false)),
@@ -306,7 +307,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("record_id")),
-                                            ("orig".to_string(), Value::str("record_id")),
+                                            ("orig".to_string(), Value::str("recordId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -314,7 +315,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -388,7 +389,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -506,7 +507,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -518,6 +519,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -689,7 +694,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -701,6 +706,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                             Value::map_of([
@@ -758,7 +767,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -770,6 +779,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -840,7 +853,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("schedule_id")),
-                                            ("orig".to_string(), Value::str("schedule_id")),
+                                            ("orig".to_string(), Value::str("scheduleId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -854,6 +867,10 @@ pub fn make_config() -> Value {
                                         Value::str("schedule_id"),
                                     ])),
                                 ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
                             ]),
                         ])),
                     ])),
@@ -864,6 +881,24 @@ pub fn make_config() -> Value {
             ])),
             ("account_updater_subscription_with_result".to_string(), Value::map_of([
                 ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("account_updater_pan_updates")),
+                        ("title".to_string(), Value::str("Account Updater Pan Updates")),
+                        ("type".to_string(), Value::str("`$ARRAY`")),
+                        ("short".to_string(), Value::str("Details about the subscription to create")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("account_updater_shieldconex_updates")),
+                        ("title".to_string(), Value::str("Account Updater Shieldconex Updates")),
+                        ("type".to_string(), Value::str("`$ARRAY`")),
+                        ("short".to_string(), Value::str("Details about the records to add to the existing subscription")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("account_updater_token_updates")),
+                        ("title".to_string(), Value::str("Account Updater Token Updates")),
+                        ("type".to_string(), Value::str("`$ARRAY`")),
+                        ("short".to_string(), Value::str("Details about the subscription to create")),
+                    ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("createdAt")),
                         ("title".to_string(), Value::str("Created At")),
@@ -978,7 +1013,7 @@ pub fn make_config() -> Value {
                                     ])),
                                 ])),
                                 ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("req".to_string(), Value::str("`reqdata.account_updater_pan_updates`")),
                                     ("res".to_string(), Value::str("`body`")),
                                 ])),
                                 ("args".to_string(), Value::map_of([
@@ -993,7 +1028,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1004,85 +1039,13 @@ pub fn make_config() -> Value {
                                 ("select".to_string(), Value::map_of([
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
+                                        Value::str("account_updater_pan_updates"),
                                         Value::str("subscription_id"),
                                     ])),
                                 ])),
-                            ]),
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("POST")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("account-updater")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("subscriptions")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("subscription_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("payconex")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("account-updater"),
-                                    Value::str("subscriptions"),
-                                    Value::str("{subscription_id}"),
-                                    Value::str("payconex"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("account".to_string(), Value::str("account_id")),
-                                        ("subscriptionId".to_string(), Value::str("subscription_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscription_id")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("css_42ffe2fd59e74d719970f1c966430323")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                        Value::str("subscription_id"),
-                                    ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                             Value::map_of([
@@ -1132,7 +1095,7 @@ pub fn make_config() -> Value {
                                     ])),
                                 ])),
                                 ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("req".to_string(), Value::str("`reqdata.account_updater_shieldconex_updates`")),
                                     ("res".to_string(), Value::str("`body`")),
                                 ])),
                                 ("args".to_string(), Value::map_of([
@@ -1147,7 +1110,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1158,8 +1121,95 @@ pub fn make_config() -> Value {
                                 ("select".to_string(), Value::map_of([
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
+                                        Value::str("account_updater_shieldconex_updates"),
                                         Value::str("subscription_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("POST")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("account-updater")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("subscriptions")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("subscription_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("payconex")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("account-updater"),
+                                    Value::str("subscriptions"),
+                                    Value::str("{subscription_id}"),
+                                    Value::str("payconex"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("account".to_string(), Value::str("account_id")),
+                                        ("subscriptionId".to_string(), Value::str("subscription_id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata.account_updater_token_updates`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("account")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("css_42ffe2fd59e74d719970f1c966430323")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("account_updater_token_updates"),
+                                        Value::str("subscription_id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -1226,7 +1276,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1239,6 +1289,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("subscription_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -1310,7 +1364,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1323,6 +1377,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("subscription_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -1470,7 +1528,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("update_id")),
+                                            ("orig".to_string(), Value::str("updateId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1483,6 +1541,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -1618,7 +1680,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1630,6 +1692,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -1679,7 +1745,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1713,10 +1779,11 @@ pub fn make_config() -> Value {
                                 ("select".to_string(), Value::map_of([
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
-                                        Value::str("limit"),
-                                        Value::str("page"),
-                                        Value::str("query"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -1771,7 +1838,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1779,7 +1846,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("resource_id")),
+                                            ("orig".to_string(), Value::str("resourceId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1792,6 +1859,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -1846,7 +1917,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1854,7 +1925,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("resource_id")),
+                                            ("orig".to_string(), Value::str("resourceId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1929,7 +2000,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1937,7 +2008,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("resource_id")),
+                                            ("orig".to_string(), Value::str("resourceId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -1950,6 +2021,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2045,7 +2120,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$INTEGER`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2056,6 +2131,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2109,7 +2188,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$INTEGER`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2120,6 +2199,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2256,7 +2339,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$INTEGER`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2267,6 +2350,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2282,12 +2369,24 @@ pub fn make_config() -> Value {
                         ("name".to_string(), Value::str("city")),
                         ("title".to_string(), Value::str("City")),
                         ("type".to_string(), Value::str("`$STRING`")),
+                        ("op".to_string(), Value::map_of([
+                            ("create".to_string(), Value::map_of([
+                                ("req".to_string(), Value::Bool(true)),
+                                ("type".to_string(), Value::str("`$STRING`")),
+                            ])),
+                        ])),
                         ("short".to_string(), Value::str("City for the dynamic descriptor")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("descriptor")),
                         ("title".to_string(), Value::str("Descriptor")),
                         ("type".to_string(), Value::str("`$STRING`")),
+                        ("op".to_string(), Value::map_of([
+                            ("create".to_string(), Value::map_of([
+                                ("req".to_string(), Value::Bool(true)),
+                                ("type".to_string(), Value::str("`$STRING`")),
+                            ])),
+                        ])),
                         ("short".to_string(), Value::str("Descriptor content")),
                     ]),
                     Value::map_of([
@@ -2301,12 +2400,24 @@ pub fn make_config() -> Value {
                         ("name".to_string(), Value::str("name")),
                         ("title".to_string(), Value::str("Name")),
                         ("type".to_string(), Value::str("`$STRING`")),
+                        ("op".to_string(), Value::map_of([
+                            ("create".to_string(), Value::map_of([
+                                ("req".to_string(), Value::Bool(true)),
+                                ("type".to_string(), Value::str("`$STRING`")),
+                            ])),
+                        ])),
                         ("short".to_string(), Value::str("Name of the dynamic descriptor")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("state")),
                         ("title".to_string(), Value::str("State")),
                         ("type".to_string(), Value::str("`$STRING`")),
+                        ("op".to_string(), Value::map_of([
+                            ("create".to_string(), Value::map_of([
+                                ("req".to_string(), Value::Bool(true)),
+                                ("type".to_string(), Value::str("`$STRING`")),
+                            ])),
+                        ])),
                     ]),
                 ])),
                 ("id".to_string(), Value::map_of([
@@ -2360,7 +2471,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2372,6 +2483,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2421,7 +2536,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2455,10 +2570,11 @@ pub fn make_config() -> Value {
                                 ("select".to_string(), Value::map_of([
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
-                                        Value::str("limit"),
-                                        Value::str("page"),
-                                        Value::str("query"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2512,7 +2628,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2533,6 +2649,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2586,7 +2706,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2660,7 +2780,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2681,6 +2801,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2814,7 +2938,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2822,7 +2946,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("payment_iframe_id")),
-                                            ("orig".to_string(), Value::str("iframe_id")),
+                                            ("orig".to_string(), Value::str("iframeId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2835,6 +2959,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("payment_iframe_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -2921,7 +3049,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2929,7 +3057,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("iframe_instance_id")),
+                                            ("orig".to_string(), Value::str("iframeInstanceId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2937,7 +3065,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("payment_iframe_id")),
-                                            ("orig".to_string(), Value::str("iframe_id")),
+                                            ("orig".to_string(), Value::str("iframeId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -2951,6 +3079,10 @@ pub fn make_config() -> Value {
                                         Value::str("id"),
                                         Value::str("payment_iframe_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -3111,7 +3243,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3123,6 +3255,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -3172,7 +3308,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3184,6 +3320,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -3238,7 +3378,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3246,7 +3386,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("iframe_id")),
-                                            ("orig".to_string(), Value::str("iframe_id")),
+                                            ("orig".to_string(), Value::str("iframeId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3259,6 +3399,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("iframe_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -3323,7 +3467,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3331,7 +3475,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("iframe_id")),
-                                            ("orig".to_string(), Value::str("iframe_id")),
+                                            ("orig".to_string(), Value::str("iframeId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3344,6 +3488,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("iframe_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -3447,7 +3595,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3459,6 +3607,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -3534,6 +3686,10 @@ pub fn make_config() -> Value {
                                 ])),
                                 ("args".to_string(), Value::empty_map()),
                                 ("select".to_string(), Value::empty_map()),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
                             ]),
                         ])),
                     ])),
@@ -3606,7 +3762,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3614,7 +3770,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("iframe_id")),
+                                            ("orig".to_string(), Value::str("iframeId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3651,14 +3807,14 @@ pub fn make_config() -> Value {
                         ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
-                        ("name".to_string(), Value::str("customer")),
-                        ("title".to_string(), Value::str("Customer")),
+                        ("name".to_string(), Value::str("challenge")),
+                        ("title".to_string(), Value::str("Challenge")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                     ]),
                     Value::map_of([
-                        ("name".to_string(), Value::str("form")),
-                        ("title".to_string(), Value::str("Form")),
-                        ("type".to_string(), Value::str("`$ANY`")),
+                        ("name".to_string(), Value::str("customer")),
+                        ("title".to_string(), Value::str("Customer")),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("purchase")),
@@ -3667,16 +3823,10 @@ pub fn make_config() -> Value {
                         ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
-                        ("name".to_string(), Value::str("responseCode")),
-                        ("title".to_string(), Value::str("Response Code")),
+                        ("name".to_string(), Value::str("serverTransactionID")),
+                        ("title".to_string(), Value::str("Server Transaction Id")),
                         ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("Response code")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("responseMessage")),
-                        ("title".to_string(), Value::str("Response Message")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("Response Message")),
+                        ("short".to_string(), Value::str("server transaction id")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("shipping")),
@@ -3685,20 +3835,26 @@ pub fn make_config() -> Value {
                         ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
+                        ("name".to_string(), Value::str("status")),
+                        ("title".to_string(), Value::str("Status")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("3DS Internal status")),
+                    ]),
+                    Value::map_of([
                         ("name".to_string(), Value::str("threeDSecureChallengeIndicator")),
                         ("title".to_string(), Value::str("Three D Secure Challenge Indicator")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
+                        ("name".to_string(), Value::str("threeDSecureId")),
+                        ("title".to_string(), Value::str("Three D Secure Id")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("3DSecure transaction id")),
+                    ]),
+                    Value::map_of([
                         ("name".to_string(), Value::str("trace")),
                         ("title".to_string(), Value::str("Trace")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("transactionID")),
-                        ("title".to_string(), Value::str("Transaction Id")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("3D Secure Id")),
                     ]),
                 ])),
                 ("name".to_string(), Value::str("three_d_secure_auth")),
@@ -3759,13 +3915,13 @@ pub fn make_config() -> Value {
                                         ("threeDSecureChallengeIndicator".to_string(), Value::str("`reqdata.three_d_secure_challenge_indicator`")),
                                         ("trace".to_string(), Value::str("`reqdata.trace`")),
                                     ])),
-                                    ("res".to_string(), Value::str("`body.challenge`")),
+                                    ("res".to_string(), Value::str("`body`")),
                                 ])),
                                 ("args".to_string(), Value::map_of([
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3773,7 +3929,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("resource_id")),
-                                            ("orig".to_string(), Value::str("resource_id")),
+                                            ("orig".to_string(), Value::str("resourceId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3786,6 +3942,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("resource_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -3915,7 +4075,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -3927,6 +4087,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -4028,7 +4192,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4036,7 +4200,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("resource_id")),
-                                            ("orig".to_string(), Value::str("resource_id")),
+                                            ("orig".to_string(), Value::str("resourceId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4049,6 +4213,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("resource_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -4200,7 +4368,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4208,7 +4376,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("transaction_id")),
-                                            ("orig".to_string(), Value::str("transaction_id")),
+                                            ("orig".to_string(), Value::str("transactionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4221,6 +4389,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("transaction_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -4275,7 +4447,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4283,7 +4455,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("transaction_id")),
-                                            ("orig".to_string(), Value::str("transaction_id")),
+                                            ("orig".to_string(), Value::str("transactionId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4296,6 +4468,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("transaction_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -4379,7 +4555,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4391,6 +4567,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -4440,7 +4620,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4452,6 +4632,10 @@ pub fn make_config() -> Value {
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -4506,7 +4690,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4514,7 +4698,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("webhook_id")),
+                                            ("orig".to_string(), Value::str("webhookID")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4527,6 +4711,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),
@@ -4581,7 +4769,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4589,7 +4777,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("webhook_id")),
+                                            ("orig".to_string(), Value::str("webhookID")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4656,7 +4844,7 @@ pub fn make_config() -> Value {
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
                                             ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4664,7 +4852,7 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("webhook_id")),
+                                            ("orig".to_string(), Value::str("webhookID")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
@@ -4677,6 +4865,10 @@ pub fn make_config() -> Value {
                                         Value::str("account_id"),
                                         Value::str("id"),
                                     ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
                         ])),

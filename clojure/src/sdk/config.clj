@@ -27,14 +27,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "record_id"
-                      "orig" "record_id"
+                      "orig" "recordId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" 120615523104
                       "kind" "param"
                       "name" "subscription_id"
-                      "orig" "subscription_id"
+                      "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -96,7 +96,7 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "subscription_id"
-                      "orig" "subscription_id"
+                      "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -180,7 +180,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -197,6 +197,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -322,7 +325,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -339,6 +342,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -372,7 +378,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -389,6 +395,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -433,7 +442,7 @@
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
                       "kind" "param"
                       "name" "schedule_id"
-                      "orig" "schedule_id"
+                      "orig" "scheduleId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -452,6 +461,9 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "scheduleId" "schedule_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -480,6 +492,21 @@
           "ancestors" (vs/jt)))
       "account_updater_subscription_with_result" (vs/jm
         "fields" (vs/jt
+          (vs/jm
+            "name" "account_updater_pan_updates"
+            "short" "Details about the subscription to create"
+            "title" "Account Updater Pan Updates"
+            "type" "`$ARRAY`")
+          (vs/jm
+            "name" "account_updater_shieldconex_updates"
+            "short" "Details about the records to add to the existing subscription"
+            "title" "Account Updater Shieldconex Updates"
+            "type" "`$ARRAY`")
+          (vs/jm
+            "name" "account_updater_token_updates"
+            "short" "Details about the subscription to create"
+            "title" "Account Updater Token Updates"
+            "type" "`$ARRAY`")
           (vs/jm
             "format" "date-time"
             "name" "createdAt"
@@ -550,7 +577,7 @@
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
                       "kind" "param"
                       "name" "subscription_id"
-                      "orig" "subscription_id"
+                      "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -569,6 +596,9 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -589,9 +619,10 @@
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
+                    "account_updater_pan_updates"
                     "subscription_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" "`reqdata.account_updater_pan_updates`"
                   "res" "`body`"))
               (vs/jm
                 "args" (vs/jm
@@ -607,64 +638,7 @@
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
                       "kind" "param"
                       "name" "subscription_id"
-                      "orig" "subscription_id"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "POST"
-                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "account-updater"
-                  "subscriptions"
-                  "{subscription_id}"
-                  "payconex")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "account" "account_id"
-                    "subscriptionId" "subscription_id"))
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "account-updater")
-                  (vs/jm
-                    "lit" "subscriptions")
-                  (vs/jm
-                    "var" "subscription_id")
-                  (vs/jm
-                    "lit" "payconex"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "subscription_id"))
-                "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`"))
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "account"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "kind" "param"
-                      "name" "subscription_id"
-                      "orig" "subscription_id"
+                      "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -683,6 +657,9 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -703,9 +680,71 @@
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
+                    "account_updater_shieldconex_updates"
                     "subscription_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
+                  "req" "`reqdata.account_updater_shieldconex_updates`"
+                  "res" "`body`"))
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "account"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "css_42ffe2fd59e74d719970f1c966430323"
+                      "kind" "param"
+                      "name" "subscription_id"
+                      "orig" "subscriptionId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "POST"
+                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "account-updater"
+                  "subscriptions"
+                  "{subscription_id}"
+                  "payconex")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "account" "account_id"
+                    "subscriptionId" "subscription_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id")
+                  (vs/jm
+                    "lit" "payconex"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"
+                    "account_updater_token_updates"
+                    "subscription_id"))
+                "transform" (vs/jm
+                  "req" "`reqdata.account_updater_token_updates`"
                   "res" "`body`"))))
           "load" (vs/jm
             "input" "data"
@@ -725,7 +764,7 @@
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
                       "kind" "param"
                       "name" "subscription_id"
-                      "orig" "subscription_id"
+                      "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -743,6 +782,9 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -783,7 +825,7 @@
                       "example" "css_42ffe2fd59e74d719970f1c966430323"
                       "kind" "param"
                       "name" "subscription_id"
-                      "orig" "subscription_id"
+                      "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -801,6 +843,9 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "subscriptionId" "subscription_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -910,7 +955,7 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "id"
-                      "orig" "update_id"
+                      "orig" "updateId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -928,6 +973,9 @@
                   "param" (vs/jm
                     "account" "account_id"
                     "updateId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1021,7 +1069,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -1036,6 +1084,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1071,7 +1122,7 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`"))
                   "query" (vs/jt
@@ -1105,6 +1156,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1118,10 +1172,7 @@
                     "lit" "api-keys"))
                 "select" (vs/jm
                   "exist" (vs/jt
-                    "account_id"
-                    "limit"
-                    "page"
-                    "query"))
+                    "account_id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
                   "res" "`body`"))))
@@ -1136,14 +1187,14 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "api_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "id"
-                      "orig" "resource_id"
+                      "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -1160,6 +1211,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1191,14 +1245,14 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "api_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "id"
-                      "orig" "resource_id"
+                      "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -1246,14 +1300,14 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "api_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "id"
-                      "orig" "resource_id"
+                      "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -1270,6 +1324,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1339,7 +1396,7 @@
                     (vs/jm
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$INTEGER`")))
                 "kind" "http"
@@ -1355,6 +1412,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1384,7 +1444,7 @@
                     (vs/jm
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$INTEGER`")))
                 "kind" "http"
@@ -1400,6 +1460,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1496,7 +1559,7 @@
                     (vs/jm
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$INTEGER`")))
                 "kind" "http"
@@ -1512,6 +1575,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1537,11 +1603,19 @@
         "fields" (vs/jt
           (vs/jm
             "name" "city"
+            "op" (vs/jm
+              "create" (vs/jm
+                "req" true
+                "type" "`$STRING`"))
             "short" "City for the dynamic descriptor"
             "title" "City"
             "type" "`$STRING`")
           (vs/jm
             "name" "descriptor"
+            "op" (vs/jm
+              "create" (vs/jm
+                "req" true
+                "type" "`$STRING`"))
             "short" "Descriptor content"
             "title" "Descriptor"
             "type" "`$STRING`")
@@ -1553,11 +1627,19 @@
             "type" "`$STRING`")
           (vs/jm
             "name" "name"
+            "op" (vs/jm
+              "create" (vs/jm
+                "req" true
+                "type" "`$STRING`"))
             "short" "Name of the dynamic descriptor"
             "title" "Name"
             "type" "`$STRING`")
           (vs/jm
             "name" "state"
+            "op" (vs/jm
+              "create" (vs/jm
+                "req" true
+                "type" "`$STRING`"))
             "title" "State"
             "type" "`$STRING`"))
         "id" (vs/jm
@@ -1576,7 +1658,7 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -1591,6 +1673,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1619,7 +1704,7 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`"))
                   "query" (vs/jt
@@ -1653,6 +1738,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1666,10 +1754,7 @@
                     "lit" "dynamic_descriptors"))
                 "select" (vs/jm
                   "exist" (vs/jt
-                    "account_id"
-                    "limit"
-                    "page"
-                    "query"))
+                    "account_id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
                   "res" "`body`"))))
@@ -1684,7 +1769,7 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
@@ -1707,6 +1792,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1738,7 +1826,7 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
@@ -1792,7 +1880,7 @@
                       "example" 180000027666
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
@@ -1815,6 +1903,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1894,14 +1985,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
                       "kind" "param"
                       "name" "payment_iframe_id"
-                      "orig" "iframe_id"
+                      "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -1920,6 +2011,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "iframeId" "payment_iframe_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -1979,21 +2073,21 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
                       "kind" "param"
                       "name" "id"
-                      "orig" "iframe_instance_id"
+                      "orig" "iframeInstanceId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
                       "kind" "param"
                       "name" "payment_iframe_id"
-                      "orig" "iframe_id"
+                      "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2013,6 +2107,9 @@
                     "accountId" "account_id"
                     "iframeId" "payment_iframe_id"
                     "iframeInstanceId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2124,7 +2221,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2139,6 +2236,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2176,7 +2276,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2191,6 +2291,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2219,14 +2322,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "ifr_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "iframe_id"
-                      "orig" "iframe_id"
+                      "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2243,6 +2346,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "iframeId" "iframe_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2274,14 +2380,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "ifr_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "iframe_id"
-                      "orig" "iframe_id"
+                      "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2298,6 +2404,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "iframeId" "iframe_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2375,7 +2484,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2391,6 +2500,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2455,6 +2567,9 @@
                   "v4"
                   "api-key-scopes")
                 "rename" (vs/jm)
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2490,14 +2605,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "ifr_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "id"
-                      "orig" "iframe_id"
+                      "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2549,27 +2664,22 @@
             "title" "Card"
             "type" "`$OBJECT`")
           (vs/jm
+            "name" "challenge"
+            "title" "Challenge"
+            "type" "`$OBJECT`")
+          (vs/jm
             "name" "customer"
             "title" "Customer"
             "type" "`$OBJECT`")
-          (vs/jm
-            "name" "form"
-            "title" "Form"
-            "type" "`$ANY`")
           (vs/jm
             "name" "purchase"
             "req" true
             "title" "Purchase"
             "type" "`$OBJECT`")
           (vs/jm
-            "name" "responseCode"
-            "short" "Response code"
-            "title" "Response Code"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "responseMessage"
-            "short" "Response Message"
-            "title" "Response Message"
+            "name" "serverTransactionID"
+            "short" "server transaction id"
+            "title" "Server Transaction Id"
             "type" "`$STRING`")
           (vs/jm
             "name" "shipping"
@@ -2577,18 +2687,23 @@
             "title" "Shipping"
             "type" "`$OBJECT`")
           (vs/jm
+            "name" "status"
+            "short" "3DS Internal status"
+            "title" "Status"
+            "type" "`$STRING`")
+          (vs/jm
             "name" "threeDSecureChallengeIndicator"
             "title" "Three D Secure Challenge Indicator"
             "type" "`$STRING`")
           (vs/jm
+            "name" "threeDSecureId"
+            "short" "3DSecure transaction id"
+            "title" "Three D Secure Id"
+            "type" "`$STRING`")
+          (vs/jm
             "name" "trace"
             "title" "Trace"
-            "type" "`$OBJECT`")
-          (vs/jm
-            "name" "transactionID"
-            "short" "3D Secure Id"
-            "title" "Transaction Id"
-            "type" "`$STRING`"))
+            "type" "`$OBJECT`"))
         "name" "three_d_secure_auth"
         "op" (vs/jm
           "create" (vs/jm
@@ -2602,14 +2717,14 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "tds_23d0e53de3c64e94887116da65abc8ce"
                       "kind" "param"
                       "name" "resource_id"
-                      "orig" "resource_id"
+                      "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2627,6 +2742,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "resource_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2655,7 +2773,7 @@
                     "shipping" "`reqdata.shipping`"
                     "threeDSecureChallengeIndicator" "`reqdata.three_d_secure_challenge_indicator`"
                     "trace" "`reqdata.trace`")
-                  "res" "`body.challenge`")))))
+                  "res" "`body`")))))
         "relations" (vs/jm
           "ancestors" (vs/jt)))
       "three_d_secure_browser_init" (vs/jm
@@ -2725,7 +2843,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2741,6 +2859,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2807,14 +2928,14 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "tds_23d0e53de3c64e94887116da65abc8ce"
                       "kind" "param"
                       "name" "resource_id"
-                      "orig" "resource_id"
+                      "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2832,6 +2953,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "resourceId" "resource_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2941,14 +3065,14 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" 1861
                       "kind" "param"
                       "name" "transaction_id"
-                      "orig" "transaction_id"
+                      "orig" "transactionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -2965,6 +3089,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "transactionId" "transaction_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2996,14 +3123,14 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" 1861
                       "kind" "param"
                       "name" "transaction_id"
-                      "orig" "transaction_id"
+                      "orig" "transactionId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -3020,6 +3147,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "transactionId" "transaction_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -3077,7 +3207,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -3092,6 +3222,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -3120,7 +3253,7 @@
                       "example" "120615523104"
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -3135,6 +3268,9 @@
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -3163,14 +3299,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "wbh_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "id"
-                      "orig" "webhook_id"
+                      "orig" "webhookID"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -3187,6 +3323,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "webhookID" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -3218,14 +3357,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "wbh_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "id"
-                      "orig" "webhook_id"
+                      "orig" "webhookID"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -3273,14 +3412,14 @@
                       "example" 120615523104
                       "kind" "param"
                       "name" "account_id"
-                      "orig" "account_id"
+                      "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
                       "example" "wbh_d193148ac2624de7b43a191682a8822f"
                       "kind" "param"
                       "name" "id"
-                      "orig" "webhook_id"
+                      "orig" "webhookID"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
@@ -3297,6 +3436,9 @@
                   "param" (vs/jm
                     "accountId" "account_id"
                     "webhookID" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -3459,6 +3601,7 @@
           "ms" 30000)
         "optspec" (vs/jm
           "clearTimer" "`$FUNCTION`"
+          "now" "`$FUNCTION`"
           "setTimer" "`$FUNCTION`")
         "strict" false
         "transport" "wrap"))

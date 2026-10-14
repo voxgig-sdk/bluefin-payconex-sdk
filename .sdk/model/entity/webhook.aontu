@@ -39,6 +39,10 @@ main: kit: entity: webhook: {
       name: "create"
       points: [
         {
+          bf: [
+            "event"
+            "url"
+          ]
           co: {
             id: "POST /api/v4/accounts/{accountId}/webhooks"
             source: "openapi3"
@@ -50,7 +54,7 @@ main: kit: entity: webhook: {
                 ex: "120615523104"
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -67,6 +71,10 @@ main: kit: entity: webhook: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -107,7 +115,7 @@ main: kit: entity: webhook: {
                 ex: "120615523104"
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -124,6 +132,10 @@ main: kit: entity: webhook: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -164,7 +176,7 @@ main: kit: entity: webhook: {
                 ex: 120615523104
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -172,7 +184,7 @@ main: kit: entity: webhook: {
                 ex: "wbh_d193148ac2624de7b43a191682a8822f"
                 k: "param"
                 n: "id"
-                or: "webhook_id"
+                or: "webhookID"
                 r: true
                 t: "`$STRING`"
               }
@@ -191,6 +203,10 @@ main: kit: entity: webhook: {
               accountId: "account_id"
               webhookID: "id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -234,7 +250,7 @@ main: kit: entity: webhook: {
                 ex: 120615523104
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -242,7 +258,7 @@ main: kit: entity: webhook: {
                 ex: "wbh_d193148ac2624de7b43a191682a8822f"
                 k: "param"
                 n: "id"
-                or: "webhook_id"
+                or: "webhookID"
                 r: true
                 t: "`$STRING`"
               }
@@ -293,6 +309,10 @@ main: kit: entity: webhook: {
       name: "update"
       points: [
         {
+          bf: [
+            "event"
+            "url"
+          ]
           co: {
             id: "PATCH /api/v4/accounts/{accountId}/webhooks/{webhookID}"
             source: "openapi3"
@@ -304,7 +324,7 @@ main: kit: entity: webhook: {
                 ex: 120615523104
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -312,7 +332,7 @@ main: kit: entity: webhook: {
                 ex: "wbh_d193148ac2624de7b43a191682a8822f"
                 k: "param"
                 n: "id"
-                or: "webhook_id"
+                or: "webhookID"
                 r: true
                 t: "`$STRING`"
               }
@@ -331,6 +351,10 @@ main: kit: entity: webhook: {
               accountId: "account_id"
               webhookID: "id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {

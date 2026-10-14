@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 
+using BluefinPayconexSdk.Feature;
 using Voxgig.Struct;
 using Xunit;
 
@@ -9,6 +10,12 @@ namespace BluefinPayconexSdk.Test;
 
 public class PaymentIframeEntityTest
 {
+    // main.kit.test.live.strict is true (the default is true): a live
+    // request that fails, or a live test missing an input it needs,
+    // fails the test.
+    // An account with no record for a test to read skips it either way.
+    private const bool LIVE_STRICT = true;
+
     [Fact]
     public void Instance()
     {
@@ -21,13 +28,6 @@ public class PaymentIframeEntityTest
     public void Basic()
     {
         var setup = PaymentIframeBasicSetup(null);
-        // The basic flow consumes synthetic IDs from the fixture. In live
-        // mode without an *_ENTID env override, those IDs hit the live API
-        // and 4xx; set BLUEFIN_PAYCONEX_TEST_PAYMENT_IFRAME_ENTID JSON to run live.
-        if (setup.SyntheticOnly)
-        {
-            return;
-        }
         // Bootstrap entity data from existing test data (no create step in flow).
         var paymentIframeRef01DataRaw = StructUtils.Items(
             Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.payment_iframe")));
@@ -35,6 +35,21 @@ public class PaymentIframeEntityTest
             ? Helpers.ToMapAny(paymentIframeRef01DataRaw[0][1])
             : null;
 
+    }
+
+    [Fact]
+    public void Validate()
+    {
+        if (!Fh.HasFeature("validate"))
+        {
+            Console.WriteLine("skip: feature not present in this SDK: validate");
+            return;
+        }
+        var client = BluefinPayconexSDK.TestSDK(null,
+            new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.PaymentIframe().Remove(
+            new Dictionary<string, object?> { ["account_id"] = 1, ["id"] = "x" }, null));
+        Assert.Equal("validate_failed", err.Code);
     }
 
     private static EntityTestSetup PaymentIframeBasicSetup(
@@ -76,9 +91,8 @@ public class PaymentIframeEntityTest
                 },
             });
 
-        // Detect ENTID env override before EnvOverride consumes it. When
-        // live mode is on without a real override, the basic test runs
-        // against synthetic IDs from the fixture and 4xx's.
+        // Whether *_ENTID supplied the idmap, read before EnvOverride consumes
+        // it: without it, the ids a live flow binds are the fixture's synthetic ones.
         var entidEnvRaw = Environment.GetEnvironmentVariable(
             "BLUEFIN_PAYCONEX_TEST_PAYMENT_IFRAME_ENTID") ?? "";
         var idmapOverridden = entidEnvRaw != "" &&

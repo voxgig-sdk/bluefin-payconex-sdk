@@ -54,7 +54,7 @@ static DynamicDescriptorSetup dynamic_descriptor_basic_setup(const Value& extra)
 
   DynamicDescriptorSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -70,26 +70,25 @@ static void dynamic_descriptor_entity_instance() {
 }
 
 
-static void dynamic_descriptor_entity_stream() {
-  // stream() runs the list op through the full pipeline and returns the
-  // result items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  Value seed = vmap({{"entity", vmap({{"dynamic_descriptor", vmap({
-      {"strm01", vmap({{"id", Value("strm01")}})},
-      {"strm02", vmap({{"id", Value("strm02")}})}})}})}});
-  Value sdkopts = vmap({{"feature",
-      vmap({{"streaming", vmap({{"active", Value(true)}})}})}});
+static bool dynamic_descriptor_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
 
-  auto strsdk = BluefinPayconexSDK::testSDK(seed, sdkopts);
-  auto se = strsdk->dynamic_descriptor();
-  std::vector<Value> items = se->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)items.size(), 2, "stream yields both seeded items");
-
-  auto plainsdk = BluefinPayconexSDK::testSDK(seed, Value::undef());
-  auto pe = plainsdk->dynamic_descriptor();
-  std::vector<Value> pitems = pe->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)pitems.size(), 2, "fallback stream yields both items");
+static void dynamic_descriptor_entity_validate() {
+  if (!dynamic_descriptor_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->dynamic_descriptor()->list(vmap({{"account_id", Value(1)}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
 static void dynamic_descriptor_entity_basic() {
@@ -141,6 +140,11 @@ static void dynamic_descriptor_entity_basic() {
 
   // LOAD
   Value dynamic_descriptor_ref01_match_dt0 = vmap({{"id", getp(dynamic_descriptor_ref01_data, "id")}});
+  {
+    Value parent_id = getp(setup.idmap, "account_id");
+    if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "account01");
+    setp(dynamic_descriptor_ref01_match_dt0, "account_id", parent_id);
+  }
   Value dynamic_descriptor_ref01_data_dt0_loaded = dynamic_descriptor_ref01_ent->load(Struct::clone(dynamic_descriptor_ref01_match_dt0), Value::undef())->data();
   Value dynamic_descriptor_ref01_data_dt0_load_result = Helpers::toMapAny(dynamic_descriptor_ref01_data_dt0_loaded);
   ASSERT_TRUE(dynamic_descriptor_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
@@ -149,6 +153,11 @@ static void dynamic_descriptor_entity_basic() {
   // REMOVE
   {
     Value dynamic_descriptor_ref01_match_rm0 = vmap({{"id", getp(dynamic_descriptor_ref01_data, "id")}});
+    {
+      Value parent_id = getp(setup.idmap, "account_id");
+      if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "account01");
+      setp(dynamic_descriptor_ref01_match_rm0, "account_id", parent_id);
+    }
     dynamic_descriptor_ref01_ent->remove(Struct::clone(dynamic_descriptor_ref01_match_rm0), Value::undef());
   }
 
@@ -169,7 +178,7 @@ static void dynamic_descriptor_entity_basic() {
 
 int main() {
   T_RUN(dynamic_descriptor_entity_instance);
-  T_RUN(dynamic_descriptor_entity_stream);
+  T_RUN(dynamic_descriptor_entity_validate);
   T_RUN(dynamic_descriptor_entity_basic);
   return sdktest::summary("dynamic_descriptor_entity_test");
 }

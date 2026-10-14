@@ -37,6 +37,8 @@ require_once __DIR__ . '/TransformResponse.php';
 
 BluefinPayconexUtility::setRegistrar(function (BluefinPayconexUtility $u): void {
     $u->clean = [BluefinPayconexClean::class, 'call'];
+    $u->clean_add = [BluefinPayconexClean::class, 'add'];
+    $u->clean_explain = [BluefinPayconexDone::class, 'clean_explain'];
     $u->done = [BluefinPayconexDone::class, 'call'];
     $u->make_error = [BluefinPayconexMakeError::class, 'call'];
     $u->feature_add = [BluefinPayconexFeatureAdd::class, 'call'];

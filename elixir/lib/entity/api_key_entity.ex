@@ -1,7 +1,7 @@
 # BluefinPayconex SDK ApiKey entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.ApiKey do
@@ -26,9 +26,10 @@ defmodule BluefinPayconex.Entity.ApiKey do
     do: EntityBase.stream(ent, action, args, callopts)
 
   
-  # Returns the api_key entity map (BluefinPayconex.Types.api_key/0) on
-  # success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the api_key entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.api_key/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec load(map(), BluefinPayconex.Types.api_key_load_match() | nil, map() | nil) :: term()
   def load(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -63,9 +64,10 @@ defmodule BluefinPayconex.Entity.ApiKey do
 
 
   
-  # Returns a list of api_key entity maps (BluefinPayconex.Types.api_key/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns a list of api_key entities, one per record, whose data_get/1
+  # reads each record (BluefinPayconex.Types.api_key/0), on success; pipeline
+  # errors surface as the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec list(map(), BluefinPayconex.Types.api_key_list_match() | nil, map() | nil) :: term()
   def list(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -98,9 +100,10 @@ defmodule BluefinPayconex.Entity.ApiKey do
 
 
   
-  # Returns the created api_key entity map (BluefinPayconex.Types.api_key/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the created api_key entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.api_key/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec create(map(), BluefinPayconex.Types.api_key_create_data() | nil, map() | nil) :: term()
   def create(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -131,9 +134,10 @@ defmodule BluefinPayconex.Entity.ApiKey do
 
 
   
-  # Returns the updated api_key entity map (BluefinPayconex.Types.api_key/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the updated api_key entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.api_key/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec update(map(), BluefinPayconex.Types.api_key_update_data() | nil, map() | nil) :: term()
   def update(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -166,9 +170,12 @@ defmodule BluefinPayconex.Entity.ApiKey do
 
 
   
-  # Returns the removed api_key entity map (BluefinPayconex.Types.api_key/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+
+  
+  # Returns the removed api_key entity, marked as deleted, whose data_get/1
+  # reads the record it held (BluefinPayconex.Types.api_key/0), on success;
+  # pipeline errors surface as the error value built by Utility.make_error
+  # (shape is utility-configurable), hence term().
   @spec remove(map(), BluefinPayconex.Types.api_key_remove_match() | nil, map() | nil) :: term()
   def remove(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch

@@ -5,16 +5,36 @@
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 
-import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.core.{Config, Context, Helpers, SdkEntity, SdkError, BluefinPayconexSDK}
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 object ThreeDSecureAuthEntityTest {
+
+  import SdkTestSupport.{B, I, jl, om}
+
+  private def hasFeature(name: String): Boolean = {
+    val fm = Helpers.toMapAny(Config.sharedConfig().get("feature"))
+    fm != null && fm.get(name) != null
+  }
 
   def run(rep: SdkTestReport): Unit = {
     rep.scope("three_d_secure_auth.instance") {
       val testsdk = BluefinPayconexSDK.testSDK()
       val ent = testsdk.threeDSecureAuth(null)
       rep.check("three_d_secure_auth.instance", ent != null, "expected non-null three_d_secure_auth entity")
+    }
+
+    rep.scope("three_d_secure_auth.validate") {
+      if (hasFeature("validate")) {
+        val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
+        val err = try {
+          client.threeDSecureAuth(null).create(om("account_id" -> I(1), "resource_id" -> "x", "browser" -> "x", "card" -> "x", "purchase" -> "x", "shipping" -> "x"), null)
+          null
+        } catch { case e: SdkError => e }
+        rep.check("three_d_secure_auth.validate", err != null && "validate_failed" == err.code,
+          "expected validate_failed, got " + err)
+      }
     }
 
     rep.scope("three_d_secure_auth.basic") {

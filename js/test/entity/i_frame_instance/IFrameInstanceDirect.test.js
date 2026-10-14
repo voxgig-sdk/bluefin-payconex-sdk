@@ -12,6 +12,10 @@ const {
   envOverride,
   liveClientOptions,
   liveDelay,
+  skipIfMissingIds,
+  liveMiss,
+  liveEmpty,
+  describeLive,
 } = require('../../utility')
 
 
@@ -37,10 +41,15 @@ describe('IFrameInstanceDirect', async () => {
   test('direct-load-i_frame_instance', async (t) => {
     if (liveScenariosActive()) { t.skip('Covered by live operation scenarios'); return }
     const setup = directSetup({ id: 'direct01' })
+    if (skipIfMissingIds(t, setup, ["account01","i_frame_instance01","payment_iframe01"], LIVE_STRICT)) return
     const { client, calls } = setup
 
     const params = {}
-    if (!setup.live) {
+    if (setup.live) {
+      params.account_id = setup.idmap['account01']
+      params.id = setup.idmap['i_frame_instance01']
+      params.payment_iframe_id = setup.idmap['payment_iframe01']
+    } else {
       params.account_id = 'direct01'
       params.id = 'direct02'
       params.payment_iframe_id = 'direct03'
@@ -52,11 +61,17 @@ describe('IFrameInstanceDirect', async () => {
       params,
     })
 
-    assert(result.ok === true)
-    assert(setup.live ? result.status >= 200 && result.status < 300 : result.status === 200)
-    assert(null != result.data)
-
-    if (!setup.live) {
+    if (setup.live) {
+      if (!result.ok || result.status < 200 || result.status >= 300) {
+        return void liveMiss(t, LIVE_STRICT, 'Live load failed: ' + describeLive(result))
+      }
+      if (!(null != result.data)) {
+        return void liveMiss(t, LIVE_STRICT, 'Live load returned no data: ' + describeLive(result))
+      }
+    } else {
+      assert(result.ok === true)
+      assert(result.status === 200)
+      assert(null != result.data)
       assert(result.data.id === 'direct01')
       assert(calls.length === 1)
       assert(calls[0].init.method === 'GET')
@@ -69,6 +84,12 @@ describe('IFrameInstanceDirect', async () => {
 })
 
 
+
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true
 
 function liveScenariosActive() { return false && process.env.BLUEFIN_PAYCONEX_TEST_LIVE === 'TRUE' }
 function directSetup(mockres) {

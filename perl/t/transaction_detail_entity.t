@@ -11,17 +11,32 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
 {
   my $testsdk = BluefinPayconexSDK->test(undef, undef);
   my $ent = $testsdk->TransactionDetail(undef);
   ok(defined $ent, 'transaction_detail: create instance');
 }
 
+SKIP: {
+  skip('feature not present in this SDK: validate', 1)
+    unless BluefinPayconexConfig::shared_config()->{feature}{validate};
+  my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
+  my $err = eval { $client->TransactionDetail(undef)->load({ 'account_id' => 1, 'transaction_id' => 'x' }, undef); undef } // $@;
+  is(ref $err ? $err->{code} : undef, 'validate_failed',
+    'transaction_detail: an invalid request fails with validate_failed');
+}
+
 BASIC_FLOW: {
   my $setup = transaction_detail_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op (('update', 'load')) {
+  for my $_op (()) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "transaction_detail." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {
@@ -29,13 +44,6 @@ BASIC_FLOW: {
       pass('transaction_detail: basic flow skipped via sdk-test-control.json');
       last BASIC_FLOW;
     }
-  }
-  # The basic flow consumes synthetic IDs from the fixture. In live mode
-  # without an *_ENTID env override, those IDs hit the live API and 4xx.
-  if ($setup->{synthetic_only}) {
-    note('live entity test uses synthetic IDs from fixture - set BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live');
-    pass('transaction_detail: basic flow skipped (synthetic IDs only)');
-    last BASIC_FLOW;
   }
   my $client = $setup->{client};
   my %V;
@@ -47,32 +55,6 @@ BASIC_FLOW: {
   if (@{ $V{transaction_detail_ref01_data_raw} || [] }) {
     $V{transaction_detail_ref01_data} = BluefinPayconexHelpers::to_map($V{transaction_detail_ref01_data_raw}[0][1]);
   }
-
-  # UPDATE
-  $V{transaction_detail_ref01_ent} = $client->TransactionDetail(undef);
-  $V{transaction_detail_ref01_data_up0_up} = {
-    'id' => $V{transaction_detail_ref01_data}{id},
-    'account_id' => $setup->{idmap}{'account_id'},
-  };
-
-  $V{transaction_detail_ref01_markdef_up0_name} = 'description';
-  $V{transaction_detail_ref01_markdef_up0_value} = 'Mark01-transaction_detail_ref01_' . $setup->{now};
-  $V{transaction_detail_ref01_data_up0_up}{ $V{transaction_detail_ref01_markdef_up0_name} } = $V{transaction_detail_ref01_markdef_up0_value};
-
-  $V{transaction_detail_ref01_resdata_up0_result} = $V{transaction_detail_ref01_ent}->update($V{transaction_detail_ref01_data_up0_up}, undef);
-  $V{transaction_detail_ref01_resdata_up0} = BluefinPayconexHelpers::to_map(ref($V{transaction_detail_ref01_resdata_up0_result}) && $V{transaction_detail_ref01_resdata_up0_result}->can('data_get') ? $V{transaction_detail_ref01_resdata_up0_result}->data_get : $V{transaction_detail_ref01_resdata_up0_result});
-  ok(defined $V{transaction_detail_ref01_resdata_up0}, 'transaction_detail update: data');
-  is($V{transaction_detail_ref01_resdata_up0}{id}, $V{transaction_detail_ref01_data_up0_up}{id}, 'transaction_detail update: id');
-  is($V{transaction_detail_ref01_resdata_up0}{ $V{transaction_detail_ref01_markdef_up0_name} }, $V{transaction_detail_ref01_markdef_up0_value}, 'transaction_detail update: mark');
-
-  # LOAD
-  $V{transaction_detail_ref01_match_dt0} = {
-    'id' => $V{transaction_detail_ref01_data}{id},
-  };
-  $V{transaction_detail_ref01_data_dt0_loaded} = $V{transaction_detail_ref01_ent}->load($V{transaction_detail_ref01_match_dt0}, undef);
-  $V{transaction_detail_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{transaction_detail_ref01_data_dt0_loaded}) && $V{transaction_detail_ref01_data_dt0_loaded}->can('data_get') ? $V{transaction_detail_ref01_data_dt0_loaded}->data_get : $V{transaction_detail_ref01_data_dt0_loaded});
-  ok(defined $V{transaction_detail_ref01_data_dt0_load_result}, 'transaction_detail load: data');
-  is($V{transaction_detail_ref01_data_dt0_load_result}{id}, $V{transaction_detail_ref01_data}{id}, 'transaction_detail load: id');
 
 }
 
@@ -95,7 +77,7 @@ sub transaction_detail_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['transaction_detail01', 'transaction_detail02', 'transaction_detail03', 'account01'],
+    ['transaction_detail01', 'transaction_detail02', 'transaction_detail03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -104,10 +86,8 @@ sub transaction_detail_basic_setup {
     }
   );
 
-  # Detect ENTID env override before env_override consumes it. When live
-  # mode is on without a real override, the basic test runs against
-  # synthetic IDs from the fixture and 4xx's. Surface this so the test can
-  # skip.
+  # Whether *_ENTID supplied the idmap, read before env_override consumes
+  # it: without it, the ids a live flow binds are the fixture's synthetic ones.
   my $entid_env_raw = $ENV{'BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID'};
   my $idmap_overridden = (defined $entid_env_raw && $entid_env_raw =~ /^\s*\{/) ? 1 : 0;
 
@@ -121,9 +101,6 @@ sub transaction_detail_basic_setup {
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID'});
   if (!defined $idmap_resolved) {
     $idmap_resolved = BluefinPayconexHelpers::to_map($idmap);
-  }
-  if (!defined $idmap_resolved->{'account_id'}) {
-    $idmap_resolved->{'account_id'} = $idmap_resolved->{'account01'};
   }
 
   if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {

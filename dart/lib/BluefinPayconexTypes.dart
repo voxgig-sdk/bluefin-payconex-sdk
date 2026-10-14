@@ -402,6 +402,12 @@ class AccountUpdaterScheduleWithResultCreateData {
 }
 
 class AccountUpdaterSubscriptionWithResult {
+  /// ARRAY
+  List<dynamic>? account_updater_pan_updates;
+  /// ARRAY
+  List<dynamic>? account_updater_shieldconex_updates;
+  /// ARRAY
+  List<dynamic>? account_updater_token_updates;
   /// STRING
   String? createdAt;
   /// BOOLEAN
@@ -422,6 +428,9 @@ class AccountUpdaterSubscriptionWithResult {
   String? updatedAt;
 
   AccountUpdaterSubscriptionWithResult({
+    this.account_updater_pan_updates,
+    this.account_updater_shieldconex_updates,
+    this.account_updater_token_updates,
     this.createdAt,
     this.enabled,
     this.id,
@@ -434,6 +443,9 @@ class AccountUpdaterSubscriptionWithResult {
   });
 
   factory AccountUpdaterSubscriptionWithResult.fromMap(Map<String, dynamic> m) => AccountUpdaterSubscriptionWithResult(
+        account_updater_pan_updates: m['account_updater_pan_updates'] is List<dynamic> ? m['account_updater_pan_updates'] : null,
+        account_updater_shieldconex_updates: m['account_updater_shieldconex_updates'] is List<dynamic> ? m['account_updater_shieldconex_updates'] : null,
+        account_updater_token_updates: m['account_updater_token_updates'] is List<dynamic> ? m['account_updater_token_updates'] : null,
         createdAt: m['createdAt'] is String ? m['createdAt'] : null,
         enabled: m['enabled'] is bool ? m['enabled'] : null,
         id: m['id'] is String ? m['id'] : null,
@@ -447,6 +459,15 @@ class AccountUpdaterSubscriptionWithResult {
 
   Map<String, dynamic> toMap() {
     final m = <String, dynamic>{};
+    if (null != account_updater_pan_updates) {
+      m['account_updater_pan_updates'] = account_updater_pan_updates;
+    }
+    if (null != account_updater_shieldconex_updates) {
+      m['account_updater_shieldconex_updates'] = account_updater_shieldconex_updates;
+    }
+    if (null != account_updater_token_updates) {
+      m['account_updater_token_updates'] = account_updater_token_updates;
+    }
     if (null != createdAt) {
       m['createdAt'] = createdAt;
     }
@@ -511,6 +532,12 @@ class AccountUpdaterSubscriptionWithResultCreateData {
   String? account_id;
   /// STRING (required at the API)
   String? subscription_id;
+  /// ARRAY
+  List<dynamic>? account_updater_pan_updates;
+  /// ARRAY
+  List<dynamic>? account_updater_shieldconex_updates;
+  /// ARRAY
+  List<dynamic>? account_updater_token_updates;
   /// STRING
   String? createdAt;
   /// BOOLEAN
@@ -533,6 +560,9 @@ class AccountUpdaterSubscriptionWithResultCreateData {
   AccountUpdaterSubscriptionWithResultCreateData({
     this.account_id,
     this.subscription_id,
+    this.account_updater_pan_updates,
+    this.account_updater_shieldconex_updates,
+    this.account_updater_token_updates,
     this.createdAt,
     this.enabled,
     this.id,
@@ -547,6 +577,9 @@ class AccountUpdaterSubscriptionWithResultCreateData {
   factory AccountUpdaterSubscriptionWithResultCreateData.fromMap(Map<String, dynamic> m) => AccountUpdaterSubscriptionWithResultCreateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         subscription_id: m['subscription_id'] is String ? m['subscription_id'] : null,
+        account_updater_pan_updates: m['account_updater_pan_updates'] is List<dynamic> ? m['account_updater_pan_updates'] : null,
+        account_updater_shieldconex_updates: m['account_updater_shieldconex_updates'] is List<dynamic> ? m['account_updater_shieldconex_updates'] : null,
+        account_updater_token_updates: m['account_updater_token_updates'] is List<dynamic> ? m['account_updater_token_updates'] : null,
         createdAt: m['createdAt'] is String ? m['createdAt'] : null,
         enabled: m['enabled'] is bool ? m['enabled'] : null,
         id: m['id'] is String ? m['id'] : null,
@@ -565,6 +598,15 @@ class AccountUpdaterSubscriptionWithResultCreateData {
     }
     if (null != subscription_id) {
       m['subscription_id'] = subscription_id;
+    }
+    if (null != account_updater_pan_updates) {
+      m['account_updater_pan_updates'] = account_updater_pan_updates;
+    }
+    if (null != account_updater_shieldconex_updates) {
+      m['account_updater_shieldconex_updates'] = account_updater_shieldconex_updates;
+    }
+    if (null != account_updater_token_updates) {
+      m['account_updater_token_updates'] = account_updater_token_updates;
     }
     if (null != createdAt) {
       m['createdAt'] = createdAt;
@@ -602,6 +644,12 @@ class AccountUpdaterSubscriptionWithResultUpdateData {
   String? account_id;
   /// STRING (required at the API)
   String? subscription_id;
+  /// ARRAY
+  List<dynamic>? account_updater_pan_updates;
+  /// ARRAY
+  List<dynamic>? account_updater_shieldconex_updates;
+  /// ARRAY
+  List<dynamic>? account_updater_token_updates;
   /// STRING
   String? createdAt;
   /// BOOLEAN
@@ -624,6 +672,9 @@ class AccountUpdaterSubscriptionWithResultUpdateData {
   AccountUpdaterSubscriptionWithResultUpdateData({
     this.account_id,
     this.subscription_id,
+    this.account_updater_pan_updates,
+    this.account_updater_shieldconex_updates,
+    this.account_updater_token_updates,
     this.createdAt,
     this.enabled,
     this.id,
@@ -638,6 +689,9 @@ class AccountUpdaterSubscriptionWithResultUpdateData {
   factory AccountUpdaterSubscriptionWithResultUpdateData.fromMap(Map<String, dynamic> m) => AccountUpdaterSubscriptionWithResultUpdateData(
         account_id: m['account_id'] is String ? m['account_id'] : null,
         subscription_id: m['subscription_id'] is String ? m['subscription_id'] : null,
+        account_updater_pan_updates: m['account_updater_pan_updates'] is List<dynamic> ? m['account_updater_pan_updates'] : null,
+        account_updater_shieldconex_updates: m['account_updater_shieldconex_updates'] is List<dynamic> ? m['account_updater_shieldconex_updates'] : null,
+        account_updater_token_updates: m['account_updater_token_updates'] is List<dynamic> ? m['account_updater_token_updates'] : null,
         createdAt: m['createdAt'] is String ? m['createdAt'] : null,
         enabled: m['enabled'] is bool ? m['enabled'] : null,
         id: m['id'] is String ? m['id'] : null,
@@ -656,6 +710,15 @@ class AccountUpdaterSubscriptionWithResultUpdateData {
     }
     if (null != subscription_id) {
       m['subscription_id'] = subscription_id;
+    }
+    if (null != account_updater_pan_updates) {
+      m['account_updater_pan_updates'] = account_updater_pan_updates;
+    }
+    if (null != account_updater_shieldconex_updates) {
+      m['account_updater_shieldconex_updates'] = account_updater_shieldconex_updates;
+    }
+    if (null != account_updater_token_updates) {
+      m['account_updater_token_updates'] = account_updater_token_updates;
     }
     if (null != createdAt) {
       m['createdAt'] = createdAt;
@@ -2556,50 +2619,50 @@ class ThreeDSecureAuth {
   /// OBJECT (required at the API)
   Map<String, dynamic>? card;
   /// OBJECT
+  Map<String, dynamic>? challenge;
+  /// OBJECT
   Map<String, dynamic>? customer;
-  /// ANY
-  dynamic form;
   /// OBJECT (required at the API)
   Map<String, dynamic>? purchase;
   /// STRING
-  String? responseCode;
-  /// STRING
-  String? responseMessage;
+  String? serverTransactionID;
   /// OBJECT (required at the API)
   Map<String, dynamic>? shipping;
   /// STRING
+  String? status;
+  /// STRING
   String? threeDSecureChallengeIndicator;
+  /// STRING
+  String? threeDSecureId;
   /// OBJECT
   Map<String, dynamic>? trace;
-  /// STRING
-  String? transactionID;
 
   ThreeDSecureAuth({
     this.browser,
     this.card,
+    this.challenge,
     this.customer,
-    this.form,
     this.purchase,
-    this.responseCode,
-    this.responseMessage,
+    this.serverTransactionID,
     this.shipping,
+    this.status,
     this.threeDSecureChallengeIndicator,
+    this.threeDSecureId,
     this.trace,
-    this.transactionID,
   });
 
   factory ThreeDSecureAuth.fromMap(Map<String, dynamic> m) => ThreeDSecureAuth(
         browser: m['browser'] is Map<String, dynamic> ? m['browser'] : null,
         card: m['card'] is Map<String, dynamic> ? m['card'] : null,
+        challenge: m['challenge'] is Map<String, dynamic> ? m['challenge'] : null,
         customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
-        form: m['form'],
         purchase: m['purchase'] is Map<String, dynamic> ? m['purchase'] : null,
-        responseCode: m['responseCode'] is String ? m['responseCode'] : null,
-        responseMessage: m['responseMessage'] is String ? m['responseMessage'] : null,
+        serverTransactionID: m['serverTransactionID'] is String ? m['serverTransactionID'] : null,
         shipping: m['shipping'] is Map<String, dynamic> ? m['shipping'] : null,
+        status: m['status'] is String ? m['status'] : null,
         threeDSecureChallengeIndicator: m['threeDSecureChallengeIndicator'] is String ? m['threeDSecureChallengeIndicator'] : null,
+        threeDSecureId: m['threeDSecureId'] is String ? m['threeDSecureId'] : null,
         trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
-        transactionID: m['transactionID'] is String ? m['transactionID'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -2610,32 +2673,32 @@ class ThreeDSecureAuth {
     if (null != card) {
       m['card'] = card;
     }
+    if (null != challenge) {
+      m['challenge'] = challenge;
+    }
     if (null != customer) {
       m['customer'] = customer;
-    }
-    if (null != form) {
-      m['form'] = form;
     }
     if (null != purchase) {
       m['purchase'] = purchase;
     }
-    if (null != responseCode) {
-      m['responseCode'] = responseCode;
-    }
-    if (null != responseMessage) {
-      m['responseMessage'] = responseMessage;
+    if (null != serverTransactionID) {
+      m['serverTransactionID'] = serverTransactionID;
     }
     if (null != shipping) {
       m['shipping'] = shipping;
     }
+    if (null != status) {
+      m['status'] = status;
+    }
     if (null != threeDSecureChallengeIndicator) {
       m['threeDSecureChallengeIndicator'] = threeDSecureChallengeIndicator;
     }
+    if (null != threeDSecureId) {
+      m['threeDSecureId'] = threeDSecureId;
+    }
     if (null != trace) {
       m['trace'] = trace;
-    }
-    if (null != transactionID) {
-      m['transactionID'] = transactionID;
     }
     return m;
   }
@@ -2651,38 +2714,38 @@ class ThreeDSecureAuthCreateData {
   /// OBJECT (required at the API)
   Map<String, dynamic>? card;
   /// OBJECT
+  Map<String, dynamic>? challenge;
+  /// OBJECT
   Map<String, dynamic>? customer;
-  /// ANY
-  dynamic form;
   /// OBJECT (required at the API)
   Map<String, dynamic>? purchase;
   /// STRING
-  String? responseCode;
-  /// STRING
-  String? responseMessage;
+  String? serverTransactionID;
   /// OBJECT (required at the API)
   Map<String, dynamic>? shipping;
   /// STRING
+  String? status;
+  /// STRING
   String? threeDSecureChallengeIndicator;
+  /// STRING
+  String? threeDSecureId;
   /// OBJECT
   Map<String, dynamic>? trace;
-  /// STRING
-  String? transactionID;
 
   ThreeDSecureAuthCreateData({
     this.account_id,
     this.resource_id,
     this.browser,
     this.card,
+    this.challenge,
     this.customer,
-    this.form,
     this.purchase,
-    this.responseCode,
-    this.responseMessage,
+    this.serverTransactionID,
     this.shipping,
+    this.status,
     this.threeDSecureChallengeIndicator,
+    this.threeDSecureId,
     this.trace,
-    this.transactionID,
   });
 
   factory ThreeDSecureAuthCreateData.fromMap(Map<String, dynamic> m) => ThreeDSecureAuthCreateData(
@@ -2690,15 +2753,15 @@ class ThreeDSecureAuthCreateData {
         resource_id: m['resource_id'] is String ? m['resource_id'] : null,
         browser: m['browser'] is Map<String, dynamic> ? m['browser'] : null,
         card: m['card'] is Map<String, dynamic> ? m['card'] : null,
+        challenge: m['challenge'] is Map<String, dynamic> ? m['challenge'] : null,
         customer: m['customer'] is Map<String, dynamic> ? m['customer'] : null,
-        form: m['form'],
         purchase: m['purchase'] is Map<String, dynamic> ? m['purchase'] : null,
-        responseCode: m['responseCode'] is String ? m['responseCode'] : null,
-        responseMessage: m['responseMessage'] is String ? m['responseMessage'] : null,
+        serverTransactionID: m['serverTransactionID'] is String ? m['serverTransactionID'] : null,
         shipping: m['shipping'] is Map<String, dynamic> ? m['shipping'] : null,
+        status: m['status'] is String ? m['status'] : null,
         threeDSecureChallengeIndicator: m['threeDSecureChallengeIndicator'] is String ? m['threeDSecureChallengeIndicator'] : null,
+        threeDSecureId: m['threeDSecureId'] is String ? m['threeDSecureId'] : null,
         trace: m['trace'] is Map<String, dynamic> ? m['trace'] : null,
-        transactionID: m['transactionID'] is String ? m['transactionID'] : null,
       );
 
   Map<String, dynamic> toMap() {
@@ -2715,32 +2778,32 @@ class ThreeDSecureAuthCreateData {
     if (null != card) {
       m['card'] = card;
     }
+    if (null != challenge) {
+      m['challenge'] = challenge;
+    }
     if (null != customer) {
       m['customer'] = customer;
-    }
-    if (null != form) {
-      m['form'] = form;
     }
     if (null != purchase) {
       m['purchase'] = purchase;
     }
-    if (null != responseCode) {
-      m['responseCode'] = responseCode;
-    }
-    if (null != responseMessage) {
-      m['responseMessage'] = responseMessage;
+    if (null != serverTransactionID) {
+      m['serverTransactionID'] = serverTransactionID;
     }
     if (null != shipping) {
       m['shipping'] = shipping;
     }
+    if (null != status) {
+      m['status'] = status;
+    }
     if (null != threeDSecureChallengeIndicator) {
       m['threeDSecureChallengeIndicator'] = threeDSecureChallengeIndicator;
     }
+    if (null != threeDSecureId) {
+      m['threeDSecureId'] = threeDSecureId;
+    }
     if (null != trace) {
       m['trace'] = trace;
-    }
-    if (null != transactionID) {
-      m['transactionID'] = transactionID;
     }
     return m;
   }

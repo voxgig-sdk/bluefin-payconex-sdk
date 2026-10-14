@@ -16,7 +16,7 @@ keeps the cognitive load low.
 
 ## Install
 This package is not yet published to [Hex](https://hex.pm). Install it from
-the GitHub release tag (`elixir/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases))
+the GitHub release tag (`elixir/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags))
 by adding a git dependency to your `mix.exs`:
 
 ```elixir
@@ -56,13 +56,14 @@ sdk = BluefinPayconex.new(H.deep(%{"apikey" => System.get_env("BLUEFIN_PAYCONEX_
 ### 3. Load an iframeinstance
 
 IFrameInstance is nested under account, so provide the `account_id`.
-`load/2` returns the bare record and raises on error.
+`load/2` returns the entity and raises on error; `data_get/1` reads its
+record.
 
 ```elixir
 try do
   i_frame_instance = BluefinPayconex.i_frame_instance(sdk)
-  record = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, H.deep(%{"account_id" => "example_account_id", "payment_iframe_id" => "example_payment_iframe_id", "id" => "example_id"}))
-  IO.inspect(record)
+  i_frame_instance = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, H.deep(%{"account_id" => "example_account_id", "payment_iframe_id" => "example_payment_iframe_id", "id" => "example_id"}))
+  IO.puts(Voxgig.Struct.jsonify(BluefinPayconex.Entity.IFrameInstance.data_get(i_frame_instance)))
 rescue
   err -> IO.puts("load failed: " <> inspect(err))
 end
@@ -85,14 +86,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -101,8 +103,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -159,10 +161,10 @@ alias BluefinPayconex.Helpers, as: H
 
 sdk = BluefinPayconex.test()
 
-# Entity ops return the bare record (raise on error).
+# Entity ops return the entity, and list one per record (raise on error).
 three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)
-record = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, H.deep(%{}))
-IO.inspect(record)
+three_d_secure_status = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, H.deep(%{}))
+IO.puts(Voxgig.Struct.jsonify(BluefinPayconex.Entity.ThreeDSecureStatus.data_get(three_d_secure_status)))
 ```
 
 ### Use a custom fetch function
@@ -270,11 +272,11 @@ Every entity's `BluefinPayconex.Entity.<Name>` module shares the same interface.
 
 | Function | Signature | Description |
 | --- | --- | --- |
-| `load` | `(entity, reqmatch, ctrl \\ nil) :: map()` | Load a single entity by match criteria. Raises on error. |
-| `list` | `(entity, reqmatch \\ nil, ctrl \\ nil) :: list()` | List entities matching the criteria. Raises on error. |
-| `create` | `(entity, reqdata, ctrl \\ nil) :: map()` | Create a new entity. Raises on error. |
-| `update` | `(entity, reqdata, ctrl \\ nil) :: map()` | Update an existing entity. Raises on error. |
-| `remove` | `(entity, reqmatch \\ nil, ctrl \\ nil) :: map()` | Remove an entity. Raises on error. |
+| `load` | `(entity, reqmatch, ctrl \\ nil) :: entity` | Load a single entity by match criteria, and return it. Raises on error. |
+| `list` | `(entity, reqmatch \\ nil, ctrl \\ nil) :: list()` | List entities matching the criteria, one per record. Raises on error. |
+| `create` | `(entity, reqdata, ctrl \\ nil) :: entity` | Create a new entity, and return it. Raises on error. |
+| `update` | `(entity, reqdata, ctrl \\ nil) :: entity` | Update an existing entity, and return it. Raises on error. |
+| `remove` | `(entity, reqmatch \\ nil, ctrl \\ nil) :: entity` | Remove an entity, and return it marked as deleted. Raises on error. |
 | `data_get` | `(entity) :: map()` | Get entity data. |
 | `data_set` | `(entity, data)` | Set entity data. |
 | `match_get` | `(entity) :: map()` | Get entity match criteria. |
@@ -284,9 +286,10 @@ Every entity's `BluefinPayconex.Entity.<Name>` module shares the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a value node — a map for
-single-entity ops, a list for `list`) and raise a `BluefinPayconex.Error` on
-failure. Wrap calls in `try`/`rescue` to handle errors.
+Entity operations return the entity, and `list` a list of entities, one per
+record; an entity module's `data_get/1` reads an entity's record. They raise
+a `BluefinPayconex.Error` on failure, so wrap calls in `try`/`rescue` to handle
+errors.
 
 The `direct/2` escape hatch never raises — it returns a result node you
 branch on via `Voxgig.Struct.getprop(result, "ok")`:
@@ -351,6 +354,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -544,15 +550,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -670,7 +676,7 @@ Create a handle: `account_updater_schedule = BluefinPayconex.account_updater_sch
 
 ```elixir
 account_updater_schedule = BluefinPayconex.account_updater_schedule(sdk)
-record = BluefinPayconex.Entity.AccountUpdaterSchedule.create(account_updater_schedule, BluefinPayconex.Helpers.deep(%{
+account_updater_schedule = BluefinPayconex.Entity.AccountUpdaterSchedule.create(account_updater_schedule, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "periodId" => "example_periodId",  # String.t()
   "tokens" => [],  # list()
@@ -711,14 +717,14 @@ Create a handle: `account_updater_schedule_with_result = BluefinPayconex.account
 
 ```elixir
 account_updater_schedule_with_result = BluefinPayconex.account_updater_schedule_with_result(sdk)
-records = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(account_updater_schedule_with_result)
+account_updater_schedule_with_results = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "example", "schedule_id" => "example"}))
 ```
 
 #### Example: Create
 
 ```elixir
 account_updater_schedule_with_result = BluefinPayconex.account_updater_schedule_with_result(sdk)
-record = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{
+account_updater_schedule_with_result = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "cards" => [],  # list()
   "createdAt" => "example_createdAt",  # String.t()
@@ -748,6 +754,9 @@ Create a handle: `account_updater_subscription_with_result = BluefinPayconex.acc
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `list()` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `list()` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `list()` | Details about the subscription to create |
 | `createdAt` | `String.t()` | When this schedule was created |
 | `enabled` | `boolean()` | Whether this schedule is enabled or not |
 | `id` | `String.t()` | The ID of the schedule |
@@ -762,14 +771,14 @@ Create a handle: `account_updater_subscription_with_result = BluefinPayconex.acc
 
 ```elixir
 account_updater_subscription_with_result = BluefinPayconex.account_updater_subscription_with_result(sdk)
-record = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "subscription_id" => "subscription_id"}))
+account_updater_subscription_with_result = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "subscription_id" => "subscription_id"}))
 ```
 
 #### Example: Create
 
 ```elixir
 account_updater_subscription_with_result = BluefinPayconex.account_updater_subscription_with_result(sdk)
-record = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.create(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{
+account_updater_subscription_with_result = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.create(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "subscription_id" => "example_subscription_id",  # String.t()
 }))
@@ -806,7 +815,7 @@ Create a handle: `account_updater_update = BluefinPayconex.account_updater_updat
 
 ```elixir
 account_updater_update = BluefinPayconex.account_updater_update(sdk)
-record = BluefinPayconex.Entity.AccountUpdaterUpdate.load(account_updater_update, BluefinPayconex.Helpers.deep(%{"id" => "account_updater_update_id", "account_id" => "account_id"}))
+account_updater_update = BluefinPayconex.Entity.AccountUpdaterUpdate.load(account_updater_update, BluefinPayconex.Helpers.deep(%{"id" => "account_updater_update_id", "account_id" => "account_id"}))
 ```
 
 
@@ -842,21 +851,21 @@ Create a handle: `api_key = BluefinPayconex.api_key(sdk)`
 
 ```elixir
 api_key = BluefinPayconex.api_key(sdk)
-record = BluefinPayconex.Entity.ApiKey.load(api_key, BluefinPayconex.Helpers.deep(%{"id" => "api_key_id", "account_id" => "account_id"}))
+api_key = BluefinPayconex.Entity.ApiKey.load(api_key, BluefinPayconex.Helpers.deep(%{"id" => "api_key_id", "account_id" => "account_id"}))
 ```
 
 #### Example: List
 
 ```elixir
 api_key = BluefinPayconex.api_key(sdk)
-records = BluefinPayconex.Entity.ApiKey.list(api_key)
+api_keys = BluefinPayconex.Entity.ApiKey.list(api_key, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
 
 ```elixir
 api_key = BluefinPayconex.api_key(sdk)
-record = BluefinPayconex.Entity.ApiKey.create(api_key, BluefinPayconex.Helpers.deep(%{
+api_key = BluefinPayconex.Entity.ApiKey.create(api_key, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
 }))
 ```
@@ -886,14 +895,14 @@ Create a handle: `apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant
 
 ```elixir
 apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant_detail(sdk)
-records = BluefinPayconex.Entity.ApplePayMerchantDetail.list(apple_pay_merchant_detail)
+apple_pay_merchant_details = BluefinPayconex.Entity.ApplePayMerchantDetail.list(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{"account_id" => 1}))
 ```
 
 #### Example: Create
 
 ```elixir
 apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant_detail(sdk)
-record = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{
+apple_pay_merchant_detail = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
   "domains" => [],  # list()
   "merchantUrl" => "example_merchantUrl",  # String.t()
@@ -933,7 +942,7 @@ Create a handle: `apple_pay_session = BluefinPayconex.apple_pay_session(sdk)`
 
 ```elixir
 apple_pay_session = BluefinPayconex.apple_pay_session(sdk)
-record = BluefinPayconex.Entity.ApplePaySession.create(apple_pay_session, BluefinPayconex.Helpers.deep(%{
+apple_pay_session = BluefinPayconex.Entity.ApplePaySession.create(apple_pay_session, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
   "referrer" => "example_referrer",  # String.t()
 }))
@@ -968,21 +977,21 @@ Create a handle: `dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)`
 
 ```elixir
 dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)
-record = BluefinPayconex.Entity.DynamicDescriptor.load(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"id" => "dynamic_descriptor_id", "account_id" => "account_id"}))
+dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.load(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"id" => "dynamic_descriptor_id", "account_id" => "account_id"}))
 ```
 
 #### Example: List
 
 ```elixir
 dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)
-records = BluefinPayconex.Entity.DynamicDescriptor.list(dynamic_descriptor)
+dynamic_descriptors = BluefinPayconex.Entity.DynamicDescriptor.list(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
 
 ```elixir
 dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)
-record = BluefinPayconex.Entity.DynamicDescriptor.create(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{
+dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.create(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
 }))
 ```
@@ -1016,7 +1025,7 @@ Create a handle: `i_frame_create_instance = BluefinPayconex.i_frame_create_insta
 
 ```elixir
 i_frame_create_instance = BluefinPayconex.i_frame_create_instance(sdk)
-record = BluefinPayconex.Entity.IFrameCreateInstance.create(i_frame_create_instance, BluefinPayconex.Helpers.deep(%{
+i_frame_create_instance = BluefinPayconex.Entity.IFrameCreateInstance.create(i_frame_create_instance, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "payment_iframe_id" => "example_payment_iframe_id",  # String.t()
   "label" => "example_label",  # String.t()
@@ -1044,7 +1053,7 @@ Create a handle: `i_frame_instance = BluefinPayconex.i_frame_instance(sdk)`
 
 ```elixir
 i_frame_instance = BluefinPayconex.i_frame_instance(sdk)
-record = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, BluefinPayconex.Helpers.deep(%{"id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"}))
+i_frame_instance = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, BluefinPayconex.Helpers.deep(%{"id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"}))
 ```
 
 
@@ -1080,21 +1089,21 @@ Create a handle: `iframe = BluefinPayconex.iframe(sdk)`
 
 ```elixir
 iframe = BluefinPayconex.iframe(sdk)
-record = BluefinPayconex.Entity.Iframe.load(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "iframe_id" => "iframe_id"}))
+iframe = BluefinPayconex.Entity.Iframe.load(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "iframe_id" => "iframe_id"}))
 ```
 
 #### Example: List
 
 ```elixir
 iframe = BluefinPayconex.iframe(sdk)
-records = BluefinPayconex.Entity.Iframe.list(iframe)
+iframes = BluefinPayconex.Entity.Iframe.list(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
 
 ```elixir
 iframe = BluefinPayconex.iframe(sdk)
-record = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.deep(%{
+iframe = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "allowedParentDomains" => [],  # list()
   "allowedPaymentMethods" => [],  # list()
@@ -1129,7 +1138,7 @@ Create a handle: `init = BluefinPayconex.init(sdk)`
 
 ```elixir
 init = BluefinPayconex.init(sdk)
-record = BluefinPayconex.Entity.Init.create(init, BluefinPayconex.Helpers.deep(%{
+init = BluefinPayconex.Entity.Init.create(init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "shippingAddress" => %{},  # map()
 }))
@@ -1160,7 +1169,7 @@ Create a handle: `list_api_key_scopes_entry = BluefinPayconex.list_api_key_scope
 
 ```elixir
 list_api_key_scopes_entry = BluefinPayconex.list_api_key_scopes_entry(sdk)
-records = BluefinPayconex.Entity.ListApiKeyScopesEntry.list(list_api_key_scopes_entry)
+list_api_key_scopes_entrys = BluefinPayconex.Entity.ListApiKeyScopesEntry.list(list_api_key_scopes_entry)
 ```
 
 
@@ -1197,21 +1206,21 @@ Create a handle: `three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 | --- | --- | --- |
 | `browser` | `map()` |  |
 | `card` | `map()` |  |
+| `challenge` | `map()` |  |
 | `customer` | `map()` |  |
-| `form` | `any()` |  |
 | `purchase` | `map()` |  |
-| `responseCode` | `String.t()` | Response code |
-| `responseMessage` | `String.t()` | Response Message |
+| `serverTransactionID` | `String.t()` | server transaction id |
 | `shipping` | `map()` |  |
+| `status` | `String.t()` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String.t()` |  |
+| `threeDSecureId` | `String.t()` | 3DSecure transaction id |
 | `trace` | `map()` |  |
-| `transactionID` | `String.t()` | 3D Secure Id |
 
 #### Example: Create
 
 ```elixir
 three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
-record = BluefinPayconex.Entity.ThreeDSecureAuth.create(three_d_secure_auth, BluefinPayconex.Helpers.deep(%{
+three_d_secure_auth = BluefinPayconex.Entity.ThreeDSecureAuth.create(three_d_secure_auth, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "resource_id" => "example_resource_id",  # String.t()
   "browser" => %{},  # map()
@@ -1251,7 +1260,7 @@ Create a handle: `three_d_secure_browser_init = BluefinPayconex.three_d_secure_b
 
 ```elixir
 three_d_secure_browser_init = BluefinPayconex.three_d_secure_browser_init(sdk)
-record = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(three_d_secure_browser_init, BluefinPayconex.Helpers.deep(%{
+three_d_secure_browser_init = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(three_d_secure_browser_init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "expiry" => "example_expiry",  # String.t()
   "pan" => "example_pan",  # String.t()
@@ -1284,7 +1293,7 @@ Create a handle: `three_d_secure_status = BluefinPayconex.three_d_secure_status(
 
 ```elixir
 three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)
-record = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "resource_id" => "resource_id"}))
+three_d_secure_status = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "resource_id" => "resource_id"}))
 ```
 
 
@@ -1322,7 +1331,7 @@ Create a handle: `transaction_detail = BluefinPayconex.transaction_detail(sdk)`
 
 ```elixir
 transaction_detail = BluefinPayconex.transaction_detail(sdk)
-record = BluefinPayconex.Entity.TransactionDetail.load(transaction_detail, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "transaction_id" => "transaction_id"}))
+transaction_detail = BluefinPayconex.Entity.TransactionDetail.load(transaction_detail, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "transaction_id" => "transaction_id"}))
 ```
 
 
@@ -1352,21 +1361,21 @@ Create a handle: `webhook = BluefinPayconex.webhook(sdk)`
 
 ```elixir
 webhook = BluefinPayconex.webhook(sdk)
-record = BluefinPayconex.Entity.Webhook.load(webhook, BluefinPayconex.Helpers.deep(%{"id" => "webhook_id", "account_id" => "account_id"}))
+webhook = BluefinPayconex.Entity.Webhook.load(webhook, BluefinPayconex.Helpers.deep(%{"id" => "webhook_id", "account_id" => "account_id"}))
 ```
 
 #### Example: List
 
 ```elixir
 webhook = BluefinPayconex.webhook(sdk)
-records = BluefinPayconex.Entity.Webhook.list(webhook)
+webhooks = BluefinPayconex.Entity.Webhook.list(webhook, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
 
 ```elixir
 webhook = BluefinPayconex.webhook(sdk)
-record = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers.deep(%{
+webhook = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "event" => "example_event",  # String.t()
   "url" => "example_url",  # String.t()
@@ -1621,7 +1630,8 @@ that every later pipeline stage observes — the immutable-Elixir way to honour
 the shared-mutable hook contract.
 
 Build inputs from native Elixir maps with `BluefinPayconex.Helpers.deep/1`,
-and read fields off results with `Voxgig.Struct.getprop/2`.
+and read fields off a record, which an entity's `data_get/1` returns, with
+`Voxgig.Struct.getprop/2`.
 
 ### Module structure
 

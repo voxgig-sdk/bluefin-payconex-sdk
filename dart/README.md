@@ -55,12 +55,12 @@ final client = BluefinPayconexSDK({
 ### 3. Load an iframeinstance
 
 IFrameInstance is nested under account, so provide the `account_id`.
-`load()` returns the ENTITY — call data() for the record — and throws on error.
+`load()` returns the entity and throws on error; `.data()` reads its record.
 
 ```dart
 try {
   final iframeinstance = await client.IFrameInstance().load({'account_id': 'example_account_id', 'payment_iframe_id': 'example_payment_iframe_id', 'id': 'example_id'});
-  print(iframeinstance);
+  print(iframeinstance.data());
 } catch (err) {
   print('load failed: $err');
 }
@@ -69,7 +69,7 @@ try {
 ### 4. Create, update, and remove
 
 ```dart
-// Remove
+// Remove — returns the entity, marked as deleted
 await client.AccountUpdater().remove({'account_id': 'example_account_id', 'subscription_id': 'example_subscription_id'});
 ```
 
@@ -81,14 +81,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -97,8 +98,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -150,11 +151,10 @@ Create a mock client for unit testing — no server required:
 ```dart
 final client = BluefinPayconexSDK.test();
 
-// Entity ops return the ENTITY and throws on error;
-// call data() for the record.
+// Entity ops return the entity and throw on error;
+// data() reads its mock record.
 final threedsecurestatus = await client.ThreeDSecureStatus().load();
-// threedsecurestatus contains the mock response record
-print(threedsecurestatus);
+print(threedsecurestatus.data());
 ```
 
 ### Use a custom fetch function
@@ -260,11 +260,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch, [ctrl]) -> Future<dynamic>` | Load a single entity by match criteria. Throws on error. |
-| `list` | `(reqmatch, [ctrl]) -> Future<List>` | List entities matching the criteria (a list of entity instances). Throws on error. |
-| `create` | `(reqdata, [ctrl]) -> Future<dynamic>` | Create a new entity. Throws on error. |
-| `update` | `(reqdata, [ctrl]) -> Future<dynamic>` | Update an existing entity. Throws on error. |
-| `remove` | `(reqmatch, [ctrl]) -> Future<dynamic>` | Remove an entity. Throws on error. |
+| `load` | `(reqmatch, [ctrl]) -> Future<dynamic>` | Load a single entity by match criteria. Returns the entity. Throws on error. |
+| `list` | `(reqmatch, [ctrl]) -> Future<List>` | List entities matching the criteria. Returns one entity per record. Throws on error. |
+| `create` | `(reqdata, [ctrl]) -> Future<dynamic>` | Create a new entity. Returns the entity. Throws on error. |
+| `update` | `(reqdata, [ctrl]) -> Future<dynamic>` | Update an existing entity. Returns the entity. Throws on error. |
+| `remove` | `(reqmatch, [ctrl]) -> Future<dynamic>` | Remove an entity. Returns the entity, marked as deleted. Throws on error. |
 | `data` | `([d]) -> Map` | Get (or, with an argument, set) entity data. |
 | `match` | `([m]) -> Map` | Get (or, with an argument, set) entity match criteria. |
 | `make` | `() -> Entity` | Create a new instance with the same options. |
@@ -273,9 +273,10 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the ENTITY (call data() for the record) (a `Map` for single-entity
-ops, a `List` of entity instances for `list`) and throw on error. Wrap calls
-in `try`/`catch` to handle failures.
+Entity operations return the entity, not the raw record — `list` a `List`
+of entities, one per record — and throw on error. An entity's `data()` reads
+its record. `remove` returns the entity marked as deleted (`deleted()`); it
+keeps the data it held. Wrap calls in `try`/`catch` to handle failures.
 
 The `direct()` escape hatch never throws — it returns a result `Map` you
 branch on via `result['ok']`:
@@ -340,6 +341,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -533,15 +537,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -629,7 +633,7 @@ Create an instance: `final account_updater = client.AccountUpdater();`
 
 | Method | Description |
 | --- | --- |
-| `remove(match)` | Remove the matching entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
 
 
 ### AccountUpdaterSchedule
@@ -640,7 +644,7 @@ Create an instance: `final account_updater_schedule = client.AccountUpdaterSched
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 
 #### Fields
 
@@ -671,8 +675,8 @@ Create an instance: `final account_updater_schedule_with_result = client.Account
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-| `list()` | List entities, optionally matching the given criteria. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 
 #### Fields
 
@@ -723,14 +727,17 @@ Create an instance: `final account_updater_subscription_with_result = client.Acc
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-| `load(match)` | Load a single entity by match criteria. |
-| `update(data)` | Update an existing entity. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `update(data)` | Update an existing entity. Returns the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `List<dynamic>` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `List<dynamic>` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `List<dynamic>` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -765,7 +772,7 @@ Create an instance: `final account_updater_update = client.AccountUpdaterUpdate(
 
 | Method | Description |
 | --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
 
 #### Fields
 
@@ -798,11 +805,11 @@ Create an instance: `final api_key = client.ApiKey();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-| `list()` | List entities, optionally matching the given criteria. |
-| `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
-| `update(data)` | Update an existing entity. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
+| `update(data)` | Update an existing entity. Returns the entity. |
 
 #### Fields
 
@@ -847,8 +854,8 @@ Create an instance: `final apple_pay_merchant_detail = client.ApplePayMerchantDe
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-| `list()` | List entities, optionally matching the given criteria. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 
 #### Fields
 
@@ -885,7 +892,7 @@ Create an instance: `final apple_pay_session = client.ApplePaySession();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 
 #### Fields
 
@@ -922,11 +929,11 @@ Create an instance: `final dynamic_descriptor = client.DynamicDescriptor();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-| `list()` | List entities, optionally matching the given criteria. |
-| `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
-| `update(data)` | Update an existing entity. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
+| `update(data)` | Update an existing entity. Returns the entity. |
 
 #### Fields
 
@@ -967,7 +974,7 @@ Create an instance: `final i_frame_create_instance = client.IFrameCreateInstance
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 
 #### Fields
 
@@ -1002,7 +1009,7 @@ Create an instance: `final i_frame_instance = client.IFrameInstance();`
 
 | Method | Description |
 | --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
 
 #### Fields
 
@@ -1025,10 +1032,10 @@ Create an instance: `final iframe = client.Iframe();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-| `list()` | List entities, optionally matching the given criteria. |
-| `load(match)` | Load a single entity by match criteria. |
-| `update(data)` | Update an existing entity. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `update(data)` | Update an existing entity. Returns the entity. |
 
 #### Fields
 
@@ -1077,7 +1084,7 @@ Create an instance: `final init = client.Init();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 
 #### Fields
 
@@ -1109,7 +1116,7 @@ Create an instance: `final list_api_key_scopes_entry = client.ListApiKeyScopesEn
 
 | Method | Description |
 | --- | --- |
-| `list()` | List entities, optionally matching the given criteria. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 
 #### Fields
 
@@ -1136,7 +1143,7 @@ Create an instance: `final payment_iframe = client.PaymentIframe();`
 
 | Method | Description |
 | --- | --- |
-| `remove(match)` | Remove the matching entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
 
 #### Fields
 
@@ -1153,7 +1160,7 @@ Create an instance: `final three_d_secure_auth = client.ThreeDSecureAuth();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 
 #### Fields
 
@@ -1161,15 +1168,15 @@ Create an instance: `final three_d_secure_auth = client.ThreeDSecureAuth();`
 | --- | --- | --- |
 | `browser` | `Map<String, dynamic>` |  |
 | `card` | `Map<String, dynamic>` |  |
+| `challenge` | `Map<String, dynamic>` |  |
 | `customer` | `Map<String, dynamic>` |  |
-| `form` | `dynamic` |  |
 | `purchase` | `Map<String, dynamic>` |  |
-| `responseCode` | `String` | Response code |
-| `responseMessage` | `String` | Response Message |
+| `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `Map<String, dynamic>` |  |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 | `trace` | `Map<String, dynamic>` |  |
-| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1193,7 +1200,7 @@ Create an instance: `final three_d_secure_browser_init = client.ThreeDSecureBrow
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 
 #### Fields
 
@@ -1229,7 +1236,7 @@ Create an instance: `final three_d_secure_status = client.ThreeDSecureStatus();`
 
 | Method | Description |
 | --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
 
 #### Fields
 
@@ -1257,8 +1264,8 @@ Create an instance: `final transaction_detail = client.TransactionDetail();`
 
 | Method | Description |
 | --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
-| `update(data)` | Update an existing entity. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `update(data)` | Update an existing entity. Returns the entity. |
 
 #### Fields
 
@@ -1294,11 +1301,11 @@ Create an instance: `final webhook = client.Webhook();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-| `list()` | List entities, optionally matching the given criteria. |
-| `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
-| `update(data)` | Update an existing entity. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
+| `update(data)` | Update an existing entity. Returns the entity. |
 
 #### Fields
 

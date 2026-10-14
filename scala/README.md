@@ -17,7 +17,7 @@ keeps the cognitive load low.
 This package is not yet published to Maven Central. The generated SDK is a
 plain-source scala-cli project (no build tool, no third-party runtime
 dependencies). Install it from the GitHub release tag
-(`scala/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) or from a source
+(`scala/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) or from a source
 checkout — compile it with scala-cli:
 
 ```bash
@@ -34,6 +34,7 @@ loading a specific record.
 
 ```scala
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK
+import voxgig.bluefinpayconexsdk.core.SdkEntity
 
 val options = new java.util.LinkedHashMap[String, Object]()
 options.put("apikey", System.getenv("BLUEFIN_PAYCONEX_APIKEY"))
@@ -47,8 +48,8 @@ IFrameInstance is nested under account, so provide the `account_id`.
 
 ```scala
 try {
-    val iFrameInstance = client.iFrameInstance(null).load(java.util.Map.of("account_id", "example_account_id", "payment_iframe_id", "example_payment_iframe_id", "id", "example_id"), null)
-    println(iFrameInstance)
+    val iFrameInstance = client.iFrameInstance(null).load(java.util.Map.of("account_id", "example_account_id", "payment_iframe_id", "example_payment_iframe_id", "id", "example_id"), null).asInstanceOf[SdkEntity]
+    println(iFrameInstance.data())
 }
 catch {
     case err: RuntimeException => println("load failed: " + err.getMessage)
@@ -70,14 +71,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -86,8 +88,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -137,11 +139,10 @@ Create a mock client for unit testing — no server required:
 ```scala
 val client = BluefinPayconexSDK.testSDK(null, null)
 
-// Entity ops return the ENTITY and raises on error;
-// call data() for the record.
-val threeDSecureStatus = client.threeDSecureStatus(null).load(null, null)
-// threeDSecureStatus holds the mock response record
-println(threeDSecureStatus)
+// Entity ops return the entity; they raise on error.
+val threeDSecureStatus = client.threeDSecureStatus(null).load(null, null).asInstanceOf[SdkEntity]
+// data() reads the entity's mock record
+println(threeDSecureStatus.data())
 ```
 
 ### Use a custom fetch function
@@ -244,11 +245,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch, ctrl) -> Object` | Load a single entity by match criteria. Raises on error. |
-| `list` | `(reqmatch, ctrl) -> Object` | List entities matching the criteria (an aggregate list). Raises on error. |
-| `create` | `(reqdata, ctrl) -> Object` | Create a new entity. Raises on error. |
-| `update` | `(reqdata, ctrl) -> Object` | Update an existing entity. Raises on error. |
-| `remove` | `(reqmatch, ctrl) -> Object` | Remove an entity. Raises on error. |
+| `load` | `(reqmatch, ctrl) -> Object` | Load a single entity by match criteria, and return it. Raises on error. |
+| `list` | `(reqmatch, ctrl) -> Object` | List entities matching the criteria, one per record. Raises on error. |
+| `create` | `(reqdata, ctrl) -> Object` | Create a new entity, and return it. Raises on error. |
+| `update` | `(reqdata, ctrl) -> Object` | Update an existing entity, and return it. Raises on error. |
+| `remove` | `(reqmatch, ctrl) -> Object` | Remove an entity, and return it marked as deleted. Raises on error. |
 | `data` | `(newdata*) -> Object` | Get or set entity data. |
 | `matchArgs` | `(newmatch*) -> Object` | Get or set entity match criteria. |
 | `make` | `() -> Entity` | Create a new instance with the same options. |
@@ -256,9 +257,10 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the ENTITY (call data() for the record) (a `Map` for single-entity
-ops, an aggregate `List` for `list`) as `Object` and raise on error. Wrap
-calls in `try`/`catch` to handle failures.
+Entity operations return the entity, and `list` a list of entities, one per
+record, as `Object`; an entity is an `SdkEntity`, whose `data()` reads its
+record. They raise on error, so wrap calls in `try`/`catch` to handle
+failures.
 
 The `direct()` escape hatch never raises — it returns a result
 `java.util.Map[String, Object]` you branch on via `result.get("ok")`:
@@ -323,6 +325,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -516,15 +521,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: create.
 
@@ -678,7 +683,7 @@ Create an instance: `val accountUpdaterScheduleWithResult = client.accountUpdate
 #### Example: List
 
 ```scala
-val accountUpdaterScheduleWithResultList = client.accountUpdaterScheduleWithResult(null).list(null, null)
+val accountUpdaterScheduleWithResultList = client.accountUpdaterScheduleWithResult(null).list(java.util.Map.of("account_id", "example", "schedule_id", "example"), null)
 ```
 
 #### Example: Create
@@ -714,6 +719,9 @@ Create an instance: `val accountUpdaterSubscriptionWithResult = client.accountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `java.util.List[Object]` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `java.util.List[Object]` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `java.util.List[Object]` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `java.lang.Boolean` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -810,7 +818,7 @@ val apiKey = client.apiKey(null).load(java.util.Map.of("id", "api_key_id", "acco
 #### Example: List
 
 ```scala
-val apiKeyList = client.apiKey(null).list(null, null)
+val apiKeyList = client.apiKey(null).list(java.util.Map.of("account_id", "example"), null)
 ```
 
 #### Example: Create
@@ -845,7 +853,7 @@ Create an instance: `val applePayMerchantDetail = client.applePayMerchantDetail(
 #### Example: List
 
 ```scala
-val applePayMerchantDetailList = client.applePayMerchantDetail(null).list(null, null)
+val applePayMerchantDetailList = client.applePayMerchantDetail(null).list(java.util.Map.of("account_id", 1L), null)
 ```
 
 #### Example: Create
@@ -930,7 +938,7 @@ val dynamicDescriptor = client.dynamicDescriptor(null).load(java.util.Map.of("id
 #### Example: List
 
 ```scala
-val dynamicDescriptorList = client.dynamicDescriptor(null).list(null, null)
+val dynamicDescriptorList = client.dynamicDescriptor(null).list(java.util.Map.of("account_id", "example"), null)
 ```
 
 #### Example: Create
@@ -1037,7 +1045,7 @@ val iframe = client.iframe(null).load(java.util.Map.of("account_id", "account_id
 #### Example: List
 
 ```scala
-val iframeList = client.iframe(null).list(null, null)
+val iframeList = client.iframe(null).list(java.util.Map.of("account_id", "example"), null)
 ```
 
 #### Example: Create
@@ -1144,15 +1152,15 @@ Create an instance: `val threeDSecureAuth = client.threeDSecureAuth(null)`
 | --- | --- | --- |
 | `browser` | `java.util.Map[String, Object]` |  |
 | `card` | `java.util.Map[String, Object]` |  |
+| `challenge` | `java.util.Map[String, Object]` |  |
 | `customer` | `java.util.Map[String, Object]` |  |
-| `form` | `Object` |  |
 | `purchase` | `java.util.Map[String, Object]` |  |
-| `responseCode` | `String` | Response code |
-| `responseMessage` | `String` | Response Message |
+| `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `java.util.Map[String, Object]` |  |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 | `trace` | `java.util.Map[String, Object]` |  |
-| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1300,7 +1308,7 @@ val webhook = client.webhook(null).load(java.util.Map.of("id", "webhook_id", "ac
 #### Example: List
 
 ```scala
-val webhookList = client.webhook(null).list(null, null)
+val webhookList = client.webhook(null).list(java.util.Map.of("account_id", "example"), null)
 ```
 
 #### Example: Create

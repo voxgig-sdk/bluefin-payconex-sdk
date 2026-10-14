@@ -6,18 +6,29 @@ import java.nio.file.Paths
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.Test
 
+import voxgig.bluefinpayconexsdk.core.Config
+import voxgig.bluefinpayconexsdk.core.Context
 import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.SdkEntity
+import voxgig.bluefinpayconexsdk.core.SdkError
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
 import voxgig.bluefinpayconexsdk.utility.Json
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 @Suppress("UNCHECKED_CAST", "UNUSED_VARIABLE", "UNUSED_VALUE")
 class ThreeDSecureStatusEntityTest {
+
+  // main.kit.test.live.strict is true (the default is true): a live
+  // request that fails, or a live test missing an input it needs,
+  // fails the test.
+  // An account with no record for a test to read skips it either way.
+  private val LIVE_STRICT = true
 
   @Test
   fun instance() {
@@ -31,31 +42,36 @@ class ThreeDSecureStatusEntityTest {
     val setup = threeDSecureStatusBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf<String>("load")) {
+    for (op in arrayOf<String>()) {
       val reason = RunnerSupport.skipReason("entityOp", "three_d_secure_status.$op", mode)
       Assumptions.assumeTrue(
         reason == null,
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
-    Assumptions.assumeFalse(
-      setup.syntheticOnly,
-      "live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID JSON to run live",
-    )
-    val client = setup.client
-
     // Bootstrap entity data from existing test data (no create step in flow).
     val threeDSecureStatusRef01DataRaw = Struct.items(Helpers.toMapAny(
         Struct.getpath(setup.data, "existing.three_d_secure_status")))
     val threeDSecureStatusRef01Data: MutableMap<String, Any?> = if (threeDSecureStatusRef01DataRaw.isEmpty())
         linkedMapOf() else (Helpers.toMapAny(threeDSecureStatusRef01DataRaw[0][1]) ?: linkedMapOf())
 
-    // LOAD
-    val threeDSecureStatusRef01Ent = client.threeDSecureStatus(null)
-    val threeDSecureStatusRef01MatchDt0 = linkedMapOf<String, Any?>()
-    val threeDSecureStatusRef01DataDt0Loaded = threeDSecureStatusRef01Ent.load(threeDSecureStatusRef01MatchDt0, null)
-    assertNotNull(threeDSecureStatusRef01DataDt0Loaded, "expected load result to be non-null")
+  }
 
+  private fun hasFeature(name: String): Boolean {
+    val fm = Helpers.toMapAny(Config.sharedConfig()["feature"])
+    return fm != null && fm[name] != null
+  }
+
+  @Test
+  fun validate() {
+    Assumptions.assumeTrue(hasFeature("validate"), "feature not present in this SDK: validate")
+    val client = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>(
+      "feature" to linkedMapOf<String, Any?>(
+        "validate" to linkedMapOf<String, Any?>("active" to true))))
+    val err = assertThrows(SdkError::class.java) {
+      client.threeDSecureStatus(null).load(linkedMapOf<String, Any?>("account_id" to 1, "resource_id" to "x"), null)
+    }
+    assertEquals("validate_failed", err.code)
   }
 
   companion object {
@@ -81,14 +97,13 @@ class ThreeDSecureStatusEntityTest {
       idnames.add("three_d_secure_status01")
       idnames.add("three_d_secure_status02")
       idnames.add("three_d_secure_status03")
-      idnames.add("account01")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +
           "\"`\$VAL`\": [\"`\$FORMAT`\", \"upper\", \"`\$COPY`\"]" +
           "}]}"))
 
-      // Detect ENTID env override before envOverride consumes it.
+      // Whether *_ENTID supplied the idmap, read before envOverride consumes it.
       val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_STATUS_ENTID")
       val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
 

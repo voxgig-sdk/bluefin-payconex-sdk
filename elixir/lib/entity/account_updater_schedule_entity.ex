@@ -1,7 +1,7 @@
 # BluefinPayconex SDK AccountUpdaterSchedule entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.AccountUpdaterSchedule do
@@ -30,9 +30,10 @@ defmodule BluefinPayconex.Entity.AccountUpdaterSchedule do
   
 
   
-  # Returns the created account_updater_schedule entity map (BluefinPayconex.Types.account_updater_schedule/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the created account_updater_schedule entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.account_updater_schedule/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec create(map(), BluefinPayconex.Types.account_updater_schedule_create_data() | nil, map() | nil) :: term()
   def create(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -61,6 +62,8 @@ defmodule BluefinPayconex.Entity.AccountUpdaterSchedule do
   end
 
 
+
+  
 
   
 

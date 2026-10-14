@@ -155,6 +155,7 @@ let make_config () : value =
           ("ms", (Num (30000.))) ]));
         ("optspec", (jo [
           ("clearTimer", (Str "`$FUNCTION`"));
+          ("now", (Str "`$FUNCTION`"));
           ("setTimer", (Str "`$FUNCTION`")) ]));
         ("strict", (Bool false));
         ("transport", (Str "wrap")) ])) ]));
@@ -247,14 +248,14 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "record_id"));
-                      ("orig", (Str "record_id"));
+                      ("orig", (Str "recordId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -309,7 +310,7 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -397,14 +398,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("account_updater_schedule_with_result", (jo [
@@ -539,14 +543,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]);
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]);
               (jo [
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
@@ -589,14 +596,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -649,7 +659,7 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "schedule_id"));
-                      ("orig", (Str "schedule_id"));
+                      ("orig", (Str "scheduleId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -657,11 +667,29 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "schedule_id") ])) ])) ]) ])) ])) ]));
+                    (Str "schedule_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("account_updater_subscription_with_result", (jo [
         ("fields", (ja [
+          (jo [
+            ("name", (Str "account_updater_pan_updates"));
+            ("title", (Str "Account Updater Pan Updates"));
+            ("type", (Str "`$ARRAY`"));
+            ("short", (Str "Details about the subscription to create")) ]);
+          (jo [
+            ("name", (Str "account_updater_shieldconex_updates"));
+            ("title", (Str "Account Updater Shieldconex Updates"));
+            ("type", (Str "`$ARRAY`"));
+            ("short", (Str "Details about the records to add to the existing subscription")) ]);
+          (jo [
+            ("name", (Str "account_updater_token_updates"));
+            ("title", (Str "Account Updater Token Updates"));
+            ("type", (Str "`$ARRAY`"));
+            ("short", (Str "Details about the subscription to create")) ]);
           (jo [
             ("name", (Str "createdAt"));
             ("title", (Str "Created At"));
@@ -753,7 +781,7 @@ let make_config () : value =
                     ("account", (Str "account_id"));
                     ("subscriptionId", (Str "subscription_id")) ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (Str "`reqdata.account_updater_pan_updates`"));
                   ("res", (Str "`body`")) ]));
                 ("args", (jo [
                   ("params", (ja [
@@ -766,7 +794,7 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -774,64 +802,11 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "subscription_id") ])) ])) ]);
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "POST"));
-                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "account-updater")) ]);
-                  (jo [
-                    ("lit", (Str "subscriptions")) ]);
-                  (jo [
-                    ("var", (Str "subscription_id")) ]);
-                  (jo [
-                    ("lit", (Str "payconex")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "subscriptions");
-                  (Str "{subscription_id}");
-                  (Str "payconex") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "account"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscription_id"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "subscription_id") ])) ])) ]);
+                    (Str "account_updater_pan_updates");
+                    (Str "subscription_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]);
               (jo [
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
@@ -867,7 +842,7 @@ let make_config () : value =
                     ("account", (Str "account_id"));
                     ("subscriptionId", (Str "subscription_id")) ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (Str "`reqdata.account_updater_shieldconex_updates`"));
                   ("res", (Str "`body`")) ]));
                 ("args", (jo [
                   ("params", (ja [
@@ -880,7 +855,7 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -888,7 +863,72 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "subscription_id") ])) ])) ]) ])) ]));
+                    (Str "account_updater_shieldconex_updates");
+                    (Str "subscription_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]);
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "POST"));
+                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]);
+                  (jo [
+                    ("lit", (Str "payconex")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "subscriptions");
+                  (Str "{subscription_id}");
+                  (Str "payconex") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata.account_updater_token_updates`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "account"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "account_updater_token_updates");
+                    (Str "subscription_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -938,7 +978,7 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -946,7 +986,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "subscription_id") ])) ])) ]) ])) ]));
+                    (Str "subscription_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -1000,7 +1043,7 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1008,7 +1051,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "subscription_id") ])) ])) ]) ])) ])) ]));
+                    (Str "subscription_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("account_updater_update", (jo [
@@ -1123,7 +1169,7 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "update_id"));
+                      ("orig", (Str "updateId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1131,7 +1177,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("api_key", (jo [
@@ -1234,14 +1283,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -1277,7 +1329,7 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1303,10 +1355,10 @@ let make_config () : value =
                       ("example", (Str "words to search")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id");
-                    (Str "limit");
-                    (Str "page");
-                    (Str "query") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -1346,14 +1398,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (180000027666.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "resource_id"));
+                      ("orig", (Str "resourceId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1361,7 +1413,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
@@ -1401,14 +1456,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (180000027666.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "resource_id"));
+                      ("orig", (Str "resourceId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1463,14 +1518,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (180000027666.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "resource_id"));
+                      ("orig", (Str "resourceId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1478,7 +1533,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("apple_pay_merchant_detail", (jo [
@@ -1549,13 +1607,16 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$INTEGER`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true)) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -1594,13 +1655,16 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$INTEGER`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true)) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("apple_pay_session", (jo [
@@ -1706,13 +1770,16 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$INTEGER`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true)) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("dynamic_descriptor", (jo [
@@ -1721,11 +1788,19 @@ let make_config () : value =
             ("name", (Str "city"));
             ("title", (Str "City"));
             ("type", (Str "`$STRING`"));
+            ("op", (jo [
+              ("create", (jo [
+                ("req", (Bool true));
+                ("type", (Str "`$STRING`")) ])) ]));
             ("short", (Str "City for the dynamic descriptor")) ]);
           (jo [
             ("name", (Str "descriptor"));
             ("title", (Str "Descriptor"));
             ("type", (Str "`$STRING`"));
+            ("op", (jo [
+              ("create", (jo [
+                ("req", (Bool true));
+                ("type", (Str "`$STRING`")) ])) ]));
             ("short", (Str "Descriptor content")) ]);
           (jo [
             ("name", (Str "id"));
@@ -1737,11 +1812,19 @@ let make_config () : value =
             ("name", (Str "name"));
             ("title", (Str "Name"));
             ("type", (Str "`$STRING`"));
+            ("op", (jo [
+              ("create", (jo [
+                ("req", (Bool true));
+                ("type", (Str "`$STRING`")) ])) ]));
             ("short", (Str "Name of the dynamic descriptor")) ]);
           (jo [
             ("name", (Str "state"));
             ("title", (Str "State"));
-            ("type", (Str "`$STRING`")) ]) ]));
+            ("type", (Str "`$STRING`"));
+            ("op", (jo [
+              ("create", (jo [
+                ("req", (Bool true));
+                ("type", (Str "`$STRING`")) ])) ])) ]) ]));
         ("id", (jo [
           ("field", (Str "id"));
           ("name", (Str "id")) ]));
@@ -1782,14 +1865,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (180000027666.))) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -1825,7 +1911,7 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1851,10 +1937,10 @@ let make_config () : value =
                       ("example", (Str "words to search")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id");
-                    (Str "limit");
-                    (Str "page");
-                    (Str "query") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -1893,7 +1979,7 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -1908,7 +1994,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
@@ -1947,7 +2036,7 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2001,7 +2090,7 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2016,7 +2105,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("i_frame_create_instance", (jo [
@@ -2119,14 +2211,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "payment_iframe_id"));
-                      ("orig", (Str "iframe_id"));
+                      ("orig", (Str "iframeId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2134,7 +2226,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "payment_iframe_id") ])) ])) ]) ])) ])) ]));
+                    (Str "payment_iframe_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2196,21 +2291,21 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "iframe_instance_id"));
+                      ("orig", (Str "iframeInstanceId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9")) ]);
                     (jo [
                       ("name", (Str "payment_iframe_id"));
-                      ("orig", (Str "iframe_id"));
+                      ("orig", (Str "iframeId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2219,7 +2314,10 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id");
-                    (Str "payment_iframe_id") ])) ])) ]) ])) ])) ]));
+                    (Str "payment_iframe_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2339,14 +2437,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -2382,14 +2483,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -2429,14 +2533,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "iframe_id"));
-                      ("orig", (Str "iframe_id"));
+                      ("orig", (Str "iframeId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2444,7 +2548,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "iframe_id") ])) ])) ]) ])) ]));
+                    (Str "iframe_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -2493,14 +2600,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "iframe_id"));
-                      ("orig", (Str "iframe_id"));
+                      ("orig", (Str "iframeId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2508,7 +2615,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "iframe_id") ])) ])) ]) ])) ])) ]));
+                    (Str "iframe_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2584,14 +2694,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("list_api_key_scopes_entry", (jo [
@@ -2647,7 +2760,10 @@ let make_config () : value =
                   ("req", (Str "`reqdata`"));
                   ("res", (Str "`body`")) ]));
                 ("args", (empty_map ()));
-                ("select", (empty_map ())) ]) ])) ])) ]));
+                ("select", (empty_map ()));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("payment_iframe", (jo [
@@ -2700,14 +2816,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "iframe_id"));
+                      ("orig", (Str "iframeId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2731,46 +2847,46 @@ let make_config () : value =
             ("type", (Str "`$OBJECT`"));
             ("req", (Bool true)) ]);
           (jo [
+            ("name", (Str "challenge"));
+            ("title", (Str "Challenge"));
+            ("type", (Str "`$OBJECT`")) ]);
+          (jo [
             ("name", (Str "customer"));
             ("title", (Str "Customer"));
             ("type", (Str "`$OBJECT`")) ]);
-          (jo [
-            ("name", (Str "form"));
-            ("title", (Str "Form"));
-            ("type", (Str "`$ANY`")) ]);
           (jo [
             ("name", (Str "purchase"));
             ("title", (Str "Purchase"));
             ("type", (Str "`$OBJECT`"));
             ("req", (Bool true)) ]);
           (jo [
-            ("name", (Str "responseCode"));
-            ("title", (Str "Response Code"));
+            ("name", (Str "serverTransactionID"));
+            ("title", (Str "Server Transaction Id"));
             ("type", (Str "`$STRING`"));
-            ("short", (Str "Response code")) ]);
-          (jo [
-            ("name", (Str "responseMessage"));
-            ("title", (Str "Response Message"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "Response Message")) ]);
+            ("short", (Str "server transaction id")) ]);
           (jo [
             ("name", (Str "shipping"));
             ("title", (Str "Shipping"));
             ("type", (Str "`$OBJECT`"));
             ("req", (Bool true)) ]);
           (jo [
+            ("name", (Str "status"));
+            ("title", (Str "Status"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "3DS Internal status")) ]);
+          (jo [
             ("name", (Str "threeDSecureChallengeIndicator"));
             ("title", (Str "Three D Secure Challenge Indicator"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
+            ("name", (Str "threeDSecureId"));
+            ("title", (Str "Three D Secure Id"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "3DSecure transaction id")) ]);
+          (jo [
             ("name", (Str "trace"));
             ("title", (Str "Trace"));
-            ("type", (Str "`$OBJECT`")) ]);
-          (jo [
-            ("name", (Str "transactionID"));
-            ("title", (Str "Transaction Id"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "3D Secure Id")) ]) ]));
+            ("type", (Str "`$OBJECT`")) ]) ]));
         ("name", (Str "three_d_secure_auth"));
         ("op", (jo [
           ("create", (jo [
@@ -2817,19 +2933,19 @@ let make_config () : value =
                     ("shipping", (Str "`reqdata.shipping`"));
                     ("threeDSecureChallengeIndicator", (Str "`reqdata.three_d_secure_challenge_indicator`"));
                     ("trace", (Str "`reqdata.trace`")) ]));
-                  ("res", (Str "`body.challenge`")) ]));
+                  ("res", (Str "`body`")) ]));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]);
                     (jo [
                       ("name", (Str "resource_id"));
-                      ("orig", (Str "resource_id"));
+                      ("orig", (Str "resourceId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -2837,7 +2953,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "resource_id") ])) ])) ]) ])) ])) ]));
+                    (Str "resource_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("three_d_secure_browser_init", (jo [
@@ -2937,14 +3056,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("three_d_secure_status", (jo [
@@ -3020,14 +3142,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]);
                     (jo [
                       ("name", (Str "resource_id"));
-                      ("orig", (Str "resource_id"));
+                      ("orig", (Str "resourceId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -3035,7 +3157,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "resource_id") ])) ])) ]) ])) ])) ]));
+                    (Str "resource_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("transaction_detail", (jo [
@@ -3151,14 +3276,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]);
                     (jo [
                       ("name", (Str "transaction_id"));
-                      ("orig", (Str "transaction_id"));
+                      ("orig", (Str "transactionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -3166,7 +3291,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "transaction_id") ])) ])) ]) ])) ]));
+                    (Str "transaction_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -3206,14 +3334,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]);
                     (jo [
                       ("name", (Str "transaction_id"));
-                      ("orig", (Str "transaction_id"));
+                      ("orig", (Str "transactionId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -3221,7 +3349,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "transaction_id") ])) ])) ]) ])) ])) ]));
+                    (Str "transaction_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("webhook", (jo [
@@ -3283,14 +3414,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -3326,14 +3460,17 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
-                    (Str "account_id") ])) ])) ]) ])) ]));
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("load", (jo [
             ("input", (Str "data"));
             ("name", (Str "load"));
@@ -3373,14 +3510,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "webhook_id"));
+                      ("orig", (Str "webhookID"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -3388,7 +3525,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("remove", (jo [
             ("input", (Str "data"));
             ("name", (Str "remove"));
@@ -3428,14 +3568,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "webhook_id"));
+                      ("orig", (Str "webhookID"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -3483,14 +3623,14 @@ let make_config () : value =
                   ("params", (ja [
                     (jo [
                       ("name", (Str "account_id"));
-                      ("orig", (Str "account_id"));
+                      ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "id"));
-                      ("orig", (Str "webhook_id"));
+                      ("orig", (Str "webhookID"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
@@ -3498,7 +3638,10 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ])) ])) ])
 

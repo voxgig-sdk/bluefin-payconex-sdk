@@ -88,6 +88,9 @@ typedef struct {
 
 // AccountUpdaterSubscriptionWithResult is the typed data model for the account_updater_subscription_with_result entity.
 typedef struct {
+  voxgig_value*account_updater_pan_updates;  // optional
+  voxgig_value*account_updater_shieldconex_updates;  // optional
+  voxgig_value*account_updater_token_updates;  // optional
   char*createdat;  // optional
   bool enabled;  // optional
   char*id;  // optional
@@ -109,6 +112,9 @@ typedef struct {
 typedef struct {
   char*account_id;
   char*subscription_id;
+  voxgig_value*account_updater_pan_updates;  // optional
+  voxgig_value*account_updater_shieldconex_updates;  // optional
+  voxgig_value*account_updater_token_updates;  // optional
   char*createdat;  // optional
   bool enabled;  // optional
   char*id;  // optional
@@ -124,6 +130,9 @@ typedef struct {
 typedef struct {
   char*account_id;
   char*subscription_id;
+  voxgig_value*account_updater_pan_updates;  // optional
+  voxgig_value*account_updater_shieldconex_updates;  // optional
+  voxgig_value*account_updater_token_updates;  // optional
   char*createdat;  // optional
   bool enabled;  // optional
   char*id;  // optional
@@ -473,15 +482,15 @@ typedef struct {
 typedef struct {
   voxgig_value*browser;
   voxgig_value*card;
+  voxgig_value*challenge;  // optional
   voxgig_value*customer;  // optional
-  voxgig_value*form;  // optional
   voxgig_value*purchase;
-  char*responsecode;  // optional
-  char*responsemessage;  // optional
+  char*servertransactionid;  // optional
   voxgig_value*shipping;
+  char*status;  // optional
   char*threedsecurechallengeindicator;  // optional
+  char*threedsecureid;  // optional
   voxgig_value*trace;  // optional
-  char*transactionid;  // optional
 } ThreeDSecureAuth;
 
 // ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
@@ -490,15 +499,15 @@ typedef struct {
   char*resource_id;
   voxgig_value*browser;
   voxgig_value*card;
+  voxgig_value*challenge;  // optional
   voxgig_value*customer;  // optional
-  voxgig_value*form;  // optional
   voxgig_value*purchase;
-  char*responsecode;  // optional
-  char*responsemessage;  // optional
+  char*servertransactionid;  // optional
   voxgig_value*shipping;
+  char*status;  // optional
   char*threedsecurechallengeindicator;  // optional
+  char*threedsecureid;  // optional
   voxgig_value*trace;  // optional
-  char*transactionid;  // optional
 } ThreeDSecureAuthCreateData;
 
 // ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.

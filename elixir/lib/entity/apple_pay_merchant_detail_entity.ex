@@ -1,7 +1,7 @@
 # BluefinPayconex SDK ApplePayMerchantDetail entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.ApplePayMerchantDetail do
@@ -28,9 +28,10 @@ defmodule BluefinPayconex.Entity.ApplePayMerchantDetail do
   
 
   
-  # Returns a list of apple_pay_merchant_detail entity maps (BluefinPayconex.Types.apple_pay_merchant_detail/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns a list of apple_pay_merchant_detail entities, one per record, whose data_get/1
+  # reads each record (BluefinPayconex.Types.apple_pay_merchant_detail/0), on success; pipeline
+  # errors surface as the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec list(map(), BluefinPayconex.Types.apple_pay_merchant_detail_list_match() | nil, map() | nil) :: term()
   def list(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -63,9 +64,10 @@ defmodule BluefinPayconex.Entity.ApplePayMerchantDetail do
 
 
   
-  # Returns the created apple_pay_merchant_detail entity map (BluefinPayconex.Types.apple_pay_merchant_detail/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the created apple_pay_merchant_detail entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.apple_pay_merchant_detail/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec create(map(), BluefinPayconex.Types.apple_pay_merchant_detail_create_data() | nil, map() | nil) :: term()
   def create(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -94,6 +96,8 @@ defmodule BluefinPayconex.Entity.ApplePayMerchantDetail do
   end
 
 
+
+  
 
   
 

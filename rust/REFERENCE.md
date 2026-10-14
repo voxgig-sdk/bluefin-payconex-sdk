@@ -8,7 +8,7 @@ Complete API reference for the BluefinPayconex Rust SDK.
 ### Constructor
 
 ```rust
-use bluefin_payconex_sdk::{BluefinPayconexSDK, Value};
+use bluefin_payconex_sdk::{jo, BluefinPayconexEntity, BluefinPayconexSDK, Entity, Value};
 
 let client = BluefinPayconexSDK::new(options);
 ```
@@ -186,12 +186,13 @@ let account_updater = client.account_updater(Value::Noval);
 
 ### Operations
 
-#### `remove(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `remove(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Remove the entity matching the given criteria. `Err` on failure.
+Remove the entity matching the given criteria. `Ok` is the entity, marked as deleted, and `Err` a failure.
 
 ```rust
 let result = client.account_updater(Value::Noval).remove(jo(vec![("account_id", Value::str("account_id")), ("subscription_id", Value::str("subscription_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
 ### Common Methods
@@ -233,9 +234,9 @@ let account_updater_schedule = client.account_updater_schedule(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.account_updater_schedule(Value::Noval).create(jo(vec![
@@ -310,9 +311,9 @@ let account_updater_schedule_with_result = client.account_updater_schedule_with_
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.account_updater_schedule_with_result(Value::Noval).create(jo(vec![
@@ -328,16 +329,14 @@ let result = client.account_updater_schedule_with_result(Value::Noval).create(jo
 ]), Value::Noval).unwrap();
 ```
 
-#### `list(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `list(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>`
 
-List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Value::List`.
+List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Vec` of entities, one per record.
 
 ```rust
-let results = client.account_updater_schedule_with_result(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-if let Value::List(items) = &results {
-    for account_updater_schedule_with_result in items.borrow().iter() {
-        println!("{:?}", account_updater_schedule_with_result);
-    }
+let results = client.account_updater_schedule_with_result(Value::Noval).list(jo(vec![("account_id", Value::str("example")), ("schedule_id", Value::str("example"))]), Value::Noval).unwrap();
+for account_updater_schedule_with_result in &results {
+    println!("{:?}", account_updater_schedule_with_result.data(None));
 }
 ```
 
@@ -372,6 +371,9 @@ let account_updater_subscription_with_result = client.account_updater_subscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `Vec<Value>` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `Vec<Value>` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `Vec<Value>` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -384,9 +386,9 @@ let account_updater_subscription_with_result = client.account_updater_subscripti
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.account_updater_subscription_with_result(Value::Noval).create(jo(vec![
@@ -395,17 +397,18 @@ let result = client.account_updater_subscription_with_result(Value::Noval).creat
 ]), Value::Noval).unwrap();
 ```
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.account_updater_subscription_with_result(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("subscription_id", Value::str("subscription_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `update(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `update(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data on `Ok`.
+Update an existing entity. The data must include the entity id. `Ok` is the updated entity.
 
 ```rust
 let result = client.account_updater_subscription_with_result(Value::Noval).update(jo(vec![
@@ -460,12 +463,13 @@ let account_updater_update = client.account_updater_update(Value::Noval);
 
 ### Operations
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.account_updater_update(Value::Noval).load(jo(vec![("id", Value::str("account_updater_update_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
 ### Common Methods
@@ -525,9 +529,9 @@ let api_key = client.api_key(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.api_key(Value::Noval).create(jo(vec![
@@ -535,38 +539,38 @@ let result = client.api_key(Value::Noval).create(jo(vec![
 ]), Value::Noval).unwrap();
 ```
 
-#### `list(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `list(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>`
 
-List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Value::List`.
+List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Vec` of entities, one per record.
 
 ```rust
-let results = client.api_key(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-if let Value::List(items) = &results {
-    for api_key in items.borrow().iter() {
-        println!("{:?}", api_key);
-    }
+let results = client.api_key(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for api_key in &results {
+    println!("{:?}", api_key.data(None));
 }
 ```
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.api_key(Value::Noval).load(jo(vec![("id", Value::str("api_key_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `remove(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `remove(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Remove the entity matching the given criteria. `Err` on failure.
+Remove the entity matching the given criteria. `Ok` is the entity, marked as deleted, and `Err` a failure.
 
 ```rust
 let result = client.api_key(Value::Noval).remove(jo(vec![("id", Value::str("api_key_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `update(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `update(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data on `Ok`.
+Update an existing entity. The data must include the entity id. `Ok` is the updated entity.
 
 ```rust
 let result = client.api_key(Value::Noval).update(jo(vec![
@@ -623,9 +627,9 @@ let apple_pay_merchant_detail = client.apple_pay_merchant_detail(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.apple_pay_merchant_detail(Value::Noval).create(jo(vec![
@@ -636,16 +640,14 @@ let result = client.apple_pay_merchant_detail(Value::Noval).create(jo(vec![
 ]), Value::Noval).unwrap();
 ```
 
-#### `list(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `list(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>`
 
-List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Value::List`.
+List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Vec` of entities, one per record.
 
 ```rust
-let results = client.apple_pay_merchant_detail(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-if let Value::List(items) = &results {
-    for apple_pay_merchant_detail in items.borrow().iter() {
-        println!("{:?}", apple_pay_merchant_detail);
-    }
+let results = client.apple_pay_merchant_detail(Value::Noval).list(jo(vec![("account_id", Value::Num(1.0))]), Value::Noval).unwrap();
+for apple_pay_merchant_detail in &results {
+    println!("{:?}", apple_pay_merchant_detail.data(None));
 }
 ```
 
@@ -695,9 +697,9 @@ let apple_pay_session = client.apple_pay_session(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.apple_pay_session(Value::Noval).create(jo(vec![
@@ -743,11 +745,21 @@ let dynamic_descriptor = client.dynamic_descriptor(Value::Noval);
 | `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.dynamic_descriptor(Value::Noval).create(jo(vec![
@@ -755,38 +767,38 @@ let result = client.dynamic_descriptor(Value::Noval).create(jo(vec![
 ]), Value::Noval).unwrap();
 ```
 
-#### `list(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `list(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>`
 
-List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Value::List`.
+List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Vec` of entities, one per record.
 
 ```rust
-let results = client.dynamic_descriptor(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-if let Value::List(items) = &results {
-    for dynamic_descriptor in items.borrow().iter() {
-        println!("{:?}", dynamic_descriptor);
-    }
+let results = client.dynamic_descriptor(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for dynamic_descriptor in &results {
+    println!("{:?}", dynamic_descriptor.data(None));
 }
 ```
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.dynamic_descriptor(Value::Noval).load(jo(vec![("id", Value::str("dynamic_descriptor_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `remove(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `remove(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Remove the entity matching the given criteria. `Err` on failure.
+Remove the entity matching the given criteria. `Ok` is the entity, marked as deleted, and `Err` a failure.
 
 ```rust
 let result = client.dynamic_descriptor(Value::Noval).remove(jo(vec![("id", Value::str("dynamic_descriptor_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `update(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `update(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data on `Ok`.
+Update an existing entity. The data must include the entity id. `Ok` is the updated entity.
 
 ```rust
 let result = client.dynamic_descriptor(Value::Noval).update(jo(vec![
@@ -839,9 +851,9 @@ let i_frame_create_instance = client.i_frame_create_instance(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.i_frame_create_instance(Value::Noval).create(jo(vec![
@@ -886,12 +898,13 @@ let i_frame_instance = client.i_frame_instance(Value::Noval);
 
 ### Operations
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.i_frame_instance(Value::Noval).load(jo(vec![("id", Value::str("i_frame_instance_id")), ("account_id", Value::str("account_id")), ("payment_iframe_id", Value::str("payment_iframe_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
 ### Common Methods
@@ -953,9 +966,9 @@ let iframe = client.iframe(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.iframe(Value::Noval).create(jo(vec![
@@ -966,30 +979,29 @@ let result = client.iframe(Value::Noval).create(jo(vec![
 ]), Value::Noval).unwrap();
 ```
 
-#### `list(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `list(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>`
 
-List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Value::List`.
+List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Vec` of entities, one per record.
 
 ```rust
-let results = client.iframe(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-if let Value::List(items) = &results {
-    for iframe in items.borrow().iter() {
-        println!("{:?}", iframe);
-    }
+let results = client.iframe(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for iframe in &results {
+    println!("{:?}", iframe.data(None));
 }
 ```
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.iframe(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("iframe_id", Value::str("iframe_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `update(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `update(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data on `Ok`.
+Update an existing entity. The data must include the entity id. `Ok` is the updated entity.
 
 ```rust
 let result = client.iframe(Value::Noval).update(jo(vec![
@@ -1040,9 +1052,9 @@ let init = client.init(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.init(Value::Noval).create(jo(vec![
@@ -1090,16 +1102,14 @@ let list_api_key_scopes_entry = client.list_api_key_scopes_entry(Value::Noval);
 
 ### Operations
 
-#### `list(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `list(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>`
 
-List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Value::List`.
+List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Vec` of entities, one per record.
 
 ```rust
 let results = client.list_api_key_scopes_entry(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-if let Value::List(items) = &results {
-    for list_api_key_scopes_entry in items.borrow().iter() {
-        println!("{:?}", list_api_key_scopes_entry);
-    }
+for list_api_key_scopes_entry in &results {
+    println!("{:?}", list_api_key_scopes_entry.data(None));
 }
 ```
 
@@ -1138,12 +1148,13 @@ let payment_iframe = client.payment_iframe(Value::Noval);
 
 ### Operations
 
-#### `remove(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `remove(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Remove the entity matching the given criteria. `Err` on failure.
+Remove the entity matching the given criteria. `Ok` is the entity, marked as deleted, and `Err` a failure.
 
 ```rust
-let result = client.payment_iframe(Value::Noval).remove(jo(vec![("account_id", Value::str("account_id")), ("id", Value::str("id"))]), Value::Noval).unwrap();
+let result = client.payment_iframe(Value::Noval).remove(jo(vec![("id", Value::str("payment_iframe_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
 ### Common Methods
@@ -1179,21 +1190,21 @@ let three_d_secure_auth = client.three_d_secure_auth(Value::Noval);
 | --- | --- | --- | --- |
 | `browser` | `std::collections::HashMap<String, Value>` | Yes |  |
 | `card` | `std::collections::HashMap<String, Value>` | Yes |  |
+| `challenge` | `std::collections::HashMap<String, Value>` | No |  |
 | `customer` | `std::collections::HashMap<String, Value>` | No |  |
-| `form` | `Value` | No |  |
 | `purchase` | `std::collections::HashMap<String, Value>` | Yes |  |
-| `responseCode` | `String` | No | Response code |
-| `responseMessage` | `String` | No | Response Message |
+| `serverTransactionID` | `String` | No | server transaction id |
 | `shipping` | `std::collections::HashMap<String, Value>` | Yes |  |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 | `trace` | `std::collections::HashMap<String, Value>` | No |  |
-| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.three_d_secure_auth(Value::Noval).create(jo(vec![
@@ -1250,9 +1261,9 @@ let three_d_secure_browser_init = client.three_d_secure_browser_init(Value::Nova
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.three_d_secure_browser_init(Value::Noval).create(jo(vec![
@@ -1302,12 +1313,13 @@ let three_d_secure_status = client.three_d_secure_status(Value::Noval);
 
 ### Operations
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.three_d_secure_status(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("resource_id", Value::str("resource_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
 ### Common Methods
@@ -1377,17 +1389,18 @@ let transaction_detail = client.transaction_detail(Value::Noval);
 
 ### Operations
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.transaction_detail(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("transaction_id", Value::str("transaction_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `update(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `update(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data on `Ok`.
+Update an existing entity. The data must include the entity id. `Ok` is the updated entity.
 
 ```rust
 let result = client.transaction_detail(Value::Noval).update(jo(vec![
@@ -1434,9 +1447,9 @@ let webhook = client.webhook(Value::Noval);
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `create(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Create a new entity with the given data. Returns the created entity data on `Ok` and `Err` on failure.
+Create a new entity with the given data. `Ok` is the created entity, and `Err` a failure.
 
 ```rust
 let result = client.webhook(Value::Noval).create(jo(vec![
@@ -1446,38 +1459,38 @@ let result = client.webhook(Value::Noval).create(jo(vec![
 ]), Value::Noval).unwrap();
 ```
 
-#### `list(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `list(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>`
 
-List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Value::List`.
+List entities matching the given criteria. The match is optional — pass `Value::Noval` to list all records. `Ok` is a `Vec` of entities, one per record.
 
 ```rust
-let results = client.webhook(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-if let Value::List(items) = &results {
-    for webhook in items.borrow().iter() {
-        println!("{:?}", webhook);
-    }
+let results = client.webhook(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for webhook in &results {
+    println!("{:?}", webhook.data(None));
 }
 ```
 
-#### `load(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `load(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Load a single entity matching the given criteria. Returns the entity data on `Ok` and `Err` on failure.
+Load a single entity matching the given criteria. `Ok` is the entity, whose record `data(None)` reads, and `Err` a failure.
 
 ```rust
 let result = client.webhook(Value::Noval).load(jo(vec![("id", Value::str("webhook_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `remove(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `remove(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Remove the entity matching the given criteria. `Err` on failure.
+Remove the entity matching the given criteria. `Ok` is the entity, marked as deleted, and `Err` a failure.
 
 ```rust
 let result = client.webhook(Value::Noval).remove(jo(vec![("id", Value::str("webhook_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", result.data(None));
 ```
 
-#### `update(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>`
+#### `update(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity data on `Ok`.
+Update an existing entity. The data must include the entity id. `Ok` is the updated entity.
 
 ```rust
 let result = client.webhook(Value::Noval).update(jo(vec![
@@ -1929,6 +1942,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

@@ -12,9 +12,18 @@ The SDK exposes the API as capitalised, semantic **Entities** — for example `c
 
 ## Install
 This package is not yet published to RubyGems. Install it from the
-GitHub release tag (`rb/vX.Y.Z`):
+GitHub release tag (`rb/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)), or
+from a clone:
 
-- Releases: [https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)
+```bash
+git clone https://github.com/voxgig-sdk/bluefin-payconex-sdk
+```
+
+Then add it to your `Gemfile` by path, and run `bundle install`:
+
+```ruby
+gem "voxgig-sdk-bluefin-payconex-sdk", path: "./bluefin-payconex-sdk/rb"
+```
 
 
 ## Tutorial: your first API call
@@ -40,7 +49,7 @@ IFrameInstance is nested under account, so provide the `account_id`.
 begin
   # load returns the ENTITY — call data_get for the IFrameInstance record (raises on error).
   iframeinstance = client.IFrameInstance.load({ "account_id" => "example_account_id", "payment_iframe_id" => "example_payment_iframe_id", "id" => "example_id" })
-  puts iframeinstance
+  puts iframeinstance.data_get
 rescue => err
   warn "load failed: #{err}"
 end
@@ -129,9 +138,9 @@ Create a mock client for unit testing — no server required:
 client = BluefinPayconexSDK.test
 
 # Entity ops return the ENTITY (raises on error);
-# call data_get for the mock record.
+# data_get reads its mock record.
 threedsecurestatus = client.ThreeDSecureStatus.load({ "account_id" => "example", "resource_id" => "example" })
-puts threedsecurestatus
+puts threedsecurestatus.data_get
 ```
 
 ### Use a custom fetch function
@@ -236,11 +245,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch, ctrl) -> any` | Load a single entity by match criteria. Raises on error. |
-| `list` | `(reqmatch = nil, ctrl) -> Array` | List entities matching the criteria (call with no argument to list all). Raises on error. |
-| `create` | `(reqdata, ctrl) -> any` | Create a new entity. Raises on error. |
-| `update` | `(reqdata, ctrl) -> any` | Update an existing entity. Raises on error. |
-| `remove` | `(reqmatch, ctrl) -> any` | Remove an entity. Raises on error. |
+| `load` | `(reqmatch, ctrl) -> any` | Load a single entity by match criteria, and return it. Raises on error. |
+| `list` | `(reqmatch = nil, ctrl) -> Array` | List entities matching the criteria (call with no argument to list all), one per record. Raises on error. |
+| `create` | `(reqdata, ctrl) -> any` | Create a new entity, and return it. Raises on error. |
+| `update` | `(reqdata, ctrl) -> any` | Update an existing entity, and return it. Raises on error. |
+| `remove` | `(reqmatch, ctrl) -> any` | Remove an entity, and return it marked as deleted. Raises on error. |
 | `data_get` | `() -> Hash` | Get entity data. |
 | `data_set` | `(data)` | Set entity data. |
 | `match_get` | `() -> Hash` | Get entity match criteria. |
@@ -250,9 +259,10 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the result data directly. On failure they
-raise a `BluefinPayconexError` (a `StandardError` subclass), so wrap
-calls in `begin`/`rescue` where you need to handle errors.
+Entity operations return the entity, and `list` an `Array` of entities, one
+per record; an entity's `data_get` reads its record. On failure they raise a
+`BluefinPayconexError` (a `StandardError` subclass), so wrap calls in
+`begin`/`rescue` where you need to handle errors.
 
 The `direct` escape hatch is the exception: it never raises and instead
 returns a result `Hash` with these keys:
@@ -316,6 +326,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -509,15 +522,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -671,8 +684,9 @@ Create an instance: `account_updater_schedule_with_result = client.AccountUpdate
 #### Example: List
 
 ```ruby
-# list returns an Array of AccountUpdaterScheduleWithResult records (raises on error).
-account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult.list
+# list returns an Array of AccountUpdaterScheduleWithResult entities, one per record (raises on error).
+account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult.list({ "account_id" => "example", "schedule_id" => "example" })
+account_updater_schedule_with_results.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -708,6 +722,9 @@ Create an instance: `account_updater_subscription_with_result = client.AccountUp
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `Array` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `Array` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `Array` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `Boolean` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -807,8 +824,9 @@ api_key = client.ApiKey.load({ "id" => "api_key_id", "account_id" => "account_id
 #### Example: List
 
 ```ruby
-# list returns an Array of ApiKey records (raises on error).
-api_keys = client.ApiKey.list
+# list returns an Array of ApiKey entities, one per record (raises on error).
+api_keys = client.ApiKey.list({ "account_id" => "example" })
+api_keys.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -843,8 +861,9 @@ Create an instance: `apple_pay_merchant_detail = client.ApplePayMerchantDetail`
 #### Example: List
 
 ```ruby
-# list returns an Array of ApplePayMerchantDetail records (raises on error).
-apple_pay_merchant_details = client.ApplePayMerchantDetail.list
+# list returns an Array of ApplePayMerchantDetail entities, one per record (raises on error).
+apple_pay_merchant_details = client.ApplePayMerchantDetail.list({ "account_id" => 1 })
+apple_pay_merchant_details.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -930,8 +949,9 @@ dynamic_descriptor = client.DynamicDescriptor.load({ "id" => "dynamic_descriptor
 #### Example: List
 
 ```ruby
-# list returns an Array of DynamicDescriptor records (raises on error).
-dynamic_descriptors = client.DynamicDescriptor.list
+# list returns an Array of DynamicDescriptor entities, one per record (raises on error).
+dynamic_descriptors = client.DynamicDescriptor.list({ "account_id" => "example" })
+dynamic_descriptors.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -1040,8 +1060,9 @@ iframe = client.Iframe.load({ "account_id" => "account_id", "iframe_id" => "ifra
 #### Example: List
 
 ```ruby
-# list returns an Array of Iframe records (raises on error).
-iframes = client.Iframe.list
+# list returns an Array of Iframe entities, one per record (raises on error).
+iframes = client.Iframe.list({ "account_id" => "example" })
+iframes.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -1111,8 +1132,9 @@ Create an instance: `list_api_key_scopes_entry = client.ListApiKeyScopesEntry`
 #### Example: List
 
 ```ruby
-# list returns an Array of ListApiKeyScopesEntry records (raises on error).
+# list returns an Array of ListApiKeyScopesEntry entities, one per record (raises on error).
 list_api_key_scopes_entrys = client.ListApiKeyScopesEntry.list
+list_api_key_scopes_entrys.each { |item| puts item.data_get }
 ```
 
 
@@ -1149,15 +1171,15 @@ Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth`
 | --- | --- | --- |
 | `browser` | `Hash` |  |
 | `card` | `Hash` |  |
+| `challenge` | `Hash` |  |
 | `customer` | `Hash` |  |
-| `form` | `Object` |  |
 | `purchase` | `Hash` |  |
-| `responseCode` | `String` | Response code |
-| `responseMessage` | `String` | Response Message |
+| `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `Hash` |  |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 | `trace` | `Hash` |  |
-| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1308,8 +1330,9 @@ webhook = client.Webhook.load({ "id" => "webhook_id", "account_id" => "account_i
 #### Example: List
 
 ```ruby
-# list returns an Array of Webhook records (raises on error).
-webhooks = client.Webhook.list
+# list returns an Array of Webhook entities, one per record (raises on error).
+webhooks = client.Webhook.list({ "account_id" => "example" })
+webhooks.each { |item| puts item.data_get }
 ```
 
 #### Example: Create

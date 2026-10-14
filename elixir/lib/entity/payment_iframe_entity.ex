@@ -1,7 +1,7 @@
 # BluefinPayconex SDK PaymentIframe entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.PaymentIframe do
@@ -34,9 +34,12 @@ defmodule BluefinPayconex.Entity.PaymentIframe do
   
 
   
-  # Returns the removed payment_iframe entity map (BluefinPayconex.Types.payment_iframe/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+
+  
+  # Returns the removed payment_iframe entity, marked as deleted, whose data_get/1
+  # reads the record it held (BluefinPayconex.Types.payment_iframe/0), on success;
+  # pipeline errors surface as the error value built by Utility.make_error
+  # (shape is utility-configurable), hence term().
   @spec remove(map(), BluefinPayconex.Types.payment_iframe_remove_match() | nil, map() | nil) :: term()
   def remove(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch

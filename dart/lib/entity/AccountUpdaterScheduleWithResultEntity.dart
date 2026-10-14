@@ -19,7 +19,7 @@ class AccountUpdaterScheduleWithResultEntity extends BluefinPayconexEntityBase {
 
 
   /// List AccountUpdaterScheduleWithResult entities by match (see AccountUpdaterScheduleWithResultListMatch in
-  /// BluefinPayconexTypes.dart). Returns a list of AccountUpdaterScheduleWithResult entity instances.
+  /// BluefinPayconexTypes.dart). Returns a list of entities, one per record.
   Future<dynamic> list([dynamic reqmatch, dynamic ctrl]) async {
     final utility = this.utility;
 
@@ -113,13 +113,19 @@ class AccountUpdaterScheduleWithResultEntity extends BluefinPayconexEntityBase {
 
       return done(ctx);
     } catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      dynamic failure = err;
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected');
-      if (fres is Future) {
-        await fres;
+        fres = featureHook(ctx, 'PreUnexpected');
+        if (fres is Future) {
+          await fres;
+        }
+      } catch (hookerr) {
+        failure = hookerr;
       }
 
-      final uerr = unexpected(ctx, err);
+      final uerr = unexpected(ctx, failure);
 
       if (null != uerr) {
         throw uerr;
@@ -133,7 +139,7 @@ class AccountUpdaterScheduleWithResultEntity extends BluefinPayconexEntityBase {
 
 
   /// Create a AccountUpdaterScheduleWithResult (see AccountUpdaterScheduleWithResultCreateData in
-  /// BluefinPayconexTypes.dart). Returns the entity data map (AccountUpdaterScheduleWithResult).
+  /// BluefinPayconexTypes.dart). Returns the created entity.
   Future<dynamic> create([dynamic reqdata, dynamic ctrl]) async {
     final utility = this.utility;
 
@@ -235,13 +241,19 @@ class AccountUpdaterScheduleWithResultEntity extends BluefinPayconexEntityBase {
       // operations return ENTITIES".
       return (null != ctx.result && true == ctx.result.ok) ? this : out;
     } catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      dynamic failure = err;
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected');
-      if (fres is Future) {
-        await fres;
+        fres = featureHook(ctx, 'PreUnexpected');
+        if (fres is Future) {
+          await fres;
+        }
+      } catch (hookerr) {
+        failure = hookerr;
       }
 
-      final uerr = unexpected(ctx, err);
+      final uerr = unexpected(ctx, failure);
 
       if (null != uerr) {
         throw uerr;
@@ -251,6 +263,7 @@ class AccountUpdaterScheduleWithResultEntity extends BluefinPayconexEntityBase {
       }
     }
   }
+
 
 
 

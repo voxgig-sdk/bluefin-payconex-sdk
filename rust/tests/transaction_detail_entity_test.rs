@@ -13,6 +13,12 @@ use bluefin_payconex_sdk::core::helpers::{getp, getpath, ja, jo, now_ms, setp, t
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
 use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntity, BluefinPayconexSDK, Value};
 
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT: bool = true;
+
 #[test]
 fn transaction_detail_entity_instance() {
     let testsdk = test_sdk(Value::Noval, Value::Noval);
@@ -21,30 +27,25 @@ fn transaction_detail_entity_instance() {
 }
 
 #[test]
-fn transaction_detail_entity_basic() {
-    let setup = transaction_detail_basic_setup(Value::Noval);
-    // Per-op sdk-test-control.json skip — the basic test exercises a flow
-    // with multiple ops; skipping any op skips the whole flow.
-    let mode = if setup.live { "live" } else { "unit" };
-    for op in ["update", "load"] {
-        let (skip, reason) = is_control_skipped("entityOp", &format!("transaction_detail.{}", op), mode);
-        if skip {
-            let reason = if reason.is_empty() {
-                "skipped via sdk-test-control.json".to_string()
-            } else {
-                reason
-            };
-            eprintln!("skip: {}", reason);
-            return;
-        }
-    }
-    // The basic flow consumes synthetic IDs from the fixture. In live mode
-    // without an *_ENTID env override, those IDs hit the live API and 4xx.
-    if setup.synthetic_only {
-        eprintln!("skip: live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID JSON to run live");
+fn transaction_detail_entity_validate() {
+    if getp(&getp(&bluefin_payconex_sdk::make_config(), "feature"), "validate").is_noval() {
         return;
     }
-    let client = setup.client.clone();
+    let client = test_sdk(Value::Noval, jo(vec![(
+        "feature",
+        jo(vec![("validate", jo(vec![("active", Value::Bool(true))]))]),
+    )]));
+    let err = client
+        .transaction_detail(Value::Noval)
+        .load(jo(vec![("account_id", Value::Num(1.0)), ("transaction_id", Value::str("x"))]), Value::Noval)
+        .err()
+        .expect("an invalid request should fail");
+    assert_eq!(err.code, "validate_failed");
+}
+
+#[test]
+fn transaction_detail_entity_basic() {
+    let setup = transaction_detail_basic_setup(Value::Noval);
 
     // Bootstrap entity data from existing test data (no create step in flow).
     let transaction_detail_ref01_data_raw = vs::items(&to_map(&getpath(&["existing", "transaction_detail"], &setup.data)));
@@ -53,56 +54,6 @@ fn transaction_detail_entity_basic() {
         &Value::Num(1.0),
         Value::Noval,
     ));
-    // UPDATE
-    let transaction_detail_ref01_ent = client.transaction_detail(Value::Noval);
-    let transaction_detail_ref01_data_up0_up = Value::empty_map();
-    setp(&transaction_detail_ref01_data_up0_up, "id", getp(&transaction_detail_ref01_data, "id"));
-    setp(&transaction_detail_ref01_data_up0_up, "account_id", getp(&setup.idmap, "account_id"));
-
-    let transaction_detail_ref01_markdef_up0_name = "description";
-    let transaction_detail_ref01_markdef_up0_value = format!("Mark01-transaction_detail_ref01_{}", setup.now);
-    setp(
-        &transaction_detail_ref01_data_up0_up,
-        transaction_detail_ref01_markdef_up0_name,
-        Value::str(transaction_detail_ref01_markdef_up0_value.clone()),
-    );
-
-    let transaction_detail_ref01_resdata_up0_result = transaction_detail_ref01_ent
-        .update(transaction_detail_ref01_data_up0_up.clone(), Value::Noval)
-        .expect("update failed");
-    let transaction_detail_ref01_resdata_up0 = to_map(&transaction_detail_ref01_resdata_up0_result.data(None));
-    assert!(
-        matches!(transaction_detail_ref01_resdata_up0, Value::Map(_)),
-        "expected update result to be a map"
-    );
-    assert_eq!(
-        getp(&transaction_detail_ref01_resdata_up0, "id"),
-        getp(&transaction_detail_ref01_data_up0_up, "id"),
-        "expected update result id to match"
-    );
-    assert_eq!(
-        getp(&transaction_detail_ref01_resdata_up0, transaction_detail_ref01_markdef_up0_name),
-        Value::str(transaction_detail_ref01_markdef_up0_value.clone()),
-        "expected {} to be updated",
-        transaction_detail_ref01_markdef_up0_name
-    );
-
-    // LOAD
-    let transaction_detail_ref01_match_dt0 = jo(vec![("id", getp(&transaction_detail_ref01_data, "id"))]);
-    let transaction_detail_ref01_data_dt0_loaded = transaction_detail_ref01_ent
-        .load(transaction_detail_ref01_match_dt0.clone(), Value::Noval)
-        .expect("load failed");
-    let transaction_detail_ref01_data_dt0_load_result = to_map(&transaction_detail_ref01_data_dt0_loaded.data(None));
-    assert!(
-        matches!(transaction_detail_ref01_data_dt0_load_result, Value::Map(_)),
-        "expected load result to be a map"
-    );
-    assert_eq!(
-        getp(&transaction_detail_ref01_data_dt0_load_result, "id"),
-        getp(&transaction_detail_ref01_data, "id"),
-        "expected load result id to match"
-    );
-
 }
 
 fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
@@ -124,7 +75,7 @@ fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("transaction_detail01"), Value::str("transaction_detail02"), Value::str("transaction_detail03"), Value::str("account01")]),
+        &ja(vec![Value::str("transaction_detail01"), Value::str("transaction_detail02"), Value::str("transaction_detail03")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![
@@ -146,9 +97,8 @@ fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
     )
     .unwrap_or_else(|_| Value::empty_map());
 
-    // Detect ENTID env override before env_override consumes it. When live
-    // mode is on without a real override, the basic test runs against
-    // synthetic IDs from the fixture and 4xx's.
+    // Whether *_ENTID supplied the idmap, read before env_override consumes
+    // it: without it, the ids a live flow binds are the fixture's synthetic ones.
     let entid_env_raw = std::env::var("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID").unwrap_or_default();
     let idmap_overridden =
         !entid_env_raw.trim().is_empty() && entid_env_raw.trim().starts_with('{');
@@ -164,12 +114,6 @@ fn transaction_detail_basic_setup(extra: Value) -> EntityTestSetup {
         Value::Map(m) => Value::Map(m),
         _ => to_map(&idmap),
     };
-
-    // Add account_id alias for the update test.
-    if getp(&idmap_resolved, "account_id").is_noval() {
-        let aliased = getp(&idmap_resolved, "account01");
-        setp(&idmap_resolved, "account_id", aliased);
-    }
 
     let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
 

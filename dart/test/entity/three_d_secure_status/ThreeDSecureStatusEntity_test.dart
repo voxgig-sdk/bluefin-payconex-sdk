@@ -19,10 +19,12 @@ void tests() {
 
 
 
+
+
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
-      for (final op in ['load']) {
+      for (final op in []) {
         if (maybeSkipControl(t, 'entityOp', 'three_d_secure_status.' + op, live)) {
           return;
         }
@@ -44,11 +46,6 @@ void tests() {
 
       final three_d_secure_status_ref01_data =
           (setup['data']['existing']['three_d_secure_status'] as Map).values.first;
-
-      // LOAD: skipped — no entity id field and load requires path params.
-      // Entity-var is declared here so later flow steps still compile.
-      final three_d_secure_status_ref01_ent = client.ThreeDSecureStatus();
-
 
     });
   });
@@ -73,7 +70,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
   final transform = struct.transform;
 
   dynamic idmap = transform(
-      <dynamic>['three_d_secure_status01', 'three_d_secure_status02', 'three_d_secure_status03', 'account01'],
+      <dynamic>['three_d_secure_status01', 'three_d_secure_status02', 'three_d_secure_status03'],
       <String, dynamic>{
         '`\$PACK`': <dynamic>[
           '',

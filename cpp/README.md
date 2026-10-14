@@ -21,7 +21,7 @@ The C++ SDK is **header-only** — there is no package to install
 from a registry. Vendor the `cpp/` directory into your project (or add the
 repository as a git submodule) and put it on your compiler's include path.
 Releases are cut as the git tag `cpp/vX.Y.Z` (see
-[Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)).
+[Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)).
 
 ```bash
 # Add the SDK as a submodule (or copy the cpp/ directory into your tree).
@@ -61,12 +61,12 @@ auto client = std::make_shared<BluefinPayconexSDK>(vmap({
 ### 3. Load an iframeinstance
 
 IFrameInstance is nested under account, so provide the `account_id`.
-`load()` returns the bare record and throws on error.
+`load()` returns the entity and throws on error; `data()` reads its record.
 
 ```cpp
 try {
-  Value i_frame_instance = client->i_frame_instance()->load(vmap({{"account_id", Value("example_account_id")}, {"payment_iframe_id", Value("example_payment_iframe_id")}, {"id", Value("example_id")}}), Value::undef());
-  std::cout << Struct::jsonify(i_frame_instance) << std::endl;
+  SdkEntityPtr i_frame_instance = client->i_frame_instance()->load(vmap({{"account_id", Value("example_account_id")}, {"payment_iframe_id", Value("example_payment_iframe_id")}, {"id", Value("example_id")}}), Value::undef());
+  std::cout << Struct::jsonify(i_frame_instance->data()) << std::endl;
 } catch (const SdkErrorPtr& err) {
   std::cerr << "load failed: " << err->msg << std::endl;
 }
@@ -87,14 +87,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -103,8 +104,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -159,10 +160,10 @@ feature installs an in-memory mock transport:
 ```cpp
 auto client = BluefinPayconexSDK::testSDK();
 
-// Entity ops return the bare record and throw on error.
-Value three_d_secure_status = client->three_d_secure_status()->load(Value::undef(), Value::undef());
-// three_d_secure_status contains the mock response record
-std::cout << Struct::jsonify(three_d_secure_status) << std::endl;
+// Entity ops return the entity and throw on error.
+SdkEntityPtr three_d_secure_status = client->three_d_secure_status()->load(Value::undef(), Value::undef());
+// three_d_secure_status->data() is the mock response record
+std::cout << Struct::jsonify(three_d_secure_status->data()) << std::endl;
 ```
 
 You can seed the mock store by passing test options — see the generated
@@ -252,11 +253,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch, ctrl) -> Value` | Load a single entity by match criteria. Throws on error. |
-| `list` | `(reqmatch, ctrl) -> Value` | List entities matching the criteria (a Value list). Throws on error. |
-| `create` | `(reqdata, ctrl) -> Value` | Create a new entity. Throws on error. |
-| `update` | `(reqdata, ctrl) -> Value` | Update an existing entity. Throws on error. |
-| `remove` | `(reqmatch, ctrl) -> Value` | Remove an entity. Throws on error. |
+| `load` | `(reqmatch, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. Throws on error. |
+| `list` | `(reqmatch, ctrl) -> std::vector<SdkEntityPtr>` | List entities matching the criteria, one per record. Throws on error. |
+| `create` | `(reqdata, ctrl) -> SdkEntityPtr` | Create a new entity. Throws on error. |
+| `update` | `(reqdata, ctrl) -> SdkEntityPtr` | Update an existing entity. Throws on error. |
+| `remove` | `(reqmatch, ctrl) -> SdkEntityPtr` | Remove an entity, which is returned marked as deleted. Throws on error. |
 | `data` | `(arg) -> Value` | Get (no arg) or set (with arg) entity data. |
 | `match` | `(arg) -> Value` | Get (no arg) or set (with arg) entity match criteria. |
 | `make` | `() -> EntityPtr` | Create a new instance with the same options. |
@@ -264,9 +265,9 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return the bare result data (a map `Value` for
-single-entity ops, a list `Value` for `list`) and throw
-`sdk::SdkErrorPtr` on error. Wrap calls in `try`/`catch` to handle
+Entity operations return the entity, and `list` a `std::vector` of
+entities, one per record; `data()` reads an entity's record. They throw
+`sdk::SdkErrorPtr` on error, so wrap calls in `try`/`catch` to handle
 failures.
 
 The `direct()` escape hatch never throws — it returns a result `Value`
@@ -332,6 +333,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -525,15 +529,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -621,7 +625,7 @@ Create an instance: `auto account_updater = client->account_updater();`
 
 | Method | Description |
 | --- | --- |
-| `remove(match, ctrl)` | Remove the matching entity. |
+| `remove(match, ctrl) -> SdkEntityPtr` | Remove the matching entity, which is returned marked as deleted. |
 
 
 ### AccountUpdaterSchedule
@@ -632,7 +636,7 @@ Create an instance: `auto account_updater_schedule = client->account_updater_sch
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
 
 #### Fields
 
@@ -647,7 +651,7 @@ Create an instance: `auto account_updater_schedule = client->account_updater_sch
 #### Example: Create
 
 ```cpp
-Value account_updater_schedule = client->account_updater_schedule()->create(vmap({
+SdkEntityPtr account_updater_schedule = client->account_updater_schedule()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"periodId", Value("example_periodId")},  // std::string
     {"tokens", vlist()},  // std::vector<Value>
@@ -663,8 +667,8 @@ Create an instance: `auto account_updater_schedule_with_result = client->account
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
-| `list(match, ctrl)` | List entities, optionally matching the given criteria. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
+| `list(match, ctrl) -> std::vector<SdkEntityPtr>` | List entities, optionally matching the given criteria: one entity per record. |
 
 #### Fields
 
@@ -687,13 +691,16 @@ Create an instance: `auto account_updater_schedule_with_result = client->account
 #### Example: List
 
 ```cpp
-Value account_updater_schedule_with_results = client->account_updater_schedule_with_result()->list(Value::undef(), Value::undef());
+std::vector<SdkEntityPtr> account_updater_schedule_with_results = client->account_updater_schedule_with_result()->list(vmap({{"account_id", Value("example")}, {"schedule_id", Value("example")}}), Value::undef());
+for (const auto& account_updater_schedule_with_result : account_updater_schedule_with_results) {
+  std::cout << Struct::jsonify(account_updater_schedule_with_result->data()) << std::endl;
+}
 ```
 
 #### Example: Create
 
 ```cpp
-Value account_updater_schedule_with_result = client->account_updater_schedule_with_result()->create(vmap({
+SdkEntityPtr account_updater_schedule_with_result = client->account_updater_schedule_with_result()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"cards", vlist()},  // std::vector<Value>
     {"createdAt", Value("example_createdAt")},  // std::string
@@ -715,14 +722,17 @@ Create an instance: `auto account_updater_subscription_with_result = client->acc
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
-| `update(data, ctrl)` | Update an existing entity. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
+| `update(data, ctrl) -> SdkEntityPtr` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `std::vector<Value>` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `std::vector<Value>` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `std::vector<Value>` | Details about the subscription to create |
 | `createdAt` | `std::string` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `std::string` | The ID of the schedule |
@@ -736,13 +746,14 @@ Create an instance: `auto account_updater_subscription_with_result = client->acc
 #### Example: Load
 
 ```cpp
-Value account_updater_subscription_with_result = client->account_updater_subscription_with_result()->load(vmap({{"account_id", Value("account_id")}, {"subscription_id", Value("subscription_id")}}), Value::undef());
+SdkEntityPtr account_updater_subscription_with_result = client->account_updater_subscription_with_result()->load(vmap({{"account_id", Value("account_id")}, {"subscription_id", Value("subscription_id")}}), Value::undef());
+std::cout << Struct::jsonify(account_updater_subscription_with_result->data()) << std::endl;
 ```
 
 #### Example: Create
 
 ```cpp
-Value account_updater_subscription_with_result = client->account_updater_subscription_with_result()->create(vmap({
+SdkEntityPtr account_updater_subscription_with_result = client->account_updater_subscription_with_result()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"subscription_id", Value("example_subscription_id")},  // std::string
 }), Value::undef());
@@ -757,7 +768,7 @@ Create an instance: `auto account_updater_update = client->account_updater_updat
 
 | Method | Description |
 | --- | --- |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
 
 #### Fields
 
@@ -778,7 +789,8 @@ Create an instance: `auto account_updater_update = client->account_updater_updat
 #### Example: Load
 
 ```cpp
-Value account_updater_update = client->account_updater_update()->load(vmap({{"id", Value("account_updater_update_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr account_updater_update = client->account_updater_update()->load(vmap({{"id", Value("account_updater_update_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(account_updater_update->data()) << std::endl;
 ```
 
 
@@ -790,11 +802,11 @@ Create an instance: `auto api_key = client->api_key();`
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
-| `list(match, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
-| `remove(match, ctrl)` | Remove the matching entity. |
-| `update(data, ctrl)` | Update an existing entity. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
+| `list(match, ctrl) -> std::vector<SdkEntityPtr>` | List entities, optionally matching the given criteria: one entity per record. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
+| `remove(match, ctrl) -> SdkEntityPtr` | Remove the matching entity, which is returned marked as deleted. |
+| `update(data, ctrl) -> SdkEntityPtr` | Update an existing entity. |
 
 #### Fields
 
@@ -813,19 +825,23 @@ Create an instance: `auto api_key = client->api_key();`
 #### Example: Load
 
 ```cpp
-Value api_key = client->api_key()->load(vmap({{"id", Value("api_key_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr api_key = client->api_key()->load(vmap({{"id", Value("api_key_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(api_key->data()) << std::endl;
 ```
 
 #### Example: List
 
 ```cpp
-Value api_keys = client->api_key()->list(Value::undef(), Value::undef());
+std::vector<SdkEntityPtr> api_keys = client->api_key()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& api_key : api_keys) {
+  std::cout << Struct::jsonify(api_key->data()) << std::endl;
+}
 ```
 
 #### Example: Create
 
 ```cpp
-Value api_key = client->api_key()->create(vmap({
+SdkEntityPtr api_key = client->api_key()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
 }), Value::undef());
 ```
@@ -839,8 +855,8 @@ Create an instance: `auto apple_pay_merchant_detail = client->apple_pay_merchant
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
-| `list(match, ctrl)` | List entities, optionally matching the given criteria. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
+| `list(match, ctrl) -> std::vector<SdkEntityPtr>` | List entities, optionally matching the given criteria: one entity per record. |
 
 #### Fields
 
@@ -854,13 +870,16 @@ Create an instance: `auto apple_pay_merchant_detail = client->apple_pay_merchant
 #### Example: List
 
 ```cpp
-Value apple_pay_merchant_details = client->apple_pay_merchant_detail()->list(Value::undef(), Value::undef());
+std::vector<SdkEntityPtr> apple_pay_merchant_details = client->apple_pay_merchant_detail()->list(vmap({{"account_id", Value(1)}}), Value::undef());
+for (const auto& apple_pay_merchant_detail : apple_pay_merchant_details) {
+  std::cout << Struct::jsonify(apple_pay_merchant_detail->data()) << std::endl;
+}
 ```
 
 #### Example: Create
 
 ```cpp
-Value apple_pay_merchant_detail = client->apple_pay_merchant_detail()->create(vmap({
+SdkEntityPtr apple_pay_merchant_detail = client->apple_pay_merchant_detail()->create(vmap({
     {"account_id", Value(1)},  // int64_t
     {"domains", vlist()},  // std::vector<Value>
     {"merchantUrl", Value("example_merchantUrl")},  // std::string
@@ -877,7 +896,7 @@ Create an instance: `auto apple_pay_session = client->apple_pay_session();`
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
 
 #### Fields
 
@@ -899,7 +918,7 @@ Create an instance: `auto apple_pay_session = client->apple_pay_session();`
 #### Example: Create
 
 ```cpp
-Value apple_pay_session = client->apple_pay_session()->create(vmap({
+SdkEntityPtr apple_pay_session = client->apple_pay_session()->create(vmap({
     {"account_id", Value(1)},  // int64_t
     {"referrer", Value("example_referrer")},  // std::string
 }), Value::undef());
@@ -914,11 +933,11 @@ Create an instance: `auto dynamic_descriptor = client->dynamic_descriptor();`
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
-| `list(match, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
-| `remove(match, ctrl)` | Remove the matching entity. |
-| `update(data, ctrl)` | Update an existing entity. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
+| `list(match, ctrl) -> std::vector<SdkEntityPtr>` | List entities, optionally matching the given criteria: one entity per record. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
+| `remove(match, ctrl) -> SdkEntityPtr` | Remove the matching entity, which is returned marked as deleted. |
+| `update(data, ctrl) -> SdkEntityPtr` | Update an existing entity. |
 
 #### Fields
 
@@ -933,19 +952,23 @@ Create an instance: `auto dynamic_descriptor = client->dynamic_descriptor();`
 #### Example: Load
 
 ```cpp
-Value dynamic_descriptor = client->dynamic_descriptor()->load(vmap({{"id", Value("dynamic_descriptor_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr dynamic_descriptor = client->dynamic_descriptor()->load(vmap({{"id", Value("dynamic_descriptor_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(dynamic_descriptor->data()) << std::endl;
 ```
 
 #### Example: List
 
 ```cpp
-Value dynamic_descriptors = client->dynamic_descriptor()->list(Value::undef(), Value::undef());
+std::vector<SdkEntityPtr> dynamic_descriptors = client->dynamic_descriptor()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& dynamic_descriptor : dynamic_descriptors) {
+  std::cout << Struct::jsonify(dynamic_descriptor->data()) << std::endl;
+}
 ```
 
 #### Example: Create
 
 ```cpp
-Value dynamic_descriptor = client->dynamic_descriptor()->create(vmap({
+SdkEntityPtr dynamic_descriptor = client->dynamic_descriptor()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
 }), Value::undef());
 ```
@@ -959,7 +982,7 @@ Create an instance: `auto i_frame_create_instance = client->i_frame_create_insta
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
 
 #### Fields
 
@@ -978,7 +1001,7 @@ Create an instance: `auto i_frame_create_instance = client->i_frame_create_insta
 #### Example: Create
 
 ```cpp
-Value i_frame_create_instance = client->i_frame_create_instance()->create(vmap({
+SdkEntityPtr i_frame_create_instance = client->i_frame_create_instance()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"payment_iframe_id", Value("example_payment_iframe_id")},  // std::string
     {"label", Value("example_label")},  // std::string
@@ -994,7 +1017,7 @@ Create an instance: `auto i_frame_instance = client->i_frame_instance();`
 
 | Method | Description |
 | --- | --- |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
 
 #### Fields
 
@@ -1005,7 +1028,8 @@ Create an instance: `auto i_frame_instance = client->i_frame_instance();`
 #### Example: Load
 
 ```cpp
-Value i_frame_instance = client->i_frame_instance()->load(vmap({{"id", Value("i_frame_instance_id")}, {"account_id", Value("account_id")}, {"payment_iframe_id", Value("payment_iframe_id")}}), Value::undef());
+SdkEntityPtr i_frame_instance = client->i_frame_instance()->load(vmap({{"id", Value("i_frame_instance_id")}, {"account_id", Value("account_id")}, {"payment_iframe_id", Value("payment_iframe_id")}}), Value::undef());
+std::cout << Struct::jsonify(i_frame_instance->data()) << std::endl;
 ```
 
 
@@ -1017,10 +1041,10 @@ Create an instance: `auto iframe = client->iframe();`
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
-| `list(match, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
-| `update(data, ctrl)` | Update an existing entity. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
+| `list(match, ctrl) -> std::vector<SdkEntityPtr>` | List entities, optionally matching the given criteria: one entity per record. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
+| `update(data, ctrl) -> SdkEntityPtr` | Update an existing entity. |
 
 #### Fields
 
@@ -1040,19 +1064,23 @@ Create an instance: `auto iframe = client->iframe();`
 #### Example: Load
 
 ```cpp
-Value iframe = client->iframe()->load(vmap({{"account_id", Value("account_id")}, {"iframe_id", Value("iframe_id")}}), Value::undef());
+SdkEntityPtr iframe = client->iframe()->load(vmap({{"account_id", Value("account_id")}, {"iframe_id", Value("iframe_id")}}), Value::undef());
+std::cout << Struct::jsonify(iframe->data()) << std::endl;
 ```
 
 #### Example: List
 
 ```cpp
-Value iframes = client->iframe()->list(Value::undef(), Value::undef());
+std::vector<SdkEntityPtr> iframes = client->iframe()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& iframe : iframes) {
+  std::cout << Struct::jsonify(iframe->data()) << std::endl;
+}
 ```
 
 #### Example: Create
 
 ```cpp
-Value iframe = client->iframe()->create(vmap({
+SdkEntityPtr iframe = client->iframe()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"allowedParentDomains", vlist()},  // std::vector<Value>
     {"allowedPaymentMethods", vlist()},  // std::vector<Value>
@@ -1069,7 +1097,7 @@ Create an instance: `auto init = client->init();`
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
 
 #### Fields
 
@@ -1086,7 +1114,7 @@ Create an instance: `auto init = client->init();`
 #### Example: Create
 
 ```cpp
-Value init = client->init()->create(vmap({
+SdkEntityPtr init = client->init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"shippingAddress", vmap()},  // std::map<std::string, Value>
 }), Value::undef());
@@ -1101,7 +1129,7 @@ Create an instance: `auto list_api_key_scopes_entry = client->list_api_key_scope
 
 | Method | Description |
 | --- | --- |
-| `list(match, ctrl)` | List entities, optionally matching the given criteria. |
+| `list(match, ctrl) -> std::vector<SdkEntityPtr>` | List entities, optionally matching the given criteria: one entity per record. |
 
 #### Fields
 
@@ -1116,7 +1144,10 @@ Create an instance: `auto list_api_key_scopes_entry = client->list_api_key_scope
 #### Example: List
 
 ```cpp
-Value list_api_key_scopes_entrys = client->list_api_key_scopes_entry()->list(Value::undef(), Value::undef());
+std::vector<SdkEntityPtr> list_api_key_scopes_entrys = client->list_api_key_scopes_entry()->list(Value::undef(), Value::undef());
+for (const auto& list_api_key_scopes_entry : list_api_key_scopes_entrys) {
+  std::cout << Struct::jsonify(list_api_key_scopes_entry->data()) << std::endl;
+}
 ```
 
 
@@ -1128,7 +1159,7 @@ Create an instance: `auto payment_iframe = client->payment_iframe();`
 
 | Method | Description |
 | --- | --- |
-| `remove(match, ctrl)` | Remove the matching entity. |
+| `remove(match, ctrl) -> SdkEntityPtr` | Remove the matching entity, which is returned marked as deleted. |
 
 #### Fields
 
@@ -1145,7 +1176,7 @@ Create an instance: `auto three_d_secure_auth = client->three_d_secure_auth();`
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
 
 #### Fields
 
@@ -1153,20 +1184,20 @@ Create an instance: `auto three_d_secure_auth = client->three_d_secure_auth();`
 | --- | --- | --- |
 | `browser` | `std::map<std::string, Value>` |  |
 | `card` | `std::map<std::string, Value>` |  |
+| `challenge` | `std::map<std::string, Value>` |  |
 | `customer` | `std::map<std::string, Value>` |  |
-| `form` | `Value` |  |
 | `purchase` | `std::map<std::string, Value>` |  |
-| `responseCode` | `std::string` | Response code |
-| `responseMessage` | `std::string` | Response Message |
+| `serverTransactionID` | `std::string` | server transaction id |
 | `shipping` | `std::map<std::string, Value>` |  |
+| `status` | `std::string` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `std::string` |  |
+| `threeDSecureId` | `std::string` | 3DSecure transaction id |
 | `trace` | `std::map<std::string, Value>` |  |
-| `transactionID` | `std::string` | 3D Secure Id |
 
 #### Example: Create
 
 ```cpp
-Value three_d_secure_auth = client->three_d_secure_auth()->create(vmap({
+SdkEntityPtr three_d_secure_auth = client->three_d_secure_auth()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"resource_id", Value("example_resource_id")},  // std::string
     {"browser", vmap()},  // std::map<std::string, Value>
@@ -1185,7 +1216,7 @@ Create an instance: `auto three_d_secure_browser_init = client->three_d_secure_b
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
 
 #### Fields
 
@@ -1205,7 +1236,7 @@ Create an instance: `auto three_d_secure_browser_init = client->three_d_secure_b
 #### Example: Create
 
 ```cpp
-Value three_d_secure_browser_init = client->three_d_secure_browser_init()->create(vmap({
+SdkEntityPtr three_d_secure_browser_init = client->three_d_secure_browser_init()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"expiry", Value("example_expiry")},  // std::string
     {"pan", Value("example_pan")},  // std::string
@@ -1221,7 +1252,7 @@ Create an instance: `auto three_d_secure_status = client->three_d_secure_status(
 
 | Method | Description |
 | --- | --- |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
 
 #### Fields
 
@@ -1237,7 +1268,8 @@ Create an instance: `auto three_d_secure_status = client->three_d_secure_status(
 #### Example: Load
 
 ```cpp
-Value three_d_secure_status = client->three_d_secure_status()->load(vmap({{"account_id", Value("account_id")}, {"resource_id", Value("resource_id")}}), Value::undef());
+SdkEntityPtr three_d_secure_status = client->three_d_secure_status()->load(vmap({{"account_id", Value("account_id")}, {"resource_id", Value("resource_id")}}), Value::undef());
+std::cout << Struct::jsonify(three_d_secure_status->data()) << std::endl;
 ```
 
 
@@ -1249,8 +1281,8 @@ Create an instance: `auto transaction_detail = client->transaction_detail();`
 
 | Method | Description |
 | --- | --- |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
-| `update(data, ctrl)` | Update an existing entity. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
+| `update(data, ctrl) -> SdkEntityPtr` | Update an existing entity. |
 
 #### Fields
 
@@ -1274,7 +1306,8 @@ Create an instance: `auto transaction_detail = client->transaction_detail();`
 #### Example: Load
 
 ```cpp
-Value transaction_detail = client->transaction_detail()->load(vmap({{"account_id", Value("account_id")}, {"transaction_id", Value("transaction_id")}}), Value::undef());
+SdkEntityPtr transaction_detail = client->transaction_detail()->load(vmap({{"account_id", Value("account_id")}, {"transaction_id", Value("transaction_id")}}), Value::undef());
+std::cout << Struct::jsonify(transaction_detail->data()) << std::endl;
 ```
 
 
@@ -1286,11 +1319,11 @@ Create an instance: `auto webhook = client->webhook();`
 
 | Method | Description |
 | --- | --- |
-| `create(data, ctrl)` | Create a new entity with the given data. |
-| `list(match, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(match, ctrl)` | Load a single entity by match criteria. |
-| `remove(match, ctrl)` | Remove the matching entity. |
-| `update(data, ctrl)` | Update an existing entity. |
+| `create(data, ctrl) -> SdkEntityPtr` | Create a new entity with the given data. |
+| `list(match, ctrl) -> std::vector<SdkEntityPtr>` | List entities, optionally matching the given criteria: one entity per record. |
+| `load(match, ctrl) -> SdkEntityPtr` | Load a single entity by match criteria. |
+| `remove(match, ctrl) -> SdkEntityPtr` | Remove the matching entity, which is returned marked as deleted. |
+| `update(data, ctrl) -> SdkEntityPtr` | Update an existing entity. |
 
 #### Fields
 
@@ -1303,19 +1336,23 @@ Create an instance: `auto webhook = client->webhook();`
 #### Example: Load
 
 ```cpp
-Value webhook = client->webhook()->load(vmap({{"id", Value("webhook_id")}, {"account_id", Value("account_id")}}), Value::undef());
+SdkEntityPtr webhook = client->webhook()->load(vmap({{"id", Value("webhook_id")}, {"account_id", Value("account_id")}}), Value::undef());
+std::cout << Struct::jsonify(webhook->data()) << std::endl;
 ```
 
 #### Example: List
 
 ```cpp
-Value webhooks = client->webhook()->list(Value::undef(), Value::undef());
+std::vector<SdkEntityPtr> webhooks = client->webhook()->list(vmap({{"account_id", Value("example")}}), Value::undef());
+for (const auto& webhook : webhooks) {
+  std::cout << Struct::jsonify(webhook->data()) << std::endl;
+}
 ```
 
 #### Example: Create
 
 ```cpp
-Value webhook = client->webhook()->create(vmap({
+SdkEntityPtr webhook = client->webhook()->create(vmap({
     {"account_id", Value("example_account_id")},  // std::string
     {"event", Value("example_event")},  // std::string
     {"url", Value("example_url")},  // std::string

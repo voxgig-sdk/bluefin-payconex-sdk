@@ -185,7 +185,7 @@ SdkEntity accountUpdater = client.accountUpdater(null);
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```java
 Object result = client.accountUpdater(null).remove(Map.of("account_id", "account_id", "subscription_id", "subscription_id"), null);
@@ -232,7 +232,7 @@ SdkEntity accountUpdaterSchedule = client.accountUpdaterSchedule(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.accountUpdaterSchedule(null).create(Map.of(
@@ -309,7 +309,7 @@ SdkEntity accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithRe
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.accountUpdaterScheduleWithResult(null).create(Map.of(
@@ -327,11 +327,13 @@ Object result = client.accountUpdaterScheduleWithResult(null).create(Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```java
-Object results = client.accountUpdaterScheduleWithResult(null).list(null, null);
-System.out.println(results);
+List<?> results = (List<?>) client.accountUpdaterScheduleWithResult(null).list(Map.of("account_id", "example", "schedule_id", "example"), null);
+for (Object item : results) {
+    System.out.println(((SdkEntity) item).data());
+}
 ```
 
 ### Common Methods
@@ -365,6 +367,9 @@ SdkEntity accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscripti
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `List<Object>` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `List<Object>` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `List<Object>` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `Boolean` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -379,7 +384,7 @@ SdkEntity accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscripti
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.accountUpdaterSubscriptionWithResult(null).create(Map.of(
@@ -390,7 +395,7 @@ Object result = client.accountUpdaterSubscriptionWithResult(null).create(Map.of(
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.accountUpdaterSubscriptionWithResult(null).load(Map.of("account_id", "account_id", "subscription_id", "subscription_id"), null);
@@ -398,7 +403,7 @@ Object result = client.accountUpdaterSubscriptionWithResult(null).load(Map.of("a
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```java
 Object result = client.accountUpdaterSubscriptionWithResult(null).update(Map.of(
@@ -454,7 +459,7 @@ SdkEntity accountUpdaterUpdate = client.accountUpdaterUpdate(null);
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.accountUpdaterUpdate(null).load(Map.of("id", "account_updater_update_id", "account_id", "account_id"), null);
@@ -519,7 +524,7 @@ SdkEntity apiKey = client.apiKey(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.apiKey(null).create(Map.of(
@@ -529,16 +534,18 @@ Object result = client.apiKey(null).create(Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```java
-Object results = client.apiKey(null).list(null, null);
-System.out.println(results);
+List<?> results = (List<?>) client.apiKey(null).list(Map.of("account_id", "example"), null);
+for (Object item : results) {
+    System.out.println(((SdkEntity) item).data());
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.apiKey(null).load(Map.of("id", "api_key_id", "account_id", "account_id"), null);
@@ -546,7 +553,7 @@ Object result = client.apiKey(null).load(Map.of("id", "api_key_id", "account_id"
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```java
 Object result = client.apiKey(null).remove(Map.of("id", "api_key_id", "account_id", "account_id"), null);
@@ -554,7 +561,7 @@ Object result = client.apiKey(null).remove(Map.of("id", "api_key_id", "account_i
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```java
 Object result = client.apiKey(null).update(Map.of(
@@ -612,7 +619,7 @@ SdkEntity applePayMerchantDetail = client.applePayMerchantDetail(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.applePayMerchantDetail(null).create(Map.of(
@@ -625,11 +632,13 @@ Object result = client.applePayMerchantDetail(null).create(Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```java
-Object results = client.applePayMerchantDetail(null).list(null, null);
-System.out.println(results);
+List<?> results = (List<?>) client.applePayMerchantDetail(null).list(Map.of("account_id", 1L), null);
+for (Object item : results) {
+    System.out.println(((SdkEntity) item).data());
+}
 ```
 
 ### Common Methods
@@ -680,7 +689,7 @@ SdkEntity applePaySession = client.applePaySession(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.applePaySession(null).create(Map.of(
@@ -726,11 +735,21 @@ SdkEntity dynamicDescriptor = client.dynamicDescriptor(null);
 | `name` | `String` | No | Name of the dynamic descriptor |
 | `state` | `String` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.dynamicDescriptor(null).create(Map.of(
@@ -740,16 +759,18 @@ Object result = client.dynamicDescriptor(null).create(Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```java
-Object results = client.dynamicDescriptor(null).list(null, null);
-System.out.println(results);
+List<?> results = (List<?>) client.dynamicDescriptor(null).list(Map.of("account_id", "example"), null);
+for (Object item : results) {
+    System.out.println(((SdkEntity) item).data());
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.dynamicDescriptor(null).load(Map.of("id", "dynamic_descriptor_id", "account_id", "account_id"), null);
@@ -757,7 +778,7 @@ Object result = client.dynamicDescriptor(null).load(Map.of("id", "dynamic_descri
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```java
 Object result = client.dynamicDescriptor(null).remove(Map.of("id", "dynamic_descriptor_id", "account_id", "account_id"), null);
@@ -765,7 +786,7 @@ Object result = client.dynamicDescriptor(null).remove(Map.of("id", "dynamic_desc
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```java
 Object result = client.dynamicDescriptor(null).update(Map.of(
@@ -819,7 +840,7 @@ SdkEntity iFrameCreateInstance = client.iFrameCreateInstance(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.iFrameCreateInstance(null).create(Map.of(
@@ -866,7 +887,7 @@ SdkEntity iFrameInstance = client.iFrameInstance(null);
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.iFrameInstance(null).load(Map.of("id", "i_frame_instance_id", "account_id", "account_id", "payment_iframe_id", "payment_iframe_id"), null);
@@ -933,7 +954,7 @@ SdkEntity iframe = client.iframe(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.iframe(null).create(Map.of(
@@ -946,16 +967,18 @@ Object result = client.iframe(null).create(Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```java
-Object results = client.iframe(null).list(null, null);
-System.out.println(results);
+List<?> results = (List<?>) client.iframe(null).list(Map.of("account_id", "example"), null);
+for (Object item : results) {
+    System.out.println(((SdkEntity) item).data());
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.iframe(null).load(Map.of("account_id", "account_id", "iframe_id", "iframe_id"), null);
@@ -963,7 +986,7 @@ Object result = client.iframe(null).load(Map.of("account_id", "account_id", "ifr
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```java
 Object result = client.iframe(null).update(Map.of(
@@ -1015,7 +1038,7 @@ SdkEntity init = client.init(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.init(null).create(Map.of(
@@ -1065,11 +1088,13 @@ SdkEntity listApiKeyScopesEntry = client.listApiKeyScopesEntry(null);
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```java
-Object results = client.listApiKeyScopesEntry(null).list(null, null);
-System.out.println(results);
+List<?> results = (List<?>) client.listApiKeyScopesEntry(null).list(null, null);
+for (Object item : results) {
+    System.out.println(((SdkEntity) item).data());
+}
 ```
 
 ### Common Methods
@@ -1109,10 +1134,10 @@ SdkEntity paymentIframe = client.paymentIframe(null);
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```java
-Object result = client.paymentIframe(null).remove(Map.of("account_id", "account_id", "id", "id"), null);
+Object result = client.paymentIframe(null).remove(Map.of("id", "payment_iframe_id", "account_id", "account_id"), null);
 ```
 
 ### Common Methods
@@ -1148,21 +1173,21 @@ SdkEntity threeDSecureAuth = client.threeDSecureAuth(null);
 | --- | --- | --- | --- |
 | `browser` | `Map<String, Object>` | Yes |  |
 | `card` | `Map<String, Object>` | Yes |  |
+| `challenge` | `Map<String, Object>` | No |  |
 | `customer` | `Map<String, Object>` | No |  |
-| `form` | `Object` | No |  |
 | `purchase` | `Map<String, Object>` | Yes |  |
-| `responseCode` | `String` | No | Response code |
-| `responseMessage` | `String` | No | Response Message |
+| `serverTransactionID` | `String` | No | server transaction id |
 | `shipping` | `Map<String, Object>` | Yes |  |
+| `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
+| `threeDSecureId` | `String` | No | 3DSecure transaction id |
 | `trace` | `Map<String, Object>` | No |  |
-| `transactionID` | `String` | No | 3D Secure Id |
 
 ### Operations
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.threeDSecureAuth(null).create(Map.of(
@@ -1221,7 +1246,7 @@ SdkEntity threeDSecureBrowserInit = client.threeDSecureBrowserInit(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.threeDSecureBrowserInit(null).create(Map.of(
@@ -1273,7 +1298,7 @@ SdkEntity threeDSecureStatus = client.threeDSecureStatus(null);
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.threeDSecureStatus(null).load(Map.of("account_id", "account_id", "resource_id", "resource_id"), null);
@@ -1348,7 +1373,7 @@ SdkEntity transactionDetail = client.transactionDetail(null);
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.transactionDetail(null).load(Map.of("account_id", "account_id", "transaction_id", "transaction_id"), null);
@@ -1356,7 +1381,7 @@ Object result = client.transactionDetail(null).load(Map.of("account_id", "accoun
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```java
 Object result = client.transactionDetail(null).update(Map.of(
@@ -1404,7 +1429,7 @@ SdkEntity webhook = client.webhook(null);
 
 #### `create(reqdata, ctrl) -> Object`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```java
 Object result = client.webhook(null).create(Map.of(
@@ -1416,16 +1441,18 @@ Object result = client.webhook(null).create(Map.of(
 
 #### `list(reqmatch, ctrl) -> Object`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```java
-Object results = client.webhook(null).list(null, null);
-System.out.println(results);
+List<?> results = (List<?>) client.webhook(null).list(Map.of("account_id", "example"), null);
+for (Object item : results) {
+    System.out.println(((SdkEntity) item).data());
+}
 ```
 
 #### `load(reqmatch, ctrl) -> Object`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
 
 ```java
 Object result = client.webhook(null).load(Map.of("id", "webhook_id", "account_id", "account_id"), null);
@@ -1433,7 +1460,7 @@ Object result = client.webhook(null).load(Map.of("id", "webhook_id", "account_id
 
 #### `remove(reqmatch, ctrl) -> Object`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```java
 Object result = client.webhook(null).remove(Map.of("id", "webhook_id", "account_id", "account_id"), null);
@@ -1441,7 +1468,7 @@ Object result = client.webhook(null).remove(Map.of("id", "webhook_id", "account_
 
 #### `update(reqdata, ctrl) -> Object`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```java
 Object result = client.webhook(null).update(Map.of(
@@ -1892,6 +1919,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

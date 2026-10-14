@@ -19,6 +19,8 @@ void tests() {
 
 
 
+
+
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
@@ -56,7 +58,7 @@ void tests() {
       // UPDATE
       final account_updater_subscription_with_result_ref01_data_up0 = <String, dynamic>{};
       account_updater_subscription_with_result_ref01_data_up0['id'] = account_updater_subscription_with_result_ref01_data['id'];
-      account_updater_subscription_with_result_ref01_data_up0['account_id'] = setup['idmap']['account_id'];
+      account_updater_subscription_with_result_ref01_data_up0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
 
       final account_updater_subscription_with_result_ref01_markdef_up0 = <String, dynamic>{
         'name': 'createdAt',
@@ -73,6 +75,7 @@ void tests() {
       // LOAD
       final account_updater_subscription_with_result_ref01_match_dt0 = <String, dynamic>{};
       account_updater_subscription_with_result_ref01_match_dt0['id'] = account_updater_subscription_with_result_ref01_data['id'];
+      account_updater_subscription_with_result_ref01_match_dt0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
       final account_updater_subscription_with_result_ref01_data_dt0 = (await account_updater_subscription_with_result_ref01_ent.load(account_updater_subscription_with_result_ref01_match_dt0)).data();
       ok(account_updater_subscription_with_result_ref01_data_dt0['id'] == account_updater_subscription_with_result_ref01_data['id']);
 

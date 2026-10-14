@@ -50,7 +50,7 @@ static IFrameInstanceSetup i_frame_instance_basic_setup(const Value& extra) {
 
   IFrameInstanceSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -65,6 +65,27 @@ static void i_frame_instance_entity_instance() {
   ASSERT_EQ(ent->getName(), std::string("i_frame_instance"), "entity name");
 }
 
+
+static bool i_frame_instance_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
+
+static void i_frame_instance_entity_validate() {
+  if (!i_frame_instance_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->i_frame_instance()->load(vmap({{"account_id", Value(1)}, {"id", Value("x")}, {"payment_iframe_id", Value("x")}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
+}
 
 static void i_frame_instance_entity_basic() {
   auto setup = i_frame_instance_basic_setup(Value::undef());
@@ -89,6 +110,16 @@ static void i_frame_instance_entity_basic() {
   // LOAD
   auto i_frame_instance_ref01_ent = client->i_frame_instance();
   Value i_frame_instance_ref01_match_dt0 = vmap({{"id", getp(i_frame_instance_ref01_data, "id")}});
+  {
+    Value parent_id = getp(setup.idmap, "account_id");
+    if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "account01");
+    setp(i_frame_instance_ref01_match_dt0, "account_id", parent_id);
+  }
+  {
+    Value parent_id = getp(setup.idmap, "payment_iframe_id");
+    if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "payment_iframe01");
+    setp(i_frame_instance_ref01_match_dt0, "payment_iframe_id", parent_id);
+  }
   Value i_frame_instance_ref01_data_dt0_loaded = i_frame_instance_ref01_ent->load(Struct::clone(i_frame_instance_ref01_match_dt0), Value::undef())->data();
   Value i_frame_instance_ref01_data_dt0_load_result = Helpers::toMapAny(i_frame_instance_ref01_data_dt0_loaded);
   ASSERT_TRUE(i_frame_instance_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
@@ -98,6 +129,7 @@ static void i_frame_instance_entity_basic() {
 
 int main() {
   T_RUN(i_frame_instance_entity_instance);
+  T_RUN(i_frame_instance_entity_validate);
   T_RUN(i_frame_instance_entity_basic);
   return sdktest::summary("i_frame_instance_entity_test");
 }

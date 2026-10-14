@@ -21,8 +21,9 @@ class AccountUpdaterEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /// Remove a AccountUpdater by match (see AccountUpdaterRemoveMatch in
-  /// BluefinPayconexTypes.dart). Returns the entity data map (AccountUpdater).
+  /// BluefinPayconexTypes.dart). Returns the entity, marked as deleted.
   Future<dynamic> remove([dynamic reqmatch, dynamic ctrl]) async {
     final utility = this.utility;
 
@@ -134,13 +135,19 @@ class AccountUpdaterEntity extends BluefinPayconexEntityBase {
 
       return out;
     } catch (err) {
+      // What a hook throws here must not escape the cleaning below.
+      dynamic failure = err;
+      try {
 
-      fres = featureHook(ctx, 'PreUnexpected');
-      if (fres is Future) {
-        await fres;
+        fres = featureHook(ctx, 'PreUnexpected');
+        if (fres is Future) {
+          await fres;
+        }
+      } catch (hookerr) {
+        failure = hookerr;
       }
 
-      final uerr = unexpected(ctx, err);
+      final uerr = unexpected(ctx, failure);
 
       if (null != uerr) {
         throw uerr;

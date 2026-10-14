@@ -56,6 +56,9 @@ export interface AccountUpdaterScheduleWithResultCreateData {
     updatedAt: string;
 }
 export interface AccountUpdaterSubscriptionWithResult {
+    account_updater_pan_updates?: any[];
+    account_updater_shieldconex_updates?: any[];
+    account_updater_token_updates?: any[];
     createdAt?: string;
     enabled?: boolean;
     id?: string;
@@ -73,6 +76,9 @@ export interface AccountUpdaterSubscriptionWithResultLoadMatch {
 export interface AccountUpdaterSubscriptionWithResultCreateData {
     account_id: string;
     subscription_id: string;
+    account_updater_pan_updates?: any[];
+    account_updater_shieldconex_updates?: any[];
+    account_updater_token_updates?: any[];
     createdAt?: string;
     enabled?: boolean;
     id?: string;
@@ -86,6 +92,9 @@ export interface AccountUpdaterSubscriptionWithResultCreateData {
 export interface AccountUpdaterSubscriptionWithResultUpdateData {
     account_id: string;
     subscription_id: string;
+    account_updater_pan_updates?: any[];
+    account_updater_shieldconex_updates?: any[];
+    account_updater_token_updates?: any[];
     createdAt?: string;
     enabled?: boolean;
     id?: string;
@@ -365,30 +374,30 @@ export interface PaymentIframeRemoveMatch {
 export interface ThreeDSecureAuth {
     browser: Record<string, any>;
     card: Record<string, any>;
+    challenge?: Record<string, any>;
     customer?: Record<string, any>;
-    form?: any;
     purchase: Record<string, any>;
-    responseCode?: string;
-    responseMessage?: string;
+    serverTransactionID?: string;
     shipping: Record<string, any>;
+    status?: string;
     threeDSecureChallengeIndicator?: string;
+    threeDSecureId?: string;
     trace?: Record<string, any>;
-    transactionID?: string;
 }
 export interface ThreeDSecureAuthCreateData {
     account_id: string;
     resource_id: string;
     browser: Record<string, any>;
     card: Record<string, any>;
+    challenge?: Record<string, any>;
     customer?: Record<string, any>;
-    form?: any;
     purchase: Record<string, any>;
-    responseCode?: string;
-    responseMessage?: string;
+    serverTransactionID?: string;
     shipping: Record<string, any>;
+    status?: string;
     threeDSecureChallengeIndicator?: string;
+    threeDSecureId?: string;
     trace?: Record<string, any>;
-    transactionID?: string;
 }
 export interface ThreeDSecureBrowserInit {
     acsResultUrl?: string;

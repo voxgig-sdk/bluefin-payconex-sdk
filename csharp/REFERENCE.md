@@ -9,6 +9,7 @@ Complete API reference for the BluefinPayconex C# SDK.
 
 ```csharp
 using BluefinPayconexSdk;
+using Voxgig.Struct;
 
 var client = new BluefinPayconexSDK(options);
 ```
@@ -188,7 +189,7 @@ var accountUpdater = client.AccountUpdater();
 
 #### `Remove(reqmatch, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```csharp
 var result = client.AccountUpdater().Remove(new Dictionary<string, object?> { ["account_id"] = "account_id", ["subscription_id"] = "subscription_id" });
@@ -235,7 +236,7 @@ var accountUpdaterSchedule = client.AccountUpdaterSchedule();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.AccountUpdaterSchedule().Create(new Dictionary<string, object?>
@@ -313,7 +314,7 @@ var accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult()
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.AccountUpdaterScheduleWithResult().Create(new Dictionary<string, object?>
@@ -332,11 +333,14 @@ var result = client.AccountUpdaterScheduleWithResult().Create(new Dictionary<str
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var results = client.AccountUpdaterScheduleWithResult().List(null);
-Console.WriteLine(results);
+var results = (List<object?>)client.AccountUpdaterScheduleWithResult().List(new Dictionary<string, object?> { ["account_id"] = "example", ["schedule_id"] = "example" })!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 ### Common Methods
@@ -370,6 +374,9 @@ var accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `List<object?>` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `List<object?>` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `List<object?>` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -384,7 +391,7 @@ var accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.AccountUpdaterSubscriptionWithResult().Create(new Dictionary<string, object?>
@@ -396,7 +403,7 @@ var result = client.AccountUpdaterSubscriptionWithResult().Create(new Dictionary
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.AccountUpdaterSubscriptionWithResult().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["subscription_id"] = "subscription_id" });
@@ -404,7 +411,7 @@ var result = client.AccountUpdaterSubscriptionWithResult().Load(new Dictionary<s
 
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.AccountUpdaterSubscriptionWithResult().Update(new Dictionary<string, object?>
@@ -462,7 +469,7 @@ var accountUpdaterUpdate = client.AccountUpdaterUpdate();
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.AccountUpdaterUpdate().Load(new Dictionary<string, object?> { ["id"] = "account_updater_update_id", ["account_id"] = "account_id" });
@@ -527,7 +534,7 @@ var apiKey = client.ApiKey();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.ApiKey().Create(new Dictionary<string, object?>
@@ -538,16 +545,19 @@ var result = client.ApiKey().Create(new Dictionary<string, object?>
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var results = client.ApiKey().List(null);
-Console.WriteLine(results);
+var results = (List<object?>)client.ApiKey().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.ApiKey().Load(new Dictionary<string, object?> { ["id"] = "api_key_id", ["account_id"] = "account_id" });
@@ -555,7 +565,7 @@ var result = client.ApiKey().Load(new Dictionary<string, object?> { ["id"] = "ap
 
 #### `Remove(reqmatch, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```csharp
 var result = client.ApiKey().Remove(new Dictionary<string, object?> { ["id"] = "api_key_id", ["account_id"] = "account_id" });
@@ -563,7 +573,7 @@ var result = client.ApiKey().Remove(new Dictionary<string, object?> { ["id"] = "
 
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.ApiKey().Update(new Dictionary<string, object?>
@@ -623,7 +633,7 @@ var applePayMerchantDetail = client.ApplePayMerchantDetail();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.ApplePayMerchantDetail().Create(new Dictionary<string, object?>
@@ -637,11 +647,14 @@ var result = client.ApplePayMerchantDetail().Create(new Dictionary<string, objec
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var results = client.ApplePayMerchantDetail().List(null);
-Console.WriteLine(results);
+var results = (List<object?>)client.ApplePayMerchantDetail().List(new Dictionary<string, object?> { ["account_id"] = 1L })!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 ### Common Methods
@@ -692,7 +705,7 @@ var applePaySession = client.ApplePaySession();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.ApplePaySession().Create(new Dictionary<string, object?>
@@ -739,11 +752,21 @@ var dynamicDescriptor = client.DynamicDescriptor();
 | `name` | `string` | No | Name of the dynamic descriptor |
 | `state` | `string` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.DynamicDescriptor().Create(new Dictionary<string, object?>
@@ -754,16 +777,19 @@ var result = client.DynamicDescriptor().Create(new Dictionary<string, object?>
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var results = client.DynamicDescriptor().List(null);
-Console.WriteLine(results);
+var results = (List<object?>)client.DynamicDescriptor().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.DynamicDescriptor().Load(new Dictionary<string, object?> { ["id"] = "dynamic_descriptor_id", ["account_id"] = "account_id" });
@@ -771,7 +797,7 @@ var result = client.DynamicDescriptor().Load(new Dictionary<string, object?> { [
 
 #### `Remove(reqmatch, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```csharp
 var result = client.DynamicDescriptor().Remove(new Dictionary<string, object?> { ["id"] = "dynamic_descriptor_id", ["account_id"] = "account_id" });
@@ -779,7 +805,7 @@ var result = client.DynamicDescriptor().Remove(new Dictionary<string, object?> {
 
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.DynamicDescriptor().Update(new Dictionary<string, object?>
@@ -835,7 +861,7 @@ var iFrameCreateInstance = client.IFrameCreateInstance();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.IFrameCreateInstance().Create(new Dictionary<string, object?>
@@ -883,7 +909,7 @@ var iFrameInstance = client.IFrameInstance();
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.IFrameInstance().Load(new Dictionary<string, object?> { ["id"] = "i_frame_instance_id", ["account_id"] = "account_id", ["payment_iframe_id"] = "payment_iframe_id" });
@@ -950,7 +976,7 @@ var iframe = client.Iframe();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.Iframe().Create(new Dictionary<string, object?>
@@ -964,16 +990,19 @@ var result = client.Iframe().Create(new Dictionary<string, object?>
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var results = client.Iframe().List(null);
-Console.WriteLine(results);
+var results = (List<object?>)client.Iframe().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.Iframe().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["iframe_id"] = "iframe_id" });
@@ -981,7 +1010,7 @@ var result = client.Iframe().Load(new Dictionary<string, object?> { ["account_id
 
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.Iframe().Update(new Dictionary<string, object?>
@@ -1035,7 +1064,7 @@ var init = client.Init();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.Init().Create(new Dictionary<string, object?>
@@ -1086,11 +1115,14 @@ var listApiKeyScopesEntry = client.ListApiKeyScopesEntry();
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var results = client.ListApiKeyScopesEntry().List(null);
-Console.WriteLine(results);
+var results = (List<object?>)client.ListApiKeyScopesEntry().List(null)!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 ### Common Methods
@@ -1130,10 +1162,10 @@ var paymentIframe = client.PaymentIframe();
 
 #### `Remove(reqmatch, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```csharp
-var result = client.PaymentIframe().Remove(new Dictionary<string, object?> { ["account_id"] = "account_id", ["id"] = "id" });
+var result = client.PaymentIframe().Remove(new Dictionary<string, object?> { ["id"] = "payment_iframe_id", ["account_id"] = "account_id" });
 ```
 
 ### Common Methods
@@ -1169,21 +1201,21 @@ var threeDSecureAuth = client.ThreeDSecureAuth();
 | --- | --- | --- | --- |
 | `browser` | `Dictionary<string, object?>` | Yes |  |
 | `card` | `Dictionary<string, object?>` | Yes |  |
+| `challenge` | `Dictionary<string, object?>` | No |  |
 | `customer` | `Dictionary<string, object?>` | No |  |
-| `form` | `object?` | No |  |
 | `purchase` | `Dictionary<string, object?>` | Yes |  |
-| `responseCode` | `string` | No | Response code |
-| `responseMessage` | `string` | No | Response Message |
+| `serverTransactionID` | `string` | No | server transaction id |
 | `shipping` | `Dictionary<string, object?>` | Yes |  |
+| `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 | `trace` | `Dictionary<string, object?>` | No |  |
-| `transactionID` | `string` | No | 3D Secure Id |
 
 ### Operations
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.ThreeDSecureAuth().Create(new Dictionary<string, object?>
@@ -1243,7 +1275,7 @@ var threeDSecureBrowserInit = client.ThreeDSecureBrowserInit();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.ThreeDSecureBrowserInit().Create(new Dictionary<string, object?>
@@ -1296,7 +1328,7 @@ var threeDSecureStatus = client.ThreeDSecureStatus();
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.ThreeDSecureStatus().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["resource_id"] = "resource_id" });
@@ -1371,7 +1403,7 @@ var transactionDetail = client.TransactionDetail();
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.TransactionDetail().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["transaction_id"] = "transaction_id" });
@@ -1379,7 +1411,7 @@ var result = client.TransactionDetail().Load(new Dictionary<string, object?> { [
 
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.TransactionDetail().Update(new Dictionary<string, object?>
@@ -1429,7 +1461,7 @@ var webhook = client.Webhook();
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
 var result = client.Webhook().Create(new Dictionary<string, object?>
@@ -1442,16 +1474,19 @@ var result = client.Webhook().Create(new Dictionary<string, object?>
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns an aggregate list and raises on error.
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var results = client.Webhook().List(null);
-Console.WriteLine(results);
+var results = (List<object?>)client.Webhook().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 #### `Load(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
 
 ```csharp
 var result = client.Webhook().Load(new Dictionary<string, object?> { ["id"] = "webhook_id", ["account_id"] = "account_id" });
@@ -1459,7 +1494,7 @@ var result = client.Webhook().Load(new Dictionary<string, object?> { ["id"] = "w
 
 #### `Remove(reqmatch, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```csharp
 var result = client.Webhook().Remove(new Dictionary<string, object?> { ["id"] = "webhook_id", ["account_id"] = "account_id" });
@@ -1467,7 +1502,7 @@ var result = client.Webhook().Remove(new Dictionary<string, object?> { ["id"] = 
 
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.Webhook().Update(new Dictionary<string, object?>
@@ -1922,6 +1957,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

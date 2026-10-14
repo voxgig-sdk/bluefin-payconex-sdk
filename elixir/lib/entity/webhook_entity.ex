@@ -1,7 +1,7 @@
 # BluefinPayconex SDK Webhook entity
 #
 # Per-entity module. Generic construction/data/match operations delegate to
-# EntityBase; each active op (load/list/create/update/remove) builds a ctx
+# EntityBase; each active op (load/list/create/update/patch/remove) builds a ctx
 # and drives it through BluefinPayconex.Pipeline.run_op.
 
 defmodule BluefinPayconex.Entity.Webhook do
@@ -26,9 +26,10 @@ defmodule BluefinPayconex.Entity.Webhook do
     do: EntityBase.stream(ent, action, args, callopts)
 
   
-  # Returns the webhook entity map (BluefinPayconex.Types.webhook/0) on
-  # success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the webhook entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.webhook/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec load(map(), BluefinPayconex.Types.webhook_load_match() | nil, map() | nil) :: term()
   def load(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -63,9 +64,10 @@ defmodule BluefinPayconex.Entity.Webhook do
 
 
   
-  # Returns a list of webhook entity maps (BluefinPayconex.Types.webhook/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns a list of webhook entities, one per record, whose data_get/1
+  # reads each record (BluefinPayconex.Types.webhook/0), on success; pipeline
+  # errors surface as the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec list(map(), BluefinPayconex.Types.webhook_list_match() | nil, map() | nil) :: term()
   def list(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
@@ -98,9 +100,10 @@ defmodule BluefinPayconex.Entity.Webhook do
 
 
   
-  # Returns the created webhook entity map (BluefinPayconex.Types.webhook/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the created webhook entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.webhook/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec create(map(), BluefinPayconex.Types.webhook_create_data() | nil, map() | nil) :: term()
   def create(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -131,9 +134,10 @@ defmodule BluefinPayconex.Entity.Webhook do
 
 
   
-  # Returns the updated webhook entity map (BluefinPayconex.Types.webhook/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+  # Returns the updated webhook entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.webhook/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
+  # utility-configurable), hence term().
   @spec update(map(), BluefinPayconex.Types.webhook_update_data() | nil, map() | nil) :: term()
   def update(ent, reqdata, ctrl \\ nil) do
     ctx =
@@ -166,9 +170,12 @@ defmodule BluefinPayconex.Entity.Webhook do
 
 
   
-  # Returns the removed webhook entity map (BluefinPayconex.Types.webhook/0)
-  # on success; pipeline errors surface as the error value built by
-  # Utility.make_error (shape is utility-configurable), hence term().
+
+  
+  # Returns the removed webhook entity, marked as deleted, whose data_get/1
+  # reads the record it held (BluefinPayconex.Types.webhook/0), on success;
+  # pipeline errors surface as the error value built by Utility.make_error
+  # (shape is utility-configurable), hence term().
   @spec remove(map(), BluefinPayconex.Types.webhook_remove_match() | nil, map() | nil) :: term()
   def remove(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch

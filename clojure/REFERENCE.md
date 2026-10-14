@@ -164,9 +164,9 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and raises on
 
 ### Operations
 
-#### `(remove ent reqmatch ctrl) -> map`
+#### `(remove ent reqmatch ctrl) -> entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```clojure
 (def result (e-account_updater/remove (api/account_updater client nil) (vs/jm "account_id" "account_id" "subscription_id" "subscription_id") nil))
@@ -223,9 +223,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -315,9 +315,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -338,11 +338,11 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector and raises on error.
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
-(doseq [account_updater_schedule_with_result (e-account_updater_schedule_with_result/list (api/account_updater_schedule_with_result client nil) nil nil)]
-  (println account_updater_schedule_with_result))
+(doseq [account_updater_schedule_with_result (e-account_updater_schedule_with_result/list (api/account_updater_schedule_with_result client nil) (vs/jm "account_id" "example" "schedule_id" "example") nil)]
+  (println ((:data-get account_updater_schedule_with_result))))
 ```
 
 ### Common Members
@@ -388,6 +388,9 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `vector` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `vector` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `vector` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `boolean` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -400,9 +403,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -414,17 +417,17 @@ Create a new entity with the given data. Returns the created entity data and rai
     nil))
 ```
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-account_updater_subscription_with_result/load (api/account_updater_subscription_with_result client nil) (vs/jm "account_id" "account_id" "subscription_id" "subscription_id") nil))
 ```
 
-#### `(update ent reqdata ctrl) -> map`
+#### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -494,9 +497,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-account_updater_update/load (api/account_updater_update client nil) (vs/jm "id" "account_updater_update_id" "account_id" "account_id") nil))
@@ -571,9 +574,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -586,32 +589,32 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector and raises on error.
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
-(doseq [api_key (e-api_key/list (api/api_key client nil) nil nil)]
-  (println api_key))
+(doseq [api_key (e-api_key/list (api/api_key client nil) (vs/jm "account_id" "example") nil)]
+  (println ((:data-get api_key))))
 ```
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-api_key/load (api/api_key client nil) (vs/jm "id" "api_key_id" "account_id" "account_id") nil))
 ```
 
-#### `(remove ent reqmatch ctrl) -> map`
+#### `(remove ent reqmatch ctrl) -> entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```clojure
 (def result (e-api_key/remove (api/api_key client nil) (vs/jm "id" "api_key_id" "account_id" "account_id") nil))
 ```
 
-#### `(update ent reqdata ctrl) -> map`
+#### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -683,9 +686,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -701,11 +704,11 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector and raises on error.
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
-(doseq [apple_pay_merchant_detail (e-apple_pay_merchant_detail/list (api/apple_pay_merchant_detail client nil) nil nil)]
-  (println apple_pay_merchant_detail))
+(doseq [apple_pay_merchant_detail (e-apple_pay_merchant_detail/list (api/apple_pay_merchant_detail client nil) (vs/jm "account_id" 1) nil)]
+  (println ((:data-get apple_pay_merchant_detail))))
 ```
 
 ### Common Members
@@ -766,9 +769,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -829,11 +832,21 @@ Return the entity name.
 | `name` | `string` | No | Name of the dynamic descriptor |
 | `state` | `string` | No |  |
 
+### Field Usage by Operation
+
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `city` | - | - | Yes | - | - |
+| `descriptor` | - | - | Yes | - | - |
+| `id` | - | - | - | - | - |
+| `name` | - | - | Yes | - | - |
+| `state` | - | - | Yes | - | - |
+
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -846,32 +859,32 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector and raises on error.
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
-(doseq [dynamic_descriptor (e-dynamic_descriptor/list (api/dynamic_descriptor client nil) nil nil)]
-  (println dynamic_descriptor))
+(doseq [dynamic_descriptor (e-dynamic_descriptor/list (api/dynamic_descriptor client nil) (vs/jm "account_id" "example") nil)]
+  (println ((:data-get dynamic_descriptor))))
 ```
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-dynamic_descriptor/load (api/dynamic_descriptor client nil) (vs/jm "id" "dynamic_descriptor_id" "account_id" "account_id") nil))
 ```
 
-#### `(remove ent reqmatch ctrl) -> map`
+#### `(remove ent reqmatch ctrl) -> entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```clojure
 (def result (e-dynamic_descriptor/remove (api/dynamic_descriptor client nil) (vs/jm "id" "dynamic_descriptor_id" "account_id" "account_id") nil))
 ```
 
-#### `(update ent reqdata ctrl) -> map`
+#### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -939,9 +952,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -1001,9 +1014,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-i_frame_instance/load (api/i_frame_instance client nil) (vs/jm "id" "i_frame_instance_id" "account_id" "account_id" "payment_iframe_id" "payment_iframe_id") nil))
@@ -1080,9 +1093,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -1098,24 +1111,24 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector and raises on error.
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
-(doseq [iframe (e-iframe/list (api/iframe client nil) nil nil)]
-  (println iframe))
+(doseq [iframe (e-iframe/list (api/iframe client nil) (vs/jm "account_id" "example") nil)]
+  (println ((:data-get iframe))))
 ```
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-iframe/load (api/iframe client nil) (vs/jm "account_id" "account_id" "iframe_id" "iframe_id") nil))
 ```
 
-#### `(update ent reqdata ctrl) -> map`
+#### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -1181,9 +1194,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -1248,11 +1261,11 @@ Return the entity name.
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector and raises on error.
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
 (doseq [list_api_key_scopes_entry (e-list_api_key_scopes_entry/list (api/list_api_key_scopes_entry client nil) nil nil)]
-  (println list_api_key_scopes_entry))
+  (println ((:data-get list_api_key_scopes_entry))))
 ```
 
 ### Common Members
@@ -1302,12 +1315,12 @@ Return the entity name.
 
 ### Operations
 
-#### `(remove ent reqmatch ctrl) -> map`
+#### `(remove ent reqmatch ctrl) -> entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```clojure
-(def result (e-payment_iframe/remove (api/payment_iframe client nil) (vs/jm "account_id" "account_id" "id" "id") nil))
+(def result (e-payment_iframe/remove (api/payment_iframe client nil) (vs/jm "id" "payment_iframe_id" "account_id" "account_id") nil))
 ```
 
 ### Common Members
@@ -1355,21 +1368,21 @@ Return the entity name.
 | --- | --- | --- | --- |
 | `browser` | `map` | Yes |  |
 | `card` | `map` | Yes |  |
+| `challenge` | `map` | No |  |
 | `customer` | `map` | No |  |
-| `form` | `any` | No |  |
 | `purchase` | `map` | Yes |  |
-| `responseCode` | `string` | No | Response code |
-| `responseMessage` | `string` | No | Response Message |
+| `serverTransactionID` | `string` | No | server transaction id |
 | `shipping` | `map` | Yes |  |
+| `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
+| `threeDSecureId` | `string` | No | 3DSecure transaction id |
 | `trace` | `map` | No |  |
-| `transactionID` | `string` | No | 3D Secure Id |
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -1441,9 +1454,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -1508,9 +1521,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-three_d_secure_status/load (api/three_d_secure_status client nil) (vs/jm "account_id" "account_id" "resource_id" "resource_id") nil))
@@ -1595,17 +1608,17 @@ Return the entity name.
 
 ### Operations
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-transaction_detail/load (api/transaction_detail client nil) (vs/jm "account_id" "account_id" "transaction_id" "transaction_id") nil))
 ```
 
-#### `(update ent reqdata ctrl) -> map`
+#### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -1667,9 +1680,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> map`
+#### `(create ent reqdata ctrl) -> entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
 (def result
@@ -1684,32 +1697,32 @@ Create a new entity with the given data. Returns the created entity data and rai
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector and raises on error.
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
-(doseq [webhook (e-webhook/list (api/webhook client nil) nil nil)]
-  (println webhook))
+(doseq [webhook (e-webhook/list (api/webhook client nil) (vs/jm "account_id" "example") nil)]
+  (println ((:data-get webhook))))
 ```
 
-#### `(load ent reqmatch ctrl) -> map`
+#### `(load ent reqmatch ctrl) -> entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
 
 ```clojure
 (def result (e-webhook/load (api/webhook client nil) (vs/jm "id" "webhook_id" "account_id" "account_id") nil))
 ```
 
-#### `(remove ent reqmatch ctrl) -> map`
+#### `(remove ent reqmatch ctrl) -> entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```clojure
 (def result (e-webhook/remove (api/webhook client nil) (vs/jm "id" "webhook_id" "account_id" "account_id") nil))
 ```
 
-#### `(update ent reqdata ctrl) -> map`
+#### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -2175,6 +2188,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

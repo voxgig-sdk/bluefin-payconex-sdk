@@ -97,6 +97,9 @@ class AccountUpdaterScheduleWithResultCreateData(AccountUpdaterScheduleWithResul
 
 
 class AccountUpdaterSubscriptionWithResult(TypedDict, total=False):
+    account_updater_pan_updates: list
+    account_updater_shieldconex_updates: list
+    account_updater_token_updates: list
     createdAt: str
     enabled: bool
     id: str
@@ -119,6 +122,9 @@ class AccountUpdaterSubscriptionWithResultCreateDataRequired(TypedDict):
 
 
 class AccountUpdaterSubscriptionWithResultCreateData(AccountUpdaterSubscriptionWithResultCreateDataRequired, total=False):
+    account_updater_pan_updates: list
+    account_updater_shieldconex_updates: list
+    account_updater_token_updates: list
     createdAt: str
     enabled: bool
     id: str
@@ -136,6 +142,9 @@ class AccountUpdaterSubscriptionWithResultUpdateDataRequired(TypedDict):
 
 
 class AccountUpdaterSubscriptionWithResultUpdateData(AccountUpdaterSubscriptionWithResultUpdateDataRequired, total=False):
+    account_updater_pan_updates: list
+    account_updater_shieldconex_updates: list
+    account_updater_token_updates: list
     createdAt: str
     enabled: bool
     id: str
@@ -506,13 +515,13 @@ class ThreeDSecureAuthRequired(TypedDict):
 
 
 class ThreeDSecureAuth(ThreeDSecureAuthRequired, total=False):
+    challenge: dict
     customer: dict
-    form: Any
-    responseCode: str
-    responseMessage: str
+    serverTransactionID: str
+    status: str
     threeDSecureChallengeIndicator: str
+    threeDSecureId: str
     trace: dict
-    transactionID: str
 
 
 class ThreeDSecureAuthCreateDataRequired(TypedDict):
@@ -525,13 +534,13 @@ class ThreeDSecureAuthCreateDataRequired(TypedDict):
 
 
 class ThreeDSecureAuthCreateData(ThreeDSecureAuthCreateDataRequired, total=False):
+    challenge: dict
     customer: dict
-    form: Any
-    responseCode: str
-    responseMessage: str
+    serverTransactionID: str
+    status: str
     threeDSecureChallengeIndicator: str
+    threeDSecureId: str
     trace: dict
-    transactionID: str
 
 
 class ThreeDSecureBrowserInitRequired(TypedDict):

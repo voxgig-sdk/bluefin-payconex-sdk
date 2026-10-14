@@ -161,12 +161,12 @@ account_updater = BluefinPayconex.account_updater(sdk)
 
 ### Operations
 
-#### `remove(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `remove(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.AccountUpdater.remove(account_updater, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "subscription_id" => "subscription_id"}))
+account_updater = BluefinPayconex.Entity.AccountUpdater.remove(account_updater, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "subscription_id" => "subscription_id"}))
 ```
 
 ### Common Functions
@@ -216,12 +216,12 @@ account_updater_schedule = BluefinPayconex.account_updater_schedule(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.AccountUpdaterSchedule.create(account_updater_schedule, BluefinPayconex.Helpers.deep(%{
+account_updater_schedule = BluefinPayconex.Entity.AccountUpdaterSchedule.create(account_updater_schedule, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "periodId" => "example_periodId",  # String.t()
   "tokens" => [],  # list()
@@ -283,12 +283,12 @@ account_updater_schedule_with_result = BluefinPayconex.account_updater_schedule_
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{
+account_updater_schedule_with_result = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "cards" => [],  # list()
   "createdAt" => "example_createdAt",  # String.t()
@@ -303,10 +303,10 @@ record = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_
 
 #### `list(entity, reqmatch \\ nil, ctrl \\ nil) :: list()`
 
-List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```elixir
-records = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(account_updater_schedule_with_result)
+account_updater_schedule_with_results = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "example", "schedule_id" => "example"}))
 ```
 
 ### Common Functions
@@ -348,6 +348,9 @@ account_updater_subscription_with_result = BluefinPayconex.account_updater_subsc
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `account_updater_pan_updates` | `list()` | No | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `list()` | No | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `list()` | No | Details about the subscription to create |
 | `createdAt` | `String.t()` | No | When this schedule was created |
 | `enabled` | `boolean()` | No | Whether this schedule is enabled or not |
 | `id` | `String.t()` | No | The ID of the schedule |
@@ -360,31 +363,31 @@ account_updater_subscription_with_result = BluefinPayconex.account_updater_subsc
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.create(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{
+account_updater_subscription_with_result = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.create(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "subscription_id" => "example_subscription_id",  # String.t()
 }))
 ```
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "subscription_id" => "subscription_id"}))
+account_updater_subscription_with_result = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "subscription_id" => "subscription_id"}))
 ```
 
-#### `update(entity, reqdata, ctrl \\ nil) :: map()`
+#### `update(entity, reqdata, ctrl \\ nil) :: entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.update(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{
+account_updater_subscription_with_result = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.update(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{
   "account_id" => "account_id",
   "subscription_id" => "subscription_id",
   # Fields to update
@@ -444,12 +447,12 @@ account_updater_update = BluefinPayconex.account_updater_update(sdk)
 
 ### Operations
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.AccountUpdaterUpdate.load(account_updater_update, BluefinPayconex.Helpers.deep(%{"id" => "account_updater_update_id", "account_id" => "account_id"}))
+account_updater_update = BluefinPayconex.Entity.AccountUpdaterUpdate.load(account_updater_update, BluefinPayconex.Helpers.deep(%{"id" => "account_updater_update_id", "account_id" => "account_id"}))
 ```
 
 ### Common Functions
@@ -503,46 +506,46 @@ api_key = BluefinPayconex.api_key(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ApiKey.create(api_key, BluefinPayconex.Helpers.deep(%{
+api_key = BluefinPayconex.Entity.ApiKey.create(api_key, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
 }))
 ```
 
 #### `list(entity, reqmatch \\ nil, ctrl \\ nil) :: list()`
 
-List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```elixir
-records = BluefinPayconex.Entity.ApiKey.list(api_key)
+api_keys = BluefinPayconex.Entity.ApiKey.list(api_key, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ApiKey.load(api_key, BluefinPayconex.Helpers.deep(%{"id" => "api_key_id", "account_id" => "account_id"}))
+api_key = BluefinPayconex.Entity.ApiKey.load(api_key, BluefinPayconex.Helpers.deep(%{"id" => "api_key_id", "account_id" => "account_id"}))
 ```
 
-#### `remove(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `remove(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ApiKey.remove(api_key, BluefinPayconex.Helpers.deep(%{"id" => "api_key_id", "account_id" => "account_id"}))
+api_key = BluefinPayconex.Entity.ApiKey.remove(api_key, BluefinPayconex.Helpers.deep(%{"id" => "api_key_id", "account_id" => "account_id"}))
 ```
 
-#### `update(entity, reqdata, ctrl \\ nil) :: map()`
+#### `update(entity, reqdata, ctrl \\ nil) :: entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ApiKey.update(api_key, BluefinPayconex.Helpers.deep(%{
+api_key = BluefinPayconex.Entity.ApiKey.update(api_key, BluefinPayconex.Helpers.deep(%{
   "id" => "api_key_id",
   "account_id" => "account_id",
   # Fields to update
@@ -595,12 +598,12 @@ apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant_detail(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{
+apple_pay_merchant_detail = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
   "domains" => [],  # list()
   "merchantUrl" => "example_merchantUrl",  # String.t()
@@ -610,10 +613,10 @@ record = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant
 
 #### `list(entity, reqmatch \\ nil, ctrl \\ nil) :: list()`
 
-List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```elixir
-records = BluefinPayconex.Entity.ApplePayMerchantDetail.list(apple_pay_merchant_detail)
+apple_pay_merchant_details = BluefinPayconex.Entity.ApplePayMerchantDetail.list(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{"account_id" => 1}))
 ```
 
 ### Common Functions
@@ -670,12 +673,12 @@ apple_pay_session = BluefinPayconex.apple_pay_session(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ApplePaySession.create(apple_pay_session, BluefinPayconex.Helpers.deep(%{
+apple_pay_session = BluefinPayconex.Entity.ApplePaySession.create(apple_pay_session, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
   "referrer" => "example_referrer",  # String.t()
 }))
@@ -728,46 +731,46 @@ dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.DynamicDescriptor.create(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{
+dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.create(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
 }))
 ```
 
 #### `list(entity, reqmatch \\ nil, ctrl \\ nil) :: list()`
 
-List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```elixir
-records = BluefinPayconex.Entity.DynamicDescriptor.list(dynamic_descriptor)
+dynamic_descriptors = BluefinPayconex.Entity.DynamicDescriptor.list(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.DynamicDescriptor.load(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"id" => "dynamic_descriptor_id", "account_id" => "account_id"}))
+dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.load(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"id" => "dynamic_descriptor_id", "account_id" => "account_id"}))
 ```
 
-#### `remove(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `remove(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.DynamicDescriptor.remove(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"id" => "dynamic_descriptor_id", "account_id" => "account_id"}))
+dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.remove(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"id" => "dynamic_descriptor_id", "account_id" => "account_id"}))
 ```
 
-#### `update(entity, reqdata, ctrl \\ nil) :: map()`
+#### `update(entity, reqdata, ctrl \\ nil) :: entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.DynamicDescriptor.update(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{
+dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.update(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{
   "id" => "dynamic_descriptor_id",
   "account_id" => "account_id",
   # Fields to update
@@ -825,12 +828,12 @@ i_frame_create_instance = BluefinPayconex.i_frame_create_instance(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.IFrameCreateInstance.create(i_frame_create_instance, BluefinPayconex.Helpers.deep(%{
+i_frame_create_instance = BluefinPayconex.Entity.IFrameCreateInstance.create(i_frame_create_instance, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "payment_iframe_id" => "example_payment_iframe_id",  # String.t()
   "label" => "example_label",  # String.t()
@@ -880,12 +883,12 @@ i_frame_instance = BluefinPayconex.i_frame_instance(sdk)
 
 ### Operations
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, BluefinPayconex.Helpers.deep(%{"id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"}))
+i_frame_instance = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, BluefinPayconex.Helpers.deep(%{"id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"}))
 ```
 
 ### Common Functions
@@ -940,12 +943,12 @@ iframe = BluefinPayconex.iframe(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.deep(%{
+iframe = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "allowedParentDomains" => [],  # list()
   "allowedPaymentMethods" => [],  # list()
@@ -955,26 +958,26 @@ record = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.de
 
 #### `list(entity, reqmatch \\ nil, ctrl \\ nil) :: list()`
 
-List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```elixir
-records = BluefinPayconex.Entity.Iframe.list(iframe)
+iframes = BluefinPayconex.Entity.Iframe.list(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Iframe.load(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "iframe_id" => "iframe_id"}))
+iframe = BluefinPayconex.Entity.Iframe.load(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "iframe_id" => "iframe_id"}))
 ```
 
-#### `update(entity, reqdata, ctrl \\ nil) :: map()`
+#### `update(entity, reqdata, ctrl \\ nil) :: entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Iframe.update(iframe, BluefinPayconex.Helpers.deep(%{
+iframe = BluefinPayconex.Entity.Iframe.update(iframe, BluefinPayconex.Helpers.deep(%{
   "account_id" => "account_id",
   "iframe_id" => "iframe_id",
   # Fields to update
@@ -1030,12 +1033,12 @@ init = BluefinPayconex.init(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Init.create(init, BluefinPayconex.Helpers.deep(%{
+init = BluefinPayconex.Entity.Init.create(init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "shippingAddress" => %{},  # map()
 }))
@@ -1090,10 +1093,10 @@ list_api_key_scopes_entry = BluefinPayconex.list_api_key_scopes_entry(sdk)
 
 #### `list(entity, reqmatch \\ nil, ctrl \\ nil) :: list()`
 
-List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```elixir
-records = BluefinPayconex.Entity.ListApiKeyScopesEntry.list(list_api_key_scopes_entry)
+list_api_key_scopes_entrys = BluefinPayconex.Entity.ListApiKeyScopesEntry.list(list_api_key_scopes_entry)
 ```
 
 ### Common Functions
@@ -1139,12 +1142,12 @@ payment_iframe = BluefinPayconex.payment_iframe(sdk)
 
 ### Operations
 
-#### `remove(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `remove(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.PaymentIframe.remove(payment_iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "id" => "id"}))
+payment_iframe = BluefinPayconex.Entity.PaymentIframe.remove(payment_iframe, BluefinPayconex.Helpers.deep(%{"id" => "payment_iframe_id", "account_id" => "account_id"}))
 ```
 
 ### Common Functions
@@ -1188,24 +1191,24 @@ three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 | --- | --- | --- | --- |
 | `browser` | `map()` | Yes |  |
 | `card` | `map()` | Yes |  |
+| `challenge` | `map()` | No |  |
 | `customer` | `map()` | No |  |
-| `form` | `any()` | No |  |
 | `purchase` | `map()` | Yes |  |
-| `responseCode` | `String.t()` | No | Response code |
-| `responseMessage` | `String.t()` | No | Response Message |
+| `serverTransactionID` | `String.t()` | No | server transaction id |
 | `shipping` | `map()` | Yes |  |
+| `status` | `String.t()` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String.t()` | No |  |
+| `threeDSecureId` | `String.t()` | No | 3DSecure transaction id |
 | `trace` | `map()` | No |  |
-| `transactionID` | `String.t()` | No | 3D Secure Id |
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ThreeDSecureAuth.create(three_d_secure_auth, BluefinPayconex.Helpers.deep(%{
+three_d_secure_auth = BluefinPayconex.Entity.ThreeDSecureAuth.create(three_d_secure_auth, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "resource_id" => "example_resource_id",  # String.t()
   "browser" => %{},  # map()
@@ -1267,12 +1270,12 @@ three_d_secure_browser_init = BluefinPayconex.three_d_secure_browser_init(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(three_d_secure_browser_init, BluefinPayconex.Helpers.deep(%{
+three_d_secure_browser_init = BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(three_d_secure_browser_init, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "expiry" => "example_expiry",  # String.t()
   "pan" => "example_pan",  # String.t()
@@ -1327,12 +1330,12 @@ three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)
 
 ### Operations
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "resource_id" => "resource_id"}))
+three_d_secure_status = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "resource_id" => "resource_id"}))
 ```
 
 ### Common Functions
@@ -1391,20 +1394,20 @@ transaction_detail = BluefinPayconex.transaction_detail(sdk)
 
 ### Operations
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.TransactionDetail.load(transaction_detail, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "transaction_id" => "transaction_id"}))
+transaction_detail = BluefinPayconex.Entity.TransactionDetail.load(transaction_detail, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "transaction_id" => "transaction_id"}))
 ```
 
-#### `update(entity, reqdata, ctrl \\ nil) :: map()`
+#### `update(entity, reqdata, ctrl \\ nil) :: entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.TransactionDetail.update(transaction_detail, BluefinPayconex.Helpers.deep(%{
+transaction_detail = BluefinPayconex.Entity.TransactionDetail.update(transaction_detail, BluefinPayconex.Helpers.deep(%{
   "account_id" => "account_id",
   "transaction_id" => "transaction_id",
   # Fields to update
@@ -1456,12 +1459,12 @@ webhook = BluefinPayconex.webhook(sdk)
 
 ### Operations
 
-#### `create(entity, reqdata, ctrl \\ nil) :: map()`
+#### `create(entity, reqdata, ctrl \\ nil) :: entity`
 
-Create a new entity with the given data. Returns the created entity data and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers.deep(%{
+webhook = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "event" => "example_event",  # String.t()
   "url" => "example_url",  # String.t()
@@ -1470,34 +1473,34 @@ record = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers.
 
 #### `list(entity, reqmatch \\ nil, ctrl \\ nil) :: list()`
 
-List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list and raises on error.
+List entities matching the given criteria. The match is optional — call `list(entity)` to list all records. Returns a list of entities, one per record, and raises on error.
 
 ```elixir
-records = BluefinPayconex.Entity.Webhook.list(webhook)
+webhooks = BluefinPayconex.Entity.Webhook.list(webhook, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
-#### `load(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `load(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Load a single entity matching the given criteria. Returns the entity data and raises on error.
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get/1` reads, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Webhook.load(webhook, BluefinPayconex.Helpers.deep(%{"id" => "webhook_id", "account_id" => "account_id"}))
+webhook = BluefinPayconex.Entity.Webhook.load(webhook, BluefinPayconex.Helpers.deep(%{"id" => "webhook_id", "account_id" => "account_id"}))
 ```
 
-#### `remove(entity, reqmatch, ctrl \\ nil) :: map()`
+#### `remove(entity, reqmatch, ctrl \\ nil) :: entity`
 
-Remove the entity matching the given criteria. Raises on error.
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Webhook.remove(webhook, BluefinPayconex.Helpers.deep(%{"id" => "webhook_id", "account_id" => "account_id"}))
+webhook = BluefinPayconex.Entity.Webhook.remove(webhook, BluefinPayconex.Helpers.deep(%{"id" => "webhook_id", "account_id" => "account_id"}))
 ```
 
-#### `update(entity, reqdata, ctrl \\ nil) :: map()`
+#### `update(entity, reqdata, ctrl \\ nil) :: entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity data and raises on error.
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
 
 ```elixir
-record = BluefinPayconex.Entity.Webhook.update(webhook, BluefinPayconex.Helpers.deep(%{
+webhook = BluefinPayconex.Entity.Webhook.update(webhook, BluefinPayconex.Helpers.deep(%{
   "id" => "webhook_id",
   "account_id" => "account_id",
   # Fields to update
@@ -1954,6 +1957,7 @@ Timeout.
 | Option | Type |
 |---|---|
 | `clearTimer` | function |
+| `now` | function |
 | `setTimer` | function |
 
 These take no default: the feature behaves one way when you supply them and

@@ -19,6 +19,8 @@ void tests() {
 
 
 
+
+
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
@@ -49,6 +51,7 @@ void tests() {
       final account_updater_update_ref01_ent = client.AccountUpdaterUpdate();
       final account_updater_update_ref01_match_dt0 = <String, dynamic>{};
       account_updater_update_ref01_match_dt0['id'] = account_updater_update_ref01_data['id'];
+      account_updater_update_ref01_match_dt0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
       final account_updater_update_ref01_data_dt0 = (await account_updater_update_ref01_ent.load(account_updater_update_ref01_match_dt0)).data();
       ok(account_updater_update_ref01_data_dt0['id'] == account_updater_update_ref01_data['id']);
 

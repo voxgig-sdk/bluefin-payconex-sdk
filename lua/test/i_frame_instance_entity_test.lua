@@ -8,11 +8,29 @@ local runner = require("test.runner")
 
 local _test_dir = debug.getinfo(1, "S").source:match("^@(.+/)")  or "./"
 
+-- main.kit.test.live.strict is true (the default is true): a live
+-- request that fails, or a live test missing an input it needs,
+-- fails the test.
+-- An account with no record for a test to read skips it either way.
+local LIVE_STRICT = true
+
+
 describe("IFrameInstanceEntity", function()
   it("should create instance", function()
     local testsdk = sdk.test(nil, nil)
     local ent = testsdk:IFrameInstance(nil)
     assert.is_not_nil(ent)
+  end)
+
+  it("should refuse an invalid request", function()
+    local config = require("config_shared")()
+    if type(config.feature) ~= "table" or config.feature.validate == nil then
+      pending("feature not present in this SDK: validate")
+      return
+    end
+    local client = sdk.test(nil, { feature = { validate = { active = true } } })
+    local _, err = client:IFrameInstance(nil):load({ ["account_id"] = 1, ["id"] = "x", ["payment_iframe_id"] = "x" }, nil)
+    assert.are.equal("validate_failed", type(err) == "table" and err.code or nil)
   end)
 
   it("should run basic flow", function()
@@ -26,11 +44,8 @@ describe("IFrameInstanceEntity", function()
         return
       end
     end
-    -- The basic flow consumes synthetic IDs from the fixture. In live mode
-    -- without an *_ENTID env override, those IDs hit the live API and 4xx.
-    if setup.synthetic_only then
-      pending("live entity test uses synthetic IDs from fixture — set BLUEFIN_PAYCONEX_TEST_I_FRAME_INSTANCE_ENTID JSON to run live")
-      return
+    if setup.live then
+      runner.live_miss(pending, LIVE_STRICT, "Live entity test blocked: " .. "the flow loads a i_frame_instance record it has no list to find")
     end
     local client = setup.client
 
@@ -47,6 +62,8 @@ describe("IFrameInstanceEntity", function()
     local i_frame_instance_ref01_match_dt0 = {
       id = i_frame_instance_ref01_data["id"],
     }
+    i_frame_instance_ref01_match_dt0["account_id"] = setup.idmap["account_id"] or setup.idmap["account01"]
+    i_frame_instance_ref01_match_dt0["payment_iframe_id"] = setup.idmap["payment_iframe_id"] or setup.idmap["payment_iframe01"]
     local i_frame_instance_ref01_data_dt0_loaded, err = i_frame_instance_ref01_ent:load(i_frame_instance_ref01_match_dt0, nil)
     assert.is_nil(err)
     local i_frame_instance_ref01_data_dt0_load_result = helpers.to_map(type(i_frame_instance_ref01_data_dt0_loaded) == 'table' and i_frame_instance_ref01_data_dt0_loaded.data_get and i_frame_instance_ref01_data_dt0_loaded:data_get() or i_frame_instance_ref01_data_dt0_loaded)
@@ -85,9 +102,8 @@ function i_frame_instance_basic_setup(extra)
     }
   )
 
-  -- Detect ENTID env override before envOverride consumes it. When live
-  -- mode is on without a real override, the basic test runs against synthetic
-  -- IDs from the fixture and 4xx's. Surface this so the test can skip.
+  -- Whether *_ENTID supplied the idmap, read before env_override consumes
+  -- it: without it, the ids a live flow binds are the fixture's synthetic ones.
   local entid_env_raw = os.getenv("BLUEFIN_PAYCONEX_TEST_I_FRAME_INSTANCE_ENTID")
   local idmap_overridden = entid_env_raw ~= nil and entid_env_raw:match("^%s*{") ~= nil
 

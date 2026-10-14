@@ -11,6 +11,18 @@ use Cwd ();
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
+# main.kit.test.live.strict is true (the default is true): a live
+# request that fails, or a live test missing an input it needs,
+# fails the test.
+# An account with no record for a test to read skips it either way.
+use constant LIVE_STRICT => 1;
+
+sub live_ok {
+  my ($result) = @_;
+  my $status = BluefinPayconexHelpers::to_int($result->{status});
+  return !defined $result->{err} && $result->{ok} && $status >= 200 && $status < 300;
+}
+
 DIRECT_LOAD: {
   my $setup = transaction_detail_direct_setup({ 'id' => 'direct01' });
   my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
@@ -40,23 +52,12 @@ DIRECT_LOAD: {
     'query' => $query,
   });
   if ($setup->{live}) {
-    # Live mode is lenient: synthetic IDs frequently 4xx. Skip rather
-    # than fail when the load endpoint isn't reachable with the IDs
-    # we can construct from setup idmap.
-    if (defined $result->{err}) {
-      note("load call failed (likely synthetic IDs against live API): $result->{err}");
-      pass('direct-load-transaction_detail: skipped (live)');
+    if (!live_ok($result)) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-load-transaction_detail', 'Live load failed: ' . BluefinPayconexTestRunner::live_describe($result));
       last DIRECT_LOAD;
     }
-    unless ($result->{ok}) {
-      note('load call not ok (likely synthetic IDs against live API)');
-      pass('direct-load-transaction_detail: skipped (live)');
-      last DIRECT_LOAD;
-    }
-    my $status = BluefinPayconexHelpers::to_int($result->{status});
-    if ($status < 200 || $status >= 300) {
-      note("expected 2xx status, got $status");
-      pass('direct-load-transaction_detail: skipped (live)');
+    if (!defined $result->{data}) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-load-transaction_detail', 'Live load returned no data: ' . BluefinPayconexTestRunner::live_describe($result));
       last DIRECT_LOAD;
     }
     pass('direct-load-transaction_detail: live ok');
@@ -96,11 +97,12 @@ sub transaction_detail_direct_setup {
       %{ BluefinPayconexTestRunner::live_client_options() },
       'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
     });
+    my $idmap = $env->{'BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID'};
     return {
       'client' => $client,
       'calls' => $calls,
       'live' => 1,
-      'idmap' => {},
+      'idmap' => ref $idmap eq 'HASH' ? $idmap : {},
     };
   }
 

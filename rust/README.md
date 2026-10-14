@@ -15,7 +15,7 @@ keeps the cognitive load low.
 
 ## Install
 This crate is not yet published to crates.io. Depend on it from the GitHub
-release tag (`rust/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) or
+release tag (`rust/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) or
 from a source checkout by adding it to your `Cargo.toml`:
 
 ```toml
@@ -36,7 +36,7 @@ loading a specific record.
 ### 1. Create a client
 
 ```rust
-use bluefin_payconex_sdk::{getp, jo, BluefinPayconexSDK, Value};
+use bluefin_payconex_sdk::{getp, jo, BluefinPayconexEntity, BluefinPayconexSDK, Entity, Value};
 
 let client = BluefinPayconexSDK::new(jo(vec![
     ("apikey", Value::str(std::env::var("BLUEFIN_PAYCONEX_APIKEY").unwrap_or_default())),
@@ -46,11 +46,12 @@ let client = BluefinPayconexSDK::new(jo(vec![
 ### 3. Load an iframeinstance
 
 IFrameInstance is nested under account, so provide the `account_id`.
-`load()` returns the bare record and returns `Err` on failure.
+`load()` returns the entity, and `Err` on failure; `data(None)` reads its
+record.
 
 ```rust
 match client.i_frame_instance(Value::Noval).load(jo(vec![("account_id", Value::str("example_account_id")), ("payment_iframe_id", Value::str("example_payment_iframe_id")), ("id", Value::str("example_id"))]), Value::Noval) {
-    Ok(i_frame_instance) => println!("{:?}", i_frame_instance),
+    Ok(i_frame_instance) => println!("{:?}", i_frame_instance.data(None)),
     Err(err) => eprintln!("load failed: {}", err),
 }
 ```
@@ -70,14 +71,15 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 ```ts
 try {
   const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus)
+  console.log(threedsecurestatus.data())
 } catch (err) {
   console.error('load failed:', err)
 }
 ```
 
 The low-level `direct()` method does **not** throw — it returns the
-value or an `Error`, so check the result before using it:
+result envelope. Branch on `ok`; on failure `status` holds the HTTP status
+(for error responses) and `err` holds the error:
 
 ```ts
 const result = await client.direct({
@@ -86,8 +88,8 @@ const result = await client.direct({
   params: { id: 'example_id' },
 })
 
-if (result instanceof Error) {
-  throw result
+if (!result.ok) {
+  console.error('request failed:', result.status, result.err)
 }
 ```
 
@@ -135,11 +137,13 @@ println!("{:?}", getp(&fetchdef, "headers"));
 Create a mock client for unit testing — no server required:
 
 ```rust
+use bluefin_payconex_sdk::{jo, test_sdk, BluefinPayconexEntity, Entity, Value};
+
 let client = test_sdk(Value::Noval, Value::Noval);
 
-// Entity ops return the bare record on Ok and Err on failure.
+// Entity ops return the entity on Ok and Err on failure.
 let three_d_secure_status = client.three_d_secure_status(Value::Noval).load(Value::Noval, Value::Noval).unwrap();
-// three_d_secure_status contains the mock response record
+// three_d_secure_status.data(None) is the mock response record
 ```
 
 ### Point at a different server
@@ -236,11 +240,11 @@ All entities share the same interface.
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `load` | `(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>` | Load a single entity by match criteria. |
-| `list` | `(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>` | List entities matching the criteria (Ok is a `Value::List`). |
-| `create` | `(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>` | Create a new entity. |
-| `update` | `(reqdata: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>` | Update an existing entity. |
-| `remove` | `(reqmatch: Value, ctrl: Value) -> Result<Value, BluefinPayconexError>` | Remove an entity. |
+| `load` | `(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>` | Load a single entity by match criteria. |
+| `list` | `(reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>` | List entities matching the criteria, one per record. |
+| `create` | `(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>` | Create a new entity. |
+| `update` | `(reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>` | Update an existing entity. |
+| `remove` | `(reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>` | Remove an entity, which is returned marked as deleted. |
 | `data` | `(args: Option<&Value>) -> Value` | Get entity data (pass `Some(&map)` to set). |
 | `matchv` | `(args: Option<&Value>) -> Value` | Get entity match criteria (pass `Some(&map)` to set). |
 | `make` | `() -> Rc<dyn Entity>` | Create a new instance with the same options. |
@@ -248,9 +252,11 @@ All entities share the same interface.
 
 ### Result shape
 
-Entity operations return `Result<Value, BluefinPayconexError>` — the
-bare result data on `Ok` (a `Value::Map` for single-entity ops, a
-`Value::List` for `list`) and the branded error on `Err`.
+Entity operations return the entity on `Ok`, and `list` a `Vec` of
+entities, one per record; `data(None)` reads an entity's record. `Err` is
+the branded error. The operations are methods of the
+`BluefinPayconexEntity` trait and `data` of the `Entity` trait, so
+import both.
 
 The `direct()` escape hatch resolves to `Ok` even on a non-2xx response —
 it returns a result `Value::Map` you branch on via `getp(&result, "ok")`:
@@ -315,6 +321,9 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 | Field | Description |
 | --- | --- |
+| `account_updater_pan_updates` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -508,15 +517,15 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | --- | --- |
 | `browser` |  |
 | `card` |  |
+| `challenge` |  |
 | `customer` |  |
-| `form` |  |
 | `purchase` |  |
-| `responseCode` | Response code |
-| `responseMessage` | Response Message |
+| `serverTransactionID` | server transaction id |
 | `shipping` |  |
+| `status` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` |  |
+| `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
-| `transactionID` | 3D Secure Id |
 
 Operations: Create.
 
@@ -604,7 +613,7 @@ Create an instance: `let account_updater = client.account_updater(Value::Noval);
 
 | Method | Description |
 | --- | --- |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
 
 
 ### AccountUpdaterSchedule
@@ -615,7 +624,7 @@ Create an instance: `let account_updater_schedule = client.account_updater_sched
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 
 #### Fields
 
@@ -646,8 +655,8 @@ Create an instance: `let account_updater_schedule_with_result = client.account_u
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 
 #### Fields
 
@@ -670,7 +679,10 @@ Create an instance: `let account_updater_schedule_with_result = client.account_u
 #### Example: List
 
 ```rust
-let account_updater_schedule_with_results = client.account_updater_schedule_with_result(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+let account_updater_schedule_with_results = client.account_updater_schedule_with_result(Value::Noval).list(jo(vec![("account_id", Value::str("example")), ("schedule_id", Value::str("example"))]), Value::Noval).unwrap();
+for account_updater_schedule_with_result in &account_updater_schedule_with_results {
+    println!("{:?}", account_updater_schedule_with_result.data(None));
+}
 ```
 
 #### Example: Create
@@ -698,14 +710,17 @@ Create an instance: `let account_updater_subscription_with_result = client.accou
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `update(reqdata, ctrl)` | Update an existing entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `account_updater_pan_updates` | `Vec<Value>` | Details about the subscription to create |
+| `account_updater_shieldconex_updates` | `Vec<Value>` | Details about the records to add to the existing subscription |
+| `account_updater_token_updates` | `Vec<Value>` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -720,6 +735,7 @@ Create an instance: `let account_updater_subscription_with_result = client.accou
 
 ```rust
 let account_updater_subscription_with_result = client.account_updater_subscription_with_result(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("subscription_id", Value::str("subscription_id"))]), Value::Noval).unwrap();
+println!("{:?}", account_updater_subscription_with_result.data(None));
 ```
 
 #### Example: Create
@@ -740,7 +756,7 @@ Create an instance: `let account_updater_update = client.account_updater_update(
 
 | Method | Description |
 | --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
 
 #### Fields
 
@@ -762,6 +778,7 @@ Create an instance: `let account_updater_update = client.account_updater_update(
 
 ```rust
 let account_updater_update = client.account_updater_update(Value::Noval).load(jo(vec![("id", Value::str("account_updater_update_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", account_updater_update.data(None));
 ```
 
 
@@ -773,11 +790,11 @@ Create an instance: `let api_key = client.api_key(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
-| `update(reqdata, ctrl)` | Update an existing entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
+| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
 
 #### Fields
 
@@ -797,12 +814,16 @@ Create an instance: `let api_key = client.api_key(Value::Noval);`
 
 ```rust
 let api_key = client.api_key(Value::Noval).load(jo(vec![("id", Value::str("api_key_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", api_key.data(None));
 ```
 
 #### Example: List
 
 ```rust
-let api_keys = client.api_key(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+let api_keys = client.api_key(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for api_key in &api_keys {
+    println!("{:?}", api_key.data(None));
+}
 ```
 
 #### Example: Create
@@ -822,8 +843,8 @@ Create an instance: `let apple_pay_merchant_detail = client.apple_pay_merchant_d
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 
 #### Fields
 
@@ -837,7 +858,10 @@ Create an instance: `let apple_pay_merchant_detail = client.apple_pay_merchant_d
 #### Example: List
 
 ```rust
-let apple_pay_merchant_details = client.apple_pay_merchant_detail(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+let apple_pay_merchant_details = client.apple_pay_merchant_detail(Value::Noval).list(jo(vec![("account_id", Value::Num(1.0))]), Value::Noval).unwrap();
+for apple_pay_merchant_detail in &apple_pay_merchant_details {
+    println!("{:?}", apple_pay_merchant_detail.data(None));
+}
 ```
 
 #### Example: Create
@@ -860,7 +884,7 @@ Create an instance: `let apple_pay_session = client.apple_pay_session(Value::Nov
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 
 #### Fields
 
@@ -897,11 +921,11 @@ Create an instance: `let dynamic_descriptor = client.dynamic_descriptor(Value::N
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
-| `update(reqdata, ctrl)` | Update an existing entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
+| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
 
 #### Fields
 
@@ -917,12 +941,16 @@ Create an instance: `let dynamic_descriptor = client.dynamic_descriptor(Value::N
 
 ```rust
 let dynamic_descriptor = client.dynamic_descriptor(Value::Noval).load(jo(vec![("id", Value::str("dynamic_descriptor_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", dynamic_descriptor.data(None));
 ```
 
 #### Example: List
 
 ```rust
-let dynamic_descriptors = client.dynamic_descriptor(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+let dynamic_descriptors = client.dynamic_descriptor(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for dynamic_descriptor in &dynamic_descriptors {
+    println!("{:?}", dynamic_descriptor.data(None));
+}
 ```
 
 #### Example: Create
@@ -942,7 +970,7 @@ Create an instance: `let i_frame_create_instance = client.i_frame_create_instanc
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 
 #### Fields
 
@@ -977,7 +1005,7 @@ Create an instance: `let i_frame_instance = client.i_frame_instance(Value::Noval
 
 | Method | Description |
 | --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
 
 #### Fields
 
@@ -989,6 +1017,7 @@ Create an instance: `let i_frame_instance = client.i_frame_instance(Value::Noval
 
 ```rust
 let i_frame_instance = client.i_frame_instance(Value::Noval).load(jo(vec![("id", Value::str("i_frame_instance_id")), ("account_id", Value::str("account_id")), ("payment_iframe_id", Value::str("payment_iframe_id"))]), Value::Noval).unwrap();
+println!("{:?}", i_frame_instance.data(None));
 ```
 
 
@@ -1000,10 +1029,10 @@ Create an instance: `let iframe = client.iframe(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `update(reqdata, ctrl)` | Update an existing entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
 
 #### Fields
 
@@ -1024,12 +1053,16 @@ Create an instance: `let iframe = client.iframe(Value::Noval);`
 
 ```rust
 let iframe = client.iframe(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("iframe_id", Value::str("iframe_id"))]), Value::Noval).unwrap();
+println!("{:?}", iframe.data(None));
 ```
 
 #### Example: List
 
 ```rust
-let iframes = client.iframe(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+let iframes = client.iframe(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for iframe in &iframes {
+    println!("{:?}", iframe.data(None));
+}
 ```
 
 #### Example: Create
@@ -1052,7 +1085,7 @@ Create an instance: `let init = client.init(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 
 #### Fields
 
@@ -1084,7 +1117,7 @@ Create an instance: `let list_api_key_scopes_entry = client.list_api_key_scopes_
 
 | Method | Description |
 | --- | --- |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 
 #### Fields
 
@@ -1100,6 +1133,9 @@ Create an instance: `let list_api_key_scopes_entry = client.list_api_key_scopes_
 
 ```rust
 let list_api_key_scopes_entrys = client.list_api_key_scopes_entry(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+for list_api_key_scopes_entry in &list_api_key_scopes_entrys {
+    println!("{:?}", list_api_key_scopes_entry.data(None));
+}
 ```
 
 
@@ -1111,7 +1147,7 @@ Create an instance: `let payment_iframe = client.payment_iframe(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
 
 #### Fields
 
@@ -1128,7 +1164,7 @@ Create an instance: `let three_d_secure_auth = client.three_d_secure_auth(Value:
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 
 #### Fields
 
@@ -1136,15 +1172,15 @@ Create an instance: `let three_d_secure_auth = client.three_d_secure_auth(Value:
 | --- | --- | --- |
 | `browser` | `std::collections::HashMap<String, Value>` |  |
 | `card` | `std::collections::HashMap<String, Value>` |  |
+| `challenge` | `std::collections::HashMap<String, Value>` |  |
 | `customer` | `std::collections::HashMap<String, Value>` |  |
-| `form` | `Value` |  |
 | `purchase` | `std::collections::HashMap<String, Value>` |  |
-| `responseCode` | `String` | Response code |
-| `responseMessage` | `String` | Response Message |
+| `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `std::collections::HashMap<String, Value>` |  |
+| `status` | `String` | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` |  |
+| `threeDSecureId` | `String` | 3DSecure transaction id |
 | `trace` | `std::collections::HashMap<String, Value>` |  |
-| `transactionID` | `String` | 3D Secure Id |
 
 #### Example: Create
 
@@ -1168,7 +1204,7 @@ Create an instance: `let three_d_secure_browser_init = client.three_d_secure_bro
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 
 #### Fields
 
@@ -1204,7 +1240,7 @@ Create an instance: `let three_d_secure_status = client.three_d_secure_status(Va
 
 | Method | Description |
 | --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
 
 #### Fields
 
@@ -1221,6 +1257,7 @@ Create an instance: `let three_d_secure_status = client.three_d_secure_status(Va
 
 ```rust
 let three_d_secure_status = client.three_d_secure_status(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("resource_id", Value::str("resource_id"))]), Value::Noval).unwrap();
+println!("{:?}", three_d_secure_status.data(None));
 ```
 
 
@@ -1232,8 +1269,8 @@ Create an instance: `let transaction_detail = client.transaction_detail(Value::N
 
 | Method | Description |
 | --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `update(reqdata, ctrl)` | Update an existing entity. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
 
 #### Fields
 
@@ -1258,6 +1295,7 @@ Create an instance: `let transaction_detail = client.transaction_detail(Value::N
 
 ```rust
 let transaction_detail = client.transaction_detail(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("transaction_id", Value::str("transaction_id"))]), Value::Noval).unwrap();
+println!("{:?}", transaction_detail.data(None));
 ```
 
 
@@ -1269,11 +1307,11 @@ Create an instance: `let webhook = client.webhook(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
-| `update(reqdata, ctrl)` | Update an existing entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
+| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
 
 #### Fields
 
@@ -1287,12 +1325,16 @@ Create an instance: `let webhook = client.webhook(Value::Noval);`
 
 ```rust
 let webhook = client.webhook(Value::Noval).load(jo(vec![("id", Value::str("webhook_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", webhook.data(None));
 ```
 
 #### Example: List
 
 ```rust
-let webhooks = client.webhook(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+let webhooks = client.webhook(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for webhook in &webhooks {
+    println!("{:?}", webhook.data(None));
+}
 ```
 
 #### Example: Create

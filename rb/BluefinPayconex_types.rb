@@ -216,6 +216,15 @@ AccountUpdaterScheduleWithResultCreateData = Struct.new(
 
 # AccountUpdaterSubscriptionWithResult entity data model.
 #
+# @!attribute [rw] account_updater_pan_updates
+#   @return [Array, nil]
+#
+# @!attribute [rw] account_updater_shieldconex_updates
+#   @return [Array, nil]
+#
+# @!attribute [rw] account_updater_token_updates
+#   @return [Array, nil]
+#
 # @!attribute [rw] createdAt
 #   @return [String, nil]
 #
@@ -243,6 +252,9 @@ AccountUpdaterScheduleWithResultCreateData = Struct.new(
 # @!attribute [rw] updatedAt
 #   @return [String, nil]
 AccountUpdaterSubscriptionWithResult = Struct.new(
+  :account_updater_pan_updates,
+  :account_updater_shieldconex_updates,
+  :account_updater_token_updates,
   :createdAt,
   :enabled,
   :id,
@@ -276,6 +288,15 @@ AccountUpdaterSubscriptionWithResultLoadMatch = Struct.new(
 # @!attribute [rw] subscription_id
 #   @return [String]
 #
+# @!attribute [rw] account_updater_pan_updates
+#   @return [Array, nil]
+#
+# @!attribute [rw] account_updater_shieldconex_updates
+#   @return [Array, nil]
+#
+# @!attribute [rw] account_updater_token_updates
+#   @return [Array, nil]
+#
 # @!attribute [rw] createdAt
 #   @return [String, nil]
 #
@@ -305,6 +326,9 @@ AccountUpdaterSubscriptionWithResultLoadMatch = Struct.new(
 AccountUpdaterSubscriptionWithResultCreateData = Struct.new(
   :account_id,
   :subscription_id,
+  :account_updater_pan_updates,
+  :account_updater_shieldconex_updates,
+  :account_updater_token_updates,
   :createdAt,
   :enabled,
   :id,
@@ -324,6 +348,15 @@ AccountUpdaterSubscriptionWithResultCreateData = Struct.new(
 #
 # @!attribute [rw] subscription_id
 #   @return [String]
+#
+# @!attribute [rw] account_updater_pan_updates
+#   @return [Array, nil]
+#
+# @!attribute [rw] account_updater_shieldconex_updates
+#   @return [Array, nil]
+#
+# @!attribute [rw] account_updater_token_updates
+#   @return [Array, nil]
 #
 # @!attribute [rw] createdAt
 #   @return [String, nil]
@@ -354,6 +387,9 @@ AccountUpdaterSubscriptionWithResultCreateData = Struct.new(
 AccountUpdaterSubscriptionWithResultUpdateData = Struct.new(
   :account_id,
   :subscription_id,
+  :account_updater_pan_updates,
+  :account_updater_shieldconex_updates,
+  :account_updater_token_updates,
   :createdAt,
   :enabled,
   :id,
@@ -1336,44 +1372,44 @@ PaymentIframeRemoveMatch = Struct.new(
 # @!attribute [rw] card
 #   @return [Hash]
 #
-# @!attribute [rw] customer
+# @!attribute [rw] challenge
 #   @return [Hash, nil]
 #
-# @!attribute [rw] form
-#   @return [Object, nil]
+# @!attribute [rw] customer
+#   @return [Hash, nil]
 #
 # @!attribute [rw] purchase
 #   @return [Hash]
 #
-# @!attribute [rw] responseCode
-#   @return [String, nil]
-#
-# @!attribute [rw] responseMessage
+# @!attribute [rw] serverTransactionID
 #   @return [String, nil]
 #
 # @!attribute [rw] shipping
 #   @return [Hash]
 #
+# @!attribute [rw] status
+#   @return [String, nil]
+#
 # @!attribute [rw] threeDSecureChallengeIndicator
+#   @return [String, nil]
+#
+# @!attribute [rw] threeDSecureId
 #   @return [String, nil]
 #
 # @!attribute [rw] trace
 #   @return [Hash, nil]
-#
-# @!attribute [rw] transactionID
-#   @return [String, nil]
 ThreeDSecureAuth = Struct.new(
   :browser,
   :card,
+  :challenge,
   :customer,
-  :form,
   :purchase,
-  :responseCode,
-  :responseMessage,
+  :serverTransactionID,
   :shipping,
+  :status,
   :threeDSecureChallengeIndicator,
+  :threeDSecureId,
   :trace,
-  :transactionID,
   keyword_init: true
 )
 
@@ -1391,46 +1427,46 @@ ThreeDSecureAuth = Struct.new(
 # @!attribute [rw] card
 #   @return [Hash]
 #
-# @!attribute [rw] customer
+# @!attribute [rw] challenge
 #   @return [Hash, nil]
 #
-# @!attribute [rw] form
-#   @return [Object, nil]
+# @!attribute [rw] customer
+#   @return [Hash, nil]
 #
 # @!attribute [rw] purchase
 #   @return [Hash]
 #
-# @!attribute [rw] responseCode
-#   @return [String, nil]
-#
-# @!attribute [rw] responseMessage
+# @!attribute [rw] serverTransactionID
 #   @return [String, nil]
 #
 # @!attribute [rw] shipping
 #   @return [Hash]
 #
+# @!attribute [rw] status
+#   @return [String, nil]
+#
 # @!attribute [rw] threeDSecureChallengeIndicator
+#   @return [String, nil]
+#
+# @!attribute [rw] threeDSecureId
 #   @return [String, nil]
 #
 # @!attribute [rw] trace
 #   @return [Hash, nil]
-#
-# @!attribute [rw] transactionID
-#   @return [String, nil]
 ThreeDSecureAuthCreateData = Struct.new(
   :account_id,
   :resource_id,
   :browser,
   :card,
+  :challenge,
   :customer,
-  :form,
   :purchase,
-  :responseCode,
-  :responseMessage,
+  :serverTransactionID,
   :shipping,
+  :status,
   :threeDSecureChallengeIndicator,
+  :threeDSecureId,
   :trace,
-  :transactionID,
   keyword_init: true
 )
 

@@ -85,6 +85,9 @@ struct AccountUpdaterScheduleWithResultCreateData {
 };
 
 struct AccountUpdaterSubscriptionWithResult {
+  std::vector<Value> account_updater_pan_updates;  // optional
+  std::vector<Value> account_updater_shieldconex_updates;  // optional
+  std::vector<Value> account_updater_token_updates;  // optional
   std::string createdAt;  // optional
   bool enabled;  // optional
   std::string id;  // optional
@@ -104,6 +107,9 @@ struct AccountUpdaterSubscriptionWithResultLoadMatch {
 struct AccountUpdaterSubscriptionWithResultCreateData {
   std::string account_id;
   std::string subscription_id;
+  std::vector<Value> account_updater_pan_updates;  // optional
+  std::vector<Value> account_updater_shieldconex_updates;  // optional
+  std::vector<Value> account_updater_token_updates;  // optional
   std::string createdAt;  // optional
   bool enabled;  // optional
   std::string id;  // optional
@@ -118,6 +124,9 @@ struct AccountUpdaterSubscriptionWithResultCreateData {
 struct AccountUpdaterSubscriptionWithResultUpdateData {
   std::string account_id;
   std::string subscription_id;
+  std::vector<Value> account_updater_pan_updates;  // optional
+  std::vector<Value> account_updater_shieldconex_updates;  // optional
+  std::vector<Value> account_updater_token_updates;  // optional
   std::string createdAt;  // optional
   bool enabled;  // optional
   std::string id;  // optional
@@ -432,15 +441,15 @@ struct PaymentIframeRemoveMatch {
 struct ThreeDSecureAuth {
   std::map<std::string, Value> browser;
   std::map<std::string, Value> card;
+  std::map<std::string, Value> challenge;  // optional
   std::map<std::string, Value> customer;  // optional
-  Value form;  // optional
   std::map<std::string, Value> purchase;
-  std::string responseCode;  // optional
-  std::string responseMessage;  // optional
+  std::string serverTransactionID;  // optional
   std::map<std::string, Value> shipping;
+  std::string status;  // optional
   std::string threeDSecureChallengeIndicator;  // optional
+  std::string threeDSecureId;  // optional
   std::map<std::string, Value> trace;  // optional
-  std::string transactionID;  // optional
 };
 
 struct ThreeDSecureAuthCreateData {
@@ -448,15 +457,15 @@ struct ThreeDSecureAuthCreateData {
   std::string resource_id;
   std::map<std::string, Value> browser;
   std::map<std::string, Value> card;
+  std::map<std::string, Value> challenge;  // optional
   std::map<std::string, Value> customer;  // optional
-  Value form;  // optional
   std::map<std::string, Value> purchase;
-  std::string responseCode;  // optional
-  std::string responseMessage;  // optional
+  std::string serverTransactionID;  // optional
   std::map<std::string, Value> shipping;
+  std::string status;  // optional
   std::string threeDSecureChallengeIndicator;  // optional
+  std::string threeDSecureId;  // optional
   std::map<std::string, Value> trace;  // optional
-  std::string transactionID;  // optional
 };
 
 struct ThreeDSecureBrowserInit {

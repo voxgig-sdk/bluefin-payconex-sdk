@@ -8,6 +8,12 @@ main: kit: entity: dynamic_descriptor: {
     city: {
       h: "City"
       n: "city"
+      op: {
+        create: {
+          req: true
+          type: "`$STRING`"
+        }
+      }
       r: false
       sh: "City for the dynamic descriptor"
       t: "`$STRING`"
@@ -15,6 +21,12 @@ main: kit: entity: dynamic_descriptor: {
     descriptor: {
       h: "Descriptor"
       n: "descriptor"
+      op: {
+        create: {
+          req: true
+          type: "`$STRING`"
+        }
+      }
       r: false
       sh: "Descriptor content"
       t: "`$STRING`"
@@ -30,6 +42,12 @@ main: kit: entity: dynamic_descriptor: {
     name: {
       h: "Name"
       n: "name"
+      op: {
+        create: {
+          req: true
+          type: "`$STRING`"
+        }
+      }
       r: false
       sh: "Name of the dynamic descriptor"
       t: "`$STRING`"
@@ -37,6 +55,12 @@ main: kit: entity: dynamic_descriptor: {
     state: {
       h: "State"
       n: "state"
+      op: {
+        create: {
+          req: true
+          type: "`$STRING`"
+        }
+      }
       r: false
       t: "`$STRING`"
     }
@@ -53,6 +77,12 @@ main: kit: entity: dynamic_descriptor: {
       name: "create"
       points: [
         {
+          bf: [
+            "city"
+            "descriptor"
+            "name"
+            "state"
+          ]
           co: {
             id: "POST /api/v4/accounts/{accountId}/dynamic_descriptors"
             source: "openapi3"
@@ -64,7 +94,7 @@ main: kit: entity: dynamic_descriptor: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -81,6 +111,10 @@ main: kit: entity: dynamic_descriptor: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -121,7 +155,7 @@ main: kit: entity: dynamic_descriptor: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -158,15 +192,16 @@ main: kit: entity: dynamic_descriptor: {
           q: {
             exist: [
               "account_id"
-              "limit"
-              "page"
-              "query"
             ]
           }
           r: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -207,7 +242,7 @@ main: kit: entity: dynamic_descriptor: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -233,6 +268,10 @@ main: kit: entity: dynamic_descriptor: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {
@@ -276,7 +315,7 @@ main: kit: entity: dynamic_descriptor: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -334,6 +373,12 @@ main: kit: entity: dynamic_descriptor: {
       name: "update"
       points: [
         {
+          bf: [
+            "city"
+            "descriptor"
+            "name"
+            "state"
+          ]
           co: {
             id: "PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}"
             source: "openapi3"
@@ -345,7 +390,7 @@ main: kit: entity: dynamic_descriptor: {
                 ex: 180000027666
                 k: "param"
                 n: "account_id"
-                or: "account_id"
+                or: "accountId"
                 r: true
                 t: "`$STRING`"
               }
@@ -371,6 +416,10 @@ main: kit: entity: dynamic_descriptor: {
             param: {
               accountId: "account_id"
             }
+          }
+          rs: {
+            kind: "json"
+            media: "application/json"
           }
           s: [
             {

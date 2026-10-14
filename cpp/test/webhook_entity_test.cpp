@@ -54,7 +54,7 @@ static WebhookSetup webhook_basic_setup(const Value& extra) {
 
   WebhookSetup s;
   s.client = client;
-  s.d = entity_data;
+  s.data = entity_data;
   s.idmap = idmap_resolved;
   s.env = env;
   s.live = live;
@@ -70,26 +70,25 @@ static void webhook_entity_instance() {
 }
 
 
-static void webhook_entity_stream() {
-  // stream() runs the list op through the full pipeline and returns the
-  // result items. Seed two entities via test mode; with the streaming feature
-  // active it yields the feature's incremental items, else it falls back to
-  // the materialised items — either way every item is yielded.
-  Value seed = vmap({{"entity", vmap({{"webhook", vmap({
-      {"strm01", vmap({{"id", Value("strm01")}})},
-      {"strm02", vmap({{"id", Value("strm02")}})}})}})}});
-  Value sdkopts = vmap({{"feature",
-      vmap({{"streaming", vmap({{"active", Value(true)}})}})}});
+static bool webhook_has_feature(const std::string& name) {
+  Value fm = Helpers::toMapAny(getp(sharedConfig(), "feature"));
+  return fm.is_map() && !getp(fm, name).is_undef();
+}
 
-  auto strsdk = BluefinPayconexSDK::testSDK(seed, sdkopts);
-  auto se = strsdk->webhook();
-  std::vector<Value> items = se->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)items.size(), 2, "stream yields both seeded items");
-
-  auto plainsdk = BluefinPayconexSDK::testSDK(seed, Value::undef());
-  auto pe = plainsdk->webhook();
-  std::vector<Value> pitems = pe->stream("list", Value::undef(), Value::undef());
-  ASSERT_EQ((int)pitems.size(), 2, "fallback stream yields both items");
+static void webhook_entity_validate() {
+  if (!webhook_has_feature("validate")) {
+    std::cerr << "skip: feature not present in this SDK: validate\n";
+    return;
+  }
+  auto vsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"feature",
+      vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
+  std::string code;
+  try {
+    vsdk->webhook()->list(vmap({{"account_id", Value(1)}}), Value::undef());
+  } catch (const SdkErrorPtr& err) {
+    code = err->code;
+  }
+  ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
 static void webhook_entity_basic() {
@@ -141,6 +140,11 @@ static void webhook_entity_basic() {
 
   // LOAD
   Value webhook_ref01_match_dt0 = vmap({{"id", getp(webhook_ref01_data, "id")}});
+  {
+    Value parent_id = getp(setup.idmap, "account_id");
+    if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "account01");
+    setp(webhook_ref01_match_dt0, "account_id", parent_id);
+  }
   Value webhook_ref01_data_dt0_loaded = webhook_ref01_ent->load(Struct::clone(webhook_ref01_match_dt0), Value::undef())->data();
   Value webhook_ref01_data_dt0_load_result = Helpers::toMapAny(webhook_ref01_data_dt0_loaded);
   ASSERT_TRUE(webhook_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
@@ -149,6 +153,11 @@ static void webhook_entity_basic() {
   // REMOVE
   {
     Value webhook_ref01_match_rm0 = vmap({{"id", getp(webhook_ref01_data, "id")}});
+    {
+      Value parent_id = getp(setup.idmap, "account_id");
+      if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "account01");
+      setp(webhook_ref01_match_rm0, "account_id", parent_id);
+    }
     webhook_ref01_ent->remove(Struct::clone(webhook_ref01_match_rm0), Value::undef());
   }
 
@@ -169,7 +178,7 @@ static void webhook_entity_basic() {
 
 int main() {
   T_RUN(webhook_entity_instance);
-  T_RUN(webhook_entity_stream);
+  T_RUN(webhook_entity_validate);
   T_RUN(webhook_entity_basic);
   return sdktest::summary("webhook_entity_test");
 }

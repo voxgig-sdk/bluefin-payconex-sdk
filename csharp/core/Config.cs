@@ -235,6 +235,7 @@ public static class SdkConfig
                     ["optspec"] = new Dictionary<string, object?>
                     {
                         ["clearTimer"] = "`$FUNCTION`",
+                        ["now"] = "`$FUNCTION`",
                         ["setTimer"] = "`$FUNCTION`",
                     },
                     ["strict"] = false,
@@ -377,7 +378,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "record_id",
-                                                ["orig"] = "record_id",
+                                                ["orig"] = "recordId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -386,7 +387,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
+                                                ["orig"] = "subscriptionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -479,7 +480,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
+                                                ["orig"] = "subscriptionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -627,7 +628,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -641,6 +642,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -851,7 +857,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -865,6 +871,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                                 new Dictionary<string, object?>
@@ -939,7 +950,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -953,6 +964,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -1043,7 +1059,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "schedule_id",
-                                                ["orig"] = "schedule_id",
+                                                ["orig"] = "scheduleId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -1059,6 +1075,11 @@ public static class SdkConfig
                                             "schedule_id",
                                         },
                                     },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
+                                    },
                                 },
                             },
                         },
@@ -1072,6 +1093,27 @@ public static class SdkConfig
                 {
                     ["fields"] = new List<object?>
                     {
+                        new Dictionary<string, object?>
+                        {
+                            ["name"] = "account_updater_pan_updates",
+                            ["title"] = "Account Updater Pan Updates",
+                            ["type"] = "`$ARRAY`",
+                            ["short"] = "Details about the subscription to create",
+                        },
+                        new Dictionary<string, object?>
+                        {
+                            ["name"] = "account_updater_shieldconex_updates",
+                            ["title"] = "Account Updater Shieldconex Updates",
+                            ["type"] = "`$ARRAY`",
+                            ["short"] = "Details about the records to add to the existing subscription",
+                        },
+                        new Dictionary<string, object?>
+                        {
+                            ["name"] = "account_updater_token_updates",
+                            ["title"] = "Account Updater Token Updates",
+                            ["type"] = "`$ARRAY`",
+                            ["short"] = "Details about the subscription to create",
+                        },
                         new Dictionary<string, object?>
                         {
                             ["name"] = "createdAt",
@@ -1213,7 +1255,7 @@ public static class SdkConfig
                                     },
                                     ["transform"] = new Dictionary<string, object?>
                                     {
-                                        ["req"] = "`reqdata`",
+                                        ["req"] = "`reqdata.account_updater_pan_updates`",
                                         ["res"] = "`body`",
                                     },
                                     ["args"] = new Dictionary<string, object?>
@@ -1232,7 +1274,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
+                                                ["orig"] = "subscriptionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -1245,105 +1287,14 @@ public static class SdkConfig
                                         ["exist"] = new List<object?>
                                         {
                                             "account_id",
+                                            "account_updater_pan_updates",
                                             "subscription_id",
                                         },
                                     },
-                                },
-                                new Dictionary<string, object?>
-                                {
-                                    ["kind"] = "http",
-                                    ["method"] = "POST",
-                                    ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
-                                    ["segments"] = new List<object?>
+                                    ["response"] = new Dictionary<string, object?>
                                     {
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["lit"] = "api",
-                                        },
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["lit"] = "v4",
-                                        },
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["lit"] = "accounts",
-                                        },
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["var"] = "account_id",
-                                        },
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["lit"] = "account-updater",
-                                        },
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["lit"] = "subscriptions",
-                                        },
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["var"] = "subscription_id",
-                                        },
-                                        new Dictionary<string, object?>
-                                        {
-                                            ["lit"] = "payconex",
-                                        },
-                                    },
-                                    ["parts"] = new List<object?>
-                                    {
-                                        "api",
-                                        "v4",
-                                        "accounts",
-                                        "{account_id}",
-                                        "account-updater",
-                                        "subscriptions",
-                                        "{subscription_id}",
-                                        "payconex",
-                                    },
-                                    ["rename"] = new Dictionary<string, object?>
-                                    {
-                                        ["param"] = new Dictionary<string, object?>
-                                        {
-                                            ["account"] = "account_id",
-                                            ["subscriptionId"] = "subscription_id",
-                                        },
-                                    },
-                                    ["transform"] = new Dictionary<string, object?>
-                                    {
-                                        ["req"] = "`reqdata`",
-                                        ["res"] = "`body`",
-                                    },
-                                    ["args"] = new Dictionary<string, object?>
-                                    {
-                                        ["params"] = new List<object?>
-                                        {
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["name"] = "account_id",
-                                                ["orig"] = "account",
-                                                ["type"] = "`$STRING`",
-                                                ["kind"] = "param",
-                                                ["reqd"] = true,
-                                                ["example"] = 120615523104L,
-                                            },
-                                            new Dictionary<string, object?>
-                                            {
-                                                ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
-                                                ["type"] = "`$STRING`",
-                                                ["kind"] = "param",
-                                                ["reqd"] = true,
-                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
-                                            },
-                                        },
-                                    },
-                                    ["select"] = new Dictionary<string, object?>
-                                    {
-                                        ["exist"] = new List<object?>
-                                        {
-                                            "account_id",
-                                            "subscription_id",
-                                        },
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                                 new Dictionary<string, object?>
@@ -1407,7 +1358,7 @@ public static class SdkConfig
                                     },
                                     ["transform"] = new Dictionary<string, object?>
                                     {
-                                        ["req"] = "`reqdata`",
+                                        ["req"] = "`reqdata.account_updater_shieldconex_updates`",
                                         ["res"] = "`body`",
                                     },
                                     ["args"] = new Dictionary<string, object?>
@@ -1426,7 +1377,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
+                                                ["orig"] = "subscriptionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -1439,8 +1390,117 @@ public static class SdkConfig
                                         ["exist"] = new List<object?>
                                         {
                                             "account_id",
+                                            "account_updater_shieldconex_updates",
                                             "subscription_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
+                                    },
+                                },
+                                new Dictionary<string, object?>
+                                {
+                                    ["kind"] = "http",
+                                    ["method"] = "POST",
+                                    ["orig"] = "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
+                                    ["segments"] = new List<object?>
+                                    {
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["lit"] = "api",
+                                        },
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["lit"] = "v4",
+                                        },
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["lit"] = "accounts",
+                                        },
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["var"] = "account_id",
+                                        },
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["lit"] = "account-updater",
+                                        },
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["lit"] = "subscriptions",
+                                        },
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["var"] = "subscription_id",
+                                        },
+                                        new Dictionary<string, object?>
+                                        {
+                                            ["lit"] = "payconex",
+                                        },
+                                    },
+                                    ["parts"] = new List<object?>
+                                    {
+                                        "api",
+                                        "v4",
+                                        "accounts",
+                                        "{account_id}",
+                                        "account-updater",
+                                        "subscriptions",
+                                        "{subscription_id}",
+                                        "payconex",
+                                    },
+                                    ["rename"] = new Dictionary<string, object?>
+                                    {
+                                        ["param"] = new Dictionary<string, object?>
+                                        {
+                                            ["account"] = "account_id",
+                                            ["subscriptionId"] = "subscription_id",
+                                        },
+                                    },
+                                    ["transform"] = new Dictionary<string, object?>
+                                    {
+                                        ["req"] = "`reqdata.account_updater_token_updates`",
+                                        ["res"] = "`body`",
+                                    },
+                                    ["args"] = new Dictionary<string, object?>
+                                    {
+                                        ["params"] = new List<object?>
+                                        {
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "account_id",
+                                                ["orig"] = "account",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = 120615523104L,
+                                            },
+                                            new Dictionary<string, object?>
+                                            {
+                                                ["name"] = "subscription_id",
+                                                ["orig"] = "subscriptionId",
+                                                ["type"] = "`$STRING`",
+                                                ["kind"] = "param",
+                                                ["reqd"] = true,
+                                                ["example"] = "css_42ffe2fd59e74d719970f1c966430323",
+                                            },
+                                        },
+                                    },
+                                    ["select"] = new Dictionary<string, object?>
+                                    {
+                                        ["exist"] = new List<object?>
+                                        {
+                                            "account_id",
+                                            "account_updater_token_updates",
+                                            "subscription_id",
+                                        },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -1526,7 +1586,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
+                                                ["orig"] = "subscriptionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -1541,6 +1601,11 @@ public static class SdkConfig
                                             "account_id",
                                             "subscription_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -1632,7 +1697,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "subscription_id",
-                                                ["orig"] = "subscription_id",
+                                                ["orig"] = "subscriptionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -1647,6 +1712,11 @@ public static class SdkConfig
                                             "account_id",
                                             "subscription_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -1829,7 +1899,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "update_id",
+                                                ["orig"] = "updateId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -1844,6 +1914,11 @@ public static class SdkConfig
                                             "account_id",
                                             "id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2014,7 +2089,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2028,6 +2103,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2093,7 +2173,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2133,10 +2213,12 @@ public static class SdkConfig
                                         ["exist"] = new List<object?>
                                         {
                                             "account_id",
-                                            "limit",
-                                            "page",
-                                            "query",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2208,7 +2290,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2217,7 +2299,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "resource_id",
+                                                ["orig"] = "resourceId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2232,6 +2314,11 @@ public static class SdkConfig
                                             "account_id",
                                             "id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2303,7 +2390,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2312,7 +2399,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "resource_id",
+                                                ["orig"] = "resourceId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2407,7 +2494,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2416,7 +2503,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "resource_id",
+                                                ["orig"] = "resourceId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2431,6 +2518,11 @@ public static class SdkConfig
                                             "account_id",
                                             "id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2553,7 +2645,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$INTEGER`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2566,6 +2658,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2636,7 +2733,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$INTEGER`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2649,6 +2746,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2818,7 +2920,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$INTEGER`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2831,6 +2933,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -2850,6 +2957,14 @@ public static class SdkConfig
                             ["name"] = "city",
                             ["title"] = "City",
                             ["type"] = "`$STRING`",
+                            ["op"] = new Dictionary<string, object?>
+                            {
+                                ["create"] = new Dictionary<string, object?>
+                                {
+                                    ["req"] = true,
+                                    ["type"] = "`$STRING`",
+                                },
+                            },
                             ["short"] = "City for the dynamic descriptor",
                         },
                         new Dictionary<string, object?>
@@ -2857,6 +2972,14 @@ public static class SdkConfig
                             ["name"] = "descriptor",
                             ["title"] = "Descriptor",
                             ["type"] = "`$STRING`",
+                            ["op"] = new Dictionary<string, object?>
+                            {
+                                ["create"] = new Dictionary<string, object?>
+                                {
+                                    ["req"] = true,
+                                    ["type"] = "`$STRING`",
+                                },
+                            },
                             ["short"] = "Descriptor content",
                         },
                         new Dictionary<string, object?>
@@ -2872,6 +2995,14 @@ public static class SdkConfig
                             ["name"] = "name",
                             ["title"] = "Name",
                             ["type"] = "`$STRING`",
+                            ["op"] = new Dictionary<string, object?>
+                            {
+                                ["create"] = new Dictionary<string, object?>
+                                {
+                                    ["req"] = true,
+                                    ["type"] = "`$STRING`",
+                                },
+                            },
                             ["short"] = "Name of the dynamic descriptor",
                         },
                         new Dictionary<string, object?>
@@ -2879,6 +3010,14 @@ public static class SdkConfig
                             ["name"] = "state",
                             ["title"] = "State",
                             ["type"] = "`$STRING`",
+                            ["op"] = new Dictionary<string, object?>
+                            {
+                                ["create"] = new Dictionary<string, object?>
+                                {
+                                    ["req"] = true,
+                                    ["type"] = "`$STRING`",
+                                },
+                            },
                         },
                     },
                     ["id"] = new Dictionary<string, object?>
@@ -2950,7 +3089,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -2964,6 +3103,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -3029,7 +3173,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3069,10 +3213,12 @@ public static class SdkConfig
                                         ["exist"] = new List<object?>
                                         {
                                             "account_id",
-                                            "limit",
-                                            "page",
-                                            "query",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -3143,7 +3289,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3167,6 +3313,11 @@ public static class SdkConfig
                                             "account_id",
                                             "id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -3237,7 +3388,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3331,7 +3482,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3355,6 +3506,11 @@ public static class SdkConfig
                                             "account_id",
                                             "id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -3521,7 +3677,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3530,7 +3686,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "payment_iframe_id",
-                                                ["orig"] = "iframe_id",
+                                                ["orig"] = "iframeId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3545,6 +3701,11 @@ public static class SdkConfig
                                             "account_id",
                                             "payment_iframe_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -3658,7 +3819,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3667,7 +3828,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "iframe_instance_id",
+                                                ["orig"] = "iframeInstanceId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3676,7 +3837,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "payment_iframe_id",
-                                                ["orig"] = "iframe_id",
+                                                ["orig"] = "iframeId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3692,6 +3853,11 @@ public static class SdkConfig
                                             "id",
                                             "payment_iframe_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -3895,7 +4061,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3909,6 +4075,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -3974,7 +4145,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -3988,6 +4159,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -4059,7 +4235,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4068,7 +4244,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "iframe_id",
-                                                ["orig"] = "iframe_id",
+                                                ["orig"] = "iframeId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4083,6 +4259,11 @@ public static class SdkConfig
                                             "account_id",
                                             "iframe_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -4165,7 +4346,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4174,7 +4355,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "iframe_id",
-                                                ["orig"] = "iframe_id",
+                                                ["orig"] = "iframeId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4189,6 +4370,11 @@ public static class SdkConfig
                                             "account_id",
                                             "iframe_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -4322,7 +4508,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4336,6 +4522,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -4429,6 +4620,11 @@ public static class SdkConfig
                                     },
                                     ["args"] = new Dictionary<string, object?>(),
                                     ["select"] = new Dictionary<string, object?>(),
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
+                                    },
                                 },
                             },
                         },
@@ -4524,7 +4720,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4533,7 +4729,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "iframe_id",
+                                                ["orig"] = "iframeId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4578,15 +4774,15 @@ public static class SdkConfig
                         },
                         new Dictionary<string, object?>
                         {
-                            ["name"] = "customer",
-                            ["title"] = "Customer",
+                            ["name"] = "challenge",
+                            ["title"] = "Challenge",
                             ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["name"] = "form",
-                            ["title"] = "Form",
-                            ["type"] = "`$ANY`",
+                            ["name"] = "customer",
+                            ["title"] = "Customer",
+                            ["type"] = "`$OBJECT`",
                         },
                         new Dictionary<string, object?>
                         {
@@ -4597,17 +4793,10 @@ public static class SdkConfig
                         },
                         new Dictionary<string, object?>
                         {
-                            ["name"] = "responseCode",
-                            ["title"] = "Response Code",
+                            ["name"] = "serverTransactionID",
+                            ["title"] = "Server Transaction Id",
                             ["type"] = "`$STRING`",
-                            ["short"] = "Response code",
-                        },
-                        new Dictionary<string, object?>
-                        {
-                            ["name"] = "responseMessage",
-                            ["title"] = "Response Message",
-                            ["type"] = "`$STRING`",
-                            ["short"] = "Response Message",
+                            ["short"] = "server transaction id",
                         },
                         new Dictionary<string, object?>
                         {
@@ -4618,22 +4807,29 @@ public static class SdkConfig
                         },
                         new Dictionary<string, object?>
                         {
+                            ["name"] = "status",
+                            ["title"] = "Status",
+                            ["type"] = "`$STRING`",
+                            ["short"] = "3DS Internal status",
+                        },
+                        new Dictionary<string, object?>
+                        {
                             ["name"] = "threeDSecureChallengeIndicator",
                             ["title"] = "Three D Secure Challenge Indicator",
                             ["type"] = "`$STRING`",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["name"] = "trace",
-                            ["title"] = "Trace",
-                            ["type"] = "`$OBJECT`",
+                            ["name"] = "threeDSecureId",
+                            ["title"] = "Three D Secure Id",
+                            ["type"] = "`$STRING`",
+                            ["short"] = "3DSecure transaction id",
                         },
                         new Dictionary<string, object?>
                         {
-                            ["name"] = "transactionID",
-                            ["title"] = "Transaction Id",
-                            ["type"] = "`$STRING`",
-                            ["short"] = "3D Secure Id",
+                            ["name"] = "trace",
+                            ["title"] = "Trace",
+                            ["type"] = "`$OBJECT`",
                         },
                     },
                     ["name"] = "three_d_secure_auth",
@@ -4711,7 +4907,7 @@ public static class SdkConfig
                                             ["threeDSecureChallengeIndicator"] = "`reqdata.three_d_secure_challenge_indicator`",
                                             ["trace"] = "`reqdata.trace`",
                                         },
-                                        ["res"] = "`body.challenge`",
+                                        ["res"] = "`body`",
                                     },
                                     ["args"] = new Dictionary<string, object?>
                                     {
@@ -4720,7 +4916,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4729,7 +4925,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "resource_id",
-                                                ["orig"] = "resource_id",
+                                                ["orig"] = "resourceId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4744,6 +4940,11 @@ public static class SdkConfig
                                             "account_id",
                                             "resource_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -4905,7 +5106,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -4919,6 +5120,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -5048,7 +5254,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5057,7 +5263,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "resource_id",
-                                                ["orig"] = "resource_id",
+                                                ["orig"] = "resourceId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5072,6 +5278,11 @@ public static class SdkConfig
                                             "account_id",
                                             "resource_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -5261,7 +5472,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5270,7 +5481,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "transaction_id",
-                                                ["orig"] = "transaction_id",
+                                                ["orig"] = "transactionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5285,6 +5496,11 @@ public static class SdkConfig
                                             "account_id",
                                             "transaction_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -5356,7 +5572,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5365,7 +5581,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "transaction_id",
-                                                ["orig"] = "transaction_id",
+                                                ["orig"] = "transactionId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5380,6 +5596,11 @@ public static class SdkConfig
                                             "account_id",
                                             "transaction_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -5487,7 +5708,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5501,6 +5722,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -5566,7 +5792,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5580,6 +5806,11 @@ public static class SdkConfig
                                         {
                                             "account_id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -5651,7 +5882,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5660,7 +5891,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "webhook_id",
+                                                ["orig"] = "webhookID",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5675,6 +5906,11 @@ public static class SdkConfig
                                             "account_id",
                                             "id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
@@ -5746,7 +5982,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5755,7 +5991,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "webhook_id",
+                                                ["orig"] = "webhookID",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5841,7 +6077,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "account_id",
-                                                ["orig"] = "account_id",
+                                                ["orig"] = "accountId",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5850,7 +6086,7 @@ public static class SdkConfig
                                             new Dictionary<string, object?>
                                             {
                                                 ["name"] = "id",
-                                                ["orig"] = "webhook_id",
+                                                ["orig"] = "webhookID",
                                                 ["type"] = "`$STRING`",
                                                 ["kind"] = "param",
                                                 ["reqd"] = true,
@@ -5865,6 +6101,11 @@ public static class SdkConfig
                                             "account_id",
                                             "id",
                                         },
+                                    },
+                                    ["response"] = new Dictionary<string, object?>
+                                    {
+                                        ["kind"] = "json",
+                                        ["media"] = "application/json",
                                     },
                                 },
                             },
