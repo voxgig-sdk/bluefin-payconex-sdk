@@ -160,6 +160,9 @@ account_updater_scheduleBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_schedule sdk VNoval
     d <- newRefData fixture "account_updater_schedule"
+    entmap <- getp existing "account_updater_schedule"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -218,6 +221,9 @@ account_updater_schedule_with_resultBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_schedule_with_result sdk VNoval
     d <- newRefData fixture "account_updater_schedule_with_result"
+    entmap <- getp existing "account_updater_schedule_with_result"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -331,6 +337,10 @@ account_updater_subscription_with_resultBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_subscription_with_result sdk VNoval
     d <- newRefData fixture "account_updater_subscription_with_result"
+    entmap <- getp existing "account_updater_subscription_with_result"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
+    setp d "subscription_id" =<< getp rec0 "subscription_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -345,6 +355,10 @@ account_updater_subscription_with_resultBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_subscription_with_result sdk VNoval
     d <- newRefData fixture "account_updater_subscription_with_result"
+    entmap <- getp existing "account_updater_subscription_with_result"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
+    setp d "subscription_id" =<< getp rec0 "subscription_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -470,6 +484,9 @@ api_keyBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
     d <- newRefData fixture "api_key"
+    entmap <- getp existing "api_key"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -484,6 +501,9 @@ api_keyBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
     d <- newRefData fixture "api_key"
+    entmap <- getp existing "api_key"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -501,6 +521,9 @@ api_keyBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.api_key sdk VNoval
     d <- newRefData fixture "api_key"
+    entmap <- getp existing "api_key"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -612,6 +635,9 @@ apple_pay_merchant_detailBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_merchant_detail sdk VNoval
     d <- newRefData fixture "apple_pay_merchant_detail"
+    entmap <- getp existing "apple_pay_merchant_detail"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -709,6 +735,9 @@ apple_pay_sessionBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_session sdk VNoval
     d <- newRefData fixture "apple_pay_session"
+    entmap <- getp existing "apple_pay_session"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -784,6 +813,9 @@ dynamic_descriptorBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
     d <- newRefData fixture "dynamic_descriptor"
+    entmap <- getp existing "dynamic_descriptor"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -798,6 +830,9 @@ dynamic_descriptorBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
     d <- newRefData fixture "dynamic_descriptor"
+    entmap <- getp existing "dynamic_descriptor"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -815,6 +850,9 @@ dynamic_descriptorBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.dynamic_descriptor sdk VNoval
     d <- newRefData fixture "dynamic_descriptor"
+    entmap <- getp existing "dynamic_descriptor"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -914,6 +952,10 @@ i_frame_create_instanceBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.i_frame_create_instance sdk VNoval
     d <- newRefData fixture "i_frame_create_instance"
+    entmap <- getp existing "i_frame_create_instance"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
+    setp d "payment_iframe_id" =<< getp rec0 "payment_iframe_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1034,6 +1076,9 @@ iframeBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
     d <- newRefData fixture "iframe"
+    entmap <- getp existing "iframe"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1048,6 +1093,9 @@ iframeBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.iframe sdk VNoval
     d <- newRefData fixture "iframe"
+    entmap <- getp existing "iframe"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1149,6 +1197,9 @@ initBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.init sdk VNoval
     d <- newRefData fixture "init"
+    entmap <- getp existing "init"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1318,6 +1369,10 @@ three_d_secure_authBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.three_d_secure_auth sdk VNoval
     d <- newRefData fixture "three_d_secure_auth"
+    entmap <- getp existing "three_d_secure_auth"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
+    setp d "resource_id" =<< getp rec0 "resource_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1363,6 +1418,9 @@ three_d_secure_browser_initBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.three_d_secure_browser_init sdk VNoval
     d <- newRefData fixture "three_d_secure_browser_init"
+    entmap <- getp existing "three_d_secure_browser_init"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1529,6 +1587,9 @@ webhookBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
     d <- newRefData fixture "webhook"
+    entmap <- getp existing "webhook"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1543,6 +1604,9 @@ webhookBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
     d <- newRefData fixture "webhook"
+    entmap <- getp existing "webhook"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1560,6 +1624,9 @@ webhookBasicTest c = do
     sdk <- C.testSdk opts VNoval
     ent <- C.webhook sdk VNoval
     d <- newRefData fixture "webhook"
+    entmap <- getp existing "webhook"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created

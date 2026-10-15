@@ -479,7 +479,11 @@ def main : IO UInt32 := do
           if gid == wid then pass s!"api_key.load offline (id={wid})"
           else fail s!"api_key.load offline: got {gid}, want {wid}"
         -- create -> load back -> remove, all in the store
-        let created ← Api_key.create tclient (← newRefData seed "api_key") (← emptyMap)
+        let cd ← newRefData seed "api_key"
+        if ids.size > 0 then do
+          let rec0 ← SdkUtility.gp existing ids[0]!
+          SdkUtility.sp cd "account_id" (← SdkUtility.gp rec0 "account_id")
+        let created ← Api_key.create tclient cd (← emptyMap)
         let cid ← SdkRuntime.gpS created "id"
         if cid == "" then fail "api_key.create offline returned no id" else do
           let m2 ← newMap #[("id", Value.str cid)]
@@ -544,7 +548,11 @@ def main : IO UInt32 := do
           if gid == wid then pass s!"dynamic_descriptor.load offline (id={wid})"
           else fail s!"dynamic_descriptor.load offline: got {gid}, want {wid}"
         -- create -> load back -> remove, all in the store
-        let created ← Dynamic_descriptor.create tclient (← newRefData seed "dynamic_descriptor") (← emptyMap)
+        let cd ← newRefData seed "dynamic_descriptor"
+        if ids.size > 0 then do
+          let rec0 ← SdkUtility.gp existing ids[0]!
+          SdkUtility.sp cd "account_id" (← SdkUtility.gp rec0 "account_id")
+        let created ← Dynamic_descriptor.create tclient cd (← emptyMap)
         let cid ← SdkRuntime.gpS created "id"
         if cid == "" then fail "dynamic_descriptor.create offline returned no id" else do
           let m2 ← newMap #[("id", Value.str cid)]
@@ -703,7 +711,11 @@ def main : IO UInt32 := do
           if gid == wid then pass s!"webhook.load offline (id={wid})"
           else fail s!"webhook.load offline: got {gid}, want {wid}"
         -- create -> load back -> remove, all in the store
-        let created ← Webhook.create tclient (← newRefData seed "webhook") (← emptyMap)
+        let cd ← newRefData seed "webhook"
+        if ids.size > 0 then do
+          let rec0 ← SdkUtility.gp existing ids[0]!
+          SdkUtility.sp cd "account_id" (← SdkUtility.gp rec0 "account_id")
+        let created ← Webhook.create tclient cd (← emptyMap)
         let cid ← SdkRuntime.gpS created "id"
         if cid == "" then fail "webhook.create offline returned no id" else do
           let m2 ← newMap #[("id", Value.str cid)]
