@@ -1,5 +1,6 @@
 // Statistics capture. Records per-operation counters and latency for every
-// call: totals plus a breakdown keyed by `<entity>.<op>`. Timing starts at
+// call: totals plus a breakdown keyed by `<entity>.<op>`, or
+// `<entity>.<op>:<action>` for a custom action. Timing starts at
 // endpoint resolution (prePoint) and stops when the call returns (preDone)
 // or fails (preUnexpected); each operation is recorded exactly once (the
 // per-context start marker in ctx.out is consumed on record). The clock is
@@ -14,6 +15,16 @@ public final class MetricsBucket {
   public var totalMs: Int64 = 0
   public var maxMs: Int64 = 0
   public init() {}
+
+  func record() -> VMap {
+    let out = VMap()
+    out.entries["count"] = .int(Int64(count))
+    out.entries["ok"] = .int(Int64(ok))
+    out.entries["err"] = .int(Int64(err))
+    out.entries["totalMs"] = .int(totalMs)
+    out.entries["maxMs"] = .int(maxMs)
+    return out
+  }
 }
 
 public final class MetricsFeature: BaseFeature {
@@ -72,9 +83,7 @@ public final class MetricsFeature: BaseFeature {
       dur = 0
     }
 
-    let entity = ctx.op?.entity ?? "_"
-    let opname = ctx.op?.name ?? "_"
-    let key = entity + "." + opname
+    let key = opFileKey(ctx)
 
     let op: MetricsBucket
     if let existing = ops[key] {
@@ -86,6 +95,22 @@ public final class MetricsFeature: BaseFeature {
 
     bump(total, ok, dur)
     bump(op, ok, dur)
+
+    // A sink may throw; its failure never changes the operation's outcome.
+    if let sink = gp(options, "sink").asNative as? (VMap) throws -> Void {
+      try? sink(counters(ctx))
+    }
+  }
+
+  // Each bucket is cleaned on its own, so a sensitive word in an operation
+  // name cannot mask the counters filed under it.
+  private func counters(_ ctx: Context) -> VMap {
+    let opsOut = VMap()
+    for (k, b) in ops { opsOut.entries[k] = .map(fclean(ctx, b.record())) }
+    let out = VMap()
+    out.entries["total"] = .map(fclean(ctx, total.record()))
+    out.entries["ops"] = .map(opsOut)
+    return out
   }
 
   private func bump(_ bucket: MetricsBucket, _ ok: Bool, _ dur: Int64) {

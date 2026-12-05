@@ -31,7 +31,7 @@ public class AccountUpdaterScheduleWithResultEntityTest
         // Per-op sdk-test-control.json skip - basic test exercises a flow
         // with multiple ops; skipping any op skips the whole flow.
         var _mode = setup.Live ? "live" : "unit";
-        foreach (var _op in new[] { "create", "list" })
+        foreach (var _op in new[] { "list" })
         {
             var (_shouldSkip, _) = TestRunner.IsControlSkipped(
                 "entityOp", "account_updater_schedule_with_result." + _op, _mode);
@@ -40,33 +40,29 @@ public class AccountUpdaterScheduleWithResultEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
-        if (setup.Live)
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "account01") == null))
         {
-            foreach (var liveKey in new[] { "account01", "schedule01" })
-            {
-                if (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, liveKey) == null)
-                {
-                    TestRunner.LiveMiss(LIVE_STRICT, "Live entity test blocked: needs " + liveKey + " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID");
-                    return;
-                }
-            }
+            setup.Idmap["account01"] = 120615523104L;
+        }
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "schedule01") == null))
+        {
+            setup.Idmap["schedule01"] = "css_42ffe2fd59e74d719970f1c966430323";
         }
         var client = setup.Client;
 
-        // CREATE
-        var accountUpdaterScheduleWithResultRef01Ent = client.AccountUpdaterScheduleWithResult();
-        var accountUpdaterScheduleWithResultRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
-            StructUtils.GetPath(setup.Data, StructUtils.Jt("new", "account_updater_schedule_with_result")),
-            "account_updater_schedule_with_result_ref01"));
-        accountUpdaterScheduleWithResultRef01Data!["account_id"] = setup.Idmap["account01"];
-        accountUpdaterScheduleWithResultRef01Data!["schedule_id"] = setup.Idmap["schedule01"];
+        // Bootstrap entity data from existing test data (no create step in flow).
+        var accountUpdaterScheduleWithResultRef01DataRaw = StructUtils.Items(
+            Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.account_updater_schedule_with_result")));
+        var accountUpdaterScheduleWithResultRef01Data = accountUpdaterScheduleWithResultRef01DataRaw.Count > 0
+            ? Helpers.ToMapAny(accountUpdaterScheduleWithResultRef01DataRaw[0][1])
+            : null;
 
-        var accountUpdaterScheduleWithResultRef01DataResult = accountUpdaterScheduleWithResultRef01Ent.Create(accountUpdaterScheduleWithResultRef01Data, null);
-        accountUpdaterScheduleWithResultRef01Data = Helpers.ToMapAny(accountUpdaterScheduleWithResultRef01DataResult is IEntity ce ? ce.Data() : accountUpdaterScheduleWithResultRef01DataResult);
-        Assert.True(accountUpdaterScheduleWithResultRef01Data != null, "expected create result to be a map");
-        Assert.True(accountUpdaterScheduleWithResultRef01Data!["id"] != null, "expected created entity to have an id");
-
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
+        var accountUpdaterScheduleWithResultRef01Ent = client.AccountUpdaterScheduleWithResult();
         var accountUpdaterScheduleWithResultRef01Match = new Dictionary<string, object?>
         {
             ["account_id"] = setup.Idmap["account01"],
@@ -77,12 +73,6 @@ public class AccountUpdaterScheduleWithResultEntityTest
         var accountUpdaterScheduleWithResultRef01List = accountUpdaterScheduleWithResultRef01ListResult as List<object?>;
         Assert.True(accountUpdaterScheduleWithResultRef01List != null,
             $"expected list result to be a list, got {accountUpdaterScheduleWithResultRef01ListResult?.GetType()}");
-
-        var accountUpdaterScheduleWithResultRef01ListFound = StructUtils.Select(
-            TestRunner.EntityListToData(accountUpdaterScheduleWithResultRef01List!),
-            new Dictionary<string, object?> { ["id"] = accountUpdaterScheduleWithResultRef01Data!["id"] });
-        Assert.False(StructUtils.IsEmpty(accountUpdaterScheduleWithResultRef01ListFound),
-            "expected to find created entity in list");
 
     }
 
@@ -126,7 +116,7 @@ public class AccountUpdaterScheduleWithResultEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "schedule01" },
+            new List<object?> { "account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "account02", "account03", "schedule01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -153,6 +143,7 @@ public class AccountUpdaterScheduleWithResultEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"])
@@ -174,6 +165,7 @@ public class AccountUpdaterScheduleWithResultEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

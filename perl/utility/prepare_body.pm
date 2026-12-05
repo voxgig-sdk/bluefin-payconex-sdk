@@ -8,18 +8,85 @@ use Cwd ();
 
 my $__dir;
 BEGIN { $__dir = File::Basename::dirname(Cwd::abs_path(__FILE__)) }
+require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
+require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 require(Cwd::abs_path("$__dir/media.pm"));
+require(Cwd::abs_path("$__dir/binary.pm"));
 
 package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# A list, load or remove routed to a method with a body sends the match
+# fields that body declares, never a path parameter, and never a header,
+# cookie or query argument the body does not also declare as a field.
+my $match_body = sub {
+  my ($ctx, $fields) = @_;
+  my $point = $ctx->{point};
+  my $params = BluefinPayconexHelpers::gp($point, 'params');
+  my %routed = map { defined $_ && !ref $_ ? ($_ => 1) : () }
+    Voxgig::Struct::islist($params) ? @$params : ();
+  for my $kind (qw(params header cookie query)) {
+    my $defs = BluefinPayconexHelpers::gpath($point, "args.$kind");
+    next unless Voxgig::Struct::islist($defs);
+    for my $ad (@$defs) {
+      next unless 'params' eq $kind || !BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gp($ad, 'field'));
+      my $name = BluefinPayconexHelpers::gp($ad, 'name');
+      $routed{$name} = 1 if defined $name && !ref $name;
+    }
+  }
+  my $body = {};
+  for my $name (@$fields) {
+    next unless defined $name && !ref $name;
+    next if '$action' eq $name || $routed{$name};
+    my $val = BluefinPayconexHelpers::gp($ctx->{reqmatch} || {}, $name);
+    $body->{$name} = $val if defined $val && !Voxgig::Struct::is_jnull($val);
+  }
+  return $body;
+};
+
+# The encoded body, with its content type replacing any the headers carry:
+# a multipart boundary is the encoder's alone to choose. An error is
+# answered as the body, for make_spec to raise.
+my $encode_body = sub {
+  my ($ctx, $kind, $data) = @_;
+  my $codec = $ctx->{utility}{codec};
+  my $encode = ref $codec eq 'HASH' ? $codec->{$kind} : undef;
+  return $ctx->make_error('body_codec_missing',
+    "This SDK was generated without a $kind encoder.") unless ref $encode eq 'CODE';
+
+  my ($encoded, $err) = $encode->($ctx, $data, $ctx->{sources} || {});
+  return $err if $err;
+
+  my $headers = $ctx->{spec} ? $ctx->{spec}{headers} : undef;
+  if (ref $headers eq 'HASH') {
+    delete $headers->{$_} for grep { 'content-type' eq lc $_ } keys %$headers;
+    $headers->{'content-type'} = $encoded->{type};
+  }
+  return $encoded->{body};
+};
+
+# (BluefinPayconexContext $ctx) -> Any
 $REGISTRY{prepare_body} = sub {
   my ($ctx) = @_;
-  return undef unless 'data' eq $ctx->{op}{input};
-  return BluefinPayconexUtilities::raw_body($ctx->{reqdata})
-    if BluefinPayconexUtilities::is_raw_request($ctx->{point});
-  return $ctx->{utility}{transform_request}->($ctx);
+  if ('data' eq $ctx->{op}{input}) {
+    my $refused = lift_sources($ctx);
+    return $refused if $refused;
+
+    if (is_raw_request($ctx->{point})) {
+      my $raw = raw_body($ctx->{sources});
+      return is_source($raw) ? $raw->data : $raw;
+    }
+
+    my $body = $ctx->{utility}{transform_request}->($ctx);
+    my $kind = BluefinPayconexHelpers::gpath($ctx->{point}, 'body.kind');
+    return $encode_body->($ctx, $kind, $body)
+      if defined $kind && ('form' eq $kind || 'multipart' eq $kind);
+    return $body;
+  }
+  my $fields = $ctx->{point} ? BluefinPayconexHelpers::gp($ctx->{point}, 'fields') : undef;
+  return undef unless Voxgig::Struct::islist($fields) && @$fields;
+  return $match_body->($ctx, $fields);
 };
 
 1;

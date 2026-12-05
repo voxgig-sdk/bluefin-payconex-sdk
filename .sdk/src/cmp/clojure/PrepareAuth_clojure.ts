@@ -2,32 +2,32 @@ import {
   Content,
   File,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
   Model,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const model: Model = props.ctx$.model
+  const authFact = fact(model.main[KIT], 'auth')
+  // A scheme the caller may choose instead of the primary needs its branch too.
+  const schemes = fact(model.main[KIT], 'schemes')
 
   File({ name: 'prepare_auth.' + target.ext }, () => {
     Content(render({
       Name: model.const.Name,
-      active: authSwitchedOn(model),
-      where: resolveAuthIn(model),
-      name: resolveAuthName(model),
-      basic: isHttpBasicAuth(model),
-      prefix: resolveAuthPrefix(model),
+      active: !authFact.suppressed,
+      where: authFact.in,
+      name: authFact.name,
+      basic: authFact.basic || schemes.some((s: any) => 'basic' === s.kind),
+      signed: schemes.some((s: any) => 'hmac' === s.kind),
+      prefix: authFact.prefix,
     }))
   })
 })
@@ -39,6 +39,7 @@ type AuthSpec = {
   where: string
   name: string
   basic: boolean
+  signed: boolean
   prefix: string
 }
 
@@ -79,14 +80,30 @@ function renderHeader(spec: AuthSpec, head: string): string {
 ` + (spec.basic ? `(def OPTION-SECRET "secret")
 ` : '') + `(def NOT-FOUND "__NOTFOUND__")
 ${authName('HEADER-AUTH', true)}
-(defn u-prepare-auth [ctx]
+;; A call passing the credential header as an argument its operation
+;; declares sends that value, under the declared or the run-time name.
+;; A redirect to another origin drops what the registry knows.
+(defn- own-header? [ctx options]
+  (let [named (hash-set HEADER-AUTH (prepare-auth-name options))
+        own (filter (fn [[_ wire v]]
+                      (and (some? v) (contains? named (.toLowerCase ^String wire java.util.Locale/ROOT))))
+                    (call-args ctx "header"))]
+    (doseq [[_ _ v] own] (ucall ctx :clean-add (vs/stringify v)))
+    (boolean (seq own))))
+
+(defn u-prepare-auth
+  "Places the credential the API declares on the request spec. ctx: the
+  context atom. Returns [spec err], spec a spec atom."
+  [ctx]
   (let [spec (oget ctx :spec)]
     (if (nil? spec) [nil (ctx-error ctx "auth_no_spec" "Expected context spec property to be defined.")]
         (let [headers (oget spec :headers)
               options (client-options-map (oget ctx :client))]
-          (if (nil? (vs/getprop options "auth"))
+          (cond
+            (own-header? ctx options) [spec nil]
             ;; Public APIs that need no auth omit the options.auth block entirely.
-            (do (vs/delprop headers HEADER-AUTH) [spec nil])
+            ${unauthed(spec.signed)} (do (vs/delprop headers HEADER-AUTH) [spec nil])
+            :else
             (let [cred (prepare-auth-name options)
                   apikey (vs/getprop options OPTION-APIKEY NOT-FOUND)]
               ;; A credential left under the declared name would travel beside the renamed one.
@@ -94,6 +111,14 @@ ${authName('HEADER-AUTH', true)}
 ${spec.basic ? basicBlock() : headerPlace(14)}
               [spec nil]))))))
 `
+}
+
+
+// A signing scheme's credential is the signature the hmac feature writes on
+// each attempt, so it places none, as no auth does.
+function unauthed(signed: boolean): string {
+  return !signed ? '(nil? (vs/getprop options "auth"))'
+    : '(or (nil? (vs/getprop options "auth")) (= "hmac" (vs/getpath options "__derived__.scheme.kind")))'
 }
 
 
@@ -146,7 +171,7 @@ ${authName('QUERY-AUTH', false)}
     (if (nil? spec) [nil (ctx-error ctx "auth_no_spec" "Expected context spec property to be defined.")]
         (let [query (oget spec :query)
               options (client-options-map (oget ctx :client))]
-          (if (nil? (vs/getprop options "auth"))
+          (if ${unauthed(spec.signed)}
             ;; Public APIs that need no auth omit the options.auth block entirely.
             (do (vs/delprop query QUERY-AUTH) [spec nil])
             (let [cred (prepare-auth-name options)
@@ -197,7 +222,7 @@ ${authName('COOKIE-AUTH', false)}
     (if (nil? spec) [nil (ctx-error ctx "auth_no_spec" "Expected context spec property to be defined.")]
         (let [headers (oget spec :headers)
               options (client-options-map (oget ctx :client))]
-          (if (nil? (vs/getprop options "auth"))
+          (if ${unauthed(spec.signed)}
             ;; Public APIs that need no auth omit the options.auth block entirely.
             (do (apply-cookie! headers COOKIE-AUTH nil) [spec nil])
             (let [cred (prepare-auth-name options)
@@ -214,14 +239,13 @@ ${authName('COOKIE-AUTH', false)}
 }
 
 
-// NO AUTH AT ALL — the PROJECT switched it off (see authSwitchedOn for why
-// only an explicit switch counts). The SDK gets a u-prepare-auth that is
+// NO AUTH AT ALL — the auth fact says it is suppressed. The SDK gets a u-prepare-auth that is
 // honest about it rather than one that deletes a header nobody set. The
 // function stays because core.clj's u-make-spec calls it unconditionally and
 // base-utility-map binds it unconditionally.
 function renderInactive(spec: AuthSpec, head: string): string {
-  return head + `;; This SDK is configured with authentication off
-;; (main.kit.config.auth.active: false), so there is no credential to place.
+  return head + `;; This SDK is configured with authentication off, so there is no credential
+;; to place.
 ;; HEADER-AUTH remains part of sdk.core's public surface because
 ;; feature/secrets reads core/HEADER-AUTH.
 (def HEADER-AUTH ${cljstr(headerAuthConst(spec))})
@@ -245,13 +269,6 @@ function authName(declared: string, header: boolean): string {
   (let [given (vs/getpath options "auth.name")]
     (if (and (string? given) (not= "" given)) ${header ? '(.toLowerCase ^String given java.util.Locale/ROOT)' : 'given'} ${declared})))
 `
-}
-
-
-function authSwitchedOn(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return !(null != auth && false === auth.active)
 }
 
 

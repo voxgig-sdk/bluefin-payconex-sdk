@@ -33,11 +33,31 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
         $client = BluefinPayconexSDK::test(null, ["feature" => ["validate" => ["active" => true]]]);
         $err = null;
         try {
-            $client->AccountUpdaterSubscriptionWithResult(null)->load(["account_id" => 1, "subscription_id" => 'x'], null);
+            $client->AccountUpdaterSubscriptionWithResult(null)->create(["account_id" => 1, "subscription_id" => 'x'], null);
         } catch (\Throwable $e) {
             $err = $e;
         }
         $this->assertSame('validate_failed', $err->sdk_code ?? null);
+    }
+
+    public function test_create_route(): void
+    {
+        $client = BluefinPayconexSDK::test(null, null);
+        $dflt = BluefinPayconexSDK::test(null, ["params" => ["account_id" => 'route101', "subscription_id" => 'route102']]);
+        foreach ([[$client->AccountUpdaterSubscriptionWithResult(["account_id" => 'route101', "subscription_id" => 'route102']), []], [$client->AccountUpdaterSubscriptionWithResult(null), ["account_id" => 'route101', "subscription_id" => 'route102']],
+            [$dflt->AccountUpdaterSubscriptionWithResult(null), []]] as [$ent, $data]) {
+            $this->assertSame($ent, $ent->create($data, null));
+        }
+    }
+
+    public function test_direct_route(): void
+    {
+        $given = ["account_id" => 'route101', "subscription_id" => 'route102'];
+        $fetchdef = BluefinPayconexSDK::test(null, ["params" => $given])
+            ->prepare(["path" => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan', "method" => "GET"]);
+        foreach ($given as $val) {
+            $this->assertStringContainsString((string) $val, $fetchdef["url"]);
+        }
     }
 
     public function test_basic_flow(): void
@@ -45,13 +65,18 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
         $setup = account_updater_subscription_with_result_basic_setup(null);
         // Per-op sdk-test-control.json skip.
         $_live = !empty($setup["live"]);
-        foreach (["create", "update", "load"] as $_op) {
+        foreach (["create"] as $_op) {
             [$_shouldSkip, $_reason] = Runner::is_control_skipped("entityOp", "account_updater_subscription_with_result." . $_op, $_live ? "live" : "unit");
             if ($_shouldSkip) {
                 $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
                 return;
             }
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE") {
+            fwrite(STDOUT, 'LIVE STEP {"id":"account_updater_subscription_with_result.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan"}' . "\n");
+            $this->markTestSkipped('Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)');
+        }
+
         if (!empty($setup["live"])) {
             foreach (["account01", "subscription01"] as $_liveKey) {
                 if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
@@ -61,6 +86,9 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
         }
         $client = $setup["client"];
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // CREATE
         $account_updater_subscription_with_result_ref01_ent = $client->AccountUpdaterSubscriptionWithResult(null);
         $account_updater_subscription_with_result_ref01_data = Helpers::to_map(Vs::getprop(
@@ -72,32 +100,6 @@ class AccountUpdaterSubscriptionWithResultEntityTest extends TestCase
         $account_updater_subscription_with_result_ref01_data = Helpers::to_map(is_object($account_updater_subscription_with_result_ref01_data_result) && method_exists($account_updater_subscription_with_result_ref01_data_result, 'data_get') ? $account_updater_subscription_with_result_ref01_data_result->data_get() : $account_updater_subscription_with_result_ref01_data_result);
         $this->assertNotNull($account_updater_subscription_with_result_ref01_data);
         $this->assertNotNull($account_updater_subscription_with_result_ref01_data["id"]);
-
-        // UPDATE
-        $account_updater_subscription_with_result_ref01_data_up0_up = [
-            "id" => $account_updater_subscription_with_result_ref01_data["id"],
-            "account_id" => $setup["idmap"]["account_id"],
-        ];
-
-        $account_updater_subscription_with_result_ref01_markdef_up0_name = "createdAt";
-        $account_updater_subscription_with_result_ref01_markdef_up0_value = "Mark01-account_updater_subscription_with_result_ref01_" . $setup["now"];
-        $account_updater_subscription_with_result_ref01_data_up0_up[$account_updater_subscription_with_result_ref01_markdef_up0_name] = $account_updater_subscription_with_result_ref01_markdef_up0_value;
-
-        $account_updater_subscription_with_result_ref01_resdata_up0_result = $account_updater_subscription_with_result_ref01_ent->update($account_updater_subscription_with_result_ref01_data_up0_up, null);
-        $account_updater_subscription_with_result_ref01_resdata_up0 = Helpers::to_map(is_object($account_updater_subscription_with_result_ref01_resdata_up0_result) && method_exists($account_updater_subscription_with_result_ref01_resdata_up0_result, 'data_get') ? $account_updater_subscription_with_result_ref01_resdata_up0_result->data_get() : $account_updater_subscription_with_result_ref01_resdata_up0_result);
-        $this->assertNotNull($account_updater_subscription_with_result_ref01_resdata_up0);
-        $this->assertEquals($account_updater_subscription_with_result_ref01_resdata_up0["id"], $account_updater_subscription_with_result_ref01_data_up0_up["id"]);
-        $this->assertEquals($account_updater_subscription_with_result_ref01_resdata_up0[$account_updater_subscription_with_result_ref01_markdef_up0_name], $account_updater_subscription_with_result_ref01_markdef_up0_value);
-
-        // LOAD
-        $account_updater_subscription_with_result_ref01_match_dt0 = [
-            "id" => $account_updater_subscription_with_result_ref01_data["id"],
-        ];
-        $account_updater_subscription_with_result_ref01_match_dt0["account_id"] = $setup["idmap"]["account_id"] ?? $setup["idmap"]["account01"] ?? null;
-        $account_updater_subscription_with_result_ref01_data_dt0_loaded = $account_updater_subscription_with_result_ref01_ent->load($account_updater_subscription_with_result_ref01_match_dt0, null);
-        $account_updater_subscription_with_result_ref01_data_dt0_load_result = Helpers::to_map(is_object($account_updater_subscription_with_result_ref01_data_dt0_loaded) && method_exists($account_updater_subscription_with_result_ref01_data_dt0_loaded, 'data_get') ? $account_updater_subscription_with_result_ref01_data_dt0_loaded->data_get() : $account_updater_subscription_with_result_ref01_data_dt0_loaded);
-        $this->assertNotNull($account_updater_subscription_with_result_ref01_data_dt0_load_result);
-        $this->assertEquals($account_updater_subscription_with_result_ref01_data_dt0_load_result["id"], $account_updater_subscription_with_result_ref01_data["id"]);
 
     }
 }
@@ -117,7 +119,7 @@ function account_updater_subscription_with_result_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01"] as $k) {
+    foreach (["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -131,15 +133,13 @@ function account_updater_subscription_with_result_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
         $env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"]);
     if ($idmap_resolved === null) {
         $idmap_resolved = Helpers::to_map($idmap);
-    }
-    if (!isset($idmap_resolved["account_id"])) {
-        $idmap_resolved["account_id"] = $idmap_resolved["account01"];
     }
 
     if ($env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE") {
@@ -149,6 +149,7 @@ function account_updater_subscription_with_result_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

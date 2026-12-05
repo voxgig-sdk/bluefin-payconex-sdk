@@ -8,7 +8,7 @@ use crate::core::context::{Context, CtxSpec};
 use crate::core::error::ProjectNameError;
 use crate::core::helpers::{allowed, call_json, get_bool, get_str, getp, getpath, jo, setp, to_int, to_map};
 use crate::core::spec::Spec;
-use crate::core::types::FeatureRef;
+use crate::core::types::{FeatureRef, FetcherFn};
 use crate::core::utility_type::Utility;
 use crate::utility::voxgigstruct as vs;
 use crate::utility::voxgigstruct::Value;
@@ -19,16 +19,20 @@ pub struct ProjectNameSDK {
     utility: Rc<Utility>,
     pub features: RefCell<Vec<FeatureRef>>,
     rootctx: RefCell<Option<Rc<Context>>>,
+    // A signing feature's signer, which the base transport asks to sign each
+    // redirect hop it follows itself.
+    pub signer: RefCell<Option<FetcherFn>>,
 }
 
 impl ProjectNameSDK {
-    pub fn new(options: Value) -> Rc<ProjectNameSDK> {
+    pub fn new(options: Value) -> Result<Rc<ProjectNameSDK>, ProjectNameError> {
         let sdk = Rc::new(ProjectNameSDK {
             mode: RefCell::new("live".to_string()),
             options: RefCell::new(Value::Noval),
             utility: Utility::new(),
             features: RefCell::new(Vec::new()),
             rootctx: RefCell::new(None),
+            signer: RefCell::new(None),
         });
 
         // The per-thread config (sdkgen rung L2): read-only on the request
@@ -47,7 +51,7 @@ impl ProjectNameSDK {
             None,
         );
 
-        let opts = sdk.utility.make_options(&rootctx);
+        let opts = sdk.utility.make_options(&rootctx)?;
         *sdk.options.borrow_mut() = opts.clone();
 
         if getpath(&["feature", "test", "active"], &opts) == Value::Bool(true) {
@@ -81,15 +85,35 @@ impl ProjectNameSDK {
         // option; rust options are pure data (Value), so extension features
         // are added with utility.feature_add directly instead.
 
-        // Initialize features.
-        let features: Vec<FeatureRef> = sdk.features.borrow().iter().cloned().collect();
+        // A signer wraps the base transport wherever it sits in the order: it
+        // inits after the last base feature and before every wrapping one.
+        let cfg = rootctx.config.borrow().clone();
+        let role = |f: &FeatureRef| match getpath(&["feature", &f.borrow().name(), "transport"], &cfg) {
+            Value::Str(s) => s,
+            _ => String::new(),
+        };
+        let mut features: Vec<FeatureRef> = Vec::new();
+        let mut signers: Vec<FeatureRef> = Vec::new();
+        let mut at = 0;
+        for f in sdk.features.borrow().iter() {
+            match role(f).as_str() {
+                "sign" => signers.push(f.clone()),
+                r => {
+                    features.push(f.clone());
+                    if "base" == r {
+                        at = features.len();
+                    }
+                }
+            }
+        }
+        features.splice(at..at, signers);
         for f in features {
             sdk.utility.feature_init(&rootctx, &f);
         }
 
         sdk.utility.feature_hook(&rootctx, "PostConstruct");
 
-        sdk
+        Ok(sdk)
     }
 
     pub fn options_map(&self) -> Value {
@@ -98,6 +122,11 @@ impl ProjectNameSDK {
 
     pub fn get_utility(&self) -> Rc<Utility> {
         Utility::copy(&self.utility)
+    }
+
+    // The one source core builds: `client.binary().bytes(data, name, type)`.
+    pub fn binary(&self) -> crate::utility::binary::Binary {
+        crate::utility::binary::Binary
     }
 
     pub fn get_root_ctx(&self) -> Rc<Context> {
@@ -152,10 +181,7 @@ impl ProjectNameSDK {
             ));
         }
 
-        let params = match to_map(&getp(&fetchargs, "params")) {
-            Value::Map(m) => Value::Map(m),
-            _ => Value::empty_map(),
-        };
+        let params = crate::utility::param::direct_params(&ctx, &path, &to_map(&getp(&fetchargs, "params")));
         let query = match to_map(&getp(&fetchargs, "query")) {
             Value::Map(m) => Value::Map(m),
             _ => Value::empty_map(),
@@ -183,6 +209,21 @@ impl ProjectNameSDK {
             let spec_headers = spec.borrow().headers.clone();
             for (k, v) in uh.borrow().iter() {
                 setp(&spec_headers, k, v.clone());
+            }
+        }
+
+        // A raw request has no point to declare its response type, so it
+        // asks for the JSON it reads: an API that negotiates on Accept
+        // otherwise answers in its own default format. A caller's own
+        // accept wins.
+        {
+            let spec_headers = spec.borrow().headers.clone();
+            let has_accept = match &spec_headers {
+                Value::Map(m) => m.borrow().keys().any(|k| k.eq_ignore_ascii_case("accept")),
+                _ => false,
+            };
+            if !has_accept {
+                setp(&spec_headers, "accept", Value::str("application/json"));
             }
         }
 
@@ -308,12 +349,25 @@ impl ProjectNameSDK {
                 None
             };
 
+            // Bytes are not text: decoding them would invent characters.
+            let bytes = crate::core::response::is_binary_response(&Value::Noval,
+                &crate::core::response::header_value(&headers, "content-type"));
+            let text = match getp(&fetched, "body") {
+                _ if bytes => None,
+                _ if no_body => Some(String::new()),
+                Value::Str(text) => Some(text),
+                _ => None,
+            };
+
             let mut out = vec![
                 ("ok", Value::Bool(body_err.is_none() && (200..300).contains(&status))),
                 ("status", Value::Num(status as f64)),
                 ("headers", headers),
                 ("data", json_data),
             ];
+            if let Some(text) = text {
+                out.push(("text", Value::Str(text)));
+            }
             if let Some(err) = body_err {
                 out.push(("err", Value::str(utility.clean_str(&ctx, &err.msg))));
             }
@@ -412,7 +466,8 @@ pub fn test_sdk(testopts: Value, sdkopts: Value) -> Rc<ProjectNameSDK> {
         None,
     );
 
-    let sdk = ProjectNameSDK::new(sdkopts);
+    // Test mode fills every server variable, so construction cannot refuse.
+    let sdk = ProjectNameSDK::new(sdkopts).expect("a test-mode client");
     *sdk.mode.borrow_mut() = "test".to_string();
 
     sdk

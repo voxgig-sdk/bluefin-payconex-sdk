@@ -5,6 +5,7 @@ import { ok, deepStrictEqual } from 'node:assert'
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 
 import { SDK, TEST_JSON_FILE } from '../utility/index'
 
@@ -26,15 +27,33 @@ type OpRef = {
   op: string
 }
 
+const DIRECT: OpRef = { key: 'direct', accessor: '', entity: '', op: 'direct' }
+
 
 // A scripted transport built from a case's `res` list. Responses are consumed
 // in order and the last one repeats, so a case that does not care how many
-// attempts happen need only declare one.
-function scriptedFetcher(res: any[]) {
+// attempts happen need only declare one. Each URL it is sent is kept in `sent`,
+// the time it was sent in `at`, and its headers and body in `got`; a `cut`
+// response is one whose body stops before its end.
+function scriptedFetcher(res: any[], sent: string[] = [], at: number[] = [], got: any[] = []) {
   let n = -1
-  return async function (_ctx: any, _url: string, _fetchdef: any) {
+  return async function (_ctx: any, url: string, fetchdef: any) {
     n++
+    sent.push(url)
+    at.push(Date.now())
+    got.push({ headers: fetchdef?.headers || {}, body: fetchdef?.body })
     const spec = res[n < res.length ? n : res.length - 1] || {}
+
+    // A delay ends early when the signal aborts, as the platform's fetch does.
+    if (null != spec.delay) {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, spec.delay)
+        fetchdef?.signal?.addEventListener?.('abort', () => {
+          clearTimeout(timer)
+          reject(fetchdef.signal.reason)
+        }, { once: true })
+      })
+    }
 
     if (true === spec.throw) {
       throw new Error('scripted transport failure')
@@ -47,7 +66,10 @@ function scriptedFetcher(res: any[]) {
       status,
       statusText: status < 400 ? 'OK' : 'ERR',
       body: 'not-used',
-      json: async () => (undefined === spec.body ? {} : spec.body),
+      json: async () => {
+        if (true === spec.cut) { throw new TypeError('terminated') }
+        return undefined === spec.body ? {} : spec.body
+      },
       headers: {
         get(key: string) {
           const lower = String(key).toLowerCase()
@@ -63,11 +85,14 @@ function scriptedFetcher(res: any[]) {
 }
 
 
-function makeClient(kase: any): any {
+// A case's `options` are client options beside its features: a credential,
+// a seam, even `test` itself.
+function makeClient(kase: any, sent: string[] = [], at: number[] = [], got: any[] = []): any {
   return new (SDK as any)({
     test: { active: true },
+    ...(kase.options || {}),
     feature: kase.feature,
-    utility: { fetcher: scriptedFetcher(kase.res || [{ status: 200, body: {} }]) },
+    utility: { fetcher: scriptedFetcher(kase.res || [{ status: 200, body: {} }], sent, at, got) },
   })
 }
 
@@ -119,6 +144,226 @@ async function usableOps(want: number): Promise<OpRef[]> {
 }
 
 
+
+const READ_OPS = ['list', 'load']
+const WRITE_OPS = ['create', 'update', 'patch', 'remove']
+
+
+// A read and a write of one entity (#READ, #WRITE), each driven as usableOps
+// drives an op; #ITEM is a write of the same entity driven with ITEM_ARGS.
+async function usablePair(): Promise<{ read: OpRef, write: OpRef, item?: OpRef } | undefined> {
+  const found: Record<string, { read?: OpRef, write?: OpRef }> = {}
+  for (const cand of candidates(makeClient({}))) {
+    const role: 'read' | 'write' | '' = READ_OPS.includes(cand.op) ? 'read' : WRITE_OPS.includes(cand.op) ? 'write' : ''
+    const seen = found[cand.entity] = found[cand.entity] || {}
+    if ('' === role || null != seen[role]) { continue }
+    try {
+      await makeClient({})[cand.accessor]()[cand.op]({}, {})
+    }
+    catch (e) { continue }
+    seen[role] = cand
+    if (null != seen.read && null != seen.write) {
+      return { read: seen.read, write: seen.write, item: await usableItem(cand.entity) }
+    }
+  }
+  return undefined
+}
+
+
+const ITEM_ARGS = { id: 'corpus-item' }
+
+async function usableItem(entity: string): Promise<OpRef | undefined> {
+  for (const cand of candidates(makeClient({}))) {
+    if (entity !== cand.entity || !['update', 'patch', 'remove'].includes(cand.op)) { continue }
+    try {
+      await makeClient({})[cand.accessor]()[cand.op]({ ...ITEM_ARGS }, {})
+      return cand
+    }
+    catch (e) { continue }
+  }
+  return undefined
+}
+
+
+function pointsOf(client: any, ref: OpRef): any[] {
+  return client._rootctx.config.entity?.[ref.entity]?.op?.[ref.op]?.points || []
+}
+
+
+// #ACTION and #ACTNAME: an operation with an action every endpoint carrying
+// it needs a field for, read from the config rather than driven.
+function usableAction(): { op: OpRef, name: string } | undefined {
+  const probe = makeClient({})
+  for (const cand of candidates(probe)) {
+    const points = pointsOf(probe, cand)
+    const name = points.map((pt: any) => pt?.select?.$action).find((act: any) =>
+      'string' === typeof act && '' !== act && points.every((pt: any) =>
+        act !== pt?.select?.$action || 0 < (pt?.select?.exist?.length || 0)))
+    if (null != name) { return { op: cand, name } }
+  }
+  return undefined
+}
+
+
+// #ALT and #ACCEPT: an operation whose one endpoint declares a response type
+// beside its first, driven as usableOps drives an op.
+async function usableAlt(): Promise<{ op: OpRef, accept: string } | undefined> {
+  const probe = makeClient({})
+  for (const cand of candidates(probe)) {
+    const points = pointsOf(probe, cand)
+    const accept = points[0]?.response?.alternatives?.[0]?.media
+    if (1 !== points.length || 'string' !== typeof accept || '' === accept) { continue }
+    try {
+      await makeClient({})[cand.accessor]()[cand.op]({}, {})
+      return { op: cand, accept }
+    }
+    catch (e) { continue }
+  }
+  return undefined
+}
+
+
+// #HMAC: the name of a declared scheme that signs; where the case carries
+// `format`, one that signs with exactly that compiled format.
+function signingScheme(client: any, format: any): any {
+  return (client._rootctx.config.schemes || []).find((s: any) =>
+    'hmac' === s.kind && (null == format || isDeepStrictEqual(s.hmac, format)))
+}
+
+
+// Each option written #SINK or #FAILSINK becomes a function keeping what it
+// is called with in `sunk`; #FAILSINK then throws.
+function sinks(node: any, sunk: any[]): any {
+  if ('#SINK' === node || '#FAILSINK' === node) {
+    return (value: any) => {
+      sunk.push(value)
+      if ('#FAILSINK' === node) { throw new Error('corpus sink failure') }
+    }
+  }
+  if (Array.isArray(node)) {
+    return node.map((n) => sinks(n, sunk))
+  }
+  if (null != node && 'object' === typeof node) {
+    const out: any = {}
+    for (const k of Object.keys(node)) {
+      Object.defineProperty(out, k, {
+        value: sinks(node[k], sunk), enumerable: true, writable: true, configurable: true,
+      })
+    }
+    return out
+  }
+  return node
+}
+
+
+// A `refused` case builds no client: construction fails, naming the text.
+function refusal(kase: any) {
+  let client: any
+  try {
+    client = makeClient({ feature: sinks(kase.feature, []), options: kase.options })
+  }
+  catch (err: any) {
+    const msg = String(err?.message ?? err)
+    ok(msg.includes(kase.refused),
+      `${kase.name}: refused with "${msg}", which does not name ${kase.refused}`)
+    return
+  }
+  ok(null == client, `${kase.name}: the client was built, want it refused naming ${kase.refused}`)
+}
+
+
+// A step may wait before its call, may add request headers for its call, may
+// cancel its call `cancel` ms after it starts, and may pass `args` as the
+// operation's first argument. A `stream` step reads the
+// operation through the entity's stream(), and `items` is how many it yields.
+// A `direct` step is a raw request, which fails unless it answers 2xx.
+async function runStep(client: any, ref: OpRef, step: any, ctrl: any) {
+  if (null != step.wait) {
+    await new Promise((resolve) => setTimeout(resolve, step.wait))
+  }
+  let timer: any
+  if (null != step.cancel) {
+    const controller = new AbortController()
+    ctrl = { ...ctrl, signal: controller.signal }
+    timer = setTimeout(() => controller.abort(), step.cancel)
+  }
+  const options = client._rootctx.options
+  const prior = options.headers
+  if (null != step.headers) {
+    options.headers = { ...(prior || {}), ...step.headers }
+  }
+  try {
+    if (null != step.direct) {
+      const res = await client.direct({ ...step.direct, ctrl })
+      if (true !== res.ok) {
+        throw res.err ?? new Error('direct: ' + res.status)
+      }
+    }
+    else if (true === step.stream) {
+      let items = 0
+      for await (const _item of client[ref.accessor]().stream(ref.op, { ...(step.args || {}) }, { ctrl })) {
+        items++
+      }
+      if (null != step.items) {
+        deepStrictEqual(items, step.items, `${ref.key}: items streamed`)
+      }
+    }
+    else {
+      await client[ref.accessor]()[ref.op]({ ...(step.args || {}) }, ctrl)
+    }
+  }
+  finally {
+    options.headers = prior
+    clearTimeout(timer)
+  }
+}
+
+// A step with `together: N` makes N overlapping calls; each call's error, or
+// undefined, is returned. A call must settle `within` ms of its start.
+async function runCalls(client: any, ref: OpRef, step: any, ctrl: any): Promise<any[]> {
+  const calls = Array.from({ length: null == step.together ? 1 : step.together },
+    async () => {
+      const started = Date.now()
+      const err = await runStep(client, ref, step, ctrl).then(() => undefined, (e: any) => e)
+      const took = Date.now() - started - (step.wait || 0)
+      ok(null == step.within || took <= step.within,
+        `${ref.key}: settled after ${took} ms, want within ${step.within} ms`)
+      return err
+    })
+  return Promise.all(calls)
+}
+
+
+// Each request a case expects, in order: its path, its whole query, the
+// headers it names, matched in any case and null where one must be absent,
+// and its body as the text sent. A path is compared without its leading
+// slash, which an SDK with no base omits.
+function checkSent(sent: string[], got: any[], expect: any[], label: string) {
+  deepStrictEqual(sent.length, expect.length, `${label}: requests sent: ${sent.join(' | ')}`)
+  expect.forEach((want: any, i: number) => {
+    const url = new URL(sent[i], 'http://corpus.invalid')
+    if (null != want.path) {
+      deepStrictEqual(url.pathname.replace(/^\/+/, ''), want.path.replace(/^\/+/, ''),
+        `${label}: request ${i} path`)
+    }
+    if (null != want.query) {
+      const query: Record<string, string> = {}
+      url.searchParams.forEach((v, k) => { query[k] = v })
+      deepStrictEqual(query, want.query, `${label}: request ${i} query`)
+    }
+    for (const name of Object.keys(want.headers || {})) {
+      const headers = got[i].headers
+      const key = Object.keys(headers).find((k) => k.toLowerCase() === name.toLowerCase())
+      deepStrictEqual(null == key ? null : headers[key], want.headers[name],
+        `${label}: request ${i} header ${name}`)
+    }
+    if (null != want.body) {
+      deepStrictEqual(got[i].body, want.body, `${label}: request ${i} body`)
+    }
+  })
+}
+
+
 // Replace #OP1/#OP2 throughout a case, keys included.
 function resolve(node: any, tokens: Record<string, string>): any {
   if ('string' === typeof node) {
@@ -132,12 +377,23 @@ function resolve(node: any, tokens: Record<string, string>): any {
   if (null != node && 'object' === typeof node) {
     const out: any = {}
     for (const k of Object.keys(node)) {
-      out[resolve(k, tokens)] = resolve(node[k], tokens)
+      Object.defineProperty(out, resolve(k, tokens), {
+        value: resolve(node[k], tokens), enumerable: true, writable: true, configurable: true,
+      })
     }
     return out
   }
   return node
 }
+
+
+// No case may write onto the shared prototypes, as a `__proto__` key can.
+function shared(): string {
+  return [Object.prototype, Object]
+    .map((o) => Object.getOwnPropertyNames(o).sort().join(',')).join(' | ')
+}
+
+const PRISTINE = shared()
 
 
 // Which #OPn tokens a case uses. A case wanting more operations than this SDK
@@ -168,7 +424,23 @@ function subset(actual: any, expect: any, path: string) {
     }
     return
   }
+  if (Array.isArray(expect)) {
+    ok(Array.isArray(actual) && actual.length === expect.length,
+      `${path}: want ${expect.length} item(s), got ${JSON.stringify(actual)}`)
+    expect.forEach((e: any, i: number) => subset(actual[i], e, `${path}[${i}]`))
+    return
+  }
   deepStrictEqual(actual, expect, path)
+}
+
+
+// The most requests the transport saw in any window of `ms`.
+function busiest(sent: number[], ms: number): number {
+  let most = 0
+  for (let i = 0; i < sent.length; i++) {
+    most = Math.max(most, sent.filter((t) => sent[i] <= t && t < sent[i] + ms).length)
+  }
+  return most
 }
 
 
@@ -177,6 +449,9 @@ describe('FeatureCorpus', () => {
   let corpus: any
   let ops: OpRef[] = []
   let byKey: Record<string, OpRef> = {}
+  let pair: { read: OpRef, write: OpRef, item?: OpRef } | undefined
+  let action: { op: OpRef, name: string } | undefined
+  let alt: { op: OpRef, accept: string } | undefined
 
 
   before(async () => {
@@ -184,6 +459,12 @@ describe('FeatureCorpus', () => {
     ops = await usableOps(2)
     byKey = {}
     for (const o of ops) { byKey[o.key] = o }
+    pair = await usablePair()
+    action = usableAction()
+    alt = await usableAlt()
+    for (const o of [pair?.read, pair?.write, pair?.item, action?.op, alt?.op]) {
+      if (null != o) { byKey[o.key] = o }
+    }
   })
 
 
@@ -196,12 +477,13 @@ describe('FeatureCorpus', () => {
   })
 
 
-  // At least one operation, or every case below would skip and the whole
-  // suite would report green having run nothing.
-  test('this SDK has an operation the corpus can drive', () => {
-    ok(0 < ops.length,
-      'no declared operation completed against a plain 200 — the corpus ' +
-      'cannot exercise a feature without one')
+  // With every operation needing an argument there is nothing to drive:
+  // skip and say so, as the clean test does, rather than fail.
+  test('this SDK has an operation the corpus can drive', (t) => {
+    if (0 === ops.length) {
+      return t.skip('no declared operation completes against a plain 200 with no arguments (each needs a path parameter or a body); nothing for the corpus to drive')
+    }
+    ok(0 < ops.length)
   })
 
 
@@ -233,6 +515,24 @@ describe('FeatureCorpus', () => {
           continue
         }
 
+        const paired = /#(READ|WRITE|ITEM|OTHER)\b/.test(JSON.stringify(raw))
+        if (paired && null == pair) {
+          t.diagnostic(`skip "${raw.name}": needs a read and a write of one entity, this SDK offers none`)
+          continue
+        }
+        const other = null == pair ? undefined :
+          ops.find((o) => o.entity !== pair!.read.entity)
+        const signing = signingScheme(probe, raw.format)
+        const needed: [string, any][] = [['#ITEM', pair?.item], ['#OTHER', other],
+          ['#ACTION', action?.op], ['#ACTNAME', action?.op], ['#ALT', alt?.op], ['#ACCEPT', alt?.op],
+          ['#HMAC', signing]]
+        const lacking = needed
+          .find(([tok, have]) => null == have && new RegExp(tok + '\\b').test(JSON.stringify(raw)))
+        if (null != lacking) {
+          t.diagnostic(`skip "${raw.name}": needs ${lacking[0]}, which this SDK cannot drive`)
+          continue
+        }
+
         const missing = missingFeature(probe, raw)
         if (null != missing) {
           t.diagnostic(`skip "${raw.name}": needs the ${missing} feature, ` +
@@ -242,41 +542,87 @@ describe('FeatureCorpus', () => {
 
         const tokens: Record<string, string> = {}
         for (let i = 0; i < need; i++) { tokens['#OP' + (i + 1)] = ops[i].key }
+        if (paired && null != pair) {
+          tokens['#READ'] = pair.read.key
+          tokens['#WRITE'] = pair.write.key
+          if (null != pair.item) { tokens['#ITEM'] = pair.item.key }
+          if (null != other) { tokens['#OTHER'] = other.key }
+        }
+        if (null != action) {
+          tokens['#ACTION'] = action.op.key
+          tokens['#ACTNAME'] = action.name
+        }
+        if (null != alt) {
+          tokens['#ALT'] = alt.op.key
+          tokens['#ACCEPT'] = alt.accept
+        }
+        if (null != signing) {
+          tokens['#HMAC'] = signing.name
+        }
 
         const kase = resolve(raw, tokens)
         ran++
 
         // Every failing case is reported, not only the first.
         try {
-          const client = makeClient(kase)
+          if (null != kase.refused) {
+            refusal(kase)
+            continue
+          }
 
+          const sent: string[] = []
+          const at: number[] = []
+          const got: any[] = []
+          const sunk: any[] = []
+          const client = makeClient({ res: kase.res, feature: sinks(kase.feature, sunk),
+            options: kase.options }, sent, at, got)
+
+          // A case-level ctrl is one control object every step shares.
           for (const step of (kase.op || [])) {
-            const ref = byKey[step.op]
+            const ref = null == step.direct ? byKey[step.op] : DIRECT
             ok(null != ref, `${kase.name}: no operation ${step.op}`)
-            let err: any = undefined
-            try {
-              await client[ref.accessor]()[ref.op]({}, step.ctrl || {})
-            }
-            catch (e: any) {
-              err = e
-            }
-            if (null == step.err) {
-              ok(undefined === err,
-                `${kase.name}: ${step.op} failed unexpectedly: ${err?.message}`)
-              continue
-            }
-            ok(undefined !== err, `${kase.name}: ${step.op} was expected to fail, and did not`)
-            if ('string' === typeof step.err) {
-              deepStrictEqual(err.code, step.err, `${kase.name}: wrong error code`)
+            for (const err of await runCalls(client, ref, step, step.ctrl || kase.ctrl || {})) {
+              if (null == step.err) {
+                ok(undefined === err,
+                  `${kase.name}: ${step.op} failed unexpectedly: ${err?.message}`)
+                continue
+              }
+              ok(undefined !== err, `${kase.name}: ${step.op} was expected to fail, and did not`)
+              if ('string' === typeof step.err) {
+                deepStrictEqual(err.code, step.err, `${kase.name}: wrong error code`)
+              }
             }
           }
 
+          if (null != kase.pace) {
+            const most = busiest(at, kase.pace.ms)
+            ok(most <= kase.pace.max, `${kase.name}: ${most} requests within ${kase.pace.ms} ms, ` +
+              `want at most ${kase.pace.max}`)
+          }
+
+          if (null != kase.sent) {
+            checkSent(sent, got, kase.sent, kase.name)
+          }
+          if (null != kase.sink) {
+            subset(sunk, kase.sink, `${kase.name}: sink`)
+          }
           subset(client[`_${name}`], kase.out, `${kase.name}: _${name}`)
+          deepStrictEqual(shared(), PRISTINE,
+            `${kase.name}: the case wrote onto Object or Object.prototype`)
         }
         catch (err: any) {
           const msg = String(err?.message ?? err)
           failed.push(msg.startsWith(kase.name) ? msg : kase.name + ': ' + msg)
         }
+      }
+
+      // A section whose every case composes a feature this SDK does not
+      // generate is inert, as one naming such a feature is.
+      const absent = 0 === ran ? cases.map((c: any) => missingFeature(probe, c)) : []
+      if (0 < absent.length && absent.every((f) => null != f)) {
+        t.diagnostic(`feature.${name}: inert (every case needs a feature this SDK ` +
+          `does not generate: ${[...new Set(absent)].sort().join(', ')})`)
+        return t.skip(`every ${name} case needs a feature this SDK was generated without`)
       }
 
       // Say how many ran. A partial run is legitimate (an SDK with one

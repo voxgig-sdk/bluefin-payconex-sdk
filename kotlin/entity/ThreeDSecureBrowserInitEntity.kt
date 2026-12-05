@@ -16,6 +16,8 @@ class ThreeDSecureBrowserInitEntity(clientIn: SdkClient, entoptsIn: MutableMap<S
     return ThreeDSecureBrowserInitEntity(this.client, opts)
   }
 
+
+
   override fun load(req: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
     throw Helpers.unsupportedOp("load", this.name)
   }
@@ -41,7 +43,7 @@ class ThreeDSecureBrowserInitEntity(clientIn: SdkClient, entoptsIn: MutableMap<S
       if (result != null) {
         if (result.resdata != null) {
           val d = Helpers.toMapAny(Struct.clone(result.resdata))
-          this.data = d ?: linkedMapOf()
+          this.data = d ?: linkedMapOf<String, Any?>()
         }
       }
     }

@@ -31,7 +31,7 @@ public class ApplePayMerchantDetailEntityTest
         // Per-op sdk-test-control.json skip - basic test exercises a flow
         // with multiple ops; skipping any op skips the whole flow.
         var _mode = setup.Live ? "live" : "unit";
-        foreach (var _op in new[] { "create", "list" })
+        foreach (var _op in new[] { "create", "load" })
         {
             var (_shouldSkip, _) = TestRunner.IsControlSkipped(
                 "entityOp", "apple_pay_merchant_detail." + _op, _mode);
@@ -40,6 +40,13 @@ public class ApplePayMerchantDetailEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"apple_pay_merchant_detail.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment\"}");
+            BasicGetOnly(setup);
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01" })
@@ -53,6 +60,10 @@ public class ApplePayMerchantDetailEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var applePayMerchantDetailRef01Ent = client.ApplePayMerchantDetail();
         var applePayMerchantDetailRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -61,25 +72,40 @@ public class ApplePayMerchantDetailEntityTest
         applePayMerchantDetailRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var applePayMerchantDetailRef01DataResult = applePayMerchantDetailRef01Ent.Create(applePayMerchantDetailRef01Data, null);
-        applePayMerchantDetailRef01Data = Helpers.ToMapAny(applePayMerchantDetailRef01DataResult is IEntity ce ? ce.Data() : applePayMerchantDetailRef01DataResult);
+        applePayMerchantDetailRef01Data = Helpers.ToMapAny(applePayMerchantDetailRef01DataResult is IEntity applePayMerchantDetailRef01DataEntity ? applePayMerchantDetailRef01DataEntity.Data() : applePayMerchantDetailRef01DataResult);
         Assert.True(applePayMerchantDetailRef01Data != null, "expected create result to be a map");
 
-        // LIST
-        var applePayMerchantDetailRef01Match = new Dictionary<string, object?>
+        if (setup.Live)
         {
-            ["account_id"] = setup.Idmap["account01"],
-        };
+            TestRunner.LivePace();
+        }
+        // LOAD
+        var applePayMerchantDetailRef01MatchDt0 = new Dictionary<string, object?>();
+        var applePayMerchantDetailRef01DataDt0Loaded = applePayMerchantDetailRef01Ent.Load(applePayMerchantDetailRef01MatchDt0, null);
+        Assert.True(applePayMerchantDetailRef01DataDt0Loaded != null, "expected load result to be non-null");
 
-        var applePayMerchantDetailRef01ListResult = applePayMerchantDetailRef01Ent.List(applePayMerchantDetailRef01Match, null);
-        var applePayMerchantDetailRef01List = applePayMerchantDetailRef01ListResult as List<object?>;
-        Assert.True(applePayMerchantDetailRef01List != null,
-            $"expected list result to be a list, got {applePayMerchantDetailRef01ListResult?.GetType()}");
+    }
 
-        var applePayMerchantDetailRef01ListFound = StructUtils.Select(
-            TestRunner.EntityListToData(applePayMerchantDetailRef01List!),
-            new Dictionary<string, object?> { ["id"] = applePayMerchantDetailRef01Data!["id"] });
-        Assert.False(StructUtils.IsEmpty(applePayMerchantDetailRef01ListFound),
-            "expected to find created entity in list");
+    private static void BasicGetOnly(EntityTestSetup setup)
+    {
+        var client = setup.Client;
+
+        // Bootstrap entity data from existing test data (no create step in flow).
+        var applePayMerchantDetailRef01DataRaw = StructUtils.Items(
+            Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.apple_pay_merchant_detail")));
+        var applePayMerchantDetailRef01Data = applePayMerchantDetailRef01DataRaw.Count > 0
+            ? Helpers.ToMapAny(applePayMerchantDetailRef01DataRaw[0][1])
+            : null;
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LOAD
+        var applePayMerchantDetailRef01Ent = client.ApplePayMerchantDetail();
+        var applePayMerchantDetailRef01MatchDt0 = new Dictionary<string, object?>();
+        var applePayMerchantDetailRef01DataDt0Loaded = applePayMerchantDetailRef01Ent.Load(applePayMerchantDetailRef01MatchDt0, null);
+        Assert.True(applePayMerchantDetailRef01DataDt0Loaded != null, "expected load result to be non-null");
 
     }
 
@@ -93,7 +119,7 @@ public class ApplePayMerchantDetailEntityTest
         }
         var client = BluefinPayconexSDK.TestSDK(null,
             new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
-        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.ApplePayMerchantDetail().List(
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.ApplePayMerchantDetail().Load(
             new Dictionary<string, object?> { ["account_id"] = "x" }, null));
         Assert.Equal("validate_failed", err.Code);
     }
@@ -123,7 +149,7 @@ public class ApplePayMerchantDetailEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01" },
+            new List<object?> { "apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -150,6 +176,7 @@ public class ApplePayMerchantDetailEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"])
@@ -171,6 +198,7 @@ public class ApplePayMerchantDetailEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

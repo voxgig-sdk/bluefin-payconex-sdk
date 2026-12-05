@@ -8,6 +8,8 @@
 # invoked with each finished span. Trace/span id generation ("idgen") and
 # the clock ("now", ms) are injectable for deterministic tests.
 
+require 'securerandom'
+
 require_relative 'base_feature'
 
 class BluefinPayconexTelemetryFeature < BluefinPayconexBaseFeature
@@ -20,7 +22,6 @@ class BluefinPayconexTelemetryFeature < BluefinPayconexBaseFeature
     @client = nil
     @options = {}
     @spans = {}
-    @seq = 0
   end
 
   def init(ctx, options)
@@ -28,7 +29,6 @@ class BluefinPayconexTelemetryFeature < BluefinPayconexBaseFeature
     @options = options.is_a?(Hash) ? options : {}
     @active = @options["active"] == true
     @spans = {}
-    @seq = 0
 
     return unless @active
 
@@ -42,6 +42,7 @@ class BluefinPayconexTelemetryFeature < BluefinPayconexBaseFeature
     span = {
       "traceId" => _id("trace"),
       "spanId" => _id("span"),
+      "correlationId" => ctx.id,
       "name" => "#{ctx.op ? ctx.op.entity : '_'}.#{ctx.op ? ctx.op.name : '_'}",
       "start" => _now,
       "end" => nil,
@@ -110,10 +111,15 @@ class BluefinPayconexTelemetryFeature < BluefinPayconexBaseFeature
   def _id(kind)
     idgen = @options["idgen"]
     return idgen.call(kind) if idgen.is_a?(Proc)
-    # Deterministic-ish sequential id; unique within a client instance.
-    @seq += 1
-    n = @seq.to_s(16).rjust(4, "0")
-    (kind == "trace" ? "t" : "s") + n.ljust(16, "0")
+    _random_hex(kind == "trace" ? 16 : 8)
+  end
+
+  # W3C trace context: lowercase hex from the platform's random source, never all zeros.
+  def _random_hex(nbytes)
+    loop do
+      hex = SecureRandom.hex(nbytes)
+      return hex if hex.match?(/[^0]/)
+    end
   end
 
   def _now

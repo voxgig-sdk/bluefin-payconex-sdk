@@ -11,13 +11,99 @@ local M = {}
 -- declared argument name.
 M.RAW_BODY = "$body"
 
+---@param media any
+---@return boolean
 function M.is_json_media(media)
   local m = string.lower((tostring(media or ""):match("^[^;]*")):match("^%s*(.-)%s*$"))
   return m == "application/json" or m == "text/json" or m:sub(-5) == "+json"
 end
 
+local TEXT_MEDIA = { "json", "xml", "html", "javascript", "ecmascript", "yaml", "urlencoded", "graphql" }
+
+-- A type whose body is text: none declared, text/*, or a structured text
+-- format.
+---@param ctype any
+---@return boolean
+function M.is_text_media(ctype)
+  local m = string.lower((string.match(tostring(ctype or ""), "^%s*([^;]*)") or ""))
+  m = string.gsub(m, "%s+$", "")
+  if m == "" or string.sub(m, 1, 5) == "text/" then
+    return true
+  end
+  for _, part in ipairs(TEXT_MEDIA) do
+    if string.find(m, part, 1, true) then
+      return true
+    end
+  end
+  return false
+end
+
+-- A response whose body is bytes: by the model, or by the type it declares.
+---@param point table?
+---@param ctype any
+---@return boolean
+function M.is_binary_response(point, ctype)
+  return vs.getprop(vs.getprop(point, "response"), "binary") == true or not M.is_text_media(ctype)
+end
+
+-- A header's value, whatever the spelling of its name.
+---@param headers table?
+---@param name string
+---@return string
+function M.header_value(headers, name)
+  if type(headers) ~= "table" then
+    return ""
+  end
+  for k, v in pairs(headers) do
+    if string.lower(tostring(k)) == name then
+      return tostring(v)
+    end
+  end
+  return ""
+end
+
+-- Every response type a point declares, in model order.
+---@param point table?
+---@return string[]
+function M.declared_media(point)
+  local res = vs.getprop(point, "response")
+  local types = {}
+  local media = vs.getprop(res, "media")
+  if type(media) == "string" and media ~= "" then
+    types[#types + 1] = media
+  end
+  local alts = vs.getprop(res, "alternatives")
+  if type(alts) == "table" then
+    for _, alt in ipairs(alts) do
+      local m = vs.getprop(alt, "media")
+      if type(m) == "string" and m ~= "" then
+        types[#types + 1] = m
+      end
+    end
+  end
+  return types
+end
+
+
+-- The declared type a call names with ctrl.accept, in its declared spelling.
+---@param point table?
+---@param accept string
+---@return string?
+function M.chosen_media(point, accept)
+  local want = string.lower((tostring(accept):gsub("^%s+", ""):gsub("%s+$", "")))
+  for _, media in ipairs(M.declared_media(point)) do
+    if want == string.lower(media) then
+      return media
+    end
+  end
+  return nil
+end
+
+
 -- The declared JSON type alone, else every declared type in the model's
 -- order; nil when no success response declares a body.
+---@param point table?
+---@return string?
 function M.accept_of(point)
   local res = vs.getprop(point, "response")
   local media = vs.getprop(res, "media")
@@ -40,16 +126,23 @@ function M.accept_of(point)
   return table.concat(types, ", ")
 end
 
+---@param point table?
+---@return boolean
 function M.is_raw_request(point)
   return vs.getpath(point, "body.kind") == "raw"
 end
 
+---@param point table?
+---@return boolean
 function M.is_json_request(point)
   return vs.getpath(point, "body.kind") == "json"
 end
 
 -- A table is JSON, and so is a scalar on a point that declares a JSON body.
 -- Anything else goes as given.
+---@param point table?
+---@param body any
+---@return any
 function M.request_body(point, body)
   if type(body) == "table" or (type(body) ~= "userdata" and M.is_json_request(point)) then
     return vs.jsonify(body)
@@ -68,6 +161,9 @@ end
 
 -- A caller's accept wins. A declared request type replaces each JSON
 -- content-type, the SDK default, and leaves any other the caller set.
+---@param point table?
+---@param headers table
+---@return table
 function M.media_headers(point, headers)
   local accept = M.accept_of(point)
   if accept ~= nil and not has_header(headers, "accept") then
@@ -96,11 +192,13 @@ function M.media_headers(point, headers)
 end
 
 -- A string, of bytes or text, sent as it is.
-function M.raw_body(reqdata)
-  if type(reqdata) ~= "table" then
+---@param values table
+---@return any
+function M.raw_body(values)
+  if type(values) ~= "table" then
     return nil
   end
-  return reqdata[M.RAW_BODY]
+  return values[M.RAW_BODY]
 end
 
 return M

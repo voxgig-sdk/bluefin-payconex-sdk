@@ -14,9 +14,21 @@ require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 
 package AccountUpdaterUpdateEntity;
 
+
+# `active` is the one entity option; any other member of the accessor's
+# argument starts the match, so `$client->Moon({ planet_id => ... })` names the parent.
 sub new {
-  my ($class, $client, $entopts) = @_;
-  $entopts = {} unless defined $entopts;
+  my ($class, $client, $entarg) = @_;
+  my $entopts = {};
+  my $match = {};
+  for my $k (keys %{ $entarg || {} }) {
+    if ('active' eq $k) {
+      $entopts->{$k} = $entarg->{$k};
+    }
+    else {
+      $match->{$k} = $entarg->{$k};
+    }
+  }
   if (!defined $entopts->{active}) {
     $entopts->{active} = Voxgig::Struct::JTRUE();
   }
@@ -34,7 +46,7 @@ sub new {
     _entopts => $entopts,
     _data => {},
     _deleted => 0,
-    _match => {},
+    _match => BluefinPayconexHelpers::to_map(Voxgig::Struct::clone($match)) || {},
   }, $class;
 
   $self->{_entctx} = $self->{_utility}{make_context}->({
@@ -71,9 +83,9 @@ sub make {
   return AccountUpdaterUpdateEntity->new($self->{_client}, $opts);
 }
 
-# Every operation resolves to the entity; `remove` additionally marks
-# it. The instance KEEPS the data it held — a caller can still read what
-# was deleted — but it is no longer a live record. See AGENTS.md.
+# Every operation resolves to the entity; a remove additionally marks it
+# deleted. The instance KEEPS the data it held — a caller can still read
+# what was deleted — but it is no longer a live record.
 sub mark_deleted {
   my ($self) = @_;
   $self->{_deleted} = 1;
@@ -89,8 +101,8 @@ sub deleted {
 
 sub data_set {
   my ($self, $args) = @_;
-  if ($args) {
-    $self->{_data} = BluefinPayconexHelpers::to_map(Voxgig::Struct::clone($args)) || {};
+  if (defined $args) {
+    $self->{_data} = Voxgig::Struct::clone($args);
     $self->{_utility}{feature_hook}->($self->{_entctx}, 'SetData');
   }
   return;
@@ -120,38 +132,37 @@ sub match_get {
 }
 
 
-# Load a single AccountUpdaterUpdate.
+
+
+
+# List AccountUpdaterUpdate items matching the given filter.
 #
-# reqmatch: match criteria hashref (id/query fields; AccountUpdaterUpdateLoadMatch
-# shape); optional - an entity with no id-like key loads with no match
-# (undef is treated as an empty match). ctrl: optional per-call control.
-# Returns the loaded AccountUpdaterUpdate entity (data_get reads its record); dies
-# with BluefinPayconexError on failure.
-sub load {
+# reqmatch: match filter hashref (any subset of AccountUpdaterUpdate fields;
+# AccountUpdaterUpdateListMatch shape); defaults to undef, treated as an empty match
+# that lists all. ctrl: optional per-call control.
+# Returns the matching AccountUpdaterUpdate items as an arrayref of entities, one per
+# record (data_get reads the record); dies with BluefinPayconexError on failure.
+sub list {
   my ($self, $reqmatch, $ctrl) = @_;
   my $utility = $self->{_utility};
   my $ctx = $utility->{make_context}->({
-    'opname' => 'load',
+    'opname' => 'list',
     'ctrl' => $ctrl,
     'match' => $self->{_match},
     'data' => $self->{_data},
     'reqmatch' => $reqmatch,
   }, $self->{_entctx});
 
-  return $self->_run_op($ctx, sub {
+  my $records = $self->_run_op($ctx, sub {
     my $result = $ctx->{result};
     if ($result) {
       $self->{_match} = $result->{resmatch} if $result->{resmatch};
-      if ($result->{resdata}) {
-        $self->{_data} = BluefinPayconexHelpers::to_map(
-          Voxgig::Struct::clone($result->{resdata})) || {};
-      }
     }
     return;
   });
+
+  return $records;
 }
-
-
 
 
 
@@ -165,18 +176,15 @@ sub load {
 
 # Streaming operation. Runs `action` (an op name, e.g. 'list') through the
 # full operation pipeline and returns an ITERATOR coderef: each call yields
-# the next item (undef when exhausted), so the `streaming` feature's
-# incremental output is reachable (a normal op call materialises the whole
-# result). When the streaming feature is active the result carries a `stream`
-# coderef and this yields from it (honouring chunkSize / chunkDelay); else it
-# falls back to yielding the materialised items so stream() always yields.
-# An entity is yielded as its record, the hashref its data_get returns.
+# the next item (undef when exhausted), so incremental output is reachable (a
+# normal op call materialises the whole result). When the streaming feature
+# is active the result carries a `stream` coderef and this yields from it
+# (honouring chunkSize / chunkDelay); else it falls back to yielding the
+# materialised items so stream() always yields. An entity is yielded as its
+# record, the hashref its data_get returns.
 #
 # $callopts parameterises the call:
 #   - ctrl:   per-call pipeline control (threaded onto the op ctx);
-#   - body:   an iterator coderef / arrayref payload for outbound (upload)
-#             streaming - attached to the request (reqdata.body$ + a
-#             stream_out marker on ctx) so the transport can stream it;
 #   - signal: an optional coderef; when it returns true the iterator stops.
 sub stream {
   my ($self, $action, $args, $callopts) = @_;
@@ -195,16 +203,6 @@ sub stream {
     'data' => $self->{_data},
     %{ BluefinPayconexHelpers::to_map($args) || {} },
   }, $self->{_entctx});
-
-  # Outbound: expose an async-iterable/list payload so the request builder /
-  # transport can stream it as the request body.
-  my $body = BluefinPayconexHelpers::gp($callopts, 'body');
-  if (defined $body) {
-    my $reqdata = BluefinPayconexHelpers::to_map($ctx->{reqdata}) || {};
-    $reqdata->{'body$'} = $body;
-    $ctx->{reqdata} = $reqdata;
-    $ctx->{stream_out} = $body;
-  }
 
   $self->_run_op($ctx, sub { return });
 
@@ -243,7 +241,8 @@ sub stream {
 
         # What a hook dies with here must not escape the cleaning below.
         my $fired = eval {
-          $utility->{feature_hook}->($ctx, 'PreUnexpected');
+          $utility->{feature_hook}->($ctx, 'PreUnexpected')
+            unless $ctx->{unexpected_fired};
           1;
         };
         if (!$fired) {
@@ -273,6 +272,7 @@ sub stream {
 sub _run_op {
   my ($self, $ctx, $post_done) = @_;
   my $utility = $self->{_utility};
+  my $predone = 0;
 
   my $out = eval {
     $utility->{feature_hook}->($ctx, "PrePoint");
@@ -305,6 +305,7 @@ sub _run_op {
     $ctx->{out}{result} = $result;
     return $utility->{make_error}->($ctx, $result_err) if $result_err;
 
+    $predone = 1;
     $utility->{feature_hook}->($ctx, "PreDone");
 
     $post_done->();
@@ -316,9 +317,9 @@ sub _run_op {
     # instance, and the caller reaches the record through data(). Two
     # structural exceptions: `list` resolves to the ARRAY of entity
     # instances make_result built, and a failed op with throwing disabled
-    # hands back the error payload unchanged. `remove` additionally marks
+    # hands back the error payload unchanged. A remove additionally marks
     # the entity deleted; it KEEPS its data, so a caller can still read
-    # what was removed. See AGENTS.md "Entity operations return ENTITIES".
+    # what was removed.
     my $opname = $ctx->{op} ? $ctx->{op}{name} : undef;
 
     if ($ctx->{result} && $ctx->{result}{ok}
@@ -334,7 +335,10 @@ sub _run_op {
 
     # What a hook dies with here must not escape the cleaning below.
     my $fired = eval {
-      $utility->{feature_hook}->($ctx, "PreUnexpected");
+      # Once per operation: make_error fires it for its own error.
+      unless ($ctx->{unexpected_fired}) {
+        $utility->{feature_hook}->($ctx, "PreUnexpected");
+      }
       1;
     };
     if (!$fired) {
@@ -343,10 +347,29 @@ sub _run_op {
     }
 
     my $e = $self->_unexpected($ctx, $operr);
+    # A refusal, a failed step or a die left before PreDone.
+    $self->_late_done($ctx) unless $predone;
     die $e if defined $e;
     return undef;
   }
+  $self->_late_done($ctx) unless $predone;
   return $out;
+}
+
+# PreDone on an exit that left before it. What the hook dies with leaves
+# cleaned, in place of the error already on its way out.
+sub _late_done {
+  my ($self, $ctx) = @_;
+  my $fired = eval {
+    $self->{_utility}{feature_hook}->($ctx, 'PreDone');
+    1;
+  };
+  return if $fired;
+  my $hookerr = $@;
+  $ctx->{ctrl}{err} = $hookerr;
+  my $e = $self->_unexpected($ctx, $hookerr);
+  die $e if defined $e;
+  return;
 }
 
 # An exception the pipeline did not build still leaves through the
@@ -372,6 +395,15 @@ sub _unexpected {
     }
   }
   return undef if defined $ctx->{ctrl}{throw_err} && !$ctx->{ctrl}{throw_err};
+  # An exception object of another class leaves as the SDK's error carrying
+  # its message cleaned; the object itself is the cause.
+  if (Scalar::Util::blessed($err) && !$err->isa('BluefinPayconexError')) {
+    my $msg = "$err";
+    $msg =~ s/\s+\z//;
+    my $sdkerr = BluefinPayconexError->new('', $clean->($ctx, $msg), $ctx);
+    $sdkerr->cause($err);
+    return $sdkerr;
+  }
   return $clean->($ctx, $err);
 }
 

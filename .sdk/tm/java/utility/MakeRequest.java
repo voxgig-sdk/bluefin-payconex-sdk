@@ -47,12 +47,18 @@ final class MakeRequest {
       ctx.ctrl.explain.put("fetchdef", fetchdef);
     }
 
+    // What the transport is handed, for the hooks after this step.
+    ctx.out.put("fetchdef", fetchdef);
+
     spec.step = "prerequest";
 
     Object url = fetchdef.get("url");
     Object fetched = null;
     RuntimeException fetchErr = null;
     try {
+      if (ctx.ctrl.cancelled()) {
+        throw ctx.makeError("request_aborted", "request aborted");
+      }
       fetched = utility.fetcher.fetch(ctx,
           url instanceof String ? (String) url : "", fetchdef);
     }
@@ -60,7 +66,12 @@ final class MakeRequest {
       fetchErr = err;
     }
 
-    if (fetchErr != null) {
+    // A request that failed once its signal was done failed because of it,
+    // whatever the transport threw for it.
+    if (fetchErr != null && ctx.ctrl.cancelled()) {
+      response.err = ctx.makeError("request_aborted", "request aborted");
+    }
+    else if (fetchErr != null) {
       response.err = fetchErr;
     }
     else if (fetched == null) {

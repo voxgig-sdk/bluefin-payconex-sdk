@@ -4,7 +4,9 @@ use crate::core::context::Context;
 use crate::core::error::BluefinPayconexError;
 use crate::core::helpers::{allowed, getp, getpath, to_map};
 use crate::core::types::OutVal;
+use crate::utility::binary::{bytes_refused, lift_sources};
 use crate::utility::make_url::placeholders;
+use crate::utility::op_key::{op_action, op_keys};
 use crate::utility::param::param_value;
 use crate::utility::voxgigstruct as vs;
 use crate::utility::voxgigstruct::Value;
@@ -70,7 +72,16 @@ fn unfilled(ctx: &Rc<Context>, point: &Value) -> Vec<String> {
     missing
 }
 
+// Once the point is known, a body of bytes it answers is refused and the
+// sources its binary fields carry are lifted out of the data.
 pub fn make_point_util(ctx: &Rc<Context>) -> Result<Value, BluefinPayconexError> {
+    let point = select_point(ctx)?;
+    bytes_refused(ctx)?;
+    lift_sources(ctx)?;
+    Ok(point)
+}
+
+fn select_point(ctx: &Rc<Context>) -> Result<Value, BluefinPayconexError> {
     match ctx.out_get("point") {
         // A PrePoint feature hook (e.g. rbac) may short-circuit the
         // operation by storing an error here; surface it before any
@@ -93,12 +104,16 @@ pub fn make_point_util(ctx: &Rc<Context>) -> Result<Value, BluefinPayconexError>
         Value::Str(s) => s.clone(),
         _ => String::new(),
     };
-    if !allowed(&allow_op_val, &op.name) {
+    if !op_keys(ctx).iter().any(|key| allowed(&allow_op_val, key)) {
+        let opname = match op_action(ctx) {
+            Some(action) => format!("{}:{}", op.name, action),
+            None => op.name.clone(),
+        };
         return Err(ctx.make_error(
             "point_op_allow",
             &format!(
                 "Operation \"{}\" not allowed by SDK option allow.op value: \"{}\"",
-                op.name, allow_op
+                opname, allow_op
             ),
         ));
     }
@@ -113,16 +128,20 @@ pub fn make_point_util(ctx: &Rc<Context>) -> Result<Value, BluefinPayconexError>
         ));
     }
 
-    if plen == 1 {
-        let point = vs::get_elem(&points, &Value::Num(0.0), Value::Noval);
-        *ctx.point.borrow_mut() = point;
+    let (reqselector, selector) = if op.input == "data" {
+        (ctx.reqdata.borrow().clone(), ctx.data.borrow().clone())
     } else {
-        let (reqselector, selector) = if op.input == "data" {
-            (ctx.reqdata.borrow().clone(), ctx.data.borrow().clone())
-        } else {
-            (ctx.reqmatch.borrow().clone(), ctx.mtch.borrow().clone())
-        };
+        (ctx.reqmatch.borrow().clone(), ctx.mtch.borrow().clone())
+    };
 
+    // A lone point still needs the call's action to agree with its own; the
+    // selection below refuses a mismatch either way.
+    let lone = vs::get_elem(&points, &Value::Num(0.0), Value::Noval);
+    if plen == 1
+        && getp(&reqselector, "$action") == getp(&to_map(&getp(&lone, "select")), "$action")
+    {
+        *ctx.point.borrow_mut() = lone;
+    } else {
         let mut point = Value::Noval;
         let mut matched = false;
         for i in 0..plen {
@@ -165,6 +184,43 @@ pub fn make_point_util(ctx: &Rc<Context>) -> Result<Value, BluefinPayconexError>
         // than whichever point came last.
         if !matched {
             let unmatched_action = getp(&reqselector, "$action");
+            let mut acting = Vec::new();
+            for i in 0..plen {
+                let cand = vs::get_elem(&points, &Value::Num(i as f64), Value::Noval);
+                if !unmatched_action.is_noval()
+                    && unmatched_action == getp(&to_map(&getp(&cand, "select")), "$action")
+                {
+                    acting.push(cand);
+                }
+            }
+            if !acting.is_empty() {
+                let mut missing: Vec<String> = Vec::new();
+                for cand in &acting {
+                    if let Value::List(el) = getp(&to_map(&getp(cand, "select")), "exist") {
+                        for ek in el.borrow().iter() {
+                            let key = match ek {
+                                Value::Str(s) => s.to_string(),
+                                other => vs::stringify(other, None, false),
+                            };
+                            if getp(&reqselector, &key).is_noval()
+                                && getp(&selector, &key).is_noval()
+                                && !missing.contains(&key)
+                            {
+                                missing.push(key);
+                            }
+                        }
+                    }
+                }
+                return Err(ctx.make_error(
+                    "point_no_match",
+                    &format!(
+                        "Operation \"{}\" action \"{}\" has no endpoint whose required fields are all given (missing: {}).",
+                        op.name,
+                        vs::stringify(&unmatched_action, None, false),
+                        missing.join(", ")
+                    ),
+                ));
+            }
             if !unmatched_action.is_noval() {
                 return Err(ctx.make_error(
                     "point_action_invalid",

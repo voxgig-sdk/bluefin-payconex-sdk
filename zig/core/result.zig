@@ -4,8 +4,8 @@ const h = @import("helpers.zig");
 const err = @import("error.zig");
 const Value = h.Value;
 
-// Stream producer attached by the streaming feature: yields result items
-// (or chunked batches) with configured pacing applied.
+// Stream producer, attached by the streaming feature when it is active: yields
+// result items (or chunked batches) with configured pacing applied.
 pub const StreamFn = struct {
     ctx: *anyopaque,
     call: *const fn (ctx: *anyopaque) []Value,
@@ -17,6 +17,8 @@ pub const SdkResult = struct {
     status_text: []const u8 = "",
     headers: Value,
     body: Value = .{ .null = {} },
+    // The body verbatim, where the transport read it as text.
+    text: Value = .{ .null = {} },
     err: ?*err.BluefinPayconexError = null,
     resdata: Value = .{ .null = {} },
     resmatch: Value = .{ .null = {} },
@@ -46,6 +48,7 @@ pub const SdkResult = struct {
             .status_text = h.get_str(resmap, "statusText") orelse "",
             .headers = headers,
             .body = h.getp(resmap, "body"),
+            .text = if (h.getp(resmap, "text") == .string) h.getp(resmap, "text") else h.vnull(),
             .err = null,
             .resdata = h.getp(resmap, "resdata"),
             .resmatch = resmatch,
@@ -60,6 +63,7 @@ pub const SdkResult = struct {
         h.setp(out, "statusText", h.vstr(self.status_text));
         h.setp(out, "headers", self.headers);
         if (!h.is_noval(self.body)) h.setp(out, "body", self.body);
+        if (self.text == .string) h.setp(out, "text", self.text);
         if (self.err) |e| {
             const em = h.omap();
             h.setp(em, "message", h.vstr(e.msg));

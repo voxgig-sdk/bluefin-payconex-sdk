@@ -7,8 +7,8 @@ Complete API reference for the BluefinPayconex JavaScript SDK.
 
 ### Constructor
 
-```ts
-new BluefinPayconexSDK(options?: object)
+```js
+new BluefinPayconexSDK(options)
 ```
 
 Create a new SDK client instance.
@@ -19,12 +19,28 @@ Create a new SDK client instance.
 | --- | --- | --- |
 | `options` | `object` | SDK configuration options. |
 | `options.apikey` | `string` | API key for authentication. |
-| `options.base` | `string` | Base URL for API requests. |
-| `options.prefix` | `string` | URL prefix appended after base. |
-| `options.suffix` | `string` | URL suffix appended after path. |
-| `options.headers` | `object` | Custom headers for all requests. |
-| `options.feature` | `object` | Feature configuration. |
-| `options.system` | `object` | System overrides (e.g. custom fetch). |
+| `options.secret` | `string` | API secret for authentication. |
+| `options.base` | `string` | Base URL of the API server. |
+| `options.prefix` | `string` | URL path prefix prepended to all requests. |
+| `options.suffix` | `string` | URL path suffix appended to all requests. |
+| `options.headers` | `object` | Headers sent with every request. |
+| `options.params` | `object` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options.feature` | `object` | Feature activation flags. |
+| `options.extend` | `Feature[]` | Additional feature instances to load. |
+| `options.system` | `object` | System overrides, such as a custom fetch function. |
+| `options.tls` | `object` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -33,7 +49,7 @@ Create a new SDK client instance.
 
 Create a test client with mock features active.
 
-```ts
+```js
 const client = BluefinPayconexSDK.test()
 ```
 
@@ -49,29 +65,17 @@ const client = BluefinPayconexSDK.test()
 
 ### Instance Methods
 
-#### `AccountUpdater(data?: object)`
+#### `Account(data?: object)`
 
-Create a new `AccountUpdater` entity instance.
-
-**Parameters:**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `data` | `object` | Initial entity data. |
-
-**Returns:** `AccountUpdaterEntity` instance.
-
-#### `AccountUpdaterSchedule(data?: object)`
-
-Create a new `AccountUpdaterSchedule` entity instance.
+Create a new `Account` entity instance.
 
 **Parameters:**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
-**Returns:** `AccountUpdaterScheduleEntity` instance.
+**Returns:** `AccountEntity` instance.
 
 #### `AccountUpdaterScheduleWithResult(data?: object)`
 
@@ -81,7 +85,7 @@ Create a new `AccountUpdaterScheduleWithResult` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `AccountUpdaterScheduleWithResultEntity` instance.
 
@@ -93,7 +97,7 @@ Create a new `AccountUpdaterSubscriptionWithResult` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `AccountUpdaterSubscriptionWithResultEntity` instance.
 
@@ -105,7 +109,7 @@ Create a new `AccountUpdaterUpdate` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `AccountUpdaterUpdateEntity` instance.
 
@@ -117,9 +121,21 @@ Create a new `ApiKey` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `ApiKeyEntity` instance.
+
+#### `ApiKeyScope(data?: object)`
+
+Create a new `ApiKeyScope` entity instance.
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
+
+**Returns:** `ApiKeyScopeEntity` instance.
 
 #### `ApplePayMerchantDetail(data?: object)`
 
@@ -129,7 +145,7 @@ Create a new `ApplePayMerchantDetail` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `ApplePayMerchantDetailEntity` instance.
 
@@ -141,7 +157,7 @@ Create a new `ApplePaySession` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `ApplePaySessionEntity` instance.
 
@@ -153,33 +169,9 @@ Create a new `DynamicDescriptor` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `DynamicDescriptorEntity` instance.
-
-#### `IFrameCreateInstance(data?: object)`
-
-Create a new `IFrameCreateInstance` entity instance.
-
-**Parameters:**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `data` | `object` | Initial entity data. |
-
-**Returns:** `IFrameCreateInstanceEntity` instance.
-
-#### `IFrameInstance(data?: object)`
-
-Create a new `IFrameInstance` entity instance.
-
-**Parameters:**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `data` | `object` | Initial entity data. |
-
-**Returns:** `IFrameInstanceEntity` instance.
 
 #### `Iframe(data?: object)`
 
@@ -189,57 +181,69 @@ Create a new `Iframe` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `IframeEntity` instance.
 
-#### `Init(data?: object)`
+#### `IframeInstance(data?: object)`
 
-Create a new `Init` entity instance.
-
-**Parameters:**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `data` | `object` | Initial entity data. |
-
-**Returns:** `InitEntity` instance.
-
-#### `ListApiKeyScopesEntry(data?: object)`
-
-Create a new `ListApiKeyScopesEntry` entity instance.
+Create a new `IframeInstance` entity instance.
 
 **Parameters:**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
-**Returns:** `ListApiKeyScopesEntryEntity` instance.
+**Returns:** `IframeInstanceEntity` instance.
 
-#### `PaymentIframe(data?: object)`
+#### `N3D(data?: object)`
 
-Create a new `PaymentIframe` entity instance.
-
-**Parameters:**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `data` | `object` | Initial entity data. |
-
-**Returns:** `PaymentIframeEntity` instance.
-
-#### `ThreeDSecureAuth(data?: object)`
-
-Create a new `ThreeDSecureAuth` entity instance.
+Create a new `N3D` entity instance.
 
 **Parameters:**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
-**Returns:** `ThreeDSecureAuthEntity` instance.
+**Returns:** `N3DEntity` instance.
+
+#### `Record(data?: object)`
+
+Create a new `Record` entity instance.
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
+
+**Returns:** `RecordEntity` instance.
+
+#### `Subscription(data?: object)`
+
+Create a new `Subscription` entity instance.
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
+
+**Returns:** `SubscriptionEntity` instance.
+
+#### `ThreeDSecureBrowserAuthenticate(data?: object)`
+
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance.
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
+
+**Returns:** `ThreeDSecureBrowserAuthenticateEntity` instance.
 
 #### `ThreeDSecureBrowserInit(data?: object)`
 
@@ -249,21 +253,9 @@ Create a new `ThreeDSecureBrowserInit` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `ThreeDSecureBrowserInitEntity` instance.
-
-#### `ThreeDSecureStatus(data?: object)`
-
-Create a new `ThreeDSecureStatus` entity instance.
-
-**Parameters:**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `data` | `object` | Initial entity data. |
-
-**Returns:** `ThreeDSecureStatusEntity` instance.
 
 #### `TransactionDetail(data?: object)`
 
@@ -273,9 +265,21 @@ Create a new `TransactionDetail` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `TransactionDetailEntity` instance.
+
+#### `TransactionMeta(data?: object)`
+
+Create a new `TransactionMeta` entity instance.
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
+
+**Returns:** `TransactionMetaEntity` instance.
 
 #### `Webhook(data?: object)`
 
@@ -285,7 +289,7 @@ Create a new `Webhook` entity instance.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `data` | `object` | Initial entity data. |
+| `data` | `object` | Entity option `active`; any other member starts the entity's match, such as a parent path parameter. |
 
 **Returns:** `WebhookEntity` instance.
 
@@ -318,7 +322,7 @@ Make a direct HTTP request to any API endpoint.
 | `fetchargs.ctrl` | `object` | Control options (e.g. `{ explain: true }`). |
 | `fetchargs.ctrl.signal` | `AbortSignal` | Aborts the request in flight: `ok` is then `false` and `err.code` is `request_aborted`. |
 
-**Returns:** `Promise<{ ok, status, headers, data }>`. On a failure
+**Returns:** `Promise<{ ok, status, headers, data, text }>`. On a failure
 `ok` is `false` and `err` holds the error.
 
 #### `prepare(fetchargs?: object)`
@@ -346,79 +350,17 @@ as `callopts.signal`, and ends when it aborts.
 
 ---
 
-## AccountUpdaterEntity
+## AccountEntity
 
-```ts
-const account_updater = client.AccountUpdater()
-```
-
-### Operations
-
-#### `remove(match: object, ctrl?: object)`
-
-Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
-
-```ts
-const result = await client.AccountUpdater().remove({ account_id: 'account_id', subscription_id: 'subscription_id' })
-```
-
-### Common Methods
-
-#### `data(data?: object)`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `match(match?: object)`
-
-Get or set the entity match criteria. Works the same as `data()`.
-
-#### `make()`
-
-Create a new `AccountUpdaterEntity` instance with the same client and
-options.
-
-#### `client()`
-
-Return the parent `BluefinPayconexSDK` instance.
-
-#### `entopts()`
-
-Return a copy of the entity options.
-
-
----
-
-## AccountUpdaterScheduleEntity
-
-```ts
-const account_updater_schedule = client.AccountUpdaterSchedule()
+```js
+const account = client.Account()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `Array` | Yes |  |
-
-### Operations
-
-#### `create(data: object, ctrl?: object)`
-
-Create a new entity with the given data. Resolves to the created entity.
-
-```ts
-const result = await client.AccountUpdaterSchedule().create({
-  account_id: 'example_account_id',
-  periodId: 'example_periodId',
-  tokens: [],
-})
-```
+| `id` | `string` | No |  |
 
 ### Common Methods
 
@@ -434,7 +376,7 @@ Get or set the entity match criteria. Works the same as `data()`.
 
 #### `make()`
 
-Create a new `AccountUpdaterScheduleEntity` instance with the same client and
+Create a new `AccountEntity` instance with the same client and
 options.
 
 #### `client()`
@@ -450,7 +392,7 @@ Return a copy of the entity options.
 
 ## AccountUpdaterScheduleWithResultEntity
 
-```ts
+```js
 const account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult()
 ```
 
@@ -458,63 +400,22 @@ const account_updater_schedule_with_result = client.AccountUpdaterScheduleWithRe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `Array` | Yes |  |
 | `createdAt` | `string` | Yes | When this record was created |
-| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `boolean` | Yes | Whether this record is enabled or not |
 | `expiry` | `string` | No | The card expiration of the record |
 | `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `Object` | No |  |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `Array` | Yes |  |
 | `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(data: object, ctrl?: object)`
-
-Create a new entity with the given data. Resolves to the created entity.
-
-```ts
-const result = await client.AccountUpdaterScheduleWithResult().create({
-  account_id: 'example_account_id',
-  cards: [],
-  createdAt: 'example_createdAt',
-  id: 'example_id',
-  periodId: 'example_periodId',
-  token: 'example_token',
-  tokens: [],
-  type: 'example_type',
-  updatedAt: 'example_updatedAt',
-})
-```
 
 #### `list(match: object, ctrl?: object)`
 
 List entities matching the given criteria. Resolves to an array of entities, one per record.
 
-```ts
+```js
 const results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" })
 ```
 
@@ -548,7 +449,7 @@ Return a copy of the entity options.
 
 ## AccountUpdaterSubscriptionWithResultEntity
 
-```ts
+```js
 const account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWithResult()
 ```
 
@@ -557,8 +458,6 @@ const account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `Array` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `Array` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `Array` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `boolean` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -575,30 +474,10 @@ const account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 
 Create a new entity with the given data. Resolves to the created entity.
 
-```ts
+```js
 const result = await client.AccountUpdaterSubscriptionWithResult().create({
   account_id: 'example_account_id',
   subscription_id: 'example_subscription_id',
-})
-```
-
-#### `load(match: object, ctrl?: object)`
-
-Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
-
-```ts
-const result = await client.AccountUpdaterSubscriptionWithResult().load({ account_id: 'account_id', subscription_id: 'subscription_id' })
-```
-
-#### `update(data: object, ctrl?: object)`
-
-Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
-
-```ts
-const result = await client.AccountUpdaterSubscriptionWithResult().update({
-  account_id: 'account_id',
-  subscription_id: 'subscription_id',
-  // Fields to update
 })
 ```
 
@@ -632,7 +511,7 @@ Return a copy of the entity options.
 
 ## AccountUpdaterUpdateEntity
 
-```ts
+```js
 const account_updater_update = client.AccountUpdaterUpdate()
 ```
 
@@ -654,12 +533,12 @@ const account_updater_update = client.AccountUpdaterUpdate()
 
 ### Operations
 
-#### `load(match: object, ctrl?: object)`
+#### `list(match: object, ctrl?: object)`
 
-Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
+List entities matching the given criteria. Resolves to an array of entities, one per record.
 
-```ts
-const result = await client.AccountUpdaterUpdate().load({ id: 'account_updater_update_id', account_id: 'account_id' })
+```js
+const results = await client.AccountUpdaterUpdate().list({ account_id: "example", update_id: "example" })
 ```
 
 ### Common Methods
@@ -692,7 +571,7 @@ Return a copy of the entity options.
 
 ## ApiKeyEntity
 
-```ts
+```js
 const api_key = client.ApiKey()
 ```
 
@@ -726,21 +605,11 @@ const api_key = client.ApiKey()
 
 ### Operations
 
-#### `create(data: object, ctrl?: object)`
-
-Create a new entity with the given data. Resolves to the created entity.
-
-```ts
-const result = await client.ApiKey().create({
-  account_id: 'example_account_id',
-})
-```
-
 #### `list(match: object, ctrl?: object)`
 
 List entities matching the given criteria. Resolves to an array of entities, one per record.
 
-```ts
+```js
 const results = await client.ApiKey().list({ account_id: "example" })
 ```
 
@@ -748,28 +617,40 @@ const results = await client.ApiKey().list({ account_id: "example" })
 
 Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
-```ts
+```js
 const result = await client.ApiKey().load({ id: 'api_key_id', account_id: 'account_id' })
 ```
 
-#### `remove(match: object, ctrl?: object)`
+#### `create(data: object, ctrl?: object)`
 
-Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+Create a new entity with the given data. Resolves to the created entity.
 
-```ts
-const result = await client.ApiKey().remove({ id: 'api_key_id', account_id: 'account_id' })
+```js
+const result = await client.ApiKey().create({
+  account_id: 'example_account_id',
+  label: 'example_label',
+  scopes: [],
+})
 ```
 
 #### `update(data: object, ctrl?: object)`
 
 Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
-```ts
+```js
 const result = await client.ApiKey().update({
   id: 'api_key_id',
   account_id: 'account_id',
   // Fields to update
 })
+```
+
+#### `remove(match: object, ctrl?: object)`
+
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+
+```js
+const result = await client.ApiKey().remove({ id: 'api_key_id', account_id: 'account_id' })
 ```
 
 ### Common Methods
@@ -800,9 +681,63 @@ Return a copy of the entity options.
 
 ---
 
+## ApiKeyScopeEntity
+
+```js
+const api_key_scope = client.ApiKeyScope()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `boolean` | No | Indicates if the scope is enabled. |
+| `level` | `number` | No | The scopes level. |
+| `scope` | `string` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list(match: object, ctrl?: object)`
+
+List entities matching the given criteria. Resolves to an array of entities, one per record.
+
+```js
+const results = await client.ApiKeyScope().list()
+```
+
+### Common Methods
+
+#### `data(data?: object)`
+
+Get or set the entity data. When called with data, sets the entity's
+internal data and returns the current data. When called without
+arguments, returns a copy of the current data.
+
+#### `match(match?: object)`
+
+Get or set the entity match criteria. Works the same as `data()`.
+
+#### `make()`
+
+Create a new `ApiKeyScopeEntity` instance with the same client and
+options.
+
+#### `client()`
+
+Return the parent `BluefinPayconexSDK` instance.
+
+#### `entopts()`
+
+Return a copy of the entity options.
+
+
+---
+
 ## ApplePayMerchantDetailEntity
 
-```ts
+```js
 const apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 ```
 
@@ -817,7 +752,7 @@ const apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -826,25 +761,23 @@ const apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 ### Operations
 
+#### `load(match: object, ctrl?: object)`
+
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
+
+```js
+const result = await client.ApplePayMerchantDetail().load({ account_id: 1 })
+```
+
 #### `create(data: object, ctrl?: object)`
 
 Create a new entity with the given data. Resolves to the created entity.
 
-```ts
+```js
 const result = await client.ApplePayMerchantDetail().create({
   account_id: 1,
   domains: [],
-  merchantUrl: 'example_merchantUrl',
-  payconexAccountId: 'example_payconexAccountId',
 })
-```
-
-#### `list(match: object, ctrl?: object)`
-
-List entities matching the given criteria. Resolves to an array of entities, one per record.
-
-```ts
-const results = await client.ApplePayMerchantDetail().list({ account_id: 1 })
 ```
 
 ### Common Methods
@@ -877,7 +810,7 @@ Return a copy of the entity options.
 
 ## ApplePaySessionEntity
 
-```ts
+```js
 const apple_pay_session = client.ApplePaySession()
 ```
 
@@ -904,7 +837,7 @@ const apple_pay_session = client.ApplePaySession()
 
 Create a new entity with the given data. Resolves to the created entity.
 
-```ts
+```js
 const result = await client.ApplePaySession().create({
   account_id: 1,
   referrer: 'example_referrer',
@@ -941,7 +874,7 @@ Return a copy of the entity options.
 
 ## DynamicDescriptorEntity
 
-```ts
+```js
 const dynamic_descriptor = client.DynamicDescriptor()
 ```
 
@@ -967,21 +900,11 @@ const dynamic_descriptor = client.DynamicDescriptor()
 
 ### Operations
 
-#### `create(data: object, ctrl?: object)`
-
-Create a new entity with the given data. Resolves to the created entity.
-
-```ts
-const result = await client.DynamicDescriptor().create({
-  account_id: 'example_account_id',
-})
-```
-
 #### `list(match: object, ctrl?: object)`
 
 List entities matching the given criteria. Resolves to an array of entities, one per record.
 
-```ts
+```js
 const results = await client.DynamicDescriptor().list({ account_id: "example" })
 ```
 
@@ -989,28 +912,42 @@ const results = await client.DynamicDescriptor().list({ account_id: "example" })
 
 Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
-```ts
+```js
 const result = await client.DynamicDescriptor().load({ id: 'dynamic_descriptor_id', account_id: 'account_id' })
 ```
 
-#### `remove(match: object, ctrl?: object)`
+#### `create(data: object, ctrl?: object)`
 
-Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+Create a new entity with the given data. Resolves to the created entity.
 
-```ts
-const result = await client.DynamicDescriptor().remove({ id: 'dynamic_descriptor_id', account_id: 'account_id' })
+```js
+const result = await client.DynamicDescriptor().create({
+  account_id: 'example_account_id',
+  city: 'example_city',
+  descriptor: 'example_descriptor',
+  name: 'example_name',
+  state: 'example_state',
+})
 ```
 
 #### `update(data: object, ctrl?: object)`
 
 Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
-```ts
+```js
 const result = await client.DynamicDescriptor().update({
   id: 'dynamic_descriptor_id',
   account_id: 'account_id',
   // Fields to update
 })
+```
+
+#### `remove(match: object, ctrl?: object)`
+
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+
+```js
+const result = await client.DynamicDescriptor().remove({ id: 'dynamic_descriptor_id', account_id: 'account_id' })
 ```
 
 ### Common Methods
@@ -1041,121 +978,9 @@ Return a copy of the entity options.
 
 ---
 
-## IFrameCreateInstanceEntity
-
-```ts
-const i_frame_create_instance = client.IFrameCreateInstance()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `string` | No | The amount that the payment iFrame is for |
-| `currency` | `string` | No |  |
-| `customer` | `Object` | No |  |
-| `initializeTransaction` | `boolean` | No | Make a tranaction init in the background |
-| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `string` | No |  |
-| `reference` | `string` | No | Merchant reference. |
-| `timeout` | `number` | No | timeout in seconds |
-| `tokens` | `Array` | No |  |
-
-### Operations
-
-#### `create(data: object, ctrl?: object)`
-
-Create a new entity with the given data. Resolves to the created entity.
-
-```ts
-const result = await client.IFrameCreateInstance().create({
-  account_id: 'example_account_id',
-  payment_iframe_id: 'example_payment_iframe_id',
-  label: 'example_label',
-})
-```
-
-### Common Methods
-
-#### `data(data?: object)`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `match(match?: object)`
-
-Get or set the entity match criteria. Works the same as `data()`.
-
-#### `make()`
-
-Create a new `IFrameCreateInstanceEntity` instance with the same client and
-options.
-
-#### `client()`
-
-Return the parent `BluefinPayconexSDK` instance.
-
-#### `entopts()`
-
-Return a copy of the entity options.
-
-
----
-
-## IFrameInstanceEntity
-
-```ts
-const i_frame_instance = client.IFrameInstance()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | No |  |
-
-### Operations
-
-#### `load(match: object, ctrl?: object)`
-
-Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
-
-```ts
-const result = await client.IFrameInstance().load({ id: 'i_frame_instance_id', account_id: 'account_id', payment_iframe_id: 'payment_iframe_id' })
-```
-
-### Common Methods
-
-#### `data(data?: object)`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `match(match?: object)`
-
-Get or set the entity match criteria. Works the same as `data()`.
-
-#### `make()`
-
-Create a new `IFrameInstanceEntity` instance with the same client and
-options.
-
-#### `client()`
-
-Return the parent `BluefinPayconexSDK` instance.
-
-#### `entopts()`
-
-Return a copy of the entity options.
-
-
----
-
 ## IframeEntity
 
-```ts
+```js
 const iframe = client.Iframe()
 ```
 
@@ -1176,26 +1001,42 @@ const iframe = client.Iframe()
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
+
+#### `list(match: object, ctrl?: object)`
+
+List entities matching the given criteria. Resolves to an array of entities, one per record.
+
+```js
+const results = await client.Iframe().list({ account_id: "example" })
+```
+
+#### `load(match: object, ctrl?: object)`
+
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
+
+```js
+const result = await client.Iframe().load({ account_id: 'account_id', iframe_id: 'iframe_id' })
+```
 
 #### `create(data: object, ctrl?: object)`
 
 Create a new entity with the given data. Resolves to the created entity.
 
-```ts
+```js
 const result = await client.Iframe().create({
   account_id: 'example_account_id',
   allowedParentDomains: [],
@@ -1204,32 +1045,24 @@ const result = await client.Iframe().create({
 })
 ```
 
-#### `list(match: object, ctrl?: object)`
-
-List entities matching the given criteria. Resolves to an array of entities, one per record.
-
-```ts
-const results = await client.Iframe().list({ account_id: "example" })
-```
-
-#### `load(match: object, ctrl?: object)`
-
-Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
-
-```ts
-const result = await client.Iframe().load({ account_id: 'account_id', iframe_id: 'iframe_id' })
-```
-
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
+Update an existing entity. Resolves to the updated entity.
 
-```ts
+```js
 const result = await client.Iframe().update({
   account_id: 'account_id',
   iframe_id: 'iframe_id',
   // Fields to update
 })
+```
+
+#### `remove(match: object, ctrl?: object)`
+
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+
+```js
+const result = await client.Iframe().remove({ account_id: 'account_id', iframe_id: 'iframe_id' })
 ```
 
 ### Common Methods
@@ -1260,34 +1093,46 @@ Return a copy of the entity options.
 
 ---
 
-## InitEntity
+## IframeInstanceEntity
 
-```ts
-const init = client.Init()
+```js
+const iframe_instance = client.IframeInstance()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
+| `currency` | `string` | No |  |
 | `customer` | `Object` | No |  |
-| `description` | `string` | No |  |
-| `items` | `Array` | No |  |
-| `level2` | `Object` | No |  |
-| `level3` | `Object` | No |  |
-| `shippingAddress` | `Object` | Yes |  |
-| `trace` | `Object` | No |  |
+| `id` | `string` | No |  |
+| `initializeTransaction` | `boolean` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `number` | No | timeout in seconds |
+| `tokens` | `Array` | No |  |
 
 ### Operations
+
+#### `load(match: object, ctrl?: object)`
+
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
+
+```js
+const result = await client.IframeInstance().load({ id: 'iframe_instance_id', account_id: 'account_id', payment_iframe_id: 'payment_iframe_id' })
+```
 
 #### `create(data: object, ctrl?: object)`
 
 Create a new entity with the given data. Resolves to the created entity.
 
-```ts
-const result = await client.Init().create({
+```js
+const result = await client.IframeInstance().create({
   account_id: 'example_account_id',
-  shippingAddress: {},
+  payment_iframe_id: 'example_payment_iframe_id',
+  label: 'example_label',
 })
 ```
 
@@ -1305,7 +1150,7 @@ Get or set the entity match criteria. Works the same as `data()`.
 
 #### `make()`
 
-Create a new `InitEntity` instance with the same client and
+Create a new `IframeInstanceEntity` instance with the same client and
 options.
 
 #### `client()`
@@ -1319,30 +1164,10 @@ Return a copy of the entity options.
 
 ---
 
-## ListApiKeyScopesEntryEntity
+## N3DEntity
 
-```ts
-const list_api_key_scopes_entry = client.ListApiKeyScopesEntry()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `string` | No | Scoped category |
-| `description` | `string` | No | A short description for the scope |
-| `enabled` | `boolean` | No | Indicates if the scope is enabled. |
-| `level` | `number` | No | The scopes level. |
-| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list(match: object, ctrl?: object)`
-
-List entities matching the given criteria. Resolves to an array of entities, one per record.
-
-```ts
-const results = await client.ListApiKeyScopesEntry().list()
+```js
+const n3_d = client.N3D()
 ```
 
 ### Common Methods
@@ -1359,7 +1184,7 @@ Get or set the entity match criteria. Works the same as `data()`.
 
 #### `make()`
 
-Create a new `ListApiKeyScopesEntryEntity` instance with the same client and
+Create a new `N3DEntity` instance with the same client and
 options.
 
 #### `client()`
@@ -1373,10 +1198,10 @@ Return a copy of the entity options.
 
 ---
 
-## PaymentIframeEntity
+## RecordEntity
 
-```ts
-const payment_iframe = client.PaymentIframe()
+```js
+const record = client.Record()
 ```
 
 ### Fields
@@ -1391,8 +1216,8 @@ const payment_iframe = client.PaymentIframe()
 
 Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
 
-```ts
-const result = await client.PaymentIframe().remove({ id: 'payment_iframe_id', account_id: 'account_id' })
+```js
+const result = await client.Record().remove({ id: 'record_id', account_id: 'account_id', subscription_id: 'subscription_id' })
 ```
 
 ### Common Methods
@@ -1409,7 +1234,7 @@ Get or set the entity match criteria. Works the same as `data()`.
 
 #### `make()`
 
-Create a new `PaymentIframeEntity` instance with the same client and
+Create a new `RecordEntity` instance with the same client and
 options.
 
 #### `client()`
@@ -1423,23 +1248,101 @@ Return a copy of the entity options.
 
 ---
 
-## ThreeDSecureAuthEntity
+## SubscriptionEntity
 
-```ts
-const three_d_secure_auth = client.ThreeDSecureAuth()
+```js
+const subscription = client.Subscription()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `Object` | Yes |  |
-| `card` | `Object` | Yes |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `boolean` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
+| `records` | `Array` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
+
+### Operations
+
+#### `load(match: object, ctrl?: object)`
+
+Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
+
+```js
+const result = await client.Subscription().load({ id: 'subscription_id', account_id: 'account_id' })
+```
+
+#### `update(data: object, ctrl?: object)`
+
+Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
+
+```js
+const result = await client.Subscription().update({
+  id: 'subscription_id',
+  account_id: 'account_id',
+  // Fields to update
+})
+```
+
+#### `remove(match: object, ctrl?: object)`
+
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+
+```js
+const result = await client.Subscription().remove({ id: 'subscription_id', account_id: 'account_id' })
+```
+
+### Common Methods
+
+#### `data(data?: object)`
+
+Get or set the entity data. When called with data, sets the entity's
+internal data and returns the current data. When called without
+arguments, returns a copy of the current data.
+
+#### `match(match?: object)`
+
+Get or set the entity match criteria. Works the same as `data()`.
+
+#### `make()`
+
+Create a new `SubscriptionEntity` instance with the same client and
+options.
+
+#### `client()`
+
+Return the parent `BluefinPayconexSDK` instance.
+
+#### `entopts()`
+
+Return a copy of the entity options.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticateEntity
+
+```js
+const three_d_secure_browser_authenticate = client.ThreeDSecureBrowserAuthenticate()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `Object` | No |  |
+| `card` | `Object` | No |  |
 | `challenge` | `Object` | No |  |
-| `customer` | `Object` | No |  |
-| `purchase` | `Object` | Yes |  |
+| `customer` | `Object\|null` | No |  |
+| `purchase` | `Object` | No |  |
 | `serverTransactionID` | `string` | No | server transaction id |
-| `shipping` | `Object` | Yes |  |
+| `shipping` | `Object` | No |  |
 | `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `threeDSecureId` | `string` | No | 3DSecure transaction id |
@@ -1451,14 +1354,10 @@ const three_d_secure_auth = client.ThreeDSecureAuth()
 
 Create a new entity with the given data. Resolves to the created entity.
 
-```ts
-const result = await client.ThreeDSecureAuth().create({
+```js
+const result = await client.ThreeDSecureBrowserAuthenticate().create({
   account_id: 'example_account_id',
   resource_id: 'example_resource_id',
-  browser: {},
-  card: {},
-  purchase: {},
-  shipping: {},
 })
 ```
 
@@ -1476,7 +1375,7 @@ Get or set the entity match criteria. Works the same as `data()`.
 
 #### `make()`
 
-Create a new `ThreeDSecureAuthEntity` instance with the same client and
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance with the same client and
 options.
 
 #### `client()`
@@ -1492,7 +1391,7 @@ Return a copy of the entity options.
 
 ## ThreeDSecureBrowserInitEntity
 
-```ts
+```js
 const three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 ```
 
@@ -1500,8 +1399,8 @@ const three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No | acs result checker url |
-| `acsUrl` | `string` | No | acs url |
+| `acsResultUrl` | `string\|null` | No | acs result checker url |
+| `acsUrl` | `string\|null` | No | acs url |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
@@ -1517,7 +1416,7 @@ const three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 Create a new entity with the given data. Resolves to the created entity.
 
-```ts
+```js
 const result = await client.ThreeDSecureBrowserInit().create({
   account_id: 'example_account_id',
   expiry: 'example_expiry',
@@ -1553,64 +1452,9 @@ Return a copy of the entity options.
 
 ---
 
-## ThreeDSecureStatusEntity
-
-```ts
-const three_d_secure_status = client.ThreeDSecureStatus()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `Object` | No |  |
-| `info` | `Object` | No |  |
-| `serverTransactionID` | `string` | No | server transaction id |
-| `status` | `string` | No | 3DS Internal status |
-| `threeDSecure` | `Object` | No |  |
-| `threeDSecureId` | `string` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `load(match: object, ctrl?: object)`
-
-Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
-
-```ts
-const result = await client.ThreeDSecureStatus().load({ account_id: 'account_id', resource_id: 'resource_id' })
-```
-
-### Common Methods
-
-#### `data(data?: object)`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `match(match?: object)`
-
-Get or set the entity match criteria. Works the same as `data()`.
-
-#### `make()`
-
-Create a new `ThreeDSecureStatusEntity` instance with the same client and
-options.
-
-#### `client()`
-
-Return the parent `BluefinPayconexSDK` instance.
-
-#### `entopts()`
-
-Return a copy of the entity options.
-
-
----
-
 ## TransactionDetailEntity
 
-```ts
+```js
 const transaction_detail = client.TransactionDetail()
 ```
 
@@ -1618,8 +1462,8 @@ const transaction_detail = client.TransactionDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `Object` | Yes |  |
-| `auth` | `Object` | Yes |  |
+| `amounts` | `Object` | No |  |
+| `auth` | `Object` | No |  |
 | `card` | `Object` | No | Details about the card used for the transaction |
 | `customer` | `Object` | No |  |
 | `description` | `string` | No |  |
@@ -1628,29 +1472,10 @@ const transaction_detail = client.TransactionDetail()
 | `level2` | `Object` | No |  |
 | `level3` | `Object` | No |  |
 | `overrides` | `Object` | No |  |
-| `shippingAddress` | `Object` | Yes |  |
-| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `Object` | No |  |
+| `status` | `string` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `Object` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1658,15 +1483,15 @@ const transaction_detail = client.TransactionDetail()
 
 Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
-```ts
+```js
 const result = await client.TransactionDetail().load({ account_id: 'account_id', transaction_id: 'transaction_id' })
 ```
 
 #### `update(data: object, ctrl?: object)`
 
-Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
+Update an existing entity. Resolves to the updated entity.
 
-```ts
+```js
 const result = await client.TransactionDetail().update({
   account_id: 'account_id',
   transaction_id: 'transaction_id',
@@ -1702,9 +1527,67 @@ Return a copy of the entity options.
 
 ---
 
+## TransactionMetaEntity
+
+```js
+const transaction_meta = client.TransactionMeta()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `Object` | No |  |
+| `description` | `string` | No |  |
+| `items` | `Array` | No |  |
+| `level2` | `Object` | No |  |
+| `level3` | `Object` | No |  |
+| `shippingAddress` | `Object` | No |  |
+| `trace` | `Object` | No |  |
+
+### Operations
+
+#### `create(data: object, ctrl?: object)`
+
+Create a new entity with the given data. Resolves to the created entity.
+
+```js
+const result = await client.TransactionMeta().create({
+  account_id: 'example_account_id',
+})
+```
+
+### Common Methods
+
+#### `data(data?: object)`
+
+Get or set the entity data. When called with data, sets the entity's
+internal data and returns the current data. When called without
+arguments, returns a copy of the current data.
+
+#### `match(match?: object)`
+
+Get or set the entity match criteria. Works the same as `data()`.
+
+#### `make()`
+
+Create a new `TransactionMetaEntity` instance with the same client and
+options.
+
+#### `client()`
+
+Return the parent `BluefinPayconexSDK` instance.
+
+#### `entopts()`
+
+Return a copy of the entity options.
+
+
+---
+
 ## WebhookEntity
 
-```ts
+```js
 const webhook = client.Webhook()
 ```
 
@@ -1718,23 +1601,11 @@ const webhook = client.Webhook()
 
 ### Operations
 
-#### `create(data: object, ctrl?: object)`
-
-Create a new entity with the given data. Resolves to the created entity.
-
-```ts
-const result = await client.Webhook().create({
-  account_id: 'example_account_id',
-  event: 'example_event',
-  url: 'example_url',
-})
-```
-
 #### `list(match: object, ctrl?: object)`
 
 List entities matching the given criteria. Resolves to an array of entities, one per record.
 
-```ts
+```js
 const results = await client.Webhook().list({ account_id: "example" })
 ```
 
@@ -1742,28 +1613,40 @@ const results = await client.Webhook().list({ account_id: "example" })
 
 Load a single entity matching the given criteria. Resolves to the entity, whose record `data()` reads.
 
-```ts
+```js
 const result = await client.Webhook().load({ id: 'webhook_id', account_id: 'account_id' })
 ```
 
-#### `remove(match: object, ctrl?: object)`
+#### `create(data: object, ctrl?: object)`
 
-Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+Create a new entity with the given data. Resolves to the created entity.
 
-```ts
-const result = await client.Webhook().remove({ id: 'webhook_id', account_id: 'account_id' })
+```js
+const result = await client.Webhook().create({
+  account_id: 'example_account_id',
+  event: 'example_event',
+  url: 'example_url',
+})
 ```
 
 #### `update(data: object, ctrl?: object)`
 
 Update an existing entity. The data must include the entity `id`. Resolves to the updated entity.
 
-```ts
+```js
 const result = await client.Webhook().update({
   id: 'webhook_id',
   account_id: 'account_id',
   // Fields to update
 })
+```
+
+#### `remove(match: object, ctrl?: object)`
+
+Remove the entity matching the given criteria. Resolves to the entity, marked as deleted.
+
+```js
+const result = await client.Webhook().remove({ id: 'webhook_id', account_id: 'account_id' })
 ```
 
 ### Common Methods
@@ -1794,6 +1677,52 @@ Return a copy of the entity options.
 
 ---
 
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
+
+
+---
+
 ## Features
 
 | Feature | Version | Description |
@@ -1814,7 +1743,7 @@ Return a copy of the entity options.
 
 Features are activated via the `feature` option:
 
-```ts
+```js
 const client = new BluefinPayconexSDK({
   feature: {
     audit: { active: true },
@@ -1837,10 +1766,10 @@ const client = new BluefinPayconexSDK({
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1851,10 +1780,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1931,6 +1860,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1990,7 +1920,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -2024,6 +1954,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -2052,6 +1983,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -2083,11 +2015,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -2195,10 +2127,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

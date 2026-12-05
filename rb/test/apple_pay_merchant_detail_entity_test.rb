@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class ApplePayMerchantDetailEntityTest < Minitest::Test
+class BluefinPayconex::ApplePayMerchantDetailEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -25,22 +25,60 @@ class ApplePayMerchantDetailEntityTest < Minitest::Test
     end
     client = BluefinPayconexSDK.test(nil, { "feature" => { "validate" => { "active" => true } } })
     err = assert_raises(StandardError) do
-      client.ApplePayMerchantDetail(nil).list({ "account_id" => "x" }, nil)
+      client.ApplePayMerchantDetail(nil).load({ "account_id" => "x" }, nil)
     end
     assert_equal "validate_failed", err.code
+  end
+
+  def test_create_route
+    client = BluefinPayconexSDK.test(nil, nil)
+    dflt = BluefinPayconexSDK.test(nil, { "params" => { "account_id" => 101 } })
+    [[client.ApplePayMerchantDetail({ "account_id" => 101 }), {}], [client.ApplePayMerchantDetail(nil), { "account_id" => 101 }],
+     [dflt.ApplePayMerchantDetail(nil), {}]].each do |ent, data|
+      assert_same ent, ent.create(data, nil)
+    end
+  end
+
+  def test_direct_route
+    given = { "account_id" => 101 }
+    fetchdef = BluefinPayconexSDK.test(nil, { "params" => given })
+      .prepare({ "path" => "/api/v4/accounts/{accountId}/applePay/enrollment", "method" => "GET" })
+    given.each_value { |val| assert_includes fetchdef["url"], val.to_s }
   end
 
   def test_basic_flow
     setup = apple_pay_merchant_detail_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
     _live = setup[:live] || false
-    ["create", "list"].each do |_op|
+    ["create", "load"].each do |_op|
       _should_skip, _reason = Runner.is_control_skipped("entityOp", "apple_pay_merchant_detail." + _op, _live ? "live" : "unit")
       if _should_skip
         skip(_reason || "skipped via sdk-test-control.json")
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"apple_pay_merchant_detail.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment\"}"
+    client = setup[:client]
+
+    # Bootstrap entity data from existing test data.
+    apple_pay_merchant_detail_ref01_data_raw = Vs.items(Helpers.to_map(
+      Vs.getpath(setup[:data], "existing.apple_pay_merchant_detail")))
+    apple_pay_merchant_detail_ref01_data = nil
+    if apple_pay_merchant_detail_ref01_data_raw.length > 0
+      apple_pay_merchant_detail_ref01_data = Helpers.to_map(apple_pay_merchant_detail_ref01_data_raw[0][1])
+    end
+
+    Runner.live_pace if setup[:live]
+    # LOAD
+    apple_pay_merchant_detail_ref01_ent = client.ApplePayMerchantDetail(nil)
+    apple_pay_merchant_detail_ref01_match_dt0 = {}
+    apple_pay_merchant_detail_ref01_data_dt0_loaded = apple_pay_merchant_detail_ref01_ent.load(apple_pay_merchant_detail_ref01_match_dt0, nil)
+    assert !apple_pay_merchant_detail_ref01_data_dt0_loaded.nil?
+
+      return
+    end
+
     if setup[:live]
       ["account01"].each do |_live_key|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
@@ -50,6 +88,7 @@ class ApplePayMerchantDetailEntityTest < Minitest::Test
     end
     client = setup[:client]
 
+    Runner.live_pace if setup[:live]
     # CREATE
     apple_pay_merchant_detail_ref01_ent = client.ApplePayMerchantDetail(nil)
     apple_pay_merchant_detail_ref01_data = Helpers.to_map(Vs.getprop(
@@ -60,13 +99,11 @@ class ApplePayMerchantDetailEntityTest < Minitest::Test
     apple_pay_merchant_detail_ref01_data = Helpers.to_map(apple_pay_merchant_detail_ref01_data_result.respond_to?(:data_get) ? apple_pay_merchant_detail_ref01_data_result.data_get : apple_pay_merchant_detail_ref01_data_result)
     assert !apple_pay_merchant_detail_ref01_data.nil?
 
-    # LIST
-    apple_pay_merchant_detail_ref01_match = {
-      "account_id" => setup[:idmap]["account01"],
-    }
-
-    apple_pay_merchant_detail_ref01_list_result = apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match, nil)
-    assert apple_pay_merchant_detail_ref01_list_result.is_a?(Array)
+    Runner.live_pace if setup[:live]
+    # LOAD
+    apple_pay_merchant_detail_ref01_match_dt0 = {}
+    apple_pay_merchant_detail_ref01_data_dt0_loaded = apple_pay_merchant_detail_ref01_ent.load(apple_pay_merchant_detail_ref01_match_dt0, nil)
+    assert !apple_pay_merchant_detail_ref01_data_dt0_loaded.nil?
 
   end
 end
@@ -85,7 +122,7 @@ def apple_pay_merchant_detail_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01"],
+    ["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01", "account02", "account03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -104,6 +141,7 @@ def apple_pay_merchant_detail_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -119,6 +157,7 @@ def apple_pay_merchant_detail_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

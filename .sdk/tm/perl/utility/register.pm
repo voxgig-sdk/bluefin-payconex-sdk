@@ -41,12 +41,17 @@ require(Cwd::abs_path("$__dir/result_body.pm"));
 require(Cwd::abs_path("$__dir/result_headers.pm"));
 require(Cwd::abs_path("$__dir/transform_request.pm"));
 require(Cwd::abs_path("$__dir/transform_response.pm"));
+require(Cwd::abs_path("$__dir/codec/index.pm"));
 
 $BluefinPayconexUtility::REGISTRAR = sub {
   my ($u) = @_;
   for my $k (keys %BluefinPayconexUtilities::REGISTRY) {
     $u->{$k} = $BluefinPayconexUtilities::REGISTRY{$k};
   }
+  # The body codecs this SDK was generated with; see codec/index.pm.
+  $u->{codec} = { %BluefinPayconexUtilities::CODEC };
+  $u->{multipart_boundary} = $BluefinPayconexUtilities::CODEC{multipart_boundary}
+    if exists $BluefinPayconexUtilities::CODEC{multipart_boundary};
   # The vendored struct utility, reachable as $utility->{struct}{<fn>}.
   $u->{struct} = BluefinPayconexHelpers::struct_facade();
 };

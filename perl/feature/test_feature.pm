@@ -12,6 +12,7 @@ BEGIN { $__dir = File::Basename::dirname(Cwd::abs_path(__FILE__)) }
 require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
 require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 require(Cwd::abs_path("$__dir/base_feature.pm"));
+require(Cwd::abs_path("$__dir/../utility/param.pm"));
 
 package BluefinPayconexTestFeature;
 
@@ -24,6 +25,14 @@ sub item_envelope_key {
   my $merge = $spec->[2]{'`$MERGE`'};
   return undef unless defined $merge && !ref($merge) && $merge =~ /^`\.([^.`\$]+)`$/;
   return $1;
+}
+
+# The entity's declared identity field (`entity.id.field`), where it names
+# one other than the `id` every record already carries.
+sub declared_id_field {
+  my ($config, $entity_name) = @_;
+  my $field = BluefinPayconexHelpers::gpath($config, ['entity', "$entity_name", 'id', 'field']);
+  return (defined $field && !ref($field) && '' ne $field && 'id' ne $field) ? $field : undef;
 }
 
 our @ISA = ('BluefinPayconexBaseFeature');
@@ -56,6 +65,8 @@ sub init {
     if (Voxgig::Struct::islist($path) && 2 == @$path
       && Voxgig::Struct::ismap($val) && defined $key) {
       $val->{id} = $key;
+      my $id_field = declared_id_field($ctx->{config}, $path->[0]);
+      $val->{$id_field} = $key if defined $id_field;
     }
     return $val;
   });
@@ -94,7 +105,8 @@ sub init {
       'status' => $status,
       'statusText' => 'OK',
       'json' => sub { $payload },
-      'body' => 'not-used',
+      # A stream, not text: the mock offers no text.
+      'body' => do { open(my $fh, '<', \'not-used'); $fh },
     };
     if (Voxgig::Struct::ismap($extra)) {
       $out->{$_} = $extra->{$_} for keys %$extra;
@@ -109,24 +121,8 @@ sub init {
     my $entmap = BluefinPayconexHelpers::gp($entity, $op->{entity});
     $entmap = {} unless Voxgig::Struct::ismap($entmap);
 
-    # For single-entity ops (load, remove) with an empty explicit match, fall
-    # back to the id the entity client already knows from a prior create/load
-    # (in fctx.match / fctx.data). Mirrors the TS mock where param() resolves
-    # the id from that accumulated state.
-    my $resolve_match = sub {
-      my ($explicit) = @_;
-      return $explicit
-        if Voxgig::Struct::ismap($explicit) && !Voxgig::Struct::isempty($explicit);
-      for my $src ($fctx->{match}, $fctx->{data}) {
-        next unless defined $src;
-        my $v = BluefinPayconexHelpers::gp($src, 'id');
-        return { 'id' => $v } if defined $v && "$v" ne '__UNDEFINED__';
-      }
-      return {};
-    };
-
     if ('load' eq $op->{name}) {
-      my $args = $test_self->build_args($fctx, $op, $resolve_match->($fctx->{reqmatch}));
+      my $args = $test_self->build_args($fctx, $op, $fctx->{reqmatch});
       my $found = Voxgig::Struct::select($entmap, $args);
       my $ent = BluefinPayconexHelpers::ge($found, 0);
       return $respond->($fctx, 404, undef, { 'statusText' => 'Not found' })
@@ -147,24 +143,7 @@ sub init {
       return $respond->($fctx, 200, $out, undef);
     }
     elsif ('update' eq $op->{name} || 'patch' eq $op->{name}) {
-      # Match the existing entity by id only (or its alias). reqdata also
-      # contains the new field values, which would otherwise cause select
-      # to filter out the entity we want to update. When reqdata has no id,
-      # fall back to the id the entity client carries from a prior
-      # create/load (in fctx.match / fctx.data), mirroring the TS mock
-      # where param(ctx,'id') resolves from accumulated state.
-      my $update_match = {};
-      if (Voxgig::Struct::ismap($fctx->{reqdata})) {
-        $update_match->{id} = $fctx->{reqdata}{id} if exists $fctx->{reqdata}{id};
-        if ($op->{alias}) {
-          my $alias_id = BluefinPayconexHelpers::gp($op->{alias}, 'id');
-          if (defined $alias_id && exists $fctx->{reqdata}{$alias_id}) {
-            $update_match->{$alias_id} = $fctx->{reqdata}{$alias_id};
-          }
-        }
-      }
-      $update_match = $resolve_match->({}) unless keys %$update_match;
-      my $args = $test_self->build_args($fctx, $op, $update_match);
+      my $args = $test_self->build_args($fctx, $op, _record($fctx->{reqdata}));
       my $found = Voxgig::Struct::select($entmap, $args);
       my $ent = BluefinPayconexHelpers::ge($found, 0);
       # update miss: 404, never another record
@@ -178,7 +157,7 @@ sub init {
       return $respond->($fctx, 200, $out, undef);
     }
     elsif ('remove' eq $op->{name}) {
-      my $args = $test_self->build_args($fctx, $op, $resolve_match->($fctx->{reqmatch}));
+      my $args = $test_self->build_args($fctx, $op, $fctx->{reqmatch});
       my $found = Voxgig::Struct::select($entmap, $args);
       my $ent = BluefinPayconexHelpers::ge($found, 0);
       # Remove only the first matched entity. If nothing matches,
@@ -191,7 +170,7 @@ sub init {
     }
     elsif ('create' eq $op->{name}) {
       $test_self->build_args($fctx, $op, $fctx->{reqdata});
-      my $id = $fctx->{utility}{param}->($fctx, 'id');
+      my $id = BluefinPayconexUtilities::param_value($fctx, $fctx->{point}, 'id');
       $id = sprintf('%04x%04x%04x%04x',
         int(rand(0x10000)), int(rand(0x10000)),
         int(rand(0x10000)), int(rand(0x10000))) unless defined $id;
@@ -199,6 +178,8 @@ sub init {
       my $ent = Voxgig::Struct::clone(_record($fctx->{reqdata}));
       if (Voxgig::Struct::ismap($ent)) {
         $ent->{id} = $id;
+        my $id_field = declared_id_field($fctx->{config}, $op->{entity});
+        $ent->{$id_field} = $id if defined $id_field && !defined $ent->{$id_field};
         $entmap->{"$id"} = $ent if defined $id && !ref $id;
         Voxgig::Struct::delprop($ent, '$KEY');
         my $out = Voxgig::Struct::clone($ent);
@@ -254,14 +235,8 @@ sub make_netsim {
   };
 
   my $do_sleep = sub {
-    my ($ms) = @_;
-    return if !defined $ms || $ms <= 0;
-    if (ref $net->{sleep} eq 'CODE') {
-      $net->{sleep}->($ms);
-    }
-    else {
-      BluefinPayconexHelpers::sleep_ms($ms);
-    }
+    my ($ms, $fetchdef) = @_;
+    return BluefinPayconexHelpers::wait_ms($ms, $net->{sleep}, $fetchdef);
   };
 
   my $n = sub {
@@ -278,30 +253,34 @@ sub make_netsim {
     my $call = $test_self->{netcalls};
 
     if (BluefinPayconexHelpers::is_true($net->{offline})) {
-      $do_sleep->($pick_latency->());
+      return (undef, $fctx->make_error('request_aborted', 'request aborted'))
+        if $do_sleep->($pick_latency->(), $fetchdef);
       return (undef, $fctx->make_error('netsim_offline',
         "Simulated network offline (URL was: \"$fullurl\")"));
     }
 
     if ($call <= $n->($net->{errorTimes})) {
-      $do_sleep->($pick_latency->());
+      return (undef, $fctx->make_error('request_aborted', 'request aborted'))
+        if $do_sleep->($pick_latency->(), $fetchdef);
       return (undef, $fctx->make_error('netsim_conn',
         "Simulated connection error (call $call)"));
     }
 
     if ($call <= $n->($net->{failTimes})) {
-      $do_sleep->($pick_latency->());
+      return (undef, $fctx->make_error('request_aborted', 'request aborted'))
+        if $do_sleep->($pick_latency->(), $fetchdef);
       my $status = defined $net->{failStatus} ? $net->{failStatus} : 503;
       return ({
         'status' => $status,
         'statusText' => 'Simulated Failure',
-        'body' => 'not-used',
+        'body' => do { open(my $fh, '<', \'not-used'); $fh },
         'json' => sub { undef },
         'headers' => {},
       }, undef);
     }
 
-    $do_sleep->($pick_latency->());
+    return (undef, $fctx->make_error('request_aborted', 'request aborted'))
+      if $do_sleep->($pick_latency->(), $fetchdef);
     return $inner->($fctx, $fullurl, $fetchdef);
   };
 }
@@ -359,24 +338,45 @@ sub build_args {
   my $qand = [];
   my $q = { '`$AND`' => $qand };
 
-  if ($args) {
-    my $keys = Voxgig::Struct::keysof($args);
-    if ($keys) {
-      for my $key (@$keys) {
-        my $is_id = ('id' eq $key);
-        my $selected = Voxgig::Struct::select($reqd, $key);
-        my $is_reqd = !Voxgig::Struct::isempty($selected);
+  my $idfrom = BluefinPayconexHelpers::gpath($ctx->{config}, "entity.$entname.id.from");
+  $idfrom = {} unless Voxgig::Struct::ismap($idfrom);
 
-        if ($is_id || $is_reqd) {
-          my $v = $ctx->{utility}{param}->($ctx, $key);
-          my $ka = $op->{alias} ? BluefinPayconexHelpers::gp($op->{alias}, $key) : undef;
+  my @names = $args ? @{ Voxgig::Struct::keysof($args) || [] } : ();
 
-          my $qor = [{ $key => $v }];
-          push @$qor, { $ka => $v } if defined $ka && !ref $ka;
+  # With no id in the call, the entity's held id (or composite parts) stands in.
+  unless (defined BluefinPayconexHelpers::gp($args, 'id')) {
+    my $parts = BluefinPayconexHelpers::gpath($ctx->{config}, "entity.$entname.id.parts");
+    $parts = ('list' eq $opname ? [] : ['id']) unless Voxgig::Struct::islist($parts);
+    for my $part (@$parts) {
+      my $pname = "$part";
+      push @names, $pname
+        if !grep({ $_ eq $pname } @names)
+        && (_held($ctx->{match}, $pname) || _held($ctx->{data}, $pname));
+    }
+  }
 
-          push @$qand, { '`$OR`' => $qor };
-        }
+  for my $key (@names) {
+    my $is_id = ('id' eq $key);
+    my $selected = Voxgig::Struct::select($reqd, $key);
+    my $is_reqd = !Voxgig::Struct::isempty($selected);
+
+    if ($is_id || $is_reqd) {
+      my $v = BluefinPayconexUtilities::param_value($ctx, $ctx->{point}, $key);
+      my $ka = $op->{alias} ? BluefinPayconexHelpers::gp($op->{alias}, $key) : undef;
+
+      my $qor = [{ $key => $v }];
+      push @$qor, { $ka => $v } if defined $ka && !ref $ka;
+
+      # An alternative, never a replacement: a seed keeping the parameter
+      # flat is still found.
+      my $kf = $idfrom->{$key};
+      if (defined $kf && !ref $kf && $kf ne $key) {
+        my $nest = $v;
+        $nest = { $_ => $nest } for reverse split /\./, $kf;
+        push @$qor, $nest;
       }
+
+      push @$qand, { '`$OR`' => $qor };
     }
   }
 
@@ -386,6 +386,13 @@ sub build_args {
   }
 
   return $q;
+}
+
+sub _held {
+  my ($src, $key) = @_;
+  return 0 unless defined $src;
+  my $v = BluefinPayconexHelpers::gp($src, $key);
+  return defined $v && "$v" ne '__UNDEFINED__';
 }
 
 1;

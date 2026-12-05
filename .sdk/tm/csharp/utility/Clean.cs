@@ -13,10 +13,9 @@ using Voxgig.Struct;
 
 namespace BluefinPayconexSdk.Util;
 
-// The derived clean block, MUTABLE after MakeOptions since features register
+// The clean registry, MUTABLE after MakeOptions since features register
 // values later. Fields rather than properties: System.Text.Json serialises
-// properties, so a JSON of the options shows this block as {} and never the
-// registry it holds.
+// properties, so a JSON of a context never shows the registry it holds.
 public sealed class CleanConfig
 {
     public bool Active = true;
@@ -35,8 +34,20 @@ public static partial class SdkUtility
     private const int CleanMaxDepth = 32;
     private const string CleanCircular = "[circular]";
 
+    // The key of what stands in for a body of bytes; its value is the kind.
+    private const string CleanBinary = "binary$";
+
     // A dropped slot (a delegate): omitted from a map, null in a list.
     private static readonly object CleanDrop = new();
+
+    // A live body of this call that is bytes, and its type. A response read
+    // as text does not say how many bytes it was, so it is not sized.
+    private sealed class CleanBinaryBody
+    {
+        public List<object> Live = new();
+        public string? Type;
+        public bool Sized;
+    }
 
     private static readonly JsonSerializerOptions CleanJsonOpts = new()
     {
@@ -107,15 +118,11 @@ public static partial class SdkUtility
         };
     }
 
-    // A context without options (MakeError accepts a bare one) still masks by
-    // the schema defaults.
+    // A context without a registry (MakeError accepts a bare one) still masks
+    // by the schema defaults.
     internal static CleanConfig CleanConfigOf(Context? ctx)
     {
-        if (ctx?.Options != null &&
-            ctx.Options.TryGetValue("__derived__", out var draw) &&
-            draw is Dictionary<string, object?> derived &&
-            derived.TryGetValue("clean", out var craw) &&
-            craw is CleanConfig cfg)
+        if (ctx?.CleanCfg is CleanConfig cfg)
         {
             return cfg;
         }
@@ -236,13 +243,123 @@ public static partial class SdkUtility
         return name + "#" + i;
     }
 
+    // The request body of a point the model marks binary, and a response body
+    // that is bytes. A string shorter than the registry accepts is not told
+    // from ordinary text.
+    private static List<CleanBinaryBody> CleanBinaryBodiesOf(Context? ctx, CleanConfig cfg)
+    {
+        List<object> Known(params object?[] held) => held.OfType<object>()
+            .Where(v => v is not string text || cfg.Min <= text.Length).ToList();
+        var bodies = new List<CleanBinaryBody>();
+
+        var body = StructUtils.GetProp(ctx?.Point, "body");
+        if ("raw".Equals(StructUtils.GetProp(body, "kind")) &&
+            StructUtils.GetProp(body, "binary") is true)
+        {
+            var raw = ctx!.Sources?.GetValueOrDefault(RawBody) ?? ctx.Reqdata?.GetValueOrDefault(RawBody);
+            bodies.Add(new CleanBinaryBody
+            {
+                // The same value twice, unless it was a Stream: the spec holds what was read.
+                Live = Known(ctx.Spec?.Body, raw, (raw as BinarySource)?.Data),
+                Type = StructUtils.GetProp(body, "media") as string,
+                Sized = true,
+            });
+        }
+
+        // An encoded multipart body, and a form body that carries a file.
+        var kind = StructUtils.GetProp(body, "kind");
+        var files = StructUtils.GetProp(body, "fields") is List<object?> fields &&
+            fields.Exists(f => StructUtils.GetProp(f, "binary") is true);
+        if ("multipart".Equals(kind) || ("form".Equals(kind) && files))
+        {
+            var sent = Response.HeaderValue(ctx!.Spec?.Headers, "content-type");
+            bodies.Add(new CleanBinaryBody
+            {
+                Live = Known(ctx.Spec?.Body),
+                Type = "" == sent ? null : sent,
+                Sized = true,
+            });
+        }
+
+        var response = ctx?.Response;
+        var type = Response.HeaderValue(response?.Headers, "content-type");
+        if (response != null && Response.IsBinary(ctx!.Point, type))
+        {
+            bodies.Add(new CleanBinaryBody
+            {
+                Live = Known(response.Body, ctx!.Result?.Text), Type = "" == type ? null : type,
+            });
+        }
+
+        return bodies.Where(bin => 0 < bin.Live.Count).ToList();
+    }
+
+    // The live body a value is: the same object, or an equal string or value type.
+    private static CleanBinaryBody? CleanLiveBody(List<CleanBinaryBody> bins, object val)
+    {
+        return bins.Find(bin => bin.Live.Exists(live =>
+            ReferenceEquals(live, val) || (val is string or ValueType) && val.Equals(live)));
+    }
+
+    // Bytes are described, never copied (ADR-006): the kind, and the size and
+    // media type where they are known. A string is bytes only as a live body,
+    // and is sized as UTF-8. A Stream is not asked for its length, which it
+    // may refuse to give.
+    private static Dictionary<string, object?>? CleanDescribeBinary(
+        object val, List<CleanBinaryBody> bins)
+    {
+        var text = val as string;
+        long size = -1;
+
+        if (val is byte[] bytes)
+        {
+            size = bytes.LongLength;
+        }
+        else if (val is ReadOnlyMemory<byte> shared)
+        {
+            size = shared.Length;
+        }
+        else if (val is Memory<byte> owned)
+        {
+            size = owned.Length;
+        }
+        else if (text == null && val is not Stream)
+        {
+            return null;
+        }
+
+        var bin = CleanLiveBody(bins, val);
+        if (text != null)
+        {
+            if (bin == null)
+            {
+                return null;
+            }
+            if (bin.Sized)
+            {
+                size = Encoding.UTF8.GetByteCount(text);
+            }
+        }
+
+        var desc = new Dictionary<string, object?> { [CleanBinary] = val is Stream ? "stream" : "bytes" };
+        if (0 <= size)
+        {
+            desc["size"] = size;
+        }
+        if (bin?.Type != null)
+        {
+            desc["type"] = bin.Type;
+        }
+        return desc;
+    }
+
     // A masked plain-data copy: functions dropped, cycles cut, and nothing
     // shared with the live value, whose spec must stay raw. A typed pipeline
     // product (Spec, Result, a feature record) reads through its public
     // fields, the way a structured logger would; the context reads through
     // its own record so its client, options and config never enter.
-    private static object? CleanSnapshot(CleanConfig cfg, object? val, object? key,
-        int depth, List<object> seen)
+    private static object? CleanSnapshot(CleanConfig cfg, List<CleanBinaryBody> bin, object? val,
+        object? key, int depth, List<object> seen)
     {
         if (val == null || ReferenceEquals(val, StructUtils.NONE))
         {
@@ -251,7 +368,11 @@ public static partial class SdkUtility
 
         if (val is string s)
         {
-            return CleanSensitiveKey(cfg, key) ? CleanMaskValue(cfg, s) : CleanString(cfg, s);
+            if (CleanSensitiveKey(cfg, key))
+            {
+                return CleanMaskValue(cfg, s);
+            }
+            return (object?)CleanDescribeBinary(s, bin) ?? CleanString(cfg, s);
         }
 
         if (val is Delegate)
@@ -275,6 +396,17 @@ public static partial class SdkUtility
             return cfg.Mask;
         }
 
+        if (val is BinarySource source)
+        {
+            return source.Describe();
+        }
+
+        var desc = CleanDescribeBinary(val, bin);
+        if (desc != null)
+        {
+            return desc;
+        }
+
         seen.Add(val);
         try
         {
@@ -284,7 +416,7 @@ public static partial class SdkUtility
                 foreach (DictionaryEntry kv in dict)
                 {
                     var k = Convert.ToString(kv.Key) ?? "";
-                    var v = CleanSnapshot(cfg, kv.Value, k, depth + 1, seen);
+                    var v = CleanSnapshot(cfg, bin, kv.Value, k, depth + 1, seen);
                     if (!ReferenceEquals(v, CleanDrop))
                     {
                         out_[CleanName(cfg, out_, k)] = v;
@@ -298,7 +430,7 @@ public static partial class SdkUtility
                 var out_ = new List<object?>();
                 foreach (var item in list)
                 {
-                    var v = CleanSnapshot(cfg, item, null, depth + 1, seen);
+                    var v = CleanSnapshot(cfg, bin, item, null, depth + 1, seen);
                     out_.Add(ReferenceEquals(v, CleanDrop) ? null : v);
                 }
                 return out_;
@@ -316,15 +448,15 @@ public static partial class SdkUtility
                     out_["sdk"] = se.Sdk;
                     out_["code"] = CleanString(cfg, se.Code);
                     out_["status"] = se.Status;
-                    out_["result"] = CleanSnapshot(cfg, se.ResultVal, "result", depth + 1, seen);
-                    out_["spec"] = CleanSnapshot(cfg, se.SpecVal, "spec", depth + 1, seen);
+                    out_["result"] = CleanSnapshot(cfg, bin, se.ResultVal, "result", depth + 1, seen);
+                    out_["spec"] = CleanSnapshot(cfg, bin, se.SpecVal, "spec", depth + 1, seen);
                 }
                 return out_;
             }
 
             if (val is Context ctx)
             {
-                return CleanSnapshot(cfg, ctx.RawRecord(), key, depth, seen);
+                return CleanSnapshot(cfg, bin, ctx.RawRecord(), key, depth, seen);
             }
 
             if (val is IEntity ent)
@@ -341,7 +473,7 @@ public static partial class SdkUtility
             foreach (var f in fields)
             {
                 var k = CleanCamel(f.Name);
-                var v = CleanSnapshot(cfg, f.GetValue(val), k, depth + 1, seen);
+                var v = CleanSnapshot(cfg, bin, f.GetValue(val), k, depth + 1, seen);
                 if (!ReferenceEquals(v, CleanDrop))
                 {
                     rec[k] = v;
@@ -370,17 +502,19 @@ public static partial class SdkUtility
             return CleanString(cfg, s);
         }
 
+        var bin = CleanBinaryBodiesOf(ctx, cfg);
+
         if (val is BluefinPayconexError err)
         {
             err.SetMessage(CleanString(cfg, err.Message));
             err.Code = CleanString(cfg, err.Code);
             if (err.ResultVal != null && err.ResultVal is not string)
             {
-                err.ResultVal = CleanSnapshot(cfg, err.ResultVal, "result", 1, new List<object>());
+                err.ResultVal = CleanSnapshot(cfg, bin, err.ResultVal, "result", 1, new List<object>());
             }
             if (err.SpecVal != null && err.SpecVal is not string)
             {
-                err.SpecVal = CleanSnapshot(cfg, err.SpecVal, "spec", 1, new List<object>());
+                err.SpecVal = CleanSnapshot(cfg, bin, err.SpecVal, "spec", 1, new List<object>());
             }
             return err;
         }
@@ -392,7 +526,7 @@ public static partial class SdkUtility
             return new BluefinPayconexError("", CleanString(cfg, ex.Message), null);
         }
 
-        var out_ = CleanSnapshot(cfg, val, null, 0, new List<object>());
+        var out_ = CleanSnapshot(cfg, bin, val, null, 0, new List<object>());
         return ReferenceEquals(out_, CleanDrop) ? null : out_;
     }
 
@@ -447,5 +581,14 @@ public static partial class SdkUtility
                 CleanAddSensitiveIn(cfg, item, under, depth + 1, seen);
             }
         }
+    }
+
+    // Whether a named value is a secret: by its name, or by a registered value
+    // it holds. Answered with clean off too: a redirect asks, not a diagnostic.
+    internal static bool CleanSecretUtil(Context? ctx, object? key, object? value)
+    {
+        var cfg = CleanConfigOf(ctx);
+        return CleanSensitiveKey(cfg, key) ||
+            (value is string text && Volatile.Read(ref cfg.Values).Any(held => text.Contains(held)));
     }
 }

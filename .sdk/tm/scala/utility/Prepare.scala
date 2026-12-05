@@ -36,26 +36,11 @@ object PrepareMethod {
 object PrepareParams {
   def prepareParams(ctx: Context): JMap[String, Object] = {
     val utility = ctx.utility
-    val point = ctx.point
-
-    var params: JList[Object] = null
-    val argsMap = Helpers.toMapAny(Struct.getprop(point, "args"))
-    if (argsMap != null) {
-      Struct.getprop(argsMap, "params") match { case l: JList[_] => params = l.asInstanceOf[JList[Object]]; case _ => }
-    }
-    if (params == null) params = new ArrayList[Object]()
 
     val out = new LinkedHashMap[String, Object]()
-    val it = params.iterator()
-    while (it.hasNext) {
-      val pd = it.next()
+    for (pd <- ParamDef.list(ctx.point)) {
       val v = utility.param(ctx, pd)
-      if (v != null) {
-        val pdm = Helpers.toMapAny(pd)
-        if (pdm != null) {
-          Struct.getprop(pdm, "name") match { case name: String if name != "" => out.put(name, v); case _ => }
-        }
-      }
+      if (v != null && pd.name != null && pd.name != "") out.put(pd.name, v)
     }
     out
   }
@@ -80,21 +65,20 @@ object PrepareQuery {
           }
         case _ =>
       }
-      // A header or cookie name leaves the query unless a query parameter shares it: then both are sent.
+      // A header or cookie name leaves the query for the headers, and a field the point's body
+      // declares leaves it for the body, unless a query parameter shares it: then both are sent.
       val declared = new ArrayList[Object]()
       Struct.getpath(point, java.util.List.of("args", "query")) match {
         case l: JList[_] => val dit = l.iterator(); while (dit.hasNext) declared.add(Struct.getprop(dit.next(), "name"))
         case _ =>
       }
-      for (located <- Seq(Struct.getpath(point, java.util.List.of("args", "header")),
-        Struct.getpath(point, java.util.List.of("args", "cookie")))) located match {
-        case l: JList[_] =>
-          val hit = l.iterator()
-          while (hit.hasNext) {
-            Struct.getprop(hit.next(), "name") match { case s: String if !declared.contains(s) => params.add(s); case _ => }
-          }
-        case _ =>
+      val located = Seq(Struct.getpath(point, java.util.List.of("args", "header")),
+        Struct.getpath(point, java.util.List.of("args", "cookie"))).flatMap {
+        case l: JList[_] => l.toArray.toSeq.map(ad => Struct.getprop(ad, "name"))
+        case _ => Seq.empty
       }
+      val fields = Struct.getprop(point, "fields") match { case l: JList[_] => l.toArray.toSeq; case _ => Seq.empty }
+      (located ++ fields).foreach { case s: String if !declared.contains(s) => params.add(s); case _ => }
     }
 
     // A query parameter travels under the name the definition gives it, its
@@ -124,9 +108,11 @@ object PrepareQuery {
       if (v != null && "$action" != key && !containsStr(params, key)) out.put(wire.getOrDefault(key, key), v)
     }
 
-    // A create or update passes its query arguments in its data.
-    for ((name, orig, v) <- Param.callArgs(ctx, "query") if v != null && !containsStr(params, name)) {
-      out.put(orig, v)
+    // A create or update passes its query arguments in its data, and the
+    // client's params option gives one the call does not.
+    for ((name, orig, passed) <- Param.callArgs(ctx, "query") if !containsStr(params, name)) {
+      val v = if (passed == null && out.get(orig) == null) Param.paramDefault(ctx, name, orig) else passed
+      if (v != null) out.put(orig, v)
     }
     out
   }
@@ -222,9 +208,79 @@ object PrepareHeaders {
 
 object PrepareBody {
   def prepareBody(ctx: Context): Object =
-    if ("data" != ctx.op.input) null
-    else if (Media.isRawRequest(ctx.point)) Media.rawBody(ctx.reqdata)
-    else ctx.utility.transformRequest(ctx)
+    if ("data" == ctx.op.input) {
+      Binary.liftSources(ctx)
+      if (Media.isRawRequest(ctx.point)) Media.rawBody(ctx.sources)
+      else {
+        val body = ctx.utility.transformRequest(ctx)
+        Struct.getprop(Struct.getprop(ctx.point, "body"), "kind") match {
+          case kind: String if "form" == kind || "multipart" == kind => encodeBody(ctx, kind, body)
+          case _ => body
+        }
+      }
+    }
+    else Struct.getprop(ctx.point, "fields") match {
+      case fields: JList[_] if !fields.isEmpty => matchBody(ctx, fields)
+      case _ => null
+    }
+
+  // The encoded body, with its content type replacing any the headers carry:
+  // a multipart boundary is the encoder's alone to choose.
+  private def encodeBody(ctx: Context, kind: String, data: Object): Object = {
+    val encode = if (ctx.utility.codec == null) null else ctx.utility.codec.get(kind)
+    val encoded = encode match {
+      case f: Function3[_, _, _, _] =>
+        f.asInstanceOf[BodyEncoder](ctx, data,
+          if (ctx.sources == null) new LinkedHashMap[String, Object]() else ctx.sources)
+      case _ =>
+        throw ctx.makeError("body_codec_missing", "This SDK was generated without a " + kind + " encoder.")
+    }
+
+    val headers = if (ctx.spec == null) null else ctx.spec.headers
+    if (headers != null) {
+      headers.keySet().removeIf(k => k != null && "content-type" == k.toLowerCase(java.util.Locale.ROOT))
+      headers.put("content-type", encoded.mediaType)
+    }
+
+    encoded.body
+  }
+
+  // A list, load or remove routed to a method with a body sends the match
+  // fields that body declares, never a path parameter, and never a header,
+  // cookie or query argument the body does not also declare as a field.
+  private def matchBody(ctx: Context, fields: JList[_]): JMap[String, Object] = {
+    val routed = new ArrayList[Object]()
+    Struct.getprop(ctx.point, "params") match { case l: JList[_] => routed.addAll(l.asInstanceOf[JList[Object]]); case _ => }
+    Struct.getpath(ctx.point, java.util.List.of("args", "params")) match {
+      case l: JList[_] =>
+        val pit = l.iterator()
+        while (pit.hasNext) routed.add(Struct.getprop(pit.next(), "name"))
+      case _ =>
+    }
+    for (kind <- Seq("header", "cookie", "query")) {
+      Struct.getpath(ctx.point, java.util.List.of("args", kind)) match {
+        case l: JList[_] =>
+          val ait = l.iterator()
+          while (ait.hasNext) {
+            val ad = ait.next()
+            if (java.lang.Boolean.TRUE != Struct.getprop(ad, "field")) routed.add(Struct.getprop(ad, "name"))
+          }
+        case _ =>
+      }
+    }
+
+    val body = new LinkedHashMap[String, Object]()
+    val fit = fields.iterator()
+    while (fit.hasNext) {
+      fit.next() match {
+        case name: String =>
+          val v = Struct.getprop(ctx.reqmatch, name, null)
+          if (v != null && "$action" != name && !routed.contains(name)) body.put(name, v)
+        case _ =>
+      }
+    }
+    body
+  }
 }
 
 // NO `object PrepareAuth` HERE, and its absence is the point.

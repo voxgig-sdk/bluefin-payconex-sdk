@@ -19,5 +19,31 @@ int main(void) {
       "an invalid request fails with validate_failed");
   }
 
+  {
+    BluefinPayconexSDK* rsdk = test_sdk(NULL, NULL);
+    Entity* onent = bluefinpayconex_webhook(rsdk, cmap(1, "account_id", v_str("route101")));
+    PNError* oerr = NULL;
+    CHECK(onent == onent->vt->create(onent, voxgig_new_map(), NULL, &oerr) && NULL == oerr,
+      "create takes its route parameters from the entity");
+    Entity* indata = bluefinpayconex_webhook(rsdk, NULL);
+    PNError* derr = NULL;
+    CHECK(indata == indata->vt->create(indata, cmap(1, "account_id", v_str("route101")), NULL, &derr) && NULL == derr,
+      "create takes its route parameters from the data");
+    BluefinPayconexSDK* dsdk = test_sdk(NULL, cmap(1, "params", cmap(1, "account_id", v_str("route101"))));
+    Entity* byopt = bluefinpayconex_webhook(dsdk, NULL);
+    PNError* perr = NULL;
+    CHECK(byopt == byopt->vt->create(byopt, voxgig_new_map(), NULL, &perr) && NULL == perr,
+      "create takes its route parameters from the params option");
+  }
+
+  {
+    BluefinPayconexSDK* xsdk = test_sdk(NULL, cmap(1, "params", cmap(1, "account_id", v_str("route101"))));
+    PNError* xerr = NULL;
+    voxgig_value* fetchdef = sdk_prepare(xsdk, cmap(2, "path", v_str("/api/v4/accounts/{accountId}/webhooks"),
+      "method", v_str("GET")), &xerr);
+    const char* url = NULL == xerr ? get_str(fetchdef, "url") : NULL;
+    CHECK(NULL != url && NULL != strstr(url, "route101"), "direct takes its route parameters from the params option");
+  }
+
   TEST_SUMMARY("webhook_entity");
 }

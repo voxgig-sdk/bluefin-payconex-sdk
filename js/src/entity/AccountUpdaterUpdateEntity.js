@@ -4,6 +4,7 @@ const { inspect } = require('node:util')
 const { BluefinPayconexEntityBase } = require('../BluefinPayconexEntityBase')
 
 
+
 // TODO: needs Entity superclass
 class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase {
 
@@ -21,12 +22,14 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase {
 
 
 
+
+
   /**
-   * @param {AccountUpdaterUpdateLoadMatch} [reqmatch]
+   * @param {AccountUpdaterUpdateListMatch} [reqmatch]
    * @param {Object} [ctrl]
-   * @returns {Promise<AccountUpdaterUpdateEntity>}
+   * @returns {Promise<AccountUpdaterUpdateEntity[]>}
    */
-  async load(reqmatch, ctrl) {
+  async list(reqmatch, ctrl) {
 
     const utility = this._utility
 
@@ -44,9 +47,10 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase {
     } = utility
 
     let fres = undefined
+    let predone = false
 
     let ctx = makeContext({
-      opname: 'load',
+      opname: 'list',
       ctrl,
       match: this._match,
       data: this._data,
@@ -104,6 +108,7 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase {
       }
 
 
+      predone = true
 
       fres = featureHook(ctx, 'PreDone')
       if (fres instanceof Promise) { await fres }
@@ -112,28 +117,19 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase {
         if (null != ctx.result.resmatch) {
           this._match = ctx.result.resmatch
         }
-
-        if (null != ctx.result.resdata) {
-          this._data = ctx.result.resdata
-        }
       }
 
-      const out = done(ctx)
-
-      // An operation resolves to the ENTITY, not the raw data — the record
-      // has just been absorbed into this instance and is reached through
-      // data(). `done` still runs: it completes the pipeline and raises on
-      // failure, and when throwing is disabled it hands back the error
-      // payload, which passes through unchanged. See AGENTS.md "Entity
-      // operations return ENTITIES".
-      return (ctx.result && ctx.result.ok) ? this : out
+      return done(ctx)
     }
     catch (err) {
       // What a hook throws here must not escape the cleaning below.
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (!ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected')
-        if (fres instanceof Promise) { await fres }
+          fres = featureHook(ctx, 'PreUnexpected')
+          if (fres instanceof Promise) { await fres }
+        }
       }
       catch (hookerr) {
         err = hookerr
@@ -148,8 +144,13 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase {
         return undefined
       }
     }
+    finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await this._lateDone(ctx)
+      }
+    }
   }
-
 
 
 

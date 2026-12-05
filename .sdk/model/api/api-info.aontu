@@ -17,7 +17,14 @@ main: {
       }
       servers: [
         {
+          description: "Production"
+          name: "prod"
           url: "https://api.payconex.net/"
+        }
+        {
+          description: "Certification (testing)"
+          name: "cert"
+          url: "https://api-cert.payconex.net"
         }
       ]
       title: "PayConex 4"

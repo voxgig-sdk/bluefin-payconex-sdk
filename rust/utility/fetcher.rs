@@ -1,95 +1,362 @@
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
+use rustls::pki_types::pem::PemObject;
+use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
+use rustls::{DigitallySignedStruct, SignatureScheme};
 
 use crate::core::context::Context;
 use crate::core::error::BluefinPayconexError;
 use crate::core::helpers::{call_vfn, get_str, getp, getpath, ja, jo, json_thunk, setp};
 use crate::utility::voxgigstruct::Value;
 
-// One agent per process: ureq pools keep-alive connections per agent, so
-// an agent per request reused nothing. Cloning shares the pool.
-pub(crate) fn default_agent() -> ureq::Agent {
-    static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
-    AGENT.get_or_init(|| ureq::AgentBuilder::new().build()).clone()
-}
-
-// Agents keyed by the `proxy` annotation (set by the proxy feature) and
-// manual redirects, for requests the default agent cannot serve.
-fn agent_for(fetchdef: &Value) -> ureq::Agent {
+// One agent per `proxy` annotation (set by the proxy feature) and TLS
+// trust: ureq pools keep-alive connections per agent, and cloning shares the
+// pool. None follows a redirect: ureq offers no hook on a hop, so the hops
+// are made in default_http_fetch.
+fn agent_for(fetchdef: &Value, trust: &Option<TlsTrust>) -> Result<ureq::Agent, BluefinPayconexError> {
     let proxy = get_str(fetchdef, "proxy").filter(|p| !p.is_empty());
-    let manual = get_str(fetchdef, "redirect").as_deref() == Some("manual");
-    if proxy.is_none() && !manual {
-        return default_agent();
-    }
 
-    static AGENTS: OnceLock<Mutex<HashMap<(Option<String>, bool), ureq::Agent>>> =
-        OnceLock::new();
+    type Key = (Option<String>, Option<(Option<Vec<u8>>, String)>);
+    static AGENTS: OnceLock<Mutex<HashMap<Key, ureq::Agent>>> = OnceLock::new();
     let mut agents = AGENTS
         .get_or_init(|| Mutex::new(HashMap::new()))
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    agents
-        .entry((proxy.clone(), manual))
-        .or_insert_with(|| {
-            let mut builder = ureq::AgentBuilder::new();
-            if let Some(p) = proxy.as_deref().and_then(|p| ureq::Proxy::new(p).ok()) {
-                builder = builder.proxy(p);
-            }
-            if manual {
-                builder = builder.redirects(0);
-            }
-            builder.build()
-        })
-        .clone()
+    let key = (proxy.clone(), trust.as_ref().map(|t| (t.pin.clone(), t.ca.clone())));
+    if let Some(agent) = agents.get(&key) {
+        return Ok(agent.clone());
+    }
+    let mut builder = ureq::AgentBuilder::new().redirects(0);
+    if let Some(p) = proxy.as_deref().and_then(|p| ureq::Proxy::new(p).ok()) {
+        builder = builder.proxy(p);
+    }
+    if let Some(trust) = trust {
+        builder = builder.tls_config(tls_config(trust)?);
+    }
+    let agent = builder.build();
+    agents.insert(key, agent.clone());
+    Ok(agent)
 }
 
-// Default live transport: ureq (blocking, minimal).
-fn default_http_fetch(fullurl: &str, fetchdef: &Value) -> Result<Value, BluefinPayconexError> {
-    let method = get_str(fetchdef, "method")
+// The tls option: a SHA-256 pin, bare or colon-paired, and a PEM trusted as
+// the authority. Empty is unset; None for neither.
+struct TlsTrust {
+    pin: Option<Vec<u8>>,
+    ca: String,
+}
+
+fn tls_trust(options: &Value) -> Result<Option<TlsTrust>, BluefinPayconexError> {
+    let text = |key: &str| match getpath(&["tls", key], options) {
+        Value::Str(s) => s.trim().to_string(),
+        _ => String::new(),
+    };
+    let fingerprint = text("fingerprint");
+    let ca = text("ca");
+    if fingerprint.is_empty() && ca.is_empty() {
+        return Ok(None);
+    }
+    let lower = fingerprint.to_lowercase();
+    let hex: String = lower.strip_prefix("sha256:").unwrap_or(&lower).replace(':', "");
+    let pin = if fingerprint.is_empty() {
+        None
+    } else if hex.len() == 64 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        Some((0..32).map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap_or(0)).collect())
+    } else {
+        return Err(BluefinPayconexError::new(
+            "fetch_tls",
+            "tls.fingerprint is not a SHA-256 fingerprint of 64 hex digits",
+        ));
+    };
+    Ok(Some(TlsTrust { pin, ca }))
+}
+
+// Verification is replaced, never dropped: a pinned certificate stands
+// in place of the trust store, and its name is still checked; webpki
+// anchors no chain at a leaf, so its dates are not. A ca is the only
+// authority; webpki refuses one that is the server's own self-signed
+// certificate, which is then trusted as itself, as under a pin.
+#[derive(Debug)]
+struct PinnedVerifier {
+    pin: Option<Vec<u8>>,
+    authority: Option<Arc<rustls::client::WebPkiServerVerifier>>,
+    anchors: Vec<Vec<u8>>,
+    provider: Arc<rustls::crypto::CryptoProvider>,
+}
+
+fn sha256(data: &[u8]) -> Vec<u8> {
+    rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256
+        .tls13()
+        .map(|suite| suite.common.hash_provider.hash(data).as_ref().to_vec())
+        .unwrap_or_default()
+}
+
+impl ServerCertVerifier for PinnedVerifier {
+    fn verify_server_cert(
+        &self,
+        end_entity: &CertificateDer<'_>,
+        intermediates: &[CertificateDer<'_>],
+        server_name: &ServerName<'_>,
+        ocsp: &[u8],
+        now: UnixTime,
+    ) -> Result<ServerCertVerified, rustls::Error> {
+        let mut named = false;
+        if let Some(authority) = &self.authority {
+            let verified = authority.verify_server_cert(end_entity, intermediates, server_name, ocsp, now);
+            named = verified.is_ok();
+            if !named && !self.anchors.iter().any(|a| a.as_slice() == end_entity.as_ref()) {
+                verified?;
+            }
+        }
+        if let Some(pin) = &self.pin {
+            if sha256(end_entity.as_ref()) != *pin {
+                return Err(rustls::Error::General(
+                    "the server's certificate is not the one tls.fingerprint names".to_string(),
+                ));
+            }
+        }
+        if !named {
+            let parsed = rustls::server::ParsedCertificate::try_from(end_entity)?;
+            rustls::client::verify_server_name(&parsed, server_name)?;
+        }
+        Ok(ServerCertVerified::assertion())
+    }
+
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls12_signature(message, cert, dss, &self.provider.signature_verification_algorithms)
+    }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls13_signature(message, cert, dss, &self.provider.signature_verification_algorithms)
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.provider.signature_verification_algorithms.supported_schemes()
+    }
+}
+
+fn tls_config(trust: &TlsTrust) -> Result<Arc<rustls::ClientConfig>, BluefinPayconexError> {
+    let fail = |e: String| BluefinPayconexError::new("fetch_tls", &format!("tls: {}", e));
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let mut anchors = Vec::new();
+    let authority = if trust.ca.is_empty() {
+        None
+    } else {
+        let mut roots = rustls::RootCertStore::empty();
+        for cert in CertificateDer::pem_slice_iter(trust.ca.as_bytes()) {
+            let cert = cert.map_err(|e| fail(format!("{:?}", e)))?;
+            anchors.push(cert.as_ref().to_vec());
+            roots.add(cert).map_err(|e| fail(e.to_string()))?;
+        }
+        Some(
+            rustls::client::WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider.clone())
+                .build()
+                .map_err(|e| fail(e.to_string()))?,
+        )
+    };
+    let verifier = PinnedVerifier { pin: trust.pin.clone(), authority, anchors, provider: provider.clone() };
+    let config = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|e| fail(e.to_string()))?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(verifier))
+        .with_no_client_auth();
+    Ok(Arc::new(config))
+}
+
+const GETONLY_ENV: &str = "VOXGIG_GETONLY_GUARD";
+
+// A GET-only live run refuses any other method before it is sent. The error
+// names the path alone: the query can carry a credential.
+pub(crate) fn getonly_refusal(fullurl: &str, method: &str) -> Option<BluefinPayconexError> {
+    let method = method.to_uppercase();
+    if std::env::var(GETONLY_ENV).ok().as_deref() != Some("TRUE") || method == "GET" {
+        return None;
+    }
+    let rest = match fullurl.find("://") {
+        Some(i) => {
+            let auth = &fullurl[i + 3..];
+            &auth[auth.find(|c| matches!(c, '/' | '?' | '#')).unwrap_or(auth.len())..]
+        }
+        None => fullurl,
+    };
+    let path = &rest[..rest.find(|c| matches!(c, '?' | '#')).unwrap_or(rest.len())];
+    let path = if path.is_empty() { "/" } else { path };
+    Some(BluefinPayconexError::new(
+        "fetch_getonly_block",
+        &format!("[GET-ONLY GUARD] blocked {} {}", method, path),
+    ))
+}
+
+const REDIRECT_MAX: usize = 5;
+const CREDENTIAL_HEADERS: [&str; 3] = ["authorization", "cookie", "proxy-authorization"];
+
+// What another origin is not sent: the names every client drops, and
+// whatever the SDK holds as a secret, by its name or by its value.
+fn is_credential(ctx: &Rc<Context>, name: &str, value: &str) -> bool {
+    CREDENTIAL_HEADERS.iter().any(|known| name.eq_ignore_ascii_case(known))
+        || crate::utility::clean::clean_secret(ctx, name, value)
+}
+
+// The method a hop is made with, by ureq's own rule. After a 301, 302 or
+// 303: a GET, unless the request was a GET or HEAD. After a 307 or 308: the
+// same method, and only one that sends no body is followed.
+fn redirect_method(status: u16, method: &str) -> Option<String> {
+    let among = |names: &[&str]| names.iter().any(|name| method.eq_ignore_ascii_case(name));
+    match status {
+        301 | 302 | 303 if among(&["GET", "HEAD"]) => Some(method.to_string()),
+        301 | 302 | 303 => Some("GET".to_string()),
+        307 | 308 if among(&["GET", "HEAD", "OPTIONS", "TRACE"]) => Some(method.to_string()),
+        _ => None,
+    }
+}
+
+// Where a Location leads from the URL that answered with it, and whether
+// that is another origin.
+fn redirect_target(agent: &ureq::Agent, url: &str, location: &str) -> Option<(String, bool)> {
+    let from = agent.request("GET", url).request_url().ok()?;
+    let to = from.as_url().join(location).ok()?;
+    let cross = to.origin() != from.as_url().origin();
+    Some((to.to_string(), cross))
+}
+
+// Default live transport: ureq (blocking, minimal). A redirect is followed
+// here: another origin is sent no credential, no hop carries the body, each
+// hop passes the GET-only guard, and past REDIRECT_MAX hops the 3xx is the
+// answer.
+fn default_http_fetch(
+    ctx: &Rc<Context>,
+    fullurl: &str,
+    fetchdef: &Value,
+) -> Result<Value, BluefinPayconexError> {
+    let mut method = get_str(fetchdef, "method")
         .filter(|m| !m.is_empty())
         .unwrap_or_else(|| "GET".to_string());
+    if let Some(refused) = getonly_refusal(fullurl, &method) {
+        return Err(refused);
+    }
 
-    let agent = agent_for(fetchdef);
-    let mut req = agent.request(&method, fullurl);
+    let options = ctx.client.borrow().as_ref().map(|c| c.options_map()).unwrap_or(Value::Noval);
+    let trust = tls_trust(&options)?;
+    let agent = agent_for(fetchdef, &trust)?;
+    let manual = get_str(fetchdef, "redirect").as_deref() == Some("manual");
 
-    let mut has_ua = false;
+    let mut headers: Vec<(String, String)> = Vec::new();
     let sent_headers = getp(fetchdef, "headers");
     if let Value::Map(m) = &sent_headers {
         for (k, v) in m.borrow().iter() {
             if let Value::Str(sv) = v {
-                if k.eq_ignore_ascii_case("user-agent") {
-                    has_ua = true;
-                }
-                req = req.set(k, sv);
+                headers.push((k.clone(), sv.clone()));
             }
         }
     }
-    // Default User-Agent — some CDNs block library defaults. Use a
-    // Mozilla-shaped UA unless the caller already set one, and record it with
-    // the headers the request sent.
-    if !has_ua {
+    // Default User-Agent — some CDNs block library defaults. Use the project's
+    // agent (main.kit.http.useragent, browser-shaped by default) unless the
+    // caller already set one, and record it with the headers the request sent.
+    if !headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("user-agent")) {
         let agent = "Mozilla/5.0 (compatible; BluefinPayconexSDK/1.0)";
-        req = req.set("User-Agent", agent);
+        headers.push(("User-Agent".to_string(), agent.to_string()));
         if let Value::Map(_) = &sent_headers {
             setp(&sent_headers, "user-agent", Value::str(agent));
         }
     }
 
-    let body = getp(fetchdef, "body");
-    let sent = match crate::utility::media::body_bytes(&body) {
-        Some(bytes) if !bytes.is_empty() => req.send_bytes(&bytes),
-        _ => req.call(),
-    };
+    let mut url = fullurl.to_string();
+    let mut body =
+        crate::utility::media::body_bytes(&getp(fetchdef, "body")).filter(|b| !b.is_empty());
+    let mut hops = 0;
 
-    // ureq reports non-2xx as Err(Status) — unwrap those back into normal
-    // responses so the result pipeline classifies them.
-    let resp = match sent {
-        Ok(r) => r,
-        Err(ureq::Error::Status(_code, r)) => r,
-        Err(e) => {
-            return Err(BluefinPayconexError::new("fetch_transport", &format!("{}", e)));
+    let resp = loop {
+        let mut req = agent.request(&method, &url);
+        // A bound in milliseconds, for a caller beneath the timeout feature.
+        if let Value::Num(ms) = getp(fetchdef, "timeout") {
+            if 0.0 < ms {
+                req = req.timeout(std::time::Duration::from_millis(ms as u64));
+            }
         }
+        for (name, value) in &headers {
+            req = req.set(name, value);
+        }
+        let sent = match &body {
+            Some(bytes) => req.send_bytes(bytes),
+            None => req.call(),
+        };
+
+        // ureq reports non-2xx as Err(Status) — unwrap those back into normal
+        // responses so the result pipeline classifies them.
+        let resp = match sent {
+            Ok(r) => r,
+            Err(ureq::Error::Status(_code, r)) => r,
+            Err(e) => {
+                return Err(BluefinPayconexError::new("fetch_transport", &format!("{}", e)));
+            }
+        };
+
+        let hop = if manual || REDIRECT_MAX <= hops {
+            None
+        } else {
+            resp.header("location").and_then(|location| {
+                let next_method = redirect_method(resp.status(), &method)?;
+                let (next, cross) = redirect_target(&agent, &url, location)?;
+                Some((next_method, next, cross))
+            })
+        };
+        let (next_method, next, cross) = match hop {
+            Some(hop) => hop,
+            None => break resp,
+        };
+
+        // No hop carries a body, so the headers that describe one go too.
+        if body.is_some() || !next_method.eq_ignore_ascii_case(&method) {
+            headers.retain(|(name, _)| !name.to_ascii_lowercase().starts_with("content-"));
+        }
+        if cross {
+            headers.retain(|(name, value)| !is_credential(ctx, name, value));
+        }
+        if let Some(refused) = getonly_refusal(&next, &next_method) {
+            return Err(refused);
+        }
+
+        // A signature covers one request, so a same-origin hop is signed afresh;
+        // a cross-origin hop has already lost the signature with the credentials.
+        let signer = ctx.client.borrow().as_ref().and_then(|c| c.signer.borrow().clone());
+        if let (false, Some(signer)) = (cross, signer) {
+            let nextdef = Value::empty_map();
+            if let Value::Map(m) = fetchdef {
+                for (k, v) in m.borrow().iter().filter(|(k, _)| "body" != k.as_str()) {
+                    setp(&nextdef, k, v.clone());
+                }
+            }
+            let sent = Value::empty_map();
+            for (name, value) in &headers {
+                setp(&sent, name, Value::str(value));
+            }
+            setp(&nextdef, "method", Value::str(&next_method));
+            setp(&nextdef, "headers", sent);
+            if let Value::Map(m) = getp(&signer(ctx, &next, &nextdef)?, "headers") {
+                headers = m.borrow().iter().filter_map(|(k, v)| match v {
+                    Value::Str(s) => Some((k.clone(), s.clone())),
+                    _ => None,
+                }).collect();
+            }
+        }
+
+        url = next;
+        method = next_method;
+        body = None;
+        hops += 1;
     };
 
     let status = resp.status() as i64;
@@ -102,9 +369,22 @@ fn default_http_fetch(fullurl: &str, fetchdef: &Value) -> Result<Value, BluefinP
         }
     }
 
-    let body_txt = resp
-        .into_string()
-        .map_err(|e| BluefinPayconexError::new("fetch_body", &format!("{}", e)))?;
+    if crate::utility::media::is_raw_response(&ctx.point.borrow()) {
+        return raw_response(ctx, resp, status, status_text, headers);
+    }
+
+    // ureq decodes gzip and no deflate, which a server may send whatever the
+    // request asked for.
+    let deflate = resp
+        .header("content-encoding")
+        .map(|v| v.trim().eq_ignore_ascii_case("deflate"))
+        .unwrap_or(false);
+    let body_txt = if deflate {
+        read_deflate(resp.into_reader())?
+    } else {
+        resp.into_string()
+            .map_err(|e| BluefinPayconexError::new("fetch_body", &format!("{}", e)))?
+    };
 
     let parsed = if body_txt.trim().is_empty() {
         Ok(Value::Noval)
@@ -122,6 +402,80 @@ fn default_http_fetch(fullurl: &str, fetchdef: &Value) -> Result<Value, BluefinP
         ("body", Value::str(body_txt)),
         ("unreadable", Value::Bool(unreadable)),
     ]))
+}
+
+// A raw body as its bytes, read no further than one byte past maxBuffer, and
+// not at all when its declared length is already past it: the raw reader
+// refuses either. Text stays a string; other bytes are a list of byte values.
+fn raw_response(
+    ctx: &Rc<Context>,
+    resp: ureq::Response,
+    status: i64,
+    status_text: String,
+    headers: Value,
+) -> Result<Value, BluefinPayconexError> {
+    use std::io::Read;
+    let max = crate::utility::binary::max_buffer(ctx);
+    let declared = resp.header("content-length").and_then(|v| v.trim().parse::<usize>().ok());
+    let mut bytes: Vec<u8> = Vec::new();
+    if declared.map_or(true, |n| n <= max) {
+        resp.into_reader()
+            .take(max as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| BluefinPayconexError::new("fetch_body", &format!("{}", e)))?;
+    }
+    // A failure is read as any other: as JSON, else as unreadable.
+    let (body, parsed) = match String::from_utf8(bytes) {
+        Ok(text) => {
+            let parsed = if text.trim().is_empty() {
+                Ok(Value::Noval)
+            } else {
+                crate::utility::jsonparse::json_parse(&text)
+            };
+            (Value::str(text), parsed)
+        }
+        Err(e) => (crate::utility::media::bytes_value(e.as_bytes()), Ok(Value::Noval)),
+    };
+    let unreadable = parsed.is_err();
+    Ok(jo(vec![
+        ("status", Value::Num(status as f64)),
+        ("statusText", Value::str(status_text)),
+        ("headers", headers),
+        ("json", json_thunk(parsed.unwrap_or(Value::Noval))),
+        ("body", body),
+        ("unreadable", Value::Bool(unreadable)),
+    ]))
+}
+
+// A deflate body as text, bounded as ureq's into_string bounds one. Deflate is
+// zlib-wrapped, or raw as some servers send it.
+fn read_deflate(reader: impl std::io::Read) -> Result<String, BluefinPayconexError> {
+    use std::io::Read;
+    const LIMIT: usize = 10 * 1_024 * 1_024;
+    let fail = |e: std::io::Error| {
+        BluefinPayconexError::new("fetch_body", &format!("response body is not valid deflate data: {}", e))
+    };
+    let mut raw: Vec<u8> = Vec::new();
+    reader.take((LIMIT + 1) as u64).read_to_end(&mut raw).map_err(fail)?;
+    let zlib = raw.len() > 1
+        && raw[0] & 0x0f == 8
+        && ((u16::from(raw[0]) << 8) | u16::from(raw[1])) % 31 == 0;
+    let mut out: Vec<u8> = Vec::new();
+    if zlib {
+        flate2::read::ZlibDecoder::new(&raw[..])
+            .take((LIMIT + 1) as u64)
+            .read_to_end(&mut out)
+            .map_err(fail)?;
+    } else {
+        flate2::read::DeflateDecoder::new(&raw[..])
+            .take((LIMIT + 1) as u64)
+            .read_to_end(&mut out)
+            .map_err(fail)?;
+    }
+    if out.len() > LIMIT {
+        return Err(BluefinPayconexError::new("fetch_body", "response too big for into_string"));
+    }
+    Ok(String::from_utf8_lossy(&out).to_string())
 }
 
 pub fn fetcher_util(
@@ -160,7 +514,7 @@ pub fn fetcher_util(
     let sys_fetch = getpath(&["system", "fetch"], &options);
 
     if sys_fetch.is_noval() || sys_fetch.is_null() {
-        return default_http_fetch(fullurl, fetchdef);
+        return default_http_fetch(ctx, fullurl, fetchdef);
     }
 
     if let Value::Func(_) = sys_fetch {

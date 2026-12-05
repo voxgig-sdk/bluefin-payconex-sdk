@@ -45,7 +45,7 @@ class AccountUpdaterScheduleWithResultEntityTest extends TestCase
         $setup = account_updater_schedule_with_result_basic_setup(null);
         // Per-op sdk-test-control.json skip.
         $_live = !empty($setup["live"]);
-        foreach (["create", "list"] as $_op) {
+        foreach (["list"] as $_op) {
             [$_shouldSkip, $_reason] = Runner::is_control_skipped("entityOp", "account_updater_schedule_with_result." . $_op, $_live ? "live" : "unit");
             if ($_shouldSkip) {
                 $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
@@ -53,27 +53,27 @@ class AccountUpdaterScheduleWithResultEntityTest extends TestCase
             }
         }
         if (!empty($setup["live"])) {
-            foreach (["account01", "schedule01"] as $_liveKey) {
+            foreach (["account01" => 120615523104, "schedule01" => 'css_42ffe2fd59e74d719970f1c966430323'] as $_liveKey => $_liveEx) {
                 if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
-                    Runner::live_miss(self::LIVE_STRICT, "Live entity test blocked: needs " . $_liveKey . " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID");
+                    $setup["idmap"][$_liveKey] = $_liveEx;
                 }
             }
         }
         $client = $setup["client"];
 
-        // CREATE
-        $account_updater_schedule_with_result_ref01_ent = $client->AccountUpdaterScheduleWithResult(null);
-        $account_updater_schedule_with_result_ref01_data = Helpers::to_map(Vs::getprop(
-            Vs::getpath($setup["data"], "new.account_updater_schedule_with_result"), "account_updater_schedule_with_result_ref01"));
-        $account_updater_schedule_with_result_ref01_data["account_id"] = $setup["idmap"]["account01"];
-        $account_updater_schedule_with_result_ref01_data["schedule_id"] = $setup["idmap"]["schedule01"];
+        // Bootstrap entity data from existing test data.
+        $account_updater_schedule_with_result_ref01_data_raw = Vs::items(Helpers::to_map(
+            Vs::getpath($setup["data"], "existing.account_updater_schedule_with_result")));
+        $account_updater_schedule_with_result_ref01_data = null;
+        if (count($account_updater_schedule_with_result_ref01_data_raw) > 0) {
+            $account_updater_schedule_with_result_ref01_data = Helpers::to_map($account_updater_schedule_with_result_ref01_data_raw[0][1]);
+        }
 
-        $account_updater_schedule_with_result_ref01_data_result = $account_updater_schedule_with_result_ref01_ent->create($account_updater_schedule_with_result_ref01_data, null);
-        $account_updater_schedule_with_result_ref01_data = Helpers::to_map(is_object($account_updater_schedule_with_result_ref01_data_result) && method_exists($account_updater_schedule_with_result_ref01_data_result, 'data_get') ? $account_updater_schedule_with_result_ref01_data_result->data_get() : $account_updater_schedule_with_result_ref01_data_result);
-        $this->assertNotNull($account_updater_schedule_with_result_ref01_data);
-        $this->assertNotNull($account_updater_schedule_with_result_ref01_data["id"]);
-
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LIST
+        $account_updater_schedule_with_result_ref01_ent = $client->AccountUpdaterScheduleWithResult(null);
         $account_updater_schedule_with_result_ref01_match = [
             "account_id" => $setup["idmap"]["account01"],
             "schedule_id" => $setup["idmap"]["schedule01"],
@@ -81,11 +81,6 @@ class AccountUpdaterScheduleWithResultEntityTest extends TestCase
 
         $account_updater_schedule_with_result_ref01_list_result = $account_updater_schedule_with_result_ref01_ent->list($account_updater_schedule_with_result_ref01_match, null);
         $this->assertIsArray($account_updater_schedule_with_result_ref01_list_result);
-
-        $found_item = sdk_select(
-            Runner::entity_list_to_data($account_updater_schedule_with_result_ref01_list_result),
-            ["id" => $account_updater_schedule_with_result_ref01_data["id"]]);
-        $this->assertNotEmpty($found_item);
 
     }
 }
@@ -105,7 +100,7 @@ function account_updater_schedule_with_result_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "schedule01"] as $k) {
+    foreach (["account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "account02", "account03", "schedule01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -119,6 +114,7 @@ function account_updater_schedule_with_result_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -134,6 +130,7 @@ function account_updater_schedule_with_result_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

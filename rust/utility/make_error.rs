@@ -67,13 +67,23 @@ pub fn make_error_util(
     sdk_err.spec = crate::utility::clean::clean_util(ctx, &spec_val);
 
     sdk_err.status = result.borrow().status;
+    sdk_err.cause = err.cause.clone().filter(|cause| {
+        let mut text = String::new();
+        let mut at: Option<&dyn std::error::Error> = Some(cause.as_ref());
+        while let Some(e) = at {
+            text.push_str(&e.to_string());
+            text.push('\n');
+            at = e.source();
+        }
+        text == crate::utility::clean::clean_str(ctx, &text)
+    });
 
     ctrl.borrow_mut().err = Some(sdk_err.clone());
 
-    // Fire PreUnexpected so observability features (metrics, telemetry, audit,
-    // debug) close/record error paths that never reach PreDone (e.g. a PrePoint
-    // rbac short-circuit). Fires after ctx.ctrl.err is set so hooks can read the
-    // error; features guard against double-recording when PreDone already fired.
+    // Fire PreUnexpected so features hooked on it close/record error paths that
+    // never reach PreDone (e.g. a PrePoint short-circuit). Fires after
+    // ctx.ctrl.err is set so hooks can read the error; features guard against
+    // double-recording when PreDone already fired.
     crate::utility::feature_hook::feature_hook_util(ctx, "PreUnexpected");
 
     if ctrl.borrow().throw == Some(false) {

@@ -1,11 +1,20 @@
 # BluefinPayconex SDK response
 
 from __future__ import annotations
+from typing import Any, Callable
 from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
 
 
 class BluefinPayconexResponse:
-    def __init__(self, resmap=None):
+    status: int
+    status_text: str
+    headers: Any
+    json_func: Callable[[], Any] | None
+    body: Any
+    unreadable: bool
+    err: Any
+
+    def __init__(self, resmap: dict[str, Any] | None = None) -> None:
         if resmap is None:
             resmap = {}
 

@@ -46,29 +46,28 @@ class TestAccountUpdaterScheduleWithResultEntity:
         # multiple ops; skipping any one skips the whole flow (steps depend
         # on each other).
         _live = setup.get("live", False)
-        for _op in ["create", "list"]:
+        for _op in ["list"]:
             _skip, _reason = runner.is_control_skipped("entityOp", "account_updater_schedule_with_result." + _op, "live" if _live else "unit")
             if _skip:
                 pytest.skip(_reason or "skipped via sdk-test-control.json")
                 return
         if setup["live"]:
-            for _live_key in ["account01", "schedule01"]:
+            for _live_key, _live_ex in {"account01": 120615523104, "schedule01": "css_42ffe2fd59e74d719970f1c966430323"}.items():
                 if setup.get("synthetic_only") or setup["idmap"].get(_live_key) is None:
-                    runner.live_miss(LIVE_STRICT, f"Live entity test blocked: needs {_live_key} via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID")
+                    setup["idmap"][_live_key] = _live_ex
         client = setup["client"]
 
-        # CREATE
-        account_updater_schedule_with_result_ref01_ent = client.AccountUpdaterScheduleWithResult(None)
-        account_updater_schedule_with_result_ref01_data = helpers.to_map(vs.getprop(
-            vs.getpath(setup["data"], "new.account_updater_schedule_with_result"), "account_updater_schedule_with_result_ref01"))
-        account_updater_schedule_with_result_ref01_data["account_id"] = setup["idmap"]["account01"]
-        account_updater_schedule_with_result_ref01_data["schedule_id"] = setup["idmap"]["schedule01"]
+        # Bootstrap entity data from existing test data.
+        account_updater_schedule_with_result_ref01_data_raw = vs.items(helpers.to_map(
+            vs.getpath(setup["data"], "existing.account_updater_schedule_with_result")))
+        account_updater_schedule_with_result_ref01_data = None
+        if len(account_updater_schedule_with_result_ref01_data_raw) > 0:
+            account_updater_schedule_with_result_ref01_data = helpers.to_map(account_updater_schedule_with_result_ref01_data_raw[0][1])
 
-        account_updater_schedule_with_result_ref01_data = helpers.to_map(runner.entity_data(account_updater_schedule_with_result_ref01_ent.create(account_updater_schedule_with_result_ref01_data, None)))
-        assert account_updater_schedule_with_result_ref01_data is not None
-        assert account_updater_schedule_with_result_ref01_data["id"] is not None
-
+        if setup["live"]:
+            runner.live_pace()
         # LIST
+        account_updater_schedule_with_result_ref01_ent = client.AccountUpdaterScheduleWithResult(None)
         account_updater_schedule_with_result_ref01_match = {
             "account_id": setup["idmap"]["account01"],
             "schedule_id": setup["idmap"]["schedule01"],
@@ -76,11 +75,6 @@ class TestAccountUpdaterScheduleWithResultEntity:
 
         account_updater_schedule_with_result_ref01_list_result = account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match, None)
         assert isinstance(account_updater_schedule_with_result_ref01_list_result, list)
-
-        found_item = vs.select(
-            runner.entity_list_to_data(account_updater_schedule_with_result_ref01_list_result),
-            {"id": account_updater_schedule_with_result_ref01_data["id"]})
-        assert not vs.isempty(found_item)
 
 
 
@@ -100,7 +94,7 @@ def _account_updater_schedule_with_result_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "schedule01"],
+        ["account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "account02", "account03", "schedule01"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",
@@ -120,6 +114,7 @@ def _account_updater_schedule_with_result_basic_setup(extra):
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     idmap_resolved = helpers.to_map(
@@ -135,6 +130,7 @@ def _account_updater_schedule_with_result_basic_setup(extra):
             runner.live_client_options(),
             {
                 "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+                "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
             },
             extra or {},
         ])

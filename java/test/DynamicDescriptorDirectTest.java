@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import voxgig.bluefinpayconexsdk.core.Helpers;
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK;
 import voxgig.bluefinpayconexsdk.utility.Json;
+import voxgig.bluefinpayconexsdk.utility.struct.Struct;
 
 @SuppressWarnings({"unchecked", "unused"})
 public class DynamicDescriptorDirectTest {
@@ -52,6 +53,11 @@ public class DynamicDescriptorDirectTest {
     Assumptions.assumeTrue(reason == null,
         reason == null || "".equals(reason)
             ? "skipped via sdk-test-control.json" : reason);
+    if (setup.live && "TRUE".equals(System.getenv("VOXGIG_GETONLY_GUARD"))
+        && setup.idmap.get("account01") == null) {
+      System.out.println("LIVE STEP {\"id\":\"direct-list-dynamic_descriptor\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+      Assumptions.abort("Live coverage incomplete: direct-list-dynamic_descriptor excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+    }
     if (setup.live) {
       for (String liveKey : new String[] { "account01" }) {
         if (setup.idmap.get(liveKey) == null) {
@@ -59,9 +65,13 @@ public class DynamicDescriptorDirectTest {
         }
       }
     }
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     BluefinPayconexSDK client = setup.client;
 
     Map<String, Object> params = new LinkedHashMap<>();
+    Map<String, Object> query = new LinkedHashMap<>();
     if (setup.live) {
       params.put("account_id", setup.idmap.get("account01"));
     }
@@ -72,7 +82,8 @@ public class DynamicDescriptorDirectTest {
     Map<String, Object> result = client.direct(jm(
         "path", "api/v4/accounts/{account_id}/dynamic_descriptors",
         "method", "GET",
-        "params", params));
+        "params", params,
+        "query", query));
     if (setup.live) {
       if (!liveOk(result)) {
         RunnerSupport.liveMiss(LIVE_STRICT, "Live list failed: " + RunnerSupport.liveDescribe(result));
@@ -90,6 +101,7 @@ public class DynamicDescriptorDirectTest {
       assertTrue(result.get("data") instanceof List,
           "expected data to be an array, got " + result.get("data"));
       assertEquals(2, ((List<Object>) result.get("data")).size(), "expected 2 items");
+      assertEquals(setup.body, result.get("text"), "expected text to be the body sent");
 
       assertEquals(1, setup.calls.size(), "expected 1 call");
       Map<String, Object> call = setup.calls.get(0);
@@ -111,6 +123,9 @@ public class DynamicDescriptorDirectTest {
     Assumptions.assumeTrue(reason == null,
         reason == null || "".equals(reason)
             ? "skipped via sdk-test-control.json" : reason);
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     BluefinPayconexSDK client = setup.client;
 
     Map<String, Object> params = new LinkedHashMap<>();
@@ -148,6 +163,7 @@ public class DynamicDescriptorDirectTest {
       if (dataMap != null) {
         assertEquals("direct01", dataMap.get("id"), "expected data.id to be direct01");
       }
+      assertEquals(setup.body, result.get("text"), "expected text to be the body sent");
 
       assertEquals(1, setup.calls.size(), "expected 1 call");
       Map<String, Object> call = setup.calls.get(0);
@@ -168,6 +184,7 @@ public class DynamicDescriptorDirectTest {
     List<Map<String, Object>> calls;
     boolean live;
     Map<String, Object> idmap;
+    String body;
   }
 
   static DirectSetup directSetup(Object mockres) {
@@ -179,6 +196,7 @@ public class DynamicDescriptorDirectTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID", new LinkedHashMap<>());
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));
@@ -192,6 +210,7 @@ public class DynamicDescriptorDirectTest {
       Map<String, Object> mergedOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       mergedOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      mergedOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       setup.client = new BluefinPayconexSDK(mergedOpts);
       setup.live = true;
 
@@ -206,11 +225,16 @@ public class DynamicDescriptorDirectTest {
       else if (entidRaw instanceof Map) {
         idmap = (Map<String, Object>) entidRaw;
       }
+      // A path parameter's example stands in for an id *_ENTID does not give.
+      idmap = new LinkedHashMap<>(idmap);
+      idmap.putIfAbsent("account01", 180000027666L);
+      idmap.putIfAbsent("dynamic_descriptor01", "ddesc_1669911404412ae74cd5eef8f463495d6b");
       setup.idmap = idmap;
       return setup;
     }
 
     final Object mockdata = mockres != null ? mockres : jm("id", "direct01");
+    final String body = Struct.jsonify(mockdata);
     BiFunction<String, Map<String, Object>, Map<String, Object>> mockFetch =
         (url, init) -> {
           calls.add(jm("url", url, "init", init));
@@ -218,14 +242,17 @@ public class DynamicDescriptorDirectTest {
               "status", 200,
               "statusText", "OK",
               "headers", new LinkedHashMap<>(),
-              "json", (Supplier<Object>) () -> mockdata);
+              "json", (Supplier<Object>) () -> mockdata,
+              "body", body);
         };
 
     setup.client = new BluefinPayconexSDK(jm(
+        "auth", null,
         "base", "http://localhost:8080",
         "system", jm("fetch", mockFetch)));
     setup.live = false;
     setup.idmap = new LinkedHashMap<>();
+    setup.body = body;
     return setup;
   }
 }

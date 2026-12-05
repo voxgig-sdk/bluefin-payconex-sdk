@@ -64,34 +64,63 @@ sub new {
 
   # Add features in the resolved order (make_options records an explicit
   # array order, else defaults to test-first). Ordering matters: the `test`
-  # feature installs the base mock transport and the transport features
-  # (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+  # feature installs the base mock transport and the features whose model
+  # declares `transport: 'wrap'` wrap whatever is current, so `test`
   # must be added before them to sit at the base of the wrapper chain.
   my $feature_opts = ProjectNameHelpers::to_map(
     ProjectNameHelpers::gp($self->{options}, 'feature')) || {};
   my $featureorder = ProjectNameHelpers::gpath(
     $self->{options}, '__derived__.featureorder');
   $featureorder = [] unless Voxgig::Struct::islist($featureorder);
-  for my $fname (@$featureorder) {
-    my $fopts = ProjectNameHelpers::to_map($feature_opts->{$fname});
-    if ($fopts && ProjectNameHelpers::is_true($fopts->{active})) {
-      $utility->{feature_add}->($self->{_rootctx},
-        ProjectNameFeatures::make_feature($fname));
-    }
-  }
-
-  # Add extension features.
   my $extend = ProjectNameHelpers::gp($self->{options}, 'extend');
-  if (Voxgig::Struct::islist($extend)) {
-    for my $f (@$extend) {
-      if (Scalar::Util::blessed($f) && $f->can('get_name')) {
-        $utility->{feature_add}->($self->{_rootctx}, $f);
-      }
+  my @extend = grep { Scalar::Util::blessed($_) && $_->can('get_name') }
+    (Voxgig::Struct::islist($extend) ? @$extend : ());
+  my $active = sub {
+    my $fopts = ProjectNameHelpers::to_map($feature_opts->{ $_[0] });
+    return $fopts && ProjectNameHelpers::is_true($fopts->{active});
+  };
+  my %placed;
+  for my $fname (@$featureorder) {
+    next unless $active->($fname);
+    my $gen = ProjectNameFeatures::make_feature($fname);
+    # An active name with no generated class is legal when an
+    # extend-supplied instance carries that name (station's adopt path):
+    # the instance takes the slot the order gives its name.
+    my ($carried) = $gen->get_name eq $fname ? () :
+      grep { $_->get_name eq $fname } @extend;
+    if ($carried) {
+      $placed{ Scalar::Util::refaddr($carried) } = 1;
+      $utility->{feature_add}->($self->{_rootctx}, $carried);
+      next;
     }
+    $utility->{feature_add}->($self->{_rootctx}, $gen);
   }
 
-  # Initialize features.
-  for my $f (@{ $self->{features} }) {
+  # An extend feature is active by its option, else by its own flag.
+  my $ext_active = sub {
+    my ($f) = @_;
+    my $fopts = ProjectNameHelpers::to_map($feature_opts->{ $f->get_name });
+    return ProjectNameHelpers::is_true($fopts->{active})
+      if $fopts && defined $fopts->{active};
+    return $f->can('get_active') && ProjectNameHelpers::is_true($f->get_active);
+  };
+  for my $f (@extend) {
+    next if $placed{ Scalar::Util::refaddr($f) } || !$ext_active->($f);
+    $utility->{feature_add}->($self->{_rootctx}, $f);
+  }
+
+  # A signer wraps the base transport wherever it sits in the order: it
+  # inits after the last base feature and before every wrapping one.
+  my $role = sub {
+    my ($f) = @_;
+    return '' unless Scalar::Util::blessed($f) && $f->can('get_name');
+    ProjectNameHelpers::gpath($config, 'feature.' . $f->get_name . '.transport') // '';
+  };
+  my @rest = grep { 'sign' ne $role->($_) } @{ $self->{features} };
+  my ($last) = reverse grep { 'base' eq $role->($rest[$_]) } 0 .. $#rest;
+  splice @rest, (defined $last ? $last + 1 : 0), 0,
+    grep { 'sign' eq $role->($_) } @{ $self->{features} };
+  for my $f (@rest) {
     $utility->{feature_init}->($self->{_rootctx}, $f);
   }
 
@@ -114,6 +143,12 @@ sub get_utility {
 sub get_root_ctx {
   my ($self) = @_;
   return $self->{_rootctx};
+}
+
+# Builds the file sources a binary field or a raw body takes:
+# `$client->binary->bytes($data, { name => ..., type => ... })`.
+sub binary {
+  return 'ProjectNameBinary';
 }
 
 # The options and the root context both hold the credential, so the
@@ -154,8 +189,8 @@ sub prepare {
     die $ctx->make_error('spec_method_allow',
       "Method \"$method_val\" not allowed by SDK option allow.method value: \"$allow_method\"");
   }
-  my $params = ProjectNameHelpers::to_map(
-    ProjectNameHelpers::gp($fetchargs, 'params')) || {};
+  my $params = ProjectNameUtilities::direct_params($ctx, $path,
+    ProjectNameHelpers::to_map(ProjectNameHelpers::gp($fetchargs, 'params')));
   my $query = ProjectNameHelpers::to_map(
     ProjectNameHelpers::gp($fetchargs, 'query')) || {};
   my $headers = $utility->{prepare_headers}->($ctx);
@@ -180,6 +215,12 @@ sub prepare {
   if (Voxgig::Struct::ismap($uh)) {
     $ctx->{spec}{headers}{$_} = $uh->{$_} for keys %$uh;
   }
+
+  # A raw request has no point to declare its response type, so it asks
+  # for the JSON it reads: an API that negotiates on Accept otherwise
+  # answers in its own default format. A caller's own accept wins.
+  $ctx->{spec}{headers}{'accept'} = 'application/json'
+    unless grep { 'accept' eq lc $_ } keys %{ $ctx->{spec}{headers} };
 
   my (undef, $err) = $utility->{prepare_auth}->($ctx);
   die $err if $err;
@@ -251,7 +292,12 @@ sub _raw_request {
   my $url = defined $fetchdef->{url} ? $fetchdef->{url} : '';
   my ($fetched, $fetch_err) = $utility->{fetcher}->($ctx, $url, $fetchdef);
 
-  return { 'ok' => 0, 'err' => $utility->{clean}->($ctx, $fetch_err) } if $fetch_err;
+  if ($fetch_err) {
+    # An error object of another class is the fetcher's own, and is handed
+    # back as it is: clean would hand back a copy of it.
+    my $own = Scalar::Util::blessed($fetch_err) && !$fetch_err->isa('ProjectNameError');
+    return { 'ok' => 0, 'err' => $own ? $fetch_err : $utility->{clean}->($ctx, $fetch_err) };
+  }
 
   if (!defined $fetched) {
     return {
@@ -296,6 +342,11 @@ sub _raw_request {
       'headers' => $headers,
       'data' => $json_data,
     };
+    # Bytes are not text: decoding them would invent characters.
+    my $text = $no_body ? '' : ProjectNameHelpers::gp($fetched, 'body');
+    $out->{text} = $text
+      if defined $text && !ref $text && !ProjectNameUtilities::is_binary_response(undef,
+        ProjectNameUtilities::header_value($headers, 'content-type'));
     $out->{err} = $utility->{clean}->($ctx, $body_err) if defined $body_err;
     return $out;
   }
@@ -315,8 +366,8 @@ sub _raw_request {
 # a top-level `errors` array, so status alone would report a failed query as
 # ok.
 #
-# NOTE: like direct, this bypasses the feature pipeline — no retry, ratelimit
-# or paging features apply.
+# NOTE: like direct, this bypasses the feature pipeline: no feature hook runs
+# on this path.
 sub graphql {
   my ($self, $query, $variables, $ctrl) = @_;
 

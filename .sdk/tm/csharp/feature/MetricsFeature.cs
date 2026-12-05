@@ -1,9 +1,12 @@
 // Statistics capture. Records per-operation counters and latency for every
-// call: totals plus a breakdown keyed by `<entity>.<op>`. Timing starts at
+// call: totals plus a breakdown keyed by `<entity>.<op>`, or
+// `<entity>.<op>:<action>` for a custom action. Timing starts at
 // endpoint resolution (PrePoint) and stops when the call returns (PreDone)
 // or fails (PreUnexpected); each operation is recorded exactly once (the
 // per-context start marker in ctx.Out is consumed on record). The clock is
 // injectable (`now`) for deterministic tests.
+
+using BluefinPayconexSdk.Util;
 
 using static BluefinPayconexSdk.Feature.FeatureOptions;
 
@@ -16,6 +19,11 @@ public class MetricsBucket
     public int Err;
     public long TotalMs;
     public long MaxMs;
+
+    public Dictionary<string, object?> Record() => new Dictionary<string, object?>
+    {
+        ["count"] = Count, ["ok"] = Ok, ["err"] = Err, ["totalMs"] = TotalMs, ["maxMs"] = MaxMs,
+    };
 }
 
 public class MetricsFeature : BaseFeature
@@ -83,9 +91,7 @@ public class MetricsFeature : BaseFeature
             dur = 0;
         }
 
-        var entity = ctx.Op?.Entity ?? "_";
-        var opname = ctx.Op?.Name ?? "_";
-        var key = entity + "." + opname;
+        var key = SdkUtility.OpFileKey(ctx);
 
         if (!Ops.TryGetValue(key, out var op))
         {
@@ -95,6 +101,31 @@ public class MetricsFeature : BaseFeature
 
         Bump(Total, ok, dur);
         Bump(op, ok, dur);
+
+        if (Opt(_options, "sink") is Action<Dictionary<string, object?>> sink)
+        {
+            var counters = Counters(ctx);
+            // A failing sink never changes the operation's outcome.
+            try
+            {
+                sink(counters);
+            }
+            catch (System.Exception)
+            {
+            }
+        }
+    }
+
+    // Each bucket is cleaned on its own, so a sensitive word in an operation
+    // name cannot mask the counters filed under it.
+    private Dictionary<string, object?> Counters(Context ctx)
+    {
+        var ops = new Dictionary<string, object?>();
+        foreach (var entry in Ops)
+        {
+            ops[entry.Key] = Fclean(ctx, entry.Value.Record());
+        }
+        return new Dictionary<string, object?> { ["total"] = Fclean(ctx, Total.Record()), ["ops"] = ops };
     }
 
     private static void Bump(MetricsBucket bucket, bool ok, long dur)

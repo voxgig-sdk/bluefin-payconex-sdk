@@ -1,12 +1,14 @@
 # BluefinPayconex SDK metrics feature
 #
 # Statistics capture. Records per-operation counters and latency for every
-# call: totals plus a breakdown keyed by "<entity>.<op>". Timing starts at
+# call: totals plus a breakdown keyed by "<entity>.<op>", or
+# "<entity>.<op>:<action>" for a custom action. Timing starts at
 # endpoint resolution (PrePoint) and stops when the call returns (PreDone)
 # or fails (PreUnexpected) - exactly once per operation. The clock is
 # injectable ("now", ms) for deterministic tests.
 
 require_relative 'base_feature'
+require_relative '../utility/op_key'
 
 class BluefinPayconexMetricsFeature < BluefinPayconexBaseFeature
   def initialize
@@ -64,7 +66,7 @@ class BluefinPayconexMetricsFeature < BluefinPayconexBaseFeature
 
     m = @client.instance_variable_get(:@_metrics)
     return if m.nil?
-    key = "#{ctx.op ? ctx.op.entity : '_'}.#{ctx.op ? ctx.op.name : '_'}"
+    key = BluefinPayconexUtilities.op_file_key(ctx)
 
     op = m["ops"][key]
     if op.nil?
@@ -74,6 +76,22 @@ class BluefinPayconexMetricsFeature < BluefinPayconexBaseFeature
 
     _bump(m["total"], ok, dur)
     _bump(op, ok, dur)
+
+    sink = @options["sink"]
+    if sink.is_a?(Proc)
+      begin
+        sink.call(_counters(ctx, m))
+      rescue StandardError
+      end
+    end
+  end
+
+  # Each bucket is cleaned on its own, so a sensitive word in an operation
+  # name cannot mask the counters filed under it.
+  def _counters(ctx, m)
+    clean = ctx.utility.clean
+    ops = m["ops"].transform_values { |bucket| clean.call(ctx, bucket) }
+    { "total" => clean.call(ctx, m["total"]), "ops" => ops }
   end
 
   def _bump(bucket, ok, dur)

@@ -1,5 +1,6 @@
 
 const { BaseFeature } = require('../base/BaseFeature')
+const { paramValue } = require('../../utility/ParamUtility')
 
 
 const S_NOT_FOUND = 'Not found'
@@ -14,6 +15,14 @@ function mintId() {
   return out
 }
 
+
+
+// The entity's declared identity field (`entity.id.field`), where it names
+// one other than the `id` every record already carries.
+function declaredIdField(config, getpath, entityName) {
+  const field = getpath(config, ['entity', entityName, 'id', 'field'])
+  return 'string' === typeof field && '' !== field && 'id' !== field ? field : null
+}
 
 
 // The record the mock keeps: the request data without `$body`, which only the
@@ -64,6 +73,10 @@ class TestFeature extends BaseFeature {
     walk(entity, (k, v, _parent, path) => {
       if (2 === size(path)) {
         setprop(v, 'id', k)
+        const idField = declaredIdField(ctx.config, struct.getpath, String(path[0]))
+        if (null != idField) {
+          setprop(v, idField, k)
+        }
       }
       return v
     })
@@ -72,7 +85,6 @@ class TestFeature extends BaseFeature {
 
     function testFetcher(ctx, _fullurl, _fetchdef) {
       const struct = ctx.utility.struct
-      const param = ctx.utility.param
 
       const getprop = struct.getprop
       const clone = struct.clone
@@ -197,13 +209,17 @@ class TestFeature extends BaseFeature {
       }
       else if ('create' === op.name) {
         const args = self.buildArgs(ctx, op, recordOf(ctx.reqdata))
-        let id = param(ctx, 'id')
+        let id = paramValue(ctx, ctx.point, 'id')
         if (null == id) {
           id = mintId()
         }
 
         const ent = clone(recordOf(ctx.reqdata))
         setprop(ent, 'id', id)
+        const idField = declaredIdField(ctx.config, struct.getpath, getprop(op, 'entity'))
+        if (null != idField && null == getprop(ent, idField)) {
+          setprop(ent, idField, id)
+        }
         setprop(entmap, id, ent)
         delprop(ent, '$KEY')
         const out = clone(ent)
@@ -278,7 +294,6 @@ class TestFeature extends BaseFeature {
 
   buildArgs(ctx, op, args) {
     const struct = ctx.utility.struct
-    const param = ctx.utility.param
 
     const getprop = struct.getprop
     const keysof = struct.keysof
@@ -327,14 +342,51 @@ class TestFeature extends BaseFeature {
     const qand = []
     const q = { '`$AND`': qand }
 
-    for (let k of keysof(args)) {
+    const idfrom = getpath(ctx.config, [
+      'entity', getprop(ctx.entity, 'name'), 'id', 'from']) || {}
+
+    const nest = (path, value) => {
+      const keys = String(path).split('.')
+      let out = value
+      for (let i = keys.length - 1; 0 <= i; i--) {
+        out = { [keys[i]]: out }
+      }
+      return out
+    }
+
+    const match = ctx.match || {}
+    const data = ctx.data || {}
+    const names = [...keysof(args)]
+
+    // With no id in the call, the entity's held id (or composite parts) stands in.
+    if (null == getprop(args, 'id')) {
+      const parts = getpath(ctx.config, ['entity', getprop(ctx.entity, 'name'), 'id', 'parts']) ||
+        ('list' === opname ? [] : ['id'])
+      for (const part of parts) {
+        const pname = String(part)
+        if (!names.includes(pname) &&
+          (null != getprop(match, pname) || null != getprop(data, pname))) {
+          names.push(pname)
+        }
+      }
+    }
+
+    for (let k of names) {
       if ('id' === k || !isempty(select(reqd, k))) {
-        const v = param(ctx, k)
+        const v = paramValue(ctx, ctx.point, k)
         const ka = getprop(op.alias, k)
 
         let qor = [{ [k]: v }]
         if (null != ka) {
           qor.push({ [ka]: v })
+        }
+
+        // An ALTERNATIVE, never a replacement: the parameter name still
+        // matches a record that happens to carry it flat, so a seed written
+        // either way is found. `$OR` is what makes that safe.
+        const kf = getprop(idfrom, k)
+        if (null != kf && k !== kf) {
+          qor.push(nest(kf, v))
         }
 
         qor = { '`$OR`': qor }

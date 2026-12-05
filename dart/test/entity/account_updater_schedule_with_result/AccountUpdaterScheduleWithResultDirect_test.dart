@@ -71,6 +71,7 @@ void tests() {
         final listArr = unwrapListData(result['data']);
         ok(listArr is List);
         ok(2 == listArr.length);
+        ok(setup['body'] == result['text']);
         ok(1 == calls.length);
         ok('GET' == calls[0]['init']['method']);
         ok(calls[0]['url'].toString().contains('direct01'));
@@ -89,6 +90,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID': <String, dynamic>{},
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   });
 
   final live = 'TRUE' == env['BLUEFIN_PAYCONEX_TEST_LIVE'];
@@ -99,6 +101,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     final client = BluefinPayconexSDK(<String, dynamic>{
       ...liveClientOptions(),
       'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
+      'secret': env['BLUEFIN_PAYCONEX_SECRET'],
     });
 
     dynamic idmap = env['BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID'];
@@ -109,13 +112,17 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     return {'client': client, 'calls': calls, 'live': live, 'idmap': idmap};
   }
 
+  final sent = mockres ?? {'id': 'direct01'};
+  final body = jsonEncode(sent);
+
   mockFetch(dynamic url, dynamic init) async {
     calls.add({'url': url, 'init': init});
     return {
       'status': 200,
       'statusText': 'OK',
       'headers': <String, dynamic>{},
-      'json': () => mockres ?? {'id': 'direct01'},
+      'json': () => sent,
+      'body': body,
     };
   }
 
@@ -129,6 +136,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     'calls': calls,
     'live': live,
     'idmap': <String, dynamic>{},
+    'body': body,
   };
 }
 

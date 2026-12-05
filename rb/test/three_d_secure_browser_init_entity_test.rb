@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class ThreeDSecureBrowserInitEntityTest < Minitest::Test
+class BluefinPayconex::ThreeDSecureBrowserInitEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -30,6 +30,22 @@ class ThreeDSecureBrowserInitEntityTest < Minitest::Test
     assert_equal "validate_failed", err.code
   end
 
+  def test_create_route
+    client = BluefinPayconexSDK.test(nil, nil)
+    dflt = BluefinPayconexSDK.test(nil, { "params" => { "account_id" => "route101" } })
+    [[client.ThreeDSecureBrowserInit({ "account_id" => "route101" }), {}], [client.ThreeDSecureBrowserInit(nil), { "account_id" => "route101" }],
+     [dflt.ThreeDSecureBrowserInit(nil), {}]].each do |ent, data|
+      assert_same ent, ent.create(data, nil)
+    end
+  end
+
+  def test_direct_route
+    given = { "account_id" => "route101" }
+    fetchdef = BluefinPayconexSDK.test(nil, { "params" => given })
+      .prepare({ "path" => "/api/v4/accounts/{accountId}/3DS/init-card-details", "method" => "GET" })
+    given.each_value { |val| assert_includes fetchdef["url"], val.to_s }
+  end
+
   def test_basic_flow
     setup = three_d_secure_browser_init_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
@@ -41,6 +57,11 @@ class ThreeDSecureBrowserInitEntityTest < Minitest::Test
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"three_d_secure_browser_init.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details\"}"
+      skip("Live coverage incomplete: three_d_secure_browser_init.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details)")
+    end
+
     if setup[:live]
       ["account01"].each do |_live_key|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
@@ -50,6 +71,7 @@ class ThreeDSecureBrowserInitEntityTest < Minitest::Test
     end
     client = setup[:client]
 
+    Runner.live_pace if setup[:live]
     # CREATE
     three_d_secure_browser_init_ref01_ent = client.ThreeDSecureBrowserInit(nil)
     three_d_secure_browser_init_ref01_data = Helpers.to_map(Vs.getprop(
@@ -77,7 +99,7 @@ def three_d_secure_browser_init_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01"],
+    ["three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01", "account02", "account03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -96,6 +118,7 @@ def three_d_secure_browser_init_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -111,6 +134,7 @@ def three_d_secure_browser_init_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

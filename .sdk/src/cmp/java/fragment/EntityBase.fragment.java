@@ -31,13 +31,13 @@ public abstract class EntityBase implements SdkEntity {
   protected SdkClient client;
   protected Utility utility;
   protected Map<String, Object> entopts;
-  protected Map<String, Object> data = new LinkedHashMap<>();
+  protected Object data = new LinkedHashMap<String, Object>();
   protected Map<String, Object> match = new LinkedHashMap<>();
   protected Context entctx;
 
-  // Every operation resolves to the entity; `remove` additionally marks
-  // it. The instance KEEPS the data it held — a caller can still read what
-  // was deleted — but it is no longer a live record. See AGENTS.md.
+  // Every operation resolves to the entity; a remove additionally marks it
+  // deleted. The instance KEEPS the data it held — a caller can still read
+  // what was deleted — but it is no longer a live record.
   private boolean deleted = false;
 
   public void markDeleted() {
@@ -49,10 +49,23 @@ public abstract class EntityBase implements SdkEntity {
   }
 
 
-  protected EntityBase(String name, SdkClient client, Map<String, Object> entopts) {
-    if (entopts == null) {
-      entopts = new LinkedHashMap<>();
+  // `active` is the one entity option; any other member of the accessor's
+  // argument starts the match, so `client.Moon(Map.of("planet_id", ...))` names the parent.
+  protected EntityBase(String name, SdkClient client, Map<String, Object> entarg) {
+    Map<String, Object> entopts = new LinkedHashMap<>();
+    Map<String, Object> start = new LinkedHashMap<>();
+    if (entarg != null) {
+      for (Map.Entry<String, Object> e : entarg.entrySet()) {
+        if ("active".equals(e.getKey())) {
+          entopts.put(e.getKey(), e.getValue());
+        }
+        else {
+          start.put(e.getKey(), e.getValue());
+        }
+      }
     }
+    Map<String, Object> cloned = Helpers.toMapAny(Struct.clone(start));
+    this.match = cloned == null ? start : cloned;
     if (!entopts.containsKey("active")) {
       entopts.put("active", true);
     }
@@ -84,8 +97,9 @@ public abstract class EntityBase implements SdkEntity {
   @Override
   public Object data(Object... args) {
     if (args.length > 0 && args[0] != null) {
-      Map<String, Object> d = Helpers.toMapAny(Struct.clone(args[0]));
-      this.data = d == null ? new LinkedHashMap<>() : d;
+      Object cloned = Struct.clone(args[0]);
+      Map<String, Object> d = Helpers.toMapAny(cloned);
+      this.data = d == null ? cloned : d;
       this.utility.featureHook.apply(this.entctx, "SetData");
     }
 
@@ -111,6 +125,7 @@ public abstract class EntityBase implements SdkEntity {
   // ctrl.throw is false).
   protected Object runOp(Context ctx, Runnable postDone) {
     Utility utility = this.utility;
+    boolean predone = false;
 
     try {
 // #PrePoint-Hook
@@ -138,6 +153,7 @@ public abstract class EntityBase implements SdkEntity {
       Object result = utility.makeResult.apply(ctx);
       ctx.out.put("result", result);
 
+      predone = true;
 // #PreDone-Hook
 
       postDone.run();
@@ -149,9 +165,9 @@ public abstract class EntityBase implements SdkEntity {
       // instance, and the caller reaches the record through data(). Two
       // structural exceptions: `list` resolves to the ARRAY of entity
       // instances makeResult built, and a failed op with throwing disabled
-      // hands back the error payload unchanged. `remove` additionally marks
+      // hands back the error payload unchanged. A remove additionally marks
       // the entity deleted; it KEEPS its data, so a caller can still read
-      // what was removed. See AGENTS.md "Entity operations return ENTITIES".
+      // what was removed.
       String opname = ctx.op == null ? null : ctx.op.name;
 
       if (ctx.result != null && ctx.result.ok && !"list".equals(opname)) {
@@ -165,6 +181,25 @@ public abstract class EntityBase implements SdkEntity {
     }
     catch (RuntimeException err) {
       return unexpected(ctx, err);
+    }
+    finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        lateDone(ctx);
+      }
+    }
+  }
+
+  // PreDone on an exit that left before it. What the hook throws leaves
+  // cleaned, in place of the error already on its way out.
+  private void lateDone(Context ctx) {
+    try {
+      this.utility.featureHook.apply(ctx, "PreDone");
+    }
+    catch (RuntimeException err) {
+      if (!Boolean.FALSE.equals(ctx.ctrl.throwing)) {
+        throw cleanError(ctx, err);
+      }
     }
   }
 
@@ -192,12 +227,11 @@ public abstract class EntityBase implements SdkEntity {
   /**
    * Streaming operations. Runs `action` through the full pipeline and
    * returns a Stream over result items, so the streaming feature's
-   * incremental output is reachable from a generated entity (a normal op
-   * call materialises the whole result). `callopts` parameterises the call:
+   * incremental output, when that feature is active, is reachable from a
+   * generated entity (a normal op call materialises the whole result).
+   * `callopts` parameterises the call:
    *   - inbound (download): iterate the yielded items/chunks (from the
    *     streaming feature when active, else the materialised items);
-   *   - outbound (upload): pass a streamable payload as callopts["body"] - it
-   *     is attached to the request so the transport can send it;
    *   - callopts["ctrl"] threads pipeline control and callopts["signal"] (a
    *     BooleanSupplier that returns true when aborted) is honoured between
    *     yields.
@@ -232,14 +266,6 @@ public abstract class EntityBase implements SdkEntity {
     }
 
     Context ctx = this.utility.makeContext.apply(ctxmap, this.entctx);
-
-    // Outbound: expose the caller's streamable payload so the request
-    // builder / transport can stream it as the request body.
-    Object body = callopts.get("body");
-    if (body != null) {
-      ctx.reqdata.put("body$", body);
-      ctx.ctrl.streamOut = body;
-    }
 
     // Run the same pipeline the op methods run.
     Object materialised = runOp(ctx, () -> {});

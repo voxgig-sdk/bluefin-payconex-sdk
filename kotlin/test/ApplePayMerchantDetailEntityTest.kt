@@ -42,13 +42,35 @@ class ApplePayMerchantDetailEntityTest {
     val setup = applePayMerchantDetailBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf<String>("create", "list")) {
+    for (op in arrayOf<String>("create", "load")) {
       val reason = RunnerSupport.skipReason("entityOp", "apple_pay_merchant_detail.$op", mode)
       Assumptions.assumeTrue(
         reason == null,
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
+    if (setup.live && "TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")) {
+      println("LIVE STEP {\"id\":\"apple_pay_merchant_detail.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment\"}")
+    val client = setup.client
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    val applePayMerchantDetailRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.apple_pay_merchant_detail")))
+    val applePayMerchantDetailRef01Data: MutableMap<String, Any?> = if (applePayMerchantDetailRef01DataRaw.isEmpty())
+        linkedMapOf() else (Helpers.toMapAny(applePayMerchantDetailRef01DataRaw[0][1]) ?: linkedMapOf())
+
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
+    // LOAD
+    val applePayMerchantDetailRef01Ent = client.applePayMerchantDetail(null)
+    val applePayMerchantDetailRef01MatchDt0 = linkedMapOf<String, Any?>()
+    val applePayMerchantDetailRef01DataDt0Loaded = applePayMerchantDetailRef01Ent.load(applePayMerchantDetailRef01MatchDt0, null)
+    assertNotNull(applePayMerchantDetailRef01DataDt0Loaded, "expected load result to be non-null")
+
+      return
+    }
+
     if (setup.live) {
       for (liveKey in arrayOf<String>("account01")) {
         if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
@@ -58,6 +80,9 @@ class ApplePayMerchantDetailEntityTest {
     }
     val client = setup.client
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // CREATE
     val applePayMerchantDetailRef01Ent = client.applePayMerchantDetail(null)
     var applePayMerchantDetailRef01Data: MutableMap<String, Any?> = (Helpers.toMapAny(Struct.getprop(
@@ -68,19 +93,13 @@ class ApplePayMerchantDetailEntityTest {
     applePayMerchantDetailRef01Data = Helpers.toMapAny(if (applePayMerchantDetailRef01DataResult is SdkEntity) applePayMerchantDetailRef01DataResult.data() else applePayMerchantDetailRef01DataResult) ?: linkedMapOf()
     assertNotNull(applePayMerchantDetailRef01Data, "expected create result to be a map")
 
-    // LIST
-    val applePayMerchantDetailRef01Match = linkedMapOf<String, Any?>()
-    applePayMerchantDetailRef01Match["account_id"] = setup.idmap!!["account01"]
-
-    val applePayMerchantDetailRef01ListResult = applePayMerchantDetailRef01Ent.list(applePayMerchantDetailRef01Match, null)
-    assertTrue(applePayMerchantDetailRef01ListResult is List<*>,
-        "expected list result to be an array, got " + applePayMerchantDetailRef01ListResult)
-    val applePayMerchantDetailRef01List = applePayMerchantDetailRef01ListResult as List<Any?>
-
-    val foundItem = Struct.select(
-        RunnerSupport.entityListToData(applePayMerchantDetailRef01List),
-        Struct.jm("id", applePayMerchantDetailRef01Data["id"]))
-    assertFalse(Struct.isempty(foundItem), "expected to find created entity in list")
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
+    // LOAD
+    val applePayMerchantDetailRef01MatchDt0 = linkedMapOf<String, Any?>()
+    val applePayMerchantDetailRef01DataDt0Loaded = applePayMerchantDetailRef01Ent.load(applePayMerchantDetailRef01MatchDt0, null)
+    assertNotNull(applePayMerchantDetailRef01DataDt0Loaded, "expected load result to be non-null")
 
   }
 
@@ -96,9 +115,31 @@ class ApplePayMerchantDetailEntityTest {
       "feature" to linkedMapOf<String, Any?>(
         "validate" to linkedMapOf<String, Any?>("active" to true))))
     val err = assertThrows(SdkError::class.java) {
-      client.applePayMerchantDetail(null).list(linkedMapOf<String, Any?>("account_id" to "x"), null)
+      client.applePayMerchantDetail(null).load(linkedMapOf<String, Any?>("account_id" to "x"), null)
     }
     assertEquals("validate_failed", err.code)
+  }
+
+  @Test
+  fun createRoute() {
+    val client = BluefinPayconexSDK.testSDK(null, null)
+    val onEntity = client.applePayMerchantDetail(linkedMapOf<String, Any?>("account_id" to 101))
+    assertTrue(onEntity === onEntity.create(linkedMapOf<String, Any?>(), null))
+    val inData = client.applePayMerchantDetail(null)
+    assertTrue(inData === inData.create(linkedMapOf<String, Any?>("account_id" to 101), null))
+    val byOption = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to linkedMapOf<String, Any?>("account_id" to 101))).applePayMerchantDetail(null)
+    assertTrue(byOption === byOption.create(linkedMapOf<String, Any?>(), null))
+  }
+
+  @Test
+  fun directRoute() {
+    val given = linkedMapOf<String, Any?>("account_id" to 101)
+    val fetchdef = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to given))
+      .prepare(linkedMapOf<String, Any?>("path" to "/api/v4/accounts/{accountId}/applePay/enrollment", "method" to "GET"))
+    val url = fetchdef["url"].toString()
+    for (v in given.values) {
+      assertTrue(url.contains(v.toString()), url)
+    }
   }
 
   companion object {
@@ -125,6 +166,8 @@ class ApplePayMerchantDetailEntityTest {
       idnames.add("apple_pay_merchant_detail02")
       idnames.add("apple_pay_merchant_detail03")
       idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +
@@ -139,7 +182,8 @@ class ApplePayMerchantDetailEntityTest {
       envm["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"] = idmap
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
       envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"])
@@ -149,9 +193,13 @@ class ApplePayMerchantDetailEntityTest {
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
-        val liveOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
         liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
-        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
 

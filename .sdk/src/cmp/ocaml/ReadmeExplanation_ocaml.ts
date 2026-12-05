@@ -27,8 +27,8 @@ ${target.name}/
 ├── sdk_entity_*.ml             -- Per-entity implementations (one each)
 ├── sdk_types.ml                -- Core pipeline types
 ├── sdk_helpers.ml              -- jo / ja / getp and friends
-├── sdk_runtime.ml              -- Operation pipeline runner
-├── sdk_features.ml             -- Built-in features (base, test, log)
+├── sdk_runtime.ml              -- Utility registry over one module per utility
+├── sdk_features.ml             -- Feature implementations
 ├── utility/                    -- Vendored voxgig struct port
 └── test/                       -- Test suites
 \`\`\`

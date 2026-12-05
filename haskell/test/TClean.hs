@@ -183,30 +183,18 @@ candidates :: [Candidate]
 candidates =
   [ Candidate "_.none" [] (\_ _ _ -> ioError (userError "no candidate"))
       (\_ _ _ -> ioError (userError "no candidate"))
-  , Candidate "account_updater.remove" ["account_id", "record_id", "subscription_id"]
-      (\sdk m ctrl -> do ent <- C.account_updater sdk VNoval; en <- eRemove ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.account_updater sdk VNoval; eStream ent "remove" m co)
-  , Candidate "account_updater_schedule.create" ["account_id"]
-      (\sdk m ctrl -> do ent <- C.account_updater_schedule sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.account_updater_schedule sdk VNoval; eStream ent "create" m co)
+  , Candidate "account.create" ["id"]
+      (\sdk m ctrl -> do ent <- C.account sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.account sdk VNoval; eStream ent "create" m co)
   , Candidate "account_updater_schedule_with_result.list" ["account_id", "schedule_id"]
       (\sdk m ctrl -> do ent <- C.account_updater_schedule_with_result sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
       (\sdk m co -> do ent <- C.account_updater_schedule_with_result sdk VNoval; eStream ent "list" m co)
-  , Candidate "account_updater_schedule_with_result.create" ["account_id"]
-      (\sdk m ctrl -> do ent <- C.account_updater_schedule_with_result sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.account_updater_schedule_with_result sdk VNoval; eStream ent "create" m co)
-  , Candidate "account_updater_subscription_with_result.load" ["account_id", "subscription_id"]
-      (\sdk m ctrl -> do ent <- C.account_updater_subscription_with_result sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.account_updater_subscription_with_result sdk VNoval; eStream ent "load" m co)
   , Candidate "account_updater_subscription_with_result.create" ["account_id", "subscription_id"]
       (\sdk m ctrl -> do ent <- C.account_updater_subscription_with_result sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.account_updater_subscription_with_result sdk VNoval; eStream ent "create" m co)
-  , Candidate "account_updater_subscription_with_result.update" ["account_id", "subscription_id"]
-      (\sdk m ctrl -> do ent <- C.account_updater_subscription_with_result sdk VNoval; en <- eUpdate ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.account_updater_subscription_with_result sdk VNoval; eStream ent "update" m co)
-  , Candidate "account_updater_update.load" ["account_id", "id"]
-      (\sdk m ctrl -> do ent <- C.account_updater_update sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.account_updater_update sdk VNoval; eStream ent "load" m co)
+  , Candidate "account_updater_update.list" ["account_id", "update_id"]
+      (\sdk m ctrl -> do ent <- C.account_updater_update sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
+      (\sdk m co -> do ent <- C.account_updater_update sdk VNoval; eStream ent "list" m co)
   , Candidate "api_key.list" ["account_id"]
       (\sdk m ctrl -> do ent <- C.api_key sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
       (\sdk m co -> do ent <- C.api_key sdk VNoval; eStream ent "list" m co)
@@ -222,9 +210,12 @@ candidates =
   , Candidate "api_key.update" ["account_id", "id"]
       (\sdk m ctrl -> do ent <- C.api_key sdk VNoval; en <- eUpdate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.api_key sdk VNoval; eStream ent "update" m co)
-  , Candidate "apple_pay_merchant_detail.list" ["account_id"]
-      (\sdk m ctrl -> do ent <- C.apple_pay_merchant_detail sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
-      (\sdk m co -> do ent <- C.apple_pay_merchant_detail sdk VNoval; eStream ent "list" m co)
+  , Candidate "api_key_scope.list" []
+      (\sdk m ctrl -> do ent <- C.api_key_scope sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
+      (\sdk m co -> do ent <- C.api_key_scope sdk VNoval; eStream ent "list" m co)
+  , Candidate "apple_pay_merchant_detail.load" ["account_id"]
+      (\sdk m ctrl -> do ent <- C.apple_pay_merchant_detail sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.apple_pay_merchant_detail sdk VNoval; eStream ent "load" m co)
   , Candidate "apple_pay_merchant_detail.create" ["account_id"]
       (\sdk m ctrl -> do ent <- C.apple_pay_merchant_detail sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.apple_pay_merchant_detail sdk VNoval; eStream ent "create" m co)
@@ -246,12 +237,6 @@ candidates =
   , Candidate "dynamic_descriptor.update" ["account_id", "id"]
       (\sdk m ctrl -> do ent <- C.dynamic_descriptor sdk VNoval; en <- eUpdate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.dynamic_descriptor sdk VNoval; eStream ent "update" m co)
-  , Candidate "i_frame_create_instance.create" ["account_id", "payment_iframe_id"]
-      (\sdk m ctrl -> do ent <- C.i_frame_create_instance sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.i_frame_create_instance sdk VNoval; eStream ent "create" m co)
-  , Candidate "i_frame_instance.load" ["account_id", "id", "payment_iframe_id"]
-      (\sdk m ctrl -> do ent <- C.i_frame_instance sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.i_frame_instance sdk VNoval; eStream ent "load" m co)
   , Candidate "iframe.list" ["account_id"]
       (\sdk m ctrl -> do ent <- C.iframe sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
       (\sdk m co -> do ent <- C.iframe sdk VNoval; eStream ent "list" m co)
@@ -261,33 +246,48 @@ candidates =
   , Candidate "iframe.create" ["account_id"]
       (\sdk m ctrl -> do ent <- C.iframe sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.iframe sdk VNoval; eStream ent "create" m co)
+  , Candidate "iframe.remove" ["account_id", "iframe_id"]
+      (\sdk m ctrl -> do ent <- C.iframe sdk VNoval; en <- eRemove ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.iframe sdk VNoval; eStream ent "remove" m co)
   , Candidate "iframe.update" ["account_id", "iframe_id"]
       (\sdk m ctrl -> do ent <- C.iframe sdk VNoval; en <- eUpdate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.iframe sdk VNoval; eStream ent "update" m co)
-  , Candidate "init.create" ["account_id"]
-      (\sdk m ctrl -> do ent <- C.init sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.init sdk VNoval; eStream ent "create" m co)
-  , Candidate "list_api_key_scopes_entry.list" []
-      (\sdk m ctrl -> do ent <- C.list_api_key_scopes_entry sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
-      (\sdk m co -> do ent <- C.list_api_key_scopes_entry sdk VNoval; eStream ent "list" m co)
-  , Candidate "payment_iframe.remove" ["account_id", "id"]
-      (\sdk m ctrl -> do ent <- C.payment_iframe sdk VNoval; en <- eRemove ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.payment_iframe sdk VNoval; eStream ent "remove" m co)
-  , Candidate "three_d_secure_auth.create" ["account_id", "resource_id"]
-      (\sdk m ctrl -> do ent <- C.three_d_secure_auth sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.three_d_secure_auth sdk VNoval; eStream ent "create" m co)
+  , Candidate "iframe_instance.load" ["account_id", "id", "payment_iframe_id"]
+      (\sdk m ctrl -> do ent <- C.iframe_instance sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.iframe_instance sdk VNoval; eStream ent "load" m co)
+  , Candidate "iframe_instance.create" ["account_id", "payment_iframe_id"]
+      (\sdk m ctrl -> do ent <- C.iframe_instance sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.iframe_instance sdk VNoval; eStream ent "create" m co)
+  , Candidate "n3_d.load" ["account_id", "resource_id"]
+      (\sdk m ctrl -> do ent <- C.n3_d sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.n3_d sdk VNoval; eStream ent "load" m co)
+  , Candidate "record.remove" ["account_id", "id", "subscription_id"]
+      (\sdk m ctrl -> do ent <- C.record sdk VNoval; en <- eRemove ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.record sdk VNoval; eStream ent "remove" m co)
+  , Candidate "subscription.load" ["account_id", "id"]
+      (\sdk m ctrl -> do ent <- C.subscription sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.subscription sdk VNoval; eStream ent "load" m co)
+  , Candidate "subscription.remove" ["account_id", "id"]
+      (\sdk m ctrl -> do ent <- C.subscription sdk VNoval; en <- eRemove ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.subscription sdk VNoval; eStream ent "remove" m co)
+  , Candidate "subscription.update" ["account_id", "id"]
+      (\sdk m ctrl -> do ent <- C.subscription sdk VNoval; en <- eUpdate ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.subscription sdk VNoval; eStream ent "update" m co)
+  , Candidate "three_d_secure_browser_authenticate.create" ["account_id", "resource_id"]
+      (\sdk m ctrl -> do ent <- C.three_d_secure_browser_authenticate sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.three_d_secure_browser_authenticate sdk VNoval; eStream ent "create" m co)
   , Candidate "three_d_secure_browser_init.create" ["account_id"]
       (\sdk m ctrl -> do ent <- C.three_d_secure_browser_init sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.three_d_secure_browser_init sdk VNoval; eStream ent "create" m co)
-  , Candidate "three_d_secure_status.load" ["account_id", "resource_id"]
-      (\sdk m ctrl -> do ent <- C.three_d_secure_status sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
-      (\sdk m co -> do ent <- C.three_d_secure_status sdk VNoval; eStream ent "load" m co)
   , Candidate "transaction_detail.load" ["account_id", "transaction_id"]
       (\sdk m ctrl -> do ent <- C.transaction_detail sdk VNoval; en <- eLoad ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.transaction_detail sdk VNoval; eStream ent "load" m co)
   , Candidate "transaction_detail.update" ["account_id", "transaction_id"]
       (\sdk m ctrl -> do ent <- C.transaction_detail sdk VNoval; en <- eUpdate ent m ctrl; eDataGet en)
       (\sdk m co -> do ent <- C.transaction_detail sdk VNoval; eStream ent "update" m co)
+  , Candidate "transaction_meta.create" ["account_id"]
+      (\sdk m ctrl -> do ent <- C.transaction_meta sdk VNoval; en <- eCreate ent m ctrl; eDataGet en)
+      (\sdk m co -> do ent <- C.transaction_meta sdk VNoval; eStream ent "create" m co)
   , Candidate "webhook.list" ["account_id"]
       (\sdk m ctrl -> do ent <- C.webhook sdk VNoval; es <- eList ent m ctrl; pure (vint (length es)))
       (\sdk m co -> do ent <- C.webhook sdk VNoval; eStream ent "list" m co)

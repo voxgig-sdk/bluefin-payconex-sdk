@@ -5,7 +5,10 @@ from bluefinpayconex_sdk.core.utility_type import BluefinPayconexUtility
 from bluefinpayconex_sdk.core.spec import BluefinPayconexSpec
 from bluefinpayconex_sdk.core import helpers
 from bluefinpayconex_sdk.utility.prepare_method import allowed
+from bluefinpayconex_sdk.utility.param import direct_params
 from bluefinpayconex_sdk.utility.result_body import unreadable_body
+from bluefinpayconex_sdk.utility.media import header_value, is_binary_response
+from bluefinpayconex_sdk.core.binary import BinarySource, binary
 
 # Load utility registration (populates Utility._registrar)
 from bluefinpayconex_sdk.utility import register
@@ -20,6 +23,9 @@ class BluefinPayconexSDK:
     # `client.options` and out of `vars(client)` and every attribute dump;
     # the dict entry keeps the instance open for everything else.
     __slots__ = ("_options", "__dict__")
+
+    # Builds the file sources a binary field or a raw body takes.
+    binary = binary
 
     def __init__(self, options=None):
         self.mode = "live"
@@ -49,8 +55,8 @@ class BluefinPayconexSDK:
 
         # Add features in the resolved order (make_options puts an explicit
         # list order first, else defaults to test-first). Ordering matters: the
-        # `test` feature installs the base mock transport and the transport
-        # features (retry/cache/netsim/proxy/ratelimit) wrap whatever is
+        # `test` feature installs the base mock transport and the features
+        # whose model declares `transport: 'wrap'` wrap whatever is
         # current, so `test` must be added before them to sit at the base.
         # Extension feature INSTANCES come from the RAW construction
         # options - extend is consumed exactly once, here. make_options
@@ -60,38 +66,58 @@ class BluefinPayconexSDK:
         extend = options.get("extend") if isinstance(options, dict) else None
         if not isinstance(extend, list):
             extend = []
+        def fname_of(f):
+            return f.get("name") if isinstance(f, dict) else getattr(f, "name", None)
+
+        def is_active(fname):
+            fopts = helpers.to_map((feature_opts or {}).get(fname))
+            return fopts is not None and fopts.get("active") is True
+
+        placed = []
         if feature_opts is not None:
             featureorder = vs.getpath(self.options, "__derived__.featureorder")
             if isinstance(featureorder, list):
                 for fname in featureorder:
-                    fopts = helpers.to_map(feature_opts.get(fname))
-                    if fopts is not None and fopts.get("active") is True:
+                    if is_active(fname):
                         # An active name with no generated feature class is
                         # legal when an extend-supplied instance carries that
-                        # name (station's adopt path): the instance is added
-                        # below, positioned by its own __after__ entry, so
-                        # skip it here rather than add a BaseFeature stray
-                        # that would silently shift feature positions.
-                        if not _has_feature(fname) and any(
-                            fname == (f.get("name") if isinstance(f, dict)
-                                      else getattr(f, "name", None))
-                            for f in extend
-                        ):
+                        # name (station's adopt path): the instance takes the
+                        # slot the order gives its name.
+                        carried = None if _has_feature(fname) else next(
+                            (f for f in extend if fname == fname_of(f)), None)
+                        if carried is not None:
+                            placed.append(carried)
+                            utility.feature_add(self._rootctx, carried)
                             continue
                         utility.feature_add(self._rootctx, _make_feature(fname))
 
-        # Add extension features.
+        # An extend feature is active by its option, else by its own flag.
+        def ext_active(f):
+            fopts = helpers.to_map((feature_opts or {}).get(fname_of(f)))
+            if fopts is not None and fopts.get("active") is not None:
+                return fopts.get("active") is True
+            own = f.get("active") if isinstance(f, dict) else getattr(f, "active", None)
+            return own is True
+
         for f in extend:
+            if any(f is p for p in placed) or not ext_active(f):
+                continue
             if isinstance(f, dict) or (hasattr(f, "get_name") and callable(f.get_name)):
                 utility.feature_add(self._rootctx, f)
 
-        # Initialize features.
-        for f in self.features:
+        # A signer wraps the base transport wherever it sits in the order: it
+        # inits after the last base feature and before every wrapping one.
+        def role(f):
+            name = f.get("name") if isinstance(f, dict) else getattr(f, "name", None)
+            return None if name is None else vs.getpath(config, ["feature", name, "transport"])
+        rest = [f for f in self.features if "sign" != role(f)]
+        roles = [role(f) for f in rest]
+        at = len(roles) - roles[::-1].index("base") if "base" in roles else 0
+        signers = [f for f in self.features if "sign" == role(f)]
+        for f in rest[:at] + signers + rest[at:]:
             utility.feature_init(self._rootctx, f)
 
         utility.feature_hook(self._rootctx, "PostConstruct")
-
-        # #BuildFeatures
 
     @property
     def options(self):
@@ -148,9 +174,7 @@ class BluefinPayconexSDK:
                 'Method "' + method +
                 '" not allowed by SDK option allow.method value: "' + str(allow_method) + '"')
 
-        params = helpers.to_map(vs.getprop(fetchargs, "params"))
-        if params is None:
-            params = {}
+        params = direct_params(ctx, path, helpers.to_map(vs.getprop(fetchargs, "params")))
         query = helpers.to_map(vs.getprop(fetchargs, "query"))
         if query is None:
             query = {}
@@ -185,6 +209,12 @@ class BluefinPayconexSDK:
         if isinstance(uh, dict):
             for k, v in uh.items():
                 ctx.spec.headers[k] = v
+
+        # A raw request has no point to declare its response type, so it asks
+        # for the JSON it reads: an API that negotiates on Accept otherwise
+        # answers in its own default format. A caller's own accept wins.
+        if not any(str(k).lower() == "accept" for k in ctx.spec.headers):
+            ctx.spec.headers["accept"] = "application/json"
 
         _, err = utility.prepare_auth(ctx)
         if err is not None:
@@ -291,6 +321,11 @@ class BluefinPayconexSDK:
                 "headers": headers,
                 "data": json_data,
             }
+            # Bytes are not text: decoding them would invent characters.
+            text = "" if no_body else vs.getprop(fetched, "body")
+            if isinstance(text, str) and \
+                    not is_binary_response(None, header_value(headers, "content-type")):
+                out["text"] = text
             if body_err is not None:
                 out["err"] = utility.clean(ctx, body_err)
             return out
@@ -310,8 +345,8 @@ class BluefinPayconexSDK:
     # as a top-level `errors` array, so status alone would report a failed
     # query as ok.
     #
-    # NOTE: like direct, this bypasses the feature pipeline — no retry,
-    # ratelimit or paging features apply.
+    # NOTE: like direct, this bypasses the feature pipeline: no feature
+    # hook runs on this path.
     def graphql(self, query, variables=None, ctrl=None):
         if not self._op_allowed("graphql"):
             return self._op_denied("graphql")
@@ -341,16 +376,10 @@ class BluefinPayconexSDK:
         return res
 
 
-    def AccountUpdater(self, data=None) -> "AccountUpdaterEntity":
-        """Entity factory: client.AccountUpdater().list() / client.AccountUpdater().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.account_updater_entity import AccountUpdaterEntity
-        return AccountUpdaterEntity(self, data)
-
-
-    def AccountUpdaterSchedule(self, data=None) -> "AccountUpdaterScheduleEntity":
-        """Entity factory: client.AccountUpdaterSchedule().list() / client.AccountUpdaterSchedule().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.account_updater_schedule_entity import AccountUpdaterScheduleEntity
-        return AccountUpdaterScheduleEntity(self, data)
+    def Account(self, data=None) -> "AccountEntity":
+        """Entity factory: client.Account().list() / client.Account().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.account_entity import AccountEntity
+        return AccountEntity(self, data)
 
 
     def AccountUpdaterScheduleWithResult(self, data=None) -> "AccountUpdaterScheduleWithResultEntity":
@@ -377,6 +406,12 @@ class BluefinPayconexSDK:
         return ApiKeyEntity(self, data)
 
 
+    def ApiKeyScope(self, data=None) -> "ApiKeyScopeEntity":
+        """Entity factory: client.ApiKeyScope().list() / client.ApiKeyScope().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.api_key_scope_entity import ApiKeyScopeEntity
+        return ApiKeyScopeEntity(self, data)
+
+
     def ApplePayMerchantDetail(self, data=None) -> "ApplePayMerchantDetailEntity":
         """Entity factory: client.ApplePayMerchantDetail().list() / client.ApplePayMerchantDetail().load({"id": ...})."""
         from bluefinpayconex_sdk.entity.apple_pay_merchant_detail_entity import ApplePayMerchantDetailEntity
@@ -395,46 +430,40 @@ class BluefinPayconexSDK:
         return DynamicDescriptorEntity(self, data)
 
 
-    def IFrameCreateInstance(self, data=None) -> "IFrameCreateInstanceEntity":
-        """Entity factory: client.IFrameCreateInstance().list() / client.IFrameCreateInstance().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.i_frame_create_instance_entity import IFrameCreateInstanceEntity
-        return IFrameCreateInstanceEntity(self, data)
-
-
-    def IFrameInstance(self, data=None) -> "IFrameInstanceEntity":
-        """Entity factory: client.IFrameInstance().list() / client.IFrameInstance().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.i_frame_instance_entity import IFrameInstanceEntity
-        return IFrameInstanceEntity(self, data)
-
-
     def Iframe(self, data=None) -> "IframeEntity":
         """Entity factory: client.Iframe().list() / client.Iframe().load({"id": ...})."""
         from bluefinpayconex_sdk.entity.iframe_entity import IframeEntity
         return IframeEntity(self, data)
 
 
-    def Init(self, data=None) -> "InitEntity":
-        """Entity factory: client.Init().list() / client.Init().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.init_entity import InitEntity
-        return InitEntity(self, data)
+    def IframeInstance(self, data=None) -> "IframeInstanceEntity":
+        """Entity factory: client.IframeInstance().list() / client.IframeInstance().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.iframe_instance_entity import IframeInstanceEntity
+        return IframeInstanceEntity(self, data)
 
 
-    def ListApiKeyScopesEntry(self, data=None) -> "ListApiKeyScopesEntryEntity":
-        """Entity factory: client.ListApiKeyScopesEntry().list() / client.ListApiKeyScopesEntry().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.list_api_key_scopes_entry_entity import ListApiKeyScopesEntryEntity
-        return ListApiKeyScopesEntryEntity(self, data)
+    def N3D(self, data=None) -> "N3DEntity":
+        """Entity factory: client.N3D().list() / client.N3D().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.n3_d_entity import N3DEntity
+        return N3DEntity(self, data)
 
 
-    def PaymentIframe(self, data=None) -> "PaymentIframeEntity":
-        """Entity factory: client.PaymentIframe().list() / client.PaymentIframe().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.payment_iframe_entity import PaymentIframeEntity
-        return PaymentIframeEntity(self, data)
+    def Record(self, data=None) -> "RecordEntity":
+        """Entity factory: client.Record().list() / client.Record().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.record_entity import RecordEntity
+        return RecordEntity(self, data)
 
 
-    def ThreeDSecureAuth(self, data=None) -> "ThreeDSecureAuthEntity":
-        """Entity factory: client.ThreeDSecureAuth().list() / client.ThreeDSecureAuth().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.three_d_secure_auth_entity import ThreeDSecureAuthEntity
-        return ThreeDSecureAuthEntity(self, data)
+    def Subscription(self, data=None) -> "SubscriptionEntity":
+        """Entity factory: client.Subscription().list() / client.Subscription().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.subscription_entity import SubscriptionEntity
+        return SubscriptionEntity(self, data)
+
+
+    def ThreeDSecureBrowserAuthenticate(self, data=None) -> "ThreeDSecureBrowserAuthenticateEntity":
+        """Entity factory: client.ThreeDSecureBrowserAuthenticate().list() / client.ThreeDSecureBrowserAuthenticate().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.three_d_secure_browser_authenticate_entity import ThreeDSecureBrowserAuthenticateEntity
+        return ThreeDSecureBrowserAuthenticateEntity(self, data)
 
 
     def ThreeDSecureBrowserInit(self, data=None) -> "ThreeDSecureBrowserInitEntity":
@@ -443,16 +472,16 @@ class BluefinPayconexSDK:
         return ThreeDSecureBrowserInitEntity(self, data)
 
 
-    def ThreeDSecureStatus(self, data=None) -> "ThreeDSecureStatusEntity":
-        """Entity factory: client.ThreeDSecureStatus().list() / client.ThreeDSecureStatus().load({"id": ...})."""
-        from bluefinpayconex_sdk.entity.three_d_secure_status_entity import ThreeDSecureStatusEntity
-        return ThreeDSecureStatusEntity(self, data)
-
-
     def TransactionDetail(self, data=None) -> "TransactionDetailEntity":
         """Entity factory: client.TransactionDetail().list() / client.TransactionDetail().load({"id": ...})."""
         from bluefinpayconex_sdk.entity.transaction_detail_entity import TransactionDetailEntity
         return TransactionDetailEntity(self, data)
+
+
+    def TransactionMeta(self, data=None) -> "TransactionMetaEntity":
+        """Entity factory: client.TransactionMeta().list() / client.TransactionMeta().load({"id": ...})."""
+        from bluefinpayconex_sdk.entity.transaction_meta_entity import TransactionMetaEntity
+        return TransactionMetaEntity(self, data)
 
 
     def Webhook(self, data=None) -> "WebhookEntity":
@@ -488,23 +517,22 @@ class BluefinPayconexSDK:
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from bluefinpayconex_sdk.entity.account_updater_entity import AccountUpdaterEntity
-    from bluefinpayconex_sdk.entity.account_updater_schedule_entity import AccountUpdaterScheduleEntity
+    from bluefinpayconex_sdk.entity.account_entity import AccountEntity
     from bluefinpayconex_sdk.entity.account_updater_schedule_with_result_entity import AccountUpdaterScheduleWithResultEntity
     from bluefinpayconex_sdk.entity.account_updater_subscription_with_result_entity import AccountUpdaterSubscriptionWithResultEntity
     from bluefinpayconex_sdk.entity.account_updater_update_entity import AccountUpdaterUpdateEntity
     from bluefinpayconex_sdk.entity.api_key_entity import ApiKeyEntity
+    from bluefinpayconex_sdk.entity.api_key_scope_entity import ApiKeyScopeEntity
     from bluefinpayconex_sdk.entity.apple_pay_merchant_detail_entity import ApplePayMerchantDetailEntity
     from bluefinpayconex_sdk.entity.apple_pay_session_entity import ApplePaySessionEntity
     from bluefinpayconex_sdk.entity.dynamic_descriptor_entity import DynamicDescriptorEntity
-    from bluefinpayconex_sdk.entity.i_frame_create_instance_entity import IFrameCreateInstanceEntity
-    from bluefinpayconex_sdk.entity.i_frame_instance_entity import IFrameInstanceEntity
     from bluefinpayconex_sdk.entity.iframe_entity import IframeEntity
-    from bluefinpayconex_sdk.entity.init_entity import InitEntity
-    from bluefinpayconex_sdk.entity.list_api_key_scopes_entry_entity import ListApiKeyScopesEntryEntity
-    from bluefinpayconex_sdk.entity.payment_iframe_entity import PaymentIframeEntity
-    from bluefinpayconex_sdk.entity.three_d_secure_auth_entity import ThreeDSecureAuthEntity
+    from bluefinpayconex_sdk.entity.iframe_instance_entity import IframeInstanceEntity
+    from bluefinpayconex_sdk.entity.n3_d_entity import N3DEntity
+    from bluefinpayconex_sdk.entity.record_entity import RecordEntity
+    from bluefinpayconex_sdk.entity.subscription_entity import SubscriptionEntity
+    from bluefinpayconex_sdk.entity.three_d_secure_browser_authenticate_entity import ThreeDSecureBrowserAuthenticateEntity
     from bluefinpayconex_sdk.entity.three_d_secure_browser_init_entity import ThreeDSecureBrowserInitEntity
-    from bluefinpayconex_sdk.entity.three_d_secure_status_entity import ThreeDSecureStatusEntity
     from bluefinpayconex_sdk.entity.transaction_detail_entity import TransactionDetailEntity
+    from bluefinpayconex_sdk.entity.transaction_meta_entity import TransactionMetaEntity
     from bluefinpayconex_sdk.entity.webhook_entity import WebhookEntity

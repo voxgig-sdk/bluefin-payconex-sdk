@@ -6,6 +6,101 @@ This project follows [Keep a Changelog](https://keepachangelog.com) and
 
 ## [Unreleased]
 
+### Breaking
+
+This regeneration is a breaking release for an integrator of the SDK
+generated with `@voxgig/sdkgen` 4.34.
+
+Sixteen of the API definition's 44 operations now belong to a different
+entity or operation. Routes are under `/api/v4/accounts/{accountId}/`, except
+`api-key-scopes`, which is `/api/v4/api-key-scopes`.
+
+| Routes | 4.34 SDK | Regenerated SDK |
+| --- | --- | --- |
+| `payment-iframe`, `payment-iframe/{iframeId}` | `Iframe` (create, list, load, update), `PaymentIframe` (remove) | `Iframe`, all five operations |
+| `payment-iframe/{iframeId}/instance/init`, `payment-iframe/{iframeId}/instance/{iframeInstanceId}` | `IFrameCreateInstance.create`, `IFrameInstance.load` | `IframeInstance`, create and load |
+| `account-updater/{kind}/subscribe`, for `pan`, `payconex` and `shieldconex` | create on `AccountUpdaterSchedule` and `AccountUpdaterScheduleWithResult` | `Account.create`, with `$action` naming the kind: `account_updater_pan_subscribe`, `account_updater_payconex_subscribe` or `account_updater_shieldconex_subscribe` |
+| `account-updater/subscriptions/{subscriptionId}` | `AccountUpdater.remove`, `AccountUpdaterSubscriptionWithResult` load and update | `Subscription` load, update and remove |
+| `account-updater/subscriptions/{subscriptionId}/records/{recordId}` | `AccountUpdater.remove` | `Record.remove` |
+| `3DS/{resourceId}/status` | `ThreeDSecureStatus.load` | `N3D.load` with `$action: 'status'` |
+| `3DS/{resourceId}/browser-authenticate` | `ThreeDSecureAuth.create` | `ThreeDSecureBrowserAuthenticate.create` |
+| `payments/init` | `Init.create` | `TransactionMeta.create` |
+| `api-key-scopes` | `ListApiKeyScopesEntry.list` | `ApiKeyScope.list` |
+| `applePay/enrollment`, GET | `ApplePayMerchantDetail.list` | `ApplePayMerchantDetail.load` |
+| `account-updater/updates/{updateId}` | `AccountUpdaterUpdate.load` | `AccountUpdaterUpdate.list` |
+
+The project's guide names `Iframe` and `IframeInstance`; the other rows take
+the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
+`update`.
+
+- A client made without the credential HTTP Basic needs, `apikey` and
+  `secret`, is refused at construction with the error code `auth_required`.
+  A client built with `auth: null`, for endpoints that need no credential,
+  and one in test mode still construct.
+- The Go, Rust, Zig and C constructors return an error beside the client:
+  in Go, `NewBluefinPayconexSDK(options)` returns
+  `(*BluefinPayconexSDK, error)`.
+- The C++ SDK is no longer header-only. `make lib` builds `libsdk.a`, and a
+  program that includes `core/sdk.hpp` links it, as the C++ README shows.
+- An `options.feature` entry naming a feature this SDK does not generate is
+  refused with `feature_unknown`.
+- The Ruby SDK declares its entity classes and typed models under the
+  `BluefinPayconex` module.
+- The `param` pipeline utility takes a parameter record (`ParamDef`) alone,
+  so a custom `param` passed in `options.utility` receives the record, never
+  a name.
+- The explain record's fetch definition carries `bodySize` in place of the
+  request body, which stays readable, masked, in `explain.spec.body`.
+
+### Added
+
+- Two servers, chosen by name with the `server` option: `prod`
+  (`https://api.payconex.net/`, Production, the default) and `cert`
+  (`https://api-cert.payconex.net`, Certification). A name the API does not
+  declare is refused with `server_unknown`, and a `base` option still wins.
+- The `params` client option holds defaults for the path and query
+  parameters an operation declares, such as `params: { account_id }`. A value
+  the call or the entity gives wins, and a default never enters a request
+  body. `direct()` fills a path placeholder from it as well.
+- A create or update body accepts each field under the API's name
+  (`cardSettings`) or the canonical name (`card_setting`), and passes through
+  a field the model does not declare.
+- A create on a nested route takes its path parameter from the entity's
+  match as well as from the data: `client.Iframe({ account_id }).create(data)`.
+- The `debug` feature's `trace` option records a summary of each call's
+  context, its spec and its fetch definition, cleaned like the rest of the
+  entry.
+- The `REFERENCE.md` of every SDK but dart, haskell and lean has a Client
+  options table, with each option's type, default and meaning.
+- The generator now offers HMAC request signing as an `hmac` feature. This
+  SDK does not switch it on in this regeneration.
+
+### Changed
+
+- Regenerated on `@voxgig/sdkgen` 4.61.0, from 4.34.7, with
+  `@voxgig/apidef` 8.37.1, `@voxgig/docgen` 0.30.11 and `@voxgig/model`
+  12.0.3. The copies of the generator's templates and components in `.sdk/`
+  moved to 4.61.0 with `voxgig-sdkgen package update`, and the shared test
+  corpus was refreshed.
+- The dart, haskell and lean SDKs come from `@voxgig/sdkgen-langpack`, now
+  0.3.0, from 0.0.14, and held there. They take the renamed entities and
+  moved operations, but not the generator's other changes listed here yet.
+- The TS and JS SDKs no longer use `pino` or `pino-pretty`. The `log` feature
+  writes through the `logger` option, else one JSON line per record to
+  standard output.
+- The C++ pipeline utilities are one file each under `cpp/utility/`, each
+  file named after the TS SDK's utility in snake case, and the functions
+  carry the TS SDK's names: `cleanAdd` and `cleanAddSensitive` were
+  `cleanAddCfg` and `cleanAddSensitiveCfg`. `utility/pipeline.hpp` still
+  includes them all. The Kotlin utilities are split the same way.
+- Every SDK but dart, haskell and lean names the parameter record,
+  `ParamDef` or its language's form, and its pipeline utilities carry typed
+  signatures in the language's own form.
+- The Error handling and Entity state sections of each README are written
+  in that SDK's own language.
+- The Python SDK sends with the standard library and no longer depends on
+  `requests`.
+
 ## [0.0.1]
 
 - Initial generated release of the BluefinPayconex SDK (TypeScript, Python, PHP, Go,

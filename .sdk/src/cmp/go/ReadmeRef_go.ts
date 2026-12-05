@@ -1,6 +1,6 @@
 
-import { cmp, each, Content, canonToType, File, isAuthActive, entityIdField, entityOps, opRequestShape, targetFeatures, bodyNote, listMatchArg } from '@voxgig/sdkgen'
-import { ReadmeRefFeatures } from '@voxgig/sdkgen'
+import { cmp, each, Content, codecTier, canonToType, File, isAuthActive, entityIdField, entityOps, bodyNote, listMatchArg, matchExampleItems, litString, requestExampleItems, entityClassName, entityCollection, featureDocs, fact, clientOptions, requiredItems } from '@voxgig/sdkgen'
+import { ReadmeRefFeatures, ReadmeRefOptions, ReadmeRefServers } from '@voxgig/sdkgen'
 
 import {
   KIT,
@@ -49,8 +49,6 @@ const ReadmeRef = cmp(function ReadmeRef(props: any) {
   const { model } = props.ctx$
 
   const entity = getModelPath(model, `main.${KIT}.entity`)
-  const feature = targetFeatures(model, target)
-
   const publishedEntities = each(entity).filter((e: any) => e.active !== false)
 
 
@@ -67,25 +65,32 @@ Complete API reference for the ${model.Name} ${target.title} SDK.
 
 `)
 
+    const OPTION_KIND: Record<string, string> = { string: 'string', map: 'map[string]any', list: '[]any' }
+    const optionRows = clientOptions(model)
+      .map((o: any) => '| `options["' + o.name + '"]` | `' + OPTION_KIND[o.kind] + '` | ' + o.desc + ' |\n').join('')
+    const required = fact(model.main[KIT], 'server').filter((v: any) => v.required)
+      .map((v: any) => '`' + v.name + '`')
+    const refusal = 0 === required.length ? '' : `
+Construction refuses \`options["server"]\` without a value for ${required.join(' or ')}:
+it returns a nil client and an error whose code is \`server_var_required\`
+and whose message names the variable.
+`
+
     Content(`\`\`\`go
-func New${model.const.Name}SDK(options map[string]any) *${model.const.Name}SDK
+func New${model.const.Name}SDK(options map[string]any) (*${model.const.Name}SDK, error)
 \`\`\`
 
 Create a new SDK client instance.
-
+${refusal}
 **Parameters:**
 
 | Name | Type | Description |
 | --- | --- | --- |
 | \`options\` | \`map[string]any\` | SDK configuration options. |
-${isAuthActive(model) ? '| \`options["apikey"]\` | \`string\` | API key for authentication. |\n' : ''}| \`options["base"]\` | \`string\` | Base URL for API requests. |
-| \`options["prefix"]\` | \`string\` | URL prefix appended after base. |
-| \`options["suffix"]\` | \`string\` | URL suffix appended after path. |
-| \`options["headers"]\` | \`map[string]any\` | Custom headers for all requests. |
-| \`options["feature"]\` | \`map[string]any\` | Feature configuration. |
-| \`options["system"]\` | \`map[string]any\` | System overrides (e.g. custom fetch). |
-
+${optionRows}
 `)
+
+    ReadmeRefServers({ target })
 
 
     Content(`
@@ -119,9 +124,11 @@ client := sdk.TestSDK(testopts, sdkopts)
 
 
     publishedEntities.map((ent: any) => {
-      Content(`#### \`${ent.Name}(data map[string]any) ${model.const.Name}Entity\`
+      Content(`#### \`${ent.Name}(data map[string]any) ${model.const.Name}EntityBase\`
 
-Create a new \`${ent.Name}\` entity instance. Pass \`nil\` for no initial data.
+Create a new \`${ent.Name}\` entity instance. Pass \`nil\` for none.
+Its \`active\` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 `)
     })
@@ -176,12 +183,12 @@ same parameters as \`Direct()\`.
       Content(`
 ---
 
-## ${ent.Name}Entity
+## ${entityClassName(ent, entityCollection(model))}
 
 `)
 
-      if (ent.short) {
-        Content(`${ent.short}
+      if (fact(ent, 'desc').inline) {
+        Content(`${fact(ent, 'desc').inline}
 
 `)
       }
@@ -202,8 +209,8 @@ fmt.Println(${eVar}.GetName()) // "${ent.name}"
 `)
         each(fields, (field: any) => {
           const req = field.r ? 'Yes' : 'No'
-          const desc = field.sh || ''
-          Content(`| \`${field.n}\` | \`${canonToType(field.t, target.name)}\` | ${req} | ${desc} |
+          const desc = fact(model.main[KIT], 'field')[ent.name]?.[field.n]?.desc.cell ?? ''
+          Content(`| \`${field.n}\` | \`${canonToType(field.t, 'go').replace(/\|/g, '\\|')}\` | ${req} | ${desc} |
 `)
         })
 
@@ -248,10 +255,13 @@ fmt.Println(${eVar}.GetName()) // "${ent.name}"
         opnames.map((opname: string) => {
           const info = OP_SIGNATURES[opname]
           if (!info) return
+          const needs = requiredItems(ent, opname).map((it: any) => it.name)
+          const desc = info.desc.replace(' The data must include the entity `id`.',
+            null != idF && needs.includes(idF) ? ' The data must include the entity `' + idF + '`.' : '')
 
           Content(`#### \`${info.sig}\`
 
-${info.desc}
+${desc}
 
 `)
 
@@ -263,13 +273,12 @@ ${info.desc}
             // The id key plus every REQUIRED match key (parent path params
             // like page_id) — the same shape that generates the op's request
             // match, so the example always carries the keys the route needs.
-            const matchItems = opRequestShape(ent, opname).items
-              .filter((it: any) => !it.optional || it.name === idF)
+            const matchItems = matchExampleItems(ent, opname, idF)
               .sort((a: any, b: any) =>
                 (a.name === idF ? 0 : 1) - (b.name === idF ? 0 : 1))
             const arg = 0 < matchItems.length
               ? `map[string]any{${matchItems.map((it: any) =>
-                `"${it.name}": ${exampleValue(ent, ent.op && ent.op[opname], it.name,
+                `${litString('go', it.name)}: ${exampleValue(ent, ent.op && ent.op[opname], it.name,
                   it.name === idF ? ent.name + '_id' : it.name)}`).join(', ')}}`
               : 'nil'
             Content(`\`\`\`go
@@ -301,13 +310,13 @@ for _, item := range results.([]any) {
             // required id), each with a type-correct example VALUE via
             // exampleValue — a `"name": /* type */` comment is not a value
             // and yields uncompilable Go.
-            const createItems = opRequestShape(ent, 'create').items
+            const createItems = requestExampleItems(ent, 'create')
               .filter((it: any) => !it.optional)
             Content(`\`\`\`go
 result, err := client.${ent.Name}(nil).Create(map[string]any{
 `)
             createItems.map((it: any) => {
-              Content(`    "${it.name}": ${exampleValue(ent, ent.op && ent.op.create, it.name, 'example_' + it.name)},
+              Content(`    ${litString('go', it.name)}: ${exampleValue(ent, ent.op && ent.op.create, it.name, 'example_' + it.name)},
 `)
             })
             Content(`}, nil)
@@ -323,13 +332,14 @@ fmt.Println(result.(sdk.Entity).Data())
             // The id key plus every REQUIRED data member — the same shape
             // that generates the op's request data — then the patch-fields
             // note.
-            const updateItems = opRequestShape(ent, opname).items
+            const updateItems = requestExampleItems(ent, opname)
               .filter((it: any) => !it.optional || it.name === idF)
               .sort((a: any, b: any) =>
                 (a.name === idF ? 0 : 1) - (b.name === idF ? 0 : 1))
             const updateLines = updateItems.map((it: any) =>
-              `    "${it.name}": ${exampleValue(ent, ent.op && ent.op[opname], it.name,
+              `    ${litString('go', it.name)}: ${exampleValue(ent, ent.op && ent.op[opname], it.name,
                 it.name === idF ? ent.name + '_id' : it.name)},\n`).join('')
+
             Content(`\`\`\`go
 result, err := client.${ent.Name}(nil).${'patch' === opname ? 'Patch' : 'Update'}(map[string]any{
 ${updateLines}    // ${'patch' === opname ? 'Only the fields to change' : 'Fields to update'}
@@ -345,8 +355,10 @@ fmt.Println(result.(sdk.Entity).Data())
 
           if ('create' === opname || 'update' === opname || 'patch' === opname) {
             const note = bodyNote(ent.op[opname], {
+              tier: codecTier(target),
               values: 'a `[]byte`, a `string` or an `io.Reader`',
               once: 'an `io.Reader`',
+              source: 'a source made by `client.Binary.Bytes(data, map[string]any{"name": name, "type": mediaType})`',
             })
             if ('' !== note) Content(note)
           }
@@ -368,7 +380,7 @@ Get or set the entity match criteria. Works the same as \`Data()\`.
 
 #### \`Make() Entity\`
 
-Create a new \`${ent.Name}Entity\` instance with the same client and
+Create a new \`${entityClassName(ent, entityCollection(model))}\` instance with the same client and
 options.
 
 #### \`Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem\`
@@ -387,7 +399,9 @@ Return the entity name.
     })
 
 
-    const activeFeatures = each(feature).filter((f: any) => f.active)
+    ReadmeRefOptions({ target })
+
+    const activeFeatures = featureDocs(model, target)
     if (activeFeatures.length > 0) {
       Content(`
 ---
@@ -399,7 +413,7 @@ Return the entity name.
 `)
 
       activeFeatures.map((f: any) => {
-        Content(`| \`${f.name}\` | ${f.version || '0.0.1'} | ${f.title || ''} |
+        Content(`| \`${f.name}\` | ${f.version} | ${f.titleCell} |
 `)
       })
 
@@ -410,7 +424,7 @@ Features are activated via the \`feature\` option:
 `)
 
       Content(`\`\`\`go
-client := sdk.New${model.const.Name}SDK(map[string]any{
+client, err := sdk.New${model.const.Name}SDK(map[string]any{
     "feature": map[string]any{
 `)
       activeFeatures.map((f: any) => {
@@ -419,6 +433,9 @@ client := sdk.New${model.const.Name}SDK(map[string]any{
       })
       Content(`    },
 })
+if err != nil {
+    panic(err)
+}
 \`\`\`
 
 `)

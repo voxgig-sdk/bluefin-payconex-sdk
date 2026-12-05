@@ -5,10 +5,14 @@ import {
   cmp, each, names, cmap,
   List, File, Content, Copy, Folder, Fragment, Line, FeatureHook,
   inactiveFeatureExcludes,
+  codecExcludes,
   entityClassName, entityCollection, srcFeatureExcludes, pluginExcludes,
+  fact,
   stationLibrary,
   targetFeatures,
-  TEST_CONTROL_EXCLUDE
+  TEST_CONTROL_EXCLUDE,
+  TargetLicense,
+  LICENSE_EXCLUDE,
 } from '@voxgig/sdkgen'
 
 
@@ -26,6 +30,7 @@ import {
 import { Package } from './Package_js'
 import { Config } from './Config_js'
 import { Schema } from './Schema_js'
+import { CodecIndex } from './CodecIndex_js'
 import { Gitignore } from './Gitignore_js'
 import { MainEntity } from './MainEntity_js'
 import { SdkError } from './SdkError_js'
@@ -53,13 +58,16 @@ const Main = cmp(async function Main(props: any) {
   Package({ target })
 
   Gitignore({})
+  TargetLicense({ target })
 
   Copy({
     from: 'tm/' + target.name,
     exclude: [
+      LICENSE_EXCLUDE,
       ...srcFeatureExcludes(model),
       ...inactiveFeatureExcludes(props.ctx$, target),
       ...pluginExcludes(model),
+      ...codecExcludes(model),
       TEST_CONTROL_EXCLUDE,
     ],
     replace: {
@@ -71,9 +79,9 @@ const Main = cmp(async function Main(props: any) {
 
     SdkError({ target })
 
-    File({ name: model.const.Name + 'SDK.' + target.name }, () => {
+    File({ name: model.const.Name + 'SDK.' + target.ext }, () => {
 
-      Line(`// ${model.const.Name} ${target.Name} SDK\n`)
+      Line(`// ${model.const.Name} ${fact(target, 'title')} SDK\n`)
 
       List({ item: entity }, ({ item }: any) => {
         const cls = entityClassName(item, entityCollection(model))
@@ -116,12 +124,6 @@ if (null != this._secrets) {
 
             '// #SecretsExport': ({ indent }: any) => secrets ?
               Line({ indent }, 'sekreto,') : undefined,
-
-            '#BuildFeatures': ({ indent }: any) => {
-              List({ item: feature, line: false }, ({ item }: any) =>
-                Line({ indent },
-                  `featureAdd(this._rootctx, new ${item.Name}Feature())`))
-            },
 
             '#Feature-Hook': ({ name, indent }: any) => Content({ indent }, `
 fres = featureHook(ctx, '${name}')
@@ -168,6 +170,8 @@ if (fres instanceof Promise) { await fres }
     // GENERATED, NOT COPIED. Where the credential goes is a fact about the
     // API, and tm/ can only hold one answer. See PrepareAuth_js.
     PrepareAuth({ target })
+
+    CodecIndex({ target })
 
     Schema({ target })
 

@@ -45,6 +45,19 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"transaction_detail.update.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}"}');
+    note('Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})');
+    pass('transaction_detail: basic flow skipped, the live run leaves no step to run');
+    last BASIC_FLOW;
+  }
+
+  if ($setup->{live}) {
+    note('Live coverage incomplete: the flow has no step to run');
+    pass('transaction_detail: basic flow skipped, the live run leaves no step to run');
+    last BASIC_FLOW;
+  }
+
   my $client = $setup->{client};
   my %V;
 
@@ -77,7 +90,7 @@ sub transaction_detail_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['transaction_detail01', 'transaction_detail02', 'transaction_detail03'],
+    ['transaction_detail01', 'transaction_detail02', 'transaction_detail03', 'account01', 'account02', 'account03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -96,6 +109,7 @@ sub transaction_detail_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID'});
@@ -110,6 +124,7 @@ sub transaction_detail_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

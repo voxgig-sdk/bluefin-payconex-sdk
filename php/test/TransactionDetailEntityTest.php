@@ -52,6 +52,15 @@ class TransactionDetailEntityTest extends TestCase
                 return;
             }
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE") {
+            fwrite(STDOUT, 'LIVE STEP {"id":"transaction_detail.update.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}"}' . "\n");
+            $this->markTestSkipped('Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})');
+        }
+
+        if (!empty($setup["live"])) {
+            $this->markTestSkipped('Live coverage incomplete: the flow has no step to run');
+        }
+
         $client = $setup["client"];
 
         // Bootstrap entity data from existing test data.
@@ -62,6 +71,7 @@ class TransactionDetailEntityTest extends TestCase
             $transaction_detail_ref01_data = Helpers::to_map($transaction_detail_ref01_data_raw[0][1]);
         }
 
+        $this->markTestSkipped('transaction_detail: the basic flow has no step to run');
     }
 }
 
@@ -80,7 +90,7 @@ function transaction_detail_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["transaction_detail01", "transaction_detail02", "transaction_detail03"] as $k) {
+    foreach (["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01", "account02", "account03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -94,6 +104,7 @@ function transaction_detail_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -109,6 +120,7 @@ function transaction_detail_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

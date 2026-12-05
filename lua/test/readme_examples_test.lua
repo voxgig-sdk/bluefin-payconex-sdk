@@ -21,7 +21,7 @@ local SDK_MODULE = "bluefin-payconex_sdk"
 -- A test-mode client seeded with a fixture for every entity. The constructor
 -- of each runnable snippet is rewritten to this form so the offline mock has
 -- data to return.
-local TEST_SEED = '{ entity = { ["account_updater"] = { ["test01"] = { id = "test01" } }, ["account_updater_schedule"] = { ["test01"] = { id = "test01" } }, ["account_updater_schedule_with_result"] = { ["test01"] = { id = "test01" } }, ["account_updater_subscription_with_result"] = { ["test01"] = { id = "test01" } }, ["account_updater_update"] = { ["test01"] = { id = "test01" } }, ["api_key"] = { ["test01"] = { id = "test01" } }, ["apple_pay_merchant_detail"] = { ["test01"] = { id = "test01" } }, ["apple_pay_session"] = { ["test01"] = { id = "test01" } }, ["dynamic_descriptor"] = { ["test01"] = { id = "test01" } }, ["i_frame_create_instance"] = { ["test01"] = { id = "test01" } }, ["i_frame_instance"] = { ["test01"] = { id = "test01" } }, ["iframe"] = { ["test01"] = { id = "test01" } }, ["init"] = { ["test01"] = { id = "test01" } }, ["list_api_key_scopes_entry"] = { ["test01"] = { id = "test01" } }, ["payment_iframe"] = { ["test01"] = { id = "test01" } }, ["three_d_secure_auth"] = { ["test01"] = { id = "test01" } }, ["three_d_secure_browser_init"] = { ["test01"] = { id = "test01" } }, ["three_d_secure_status"] = { ["test01"] = { id = "test01" } }, ["transaction_detail"] = { ["test01"] = { id = "test01" } }, ["webhook"] = { ["test01"] = { id = "test01" } } } }'
+local TEST_SEED = '{ entity = { ["account"] = { ["test01"] = { id = "test01" } }, ["account_updater_schedule_with_result"] = { ["test01"] = { id = "test01" } }, ["account_updater_subscription_with_result"] = { ["test01"] = { id = "test01" } }, ["account_updater_update"] = { ["test01"] = { id = "test01" } }, ["api_key"] = { ["test01"] = { id = "test01" } }, ["api_key_scope"] = { ["test01"] = { id = "test01" } }, ["apple_pay_merchant_detail"] = { ["test01"] = { id = "test01" } }, ["apple_pay_session"] = { ["test01"] = { id = "test01" } }, ["dynamic_descriptor"] = { ["test01"] = { id = "test01" } }, ["iframe"] = { ["test01"] = { id = "test01" } }, ["iframe_instance"] = { ["test01"] = { id = "test01" } }, ["n3_d"] = { ["test01"] = { id = "test01" } }, ["record"] = { ["test01"] = { id = "test01" } }, ["subscription"] = { ["test01"] = { id = "test01" } }, ["three_d_secure_browser_authenticate"] = { ["test01"] = { id = "test01" } }, ["three_d_secure_browser_init"] = { ["test01"] = { id = "test01" } }, ["transaction_detail"] = { ["test01"] = { id = "test01" } }, ["transaction_meta"] = { ["test01"] = { id = "test01" } }, ["webhook"] = { ["test01"] = { id = "test01" } } } }'
 local TEST_CTOR = "sdk.test(" .. TEST_SEED .. ")"
 
 local function script_dir()
@@ -193,6 +193,10 @@ for _, doc in ipairs(DOCS) do
           local ok, e = pcall(chunk)
           if not ok then
             local msg = tostring(e)
+            if type(e) == "table" and e.is_sdk_error then
+              msg = tostring(e.code) .. ": " .. tostring(e.msg) .. " (status " ..
+                tostring(e.status) .. ")"
+            end
             -- A nil accessor / missing method / bad index is a real doc bug:
             -- the documented call does not exist. A module that does not
             -- load is an SDK that does not load.
@@ -204,9 +208,14 @@ for _, doc in ipairs(DOCS) do
                 "error (missing method / nil call / module load): " .. msg ..
                 "\n----\n" .. src .. "\n----")
             end
-            -- Other runtime errors (a seeded-fixture miss surfaces as a
-            -- tolerated not-found domain error, e.g. "request: 404") are
-            -- expected offline and tolerated.
+            -- The one error a snippet may leave uncaught: the not-found a
+            -- test-mode call gets for a record the mock does not hold.
+            local notfound = (type(e) == "table" and e.status == 404)
+              or msg:lower():find("not found", 1, true) or msg:find("%f[%d]404%f[%D]")
+            assert.is_true(notfound and true or false,
+              doc.label .. " runnable block #" .. i .. " raised an error a " ..
+              "test-mode call cannot get (only a not-found is expected): " .. msg ..
+              "\n----\n" .. src .. "\n----")
           end
           ran = ran + 1
         end

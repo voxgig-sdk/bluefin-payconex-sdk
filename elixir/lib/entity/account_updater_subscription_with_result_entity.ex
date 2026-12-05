@@ -20,48 +20,14 @@ defmodule BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult do
   def match_set(ent, args \\ nil), do: EntityBase.match_set(ent, args)
   def match_get(ent), do: EntityBase.match_get(ent)
 
+  
+
   # Streaming operation (see EntityBase.stream): runs `action` through the
   # pipeline and returns a lazy Stream over result items.
   def stream(ent, action, args \\ nil, callopts \\ nil),
     do: EntityBase.stream(ent, action, args, callopts)
 
   
-  # Returns the account_updater_subscription_with_result entity, whose data_get/1 reads its record
-  # (BluefinPayconex.Types.account_updater_subscription_with_result/0), on success; pipeline errors surface as
-  # the error value built by Utility.make_error (shape is
-  # utility-configurable), hence term().
-  @spec load(map(), BluefinPayconex.Types.account_updater_subscription_with_result_load_match() | nil, map() | nil) :: term()
-  def load(ent, reqmatch \\ nil, ctrl \\ nil) do
-    reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
-
-    ctx =
-      Context.new(
-        S.jm([
-          "opname", "load",
-          "ctrl", ctrl,
-          "match", S.getprop(ent, "_match"),
-          "data", S.getprop(ent, "_data"),
-          "reqmatch", reqmatch
-        ]),
-        S.getprop(ent, "_entctx")
-      )
-
-    post_done = fn ->
-      result = S.getprop(ctx, "result")
-
-      if result != nil do
-        rm = S.getprop(result, "resmatch")
-        if rm != nil, do: S.setprop(ent, "_match", rm)
-        rd = S.getprop(result, "resdata")
-        if rd != nil, do: S.setprop(ent, "_data", H.or_(H.to_map(S.clone(rd)), S.jm([])))
-      end
-    end
-
-    out = Pipeline.run_op(ctx, post_done)
-    EntityBase.op_return(ent, ctx, out)
-  end
-
-
 
   
 
@@ -100,40 +66,6 @@ defmodule BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult do
 
 
   
-  # Returns the updated account_updater_subscription_with_result entity, whose data_get/1 reads its record
-  # (BluefinPayconex.Types.account_updater_subscription_with_result/0), on success; pipeline errors surface as
-  # the error value built by Utility.make_error (shape is
-  # utility-configurable), hence term().
-  @spec update(map(), BluefinPayconex.Types.account_updater_subscription_with_result_update_data() | nil, map() | nil) :: term()
-  def update(ent, reqdata, ctrl \\ nil) do
-    ctx =
-      Context.new(
-        S.jm([
-          "opname", "update",
-          "ctrl", ctrl,
-          "match", S.getprop(ent, "_match"),
-          "data", S.getprop(ent, "_data"),
-          "reqdata", reqdata
-        ]),
-        S.getprop(ent, "_entctx")
-      )
-
-    post_done = fn ->
-      result = S.getprop(ctx, "result")
-
-      if result != nil do
-        rm = S.getprop(result, "resmatch")
-        if rm != nil, do: S.setprop(ent, "_match", rm)
-        rd = S.getprop(result, "resdata")
-        if rd != nil, do: S.setprop(ent, "_data", H.or_(H.to_map(S.clone(rd)), S.jm([])))
-      end
-    end
-
-    out = Pipeline.run_op(ctx, post_done)
-    EntityBase.op_return(ent, ctx, out)
-  end
-
-
 
   
 

@@ -1,3 +1,6 @@
+// VENDORED: @voxgig/struct 0.2.0 (swift/Sources/VoxgigStruct/JSON.swift)
+// Source: https://github.com/voxgig/struct @ a0b3c17e6a0c0ae09d1dd78567957478925955a6  [tag: sdk-20261204-2100-0]
+// License: MIT (c) voxgig - see repository LICENSE. Do not edit: resync from upstream.
 // Insertion-order-preserving JSON parser and serialiser.
 //
 // `JSONSerialization` (Foundation) returns plain `[String: Any]` whose
@@ -297,7 +300,7 @@ public enum JSON {
         }
         out += "}"
       }
-    case .function, .native: out += "\"<function>\""
+    case .function, .native: out += "\"<function>\""  // PATCH (the SDK's opaque native case, pending upstream fix)
     case .sentinel(let s): out += quoted(s.marker)
     }
   }

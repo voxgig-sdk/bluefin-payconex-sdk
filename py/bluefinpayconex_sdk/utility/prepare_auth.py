@@ -1,8 +1,15 @@
 # BluefinPayconex SDK utility: prepare_auth
 
 from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 import base64
 from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
+from bluefinpayconex_sdk.utility.param import call_args
+
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
+    from bluefinpayconex_sdk.core.spec import BluefinPayconexSpec
+
 
 HEADER_AUTH = "authorization"
 OPTION_APIKEY = "apikey"
@@ -10,14 +17,14 @@ OPTION_SECRET = "secret"
 NOT_FOUND = "__NOTFOUND__"
 
 
-def _auth_name(options):
+def _auth_name(options: dict[str, Any]) -> str:
     name = vs.getpath(options, "auth.name")
     if isinstance(name, str) and name != "":
         return name.lower()
     return HEADER_AUTH
 
 
-def prepare_auth_util(ctx):
+def prepare_auth_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexSpec | None, Any]:
     spec = ctx.spec
     if spec is None:
         return None, ctx.make_error("auth_no_spec",
@@ -25,6 +32,17 @@ def prepare_auth_util(ctx):
 
     headers = spec.headers
     options = ctx.client.options_map()
+
+    # A call passing the credential header as an argument its operation
+    # declares sends that value, under the declared or the run-time name.
+    named = (HEADER_AUTH, _auth_name(options))
+    own = [val for _name, orig, val in call_args(ctx, "header")
+           if val is not None and orig.lower() in named]
+    if own:
+        # A redirect to another origin drops what the registry knows.
+        for val in own:
+            ctx.utility.clean_add(ctx, vs.stringify(val))
+        return spec, None
 
     # Public APIs that need no auth omit the options.auth block entirely.
     if options.get("auth") is None:

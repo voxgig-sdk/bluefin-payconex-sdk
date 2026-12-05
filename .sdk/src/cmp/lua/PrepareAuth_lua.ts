@@ -4,24 +4,28 @@ import {
   File,
   Folder,
   cmp,
-  isAuthSuppressed,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
+
+import {
+  KIT,
+} from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const active = !isAuthSuppressed(model)
-  const where = resolveAuthIn(model)
-  const prefix = resolveAuthPrefix(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const prefix = authFact.prefix
+  // A scheme the caller may choose instead of the primary needs its branch too.
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
-  const cred = resolveAuthName(model)
+  const cred = authFact.name
   const name = 'header' === where ? cred.toLowerCase() : cred
 
   Folder({ name: 'utility' }, () => {
@@ -33,6 +37,7 @@ const PrepareAuth = cmp(async function PrepareAuth(props: any) {
         name,
         prefix,
         basic,
+        signed,
       }))
     })
   })
@@ -41,15 +46,18 @@ const PrepareAuth = cmp(async function PrepareAuth(props: any) {
 
 function render(spec: {
   project: string, active: boolean, where: string,
-  name: string, prefix: string, basic: boolean
+  name: string, prefix: string, basic: boolean, signed: boolean
 }): string {
   const head = `-- ${spec.project} SDK utility: prepare_auth\n`
 
   if (!spec.active) {
     return head + `
--- This API declares no authentication, so there is no credential to place.
--- The function stays in the pipeline because make_spec calls it
+-- This SDK is configured with authentication off, so there is no credential
+-- to place. The function stays in the pipeline because make_spec calls it
 -- unconditionally.
+---@param ctx ${spec.project}Context
+---@return ${spec.project}Spec?
+---@return ${spec.project}Error?
 local function prepare_auth_util(ctx)
   local spec = ctx.spec
   if spec == nil then
@@ -83,7 +91,7 @@ return prepare_auth_util
 
   return head + `
 local vs = require("utility.struct.struct")
-` + ('cookie' === where ? `local helpers = require("core.helpers")
+` + ('cookie' === where || 'header' === where ? `local helpers = require("core.helpers")
 ` : '') + `
 ` + consts + `
 
@@ -97,6 +105,9 @@ local function auth_name(options)
   return ${CRED}
 end
 ` + (basic ? BASE64 : '') + ('cookie' === where ? COOKIE_SET : '') + `
+---@param ctx ${spec.project}Context
+---@return ${spec.project}Spec?
+---@return ${spec.project}Error?
 local function prepare_auth_util(ctx)
   local spec = ctx.spec
   if spec == nil then
@@ -105,13 +116,35 @@ local function prepare_auth_util(ctx)
   end
 
 ${bag(where)}  local options = ctx.client:options_map()
-
+${'header' !== where ? '' : `
+  -- A call passing the credential header as an argument its operation
+  -- declares sends that value, under the declared or the run-time name.
+  local declared = auth_name(options)
+  local own = false
+  for _, arg in ipairs(helpers.call_args(ctx, "header")) do
+    local wire = (arg.wire:gsub("[A-Z]", function(c) return string.char(c:byte() + 32) end))
+    if arg.val ~= nil and (wire == ${CRED} or wire == declared) then
+      -- A redirect to another origin drops what the registry knows.
+      ctx.utility.clean_add(ctx, vs.stringify(arg.val))
+      own = true
+    end
+  end
+  if own then
+    return spec, nil
+  end
+`}
   -- Public APIs that need no auth omit the options.auth block entirely.
   if options.auth == nil then
 ${clear(where, CRED, 4)}
     return spec, nil
   end
-
+${!spec.signed ? '' : `
+  -- A signing scheme places no credential: the hmac feature signs each attempt.
+  if vs.getpath(options, "__derived__.scheme.kind") == "hmac" then
+${clear(where, CRED, 4)}
+    return spec, nil
+  end
+`}
   local name = auth_name(options)
 
   -- A credential left under the declared name would travel beside the renamed one.

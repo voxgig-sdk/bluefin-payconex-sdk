@@ -9,6 +9,7 @@ import 'Spec.dart';
 // a Dart `export` needs no matching `import`, so importing them here too is an
 // unused_import. Keep only the imports actually referenced in this file.
 import 'utility/ErrUtility.dart';
+import 'utility/MediaUtility.dart' show headerValue, isBinaryResponse;
 import 'utility/PrepareMethodUtility.dart' show allowed;
 import 'utility/ResultBodyUtility.dart' show unreadableBody;
 // PREFIXED, and deliberately not re-exported. The runtime helper class is
@@ -39,7 +40,7 @@ class ProjectNameSDK {
   List<dynamic> features = [];
   dynamic rootctx;
 
-  // Feature activity tracking store (retry attempts, cache hits, spans, ...).
+  // Feature activity tracking store: each feature records under its own name.
   final Map<String, dynamic> track = {};
 
   ProjectNameSDK([dynamic options]) {
@@ -68,31 +69,42 @@ class ProjectNameSDK {
 
     // Add features in the resolved order (makeOptions puts an explicit List
     // order first, else defaults to test-first). Ordering matters: the
-    // `test` feature installs the base mock transport and the transport
-    // features (retry/cache/netsim/proxy/ratelimit) wrap whatever is current,
-    // so `test` must be added before them to sit at the base of the chain.
+    // `test` feature installs the base mock transport and the features whose
+    // model declares `transport: 'wrap'` wrap whatever is current, so `test`
+    // must be added before them to sit at the base of the chain.
     final List extendList =
         _options['extend'] is List ? _options['extend'] : [];
 
     final featureorder =
         struct.getpath(_options, '__derived__.featureorder') ?? [];
+    final placed = <dynamic>{};
     for (final fname in featureorder) {
       final fopts = _options['feature'][fname];
       if (fopts is Map && true == fopts['active']) {
         // An active name with no generated class is legal when an
         // extend-supplied instance carries that name (station's adopt
-        // path): the instance is added below, positioned by its own
-        // __after__ entry, so skip it here rather than fail construction.
-        if (!config.hasFeature(fname.toString()) &&
-            extendList.any((f) => fname.toString() == f.name.toString())) {
-          continue;
+        // path): the instance takes the slot the order gives its name.
+        if (!config.hasFeature(fname.toString())) {
+          final carried = extendList
+              .where((f) => fname.toString() == f.name.toString())
+              .toList();
+          if (carried.isNotEmpty) {
+            placed.add(carried.first);
+            featureAdd(rootctx, carried.first);
+            continue;
+          }
         }
         featureAdd(rootctx, config.makeFeature(fname.toString()));
       }
     }
 
+    // An extend feature is active by its option, else by its own flag.
     for (final f in extendList) {
-      featureAdd(rootctx, f);
+      final fa = struct.getpath(_options, ['feature', f.name.toString(), 'active']);
+      if (!placed.contains(f) &&
+          (true == fa || (null == fa && true == f.active))) {
+        featureAdd(rootctx, f);
+      }
     }
 
     for (final f in features) {
@@ -264,11 +276,17 @@ class ProjectNameSDK {
         }
       }
 
+      // Bytes are not text: decoding them would invent characters.
+      final text = noBody ? '' : fetched['body'];
+      final verbatim = text is String &&
+          !isBinaryResponse(null, headerValue(headers, 'content-type'));
+
       return {
         'ok': null == bodyErr && status is num && status >= 200 && status < 300,
         'status': status,
         'headers': fetched['headers'],
         'data': json,
+        if (verbatim) 'text': text,
         if (null != bodyErr) 'err': utility.clean(ctx, bodyErr),
       };
     } catch (err) {
@@ -286,8 +304,8 @@ class ProjectNameSDK {
   // as a top-level `errors` array, so status alone would report a failed
   // query as ok.
   //
-  // NOTE: like direct, this bypasses the feature pipeline — no retry,
-  // ratelimit or paging features apply.
+  // NOTE: like direct, this bypasses the feature pipeline: no feature hook
+  // runs on this path.
   Future<dynamic> graphql(String query,
       [dynamic variables, dynamic ctrl]) async {
     if (!_opAllowed('graphql')) {

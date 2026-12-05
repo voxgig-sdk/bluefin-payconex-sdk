@@ -28,6 +28,9 @@ sub new {
 
   $self->{id} = 'C' . (10000000 + int(rand(90000000)));
   $self->{out} = {};
+  # Set by make_error as it fires PreUnexpected, which fires once per
+  # operation.
+  $self->{unexpected_fired} = 0;
 
   my $gcp = \&BluefinPayconexHelpers::get_ctx_prop;
 
@@ -44,6 +47,10 @@ sub new {
     $self->{ctrl}{explain} = $ctrl_raw->{explain} if Voxgig::Struct::ismap($ctrl_raw->{explain});
     $self->{ctrl}{actor} = $ctrl_raw->{actor} if exists $ctrl_raw->{actor};
     $self->{ctrl}{paging} = $ctrl_raw->{paging} if Voxgig::Struct::ismap($ctrl_raw->{paging});
+    $self->{ctrl}{transfer} = $ctrl_raw->{transfer} if Voxgig::Struct::ismap($ctrl_raw->{transfer});
+    $self->{ctrl}{signal} = $ctrl_raw->{signal} if ref $ctrl_raw->{signal} eq 'CODE';
+    $self->{ctrl}{accept} = $ctrl_raw->{accept}
+      if defined $ctrl_raw->{accept} && !ref $ctrl_raw->{accept};
   }
   elsif ($basectx && $basectx->{ctrl}
       && !defined BluefinPayconexHelpers::get_ctx_prop($ctxmap, 'opname')) {
@@ -62,6 +69,9 @@ sub new {
   my $o = $gcp->($ctxmap, 'options');
   $self->{options} = Voxgig::Struct::ismap($o) ? $o : ($basectx ? $basectx->{options} : undef);
 
+  # The clean registry, beside the options rather than in them.
+  $self->{cleancfg} = $gcp->($ctxmap, 'cleancfg') // ($basectx ? $basectx->{cleancfg} : undef);
+
   my $e = $gcp->($ctxmap, 'entity');
   $self->{entity} = defined $e ? $e : ($basectx ? $basectx->{entity} : undef);
 
@@ -75,6 +85,10 @@ sub new {
   $self->{reqdata} = BluefinPayconexHelpers::to_map($gcp->($ctxmap, 'reqdata')) || {};
   $self->{match} = BluefinPayconexHelpers::to_map($gcp->($ctxmap, 'match')) || {};
   $self->{reqmatch} = BluefinPayconexHelpers::to_map($gcp->($ctxmap, 'reqmatch')) || {};
+
+  # The values of the point's binary fields, lifted out of reqdata.
+  my $src = $gcp->($ctxmap, 'sources');
+  $self->{sources} = Voxgig::Struct::ismap($src) ? $src : undef;
 
   my $pt = $gcp->($ctxmap, 'point');
   $self->{point} = Voxgig::Struct::ismap($pt) ? $pt : ($basectx ? $basectx->{point} : undef);

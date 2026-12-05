@@ -386,5 +386,8 @@ main: kit: entity: webhook: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account")]
+  ]
 
 }

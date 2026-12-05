@@ -3,31 +3,30 @@ import {
   Content,
   File,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const active = isAuthActive_zig(model)
-  const where = resolveAuthIn(model)
-  const name = resolveAuthName(model)
-  const prefix = resolveAuthPrefix(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const name = authFact.name
+  const prefix = authFact.prefix
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
   File({ name: 'prepare_auth.' + target.ext }, () => {
-    Content(render({ active, where, name, prefix, basic }))
+    Content(render({ active, where, name, prefix, basic, signed }))
   })
 })
 
@@ -38,6 +37,7 @@ type AuthSpec = {
   name: string
   prefix: string
   basic: boolean
+  signed: boolean
 }
 
 
@@ -67,9 +67,8 @@ function render(spec: AuthSpec): string {
 
 function renderInactive(): string {
   return HEAD + `//
-// THIS SDK SENDS NO CREDENTIAL: the project set
-// \`main.kit.config.auth.active: false\`, which is the documented, explicit
-// way to say so. The function stays in the pipeline because make_spec calls
+// THIS SDK SENDS NO CREDENTIAL: it is configured with authentication off.
+// The function stays in the pipeline because make_spec calls
 // it unconditionally.
 
 const h = @import("helpers.zig");
@@ -98,11 +97,34 @@ const OPTION_APIKEY = "apikey";
 ` + (withBasic ? `const OPTION_SECRET = "secret";
 ` : '') + `const NOT_FOUND = "__NOTFOUND__";
 ` + authName(true) + (withBasic ? basicHelpers() : '') + `
+// A call passing the credential header as an argument its operation
+// declares sends that value, under the declared or the run-time name.
+// A redirect to another origin drops what the registry knows.
+fn own_header(ctx: *Context, declared: []const u8) bool {
+    const defs: Value = h.getpath(&.{ "args", "header" }, ctx.point);
+    if (defs != .array) return false;
+    var own = false;
+    for (defs.array.data.items) |ad| {
+        const name = h.getp(ad, "name");
+        if (name != .string or name.string.len == 0) continue;
+        const orig = h.getp(ad, "orig");
+        const wire: []const u8 = if (orig == .string and orig.string.len != 0) orig.string else name.string;
+        var val = h.getp(ctx.reqmatch, name.string);
+        if (h.is_noval(val)) val = h.getp(ctx.reqdata, name.string);
+        if (h.is_noval(val)) continue;
+        if (!std.ascii.eqlIgnoreCase(wire, CRED_NAME) and !std.ascii.eqlIgnoreCase(wire, declared)) continue;
+        ctx.util().clean_add(ctx, h.stringify(val));
+        own = true;
+    }
+    return own;
+}
+
 pub fn prepare_auth_util(ctx: *Context) E!*Spec {
     const spec = ctx.spec orelse return ctx.fail("auth_no_spec", "Expected context spec property to be defined.");
 
     const headers = spec.headers;
     const options: Value = if (ctx.client) |client| client.options_map() else ctx.options;
+    if (own_header(ctx, auth_name(options))) return spec;
 
     // Public APIs that need no auth omit the options.auth block entirely.
     const auth = h.getp(options, "auth");
@@ -110,7 +132,7 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
         h.del_prop(headers, h.vstr(CRED_NAME));
         return spec;
     }
-
+` + signedBlock(spec.signed, 'h.del_prop(headers, h.vstr(CRED_NAME));') + `
     const name = auth_name(options);
 
     // A credential left under the declared name would travel beside the renamed one.
@@ -171,7 +193,7 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
         h.del_prop(query, h.vstr(CRED_NAME));
         return spec;
     }
-
+` + signedBlock(spec.signed, 'h.del_prop(query, h.vstr(CRED_NAME));') + `
     const name = auth_name(options);
 
     // A credential left under the declared name would travel beside the renamed one.
@@ -262,7 +284,7 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
         apply_cookie(headers, CRED_NAME, null);
         return spec;
     }
-
+` + signedBlock(spec.signed, 'apply_cookie(headers, CRED_NAME, null);') + `
     const name = auth_name(options);
 
     // A credential left under the declared name would travel beside the renamed one.
@@ -290,6 +312,19 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
 
     return spec;
 }
+`
+}
+
+
+// A signing scheme's credential is the signature the hmac feature writes on
+// each attempt, so nothing is placed here.
+function signedBlock(signed: boolean, clear: string): string {
+  return !signed ? '' : `
+    const kind = h.getpath(&.{ "__derived__", "scheme", "kind" }, options);
+    if (kind == .string and std.mem.eql(u8, kind.string, "hmac")) {
+        ${clear}
+        return spec;
+    }
 `
 }
 
@@ -407,19 +442,12 @@ function credLiteral(where: string, name: string): string {
 }
 
 
-function isAuthActive_zig(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return !(null != auth && false === auth.active)
-}
-
-
 function facts(where: string, basic: boolean, active: boolean): string {
   const placement = active ? where : 'none'
 
   return `
 /// WHERE this SDK places its credential: "header", "query", "cookie", or
-/// "none" when the project set \`main.kit.config.auth.active: false\`.
+/// "none" when this SDK is configured with authentication off.
 pub const PLACEMENT = ${zigstr(placement)};
 
 /// True when the scheme is genuine HTTP Basic - two credentials, base64-joined

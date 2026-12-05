@@ -2,9 +2,10 @@
 use std::rc::Rc;
 
 use crate::core::context::Context;
-use crate::core::helpers::{call_vfn, getp, setp};
+use crate::core::helpers::{getp, setp};
 use crate::core::types::{Feature, OutVal};
 use crate::feature::support::*;
+use crate::utility::op_key::op_action;
 use crate::utility::voxgigstruct::Value;
 
 const AUDIT_SEEN_KEY: &str = "audit_seen";
@@ -80,6 +81,10 @@ impl AuditFeature {
             setp(&record, "status", Value::Num(r.borrow().status as f64));
         }
 
+        if let Some(action) = op_action(ctx) {
+            setp(&record, "action", Value::str(action));
+        }
+
         let record = ctx.util().clean(ctx, &record);
 
         self.records.push(record.clone());
@@ -90,7 +95,7 @@ impl AuditFeature {
 
         let sink = getp(&self.options, "sink");
         if let Value::Func(_) = sink {
-            call_vfn(&sink, &record);
+            call_sink(&sink, &record);
         }
     }
 }

@@ -6,7 +6,7 @@ The OCaml SDK for the BluefinPayconex API — an entity-oriented client
 following idiomatic OCaml conventions (a dependency-free library that compiles
 with the stock `ocamlc`).
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `Sdk_client.account_updater client Noval` — each
+The SDK exposes the API as semantic **Entities** — for example `Sdk_client.account client Noval` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -16,7 +16,7 @@ keeps the cognitive load low.
 
 
 ## Install
-This package is not yet published to the opam registry. Install it from the
+This package is not yet published to opam. Install it from the
 GitHub release tag (`ocaml/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags))
 or from a source checkout. The SDK is dependency-free and compiles with the
 stock `ocamlc` — no opam packages, no dune:
@@ -26,10 +26,31 @@ cd ocaml && make build
 ```
 
 
+### On Windows
+
+The Makefile's `clean`, `test`, `test-codec`, `test-concurrency`, `test-corpus`, `test-feature`, `test-omni`, `test-primary`, and `test-sdk` recipes run Unix shell commands: on Windows, run
+them from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for OCaml to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `Sdk_client.test ()`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -38,58 +59,49 @@ open Voxgig_struct
 open Sdk_helpers
 open Sdk_types
 
-let client = Sdk_client.make (jo [("apikey", Str (Sys.getenv "BLUEFIN_PAYCONEX_APIKEY"))])
+let client = Sdk_client.make (jo [("apikey", Str (Sys.getenv "BLUEFIN_PAYCONEX_APIKEY")); ("secret", Str (Sys.getenv "BLUEFIN_PAYCONEX_SECRET"))])
 ```
 
-### 3. Load an i_frame_instance
+### 2. Load an api_key
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `e_load` resolves to the ENTITY and raises on error; `e_data_get` gives the
 record.
 
 ```ocaml
 (try
-   let i_frame_instance = (Sdk_client.i_frame_instance client Noval).e_load (jo [("account_id", (Str "example_account_id")); ("payment_iframe_id", (Str "example_payment_iframe_id")); ("id", (Str "example_id"))]) Noval in
-   print_endline (stringify (i_frame_instance.e_data_get ()))
+   let api_key = (Sdk_client.api_key client Noval).e_load (jo [("account_id", (Str "example_account_id")); ("id", (Str "example_id"))]) Noval in
+   print_endline (stringify (api_key.e_data_get ()))
  with Sdk_error.E err -> Printf.eprintf "load failed: %s\n" (Sdk_error.message err))
-```
-
-### 4. Create, update, and remove
-
-```ocaml
-(* Remove — resolves to the entity, marked deleted; it keeps its data *)
-let removed = (Sdk_client.account_updater client Noval).e_remove (jo [("account_id", (Str "example_account_id")); ("subscription_id", (Str "example_subscription_id"))]) Noval in
-Printf.printf "deleted: %b\n" removed.e_deleted
 ```
 
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations raise `Sdk_error.E` on failure, so wrap them in `try` ... `with`:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
-}
+```ocaml
+(try
+   let iframe_instance = (Sdk_client.iframe_instance client Noval).e_load (jo [("account_id", (Str "example")); ("id", (Str "example_id")); ("payment_iframe_id", (Str "example"))]) Noval in
+   print_endline (stringify (iframe_instance.e_data_get ()))
+ with Sdk_error.E err -> Printf.eprintf "load failed: %s\n" (Sdk_error.message err))
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`Sdk_client.direct` does **not** raise — it
+returns the result map. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
-
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
-}
+```ocaml
+let result = Sdk_client.direct client (jo [
+    ("path", Str "/api/v4/accounts/{accountId}/account-updater/pan/subscribe");
+    ("method", Str "POST");
+    ("params", jo [("accountId", Str "example_id")]);
+]) in
+(match getp result "ok" with
+ | Bool true -> ()
+ | _ ->
+   Printf.eprintf "request failed: %s %s\n"
+     (stringify (getp result "status")) (stringify (getp result "err")))
 ```
 
 
@@ -101,9 +113,9 @@ For endpoints not covered by entity methods:
 
 ```ocaml
 let result = Sdk_client.direct client (jo [
-    ("path", Str "/api/resource/{id}");
-    ("method", Str "GET");
-    ("params", jo [("id", Str "example")]);
+    ("path", Str "/api/v4/accounts/{accountId}/account-updater/pan/subscribe");
+    ("method", Str "POST");
+    ("params", jo [("accountId", Str "example")]);
 ]) in
 (match getp result "ok" with
  | Bool true ->
@@ -121,9 +133,9 @@ let result = Sdk_client.direct client (jo [
 ```ocaml
 (* prepare returns the fetch definition and raises on error. *)
 let fetchdef = Sdk_client.prepare client (jo [
-    ("path", Str "/api/resource/{id}");
-    ("method", Str "DELETE");
-    ("params", jo [("id", Str "example")]);
+    ("path", Str "/api/v4/accounts/{accountId}/account-updater/pan/subscribe");
+    ("method", Str "POST");
+    ("params", jo [("accountId", Str "example")]);
 ]) in
 print_endline (stringify (getp fetchdef "url"));
 print_endline (stringify (getp fetchdef "method"));
@@ -138,8 +150,8 @@ Create a mock client for unit testing — no server required:
 let () =
   let client = Sdk_client.test () in
   (* Entity ops resolve to the ENTITY and raise on error. *)
-  let three_d_secure_status = (Sdk_client.three_d_secure_status client Noval).e_load (empty_map ()) Noval in
-  print_endline (stringify (three_d_secure_status.e_data_get ()))  (* the mock response record *)
+  let iframe_instance = (Sdk_client.iframe_instance client Noval).e_load (jo [("id", Str "test01"); ("account_id", (Str "example")); ("payment_iframe_id", (Str "example"))]) Noval in
+  print_endline (stringify (iframe_instance.e_data_get ()))  (* the mock response record *)
 ```
 
 ### Use a custom fetch function
@@ -157,16 +169,10 @@ let client = Sdk_client.make (jo [
 ignore client
 ```
 
-### Run live tests
+### Run the test suite
 
-Create a `.env.local` file at the project root:
-
-```
-BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
-BLUEFIN_PAYCONEX_APIKEY=<your-key>
-```
-
-Then run:
+The generated suite runs offline, against the mock transport. This SDK
+has no live tests.
 
 ```bash
 cd ocaml && make test
@@ -191,12 +197,15 @@ for defaults.
 | Option | Type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
+| `secret` | `string` | API secret for authentication. |
 | `base` | `string` | Base URL of the API server. |
 | `prefix` | `string` | URL path prefix prepended to all requests. |
 | `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `map` | Headers sent with every request. |
+| `params` | `map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `map` | Feature activation flags. |
-| `extend` | `list` | Additional feature instances to load. |
-| `system` | `map` | System overrides (e.g. custom `fetch` function). |
+| `system` | `map` | System overrides, such as a custom fetch function. |
+| `tls` | `map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### Sdk_client.test
 
@@ -215,25 +224,24 @@ Creates a test-mode client with mock transport. Both arguments may be `Noval`
 | `make0` | `unit -> sdk_client` | Construct a client with defaults. |
 | `prepare` | `sdk_client -> value -> value` | Build an HTTP request definition without sending. Raises on error. |
 | `direct` | `sdk_client -> value -> value` | Build and send an HTTP request. Returns a result map (branch on `ok`). |
-| `account_updater` | `sdk_client -> value -> entity_obj` | An AccountUpdater entity accessor. |
-| `account_updater_schedule` | `sdk_client -> value -> entity_obj` | An AccountUpdaterSchedule entity accessor. |
+| `account` | `sdk_client -> value -> entity_obj` | An Account entity accessor. |
 | `account_updater_schedule_with_result` | `sdk_client -> value -> entity_obj` | An AccountUpdaterScheduleWithResult entity accessor. |
 | `account_updater_subscription_with_result` | `sdk_client -> value -> entity_obj` | An AccountUpdaterSubscriptionWithResult entity accessor. |
 | `account_updater_update` | `sdk_client -> value -> entity_obj` | An AccountUpdaterUpdate entity accessor. |
 | `api_key` | `sdk_client -> value -> entity_obj` | An ApiKey entity accessor. |
+| `api_key_scope` | `sdk_client -> value -> entity_obj` | An ApiKeyScope entity accessor. |
 | `apple_pay_merchant_detail` | `sdk_client -> value -> entity_obj` | An ApplePayMerchantDetail entity accessor. |
 | `apple_pay_session` | `sdk_client -> value -> entity_obj` | An ApplePaySession entity accessor. |
 | `dynamic_descriptor` | `sdk_client -> value -> entity_obj` | A DynamicDescriptor entity accessor. |
-| `i_frame_create_instance` | `sdk_client -> value -> entity_obj` | An IFrameCreateInstance entity accessor. |
-| `i_frame_instance` | `sdk_client -> value -> entity_obj` | An IFrameInstance entity accessor. |
 | `iframe` | `sdk_client -> value -> entity_obj` | An Iframe entity accessor. |
-| `init` | `sdk_client -> value -> entity_obj` | An Init entity accessor. |
-| `list_api_key_scopes_entry` | `sdk_client -> value -> entity_obj` | A ListApiKeyScopesEntry entity accessor. |
-| `payment_iframe` | `sdk_client -> value -> entity_obj` | A PaymentIframe entity accessor. |
-| `three_d_secure_auth` | `sdk_client -> value -> entity_obj` | A ThreeDSecureAuth entity accessor. |
+| `iframe_instance` | `sdk_client -> value -> entity_obj` | An IframeInstance entity accessor. |
+| `n3_d` | `sdk_client -> value -> entity_obj` | A N3D entity accessor. |
+| `record` | `sdk_client -> value -> entity_obj` | A Record entity accessor. |
+| `subscription` | `sdk_client -> value -> entity_obj` | A Subscription entity accessor. |
+| `three_d_secure_browser_authenticate` | `sdk_client -> value -> entity_obj` | A ThreeDSecureBrowserAuthenticate entity accessor. |
 | `three_d_secure_browser_init` | `sdk_client -> value -> entity_obj` | A ThreeDSecureBrowserInit entity accessor. |
-| `three_d_secure_status` | `sdk_client -> value -> entity_obj` | A ThreeDSecureStatus entity accessor. |
 | `transaction_detail` | `sdk_client -> value -> entity_obj` | A TransactionDetail entity accessor. |
+| `transaction_meta` | `sdk_client -> value -> entity_obj` | A TransactionMeta entity accessor. |
 | `webhook` | `sdk_client -> value -> entity_obj` | A Webhook entity accessor. |
 
 ### Entity interface
@@ -244,8 +252,8 @@ All entities are `entity_obj` records sharing the same fields.
 | --- | --- | --- |
 | `e_load` | `value -> value -> entity_obj` | Load a single entity by match criteria. Resolves to the entity. Raises on error. |
 | `e_list` | `value -> value -> entity_obj list` | List entities matching the criteria. Resolves to one entity per record. Raises on error. |
-| `e_create` | `value -> value -> entity_obj` | Create a new entity. Resolves to the entity. Raises on error. |
-| `e_update` | `value -> value -> entity_obj` | Update an existing entity. Resolves to the entity. Raises on error. |
+| `e_create` | `?sources:(string * binary_source) list -> value -> value -> entity_obj` | Create a new entity. Resolves to the entity. Raises on error. |
+| `e_update` | `?sources:(string * binary_source) list -> value -> value -> entity_obj` | Update an existing entity. Resolves to the entity. Raises on error. |
 | `e_remove` | `value -> value -> entity_obj` | Remove an entity. Resolves to the entity, marked deleted. Raises on error. |
 | `e_data_get` | `unit -> value` | Get entity data. |
 | `e_data_set` | `value -> unit` | Set entity data. |
@@ -271,63 +279,44 @@ you branch on via `getp result "ok"`:
 | `status` | `Num` | HTTP status code. |
 | `headers` | `Map` | Response headers. |
 | `data` | `value` | Parsed JSON response body. |
+| `text` | `Str` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is `Bool false` and `err` carries the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: e_list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -338,7 +327,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: e_create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -358,7 +347,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: e_list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -376,9 +365,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: e_list, e_load, e_create, e_update, e_remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: e_list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -389,7 +392,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: e_load, e_create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -410,7 +413,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: e_create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -424,37 +427,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: e_list, e_load, e_create, e_update, e_remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -471,51 +446,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: e_list, e_load, e_create, e_update, e_remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: e_load, e_create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: e_remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: e_load, e_update, e_remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -531,7 +518,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: e_create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -550,24 +537,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: e_create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -584,13 +556,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: e_load, e_update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: e_create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -600,7 +588,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: e_list, e_load, e_create, e_update, e_remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -609,47 +597,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `let account_updater = Sdk_client.account_updater client Noval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `let account_updater_schedule = Sdk_client.account_updater_schedule client Noval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
+Create an instance: `let account = Sdk_client.account client Noval`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `value list` |  |
-
-#### Example: Create
-
-```ocaml
-let account_updater_schedule = (Sdk_client.account_updater_schedule client Noval).e_create (jo [
-    ("account_id", (Str "example_account_id"));  (* string *)
-    ("periodId", (Str "example_periodId"));  (* string *)
-    ("tokens", (empty_list ()));  (* value list *)
-]) Noval
-let account_updater_schedule_data = account_updater_schedule.e_data_get ()
-```
+| `id` | `string` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -660,24 +616,18 @@ Create an instance: `let account_updater_schedule_with_result = Sdk_client.accou
 
 | Method | Description |
 | --- | --- |
-| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `value list` |  |
 | `createdAt` | `string` | When this record was created |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Whether this record is enabled or not |
 | `expiry` | `string` | The card expiration of the record |
 | `id` | `string` | The ID of this record |
 | `mostRecentUpdate` | `value map` |  |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `value list` |  |
 | `type` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | When this record was updated |
 
@@ -685,25 +635,8 @@ Create an instance: `let account_updater_schedule_with_result = Sdk_client.accou
 
 ```ocaml
 (* One ENTITY per record. *)
-let account_updater_schedule_with_results = (Sdk_client.account_updater_schedule_with_result client Noval).e_list (jo [("account_id", (Str "example")); ("schedule_id", (Str "example"))]) Noval
-let account_updater_schedule_with_result_datas = List.map (fun e -> e.e_data_get ()) account_updater_schedule_with_results
-```
-
-#### Example: Create
-
-```ocaml
-let account_updater_schedule_with_result = (Sdk_client.account_updater_schedule_with_result client Noval).e_create (jo [
-    ("account_id", (Str "example_account_id"));  (* string *)
-    ("cards", (empty_list ()));  (* value list *)
-    ("createdAt", (Str "example_createdAt"));  (* string *)
-    ("id", (Str "example_id"));  (* string *)
-    ("periodId", (Str "example_periodId"));  (* string *)
-    ("token", (Str "example_token"));  (* string *)
-    ("tokens", (empty_list ()));  (* value list *)
-    ("type", (Str "example_type"));  (* string *)
-    ("updatedAt", (Str "example_updatedAt"));  (* string *)
-]) Noval
-let account_updater_schedule_with_result_data = account_updater_schedule_with_result.e_data_get ()
+let account_updater_schedule_with_result_list = (Sdk_client.account_updater_schedule_with_result client Noval).e_list (jo [("account_id", (Str "example")); ("schedule_id", (Str "example"))]) Noval
+let account_updater_schedule_with_result_records = List.map (fun e -> e.e_data_get ()) account_updater_schedule_with_result_list
 ```
 
 
@@ -716,16 +649,12 @@ Create an instance: `let account_updater_subscription_with_result = Sdk_client.a
 | Method | Description |
 | --- | --- |
 | `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
-| `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `e_update reqdata ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `value list` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `value list` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `value list` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -735,14 +664,6 @@ Create an instance: `let account_updater_subscription_with_result = Sdk_client.a
 | `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `string` | The ShieldConex template reference |
 | `updatedAt` | `string` | When this record was last updated |
-
-#### Example: Load
-
-```ocaml
-(* The op resolves to the ENTITY; the record is inside it. *)
-let account_updater_subscription_with_result = (Sdk_client.account_updater_subscription_with_result client Noval).e_load (jo [("account_id", (Str "account_id")); ("subscription_id", (Str "subscription_id"))]) Noval
-let account_updater_subscription_with_result_data = account_updater_subscription_with_result.e_data_get ()
-```
 
 #### Example: Create
 
@@ -763,7 +684,7 @@ Create an instance: `let account_updater_update = Sdk_client.account_updater_upd
 
 | Method | Description |
 | --- | --- |
-| `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
@@ -781,12 +702,12 @@ Create an instance: `let account_updater_update = Sdk_client.account_updater_upd
 | `updateId` | `string` | The ID linking updates together |
 | `updatedAt` | `string` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```ocaml
-(* The op resolves to the ENTITY; the record is inside it. *)
-let account_updater_update = (Sdk_client.account_updater_update client Noval).e_load (jo [("id", (Str "account_updater_update_id")); ("account_id", (Str "account_id"))]) Noval
-let account_updater_update_data = account_updater_update.e_data_get ()
+(* One ENTITY per record. *)
+let account_updater_update_list = (Sdk_client.account_updater_update client Noval).e_list (jo [("account_id", (Str "example")); ("update_id", (Str "example"))]) Noval
+let account_updater_update_records = List.map (fun e -> e.e_data_get ()) account_updater_update_list
 ```
 
 
@@ -798,11 +719,11 @@ Create an instance: `let api_key = Sdk_client.api_key client Noval`
 
 | Method | Description |
 | --- | --- |
-| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_update reqdata ctrl` | Update an existing entity. Resolves to the entity. |
+| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
 
 #### Fields
 
@@ -830,8 +751,8 @@ let api_key_data = api_key.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let api_keys = (Sdk_client.api_key client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
-let api_key_datas = List.map (fun e -> e.e_data_get ()) api_keys
+let api_key_list = (Sdk_client.api_key client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
+let api_key_records = List.map (fun e -> e.e_data_get ()) api_key_list
 ```
 
 #### Example: Create
@@ -839,8 +760,39 @@ let api_key_datas = List.map (fun e -> e.e_data_get ()) api_keys
 ```ocaml
 let api_key = (Sdk_client.api_key client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("label", (Str "example_label"));  (* string *)
+    ("scopes", (empty_list ()));  (* value list *)
 ]) Noval
 let api_key_data = api_key.e_data_get ()
+```
+
+
+### ApiKeyScope
+
+Create an instance: `let api_key_scope = Sdk_client.api_key_scope client Noval`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `string` | Scoped category |
+| `description` | `string` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `int` | The scopes level. |
+| `scope` | `string` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```ocaml
+(* One ENTITY per record. *)
+let api_key_scope_list = (Sdk_client.api_key_scope client Noval).e_list (empty_map ()) Noval
+let api_key_scope_records = List.map (fun e -> e.e_data_get ()) api_key_scope_list
 ```
 
 
@@ -852,8 +804,8 @@ Create an instance: `let apple_pay_merchant_detail = Sdk_client.apple_pay_mercha
 
 | Method | Description |
 | --- | --- |
+| `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 | `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
-| `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
@@ -864,12 +816,12 @@ Create an instance: `let apple_pay_merchant_detail = Sdk_client.apple_pay_mercha
 | `partnerMerchantName` | `string` | The display name of the merchant |
 | `payconexAccountId` | `string` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```ocaml
-(* One ENTITY per record. *)
-let apple_pay_merchant_details = (Sdk_client.apple_pay_merchant_detail client Noval).e_list (jo [("account_id", (Num 1.))]) Noval
-let apple_pay_merchant_detail_datas = List.map (fun e -> e.e_data_get ()) apple_pay_merchant_details
+(* The op resolves to the ENTITY; the record is inside it. *)
+let apple_pay_merchant_detail = (Sdk_client.apple_pay_merchant_detail client Noval).e_load (jo [("account_id", (Num 1.))]) Noval
+let apple_pay_merchant_detail_data = apple_pay_merchant_detail.e_data_get ()
 ```
 
 #### Example: Create
@@ -878,8 +830,6 @@ let apple_pay_merchant_detail_datas = List.map (fun e -> e.e_data_get ()) apple_
 let apple_pay_merchant_detail = (Sdk_client.apple_pay_merchant_detail client Noval).e_create (jo [
     ("account_id", (Num 1.));  (* int *)
     ("domains", (empty_list ()));  (* value list *)
-    ("merchantUrl", (Str "example_merchantUrl"));  (* string *)
-    ("payconexAccountId", (Str "example_payconexAccountId"));  (* string *)
 ]) Noval
 let apple_pay_merchant_detail_data = apple_pay_merchant_detail.e_data_get ()
 ```
@@ -931,11 +881,11 @@ Create an instance: `let dynamic_descriptor = Sdk_client.dynamic_descriptor clie
 
 | Method | Description |
 | --- | --- |
-| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_update reqdata ctrl` | Update an existing entity. Resolves to the entity. |
+| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
 
 #### Fields
 
@@ -959,8 +909,8 @@ let dynamic_descriptor_data = dynamic_descriptor.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let dynamic_descriptors = (Sdk_client.dynamic_descriptor client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
-let dynamic_descriptor_datas = List.map (fun e -> e.e_data_get ()) dynamic_descriptors
+let dynamic_descriptor_list = (Sdk_client.dynamic_descriptor client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
+let dynamic_descriptor_records = List.map (fun e -> e.e_data_get ()) dynamic_descriptor_list
 ```
 
 #### Example: Create
@@ -968,69 +918,12 @@ let dynamic_descriptor_datas = List.map (fun e -> e.e_data_get ()) dynamic_descr
 ```ocaml
 let dynamic_descriptor = (Sdk_client.dynamic_descriptor client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
+    ("city", (Str "example_city"));  (* string *)
+    ("descriptor", (Str "example_descriptor"));  (* string *)
+    ("name", (Str "example_name"));  (* string *)
+    ("state", (Str "example_state"));  (* string *)
 ]) Noval
 let dynamic_descriptor_data = dynamic_descriptor.e_data_get ()
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `let i_frame_create_instance = Sdk_client.i_frame_create_instance client Noval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `string` | The amount that the payment iFrame is for |
-| `currency` | `string` |  |
-| `customer` | `value map` |  |
-| `initializeTransaction` | `bool` | Make a tranaction init in the background |
-| `label` | `string` | A word or short phrase that describes the iframe instance. |
-| `language` | `string` |  |
-| `reference` | `string` | Merchant reference. |
-| `timeout` | `float` | timeout in seconds |
-| `tokens` | `value list` |  |
-
-#### Example: Create
-
-```ocaml
-let i_frame_create_instance = (Sdk_client.i_frame_create_instance client Noval).e_create (jo [
-    ("account_id", (Str "example_account_id"));  (* string *)
-    ("payment_iframe_id", (Str "example_payment_iframe_id"));  (* string *)
-    ("label", (Str "example_label"));  (* string *)
-]) Noval
-let i_frame_create_instance_data = i_frame_create_instance.e_data_get ()
-```
-
-
-### IFrameInstance
-
-Create an instance: `let i_frame_instance = Sdk_client.i_frame_instance client Noval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `string` |  |
-
-#### Example: Load
-
-```ocaml
-(* The op resolves to the ENTITY; the record is inside it. *)
-let i_frame_instance = (Sdk_client.i_frame_instance client Noval).e_load (jo [("id", (Str "i_frame_instance_id")); ("account_id", (Str "account_id")); ("payment_iframe_id", (Str "payment_iframe_id"))]) Noval
-let i_frame_instance_data = i_frame_instance.e_data_get ()
 ```
 
 
@@ -1042,10 +935,11 @@ Create an instance: `let iframe = Sdk_client.iframe client Noval`
 
 | Method | Description |
 | --- | --- |
-| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_update reqdata ctrl` | Update an existing entity. Resolves to the entity. |
+| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
 
 #### Fields
 
@@ -1074,8 +968,8 @@ let iframe_data = iframe.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let iframes = (Sdk_client.iframe client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
-let iframe_datas = List.map (fun e -> e.e_data_get ()) iframes
+let iframe_list = (Sdk_client.iframe client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
+let iframe_records = List.map (fun e -> e.e_data_get ()) iframe_list
 ```
 
 #### Example: Create
@@ -1091,71 +985,60 @@ let iframe_data = iframe.e_data_get ()
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `let init = Sdk_client.init client Noval`
+Create an instance: `let iframe_instance = Sdk_client.iframe_instance client Noval`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 | `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `string` | The amount that the payment iFrame is for |
+| `currency` | `string` |  |
 | `customer` | `value map` |  |
-| `description` | `string` |  |
-| `items` | `value list` |  |
-| `level2` | `value map` |  |
-| `level3` | `value map` |  |
-| `shippingAddress` | `value map` |  |
-| `trace` | `value map` |  |
+| `id` | `string` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `string` | A word or short phrase that describes the iframe instance. |
+| `language` | `string` |  |
+| `reference` | `string` | Merchant reference. |
+| `timeout` | `float` | timeout in seconds |
+| `tokens` | `value list` |  |
+
+#### Example: Load
+
+```ocaml
+(* The op resolves to the ENTITY; the record is inside it. *)
+let iframe_instance = (Sdk_client.iframe_instance client Noval).e_load (jo [("id", (Str "iframe_instance_id")); ("account_id", (Str "account_id")); ("payment_iframe_id", (Str "payment_iframe_id"))]) Noval
+let iframe_instance_data = iframe_instance.e_data_get ()
+```
 
 #### Example: Create
 
 ```ocaml
-let init = (Sdk_client.init client Noval).e_create (jo [
+let iframe_instance = (Sdk_client.iframe_instance client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
-    ("shippingAddress", (empty_map ()));  (* value map *)
+    ("payment_iframe_id", (Str "example_payment_iframe_id"));  (* string *)
+    ("label", (Str "example_label"));  (* string *)
 ]) Noval
-let init_data = init.e_data_get ()
+let iframe_instance_data = iframe_instance.e_data_get ()
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `let list_api_key_scopes_entry = Sdk_client.list_api_key_scopes_entry client Noval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `string` | Scoped category |
-| `description` | `string` | A short description for the scope |
-| `enabled` | `bool` | Indicates if the scope is enabled. |
-| `level` | `int` | The scopes level. |
-| `scope` | `string` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```ocaml
-(* One ENTITY per record. *)
-let list_api_key_scopes_entrys = (Sdk_client.list_api_key_scopes_entry client Noval).e_list (empty_map ()) Noval
-let list_api_key_scopes_entry_datas = List.map (fun e -> e.e_data_get ()) list_api_key_scopes_entrys
-```
+Create an instance: `let n3_d = Sdk_client.n3_d client Noval`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `let payment_iframe = Sdk_client.payment_iframe client Noval`
+Create an instance: `let record = Sdk_client.record client Noval`
 
 #### Operations
 
@@ -1170,9 +1053,44 @@ Create an instance: `let payment_iframe = Sdk_client.payment_iframe client Noval
 | `id` | `string` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `let three_d_secure_auth = Sdk_client.three_d_secure_auth client Noval`
+Create an instance: `let subscription = Sdk_client.subscription client Noval`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `e_update reqdata ctrl` | Update an existing entity. Resolves to the entity. |
+| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `string` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `string` | The ID of the schedule |
+| `periodDate` | `string` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | How often a specified action should happen. |
+| `records` | `value list` |  |
+| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | The ShieldConex template reference |
+| `updatedAt` | `string` | When this record was last updated |
+
+#### Example: Load
+
+```ocaml
+(* The op resolves to the ENTITY; the record is inside it. *)
+let subscription = (Sdk_client.subscription client Noval).e_load (jo [("id", (Str "subscription_id")); ("account_id", (Str "account_id"))]) Noval
+let subscription_data = subscription.e_data_get ()
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `let three_d_secure_browser_authenticate = Sdk_client.three_d_secure_browser_authenticate client Noval`
 
 #### Operations
 
@@ -1187,7 +1105,7 @@ Create an instance: `let three_d_secure_auth = Sdk_client.three_d_secure_auth cl
 | `browser` | `value map` |  |
 | `card` | `value map` |  |
 | `challenge` | `value map` |  |
-| `customer` | `value map` |  |
+| `customer` | `value` |  |
 | `purchase` | `value map` |  |
 | `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `value map` |  |
@@ -1199,15 +1117,11 @@ Create an instance: `let three_d_secure_auth = Sdk_client.three_d_secure_auth cl
 #### Example: Create
 
 ```ocaml
-let three_d_secure_auth = (Sdk_client.three_d_secure_auth client Noval).e_create (jo [
+let three_d_secure_browser_authenticate = (Sdk_client.three_d_secure_browser_authenticate client Noval).e_create (jo [
     ("account_id", (Str "example_account_id"));  (* string *)
     ("resource_id", (Str "example_resource_id"));  (* string *)
-    ("browser", (empty_map ()));  (* value map *)
-    ("card", (empty_map ()));  (* value map *)
-    ("purchase", (empty_map ()));  (* value map *)
-    ("shipping", (empty_map ()));  (* value map *)
 ]) Noval
-let three_d_secure_auth_data = three_d_secure_auth.e_data_get ()
+let three_d_secure_browser_authenticate_data = three_d_secure_browser_authenticate.e_data_get ()
 ```
 
 
@@ -1225,8 +1139,8 @@ Create an instance: `let three_d_secure_browser_init = Sdk_client.three_d_secure
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `string` | acs result checker url |
-| `acsUrl` | `string` | acs url |
+| `acsResultUrl` | `value` | acs result checker url |
+| `acsUrl` | `value` | acs url |
 | `cvv` | `string` |  |
 | `expiry` | `string` | The expiration date of the card |
 | `pan` | `string` |  |
@@ -1245,36 +1159,6 @@ let three_d_secure_browser_init = (Sdk_client.three_d_secure_browser_init client
     ("pan", (Str "example_pan"));  (* string *)
 ]) Noval
 let three_d_secure_browser_init_data = three_d_secure_browser_init.e_data_get ()
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `let three_d_secure_status = Sdk_client.three_d_secure_status client Noval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `value map` |  |
-| `info` | `value map` |  |
-| `serverTransactionID` | `string` | server transaction id |
-| `status` | `string` | 3DS Internal status |
-| `threeDSecure` | `value map` |  |
-| `threeDSecureId` | `string` | 3DSecure transaction id |
-
-#### Example: Load
-
-```ocaml
-(* The op resolves to the ENTITY; the record is inside it. *)
-let three_d_secure_status = (Sdk_client.three_d_secure_status client Noval).e_load (jo [("account_id", (Str "account_id")); ("resource_id", (Str "resource_id"))]) Noval
-let three_d_secure_status_data = three_d_secure_status.e_data_get ()
 ```
 
 
@@ -1304,7 +1188,7 @@ Create an instance: `let transaction_detail = Sdk_client.transaction_detail clie
 | `level3` | `value map` |  |
 | `overrides` | `value map` |  |
 | `shippingAddress` | `value map` |  |
-| `status` | `string` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `string` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` |  |
 | `trace` | `value map` |  |
 
@@ -1317,6 +1201,38 @@ let transaction_detail_data = transaction_detail.e_data_get ()
 ```
 
 
+### TransactionMeta
+
+Create an instance: `let transaction_meta = Sdk_client.transaction_meta client Noval`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `value map` |  |
+| `description` | `string` |  |
+| `items` | `value list` |  |
+| `level2` | `value map` |  |
+| `level3` | `value map` |  |
+| `shippingAddress` | `value map` |  |
+| `trace` | `value map` |  |
+
+#### Example: Create
+
+```ocaml
+let transaction_meta = (Sdk_client.transaction_meta client Noval).e_create (jo [
+    ("account_id", (Str "example_account_id"));  (* string *)
+]) Noval
+let transaction_meta_data = transaction_meta.e_data_get ()
+```
+
+
 ### Webhook
 
 Create an instance: `let webhook = Sdk_client.webhook client Noval`
@@ -1325,11 +1241,11 @@ Create an instance: `let webhook = Sdk_client.webhook client Noval`
 
 | Method | Description |
 | --- | --- |
-| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_list reqmatch ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `e_load reqmatch ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
+| `e_create reqdata ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `e_update reqdata ctrl` | Update an existing entity. Resolves to the entity. |
+| `e_remove reqmatch ctrl` | Remove the matching entity. Resolves to the entity, marked deleted. |
 
 #### Fields
 
@@ -1351,8 +1267,8 @@ let webhook_data = webhook.e_data_get ()
 
 ```ocaml
 (* One ENTITY per record. *)
-let webhooks = (Sdk_client.webhook client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
-let webhook_datas = List.map (fun e -> e.e_data_get ()) webhooks
+let webhook_list = (Sdk_client.webhook client Noval).e_list (jo [("account_id", (Str "example"))]) Noval
+let webhook_records = List.map (fun e -> e.e_data_get ()) webhook_list
 ```
 
 #### Example: Create
@@ -1368,12 +1284,11 @@ let webhook_data = webhook.e_data_get ()
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1405,6 +1320,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1415,6 +1335,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1427,6 +1354,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1441,6 +1374,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1449,7 +1386,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1460,6 +1402,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1474,8 +1421,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1486,8 +1439,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1508,6 +1466,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1522,6 +1485,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1531,6 +1501,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1542,6 +1517,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1565,16 +1546,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1582,9 +1559,8 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature is a `feature` record
+whose `f_hook` function receives each pipeline stage's name and the context.
 
 The SDK ships with built-in features:
 
@@ -1626,8 +1602,8 @@ ocaml/
 ├── sdk_entity_*.ml             -- Per-entity implementations (one each)
 ├── sdk_types.ml                -- Core pipeline types
 ├── sdk_helpers.ml              -- jo / ja / getp and friends
-├── sdk_runtime.ml              -- Operation pipeline runner
-├── sdk_features.ml             -- Built-in features (base, test, log)
+├── sdk_runtime.ml              -- Utility registry over one module per utility
+├── sdk_features.ml             -- Feature implementations
 ├── utility/                    -- Vendored voxgig struct port
 └── test/                       -- Test suites
 ```
@@ -1639,29 +1615,28 @@ helpers. Open the runtime modules directly only when needed.
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
-
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+```ocaml
+let iframe_instance = (Sdk_client.iframe_instance client Noval) in
+ignore (iframe_instance.e_load (jo [("account_id", (Str "example")); ("id", (Str "example_id")); ("payment_iframe_id", (Str "example"))]) Noval)
+(* iframe_instance.e_data_get () now returns the iframe_instance data from the last e_load *)
+(* iframe_instance.e_match_get () returns the last match criteria *)
 ```
 
-Call `make()` to create a fresh instance with the same configuration
+Call `e_make` to create a fresh instance with the same configuration
 but no stored state.
 
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`Sdk_client.direct` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `Sdk_client.prepare` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

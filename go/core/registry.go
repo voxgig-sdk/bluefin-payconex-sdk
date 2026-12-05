@@ -28,43 +28,41 @@ var NewTestFeatureFunc func() Feature
 
 var NewTimeoutFeatureFunc func() Feature
 
-var NewAccountUpdaterEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewAccountEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewAccountUpdaterScheduleEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewAccountUpdaterScheduleWithResultEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewAccountUpdaterScheduleWithResultEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewAccountUpdaterSubscriptionWithResultEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewAccountUpdaterSubscriptionWithResultEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewAccountUpdaterUpdateEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewAccountUpdaterUpdateEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewApiKeyEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewApiKeyEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewApiKeyScopeEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewApplePayMerchantDetailEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewApplePayMerchantDetailEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewApplePaySessionEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewApplePaySessionEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewDynamicDescriptorEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewDynamicDescriptorEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewIFrameCreateInstanceEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewIframeEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewIFrameInstanceEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewIframeInstanceEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewIframeEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewN3DEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewInitEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewRecordEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewListApiKeyScopesEntryEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewSubscriptionEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewPaymentIframeEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewThreeDSecureBrowserAuthenticateEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewThreeDSecureAuthEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewThreeDSecureBrowserInitEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewThreeDSecureBrowserInitEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewTransactionDetailEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewThreeDSecureStatusEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewTransactionMetaEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 
-var NewTransactionDetailEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
-
-var NewWebhookEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntity
+var NewWebhookEntityFunc func(client *BluefinPayconexSDK, entopts map[string]any) BluefinPayconexEntityBase
 

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import voxgig.bluefinpayconexsdk.core.Helpers;
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK;
 import voxgig.bluefinpayconexsdk.utility.Json;
+import voxgig.bluefinpayconexsdk.utility.struct.Struct;
 
 @SuppressWarnings({"unchecked", "unused"})
 public class AccountUpdaterScheduleWithResultDirectTest {
@@ -52,6 +53,11 @@ public class AccountUpdaterScheduleWithResultDirectTest {
     Assumptions.assumeTrue(reason == null,
         reason == null || "".equals(reason)
             ? "skipped via sdk-test-control.json" : reason);
+    if (setup.live && "TRUE".equals(System.getenv("VOXGIG_GETONLY_GUARD"))
+        && setup.idmap.get("account01") == null) {
+      System.out.println("LIVE STEP {\"id\":\"direct-list-account_updater_schedule_with_result\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+      Assumptions.abort("Live coverage incomplete: direct-list-account_updater_schedule_with_result excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+    }
     if (setup.live) {
       for (String liveKey : new String[] { "account01", "schedule01" }) {
         if (setup.idmap.get(liveKey) == null) {
@@ -59,9 +65,13 @@ public class AccountUpdaterScheduleWithResultDirectTest {
         }
       }
     }
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     BluefinPayconexSDK client = setup.client;
 
     Map<String, Object> params = new LinkedHashMap<>();
+    Map<String, Object> query = new LinkedHashMap<>();
     if (setup.live) {
       params.put("account_id", setup.idmap.get("account01"));
     }
@@ -78,7 +88,8 @@ public class AccountUpdaterScheduleWithResultDirectTest {
     Map<String, Object> result = client.direct(jm(
         "path", "api/v4/accounts/{account_id}/account-updater/schedules/{schedule_id}/results",
         "method", "GET",
-        "params", params));
+        "params", params,
+        "query", query));
     if (setup.live) {
       if (!liveOk(result)) {
         RunnerSupport.liveMiss(LIVE_STRICT, "Live list failed: " + RunnerSupport.liveDescribe(result));
@@ -96,6 +107,7 @@ public class AccountUpdaterScheduleWithResultDirectTest {
       assertTrue(result.get("data") instanceof List,
           "expected data to be an array, got " + result.get("data"));
       assertEquals(2, ((List<Object>) result.get("data")).size(), "expected 2 items");
+      assertEquals(setup.body, result.get("text"), "expected text to be the body sent");
 
       assertEquals(1, setup.calls.size(), "expected 1 call");
       Map<String, Object> call = setup.calls.get(0);
@@ -116,6 +128,7 @@ public class AccountUpdaterScheduleWithResultDirectTest {
     List<Map<String, Object>> calls;
     boolean live;
     Map<String, Object> idmap;
+    String body;
   }
 
   static DirectSetup directSetup(Object mockres) {
@@ -127,6 +140,7 @@ public class AccountUpdaterScheduleWithResultDirectTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID", new LinkedHashMap<>());
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));
@@ -140,6 +154,7 @@ public class AccountUpdaterScheduleWithResultDirectTest {
       Map<String, Object> mergedOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       mergedOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      mergedOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       setup.client = new BluefinPayconexSDK(mergedOpts);
       setup.live = true;
 
@@ -154,11 +169,16 @@ public class AccountUpdaterScheduleWithResultDirectTest {
       else if (entidRaw instanceof Map) {
         idmap = (Map<String, Object>) entidRaw;
       }
+      // A path parameter's example stands in for an id *_ENTID does not give.
+      idmap = new LinkedHashMap<>(idmap);
+      idmap.putIfAbsent("account01", 120615523104L);
+      idmap.putIfAbsent("schedule01", "css_42ffe2fd59e74d719970f1c966430323");
       setup.idmap = idmap;
       return setup;
     }
 
     final Object mockdata = mockres != null ? mockres : jm("id", "direct01");
+    final String body = Struct.jsonify(mockdata);
     BiFunction<String, Map<String, Object>, Map<String, Object>> mockFetch =
         (url, init) -> {
           calls.add(jm("url", url, "init", init));
@@ -166,14 +186,17 @@ public class AccountUpdaterScheduleWithResultDirectTest {
               "status", 200,
               "statusText", "OK",
               "headers", new LinkedHashMap<>(),
-              "json", (Supplier<Object>) () -> mockdata);
+              "json", (Supplier<Object>) () -> mockdata,
+              "body", body);
         };
 
     setup.client = new BluefinPayconexSDK(jm(
+        "auth", null,
         "base", "http://localhost:8080",
         "system", jm("fetch", mockFetch)));
     setup.live = false;
     setup.idmap = new LinkedHashMap<>();
+    setup.body = body;
     return setup;
   }
 }

@@ -4,11 +4,12 @@ import {
   File,
   Folder,
   cmp,
-  isAuthSuppressed,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
+  fact,
 } from '@voxgig/sdkgen'
+
+import {
+  KIT,
+} from '@voxgig/apidef'
 
 
 import {
@@ -18,15 +19,18 @@ import {
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const active = !isAuthSuppressed(model)
-  const where = resolveAuthIn(model)
-  const name = resolveAuthName(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const name = authFact.name
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'prepare_auth.pm' }, () => {
-      Content(render({ Name: model.const.Name, active, where, name, basic }))
+      Content(render({ Name: model.const.Name, active, where, name, basic, signed }))
     })
   })
 })
@@ -38,6 +42,17 @@ type AuthSpec = {
   where: string,
   name: string,
   basic: boolean,
+  signed: boolean,
+}
+
+
+// The hmac feature writes a signing scheme's credential on each attempt.
+function signedBlock(spec: AuthSpec): string {
+  return !spec.signed ? '' : `
+  if ('hmac' eq (${spec.Name}Helpers::gpath($options, '__derived__.scheme.kind') // '')) {
+${clear(spec, '$CRED_NAME', '    ')}    return ($spec, undef);
+  }
+`
 }
 
 
@@ -69,10 +84,11 @@ package ${spec.Name}Utilities;
 
 our %REGISTRY;
 
-# This API declares no authentication, so there is no credential to
-# place. The entry stays in the registry because make_spec calls it
+# This SDK is configured with authentication off, so there is no credential
+# to place. The entry stays in the registry because make_spec calls it
 # unconditionally, and still guards the spec so the auth_no_spec contract
 # holds for every SDK.
+# (${spec.Name}Context $ctx) -> (${spec.Name}Spec|undef, ${spec.Name}Error|undef)
 $REGISTRY{prepare_auth} = sub {
   my ($ctx) = @_;
   my $spec = $ctx->{spec};
@@ -112,7 +128,7 @@ my $__dir;
 BEGIN { $__dir = File::Basename::dirname(Cwd::abs_path(__FILE__)) }
 require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
 require(Cwd::abs_path("$__dir/../core/helpers.pm"));
-${'cookie' === spec.where ? 'require(Cwd::abs_path("$__dir/prepare_headers.pm"));\n' : ''}
+${'cookie' === spec.where ? 'require(Cwd::abs_path("$__dir/prepare_headers.pm"));\n' : ''}${'header' === spec.where ? 'require(Cwd::abs_path("$__dir/param.pm"));\n' : ''}
 package ${spec.Name}Utilities;
 
 our %REGISTRY;
@@ -129,6 +145,7 @@ my $auth_name = sub {
   return (defined $name && !ref $name && '' ne $name) ? ${'header' === spec.where ? 'lc($name)' : '$name'} : $CRED_NAME;
 };
 ${cookieHelper(spec)}
+# (${spec.Name}Context $ctx) -> (${spec.Name}Spec|undef, ${spec.Name}Error|undef)
 $REGISTRY{prepare_auth} = sub {
   my ($ctx) = @_;
   my $spec = $ctx->{spec};
@@ -136,12 +153,22 @@ $REGISTRY{prepare_auth} = sub {
     'Expected context spec property to be defined.')) unless $spec;
 
 ${bag(spec)}  my $options = $ctx->{client}->options_map;
-
+${'header' !== spec.where ? '' : `
+  # A call passing the credential header as an argument its operation
+  # declares sends that value, under the declared or the run-time name.
+  my %named = ($CRED_NAME => 1, $auth_name->($options) => 1);
+  my @own = grep { defined $_->[2] && $named{lc($_->[1])} } call_args($ctx, 'header');
+  if (@own) {
+    # A redirect to another origin drops what the registry knows.
+    $ctx->{utility}{clean_add}->($ctx, Voxgig::Struct::stringify($_->[2])) for @own;
+    return ($spec, undef);
+  }
+`}
   # Public APIs that need no auth omit the options.auth block entirely.
   if (!defined ${spec.Name}Helpers::gp($options, 'auth')) {
 ${clear(spec, '$CRED_NAME', '    ')}    return ($spec, undef);
   }
-
+${signedBlock(spec)}
   my $name = $auth_name->($options);
 
   # A credential left under the declared name would travel beside the renamed one.

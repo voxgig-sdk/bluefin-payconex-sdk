@@ -16,59 +16,35 @@ from __future__ import annotations
 from typing import TypedDict, Any
 
 
-class AccountUpdater(TypedDict):
-    pass
+class Account(TypedDict, total=False):
+    id: str
 
 
-class AccountUpdaterRemoveMatchRequired(TypedDict):
-    account_id: str
-    subscription_id: str
+class AccountCreateDataRequired(TypedDict):
+    id: str
 
 
-class AccountUpdaterRemoveMatch(AccountUpdaterRemoveMatchRequired, total=False):
-    record_id: str
-
-
-class AccountUpdaterScheduleRequired(TypedDict):
-    periodId: str
-    tokens: list
-
-
-class AccountUpdaterSchedule(AccountUpdaterScheduleRequired, total=False):
-    enabled: bool
-    periodDate: str
-    responseFormat: str
-
-
-class AccountUpdaterScheduleCreateDataRequired(TypedDict):
-    account_id: str
-    periodId: str
-    tokens: list
-
-
-class AccountUpdaterScheduleCreateData(AccountUpdaterScheduleCreateDataRequired, total=False):
-    enabled: bool
-    periodDate: str
-    responseFormat: str
+class AccountCreateData(AccountCreateDataRequired, total=False):
+    cards: Any
+    enabled: Any
+    periodDate: Any
+    periodId: Any
+    responseFormat: Any
+    tokens: Any
 
 
 class AccountUpdaterScheduleWithResultRequired(TypedDict):
-    cards: list
     createdAt: str
+    enabled: bool
     id: str
-    periodId: str
     token: str
-    tokens: list
     type: str
     updatedAt: str
 
 
 class AccountUpdaterScheduleWithResult(AccountUpdaterScheduleWithResultRequired, total=False):
-    enabled: bool
     expiry: str
     mostRecentUpdate: dict
-    periodDate: str
-    responseFormat: str
 
 
 class AccountUpdaterScheduleWithResultListMatch(TypedDict):
@@ -76,30 +52,8 @@ class AccountUpdaterScheduleWithResultListMatch(TypedDict):
     schedule_id: str
 
 
-class AccountUpdaterScheduleWithResultCreateDataRequired(TypedDict):
-    account_id: str
-    cards: list
-    createdAt: str
-    id: str
-    periodId: str
-    token: str
-    tokens: list
-    type: str
-    updatedAt: str
-
-
-class AccountUpdaterScheduleWithResultCreateData(AccountUpdaterScheduleWithResultCreateDataRequired, total=False):
-    enabled: bool
-    expiry: str
-    mostRecentUpdate: dict
-    periodDate: str
-    responseFormat: str
-
-
 class AccountUpdaterSubscriptionWithResult(TypedDict, total=False):
     account_updater_pan_updates: list
-    account_updater_shieldconex_updates: list
-    account_updater_token_updates: list
     createdAt: str
     enabled: bool
     id: str
@@ -109,11 +63,6 @@ class AccountUpdaterSubscriptionWithResult(TypedDict, total=False):
     responseFormat: str
     templateRef: str
     updatedAt: str
-
-
-class AccountUpdaterSubscriptionWithResultLoadMatch(TypedDict):
-    account_id: str
-    subscription_id: str
 
 
 class AccountUpdaterSubscriptionWithResultCreateDataRequired(TypedDict):
@@ -123,37 +72,6 @@ class AccountUpdaterSubscriptionWithResultCreateDataRequired(TypedDict):
 
 class AccountUpdaterSubscriptionWithResultCreateData(AccountUpdaterSubscriptionWithResultCreateDataRequired, total=False):
     account_updater_pan_updates: list
-    account_updater_shieldconex_updates: list
-    account_updater_token_updates: list
-    createdAt: str
-    enabled: bool
-    id: str
-    periodDate: str
-    periodId: str
-    records: list
-    responseFormat: str
-    templateRef: str
-    updatedAt: str
-
-
-class AccountUpdaterSubscriptionWithResultUpdateDataRequired(TypedDict):
-    account_id: str
-    subscription_id: str
-
-
-class AccountUpdaterSubscriptionWithResultUpdateData(AccountUpdaterSubscriptionWithResultUpdateDataRequired, total=False):
-    account_updater_pan_updates: list
-    account_updater_shieldconex_updates: list
-    account_updater_token_updates: list
-    createdAt: str
-    enabled: bool
-    id: str
-    periodDate: str
-    periodId: str
-    records: list
-    responseFormat: str
-    templateRef: str
-    updatedAt: str
 
 
 class AccountUpdaterUpdate(TypedDict, total=False):
@@ -170,9 +88,9 @@ class AccountUpdaterUpdate(TypedDict, total=False):
     updatedAt: str
 
 
-class AccountUpdaterUpdateLoadMatch(TypedDict):
+class AccountUpdaterUpdateListMatch(TypedDict):
     account_id: str
-    id: str
+    update_id: str
 
 
 class ApiKey(TypedDict, total=False):
@@ -204,6 +122,8 @@ class ApiKeyListMatch(ApiKeyListMatchRequired, total=False):
 
 class ApiKeyCreateDataRequired(TypedDict):
     account_id: str
+    label: str
+    scopes: list
 
 
 class ApiKeyCreateData(ApiKeyCreateDataRequired, total=False):
@@ -211,11 +131,7 @@ class ApiKeyCreateData(ApiKeyCreateDataRequired, total=False):
     enabled: bool
     expiresAt: str
     expiresIn: str
-    id: str
-    label: str
     methods: list
-    scopes: list
-    secret: str
 
 
 class ApiKeyUpdateDataRequired(TypedDict):
@@ -231,12 +147,27 @@ class ApiKeyUpdateData(ApiKeyUpdateDataRequired, total=False):
     label: str
     methods: list
     scopes: list
-    secret: str
 
 
 class ApiKeyRemoveMatch(TypedDict):
     account_id: str
     id: str
+
+
+class ApiKeyScope(TypedDict, total=False):
+    category: str
+    description: str
+    enabled: bool
+    level: int
+    scope: str
+
+
+class ApiKeyScopeListMatch(TypedDict, total=False):
+    category: str
+    description: str
+    enabled: bool
+    level: int
+    scope: str
 
 
 class ApplePayMerchantDetailRequired(TypedDict):
@@ -249,19 +180,17 @@ class ApplePayMerchantDetail(ApplePayMerchantDetailRequired, total=False):
     partnerMerchantName: str
 
 
-class ApplePayMerchantDetailListMatch(TypedDict):
+class ApplePayMerchantDetailLoadMatch(TypedDict):
     account_id: int
 
 
 class ApplePayMerchantDetailCreateDataRequired(TypedDict):
     account_id: int
     domains: list
-    merchantUrl: str
-    payconexAccountId: str
 
 
 class ApplePayMerchantDetailCreateData(ApplePayMerchantDetailCreateDataRequired, total=False):
-    partnerMerchantName: str
+    merchantUrl: str
 
 
 class ApplePaySessionRequired(TypedDict):
@@ -288,17 +217,7 @@ class ApplePaySessionCreateDataRequired(TypedDict):
 
 
 class ApplePaySessionCreateData(ApplePaySessionCreateDataRequired, total=False):
-    displayName: str
     display_name: str
-    domainName: str
-    epochTimestamp: int
-    expiresAt: int
-    merchantIdentifier: str
-    merchantSessionIdentifier: str
-    nonce: int
-    operationalAnalyticsIdentifier: str
-    retries: int
-    signature: str
 
 
 class DynamicDescriptor(TypedDict, total=False):
@@ -324,14 +243,10 @@ class DynamicDescriptorListMatch(DynamicDescriptorListMatchRequired, total=False
     query: str
 
 
-class DynamicDescriptorCreateDataRequired(TypedDict):
+class DynamicDescriptorCreateData(TypedDict):
     account_id: str
-
-
-class DynamicDescriptorCreateData(DynamicDescriptorCreateDataRequired, total=False):
     city: str
     descriptor: str
-    id: str
     name: str
     state: str
 
@@ -351,48 +266,6 @@ class DynamicDescriptorUpdateData(DynamicDescriptorUpdateDataRequired, total=Fal
 class DynamicDescriptorRemoveMatch(TypedDict):
     account_id: str
     id: str
-
-
-class IFrameCreateInstanceRequired(TypedDict):
-    label: str
-
-
-class IFrameCreateInstance(IFrameCreateInstanceRequired, total=False):
-    amount: str
-    currency: str
-    customer: dict
-    initializeTransaction: bool
-    language: str
-    reference: str
-    timeout: float
-    tokens: list
-
-
-class IFrameCreateInstanceCreateDataRequired(TypedDict):
-    account_id: str
-    payment_iframe_id: str
-    label: str
-
-
-class IFrameCreateInstanceCreateData(IFrameCreateInstanceCreateDataRequired, total=False):
-    amount: str
-    currency: str
-    customer: dict
-    initializeTransaction: bool
-    language: str
-    reference: str
-    timeout: float
-    tokens: list
-
-
-class IFrameInstance(TypedDict, total=False):
-    id: str
-
-
-class IFrameInstanceLoadMatch(TypedDict):
-    account_id: str
-    id: str
-    payment_iframe_id: str
 
 
 class IframeRequired(TypedDict):
@@ -432,7 +305,6 @@ class IframeCreateData(IframeCreateDataRequired, total=False):
     cardSettings: dict
     clickToPaySettings: dict
     currency: str
-    id: str
     language: str
     timeout: float
 
@@ -449,97 +321,134 @@ class IframeUpdateData(IframeUpdateDataRequired, total=False):
     cardSettings: dict
     clickToPaySettings: dict
     currency: str
-    id: str
     label: str
     language: str
     timeout: float
 
 
-class InitRequired(TypedDict):
-    shippingAddress: dict
-
-
-class Init(InitRequired, total=False):
-    customer: dict
-    description: str
-    items: list
-    level2: dict
-    level3: dict
-    trace: dict
-
-
-class InitCreateDataRequired(TypedDict):
+class IframeRemoveMatch(TypedDict):
     account_id: str
-    shippingAddress: dict
+    iframe_id: str
 
 
-class InitCreateData(InitCreateDataRequired, total=False):
+class IframeInstanceRequired(TypedDict):
+    label: str
+
+
+class IframeInstance(IframeInstanceRequired, total=False):
+    amount: str
+    currency: str
     customer: dict
-    description: str
-    items: list
-    level2: dict
-    level3: dict
-    trace: dict
-
-
-class ListApiKeyScopesEntry(TypedDict, total=False):
-    category: str
-    description: str
-    enabled: bool
-    level: int
-    scope: str
-
-
-class ListApiKeyScopesEntryListMatch(TypedDict, total=False):
-    category: str
-    description: str
-    enabled: bool
-    level: int
-    scope: str
-
-
-class PaymentIframe(TypedDict, total=False):
     id: str
+    initializeTransaction: bool
+    language: str
+    reference: str
+    timeout: float
+    tokens: list
 
 
-class PaymentIframeRemoveMatch(TypedDict):
+class IframeInstanceLoadMatch(TypedDict):
     account_id: str
     id: str
+    payment_iframe_id: str
 
 
-class ThreeDSecureAuthRequired(TypedDict):
-    browser: dict
-    card: dict
-    purchase: dict
-    shipping: dict
+class IframeInstanceCreateDataRequired(TypedDict):
+    account_id: str
+    payment_iframe_id: str
+    label: str
 
 
-class ThreeDSecureAuth(ThreeDSecureAuthRequired, total=False):
-    challenge: dict
+class IframeInstanceCreateData(IframeInstanceCreateDataRequired, total=False):
+    amount: str
+    currency: str
     customer: dict
-    serverTransactionID: str
-    status: str
-    threeDSecureChallengeIndicator: str
-    threeDSecureId: str
-    trace: dict
+    initializeTransaction: bool
+    language: str
+    reference: str
+    timeout: float
+    tokens: list
 
 
-class ThreeDSecureAuthCreateDataRequired(TypedDict):
+class N3D(TypedDict):
+    pass
+
+
+class N3DLoadMatch(TypedDict):
     account_id: str
     resource_id: str
+
+
+class Record(TypedDict, total=False):
+    id: str
+
+
+class RecordRemoveMatch(TypedDict):
+    account_id: str
+    id: str
+    subscription_id: str
+
+
+class Subscription(TypedDict, total=False):
+    createdAt: str
+    enabled: bool
+    id: str
+    periodDate: str
+    periodId: str
+    records: list
+    responseFormat: str
+    templateRef: str
+    updatedAt: str
+
+
+class SubscriptionLoadMatch(TypedDict):
+    account_id: str
+    id: str
+
+
+class SubscriptionUpdateDataRequired(TypedDict):
+    account_id: str
+    id: str
+
+
+class SubscriptionUpdateData(SubscriptionUpdateDataRequired, total=False):
+    enabled: bool
+    periodDate: str
+    periodId: str
+    responseFormat: str
+
+
+class SubscriptionRemoveMatch(TypedDict):
+    account_id: str
+    id: str
+
+
+class ThreeDSecureBrowserAuthenticate(TypedDict, total=False):
     browser: dict
     card: dict
-    purchase: dict
-    shipping: dict
-
-
-class ThreeDSecureAuthCreateData(ThreeDSecureAuthCreateDataRequired, total=False):
     challenge: dict
-    customer: dict
+    customer: dict | None
+    purchase: dict
     serverTransactionID: str
+    shipping: dict
     status: str
     threeDSecureChallengeIndicator: str
     threeDSecureId: str
+    trace: dict
+
+
+class ThreeDSecureBrowserAuthenticateCreateDataRequired(TypedDict):
+    account_id: str
+    resource_id: str
+
+
+class ThreeDSecureBrowserAuthenticateCreateData(ThreeDSecureBrowserAuthenticateCreateDataRequired, total=False):
+    browser: dict
+    card: dict
+    customer: dict | None
+    purchase: dict
+    shipping: dict
+    threeDSecureChallengeIndicator: str
     trace: dict
 
 
@@ -549,8 +458,8 @@ class ThreeDSecureBrowserInitRequired(TypedDict):
 
 
 class ThreeDSecureBrowserInit(ThreeDSecureBrowserInitRequired, total=False):
-    acsResultUrl: str
-    acsUrl: str
+    acsResultUrl: str | None
+    acsUrl: str | None
     cvv: str
     paymentDetailsReference: str
     serverTransactionID: str
@@ -566,38 +475,16 @@ class ThreeDSecureBrowserInitCreateDataRequired(TypedDict):
 
 
 class ThreeDSecureBrowserInitCreateData(ThreeDSecureBrowserInitCreateDataRequired, total=False):
-    acsResultUrl: str
-    acsUrl: str
     cvv: str
-    paymentDetailsReference: str
-    serverTransactionID: str
-    status: str
-    threeDSecureData: str
-    threeDSecureId: str
-
-
-class ThreeDSecureStatus(TypedDict, total=False):
-    error: dict
-    info: dict
-    serverTransactionID: str
-    status: str
-    threeDSecure: dict
-    threeDSecureId: str
-
-
-class ThreeDSecureStatusLoadMatch(TypedDict):
-    account_id: str
-    resource_id: str
 
 
 class TransactionDetailRequired(TypedDict):
-    amounts: dict
-    auth: dict
-    shippingAddress: dict
     status: str
 
 
 class TransactionDetail(TransactionDetailRequired, total=False):
+    amounts: dict
+    auth: dict
     card: dict
     customer: dict
     description: str
@@ -606,6 +493,7 @@ class TransactionDetail(TransactionDetailRequired, total=False):
     level2: dict
     level3: dict
     overrides: dict
+    shippingAddress: dict
     timestamp: str
     trace: dict
 
@@ -621,19 +509,35 @@ class TransactionDetailUpdateDataRequired(TypedDict):
 
 
 class TransactionDetailUpdateData(TransactionDetailUpdateDataRequired, total=False):
-    amounts: dict
-    auth: dict
-    card: dict
     customer: dict
     description: str
-    id: str
     items: list
-    level2: dict
     level3: dict
     overrides: dict
     shippingAddress: dict
-    status: str
-    timestamp: str
+
+
+class TransactionMeta(TypedDict, total=False):
+    customer: dict
+    description: str
+    items: list
+    level2: dict
+    level3: dict
+    shippingAddress: dict
+    trace: dict
+
+
+class TransactionMetaCreateDataRequired(TypedDict):
+    account_id: str
+
+
+class TransactionMetaCreateData(TransactionMetaCreateDataRequired, total=False):
+    customer: dict
+    description: str
+    items: list
+    level2: dict
+    level3: dict
+    shippingAddress: dict
     trace: dict
 
 
@@ -655,14 +559,10 @@ class WebhookListMatch(TypedDict):
     account_id: str
 
 
-class WebhookCreateDataRequired(TypedDict):
+class WebhookCreateData(TypedDict):
     account_id: str
     event: str
     url: str
-
-
-class WebhookCreateData(WebhookCreateDataRequired, total=False):
-    id: str
 
 
 class WebhookUpdateDataRequired(TypedDict):

@@ -17,20 +17,22 @@ import (
 const apple_pay_merchant_detailDirectLiveStrict = true
 
 func TestApplePayMerchantDetailDirect(t *testing.T) {
-	t.Run("direct-list-apple_pay_merchant_detail", func(t *testing.T) {
-		setup := apple_pay_merchant_detailDirectSetup([]any{
-			map[string]any{"id": "direct01"},
-			map[string]any{"id": "direct02"},
-		})
+	t.Run("direct-load-apple_pay_merchant_detail", func(t *testing.T) {
+		setup := apple_pay_merchant_detailDirectSetup(map[string]any{"id": "direct01"})
 		_mode := "unit"
 		if setup.live {
 			_mode = "live"
 		}
-		if _shouldSkip, _reason := isControlSkipped("direct", "direct-list-apple_pay_merchant_detail", _mode); _shouldSkip {
+		if _shouldSkip, _reason := isControlSkipped("direct", "direct-load-apple_pay_merchant_detail", _mode); _shouldSkip {
 			if _reason == "" {
 				_reason = "skipped via sdk-test-control.json"
 			}
 			t.Skip(_reason)
+			return
+		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" && setup.idmap["account01"] == nil {
+			t.Log("LIVE STEP {\"id\":\"direct-load-apple_pay_merchant_detail\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+			t.Skip("Live coverage incomplete: direct-load-apple_pay_merchant_detail excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
 			return
 		}
 		if setup.live {
@@ -41,9 +43,13 @@ func TestApplePayMerchantDetailDirect(t *testing.T) {
 				}
 			}
 		}
+		if setup.live {
+			livePace()
+		}
 		client := setup.client
 
 		params := map[string]any{}
+		query := map[string]any{}
 		if setup.live {
 			params["account_id"] = setup.idmap["account01"]
 		} else {
@@ -54,16 +60,17 @@ func TestApplePayMerchantDetailDirect(t *testing.T) {
 			"path":   "api/v4/accounts/{account_id}/applePay/enrollment",
 			"method": "GET",
 			"params": params,
+			"query":  query,
 		})
 		if setup.live {
 			if err != nil {
-				liveMiss(t, apple_pay_merchant_detailDirectLiveStrict, "Live list failed: %v", err)
+				liveMiss(t, apple_pay_merchant_detailDirectLiveStrict, "Live load failed: %v", err)
 			}
 			if status := core.ToInt(result["status"]); result["ok"] != true || status < 200 || status >= 300 {
-				liveMiss(t, apple_pay_merchant_detailDirectLiveStrict, "Live list failed: %s", liveDescribe(result))
+				liveMiss(t, apple_pay_merchant_detailDirectLiveStrict, "Live load failed: %s", liveDescribe(result))
 			}
-			if _, ok := liveList(result["data"]); !ok {
-				liveMiss(t, apple_pay_merchant_detailDirectLiveStrict, "Live list returned no list: %s", liveDescribe(result))
+			if result["data"] == nil {
+				liveMiss(t, apple_pay_merchant_detailDirectLiveStrict, "Live load returned no data: %s", liveDescribe(result))
 			}
 		} else {
 			if err != nil {
@@ -75,15 +82,19 @@ func TestApplePayMerchantDetailDirect(t *testing.T) {
 			if core.ToInt(result["status"]) != 200 {
 				t.Fatalf("expected status 200, got %v", result["status"])
 			}
+			if result["data"] == nil {
+				t.Fatal("expected data to be non-nil")
+			}
+			if result["text"] != setup.body {
+				t.Fatalf("expected text to be the body sent, got %v", result["text"])
+			}
 		}
 
 		if !setup.live {
-			if dataList, ok := result["data"].([]any); ok {
-				if len(dataList) != 2 {
-					t.Fatalf("expected 2 items, got %d", len(dataList))
+			if dataMap, ok := result["data"].(map[string]any); ok {
+				if dataMap["id"] != "direct01" {
+					t.Fatalf("expected data.id to be direct01, got %v", dataMap["id"])
 				}
-			} else {
-				t.Fatalf("expected data to be an array, got %T", result["data"])
 			}
 
 			if len(*setup.calls) != 1 {
@@ -110,6 +121,7 @@ type apple_pay_merchant_detailDirectSetupResult struct {
 	calls  *[]map[string]any
 	live   bool
 	idmap  map[string]any
+	body   string
 }
 
 func apple_pay_merchant_detailDirectSetup(mockres any) *apple_pay_merchant_detailDirectSetupResult {
@@ -121,6 +133,7 @@ func apple_pay_merchant_detailDirectSetup(mockres any) *apple_pay_merchant_detai
 		"BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID": map[string]any{},
 		"BLUEFIN_PAYCONEX_TEST_LIVE":    "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":       "",
+		"BLUEFIN_PAYCONEX_SECRET":       "",
 	})
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -134,10 +147,11 @@ func apple_pay_merchant_detailDirectSetup(mockres any) *apple_pay_merchant_detai
 		}
 		for k, v := range map[string]any{
 			"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+			"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 		} {
 			mergedOpts[k] = v
 		}
-		client := sdk.NewBluefinPayconexSDK(mergedOpts)
+		client := newClient(mergedOpts)
 
 		idmap := map[string]any{}
 		if entidRaw, ok := env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"]; ok {
@@ -151,29 +165,32 @@ func apple_pay_merchant_detailDirectSetup(mockres any) *apple_pay_merchant_detai
 		return &apple_pay_merchant_detailDirectSetupResult{client: client, calls: calls, live: true, idmap: idmap}
 	}
 
+	if mockres == nil {
+		mockres = map[string]any{"id": "direct01"}
+	}
+	sent, _ := json.Marshal(mockres)
+	body := string(sent)
+
 	mockFetch := func(url string, init map[string]any) (map[string]any, error) {
 		*calls = append(*calls, map[string]any{"url": url, "init": init})
 		return map[string]any{
 			"status":     200,
 			"statusText": "OK",
 			"headers":    map[string]any{},
-			"json": (func() any)(func() any {
-				if mockres != nil {
-					return mockres
-				}
-				return map[string]any{"id": "direct01"}
-			}),
+			"json":       (func() any)(func() any { return mockres }),
+			"body":       body,
 		}, nil
 	}
 
-	client := sdk.NewBluefinPayconexSDK(map[string]any{
+	client := newClient(map[string]any{
+		"auth": nil,
 		"base": "http://localhost:8080",
 		"system": map[string]any{
 			"fetch": (func(string, map[string]any) (map[string]any, error))(mockFetch),
 		},
 	})
 
-	return &apple_pay_merchant_detailDirectSetupResult{client: client, calls: calls, live: false, idmap: map[string]any{}}
+	return &apple_pay_merchant_detailDirectSetupResult{client: client, calls: calls, live: false, idmap: map[string]any{}, body: body}
 }
 
 var _ = os.Getenv

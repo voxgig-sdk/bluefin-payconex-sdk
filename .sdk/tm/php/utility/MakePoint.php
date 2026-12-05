@@ -6,6 +6,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../core/Helpers.php';
 require_once __DIR__ . '/Param.php';
 require_once __DIR__ . '/PrepareMethod.php';
+require_once __DIR__ . '/OpKey.php';
+require_once __DIR__ . '/Binary.php';
 
 class BluefinPayconexMakePoint
 {
@@ -24,7 +26,23 @@ class BluefinPayconexMakePoint
         return $missing;
     }
 
+    // Once the point is known, a body of bytes it answers is refused and the
+    // sources its binary fields carry are lifted out of the data.
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return array{0: array<string, mixed>|null, 1: ?BluefinPayconexError}
+     */
     public static function call(BluefinPayconexContext $ctx): array
+    {
+        [$point, $err] = self::select($ctx);
+        if (null !== $err) {
+            return [null, $err];
+        }
+        $err = BluefinPayconexBinaryUtility::bytesRefused($ctx) ?? BluefinPayconexBinaryUtility::liftSources($ctx);
+        return null === $err ? [$point, null] : [null, $err];
+    }
+
+    private static function select(BluefinPayconexContext $ctx): array
     {
         if (isset($ctx->out['point'])) {
             // A PrePoint feature hook (e.g. rbac) can short-circuit endpoint
@@ -42,10 +60,16 @@ class BluefinPayconexMakePoint
         $options = $ctx->options;
 
         $allow_op = \Voxgig\Struct\Struct::getpath($options, 'allow.op');
-        if (!BluefinPayconexPrepareMethod::allowed($allow_op, $op->name)) {
+        $admitted = false;
+        foreach (BluefinPayconexOpKey::keys($ctx) as $key) {
+            $admitted = $admitted || BluefinPayconexPrepareMethod::allowed($allow_op, $key);
+        }
+        if (!$admitted) {
             $shown = is_string($allow_op) ? $allow_op : '';
+            $action = BluefinPayconexOpKey::action($ctx);
+            $named = null === $action ? $op->name : $op->name . ':' . $action;
             return [null, $ctx->make_error('point_op_allow',
-                "Operation \"{$op->name}\" not allowed by SDK option allow.op value: \"{$shown}\"")];
+                "Operation \"{$named}\" not allowed by SDK option allow.op value: \"{$shown}\"")];
         }
 
         if (empty($op->points)) {
@@ -53,12 +77,17 @@ class BluefinPayconexMakePoint
                 "Operation \"{$op->name}\" has no endpoint definitions.")];
         }
 
-        if (count($op->points) === 1) {
+        $reqselector = $op->input === 'data' ? $ctx->reqdata : $ctx->reqmatch;
+        $selector = $op->input === 'data' ? $ctx->data : $ctx->match;
+
+        // A lone point still needs the call's action to agree with its own;
+        // the selection below refuses a mismatch either way.
+        if (count($op->points) === 1 &&
+            \Voxgig\Struct\Struct::getprop($reqselector, '$action') ===
+            \Voxgig\Struct\Struct::getprop(
+                \Voxgig\Struct\Struct::getprop($op->points[0], 'select'), '$action')) {
             $ctx->point = $op->points[0];
         } else {
-            $reqselector = $op->input === 'data' ? $ctx->reqdata : $ctx->reqmatch;
-            $selector = $op->input === 'data' ? $ctx->data : $ctx->match;
-
             $point = null;
             $matched = false;
             foreach ($op->points as $p) {
@@ -108,6 +137,29 @@ class BluefinPayconexMakePoint
                 // fallback lands on the action point itself.
                 $unmatched_action = $reqselector
                     ? \Voxgig\Struct\Struct::getprop($reqselector, '$action') : null;
+                $acting = null === $unmatched_action ? [] : array_values(array_filter($op->points,
+                    fn($cand) => $unmatched_action === \Voxgig\Struct\Struct::getprop(
+                        \Voxgig\Struct\Struct::getprop($cand, 'select'), '$action')));
+                if (0 < count($acting)) {
+                    $missing = [];
+                    foreach ($acting as $cand) {
+                        $exist = \Voxgig\Struct\Struct::getprop(
+                            \Voxgig\Struct\Struct::getprop($cand, 'select'), 'exist');
+                        foreach (is_array($exist) ? $exist : [] as $ek) {
+                            $key = (string)$ek;
+                            if (null === \Voxgig\Struct\Struct::getprop($reqselector, $key) &&
+                                null === \Voxgig\Struct\Struct::getprop($selector, $key) &&
+                                !in_array($key, $missing, true)) {
+                                $missing[] = $key;
+                            }
+                        }
+                    }
+                    return [null, $ctx->make_error('point_no_match',
+                        "Operation \"{$op->name}\" action \"" .
+                        \Voxgig\Struct\Struct::stringify($unmatched_action) .
+                        '" has no endpoint whose required fields are all given (missing: ' .
+                        implode(', ', $missing) . ').')];
+                }
                 if (null !== $unmatched_action) {
                     return [null, $ctx->make_error('point_action_invalid',
                         "Operation \"{$op->name}\" action \"" .

@@ -37,7 +37,7 @@ class TestAccountUpdaterUpdateEntity:
         client = BluefinPayconexSDK.test(
             None, {"feature": {"validate": {"active": True}}})
         with pytest.raises(Exception) as err:
-            client.AccountUpdaterUpdate(None).load({"account_id": 1, "id": "x"}, None)
+            client.AccountUpdaterUpdate(None).list({"account_id": 1, "update_id": "x"}, None)
         assert "validate_failed" == getattr(err.value, "code", None)
 
     def test_should_run_basic_flow(self):
@@ -46,13 +46,15 @@ class TestAccountUpdaterUpdateEntity:
         # multiple ops; skipping any one skips the whole flow (steps depend
         # on each other).
         _live = setup.get("live", False)
-        for _op in ["load"]:
+        for _op in ["list"]:
             _skip, _reason = runner.is_control_skipped("entityOp", "account_updater_update." + _op, "live" if _live else "unit")
             if _skip:
                 pytest.skip(_reason or "skipped via sdk-test-control.json")
                 return
         if setup["live"]:
-            runner.live_miss(LIVE_STRICT, "Live entity test blocked: " + "the flow loads a account_updater_update record it has no list to find")
+            for _live_key, _live_ex in {"account01": 120615523104, "update01": 120615523104}.items():
+                if setup.get("synthetic_only") or setup["idmap"].get(_live_key) is None:
+                    setup["idmap"][_live_key] = _live_ex
         client = setup["client"]
 
         # Bootstrap entity data from existing test data.
@@ -62,16 +64,17 @@ class TestAccountUpdaterUpdateEntity:
         if len(account_updater_update_ref01_data_raw) > 0:
             account_updater_update_ref01_data = helpers.to_map(account_updater_update_ref01_data_raw[0][1])
 
-        # LOAD
+        if setup["live"]:
+            runner.live_pace()
+        # LIST
         account_updater_update_ref01_ent = client.AccountUpdaterUpdate(None)
-        account_updater_update_ref01_match_dt0 = {
-            "id": account_updater_update_ref01_data["id"],
+        account_updater_update_ref01_match = {
+            "account_id": setup["idmap"]["account01"],
+            "update_id": setup["idmap"]["update01"],
         }
-        account_updater_update_ref01_match_dt0["account_id"] = setup["idmap"].get("account_id") or setup["idmap"].get("account01")
-        account_updater_update_ref01_data_dt0_loaded = account_updater_update_ref01_ent.load(account_updater_update_ref01_match_dt0, None)
-        account_updater_update_ref01_data_dt0_load_result = helpers.to_map(runner.entity_data(account_updater_update_ref01_data_dt0_loaded))
-        assert account_updater_update_ref01_data_dt0_load_result is not None
-        assert account_updater_update_ref01_data_dt0_load_result["id"] == account_updater_update_ref01_data["id"]
+
+        account_updater_update_ref01_list_result = account_updater_update_ref01_ent.list(account_updater_update_ref01_match, None)
+        assert isinstance(account_updater_update_ref01_list_result, list)
 
 
 
@@ -91,7 +94,7 @@ def _account_updater_update_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["account_updater_update01", "account_updater_update02", "account_updater_update03", "account01"],
+        ["account_updater_update01", "account_updater_update02", "account_updater_update03", "account01", "account02", "account03", "update01"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",
@@ -111,6 +114,7 @@ def _account_updater_update_basic_setup(extra):
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     idmap_resolved = helpers.to_map(
@@ -126,6 +130,7 @@ def _account_updater_update_basic_setup(extra):
             runner.live_client_options(),
             {
                 "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+                "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
             },
             extra or {},
         ])

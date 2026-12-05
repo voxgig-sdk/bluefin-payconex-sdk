@@ -14,15 +14,24 @@ type TransactionDetailEntity struct {
 	client  *core.BluefinPayconexSDK
 	utility *core.Utility
 	entopts map[string]any
-	data    map[string]any
+	data    any
 	match   map[string]any
 	entctx  *core.Context
 	deleted bool
 }
 
-func NewTransactionDetailEntity(client *core.BluefinPayconexSDK, entopts map[string]any) *TransactionDetailEntity {
-	if entopts == nil {
-		entopts = map[string]any{}
+// `active` is the one entity option; any other member of the accessor's
+// argument starts the match, so `client.Moon(map[string]any{"planet_id": ...})`
+// names the parent.
+func NewTransactionDetailEntity(client *core.BluefinPayconexSDK, entarg map[string]any) *TransactionDetailEntity {
+	entopts := map[string]any{}
+	match := map[string]any{}
+	for k, v := range entarg {
+		if k == "active" {
+			entopts[k] = v
+		} else {
+			match[k] = v
+		}
 	}
 	if _, ok := entopts["active"]; !ok {
 		entopts["active"] = true
@@ -38,7 +47,10 @@ func NewTransactionDetailEntity(client *core.BluefinPayconexSDK, entopts map[str
 		utility: client.GetUtility(),
 		entopts: entopts,
 		data:    map[string]any{},
-		match:   map[string]any{},
+		match:   match,
+	}
+	if cloned := core.ToMapAny(vs.Clone(match)); cloned != nil {
+		e.match = cloned
 	}
 
 	e.entctx = e.utility.MakeContext(map[string]any{
@@ -64,8 +76,12 @@ func (e *TransactionDetailEntity) GoString() string {
 }
 
 func (e *TransactionDetailEntity) MarshalJSON() ([]byte, error) {
+	data, ok := e.data.(map[string]any)
+	if !ok {
+		return json.Marshal(e.data)
+	}
 	out := map[string]any{}
-	for k, v := range e.data {
+	for k, v := range data {
 		out[k] = v
 	}
 	out["voxgig$entity"] = "TransactionDetail"
@@ -77,7 +93,7 @@ func (e *TransactionDetailEntity) MarkDeleted() {
 }
 
 
-// Deleted reports whether a successful Remove has resolved on this instance.
+// Deleted reports whether a remove has marked this instance deleted.
 func (e *TransactionDetailEntity) Deleted() bool {
 	return e.deleted
 }
@@ -91,12 +107,10 @@ func (e *TransactionDetailEntity) Make() core.Entity {
 	return NewTransactionDetailEntity(e.client, opts)
 }
 
+
 func (e *TransactionDetailEntity) Data(args ...any) any {
 	if len(args) > 0 && args[0] != nil {
-		e.data = core.ToMapAny(vs.Clone(args[0]))
-		if e.data == nil {
-			e.data = map[string]any{}
-		}
+		e.data = vs.Clone(args[0])
 		e.utility.FeatureHook(e.entctx, "SetData")
 	}
 
@@ -176,13 +190,6 @@ func (e *TransactionDetailEntity) Stream(action string, args map[string]any, cal
 	ctx := utility.MakeContext(ctxmap, e.entctx)
 	ctx.Meta["stream"] = callopts
 
-	// Outbound: expose the caller's payload so the request builder / transport
-	// can stream it as the request body.
-	if body := callopts["body"]; body != nil {
-		ctx.Reqdata["body$"] = body
-		ctx.Meta["stream_out"] = body
-	}
-
 	send := func(item core.StreamItem) bool {
 		select {
 		case <-signal:
@@ -216,11 +223,18 @@ func (e *TransactionDetailEntity) Stream(action string, args map[string]any, cal
 	go func() {
 		defer close(out)
 
+		predone := false
+
 		// A panicking hook or stream function leaves through MakeError, as
 		// runOp's does. A goroutine the stream function starts is out of reach.
 		defer func() {
 			if r := recover(); r != nil {
 				sendData(e.recovered(ctx, r))
+			}
+			if !predone {
+				if herr := e.lateDone(ctx); herr != nil {
+					send(core.StreamItem{Err: herr})
+				}
 			}
 		}()
 
@@ -229,6 +243,9 @@ func (e *TransactionDetailEntity) Stream(action string, args map[string]any, cal
 			sendData(utility.MakeError(ctx, err))
 			return
 		}
+
+		predone = true
+		utility.FeatureHook(ctx, "PreDone")
 
 		// Inbound: prefer the streaming feature's incremental iterator; else
 		// fall back to the materialised items so Stream always yields.
@@ -249,7 +266,7 @@ func (e *TransactionDetailEntity) Stream(action string, args map[string]any, cal
 	return out
 }
 
-// The steps an operation runs, with their hooks; the first that fails hands
+// The steps before PreDone, with their hooks; the first that fails hands
 // back its error.
 func (e *TransactionDetailEntity) streamSteps(ctx *core.Context) error {
 	utility := e.utility
@@ -289,7 +306,6 @@ func (e *TransactionDetailEntity) streamSteps(ctx *core.Context) error {
 		return err
 	}
 
-	utility.FeatureHook(ctx, "PreDone")
 	return nil
 }
 
@@ -310,9 +326,9 @@ func (e *TransactionDetailEntity) Load(reqmatch map[string]any, ctrl map[string]
 				e.match = ctx.Result.Resmatch
 			}
 			if ctx.Result.Resdata != nil {
-				e.data = core.ToMapAny(vs.Clone(ctx.Result.Resdata))
-				if e.data == nil {
-					e.data = map[string]any{}
+				e.data = map[string]any{}
+				if data := core.ToMapAny(vs.Clone(ctx.Result.Resdata)); data != nil {
+					e.data = data
 				}
 			}
 		}
@@ -359,9 +375,9 @@ func (e *TransactionDetailEntity) Update(reqdata map[string]any, ctrl map[string
 				e.match = ctx.Result.Resmatch
 			}
 			if ctx.Result.Resdata != nil {
-				e.data = core.ToMapAny(vs.Clone(ctx.Result.Resdata))
-				if e.data == nil {
-					e.data = map[string]any{}
+				e.data = map[string]any{}
+				if data := core.ToMapAny(vs.Clone(ctx.Result.Resdata)); data != nil {
+					e.data = data
 				}
 			}
 		}
@@ -394,9 +410,17 @@ func (e *TransactionDetailEntity) Remove(_ map[string]any, _ map[string]any) (an
 func (e *TransactionDetailEntity) runOp(ctx *core.Context, postDone func()) (out any, err error) {
 	utility := e.utility
 
+	predone := false
+
 	defer func() {
 		if r := recover(); r != nil {
 			out, err = e.recovered(ctx, r)
+		}
+		// A refusal, a failed step or a panic left before PreDone.
+		if !predone {
+			if herr := e.lateDone(ctx); herr != nil {
+				out, err = nil, herr
+			}
 		}
 	}()
 
@@ -435,6 +459,7 @@ func (e *TransactionDetailEntity) runOp(ctx *core.Context, postDone func()) (out
 		return utility.MakeError(ctx, err)
 	}
 
+	predone = true
 	utility.FeatureHook(ctx, "PreDone")
 	postDone()
 
@@ -456,6 +481,28 @@ func (e *TransactionDetailEntity) runOp(ctx *core.Context, postDone func()) (out
 	}
 
 	return out, nil
+}
+
+// PreDone on an exit that left before it. What the hook panics with leaves
+// cleaned, in place of the error already on its way out; nil under
+// `throw: false`.
+func (e *TransactionDetailEntity) lateDone(ctx *core.Context) (herr error) {
+	defer func() {
+		if r := recover(); r != nil {
+			var ok bool
+			if herr, ok = r.(error); !ok {
+				herr = fmt.Errorf("%v", r)
+			}
+			if cerr, ok := e.utility.Clean(ctx, herr).(error); ok {
+				herr = cerr
+			}
+			if ctx.Ctrl.Throw != nil && !*ctx.Ctrl.Throw {
+				herr = nil
+			}
+		}
+	}()
+	e.utility.FeatureHook(ctx, "PreDone")
+	return nil
 }
 
 // A hook, fetcher or parser that panics never reached MakeError, and its

@@ -29,7 +29,7 @@ object ApplePayMerchantDetailEntityTest {
       if (hasFeature("validate")) {
         val client = BluefinPayconexSDK.testSDK(null, om("feature" -> om("validate" -> om("active" -> B(true)))))
         val err = try {
-          client.applePayMerchantDetail(null).list(om("account_id" -> "x"), null)
+          client.applePayMerchantDetail(null).load(om("account_id" -> "x"), null)
           null
         } catch { case e: SdkError => e }
         rep.check("apple_pay_merchant_detail.validate", err != null && "validate_failed" == err.code,
@@ -49,6 +49,8 @@ object ApplePayMerchantDetailEntityTest {
       idmap.put("apple_pay_merchant_detail02", "APPLE_PAY_MERCHANT_DETAIL02")
       idmap.put("apple_pay_merchant_detail03", "APPLE_PAY_MERCHANT_DETAIL03")
       idmap.put("account01", "ACCOUNT01")
+      idmap.put("account02", "ACCOUNT02")
+      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
 
       // CREATE
@@ -60,11 +62,10 @@ object ApplePayMerchantDetailEntityTest {
       applePayMerchantDetailRef01Data = Helpers.toMapAny(applePayMerchantDetailRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
       rep.check("apple_pay_merchant_detail.create.map", applePayMerchantDetailRef01Data != null, "expected create result to be a map")
 
-      // LIST
-      val applePayMerchantDetailRef01Match = new LinkedHashMap[String, Object]()
-      applePayMerchantDetailRef01Match.put("account_id", idmap.get("account01"))
-      val applePayMerchantDetailRef01ListResult = applePayMerchantDetailRef01Ent.list(applePayMerchantDetailRef01Match, null)
-      rep.check("apple_pay_merchant_detail.list.islist", applePayMerchantDetailRef01ListResult.isInstanceOf[JList[?]], "expected list result to be an array, got " + applePayMerchantDetailRef01ListResult)
+      // LOAD
+      val applePayMerchantDetailRef01MatchDt0 = new LinkedHashMap[String, Object]()
+      val applePayMerchantDetailRef01DataDt0Loaded = applePayMerchantDetailRef01Ent.load(applePayMerchantDetailRef01MatchDt0, null)
+      rep.check("apple_pay_merchant_detail.load.nonnull", applePayMerchantDetailRef01DataDt0Loaded != null, "expected load result to be non-null")
     }
   }
 }

@@ -27,7 +27,7 @@ SKIP: {
   skip('feature not present in this SDK: validate', 1)
     unless BluefinPayconexConfig::shared_config()->{feature}{validate};
   my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
-  my $err = eval { $client->AccountUpdaterUpdate(undef)->load({ 'account_id' => 1, 'id' => 'x' }, undef); undef } // $@;
+  my $err = eval { $client->AccountUpdaterUpdate(undef)->list({ 'account_id' => 1, 'update_id' => 'x' }, undef); undef } // $@;
   is(ref $err ? $err->{code} : undef, 'validate_failed',
     'account_updater_update: an invalid request fails with validate_failed');
 }
@@ -36,7 +36,7 @@ BASIC_FLOW: {
   my $setup = account_updater_update_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op (('load')) {
+  for my $_op (('list')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "account_updater_update." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {
@@ -46,8 +46,10 @@ BASIC_FLOW: {
     }
   }
   if ($setup->{live}) {
-    BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'account_updater_update: basic flow', 'Live entity test blocked: the flow loads a account_updater_update record it has no list to find');
-    last BASIC_FLOW;
+    my %live_ex = ('account01' => 120615523104, 'update01' => 120615523104);
+    for my $k (sort keys %live_ex) {
+      $setup->{idmap}{$k} = $live_ex{$k} if $setup->{synthetic_only} || !defined $setup->{idmap}{$k};
+    }
   }
   my $client = $setup->{client};
   my %V;
@@ -60,16 +62,16 @@ BASIC_FLOW: {
     $V{account_updater_update_ref01_data} = BluefinPayconexHelpers::to_map($V{account_updater_update_ref01_data_raw}[0][1]);
   }
 
-  # LOAD
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LIST
   $V{account_updater_update_ref01_ent} = $client->AccountUpdaterUpdate(undef);
-  $V{account_updater_update_ref01_match_dt0} = {
-    'id' => $V{account_updater_update_ref01_data}{id},
+  $V{account_updater_update_ref01_match} = {
+    'account_id' => $setup->{idmap}{'account01'},
+    'update_id' => $setup->{idmap}{'update01'},
   };
-  $V{account_updater_update_ref01_match_dt0}{'account_id'} = $setup->{idmap}{'account_id'} // $setup->{idmap}{'account01'};
-  $V{account_updater_update_ref01_data_dt0_loaded} = $V{account_updater_update_ref01_ent}->load($V{account_updater_update_ref01_match_dt0}, undef);
-  $V{account_updater_update_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{account_updater_update_ref01_data_dt0_loaded}) && $V{account_updater_update_ref01_data_dt0_loaded}->can('data_get') ? $V{account_updater_update_ref01_data_dt0_loaded}->data_get : $V{account_updater_update_ref01_data_dt0_loaded});
-  ok(defined $V{account_updater_update_ref01_data_dt0_load_result}, 'account_updater_update load: data');
-  is($V{account_updater_update_ref01_data_dt0_load_result}{id}, $V{account_updater_update_ref01_data}{id}, 'account_updater_update load: id');
+
+  $V{account_updater_update_ref01_list_result} = $V{account_updater_update_ref01_ent}->list($V{account_updater_update_ref01_match}, undef);
+  ok(Voxgig::Struct::islist($V{account_updater_update_ref01_list_result}), 'account_updater_update list: is array');
 
 }
 
@@ -92,7 +94,7 @@ sub account_updater_update_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['account_updater_update01', 'account_updater_update02', 'account_updater_update03', 'account01'],
+    ['account_updater_update01', 'account_updater_update02', 'account_updater_update03', 'account01', 'account02', 'account03', 'update01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -111,6 +113,7 @@ sub account_updater_update_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID'});
@@ -125,6 +128,7 @@ sub account_updater_update_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

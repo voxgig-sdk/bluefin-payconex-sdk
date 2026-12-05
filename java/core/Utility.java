@@ -26,6 +26,11 @@ public class Utility {
   }
 
   @FunctionalInterface
+  public interface CleanSecretFn {
+    boolean apply(Context ctx, Object key, Object value);
+  }
+
+  @FunctionalInterface
   public interface MakeErrorFn {
     Object apply(Context ctx, RuntimeException err);
   }
@@ -51,12 +56,28 @@ public class Utility {
   }
 
   @FunctionalInterface
+  public interface EncodeFn {
+    Map<String, Object> encode(Context ctx, Object data, Map<String, Object> sources);
+  }
+
+  @FunctionalInterface
+  public interface RawFn {
+    void read(Context ctx);
+  }
+
+  @FunctionalInterface
   public interface ParamFn {
-    Object apply(Context ctx, Object paramdef);
+    Object apply(Context ctx, ParamDef paramdef);
+  }
+
+  @FunctionalInterface
+  public interface DirectParamsFn {
+    Map<String, Object> apply(Context ctx, String path, Map<String, Object> params);
   }
 
   public CleanFn clean;
   public CleanAddFn cleanAdd;
+  public CleanSecretFn cleanSecret;
   public CtxFn<Object> done;
   public MakeErrorFn makeError;
   public FeatureFn featureAdd;
@@ -87,6 +108,11 @@ public class Utility {
   public CtxFn<Result> resultHeaders;
   public CtxFn<Object> transformRequest;
   public CtxFn<Object> transformResponse;
+  // The client's prepare reaches it here: Param is private to its package.
+  public DirectParamsFn directParams;
+  // The body codecs this SDK was generated with; see utility/codec/CodecIndex.
+  public Map<String, Object> codec = new LinkedHashMap<>();
+  public CtxFn<String> multipartBoundary;
   public Map<String, Object> custom = new LinkedHashMap<>();
 
   public Utility() {
@@ -101,6 +127,7 @@ public class Utility {
 
     u.clean = this.clean;
     u.cleanAdd = this.cleanAdd;
+    u.cleanSecret = this.cleanSecret;
     u.done = this.done;
     u.makeError = this.makeError;
     u.featureAdd = this.featureAdd;
@@ -131,6 +158,9 @@ public class Utility {
     u.resultHeaders = this.resultHeaders;
     u.transformRequest = this.transformRequest;
     u.transformResponse = this.transformResponse;
+    u.directParams = this.directParams;
+    u.codec = new LinkedHashMap<>(this.codec);
+    u.multipartBoundary = this.multipartBoundary;
 
     u.custom = new LinkedHashMap<>(this.custom);
 

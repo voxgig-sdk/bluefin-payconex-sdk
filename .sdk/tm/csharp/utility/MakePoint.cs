@@ -73,7 +73,17 @@ public static partial class SdkUtility
         return missing;
     }
 
+    // Once the point is known, a body of bytes it answers is refused and the
+    // sources its binary fields carry are lifted out of the data.
     internal static Dictionary<string, object?>? MakePointUtil(Context ctx)
+    {
+        var point = SelectPoint(ctx);
+        BytesRefused(ctx);
+        LiftSources(ctx);
+        return point;
+    }
+
+    private static Dictionary<string, object?>? SelectPoint(Context ctx)
     {
         if (ctx.Out.TryGetValue("point", out var outPoint) && outPoint != null)
         {
@@ -96,10 +106,11 @@ public static partial class SdkUtility
 
         var allowOpVal = StructUtils.GetPath(options, StructUtils.Jt("allow", "op"));
         var allowOp = allowOpVal as string ?? "";
-        if (!global::BluefinPayconexSdk.Helpers.Allowed(allowOpVal, op.Name))
+        if (!OpKeys(ctx).Any(key => global::BluefinPayconexSdk.Helpers.Allowed(allowOpVal, key)))
         {
+            var action = OpAction(ctx);
             throw ctx.MakeError("point_op_allow",
-                "Operation \"" + op.Name +
+                "Operation \"" + op.Name + (action == null ? "" : ":" + action) +
                 "\" not allowed by SDK option allow.op value: \"" + allowOp + "\"");
         }
 
@@ -109,26 +120,30 @@ public static partial class SdkUtility
                 "Operation \"" + op.Name + "\" has no endpoint definitions.");
         }
 
-        if (op.Points.Count == 1)
+        Dictionary<string, object?>? reqselector;
+        Dictionary<string, object?>? selector;
+
+        if (op.Input == "data")
+        {
+            reqselector = ctx.Reqdata;
+            selector = ctx.Data;
+        }
+        else
+        {
+            reqselector = ctx.Reqmatch;
+            selector = ctx.Match;
+        }
+
+        // A lone point still needs the call's action to agree with its own;
+        // the selection below refuses a mismatch either way.
+        if (op.Points.Count == 1 && Equals(
+            StructUtils.GetProp(reqselector, "$action"),
+            StructUtils.GetProp(Helpers.ToMapAny(StructUtils.GetProp(op.Points[0], "select")), "$action")))
         {
             ctx.Point = op.Points[0];
         }
         else
         {
-            Dictionary<string, object?>? reqselector;
-            Dictionary<string, object?>? selector;
-
-            if (op.Input == "data")
-            {
-                reqselector = ctx.Reqdata;
-                selector = ctx.Data;
-            }
-            else
-            {
-                reqselector = ctx.Reqmatch;
-                selector = ctx.Match;
-            }
-
             Dictionary<string, object?>? point = null;
             var matched = false;
             foreach (var candidate in op.Points)
@@ -185,6 +200,30 @@ public static partial class SdkUtility
                 // fallback lands on the action point itself.
                 var unmatchedAction = reqselector != null
                     ? StructUtils.GetProp(reqselector, "$action") : null;
+                var acting = op.Points.Where(cand => unmatchedAction != null && Equals(unmatchedAction,
+                    StructUtils.GetProp(Helpers.ToMapAny(StructUtils.GetProp(cand, "select")), "$action")))
+                    .ToList();
+                if (0 < acting.Count)
+                {
+                    var missing = new List<string>();
+                    foreach (var cand in acting)
+                    {
+                        var exist = StructUtils.GetProp(Helpers.ToMapAny(StructUtils.GetProp(cand, "select")), "exist");
+                        foreach (var ek in exist as List<object?> ?? new List<object?>())
+                        {
+                            var key = ek?.ToString() ?? "";
+                            if (null == StructUtils.GetProp(reqselector, key) &&
+                                null == StructUtils.GetProp(selector, key) && !missing.Contains(key))
+                            {
+                                missing.Add(key);
+                            }
+                        }
+                    }
+                    throw ctx.MakeError("point_no_match", "Operation \"" + op.Name + "\" action \"" +
+                        StructUtils.Stringify(unmatchedAction) +
+                        "\" has no endpoint whose required fields are all given (missing: " +
+                        string.Join(", ", missing) + ").");
+                }
                 if (unmatchedAction != null)
                 {
                     throw ctx.MakeError("point_action_invalid",

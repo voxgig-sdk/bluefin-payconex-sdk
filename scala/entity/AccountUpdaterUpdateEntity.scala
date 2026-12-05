@@ -13,9 +13,15 @@ class AccountUpdaterUpdateEntity(client0: SdkClient, entopts0: JMap[String, Obje
   }
 
 
-  override def load(reqmatch: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
+
+  override def load(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
+    throw Helpers.unsupportedOp("load", this.name)
+
+
+
+  override def list(reqmatch: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
     val ctxmap = new LinkedHashMap[String, Object]()
-    ctxmap.put("opname", "load")
+    ctxmap.put("opname", "list")
     ctxmap.put("ctrl", ctrl)
     ctxmap.put("match", this.matchState)
     ctxmap.put("data", this.dataState)
@@ -25,18 +31,10 @@ class AccountUpdaterUpdateEntity(client0: SdkClient, entopts0: JMap[String, Obje
     runOp(ctx, () => {
       if (ctx.result != null) {
         if (ctx.result.resmatch != null) this.matchState = ctx.result.resmatch
-        if (ctx.result.resdata != null) {
-          val d = Helpers.toMapAny(Struct.clone(ctx.result.resdata))
-          this.dataState = if (d == null) new LinkedHashMap[String, Object]() else d
-        }
       }
     })
   }
 
-
-
-  override def list(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
-    throw Helpers.unsupportedOp("list", this.name)
 
 
   override def create(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
@@ -55,3 +53,5 @@ class AccountUpdaterUpdateEntity(client0: SdkClient, entopts0: JMap[String, Obje
     throw Helpers.unsupportedOp("remove", this.name)
 
 }
+
+

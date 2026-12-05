@@ -10,7 +10,7 @@ use crate::core::context::{Context, CtxSpec};
 use crate::core::error::BluefinPayconexError;
 use crate::core::helpers::{get_bool, getp, setp, to_map};
 use crate::core::sdk::BluefinPayconexSDK;
-use crate::core::types::{Entity, BluefinPayconexEntity};
+use crate::core::types::{Entity, OpWith, BluefinPayconexEntityBase};
 use crate::core::utility_type::Utility;
 use crate::utility::voxgigstruct as vs;
 use crate::utility::voxgigstruct::Value;
@@ -24,16 +24,21 @@ pub struct ThreeDSecureBrowserInitEntity {
     data: RefCell<Value>,
     mtch: RefCell<Value>,
     entctx: RefCell<Option<Rc<Context>>>,
-    // Set once a successful `remove` resolves on this instance.
+    // Set when a remove marks this instance deleted.
     deleted: RefCell<bool>,
 }
 
 impl ThreeDSecureBrowserInitEntity {
-    pub fn new(client: &Rc<BluefinPayconexSDK>, entopts: Value) -> Rc<ThreeDSecureBrowserInitEntity> {
-        let entopts = match entopts {
-            Value::Map(m) => Value::Map(m),
-            _ => Value::empty_map(),
-        };
+    // `active` is the one entity option; any other member of the accessor's
+    // argument starts the match, so `client.Moon(planet_id_map)` names the parent.
+    pub fn new(client: &Rc<BluefinPayconexSDK>, entarg: Value) -> Rc<ThreeDSecureBrowserInitEntity> {
+        let entopts = Value::empty_map();
+        let start = Value::empty_map();
+        if let Value::Map(m) = &entarg {
+            for (k, v) in m.borrow().iter() {
+                setp(if k.as_str() == "active" { &entopts } else { &start }, k, v.clone());
+            }
+        }
         if get_bool(&entopts, "active").is_none() {
             setp(&entopts, "active", Value::Bool(true));
         } else if get_bool(&entopts, "active") != Some(false) {
@@ -46,7 +51,7 @@ impl ThreeDSecureBrowserInitEntity {
             utility: client.get_utility(),
             entopts: entopts.clone(),
             data: RefCell::new(Value::empty_map()),
-            mtch: RefCell::new(Value::empty_map()),
+            mtch: RefCell::new(vs::clone(&start)),
             entctx: RefCell::new(None),
             deleted: RefCell::new(false),
         });
@@ -76,12 +81,27 @@ impl ThreeDSecureBrowserInitEntity {
 
     // Runs the pipeline and returns the terminal result VALUE. The entity
     // contract lives one level up, in the op methods below: they call this,
-    // then hand back the entity (see AGENTS.md). It is split that way because
+    // then hand back the entity. It is split that way because
     // `Value` is a closed data union that cannot carry an entity.
     fn run_op(
         &self,
         ctx: &Rc<Context>,
         post_done: &dyn Fn(&Rc<Context>),
+    ) -> Result<Value, BluefinPayconexError> {
+        let predone = std::cell::Cell::new(false);
+        let out = self.run_steps(ctx, post_done, &predone);
+        // A refusal or a failed step left before PreDone.
+        if !predone.get() {
+            self.utility.feature_hook(ctx, "PreDone");
+        }
+        out
+    }
+
+    fn run_steps(
+        &self,
+        ctx: &Rc<Context>,
+        post_done: &dyn Fn(&Rc<Context>),
+        predone: &std::cell::Cell<bool>,
     ) -> Result<Value, BluefinPayconexError> {
         let utility = &self.utility;
 
@@ -120,6 +140,7 @@ impl ThreeDSecureBrowserInitEntity {
         };
         ctx.out_set("result", crate::core::types::OutVal::Result(result));
 
+        predone.set(true);
         self.utility.feature_hook(ctx, "PreDone");
         post_done(ctx);
 
@@ -165,21 +186,13 @@ impl ThreeDSecureBrowserInitEntity {
             Some(&self.ent_ctx()),
         );
 
-        // Outbound: attach a caller `body` so the transport can stream a
-        // request payload (reqdata `body$`).
-        let body = getp(&stream_opts, "body");
-        if !body.is_noval() && !body.is_null() {
-            let reqdata = match ctx.reqdata.borrow().clone() {
-                Value::Map(m) => Value::Map(m),
-                _ => Value::empty_map(),
-            };
-            setp(&reqdata, "body$", body);
-            *ctx.reqdata.borrow_mut() = reqdata;
-        }
-
         // Run the same pipeline as run_op. A failed step leaves through
-        // make_error, as an operation's does.
-        let fail = |e: BluefinPayconexError| self.utility.make_error(&ctx, Some(e)).map(stream_items);
+        // make_error, then PreDone, as an operation's does.
+        let fail = |e: BluefinPayconexError| {
+            let out = self.utility.make_error(&ctx, Some(e)).map(stream_items);
+            self.utility.feature_hook(&ctx, "PreDone");
+            out
+        };
         self.utility.feature_hook(&ctx, "PrePoint");
         let point = match self.utility.make_point(&ctx) {
             Ok(p) => p,
@@ -270,11 +283,7 @@ impl Entity for ThreeDSecureBrowserInitEntity {
     fn data(&self, args: Option<&Value>) -> Value {
         if let Some(arg) = args {
             if !arg.is_noval() && !arg.is_null() {
-                let cloned = to_map(&vs::clone(arg));
-                *self.data.borrow_mut() = match cloned {
-                    Value::Map(m) => Value::Map(m),
-                    _ => Value::empty_map(),
-                };
+                *self.data.borrow_mut() = vs::clone(arg);
                 self.utility.feature_hook(&self.ent_ctx(), "SetData");
             }
         }
@@ -300,8 +309,8 @@ impl Entity for ThreeDSecureBrowserInitEntity {
     }
 }
 
-impl BluefinPayconexEntity for ThreeDSecureBrowserInitEntity {
-    fn load(self: &Rc<Self>, _reqmatch: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+impl BluefinPayconexEntityBase for ThreeDSecureBrowserInitEntity {
+    fn load_with(self: &Rc<Self>, _reqmatch: Value, _ctrl: Value, _opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("load", &self.name))
     }
 
@@ -310,7 +319,7 @@ impl BluefinPayconexEntity for ThreeDSecureBrowserInitEntity {
     }
 
 
-    fn create(self: &Rc<Self>, reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+    fn create_with(self: &Rc<Self>, reqdata: Value, ctrl: Value, opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError> {
         let ctx = self.utility.make_context(
             CtxSpec {
                 opname: Some("create".to_string()),
@@ -318,6 +327,8 @@ impl BluefinPayconexEntity for ThreeDSecureBrowserInitEntity {
                 mtch: Some(self.mtch.borrow().clone()),
                 data: Some(self.data.borrow().clone()),
                 reqdata: Some(reqdata),
+                sources: Some(opwith.sources),
+                transfer: opwith.transfer,
                 ..Default::default()
             },
             Some(&self.ent_ctx()),
@@ -337,17 +348,16 @@ impl BluefinPayconexEntity for ThreeDSecureBrowserInitEntity {
     
         // The operation resolves to THIS entity: `run_op` has just absorbed the
         // result into it, and the caller reaches the record through `.data(None)`.
-        // See AGENTS.md "Entity operations return ENTITIES".
     
         Ok(self.clone())
     }
     
 
-    fn update(self: &Rc<Self>, _reqdata: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+    fn update_with(self: &Rc<Self>, _reqdata: Value, _ctrl: Value, _opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("update", &self.name))
     }
 
-    fn patch(self: &Rc<Self>, _reqdata: Value, _ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+    fn patch_with(self: &Rc<Self>, _reqdata: Value, _ctrl: Value, _opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError> {
         Err(crate::core::helpers::unsupported_op("patch", &self.name))
     }
 

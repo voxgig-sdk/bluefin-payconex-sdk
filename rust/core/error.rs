@@ -11,6 +11,8 @@ pub struct BluefinPayconexError {
     pub result: Value,
     pub spec: Value,
     pub status: i64,
+    // An error the caller's own fetcher made, kept raw as the source.
+    pub cause: Option<std::rc::Rc<dyn std::error::Error>>,
 }
 
 impl BluefinPayconexError {
@@ -22,7 +24,16 @@ impl BluefinPayconexError {
             result: Value::Noval,
             spec: Value::Noval,
             status: -1,
+            cause: None,
         }
+    }
+
+    /// A fetcher's error carrying the caller's own: the SDK error it becomes
+    /// keeps it as its source, so a caller can downcast it.
+    pub fn with_cause(code: &str, msg: &str, cause: impl std::error::Error + 'static) -> BluefinPayconexError {
+        let mut err = BluefinPayconexError::new(code, msg);
+        err.cause = Some(std::rc::Rc::new(cause));
+        err
     }
 
     pub fn not_found(&self) -> bool {
@@ -67,4 +78,8 @@ impl std::fmt::Display for BluefinPayconexError {
     }
 }
 
-impl std::error::Error for BluefinPayconexError {}
+impl std::error::Error for BluefinPayconexError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.cause.as_deref()
+    }
+}

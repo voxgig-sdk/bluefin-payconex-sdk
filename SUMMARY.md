@@ -6,19 +6,13 @@ The PayConex 4 API.
 
 This guide introduces the API, the client libraries, and the companion tools in this repository. Start with the API capabilities, choose a client for your application, and use the linked reference when you need exact request and response details.
 
-The selected API surface contains 20 entities and 44 HTTP routes. There are 23 SDK targets and 2 companion tools.
+The selected API surface contains 19 entities and 44 HTTP routes. There are 23 SDK targets and 2 companion tools.
 
 An entity groups related API operations. An operation can have several routes with different inputs or authentication requirements. The SDK exposes the entity and its operations using the conventions of the selected language.
 
 ## What the API provides
 
-### AccountUpdater
-
-Results: The schedule record was disabled and unsubscribed; The schedule records are disabled and unsubscribed.
-
-SDK operations: `remove`.
-
-### AccountUpdaterSchedule
+### Account
 
 Results: Response Object.
 
@@ -26,16 +20,13 @@ SDK operations: `create`.
 
 Key fields to recognise:
 
-- `enabled`: Whether this record is enabled or not
-- `periodDate`: The date that should be used for calculating when a token should be sent to `card_sync`
-- `periodId`: How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | **Period Name** | **Description** | **Requires Date** | |-----------------|-------------------------------------------|:-----------------:| | `PERIOD_1W` | Every one week | Yes | | `PERIOD_2W` | Every two weeks | Yes | | `PERIOD_1M` | Every one month | Yes | | `PERIOD_2M` | Every two months | Yes | | `PERIOD_3M` | Every three months | Yes | | `PERIOD_6M` | Every six months | Yes | | `PERIOD_1Y` | Every one year | Yes | | `MONTHLY_1_15` | On the first and fifteenth of every month | No | | `MONTHLY_5_20` | On the fifth and twentieth of every month | No | | `MONTHLY_FIRST` | On the first day of each month | No | | `MONTHLY_LAST` | On the last day of each month | No | | `QUARTERLY_1` | On the first day of each quarter | No | | `QUARTERLY_LAST` | On the last day of each quarter | No | | `YEARLY_Q1_1` | Once a year on the first day of Q1 | No | | `YEARLY_Q2_1` | Once a year on the first day of Q3 | No | | `YEARLY_Q3_1` | Once a year on the first day of Q4 | No |
-- `responseFormat`: The formats that an Account Updater schedule can be created with, and that the values can be returned in. # Allowed Values | **Format** | **Description** | |:-----------:|-----------------------------------| | payconex | The record is a PayConex token | | shieldconex | The record is a ShieldConex token | | pan | The record is a raw card number |
+- `id`: The ID of the schedule
 
 ### AccountUpdaterScheduleWithResult
 
 Results: Response Object.
 
-SDK operations: `create`, `list`.
+SDK operations: `list`.
 
 Key fields to recognise:
 
@@ -43,27 +34,27 @@ Key fields to recognise:
 - `enabled`: Whether this schedule is enabled or not
 - `expiry`: The card expiration of the record
 - `id`: The ID of the schedule
-- `periodDate`: The date that should be used to calculate when a schedule should run
+- `token`: The token that can be used to fetch the real PAN to be updated
 
 ### AccountUpdaterSubscriptionWithResult
 
-Results: Schedule update; Response Object.
+Results: Schedule update.
 
-SDK operations: `create`, `load`, `update`.
+SDK operations: `create`.
 
 Key fields to recognise:
 
 - `account_updater_pan_updates`: Details about the subscription to create
-- `account_updater_shieldconex_updates`: Details about the records to add to the existing subscription
-- `account_updater_token_updates`: Details about the subscription to create
 - `createdAt`: When this schedule was created
 - `enabled`: Whether this schedule is enabled or not
+- `id`: The ID of the schedule
+- `periodDate`: The date that should be used to calculate when a schedule should run
 
 ### AccountUpdaterUpdate
 
 Results: Response Object.
 
-SDK operations: `load`.
+SDK operations: `list`.
 
 Key fields to recognise:
 
@@ -87,11 +78,25 @@ Key fields to recognise:
 - `id`: The ID of this APIKey
 - `label`: A word or short phrase that describes an API Key.
 
+### ApiKeyScope
+
+Results: Response Object.
+
+SDK operations: `list`.
+
+Key fields to recognise:
+
+- `category`: Scoped category
+- `description`: A short description for the scope
+- `enabled`: Indicates if the scope is enabled.
+- `level`: The scopes level. Child scopes have a higher level.
+- `scope`: | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account Updater Schedule | | `pcx:account_updater:schedules:delete` |Delete an Account Updater Schedule | | `pcx:account_updater:schedules:patch` |Update an Account Updater Schedule | | `pcx:account_updater:schedules:post` |Add data to Account Updater Schedule | | `pcx:api_key:*` |Perform all API Key actions | | `pcx:api_key:create` |Create API Key | | `pcx:api_key:delete` |Delete API Key | | `pcx:api_key:read` |View API Key settings | | `pcx:api_key:update` |Update API Key settings | | `pcx:apple_pay:*` |Perform all Apple Pay actions | | `pcx:apple_pay:account:*` |Perform all actions on Apple Pay Accounts | | `pcx:apple_pay:account:create` |Create an Apple Pay Account | | `pcx:apple_pay:account:view` |View an Apple Pay Account settings | | `pcx:apple_pay:session:get` |Fetch an ApplePay session | | `pcx:dynamic_descriptors:*` |Perform all Dynamic Descriptor actions | | `pcx:dynamic_descriptors:create` |Create a Dynamic Descriptor | | `pcx:dynamic_descriptors:delete` |Delete a Dynamic Descriptor | | `pcx:dynamic_descriptors:read` |View a Dynamic Descriptor details | | `pcx:dynamic_descriptors:update` |Update a Dynamic Descriptor | | `pcx:iframe:*` |Perform all secure iframe checkout related actions | | `pcx:iframe:create` |Create a secure iframe checkout | | `pcx:iframe:delete` |Delete a secure iframe checkout | | `pcx:iframe:instance:*` |Perform all secure iframe checkout instance actions | | `pcx:iframe:instance:create` |Create a secure iframe checkout instance | | `pcx:iframe:instance:read` |View a secure iframe checkout instance details | | `pcx:iframe:read` |View a secure iframe checkout details | | `pcx:iframe:update` |Update a secure iframe checkout settings | | `pcx:payments:*` |Perform all Payment related actions | | `pcx:payments:create` |Initialize a Payment | | `pcx:payments:read` |View Payment Details | | `pcx:payments:update` |Update a Payment | | `pcx:webhooks:*` |Perform all Webhook related actions | | `pcx:webhooks:create` |Create a Webhook | | `pcx:webhooks:delete` |Delete a Webhook | | `pcx:webhooks:read` |View Webhook details | | `pcx:webhooks:update` |Update a Webhook |
+
 ### ApplePayMerchantDetail
 
 Results: Successful operation.
 
-SDK operations: `create`, `list`.
+SDK operations: `create`, `load`.
 
 Key fields to recognise:
 
@@ -127,31 +132,11 @@ Key fields to recognise:
 - `id`: The Alphanumeric ID of the dynamic descriptor
 - `name`: Name of the dynamic descriptor
 
-### IFrameCreateInstance
-
-Results: Response Object.
-
-SDK operations: `create`.
-
-Key fields to recognise:
-
-- `amount`: The amount that the payment iFrame is for
-- `initializeTransaction`: Make a tranaction init in the background
-- `label`: A word or short phrase that describes the iframe instance.
-- `reference`: Merchant reference.
-- `timeout`: timeout in seconds
-
-### IFrameInstance
-
-Results: Response Object.
-
-SDK operations: `load`.
-
 ### Iframe
 
-Results: Response Object.
+Results: Response Object; The Iframe was deleted successfully.
 
-SDK operations: `create`, `list`, `load`, `update`.
+SDK operations: `create`, `list`, `load`, `remove`, `update`.
 
 Key fields to recognise:
 
@@ -161,33 +146,47 @@ Key fields to recognise:
 - `language`: The language to render the payment form in
 - `timeout`: timeout in seconds
 
-### Init
-
-Results: The payment was created successfully.
-
-SDK operations: `create`.
-
-### ListApiKeyScopesEntry
+### IframeInstance
 
 Results: Response Object.
 
-SDK operations: `list`.
+SDK operations: `create`, `load`.
 
 Key fields to recognise:
 
-- `category`: Scoped category
-- `description`: A short description for the scope
-- `enabled`: Indicates if the scope is enabled.
-- `level`: The scopes level. Child scopes have a higher level.
-- `scope`: | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account Updater Schedule | | `pcx:account_updater:schedules:delete` |Delete an Account Updater Schedule | | `pcx:account_updater:schedules:patch` |Update an Account Updater Schedule | | `pcx:account_updater:schedules:post` |Add data to Account Updater Schedule | | `pcx:api_key:*` |Perform all API Key actions | | `pcx:api_key:create` |Create API Key | | `pcx:api_key:delete` |Delete API Key | | `pcx:api_key:read` |View API Key settings | | `pcx:api_key:update` |Update API Key settings | | `pcx:apple_pay:*` |Perform all Apple Pay actions | | `pcx:apple_pay:account:*` |Perform all actions on Apple Pay Accounts | | `pcx:apple_pay:account:create` |Create an Apple Pay Account | | `pcx:apple_pay:account:view` |View an Apple Pay Account settings | | `pcx:apple_pay:session:get` |Fetch an ApplePay session | | `pcx:dynamic_descriptors:*` |Perform all Dynamic Descriptor actions | | `pcx:dynamic_descriptors:create` |Create a Dynamic Descriptor | | `pcx:dynamic_descriptors:delete` |Delete a Dynamic Descriptor | | `pcx:dynamic_descriptors:read` |View a Dynamic Descriptor details | | `pcx:dynamic_descriptors:update` |Update a Dynamic Descriptor | | `pcx:iframe:*` |Perform all secure iframe checkout related actions | | `pcx:iframe:create` |Create a secure iframe checkout | | `pcx:iframe:delete` |Delete a secure iframe checkout | | `pcx:iframe:instance:*` |Perform all secure iframe checkout instance actions | | `pcx:iframe:instance:create` |Create a secure iframe checkout instance | | `pcx:iframe:instance:read` |View a secure iframe checkout instance details | | `pcx:iframe:read` |View a secure iframe checkout details | | `pcx:iframe:update` |Update a secure iframe checkout settings | | `pcx:payments:*` |Perform all Payment related actions | | `pcx:payments:create` |Initialize a Payment | | `pcx:payments:read` |View Payment Details | | `pcx:payments:update` |Update a Payment | | `pcx:webhooks:*` |Perform all Webhook related actions | | `pcx:webhooks:create` |Create a Webhook | | `pcx:webhooks:delete` |Delete a Webhook | | `pcx:webhooks:read` |View Webhook details | | `pcx:webhooks:update` |Update a Webhook |
+- `amount`: The amount that the payment iFrame is for
+- `initializeTransaction`: Make a tranaction init in the background
+- `label`: A word or short phrase that describes the iframe instance.
+- `reference`: Merchant reference.
+- `timeout`: timeout in seconds
 
-### PaymentIframe
+### N3D
 
-Results: The Iframe was deleted successfully.
+Results: Successful operation.
+
+SDK operations: `load`.
+
+### Record
+
+Results: The schedule record was disabled and unsubscribed.
 
 SDK operations: `remove`.
 
-### ThreeDSecureAuth
+### Subscription
+
+Results: Response Object; The schedule records are disabled and unsubscribed; Schedule update.
+
+SDK operations: `load`, `remove`, `update`.
+
+Key fields to recognise:
+
+- `createdAt`: When this schedule was created
+- `enabled`: Whether this schedule is enabled or not
+- `id`: The ID of the schedule
+- `periodDate`: The date that should be used to calculate when a schedule should run
+- `periodId`: How often a specified action should happen. For example, when creating an account updater schedule, this value will determine how often a PAN will be sent to the Account Updater service to check for updates # Allowed Values | **Period Name** | **Description** | **Requires Date** | |-----------------|-------------------------------------------|:-----------------:| | `PERIOD_1W` | Every one week | Yes | | `PERIOD_2W` | Every two weeks | Yes | | `PERIOD_1M` | Every one month | Yes | | `PERIOD_2M` | Every two months | Yes | | `PERIOD_3M` | Every three months | Yes | | `PERIOD_6M` | Every six months | Yes | | `PERIOD_1Y` | Every one year | Yes | | `MONTHLY_1_15` | On the first and fifteenth of every month | No | | `MONTHLY_5_20` | On the fifth and twentieth of every month | No | | `MONTHLY_FIRST` | On the first day of each month | No | | `MONTHLY_LAST` | On the last day of each month | No | | `QUARTERLY_1` | On the first day of each quarter | No | | `QUARTERLY_LAST` | On the last day of each quarter | No | | `YEARLY_Q1_1` | Once a year on the first day of Q1 | No | | `YEARLY_Q2_1` | Once a year on the first day of Q3 | No | | `YEARLY_Q3_1` | Once a year on the first day of Q4 | No |
+
+### ThreeDSecureBrowserAuthenticate
 
 Results: Successful operation.
 
@@ -213,18 +212,6 @@ Key fields to recognise:
 - `paymentDetailsReference`: This is a reference to your payment details, separate to your Bluefin Payment token reference
 - `serverTransactionID`: server transaction id
 
-### ThreeDSecureStatus
-
-Results: Successful operation.
-
-SDK operations: `load`.
-
-Key fields to recognise:
-
-- `serverTransactionID`: server transaction id
-- `status`: 3DS Internal status
-- `threeDSecureId`: 3DSecure transaction id
-
 ### TransactionDetail
 
 Results: Response Object.
@@ -236,6 +223,12 @@ Key fields to recognise:
 - `card`: Details about the card used for the transaction
 - `id`: Transaction id.
 - `status`: The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? | | `CAPTURED` | The Authorization was captured | | `PENDING` | The transaction is pending processing | | `INITIALIZED` | A transaction ID has been created | | `AUTHORIZED` | The authorization was approved | | `VOIDED` | The unsettled transaction was reversed | | `SAVED` | The card was stored | | `REFUNDED` | The settled transaction was reversed | | `CREDITED` | Funds have transferred to the cardholder | | `ERROR` | There was an error processing the transaction |
+
+### TransactionMeta
+
+Results: The payment was created successfully.
+
+SDK operations: `create`.
 
 ### Webhook
 
@@ -253,45 +246,45 @@ Use this map to locate a capability. Consult the entity reference before supplyi
 
 | Entity | SDK operation | HTTP route | Authentication |
 | --- | --- | --- | --- |
-| AccountUpdater | `remove` | `DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}` | Required |
-| AccountUpdater | `remove` | `DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}` | Required |
-| AccountUpdaterSchedule | `create` | `POST /api/v4/accounts/{accountId}/account-updater/payconex/subscribe` | Required |
-| AccountUpdaterScheduleWithResult | `create` | `POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe` | Required |
-| AccountUpdaterScheduleWithResult | `create` | `POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe` | Required |
+| Account | `create` | `POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe` | Required |
+| Account | `create` | `POST /api/v4/accounts/{accountId}/account-updater/payconex/subscribe` | Required |
+| Account | `create` | `POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe` | Required |
 | AccountUpdaterScheduleWithResult | `list` | `GET /api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results` | Required |
 | AccountUpdaterSubscriptionWithResult | `create` | `POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan` | Required |
-| AccountUpdaterSubscriptionWithResult | `create` | `POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex` | Required |
 | AccountUpdaterSubscriptionWithResult | `create` | `POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex` | Required |
-| AccountUpdaterSubscriptionWithResult | `load` | `GET /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}` | Required |
-| AccountUpdaterSubscriptionWithResult | `update` | `PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}` | Required |
-| AccountUpdaterUpdate | `load` | `GET /api/v4/accounts/{account}/account-updater/updates/{updateId}` | Required |
+| AccountUpdaterSubscriptionWithResult | `create` | `POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex` | Required |
+| AccountUpdaterUpdate | `list` | `GET /api/v4/accounts/{account}/account-updater/updates/{updateId}` | Required |
 | ApiKey | `create` | `POST /api/v4/accounts/{accountId}/api-keys` | Required |
 | ApiKey | `list` | `GET /api/v4/accounts/{accountId}/api-keys` | Required |
 | ApiKey | `load` | `GET /api/v4/accounts/{accountId}/api-keys/{resourceId}` | Required |
 | ApiKey | `remove` | `DELETE /api/v4/accounts/{accountId}/api-keys/{resourceId}` | Required |
 | ApiKey | `update` | `PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}` | Required |
+| ApiKeyScope | `list` | `GET /api/v4/api-key-scopes` | Required |
 | ApplePayMerchantDetail | `create` | `POST /api/v4/accounts/{accountId}/applePay/enrollment` | Required |
-| ApplePayMerchantDetail | `list` | `GET /api/v4/accounts/{accountId}/applePay/enrollment` | Required |
+| ApplePayMerchantDetail | `load` | `GET /api/v4/accounts/{accountId}/applePay/enrollment` | Required |
 | ApplePaySession | `create` | `POST /api/v4/accounts/{accountId}/applePay/session` | Not required |
 | DynamicDescriptor | `create` | `POST /api/v4/accounts/{accountId}/dynamic_descriptors` | Required |
 | DynamicDescriptor | `list` | `GET /api/v4/accounts/{accountId}/dynamic_descriptors` | Required |
 | DynamicDescriptor | `load` | `GET /api/v4/accounts/{accountId}/dynamic_descriptors/{id}` | Required |
 | DynamicDescriptor | `remove` | `DELETE /api/v4/accounts/{accountId}/dynamic_descriptors/{id}` | Required |
 | DynamicDescriptor | `update` | `PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}` | Required |
-| IFrameCreateInstance | `create` | `POST /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init` | Required |
-| IFrameInstance | `load` | `GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}` | Required |
 | Iframe | `create` | `POST /api/v4/accounts/{accountId}/payment-iframe` | Required |
 | Iframe | `list` | `GET /api/v4/accounts/{accountId}/payment-iframe` | Required |
 | Iframe | `load` | `GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}` | Required |
+| Iframe | `remove` | `DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}` | Required |
 | Iframe | `update` | `PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}` | Required |
-| Init | `create` | `POST /api/v4/accounts/{accountId}/payments/init` | Required |
-| ListApiKeyScopesEntry | `list` | `GET /api/v4/api-key-scopes` | Required |
-| PaymentIframe | `remove` | `DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}` | Required |
-| ThreeDSecureAuth | `create` | `POST /api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate` | Required |
+| IframeInstance | `create` | `POST /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init` | Required |
+| IframeInstance | `load` | `GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}` | Required |
+| N3D | `load` | `GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status` | Required |
+| Record | `remove` | `DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}` | Required |
+| Subscription | `load` | `GET /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}` | Required |
+| Subscription | `remove` | `DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}` | Required |
+| Subscription | `update` | `PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}` | Required |
+| ThreeDSecureBrowserAuthenticate | `create` | `POST /api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate` | Required |
 | ThreeDSecureBrowserInit | `create` | `POST /api/v4/accounts/{accountId}/3DS/init-card-details` | Required |
-| ThreeDSecureStatus | `load` | `GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status` | Required |
 | TransactionDetail | `load` | `GET /api/v4/accounts/{accountId}/payments/{transactionId}` | Required |
 | TransactionDetail | `update` | `PATCH /api/v4/accounts/{accountId}/payments/{transactionId}` | Required |
+| TransactionMeta | `create` | `POST /api/v4/accounts/{accountId}/payments/init` | Required |
 | Webhook | `create` | `POST /api/v4/accounts/{accountId}/webhooks` | Required |
 | Webhook | `list` | `GET /api/v4/accounts/{accountId}/webhooks` | Required |
 | Webhook | `load` | `GET /api/v4/accounts/{accountId}/webhooks/{webhookID}` | Required |
@@ -300,7 +293,8 @@ Use this map to locate a capability. Consult the entity reference before supplyi
 
 ## Connect to the API
 
-- API server: `https://api.payconex.net/`
+- Production: `https://api.payconex.net/`
+- Certification (testing): `https://api-cert.payconex.net`
 
 The default credential is sent in the `Authorization` header with the `Basic` prefix.
 
@@ -326,7 +320,7 @@ Choose the language already used by your application or service. The clients rep
 | C# | `csharp/` | Build from source |
 | Dart | `dart/` | Build from source |
 | Elixir | `elixir/` | Build from source |
-| Golang | `go/` | Build from source |
+| Go | `go/` | Build from source |
 | Haskell | `haskell/` | Build from source |
 | Java | `java/` | Build from source |
 | JavaScript | `js/` | Build from source |
@@ -363,8 +357,8 @@ Use the MCP server to expose supported API operations to an MCP client.
 
 Repository directory: `go-mcp/`. Not published. Build from the go-mcp directory.
 
-- `bluefin-payconex_list`: List records for an entity. Supported entities: `account_updater_schedule_with_result`, `api_key`, `apple_pay_merchant_detail`, `dynamic_descriptor`, `iframe`, `list_api_key_scopes_entry`, `webhook`.
-- `bluefin-payconex_load`: Load one record for an entity. Supported entities: `account_updater_subscription_with_result`, `account_updater_update`, `api_key`, `dynamic_descriptor`, `i_frame_instance`, `iframe`, `three_d_secure_status`, `transaction_detail`, `webhook`.
+- `bluefin-payconex_list`: List records for an entity. Supported entities: `account_updater_schedule_with_result`, `account_updater_update`, `api_key`, `api_key_scope`, `dynamic_descriptor`, `iframe`, `webhook`.
+- `bluefin-payconex_load`: Load one record for an entity. Supported entities: `api_key`, `apple_pay_merchant_detail`, `dynamic_descriptor`, `iframe`, `iframe_instance`, `n3_d`, `subscription`, `transaction_detail`, `webhook`.
 
 ## Operational features
 

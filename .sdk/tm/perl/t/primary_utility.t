@@ -34,7 +34,7 @@ use BluefinPayconexSDK;
 
 require(Cwd::abs_path("$FindBin::Bin/omni.pm"));
 
-my $TEST_JSON = Cwd::abs_path("$FindBin::Bin/../../.sdk/test/test.json");
+my $TEST_JSON = Cwd::abs_path("$FindBin::Bin/../SDKREL/.sdk/test/test.json");
 
 unless (defined $TEST_JSON && -e $TEST_JSON) {
   plan skip_all => 'test.json corpus not found';
@@ -382,6 +382,7 @@ runsection('makeError', sub {
 {
   my $calls = [];
   my $live_client = BluefinPayconexSDK->new({
+    'auth' => undef,
     # Concrete base: a live construction must satisfy any server variables
     # a templated base URL declares; a literal base sidesteps the
     # requirement.
@@ -410,6 +411,7 @@ runsection('makeError', sub {
 
 {
   my $blocked_client = BluefinPayconexSDK->new({
+    'auth' => undef,
     'base' => 'http://localhost:8080',
     'system' => {
       'fetch' => sub { return ({}, undef) },
@@ -428,6 +430,222 @@ runsection('makeError', sub {
   my (undef, $err) = $blocked_utility->{fetcher}->($ctx, 'http://example.com/test', $fetchdef);
   ok(defined $err, 'fetcher blocked: expected error for test mode fetch');
   like("$err", qr/blocked/, 'fetcher blocked: error contains "blocked"');
+}
+
+# A Django route answers its slashless form with a relative Location. The
+# transport follows each hop, and answers a "manual" fetch with the 3xx.
+SKIP: {
+  require IO::Socket::INET;
+  require POSIX;
+  my $server = IO::Socket::INET->new(LocalAddr => '127.0.0.1', LocalPort => 0, Listen => 5, ReuseAddr => 1);
+  pipe(my $seen_r, my $seen_w) or skip('no pipe', 6);
+  my $pid = fork();
+  skip('no fork', 6) unless defined $pid;
+  if (0 == $pid) {
+    close $seen_r;
+    $seen_w->autoflush(1);
+    my %moved = ('/redirect/r1' => [301, '/redirect/r1/'], '/redirect/r1/' => [308, 'done']);
+    for (1 .. 4) {
+      my $sock = $server->accept or last;
+      my (undef, $path) = split / /, (<$sock> // '');
+      while (defined(my $line = <$sock>)) { last if $line =~ /\A\r?\n\z/ }
+      print {$seen_w} "$path\n";
+      my $hop = $moved{$path // ''};
+      my $body = ($path // '') eq '/redirect/r1/done' ? '{"id":"r1"}' : '';
+      print {$sock} 'HTTP/1.1 ' . ($hop ? $hop->[0] : '' eq $body ? 404 : 200) . " X\r\n"
+        . ($hop ? "Location: $hop->[1]\r\n" : '') . "Content-Type: application/json\r\n"
+        . 'Content-Length: ' . length($body) . "\r\nConnection: close\r\n\r\n" . $body;
+      close $sock;
+    }
+    # Windows forks a thread, where _exit ends the whole test process.
+    $^O eq 'MSWin32' ? exit(0) : POSIX::_exit(0);
+  }
+  close $seen_w;
+  my $base = 'http://127.0.0.1:' . $server->sockport;
+  close $server;
+
+  my $live_client = BluefinPayconexSDK->new({ 'base' => $base, 'auth' => undef });
+  my $live_utility = $live_client->get_utility;
+  my $ctx = $live_utility->{make_context}->({
+    'opname' => 'load',
+    'client' => $live_client,
+    'utility' => $live_utility,
+  }, undef);
+
+  my ($res, $err) = $live_utility->{fetcher}->($ctx, "$base/redirect/r1", { 'method' => 'GET', 'headers' => {} });
+  ok(!defined $err, 'fetcher redirect: no error');
+  is($res && $res->{status}, 200, 'fetcher redirect: the last hop answers');
+  is_deeply($res && $res->{json}->(), { 'id' => 'r1' }, 'fetcher redirect: its body is read');
+
+  my ($manual, $merr) = $live_utility->{fetcher}->($ctx, "$base/redirect/r1",
+    { 'method' => 'GET', 'headers' => {}, 'redirect' => 'manual' });
+  ok(!defined $merr, 'fetcher redirect manual: no error');
+  is($manual && $manual->{status}, 301, 'fetcher redirect manual: answered by the 301');
+
+  my $seen = do { local $/; <$seen_r> };
+  waitpid($pid, 0);
+  is($seen, "/redirect/r1\n/redirect/r1/\n/redirect/r1/done\n/redirect/r1\n", 'fetcher redirect: each hop is sent');
+}
+
+my $REDIRECT_SECRET = 'REDIRECT-SECRET-q7w3e9r1';
+my @REDIRECT_CREDENTIALS = qw(authorization cookie x-api-key private-token x-acme-auth);
+
+# x-acme-auth is not a sensitive name: a credential by the value it holds.
+sub redirect_headers {
+  return {
+    'authorization' => "Bearer $REDIRECT_SECRET",
+    'cookie' => "sid=$REDIRECT_SECRET",
+    'x-api-key' => $REDIRECT_SECRET,
+    'private-token' => 'pt-12345',
+    'x-acme-auth' => "v1 $REDIRECT_SECRET",
+    'x-tenant' => 'acme',
+  };
+}
+
+# The API's origin redirects; the other origin, another port, records what
+# reaches it. One child serves both, recording each request, until it is told
+# to stop. The secret is registered as a caller's is: as the apikey. Answers
+# the response, the error and what arrived.
+sub redirect_fetch {
+  my ($options, $path, $fetchdef) = @_;
+  require IO::Socket::INET;
+  require IO::Select;
+  require POSIX;
+  my @listen = (LocalAddr => '127.0.0.1', LocalPort => 0, Listen => 5, ReuseAddr => 1);
+  my $api = IO::Socket::INET->new(@listen);
+  my $other = IO::Socket::INET->new(@listen);
+  my ($apiport, $otherbase) = ($api->sockport, 'http://127.0.0.1:' . $other->sockport);
+  pipe(my $seen_r, my $seen_w) or return;
+  my $pid = fork();
+  return unless defined $pid;
+  if (0 == $pid) {
+    close $seen_r;
+    $seen_w->autoflush(1);
+    my %routes = ('/out' => [302, "$otherbase/landed"], '/out307' => [307, "$otherbase/landed"],
+      '/in' => [302, '/landed']);
+    my $select = IO::Select->new($api, $other);
+    my @records;
+    SERVE: while (my @ready = $select->can_read(20)) {
+      for my $srv (@ready) {
+        my $sock = $srv->accept or next;
+        my ($method, $rpath) = split / /, (<$sock> // '');
+        last SERVE if '/stop' eq ($rpath // '');
+        my ($length, $sent, @headers) = (0, '');
+        while (defined(my $line = <$sock>)) {
+          my ($name, $value) = $line =~ /\A([^:]+):\s*(.*?)\r?\n\z/ or last;
+          push @headers, lc($name) . "=$value";
+          $length = $value if 'content-length' eq lc $name;
+        }
+        read($sock, $sent, $length) if $length;
+        push @records, join("\t", $srv == $api ? 'api' : 'other', $method, $rpath, $sent, @headers);
+        my $hop = $srv == $api ? $routes{$rpath} : undef;
+        my $body = $hop ? '' : '{"id":"r1"}';
+        print {$sock} 'HTTP/1.1 ' . ($hop ? $hop->[0] : 200) . " X\r\n"
+          . ($hop ? "Location: $hop->[1]\r\n" : '') . "Content-Type: application/json\r\n"
+          . 'Content-Length: ' . length($body) . "\r\nConnection: close\r\n\r\n" . $body;
+        close $sock;
+      }
+    }
+    # Written once told to stop: perl's Windows pipe holds 512 bytes, and a
+    # record written before the answer blocks the child until the parent
+    # reads, which it does only after the stop.
+    print {$seen_w} "$_\n" for @records;
+    close $seen_w;
+    # Windows forks a thread, where _exit ends the whole test process.
+    $^O eq 'MSWin32' ? exit(0) : POSIX::_exit(0);
+  }
+  close $_ for $seen_w, $api, $other;
+
+  my $base = "http://127.0.0.1:$apiport";
+  my $live_client = BluefinPayconexSDK->new({ 'base' => $base, 'apikey' => $REDIRECT_SECRET, 'auth' => undef,
+    %$options });
+  my $live_utility = $live_client->get_utility;
+  my $ctx = $live_utility->{make_context}->({ 'opname' => 'load' }, $live_client->get_root_ctx);
+  my ($res, $err) = $live_utility->{fetcher}->($ctx, "$base$path", $fetchdef);
+
+  my $stop = IO::Socket::INET->new(PeerAddr => '127.0.0.1', PeerPort => $apiport);
+  print {$stop} "GET /stop HTTP/1.0\r\n\r\n" if $stop;
+  my @arrived;
+  while (defined(my $line = <$seen_r>)) {
+    chomp $line;
+    my ($where, $method, $rpath, $sent, @headers) = split /\t/, $line, -1;
+    push @arrived, { 'where' => $where, 'method' => $method, 'path' => $rpath, 'body' => $sent,
+      'headers' => { map { split /=/, $_, 2 } @headers } };
+  }
+  waitpid($pid, 0);
+  return ($res, $err, \@arrived);
+}
+
+sub redirect_arrivals {
+  my ($arrived) = @_;
+  return [ map { "$_->{where} $_->{path}" } @$arrived ];
+}
+
+for my $case (['', {}], [', with clean switched off', { 'clean' => { 'active' => 0 } }]) {
+  SKIP: {
+    my ($label, $options) = @$case;
+    my ($res, $err, $arrived) = redirect_fetch($options, '/out',
+      { 'method' => 'GET', 'headers' => redirect_headers() });
+    skip('no fork', 15) unless $arrived;
+    ok(!defined $err, "fetcher redirect to another origin$label: no error");
+    is($res && $res->{status}, 200, "fetcher redirect to another origin$label: the last hop answers");
+    is_deeply(redirect_arrivals($arrived), ['api /out', 'other /landed'],
+      "fetcher redirect to another origin$label: each hop is sent");
+    for my $name (@REDIRECT_CREDENTIALS) {
+      ok(defined $arrived->[0]{headers}{$name}, "fetcher redirect$label: the API itself is sent $name");
+      ok(!defined $arrived->[1]{headers}{$name}, "fetcher redirect$label: another origin is not sent $name");
+    }
+    is($arrived->[1]{headers}{'x-tenant'}, 'acme', "fetcher redirect$label: another origin is sent x-tenant");
+    unlike(join("\n", %{ $arrived->[1]{headers} || {} }), qr/\Q$REDIRECT_SECRET\E/,
+      "fetcher redirect$label: another origin is sent no secret");
+  }
+}
+
+SKIP: {
+  my ($res, $err, $arrived) = redirect_fetch({}, '/in', { 'method' => 'GET', 'headers' => redirect_headers() });
+  skip('no fork', 9) unless $arrived;
+  ok(!defined $err, 'fetcher redirect on the same origin: no error');
+  is($res && $res->{status}, 200, 'fetcher redirect on the same origin: the last hop answers');
+  is_deeply(redirect_arrivals($arrived), ['api /in', 'api /landed'],
+    'fetcher redirect on the same origin: each hop is sent');
+  ok(defined $arrived->[1]{headers}{$_}, "fetcher redirect on the same origin: keeps $_")
+    for @REDIRECT_CREDENTIALS, 'x-tenant';
+}
+
+# A PUT follows nothing. A GET follows, and HTTP::Tiny sends the body it is given.
+for my $method ('PUT', 'GET') {
+  SKIP: {
+    my ($res, $err, $arrived) = redirect_fetch({}, '/out307',
+      { 'method' => $method, 'headers' => redirect_headers(), 'body' => "BODY-$REDIRECT_SECRET" });
+    skip('no fork', 4) unless $arrived;
+    my $label = "fetcher redirect, a $method with a body";
+    ok(!defined $err, "$label: no error");
+    is($res && $res->{status}, 307, "$label: answered by the 307");
+    is_deeply(redirect_arrivals($arrived), ['api /out307'], "$label: another origin is sent nothing");
+    is($arrived->[0]{body}, "BODY-$REDIRECT_SECRET", "$label: the API itself is sent it");
+  }
+}
+
+# Nothing listens on port 9: a request the guard let through fails there.
+{
+  my $live_client = BluefinPayconexSDK->new({ 'base' => 'http://127.0.0.1:9', 'auth' => undef });
+  my $live_utility = $live_client->get_utility;
+  my $ctx = $live_utility->{make_context}->({
+    'opname' => 'create',
+    'client' => $live_client,
+    'utility' => $live_utility,
+  }, undef);
+  my $url = 'http://127.0.0.1:9/planet/p1?apikey=GUARDKEY01';
+  local $ENV{VOXGIG_GETONLY_GUARD} = 'TRUE';
+
+  my (undef, $err) = $live_utility->{fetcher}->($ctx, $url, { 'method' => 'POST', 'headers' => {} });
+  is(ref $err && $err->{code}, 'fetch_getonly_block', 'fetcher getonly: a POST is refused');
+  like($err->{msg}, qr{\[GET-ONLY GUARD\] blocked POST /planet/p1}, 'fetcher getonly: names the path');
+  unlike($err->{msg}, qr/GUARDKEY01/, 'fetcher getonly: leaves out the query');
+
+  my (undef, $geterr) = $live_utility->{fetcher}->($ctx, $url, { 'method' => 'GET', 'headers' => {} });
+  ok(defined $geterr && !(ref $geterr && 'fetch_getonly_block' eq ($geterr->{code} // '')),
+    'fetcher getonly: a GET reaches the closed port');
 }
 
 
@@ -654,14 +872,20 @@ runsection('operator', sub {
 # === param ===
 
 runsection('param', sub {
-  my ($view, $paramdef) = @_;
+  my ($view, $name) = @_;
+  my $paramdef = defined $name && !ref $name ? { name => $name } : $name;
   return $utility->{param}->(BluefinPayconexOmni::livectx($view), $paramdef);
 });
 
 
 # === prepareAuth ===
 
-{
+SKIP: {
+  # Read from the config, never from a probe: a probe that finds no
+  # credential is the regression this section exists to catch.
+  skip("this SDK's config declares no auth, so it places no credential", 2)
+    unless exists BluefinPayconexConfig::make_config()->{options}{auth};
+
   my $auth_client = BluefinPayconexSDK->test(undef, _def_setup('prepareAuth'));
 
   # The corpus writes the credential as `headers.authorization`: a
@@ -693,6 +917,113 @@ runsection('param', sub {
 runsection('prepareBody', sub {
   my ($view) = @_;
   return $utility->{prepare_body}->(BluefinPayconexOmni::livectx($view));
+});
+
+
+# === body codecs ===
+
+# A codec section a project's corpus has not pulled yet is skipped, as is one
+# for a codec this SDK was generated without: its model has no such point.
+sub runcodec {
+  my ($name, $kind, $codec, $subject) = @_;
+  my $label = "$name.$kind";
+  SKIP: {
+    my $section = ref($spec) eq 'HASH' && ref($spec->{$name}) eq 'HASH'
+      ? $spec->{$name}{$kind} : undef;
+    skip("this project's test.json has no $label section", 1) unless ref($section) eq 'HASH';
+    skip("this SDK was generated without a $codec codec", 1)
+      if defined $codec && ref $utility->{codec}{$codec} ne 'CODE';
+    unless (ref($section->{set}) eq 'ARRAY' && @{ $section->{set} }) {
+      fail("test corpus section '$label' is EMPTY");
+      return;
+    }
+    my $ok = eval { $runset->($section, $subject); 1 };
+    if ($ok) { pass($label) }
+    else { fail($label); diag("$label: $@") }
+  }
+  return;
+}
+
+sub _latin1_bytes {
+  my ($text) = @_;
+  my $bytes = "$text";
+  utf8::downgrade($bytes);
+  return $bytes;
+}
+
+sub _latin1_text {
+  my ($bytes) = @_;
+  return $bytes unless defined $bytes && !ref $bytes;
+  my $text = "$bytes";
+  utf8::upgrade($text);
+  return $text;
+}
+
+# `source$` is a source built by binary->bytes, `bytes$` bytes; both latin1.
+# A `blob` flag builds the same source: perl has no blob type.
+sub sourced {
+  my ($val) = @_;
+  return [ map { sourced($_) } @$val ] if ref($val) eq 'ARRAY';
+  return $val unless ref($val) eq 'HASH' && !BluefinPayconexOmni::isview($val);
+  if (defined $val->{'source$'} && !ref $val->{'source$'}) {
+    return $client->binary->bytes(_latin1_bytes($val->{'source$'}),
+      { name => $val->{name}, type => $val->{type} });
+  }
+  return _latin1_bytes($val->{'bytes$'}) if defined $val->{'bytes$'} && !ref $val->{'bytes$'};
+  return { map { ($_ => sourced($val->{$_})) } keys %$val };
+}
+
+sub _raise {
+  my ($val) = @_;
+  die $val if Scalar::Util::blessed($val) && $val->isa('BluefinPayconexError');
+  return $val;
+}
+
+for my $kind (qw(form multipart raw)) {
+  runcodec('prepareBody', $kind, ('raw' eq $kind ? undef : $kind), sub {
+    my ($view) = @_;
+    my $ctx = BluefinPayconexOmni::livectx($view);
+    local $ctx->{utility}{multipart_boundary} = sub { 'BOUNDARY' };
+    $ctx->{reqdata} = sourced($ctx->{reqdata});
+    $ctx->{reqmatch} = sourced($ctx->{reqmatch});
+    $ctx->{spec} = { 'headers' => {} };
+    my $body = _latin1_text(_raise($ctx->{utility}{prepare_body}->($ctx)));
+    my $type = $ctx->{spec}{headers}{'content-type'};
+    return defined $type ? { 'type' => $type, 'body' => $body } : { 'body' => $body };
+  });
+}
+
+runcodec('resultBody', 'raw', 'raw', sub {
+  my ($view) = @_;
+  my $ctx = BluefinPayconexOmni::livectx($view);
+  $ctx->{response}{body} = sourced($ctx->{response}{body});
+  my $result = $ctx->{utility}{result_body}->($ctx);
+  _raise($result->{err});
+  my $transfer = $ctx->{ctrl}{transfer};
+  $transfer->{bytes} = _latin1_text($transfer->{bytes})
+    if ref $transfer eq 'HASH' && defined $transfer->{bytes};
+  return $result;
+});
+
+runcodec('makeFetchDef', 'encoded', undef, sub {
+  my ($view) = @_;
+  my $ctx = BluefinPayconexOmni::livectx($view);
+  $ctx->{spec}{body} = sourced($ctx->{spec}{body});
+  local $ctx->{utility}{make_url} = sub { ($ctx->{spec}{url}, undef) };
+  my $fetchdef = _unwrap($ctx->{utility}{make_fetch_def}->($ctx));
+  return { %$fetchdef, 'body' => _latin1_text($fetchdef->{body}) };
+});
+
+runcodec('clean', 'binary', undef, sub {
+  my ($cview, $val) = @_;
+  my $live = BluefinPayconexOmni::livectx($cview);
+  # The corpus writes a spec as its body and headers; the context's own spec
+  # object adds every other field with its default.
+  my $spec = $live->{spec};
+  local $live->{spec} = { 'body' => sourced($spec->{body}), 'headers' => $spec->{headers} }
+    if defined $spec;
+  return $utility->{clean}->($live,
+    (defined $val && !ref $val && 'spec$' eq $val) ? $live->{spec} : sourced($val));
 });
 
 
@@ -785,5 +1116,17 @@ runsection('transformResponse', sub {
   my ($view) = @_;
   return $utility->{transform_response}->(BluefinPayconexOmni::livectx($view));
 });
+
+# A 204 has no body: struct's no-value sentinel is truthy, so held as resdata
+# an update would take it for data and replace the entity's.
+{
+  my $ctx = make_test_ctx($client, $utility, undef);
+  $ctx->{result} = { 'ok' => 1, 'status' => 204, 'body' => undef };
+  $ctx->{spec} = { 'step' => '' };
+  $ctx->{point} = { 'transform' => { 'res' => '`body.data`' } };
+  my $out = $utility->{transform_response}->($ctx);
+  ok(!defined $out, 'transformResponse no value: nothing is returned');
+  ok(!defined $ctx->{result}{resdata}, 'transformResponse no value: resdata holds nothing');
+}
 
 done_testing();

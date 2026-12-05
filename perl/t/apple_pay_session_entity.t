@@ -32,6 +32,26 @@ SKIP: {
     'apple_pay_session: an invalid request fails with validate_failed');
 }
 
+{
+  my $client = BluefinPayconexSDK->test(undef, undef);
+  my $dflt = BluefinPayconexSDK->test(undef, { 'params' => { 'account_id' => 101 } });
+  for my $call ([$client->ApplePaySession({ 'account_id' => 101 }), {}], [$client->ApplePaySession(undef), { 'account_id' => 101 }],
+    [$dflt->ApplePaySession(undef), {}]) {
+    my ($ent, $data) = @$call;
+    is($ent->create($data, undef), $ent,
+      'apple_pay_session: create takes its route parameters from the entity, the data or the params option');
+  }
+}
+
+{
+  my $given = { 'account_id' => 101 };
+  my $url = (eval { BluefinPayconexSDK->test(undef, { 'params' => $given })
+    ->prepare({ 'path' => '/api/v4/accounts/{accountId}/applePay/session', 'method' => 'GET' }) } || {})->{url} // '';
+  my @missing = grep { index($url, "$_") < 0 } values %$given;
+  ok(!@missing, 'apple_pay_session: direct() takes its route parameters from the params option')
+    or diag("$url $@");
+}
+
 BASIC_FLOW: {
   my $setup = apple_pay_session_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
@@ -45,6 +65,13 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"apple_pay_session.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session"}');
+    note('Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)');
+    pass('apple_pay_session: basic flow skipped, the live run leaves no step to run');
+    last BASIC_FLOW;
+  }
+
   if ($setup->{live}) {
     my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01');
     if (@missing) {
@@ -55,6 +82,7 @@ BASIC_FLOW: {
   my $client = $setup->{client};
   my %V;
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # CREATE
   $V{apple_pay_session_ref01_ent} = $client->ApplePaySession(undef);
   $V{apple_pay_session_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
@@ -86,7 +114,7 @@ sub apple_pay_session_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['apple_pay_session01', 'apple_pay_session02', 'apple_pay_session03', 'account01'],
+    ['apple_pay_session01', 'apple_pay_session02', 'apple_pay_session03', 'account01', 'account02', 'account03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -105,6 +133,7 @@ sub apple_pay_session_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID'});
@@ -119,6 +148,7 @@ sub apple_pay_session_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

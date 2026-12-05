@@ -1,11 +1,13 @@
 
-import { cmp, each, Content, canonToType, canonKey, canonScalarKey, File, isAuthActive, entityIdField, opRequestShape, safeVarName, exampleVarName, matchArg, idLiteral } from '@voxgig/sdkgen'
+import { cmp, each, Content, canonToType, canonKey, canonScalarKey, File, entityIdField, opRequestShape, safeVarName, exampleVarName, clientOptions, featureDocs, fact, entityOps, entityClassName, entityCollection, requiredItems } from '@voxgig/sdkgen'
 import { ReadmeRefFeatures } from '@voxgig/sdkgen'
 
 import {
   KIT,
   getModelPath,
 } from '@voxgig/apidef'
+
+import { dartOpArg } from './utility_dart'
 
 import { dartPackageName } from './Package_dart'
 
@@ -24,11 +26,9 @@ function dartLit(type: any, placeholder: string = 'example'): string {
 }
 
 
-function listMatchArg(ent: any): string {
-  const idF = entityIdField(ent)
-  return matchArg('ts', ent, 'list', idF, idLiteral(ent, 'list', idF))
-}
 
+
+const LIST_ALL = ' The match is optional — call `list()` with no argument to list all records.'
 
 const OP_SIGNATURES: Record<string, { sig: string, returns: string, desc: string }> = {
   load: {
@@ -39,7 +39,7 @@ const OP_SIGNATURES: Record<string, { sig: string, returns: string, desc: string
   list: {
     sig: 'list([reqmatch, ctrl]) -> Future<List>',
     returns: 'one entity per record',
-    desc: 'List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.',
+    desc: 'List entities matching the given criteria.' + LIST_ALL + ' Returns a list of entities, one per record, and throws on error.',
   },
   create: {
     sig: 'create(reqdata, [ctrl]) -> Future<dynamic>',
@@ -69,8 +69,7 @@ const ReadmeRef = cmp(function ReadmeRef(props: any) {
   const { model } = props.ctx$
 
   const entity = getModelPath(model, `main.${KIT}.entity`)
-  const feature = getModelPath(model, `main.${KIT}.feature`)
-  const pkg = dartPackageName(model)
+  const pkg = dartPackageName(model, target.name)
 
   const publishedEntities = each(entity).filter((e: any) => e.active !== false)
 
@@ -87,6 +86,10 @@ Complete API reference for the ${model.Name} ${target.title} SDK.
 
 `)
 
+    const OPTION_KIND: Record<string, string> = { string: 'String', map: 'Map', list: 'List' }
+    const optionRows = clientOptions(model)
+      .map((o: any) => '| `options[\'' + o.name + '\']` | `' + OPTION_KIND[o.kind] + '` | ' + o.desc + ' |\n').join('')
+
     Content(`\`\`\`dart
 import 'package:${pkg}/${model.const.Name}SDK.dart';
 
@@ -100,13 +103,7 @@ Create a new SDK client instance.
 | Name | Type | Description |
 | --- | --- | --- |
 | \`options\` | \`Map\` | SDK configuration options. |
-${isAuthActive(model) ? '| `options[\'apikey\']` | `String` | API key for authentication. |\n' : ''}| \`options['base']\` | \`String\` | Base URL for API requests. |
-| \`options['prefix']\` | \`String\` | URL prefix appended after base. |
-| \`options['suffix']\` | \`String\` | URL suffix appended after path. |
-| \`options['headers']\` | \`Map\` | Custom headers for all requests. |
-| \`options['feature']\` | \`Map\` | Feature configuration. |
-| \`options['system']\` | \`Map\` | System overrides (e.g. custom fetch). |
-
+${optionRows}
 `)
 
 
@@ -136,7 +133,7 @@ final client = ${model.const.Name}SDK.test();
     publishedEntities.map((ent: any) => {
       Content(`#### \`${ent.Name}([entopts])\`
 
-Create a new \`${ent.Name}Entity\` instance. Pass no argument for no initial data.
+Create a new \`${entityClassName(ent, entityCollection(model))}\` instance. Pass no argument for no initial data.
 
 `)
     })
@@ -152,7 +149,7 @@ Return the SDK utility object.
 
 #### \`direct([fetchargs]) -> Future<Map>\`
 
-Make a direct HTTP request to any API endpoint. Returns a result \`Map\` with \`ok\`, \`status\`, \`headers\`, and \`data\` (or \`err\` on failure). This escape hatch never throws — branch on \`result['ok']\`.
+Make a direct HTTP request to any API endpoint. Returns a result \`Map\` with \`ok\`, \`status\`, \`headers\`, \`data\`, and \`text\` (or \`err\` on failure). This escape hatch never throws — branch on \`result['ok']\`.
 
 **Parameters:**
 
@@ -176,7 +173,7 @@ Prepare a fetch definition without sending. Returns the \`fetchdef\` (or an erro
 
     // Entity reference sections
     publishedEntities.map((ent: any) => {
-      const opnames = Object.keys(ent.op || {})
+      const opnames = entityOps(ent)
       const fields = Object.values(ent.fields || {})
       const idF = entityIdField(ent)
       const eVar = exampleVarName(ent.name, 'dart')
@@ -184,12 +181,12 @@ Prepare a fetch definition without sending. Returns the \`fetchdef\` (or an erro
       Content(`
 ---
 
-## ${ent.Name}Entity
+## ${entityClassName(ent, entityCollection(model))}
 
 `)
 
-      if (ent.short) {
-        Content(`${ent.short}
+      if (fact(ent, 'desc').inline) {
+        Content(`${fact(ent, 'desc').inline}
 
 `)
       }
@@ -210,8 +207,8 @@ final ${eVar} = client.${ent.Name}();
 `)
         each(fields, (field: any) => {
           const req = field.r ? 'Yes' : 'No'
-          const desc = field.sh || ''
-          Content(`| \`${field.n}\` | \`${canonToType(field.t, target.name)}\` | ${req} | ${desc} |
+          const desc = fact(model.main[KIT], 'field')[ent.name]?.[field.n]?.desc.cell ?? ''
+          Content(`| \`${field.n}\` | \`${canonToType(field.t, 'dart').replace(/\|/g, '\\|')}\` | ${req} | ${desc} |
 `)
         })
 
@@ -222,7 +219,7 @@ final ${eVar} = client.${ent.Name}();
         const hasFieldOps = fields.some((f: any) => f.op && Object.keys(f.op).length > 0)
         if (hasFieldOps) {
           const opcols = ['load', 'list', 'create', 'update', 'patch', 'remove']
-            .filter((op: string) => opnames.includes(op) && ent.op[op]?.active !== false)
+            .filter((op: string) => opnames.includes(op))
           Content(`### Field Usage by Operation
 
 | Field | ${opcols.join(' | ')} |
@@ -255,10 +252,15 @@ final ${eVar} = client.${ent.Name}();
         opnames.map((opname: string) => {
           const info = OP_SIGNATURES[opname]
           if (!info) return
+          const needs = requiredItems(ent, opname).map((it: any) => it.name)
+          const desc = info.desc.replace(' The data must include the entity `id`.',
+            null != idF && needs.includes(idF) ? ' The data must include the entity `' + idF + '`.' : '')
+            .replace(LIST_ALL, 0 === needs.length ? LIST_ALL :
+              ' The match must include ' + needs.map((n: string) => '`' + n + '`').join(', ') + '.')
 
           Content(`#### \`${info.sig}\`
 
-${info.desc}
+${desc}
 
 `)
 
@@ -280,7 +282,7 @@ final result = await client.${ent.Name}().${opname}(${arg});
           }
           else if ('list' === opname) {
             Content(`\`\`\`dart
-final results = await client.${ent.Name}().list(${listMatchArg(ent)});
+final results = await client.${ent.Name}().list(${dartOpArg(ent, 'list')});
 for (final ${eVar} in results) {
   print(${eVar}.data());
 }
@@ -295,7 +297,7 @@ for (final ${eVar} in results) {
 final result = await client.${ent.Name}().create({
 `)
             createItems.map((it: any) => {
-              Content(`  '${it.name}': ${dartLit(it.type, 'example_' + it.name)},  // ${canonToType(it.type, target.name)}
+              Content(`  '${it.name}': ${dartLit(it.type, 'example_' + it.name)},  // ${canonToType(it.type, 'dart')}
 `)
             })
             Content(`});
@@ -336,7 +338,7 @@ Get the entity match criteria, or set it when passed an argument.
 
 #### \`make() -> Entity\`
 
-Create a new \`${ent.Name}Entity\` instance with the same options.
+Create a new \`${entityClassName(ent, entityCollection(model))}\` instance with the same options.
 
 #### \`entopts() -> Map\`
 
@@ -347,7 +349,7 @@ Return the entity options.
 
 
     // Features section
-    const activeFeatures = each(feature).filter((f: any) => f.active)
+    const activeFeatures = featureDocs(model, target)
     if (activeFeatures.length > 0) {
       Content(`
 ---
@@ -359,7 +361,7 @@ Return the entity options.
 `)
 
       activeFeatures.map((f: any) => {
-        Content(`| \`${f.name}\` | ${f.version || '0.0.1'} | ${f.title || ''} |
+        Content(`| \`${f.name}\` | ${f.version} | ${f.titleCell} |
 `)
       })
 

@@ -7,6 +7,7 @@ class BluefinPayconexUtility
 {
     public mixed $clean = null;
     public mixed $clean_add = null;
+    public mixed $clean_secret = null;
     public mixed $clean_explain = null;
     public mixed $done = null;
     public mixed $make_error = null;
@@ -38,6 +39,9 @@ class BluefinPayconexUtility
     public mixed $result_headers = null;
     public mixed $transform_request = null;
     public mixed $transform_response = null;
+    // The body codecs this SDK was generated with; see codec/Index.php.
+    public mixed $codec = null;
+    public mixed $multipart_boundary = null;
     public array $custom = [];
 
     private static mixed $registrar = null;
@@ -60,6 +64,7 @@ class BluefinPayconexUtility
         $u = new BluefinPayconexUtility();
         $u->clean = $src->clean;
         $u->clean_add = $src->clean_add;
+        $u->clean_secret = $src->clean_secret;
         $u->clean_explain = $src->clean_explain;
         $u->done = $src->done;
         $u->make_error = $src->make_error;
@@ -89,6 +94,8 @@ class BluefinPayconexUtility
         $u->result_headers = $src->result_headers;
         $u->transform_request = $src->transform_request;
         $u->transform_response = $src->transform_response;
+        $u->codec = $src->codec;
+        $u->multipart_boundary = $src->multipart_boundary;
         $u->custom = $src->custom;
         return $u;
     }

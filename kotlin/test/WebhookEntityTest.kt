@@ -49,6 +49,57 @@ class WebhookEntityTest {
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
+    if (setup.live && "TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")) {
+      println("LIVE STEP {\"id\":\"webhook.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/webhooks\"}")
+      println("LIVE STEP {\"id\":\"webhook.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}")
+      println("LIVE STEP {\"id\":\"webhook.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}")
+      println("LIVE STEP {\"id\":\"webhook.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+    if (setup.live && (setup.syntheticOnly || setup.idmap?.get("account01") == null)) {
+      setup.idmap?.put("account01", "120615523104")
+    }
+    val client = setup.client
+    if (setup.live) {
+      val liveId: Any? = (if (setup.syntheticOnly) null else setup.idmap?.get("webhook01")) ?: "wbh_d193148ac2624de7b43a191682a8822f"
+      RunnerSupport.livePace()
+      RunnerSupport.liveExisting(setup.data!!, LIVE_STRICT, "webhook",
+        "id", liveId) {
+        client.webhook(null).list(linkedMapOf<String, Any?>("account_id" to setup.idmap?.get("account01")), null)
+      }
+    }
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    val webhookRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.webhook")))
+    val webhookRef01Data: MutableMap<String, Any?> = if (webhookRef01DataRaw.isEmpty())
+        linkedMapOf() else (Helpers.toMapAny(webhookRef01DataRaw[0][1]) ?: linkedMapOf())
+
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
+    // LIST
+    val webhookRef01Ent = client.webhook(null)
+    val webhookRef01Match = linkedMapOf<String, Any?>()
+    webhookRef01Match["account_id"] = setup.idmap!!["account01"]
+
+    val webhookRef01ListResult = webhookRef01Ent.list(webhookRef01Match, null)
+    assertTrue(webhookRef01ListResult is List<*>,
+        "expected list result to be an array, got " + webhookRef01ListResult)
+
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
+    // LOAD
+    val webhookRef01MatchDt0 = linkedMapOf<String, Any?>()
+    webhookRef01MatchDt0["id"] = webhookRef01Data["id"]
+    webhookRef01MatchDt0["account_id"] = setup.idmap?.get("account_id") ?: setup.idmap?.get("account01")
+    val webhookRef01DataDt0Loaded = webhookRef01Ent.load(webhookRef01MatchDt0, null)
+    val webhookRef01DataDt0LoadResult = Helpers.toMapAny(if (webhookRef01DataDt0Loaded is SdkEntity) webhookRef01DataDt0Loaded.data() else webhookRef01DataDt0Loaded) ?: linkedMapOf()
+    assertNotNull(webhookRef01DataDt0LoadResult, "expected load result to be a map")
+    assertTrue(RunnerSupport.liveSameId(webhookRef01DataDt0LoadResult["id"], webhookRef01Data["id"]), "expected load result id to match")
+
+      return
+    }
+
     if (setup.live) {
       for (liveKey in arrayOf<String>("account01")) {
         if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
@@ -58,6 +109,9 @@ class WebhookEntityTest {
     }
     val client = setup.client
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // CREATE
     val webhookRef01Ent = client.webhook(null)
     var webhookRef01Data: MutableMap<String, Any?> = (Helpers.toMapAny(Struct.getprop(
@@ -69,6 +123,9 @@ class WebhookEntityTest {
     assertNotNull(webhookRef01Data, "expected create result to be a map")
     assertNotNull(webhookRef01Data["id"], "expected created entity to have an id")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // LIST
     val webhookRef01Match = linkedMapOf<String, Any?>()
     webhookRef01Match["account_id"] = setup.idmap!!["account01"]
@@ -83,6 +140,9 @@ class WebhookEntityTest {
         Struct.jm("id", webhookRef01Data["id"]))
     assertFalse(Struct.isempty(foundItem), "expected to find created entity in list")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // UPDATE
     val webhookRef01DataUp0Up = linkedMapOf<String, Any?>()
     webhookRef01DataUp0Up["id"] = webhookRef01Data["id"]
@@ -95,11 +155,13 @@ class WebhookEntityTest {
     val webhookRef01ResdataUp0Result = webhookRef01Ent.update(webhookRef01DataUp0Up, null)
     val webhookRef01ResdataUp0 = Helpers.toMapAny(if (webhookRef01ResdataUp0Result is SdkEntity) webhookRef01ResdataUp0Result.data() else webhookRef01ResdataUp0Result) ?: linkedMapOf()
     assertNotNull(webhookRef01ResdataUp0, "expected update result to be a map")
-    assertEquals(webhookRef01DataUp0Up["id"], webhookRef01ResdataUp0["id"],
-        "expected update result id to match")
+    assertTrue(RunnerSupport.liveSameId(webhookRef01ResdataUp0["id"], webhookRef01DataUp0Up["id"]), "expected update result id to match")
     assertEquals(webhookRef01MarkdefUp0Value, webhookRef01ResdataUp0[webhookRef01MarkdefUp0Name],
         "expected " + webhookRef01MarkdefUp0Name + " to be updated")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // LOAD
     val webhookRef01MatchDt0 = linkedMapOf<String, Any?>()
     webhookRef01MatchDt0["id"] = webhookRef01Data["id"]
@@ -107,15 +169,20 @@ class WebhookEntityTest {
     val webhookRef01DataDt0Loaded = webhookRef01Ent.load(webhookRef01MatchDt0, null)
     val webhookRef01DataDt0LoadResult = Helpers.toMapAny(if (webhookRef01DataDt0Loaded is SdkEntity) webhookRef01DataDt0Loaded.data() else webhookRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(webhookRef01DataDt0LoadResult, "expected load result to be a map")
-    assertEquals(webhookRef01Data["id"], webhookRef01DataDt0LoadResult["id"],
-        "expected load result id to match")
+    assertTrue(RunnerSupport.liveSameId(webhookRef01DataDt0LoadResult["id"], webhookRef01Data["id"]), "expected load result id to match")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // REMOVE
     val webhookRef01MatchRm0 = linkedMapOf<String, Any?>()
     webhookRef01MatchRm0["id"] = webhookRef01Data["id"]
     webhookRef01MatchRm0["account_id"] = setup.idmap?.get("account_id") ?: setup.idmap?.get("account01")
     webhookRef01Ent.remove(webhookRef01MatchRm0, null)
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // LIST
     val webhookRef01MatchRt0 = linkedMapOf<String, Any?>()
     webhookRef01MatchRt0["account_id"] = setup.idmap!!["account01"]
@@ -149,6 +216,28 @@ class WebhookEntityTest {
     assertEquals("validate_failed", err.code)
   }
 
+  @Test
+  fun createRoute() {
+    val client = BluefinPayconexSDK.testSDK(null, null)
+    val onEntity = client.webhook(linkedMapOf<String, Any?>("account_id" to "route101"))
+    assertTrue(onEntity === onEntity.create(linkedMapOf<String, Any?>(), null))
+    val inData = client.webhook(null)
+    assertTrue(inData === inData.create(linkedMapOf<String, Any?>("account_id" to "route101"), null))
+    val byOption = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to linkedMapOf<String, Any?>("account_id" to "route101"))).webhook(null)
+    assertTrue(byOption === byOption.create(linkedMapOf<String, Any?>(), null))
+  }
+
+  @Test
+  fun directRoute() {
+    val given = linkedMapOf<String, Any?>("account_id" to "route101")
+    val fetchdef = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to given))
+      .prepare(linkedMapOf<String, Any?>("path" to "/api/v4/accounts/{accountId}/webhooks", "method" to "GET"))
+    val url = fetchdef["url"].toString()
+    for (v in given.values) {
+      assertTrue(url.contains(v.toString()), url)
+    }
+  }
+
   companion object {
     fun webhookBasicSetup(extra: MutableMap<String, Any?>?): RunnerSupport.EntityTestSetup {
       RunnerSupport.loadEnvLocal()
@@ -173,6 +262,8 @@ class WebhookEntityTest {
       idnames.add("webhook02")
       idnames.add("webhook03")
       idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +
@@ -187,7 +278,8 @@ class WebhookEntityTest {
       envm["BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"] = idmap
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
       envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"])
@@ -201,9 +293,13 @@ class WebhookEntityTest {
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
-        val liveOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
         liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
-        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
 

@@ -24,10 +24,18 @@ public class AccountUpdaterUpdateEntity extends EntityBase {
   }
 
 
+
   @Override
-  public Object load(Map<String, Object> reqmatch, Map<String, Object> ctrl) {
+  public Object load(Map<String, Object> req, Map<String, Object> ctrl) {
+    throw Helpers.unsupportedOp("load", this.name);
+  }
+
+
+
+  @Override
+  public Object list(Map<String, Object> reqmatch, Map<String, Object> ctrl) {
     Map<String, Object> ctxmap = new LinkedHashMap<>();
-    ctxmap.put("opname", "load");
+    ctxmap.put("opname", "list");
     ctxmap.put("ctrl", ctrl);
     ctxmap.put("match", this.match);
     ctxmap.put("data", this.data);
@@ -39,20 +47,10 @@ public class AccountUpdaterUpdateEntity extends EntityBase {
         if (ctx.result.resmatch != null) {
           this.match = ctx.result.resmatch;
         }
-        if (ctx.result.resdata != null) {
-          Map<String, Object> d = Helpers.toMapAny(Struct.clone(ctx.result.resdata));
-          this.data = d == null ? new LinkedHashMap<>() : d;
-        }
       }
     });
   }
 
-
-
-  @Override
-  public Object list(Map<String, Object> req, Map<String, Object> ctrl) {
-    throw Helpers.unsupportedOp("list", this.name);
-  }
 
 
   @Override

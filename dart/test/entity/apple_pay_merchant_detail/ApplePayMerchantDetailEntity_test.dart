@@ -19,12 +19,34 @@ void tests() {
 
 
 
+test('PreDone and PreUnexpected fire once on every exit', (t) async {
+      for (final refuse in [true, false]) {
+        final probe = HookProbe(refuse);
+        final testsdk = BluefinPayconexSDK.test(null, {
+          'extend': [probe]
+        });
+        dynamic failed;
+        try {
+          await testsdk.ApplePayMerchantDetail().load(<String, dynamic>{});
+        } catch (err) {
+          failed = err;
+        }
+        equal(1, probe.count('PreDone'), 'refuse: $refuse');
+        equal(null == failed ? 0 : 1, probe.count('PreUnexpected'),
+            'refuse: $refuse');
+        if (refuse) {
+          equal('probe_refused', (failed as dynamic).code);
+        }
+      }
+    });
+
+
 
 
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
-      for (final op in ['create', 'list']) {
+      for (final op in ['create', 'load']) {
         if (maybeSkipControl(t, 'entityOp', 'apple_pay_merchant_detail.' + op, live)) {
           return;
         }
@@ -54,16 +76,6 @@ void tests() {
       ok(null != apple_pay_merchant_detail_ref01_data);
 
 
-      // LIST
-      final apple_pay_merchant_detail_ref01_match = <String, dynamic>{};
-      apple_pay_merchant_detail_ref01_match['account_id'] = setup['idmap']['account01'];
-
-      final apple_pay_merchant_detail_ref01_list = (await apple_pay_merchant_detail_ref01_ent.list(apple_pay_merchant_detail_ref01_match)).map((e) => e.data()).toList();
-
-      ok(!isempty(select(
-          apple_pay_merchant_detail_ref01_list,
-          {'id': apple_pay_merchant_detail_ref01_data['id']})));
-
 
     });
   });
@@ -88,7 +100,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
   final transform = struct.transform;
 
   dynamic idmap = transform(
-      <dynamic>['apple_pay_merchant_detail01', 'apple_pay_merchant_detail02', 'apple_pay_merchant_detail03', 'account01'],
+      <dynamic>['apple_pay_merchant_detail01', 'apple_pay_merchant_detail02', 'apple_pay_merchant_detail03', 'account01', 'account02', 'account03'],
       <String, dynamic>{
         '`\$PACK`': <dynamic>[
           '',
@@ -113,6 +125,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   });
 
   idmap = env['BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID'];
@@ -126,6 +139,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
       liveClientOptions(),
       <String, dynamic>{
         'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
+        'secret': env['BLUEFIN_PAYCONEX_SECRET'],
       },
       // 'extra ?? {}', not a bare 'extra': merge returns null when the last
       // entry is null, and basicSetup is normally called with no argument at

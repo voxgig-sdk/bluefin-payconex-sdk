@@ -72,6 +72,9 @@ jobs:
       - if: hashFiles('go-cli/go.mod') != ''
         run: |
           cd go-cli
+          # go.mod requires the SDK at its release tag; the workspace the
+          # Makefile writes builds against this commit's ../go instead.
+          make go.work
           go mod tidy
           go vet ./...
           go build ./...
@@ -88,6 +91,9 @@ jobs:
       - if: hashFiles('go-mcp/go.mod') != ''
         run: |
           cd go-mcp
+          # go.mod requires the SDK at its release tag; the workspace the
+          # Makefile writes builds against this commit's ../go instead.
+          make go.work
           go mod tidy
           go vet ./...
           go build ./...
@@ -240,7 +246,8 @@ jobs:
         run: make -C scala test
 
   swift:
-    runs-on: ubuntu-latest
+    # setup-swift v2 refuses Ubuntu 26.04, which ubuntu-latest now names.
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

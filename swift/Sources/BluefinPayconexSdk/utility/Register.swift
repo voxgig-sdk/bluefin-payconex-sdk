@@ -6,6 +6,7 @@ import Foundation
 func registerAll(_ u: Utility) {
   u.clean = cleanUtil
   u.cleanAdd = cleanAddUtil
+  u.cleanSecret = cleanSecretUtil
   u.done = doneUtil
   u.makeError = makeErrorUtil
   u.featureAdd = featureAddUtil
@@ -36,6 +37,8 @@ func registerAll(_ u: Utility) {
   u.resultHeaders = resultHeadersUtil
   u.transformRequest = transformRequestUtil
   u.transformResponse = transformResponseUtil
+  u.codec = codecIndex()
+  u.multipartBoundary = u.codec["multipartBoundary"] as? (Context) -> String
 }
 
 func makeContextUtil(_ ctxmap: [String: Any?]?, _ basectx: Context?) -> Context {

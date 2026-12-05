@@ -12,6 +12,10 @@ import {
   cmp,
   snakify,
   pointParts,
+  pointSlash,
+  pointPlaceholders,
+  pointIsGraphql,
+  graphqlDirectSkip,
 } from '@voxgig/sdkgen'
 
 
@@ -76,14 +80,9 @@ const TestDirect = cmp(function TestDirect(props: any) {
   const listOp = (entity.op as any)?.list
 
   const loadPoint = loadOp?.points?.[0]
-  const loadPath = loadPoint ? normalizePathParams(pointParts(loadPoint), loadPoint?.g?.params || [], loadPoint?.r?.param) : ''
+  const loadPath = loadPoint ? normalizePathParams(pointParts(loadPoint), loadPoint?.g?.params || [], loadPoint?.r?.param) + pointSlash(loadPoint) : ''
   const allLoadParams = loadPoint?.g?.params || []
-  const _pathPlaceholders = new Set<string>()
-  for (const part of pointParts(loadPoint)) {
-    if (typeof part === 'string' && part.startsWith('{') && part.endsWith('}')) {
-      _pathPlaceholders.add(part.slice(1, -1))
-    }
-  }
+  const _pathPlaceholders = new Set<string>(pointPlaceholders(loadPoint))
   const _renameMap = (loadPoint?.r?.param || {}) as Record<string, string>
   const _renamedPlaceholders = new Set<string>()
   for (const ph of _pathPlaceholders) {
@@ -96,8 +95,11 @@ const TestDirect = cmp(function TestDirect(props: any) {
     _renamedPlaceholders.has(p.n) || _renamedPlaceholders.has(p.or))
 
   const listPoint = listOp?.points?.[0]
-  const listPath = listPoint ? normalizePathParams(pointParts(listPoint), listPoint?.g?.params || [], listPoint?.r?.param) : ''
+  const listPath = listPoint ? normalizePathParams(pointParts(listPoint), listPoint?.g?.params || [], listPoint?.r?.param) + pointSlash(listPoint) : ''
   const listParams = listPoint?.g?.params || []
+
+  const listRest = hasList && null != listPoint && !pointIsGraphql(listPoint)
+  const loadRest = hasLoad && null != loadPoint && !pointIsGraphql(loadPoint)
 
   File({ name: entity.name + '_direct_test.c' }, () => {
 
@@ -108,11 +110,14 @@ const TestDirect = cmp(function TestDirect(props: any) {
 
 #include <stdlib.h>
 #include <string.h>
+`)
 
+    if (listRest || loadRest) {
+      Content(`
 static int CALLS = 0;
 static char LAST_URL[1024];
 
-// Mock transport: records the call, returns 200 + the ud response as json.
+// Mock transport: records the call, returns 200 + the ud response as json and text.
 static voxgig_value* ${evar}_mock(void* ud, voxgig_value* args) {
   CALLS++;
   voxgig_value* url = voxgig_getelem(args, v_int(0), NULL);
@@ -120,25 +125,38 @@ static voxgig_value* ${evar}_mock(void* ud, voxgig_value* args) {
     snprintf(LAST_URL, sizeof(LAST_URL), "%s", voxgig_as_string(url));
   }
   voxgig_value* data = (voxgig_value*)ud;
-  return cmap(4,
+  char* body = voxgig_jsonify(data, NULL);
+  voxgig_value* out = cmap(5,
     "status", v_num(200),
     "statusText", v_str("OK"),
     "headers", v_map(),
-    "json", json_thunk(data));
+    "json", json_thunk(data),
+    "body", v_str(body));
+  free(body);
+  return out;
 }
 
 static ${Name}SDK* ${evar}_direct_setup(voxgig_value* mockres) {
-  voxgig_value* opts = cmap(2,
+  voxgig_value* opts = cmap(3,
+    "auth", v_null(),
     "base", v_str("http://localhost:8080"),
     "system", cmap(1, "fetch", vfn(${evar}_mock, mockres)));
-  return ${ident}_sdk_new(opts);
+  return ${ident}_sdk_new(opts, NULL);
 }
+`)
+    }
 
+    Content(`
 int main(void) {
 `)
 
     // ---- list test ----
-    if (hasList && listPoint) {
+    if (hasList && pointIsGraphql(listPoint)) {
+      Content(`
+  printf("skip: %s\\n", "${graphqlDirectSkip('list', entity.name)}");
+`)
+    }
+    else if (listRest) {
       Content(`
   // LIST
   {
@@ -166,6 +184,9 @@ int main(void) {
     voxgig_value* data = getp(result, "data");
     CHECK(voxgig_is_list(data), "list: data is array");
     CHECK_INT_EQ(voxgig_size(data), 2, "list: 2 items");
+    char* body = voxgig_jsonify(mockres, NULL);
+    CHECK_STR_EQ(get_str(result, "text"), body, "list: text is the body sent");
+    free(body);
     CHECK_INT_EQ(CALLS, 1, "list: one call");
 `)
       for (let i = 0; i < listParams.length; i++) {
@@ -177,7 +198,12 @@ int main(void) {
     }
 
     // ---- load test ----
-    if (hasLoad && loadPoint) {
+    if (hasLoad && pointIsGraphql(loadPoint)) {
+      Content(`
+  printf("skip: %s\\n", "${graphqlDirectSkip('load', entity.name)}");
+`)
+    }
+    else if (loadRest) {
       Content(`
   // LOAD
   {
@@ -205,6 +231,9 @@ int main(void) {
     if (voxgig_is_map(data)) {
       CHECK_STR_EQ(get_str(data, "id"), "direct01", "load: data.id");
     }
+    char* body = voxgig_jsonify(mockres, NULL);
+    CHECK_STR_EQ(get_str(result, "text"), body, "load: text is the body sent");
+    free(body);
     CHECK_INT_EQ(CALLS, 1, "load: one call");
 `)
       for (let i = 0; i < loadParams.length; i++) {

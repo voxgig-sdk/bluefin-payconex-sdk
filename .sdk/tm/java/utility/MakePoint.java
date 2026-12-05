@@ -74,7 +74,16 @@ final class MakePoint {
     return best;
   }
 
+  // Once the point is known, a body of bytes it answers is refused and the
+  // sources its binary fields carry are lifted out of the data.
   static Map<String, Object> makePoint(Context ctx) {
+    Map<String, Object> point = selectPoint(ctx);
+    Binary.bytesRefused(ctx);
+    Binary.liftSources(ctx);
+    return point;
+  }
+
+  private static Map<String, Object> selectPoint(Context ctx) {
     Object outPoint = ctx.out.get("point");
     if (outPoint != null) {
       // A PrePoint feature hook (e.g. rbac) may short-circuit the
@@ -94,9 +103,10 @@ final class MakePoint {
 
     Object allowOpRaw = Struct.getpath(options, List.of("allow", "op"));
     String allowOp = allowOpRaw instanceof String ? (String) allowOpRaw : "";
-    if (!Helpers.allowed(allowOpRaw, op.name)) {
+    if (OpKey.opKeys(ctx).stream().noneMatch((key) -> Helpers.allowed(allowOpRaw, key))) {
+      String action = OpKey.opAction(ctx);
       throw ctx.makeError("point_op_allow",
-          "Operation \"" + op.name
+          "Operation \"" + op.name + (action == null ? "" : ":" + action)
               + "\" not allowed by SDK option allow.op value: \"" + allowOp + "\"");
     }
 
@@ -105,22 +115,27 @@ final class MakePoint {
           "Operation \"" + op.name + "\" has no endpoint definitions.");
     }
 
-    if (op.points.size() == 1) {
+    Map<String, Object> reqselector;
+    Map<String, Object> selector;
+
+    if ("data".equals(op.input)) {
+      reqselector = ctx.reqdata;
+      selector = ctx.data;
+    }
+    else {
+      reqselector = ctx.reqmatch;
+      selector = ctx.match;
+    }
+
+    // A lone point still needs the call's action to agree with its own; the
+    // selection below refuses a mismatch either way.
+    if (op.points.size() == 1 && java.util.Objects.equals(
+        Struct.getprop(reqselector, "$action", null),
+        Struct.getprop(Helpers.toMapAny(Struct.getprop(op.points.get(0), "select")),
+            "$action", null))) {
       ctx.point = op.points.get(0);
     }
     else {
-      Map<String, Object> reqselector;
-      Map<String, Object> selector;
-
-      if ("data".equals(op.input)) {
-        reqselector = ctx.reqdata;
-        selector = ctx.data;
-      }
-      else {
-        reqselector = ctx.reqmatch;
-        selector = ctx.match;
-      }
-
       Map<String, Object> point = null;
       boolean matched = false;
       for (int i = 0; i < op.points.size(); i++) {
@@ -170,6 +185,30 @@ final class MakePoint {
         // through whenever the fallback lands on the action point itself.
         Object unmatchedAction =
             reqselector != null ? Struct.getprop(reqselector, "$action", null) : null;
+        List<Map<String, Object>> acting = new ArrayList<>();
+        for (Map<String, Object> cand : op.points) {
+          if (unmatchedAction != null && java.util.Objects.equals(unmatchedAction, Struct.getprop(
+              Helpers.toMapAny(Struct.getprop(cand, "select")), "$action", null))) {
+            acting.add(cand);
+          }
+        }
+        if (!acting.isEmpty()) {
+          List<String> missing = new ArrayList<>();
+          for (Map<String, Object> cand : acting) {
+            Object exist = Struct.getprop(Helpers.toMapAny(Struct.getprop(cand, "select")), "exist");
+            for (Object ek : exist instanceof List ? (List<Object>) exist : List.of()) {
+              String key = String.valueOf(ek);
+              if (Struct.getprop(reqselector, key, null) == null
+                  && Struct.getprop(selector, key, null) == null && !missing.contains(key)) {
+                missing.add(key);
+              }
+            }
+          }
+          throw ctx.makeError("point_no_match", "Operation \"" + op.name + "\" action \""
+              + Struct.stringify(unmatchedAction)
+              + "\" has no endpoint whose required fields are all given (missing: "
+              + String.join(", ", missing) + ").");
+        }
         if (unmatchedAction != null) {
           throw ctx.makeError("point_action_invalid",
               "Operation \"" + op.name

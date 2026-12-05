@@ -7,7 +7,12 @@ import {
   targetFeatures,
   inactiveFeatureExcludes,
   pluginExcludes,
-  TEST_CONTROL_EXCLUDE
+  codecExcludes,
+  TEST_CONTROL_EXCLUDE,
+  TargetLicense,
+  TargetVersion,
+  LICENSE_EXCLUDE,
+  VERSION_EXCLUDE,
 } from '@voxgig/sdkgen'
 
 
@@ -30,6 +35,7 @@ import { MainEntity } from './MainEntity_scala'
 import { EntityBase } from './EntityBase_scala'
 import { EntityTypes } from './EntityTypes_scala'
 import { PrepareAuth } from './PrepareAuth_scala'
+import { CodecIndex } from './CodecIndex_scala'
 import { scalaPackage } from './utility_scala'
 
 
@@ -58,6 +64,8 @@ const Main = cmp(async function Main(props: any) {
   Package({ target })
 
   Gitignore({})
+  TargetLicense({ target })
+  TargetVersion({ target })
 
   // Copy tm/scala files with replacements. SCALAPACKAGE is the package-root
   // token used throughout the templates (package/import statements);
@@ -65,11 +73,13 @@ const Main = cmp(async function Main(props: any) {
   Copy({
     from: 'tm/' + target.name,
     exclude: [
+      LICENSE_EXCLUDE, VERSION_EXCLUDE,
       /src\//,
       TEST_CONTROL_EXCLUDE,
       ...inactiveFeatureExcludes(props.ctx$, target),
       ...pluginExcludes(model),
       ...pluginDirExcludes,
+      ...codecExcludes(model),
     ],
     replace: {
       ...props.ctx$.stdrep,
@@ -82,6 +92,8 @@ const Main = cmp(async function Main(props: any) {
   EntityBase({ target })
 
   PrepareAuth({ target })
+
+  CodecIndex({ target })
 
   Folder({ name: 'core' }, () => {
 

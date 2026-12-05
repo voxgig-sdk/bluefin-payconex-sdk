@@ -7,6 +7,10 @@ require_once __DIR__ . '/../core/Helpers.php';
 
 class BluefinPayconexTransformResponse
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return mixed
+     */
     public static function call(BluefinPayconexContext $ctx): mixed
     {
         $spec = $ctx->spec;
@@ -36,6 +40,11 @@ class BluefinPayconexTransformResponse
             'resdata' => $result->resdata,
             'resmatch' => $result->resmatch,
         ], $resform);
+        // A reference that resolves to nothing gives struct's no-value
+        // sentinel, which is truthy: an update would take it for data.
+        if (\Voxgig\Struct\Struct::undef() === $resdata) {
+            $resdata = null;
+        }
         $result->resdata = $resdata;
         return $resdata;
     }

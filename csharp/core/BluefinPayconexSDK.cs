@@ -21,6 +21,8 @@ public class BluefinPayconexSDK
     private Dictionary<string, object?> _options;
     private readonly Utility _utility;
     public List<BaseFeature> Features = new();
+    // Signs a redirect hop the transport follows; set by a signing feature.
+    public Func<Context, string, Dictionary<string, object?>, Dictionary<string, object?>>? Signer;
     private readonly Context _rootctx;
 
     public BluefinPayconexSDK(Dictionary<string, object?>? options = null)
@@ -52,8 +54,8 @@ public class BluefinPayconexSDK
 
         // Add features in the resolved order (MakeOptions puts an explicit
         // list order first, else defaults to test-first). Ordering matters:
-        // the `test` feature installs the base mock transport and the transport
-        // features (retry/cache/netsim/proxy/ratelimit) wrap whatever is
+        // the `test` feature installs the base mock transport and the features
+        // whose model declares `transport: 'wrap'` wrap whatever is
         // current, so `test` must be added before them to sit at the base of
         // the chain.
         var featureOpts = global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(_options, "feature"))
@@ -61,32 +63,58 @@ public class BluefinPayconexSDK
         var featureOrder = global::Voxgig.Struct.StructUtils.GetPath(_options,
             global::Voxgig.Struct.StructUtils.Jt("__derived__", "featureorder")) as List<object?>
             ?? new List<object?>();
+        bool Active(string fname)
+        {
+            var fopts = global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(featureOpts, fname));
+            return fopts != null && fopts.TryGetValue("active", out var active) && active is bool ab && ab;
+        }
+        var extend = (global::Voxgig.Struct.StructUtils.GetProp(_options, "extend") as List<object?>)
+            ?.OfType<BaseFeature>().ToList() ?? new List<BaseFeature>();
+        var placed = new List<BaseFeature>();
         foreach (var fnameObj in featureOrder)
         {
             var fname = fnameObj as string ?? "";
-            var fopts = global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(featureOpts, fname));
-            if (fopts != null &&
-                fopts.TryGetValue("active", out var active) &&
-                active is bool ab && ab)
+            if (!Active(fname))
             {
-                _utility.FeatureAdd(_rootctx, global::BluefinPayconexSdk.SdkConfig.MakeFeature(fname));
+                continue;
             }
+            var gen = global::BluefinPayconexSdk.SdkConfig.MakeFeature(fname);
+            // An active name with no generated class is legal when an
+            // extend-supplied instance carries that name (station's adopt
+            // path): the instance takes the slot the order gives its name.
+            var carried = gen.GetName() == fname ? null : extend.FirstOrDefault(f => f.GetName() == fname);
+            if (carried != null)
+            {
+                placed.Add(carried);
+                _utility.FeatureAdd(_rootctx, carried);
+                continue;
+            }
+            _utility.FeatureAdd(_rootctx, gen);
         }
 
-        // Add extension features.
-        if (global::Voxgig.Struct.StructUtils.GetProp(_options, "extend") is List<object?> extList)
+        // An extend feature is active by its option, else by its own flag.
+        bool ExtActive(BaseFeature feat)
         {
-            foreach (var f in extList)
+            var fopts = global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(featureOpts, feat.GetName()));
+            return fopts != null && fopts.TryGetValue("active", out var fa) && fa is bool fab ? fab : feat.GetActive();
+        }
+        foreach (var feat in extend)
+        {
+            if (!placed.Any(p => ReferenceEquals(p, feat)) && ExtActive(feat))
             {
-                if (f is BaseFeature feat)
-                {
-                    _utility.FeatureAdd(_rootctx, feat);
-                }
+                _utility.FeatureAdd(_rootctx, feat);
             }
         }
 
-        // Initialize features.
-        foreach (var f in Features.ToList())
+        // A signer wraps the base transport wherever it sits in the order: it
+        // inits after the last base feature and before every wrapping one.
+        var cfgfeature = global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(config, "feature"));
+        object? Role(BaseFeature feat) => global::Voxgig.Struct.StructUtils.GetProp(
+            global::Voxgig.Struct.StructUtils.GetProp(cfgfeature, feat.GetName()), "transport");
+        var rest = Features.Where(f => !"sign".Equals(Role(f))).ToList();
+        var at = rest.FindLastIndex(f => "base".Equals(Role(f))) + 1;
+        var signers = Features.Where(f => "sign".Equals(Role(f))).ToList();
+        foreach (var f in rest.Take(at).Concat(signers).Concat(rest.Skip(at)).ToList())
         {
             _utility.FeatureInit(_rootctx, f);
         }
@@ -143,8 +171,8 @@ public class BluefinPayconexSDK
                 (allowMethod as string ?? "") + "\"");
         }
 
-        var pathParams = global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(fetchargs, "params"))
-            ?? new Dictionary<string, object?>();
+        var pathParams = global::BluefinPayconexSdk.Util.SdkUtility.DirectParams(ctx, path,
+            global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(fetchargs, "params")));
         var query = global::BluefinPayconexSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(fetchargs, "query"))
             ?? new Dictionary<string, object?>();
 
@@ -175,6 +203,23 @@ public class BluefinPayconexSDK
             {
                 ctx.Spec.Headers[kv.Key] = kv.Value;
             }
+        }
+
+        // A raw request has no point to declare its response type, so it asks
+        // for the JSON it reads: an API that negotiates on Accept otherwise
+        // answers in its own default format. A caller's own accept wins.
+        var hasAccept = false;
+        foreach (var key in ctx.Spec.Headers.Keys)
+        {
+            if (string.Equals(key, "accept", StringComparison.OrdinalIgnoreCase))
+            {
+                hasAccept = true;
+                break;
+            }
+        }
+        if (!hasAccept)
+        {
+            ctx.Spec.Headers["accept"] = "application/json";
         }
 
         utility.PrepareAuth(ctx);
@@ -312,6 +357,13 @@ public class BluefinPayconexSDK
                 ["headers"] = headers,
                 ["data"] = jsonData,
             };
+            // Bytes are not text: decoding them would invent characters.
+            var text = noBody ? "" : global::Voxgig.Struct.StructUtils.GetProp(fm, "body");
+            if (text is string && !global::BluefinPayconexSdk.Response.IsBinary(null,
+                global::BluefinPayconexSdk.Response.HeaderValue(headers, "content-type")))
+            {
+                direct["text"] = text;
+            }
             if (bodyErr != null)
             {
                 direct["err"] = CleanErr(ctx, bodyErr);
@@ -342,8 +394,8 @@ public class BluefinPayconexSDK
     // HTTP 200 as a top-level `errors` array, so status alone would report a
     // failed query as ok.
     //
-    // NOTE: like Direct, this bypasses the feature pipeline — no retry,
-    // ratelimit or paging features apply.
+    // NOTE: like Direct, this bypasses the feature pipeline: no feature
+    // hook runs on this path.
     public Dictionary<string, object?> Graphql(string query,
         Dictionary<string, object?>? variables = null,
         Dictionary<string, object?>? ctrl = null)
@@ -393,20 +445,12 @@ public class BluefinPayconexSDK
     }
 
 
-    // AccountUpdater returns a AccountUpdater entity bound to this client.
-    // Idiomatic usage: client.AccountUpdater().List(null) or
-    // client.AccountUpdater().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase AccountUpdater(Dictionary<string, object?>? entopts = null)
+    // Account returns a Account entity bound to this client.
+    // Idiomatic usage: client.Account().List(null) or
+    // client.Account().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase Account(Dictionary<string, object?>? entopts = null)
     {
-        return new global::BluefinPayconexSdk.Entity.AccountUpdaterEntity(this, entopts);
-    }
-
-    // AccountUpdaterSchedule returns a AccountUpdaterSchedule entity bound to this client.
-    // Idiomatic usage: client.AccountUpdaterSchedule().List(null) or
-    // client.AccountUpdaterSchedule().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase AccountUpdaterSchedule(Dictionary<string, object?>? entopts = null)
-    {
-        return new global::BluefinPayconexSdk.Entity.AccountUpdaterScheduleEntity(this, entopts);
+        return new global::BluefinPayconexSdk.Entity.AccountEntity(this, entopts);
     }
 
     // AccountUpdaterScheduleWithResult returns a AccountUpdaterScheduleWithResult entity bound to this client.
@@ -441,6 +485,14 @@ public class BluefinPayconexSDK
         return new global::BluefinPayconexSdk.Entity.ApiKeyEntity(this, entopts);
     }
 
+    // ApiKeyScope returns a ApiKeyScope entity bound to this client.
+    // Idiomatic usage: client.ApiKeyScope().List(null) or
+    // client.ApiKeyScope().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase ApiKeyScope(Dictionary<string, object?>? entopts = null)
+    {
+        return new global::BluefinPayconexSdk.Entity.ApiKeyScopeEntity(this, entopts);
+    }
+
     // ApplePayMerchantDetail returns a ApplePayMerchantDetail entity bound to this client.
     // Idiomatic usage: client.ApplePayMerchantDetail().List(null) or
     // client.ApplePayMerchantDetail().Load(new() { ["id"] = ... }).
@@ -465,22 +517,6 @@ public class BluefinPayconexSDK
         return new global::BluefinPayconexSdk.Entity.DynamicDescriptorEntity(this, entopts);
     }
 
-    // IFrameCreateInstance returns a IFrameCreateInstance entity bound to this client.
-    // Idiomatic usage: client.IFrameCreateInstance().List(null) or
-    // client.IFrameCreateInstance().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase IFrameCreateInstance(Dictionary<string, object?>? entopts = null)
-    {
-        return new global::BluefinPayconexSdk.Entity.IFrameCreateInstanceEntity(this, entopts);
-    }
-
-    // IFrameInstance returns a IFrameInstance entity bound to this client.
-    // Idiomatic usage: client.IFrameInstance().List(null) or
-    // client.IFrameInstance().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase IFrameInstance(Dictionary<string, object?>? entopts = null)
-    {
-        return new global::BluefinPayconexSdk.Entity.IFrameInstanceEntity(this, entopts);
-    }
-
     // Iframe returns a Iframe entity bound to this client.
     // Idiomatic usage: client.Iframe().List(null) or
     // client.Iframe().Load(new() { ["id"] = ... }).
@@ -489,36 +525,44 @@ public class BluefinPayconexSDK
         return new global::BluefinPayconexSdk.Entity.IframeEntity(this, entopts);
     }
 
-    // Init returns a Init entity bound to this client.
-    // Idiomatic usage: client.Init().List(null) or
-    // client.Init().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase Init(Dictionary<string, object?>? entopts = null)
+    // IframeInstance returns a IframeInstance entity bound to this client.
+    // Idiomatic usage: client.IframeInstance().List(null) or
+    // client.IframeInstance().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase IframeInstance(Dictionary<string, object?>? entopts = null)
     {
-        return new global::BluefinPayconexSdk.Entity.InitEntity(this, entopts);
+        return new global::BluefinPayconexSdk.Entity.IframeInstanceEntity(this, entopts);
     }
 
-    // ListApiKeyScopesEntry returns a ListApiKeyScopesEntry entity bound to this client.
-    // Idiomatic usage: client.ListApiKeyScopesEntry().List(null) or
-    // client.ListApiKeyScopesEntry().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase ListApiKeyScopesEntry(Dictionary<string, object?>? entopts = null)
+    // N3D returns a N3D entity bound to this client.
+    // Idiomatic usage: client.N3D().List(null) or
+    // client.N3D().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase N3D(Dictionary<string, object?>? entopts = null)
     {
-        return new global::BluefinPayconexSdk.Entity.ListApiKeyScopesEntryEntity(this, entopts);
+        return new global::BluefinPayconexSdk.Entity.N3DEntity(this, entopts);
     }
 
-    // PaymentIframe returns a PaymentIframe entity bound to this client.
-    // Idiomatic usage: client.PaymentIframe().List(null) or
-    // client.PaymentIframe().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase PaymentIframe(Dictionary<string, object?>? entopts = null)
+    // Record returns a Record entity bound to this client.
+    // Idiomatic usage: client.Record().List(null) or
+    // client.Record().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase Record(Dictionary<string, object?>? entopts = null)
     {
-        return new global::BluefinPayconexSdk.Entity.PaymentIframeEntity(this, entopts);
+        return new global::BluefinPayconexSdk.Entity.RecordEntity(this, entopts);
     }
 
-    // ThreeDSecureAuth returns a ThreeDSecureAuth entity bound to this client.
-    // Idiomatic usage: client.ThreeDSecureAuth().List(null) or
-    // client.ThreeDSecureAuth().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase ThreeDSecureAuth(Dictionary<string, object?>? entopts = null)
+    // Subscription returns a Subscription entity bound to this client.
+    // Idiomatic usage: client.Subscription().List(null) or
+    // client.Subscription().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase Subscription(Dictionary<string, object?>? entopts = null)
     {
-        return new global::BluefinPayconexSdk.Entity.ThreeDSecureAuthEntity(this, entopts);
+        return new global::BluefinPayconexSdk.Entity.SubscriptionEntity(this, entopts);
+    }
+
+    // ThreeDSecureBrowserAuthenticate returns a ThreeDSecureBrowserAuthenticate entity bound to this client.
+    // Idiomatic usage: client.ThreeDSecureBrowserAuthenticate().List(null) or
+    // client.ThreeDSecureBrowserAuthenticate().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase ThreeDSecureBrowserAuthenticate(Dictionary<string, object?>? entopts = null)
+    {
+        return new global::BluefinPayconexSdk.Entity.ThreeDSecureBrowserAuthenticateEntity(this, entopts);
     }
 
     // ThreeDSecureBrowserInit returns a ThreeDSecureBrowserInit entity bound to this client.
@@ -529,20 +573,20 @@ public class BluefinPayconexSDK
         return new global::BluefinPayconexSdk.Entity.ThreeDSecureBrowserInitEntity(this, entopts);
     }
 
-    // ThreeDSecureStatus returns a ThreeDSecureStatus entity bound to this client.
-    // Idiomatic usage: client.ThreeDSecureStatus().List(null) or
-    // client.ThreeDSecureStatus().Load(new() { ["id"] = ... }).
-    public BluefinPayconexEntityBase ThreeDSecureStatus(Dictionary<string, object?>? entopts = null)
-    {
-        return new global::BluefinPayconexSdk.Entity.ThreeDSecureStatusEntity(this, entopts);
-    }
-
     // TransactionDetail returns a TransactionDetail entity bound to this client.
     // Idiomatic usage: client.TransactionDetail().List(null) or
     // client.TransactionDetail().Load(new() { ["id"] = ... }).
     public BluefinPayconexEntityBase TransactionDetail(Dictionary<string, object?>? entopts = null)
     {
         return new global::BluefinPayconexSdk.Entity.TransactionDetailEntity(this, entopts);
+    }
+
+    // TransactionMeta returns a TransactionMeta entity bound to this client.
+    // Idiomatic usage: client.TransactionMeta().List(null) or
+    // client.TransactionMeta().Load(new() { ["id"] = ... }).
+    public BluefinPayconexEntityBase TransactionMeta(Dictionary<string, object?>? entopts = null)
+    {
+        return new global::BluefinPayconexSdk.Entity.TransactionMetaEntity(this, entopts);
     }
 
     // Webhook returns a Webhook entity bound to this client.

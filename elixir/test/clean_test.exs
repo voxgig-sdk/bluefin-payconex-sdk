@@ -2,9 +2,10 @@
 #
 # Every credential slot holds a distinctive value, every diagnostic feature
 # this SDK ships is switched on with a capturing sink, a real operation runs
-# through every outcome, and every string that leaves the SDK is searched for
-# the canaries and their encoded forms. It also proves its own sensitivity:
-# with clean switched off the canary MUST show.
+# through every outcome, and every string that leaves is searched for the
+# canaries and their encoded forms; further sweeps do the same for a body
+# of bytes and a response of bytes. With clean switched off the canary MUST
+# show.
 #
 # A struct node inspects as a handle, so the SDK's own records (the error's
 # result and spec, the explain record, every sink record, the context's
@@ -14,6 +15,9 @@
 
 defmodule BluefinPayconex.CleanTest do
   use ExUnit.Case
+
+  # A sweep over every surface outruns the sixty-second default on a slow host.
+  @moduletag timeout: 300_000
 
   alias Voxgig.Struct, as: S
   alias BluefinPayconex.Helpers, as: H
@@ -39,6 +43,31 @@ defmodule BluefinPayconex.CleanTest do
   end
 
   defp leaks(text), do: Enum.filter(forms_of(), &String.contains?(text, &1))
+
+  # The marker a body of bytes carries.
+  @content "CANARY-CONTENT-b7n3v9x1c5"
+
+  # The marker a response of bytes carries, as the transport hands it on.
+  @response "CANARY-RESPONSE-k2m8q4w6z0"
+
+  # Every value this SDK accepts as a raw body: a binary, as text and as
+  # bytes that are not text, which print as a list of byte values.
+  defp carriers, do: [{"string", @content}, {"bytes", <<137>> <> @content}]
+
+  # The forms bytes travel in once copied: text, a list of byte values, hex,
+  # base64.
+  defp content_leaks(text, marker \\ @content) do
+    flat = String.replace(text, ~r/\s+/, "")
+
+    [
+      {"text", [marker]},
+      {"byte values", [Enum.join(:binary.bin_to_list(marker), ",")]},
+      {"hex", [Base.encode16(marker), Base.encode16(marker, case: :lower)]},
+      {"base64", [Base.encode64(marker)]}
+    ]
+    |> Enum.filter(fn {_form, needles} -> String.contains?(flat, needles) end)
+    |> Enum.map(&elem(&1, 0))
+  end
 
   # Header maps keep the caller's spelling; the assertion should not care.
   defp header(m, name) do
@@ -137,6 +166,19 @@ defmodule BluefinPayconex.CleanTest do
     ])
   end
 
+  # A response of bytes under the type it declares, as the transport hands
+  # on a body it could not read as JSON.
+  defp bytes_response(status, type) do
+    S.jm([
+      "status", status,
+      "statusText", if(status < 400, do: "OK", else: "ERR"),
+      "headers", S.jm(["content-type", type]),
+      "body", @response,
+      "json", fn -> nil end,
+      "unreadable", true
+    ])
+  end
+
   defp scenarios do
     [
       {"ok",
@@ -174,6 +216,20 @@ defmodule BluefinPayconex.CleanTest do
               __STACKTRACE__
   end
 
+  # A signing scheme places no credential in the request: its signature is
+  # written on the transport's own copy, which no diagnostic reads.
+  defp signs? do
+    sdk = construct(S.jm(["apikey", @canary.apikey, "secret", @canary.secret]))
+    name = S.getpath(BluefinPayconex.options_map(sdk), "auth.scheme")
+    schemes = S.getprop(S.getprop(BluefinPayconex.get_root_ctx(sdk), "config"), "schemes")
+
+    name != nil and S.islist(schemes) and
+      Enum.any?(0..(max(S.size(schemes), 1) - 1), fn i ->
+        sc = S.getelem(schemes, i)
+        S.ismap(sc) and S.getprop(sc, "name") == name and S.getprop(sc, "kind") == "hmac"
+      end)
+  end
+
   defp make_sdk(respond, sinks, cleanopts, extra \\ [], auth \\ nil) do
     capture = fn name -> fn rec -> add(sinks, data_forms(name, rec)) end end
     feature = S.jm([])
@@ -183,7 +239,7 @@ defmodule BluefinPayconex.CleanTest do
     end
 
     on.("log", ["logger", capture.("log")])
-    on.("debug", ["onEntry", capture.("debug")])
+    on.("debug", ["onEntry", capture.("debug"), "trace", true])
     on.("audit", ["sink", capture.("audit")])
     on.("telemetry", ["exporter", capture.("telemetry")])
     on.("cost", ["sink", capture.("cost")])
@@ -218,65 +274,56 @@ defmodule BluefinPayconex.CleanTest do
       {"account_updater_schedule_with_result.list", fn sdk -> BluefinPayconex.account_updater_schedule_with_result(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(ent, args(match), ctrl) end,
        ["account_id", "schedule_id"]},
+      {"account_updater_update.list", fn sdk -> BluefinPayconex.account_updater_update(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterUpdate.list(ent, args(match), ctrl) end,
+       ["account_id", "update_id"]},
       {"api_key.list", fn sdk -> BluefinPayconex.api_key(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.ApiKey.list(ent, args(match), ctrl) end,
        ["account_id"]},
-      {"apple_pay_merchant_detail.list", fn sdk -> BluefinPayconex.apple_pay_merchant_detail(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.ApplePayMerchantDetail.list(ent, args(match), ctrl) end,
-       ["account_id"]},
+      {"api_key_scope.list", fn sdk -> BluefinPayconex.api_key_scope(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.ApiKeyScope.list(ent, args(match), ctrl) end,
+       []},
       {"dynamic_descriptor.list", fn sdk -> BluefinPayconex.dynamic_descriptor(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.DynamicDescriptor.list(ent, args(match), ctrl) end,
        ["account_id"]},
       {"iframe.list", fn sdk -> BluefinPayconex.iframe(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.Iframe.list(ent, args(match), ctrl) end,
        ["account_id"]},
-      {"list_api_key_scopes_entry.list", fn sdk -> BluefinPayconex.list_api_key_scopes_entry(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.ListApiKeyScopesEntry.list(ent, args(match), ctrl) end,
-       []},
       {"webhook.list", fn sdk -> BluefinPayconex.webhook(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.Webhook.list(ent, args(match), ctrl) end,
        ["account_id"]},
-      {"account_updater_subscription_with_result.load", fn sdk -> BluefinPayconex.account_updater_subscription_with_result(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(ent, args(match), ctrl) end,
-       ["account_id", "subscription_id"]},
-      {"account_updater_update.load", fn sdk -> BluefinPayconex.account_updater_update(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterUpdate.load(ent, args(match), ctrl) end,
-       ["account_id", "id"]},
       {"api_key.load", fn sdk -> BluefinPayconex.api_key(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.ApiKey.load(ent, args(match), ctrl) end,
        ["account_id", "id"]},
+      {"apple_pay_merchant_detail.load", fn sdk -> BluefinPayconex.apple_pay_merchant_detail(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.ApplePayMerchantDetail.load(ent, args(match), ctrl) end,
+       ["account_id"]},
       {"dynamic_descriptor.load", fn sdk -> BluefinPayconex.dynamic_descriptor(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.DynamicDescriptor.load(ent, args(match), ctrl) end,
        ["account_id", "id"]},
-      {"i_frame_instance.load", fn sdk -> BluefinPayconex.i_frame_instance(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.IFrameInstance.load(ent, args(match), ctrl) end,
-       ["account_id", "id", "payment_iframe_id"]},
       {"iframe.load", fn sdk -> BluefinPayconex.iframe(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.Iframe.load(ent, args(match), ctrl) end,
        ["account_id", "iframe_id"]},
-      {"three_d_secure_status.load", fn sdk -> BluefinPayconex.three_d_secure_status(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.ThreeDSecureStatus.load(ent, args(match), ctrl) end,
+      {"iframe_instance.load", fn sdk -> BluefinPayconex.iframe_instance(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.IframeInstance.load(ent, args(match), ctrl) end,
+       ["account_id", "id", "payment_iframe_id"]},
+      {"n3_d.load", fn sdk -> BluefinPayconex.n3_d(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.N3D.load(ent, args(match), ctrl) end,
        ["account_id", "resource_id"]},
+      {"subscription.load", fn sdk -> BluefinPayconex.subscription(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.Subscription.load(ent, args(match), ctrl) end,
+       ["account_id", "id"]},
       {"transaction_detail.load", fn sdk -> BluefinPayconex.transaction_detail(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.TransactionDetail.load(ent, args(match), ctrl) end,
        ["account_id", "transaction_id"]},
       {"webhook.load", fn sdk -> BluefinPayconex.webhook(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.Webhook.load(ent, args(match), ctrl) end,
        ["account_id", "id"]},
-      {"account_updater.remove", fn sdk -> BluefinPayconex.account_updater(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdater.remove(ent, args(match), ctrl) end,
-       ["account_id", "record_id", "subscription_id"]},
-      {"account_updater_schedule.create", fn sdk -> BluefinPayconex.account_updater_schedule(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterSchedule.create(ent, args(match), ctrl) end,
-       ["account_id"]},
-      {"account_updater_schedule_with_result.create", fn sdk -> BluefinPayconex.account_updater_schedule_with_result(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(ent, args(match), ctrl) end,
-       ["account_id"]},
+      {"account.create", fn sdk -> BluefinPayconex.account(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.Account.create(ent, args(match), ctrl) end,
+       ["id"]},
       {"account_updater_subscription_with_result.create", fn sdk -> BluefinPayconex.account_updater_subscription_with_result(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.create(ent, args(match), ctrl) end,
-       ["account_id", "subscription_id"]},
-      {"account_updater_subscription_with_result.update", fn sdk -> BluefinPayconex.account_updater_subscription_with_result(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.update(ent, args(match), ctrl) end,
        ["account_id", "subscription_id"]},
       {"api_key.create", fn sdk -> BluefinPayconex.api_key(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.ApiKey.create(ent, args(match), ctrl) end,
@@ -302,23 +349,29 @@ defmodule BluefinPayconex.CleanTest do
       {"dynamic_descriptor.update", fn sdk -> BluefinPayconex.dynamic_descriptor(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.DynamicDescriptor.update(ent, args(match), ctrl) end,
        ["account_id", "id"]},
-      {"i_frame_create_instance.create", fn sdk -> BluefinPayconex.i_frame_create_instance(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.IFrameCreateInstance.create(ent, args(match), ctrl) end,
-       ["account_id", "payment_iframe_id"]},
       {"iframe.create", fn sdk -> BluefinPayconex.iframe(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.Iframe.create(ent, args(match), ctrl) end,
        ["account_id"]},
+      {"iframe.remove", fn sdk -> BluefinPayconex.iframe(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.Iframe.remove(ent, args(match), ctrl) end,
+       ["account_id", "iframe_id"]},
       {"iframe.update", fn sdk -> BluefinPayconex.iframe(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.Iframe.update(ent, args(match), ctrl) end,
        ["account_id", "iframe_id"]},
-      {"init.create", fn sdk -> BluefinPayconex.init(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.Init.create(ent, args(match), ctrl) end,
-       ["account_id"]},
-      {"payment_iframe.remove", fn sdk -> BluefinPayconex.payment_iframe(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.PaymentIframe.remove(ent, args(match), ctrl) end,
+      {"iframe_instance.create", fn sdk -> BluefinPayconex.iframe_instance(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.IframeInstance.create(ent, args(match), ctrl) end,
+       ["account_id", "payment_iframe_id"]},
+      {"record.remove", fn sdk -> BluefinPayconex.record(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.Record.remove(ent, args(match), ctrl) end,
+       ["account_id", "id", "subscription_id"]},
+      {"subscription.remove", fn sdk -> BluefinPayconex.subscription(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.Subscription.remove(ent, args(match), ctrl) end,
        ["account_id", "id"]},
-      {"three_d_secure_auth.create", fn sdk -> BluefinPayconex.three_d_secure_auth(sdk) end,
-       fn ent, match, ctrl -> BluefinPayconex.Entity.ThreeDSecureAuth.create(ent, args(match), ctrl) end,
+      {"subscription.update", fn sdk -> BluefinPayconex.subscription(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.Subscription.update(ent, args(match), ctrl) end,
+       ["account_id", "id"]},
+      {"three_d_secure_browser_authenticate.create", fn sdk -> BluefinPayconex.three_d_secure_browser_authenticate(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.ThreeDSecureBrowserAuthenticate.create(ent, args(match), ctrl) end,
        ["account_id", "resource_id"]},
       {"three_d_secure_browser_init.create", fn sdk -> BluefinPayconex.three_d_secure_browser_init(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.ThreeDSecureBrowserInit.create(ent, args(match), ctrl) end,
@@ -326,6 +379,9 @@ defmodule BluefinPayconex.CleanTest do
       {"transaction_detail.update", fn sdk -> BluefinPayconex.transaction_detail(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.TransactionDetail.update(ent, args(match), ctrl) end,
        ["account_id", "transaction_id"]},
+      {"transaction_meta.create", fn sdk -> BluefinPayconex.transaction_meta(sdk) end,
+       fn ent, match, ctrl -> BluefinPayconex.Entity.TransactionMeta.create(ent, args(match), ctrl) end,
+       ["account_id"]},
       {"webhook.create", fn sdk -> BluefinPayconex.webhook(sdk) end,
        fn ent, match, ctrl -> BluefinPayconex.Entity.Webhook.create(ent, args(match), ctrl) end,
        ["account_id"]},
@@ -360,6 +416,33 @@ defmodule BluefinPayconex.CleanTest do
           _ -> nil
         catch
           _, _ -> nil
+        end
+      end)
+    end)
+  end
+
+  # The first operation with a point that sends a raw body the model marks
+  # binary, with every path parameter of that point filled in.
+  defp binary_op do
+    config = S.getprop(BluefinPayconex.get_root_ctx(construct(S.jm(["apikey", @canary.apikey]))), "config")
+
+    Enum.find_value(candidates(), fn {name, acc, op, _params} ->
+      opname = List.last(String.split(name, "."))
+      entname = String.replace_suffix(name, "." <> opname, "")
+
+      points =
+        config |> S.getprop("entity") |> S.getprop(entname) |> S.getprop("op") |> S.getprop(opname)
+        |> S.getprop("points")
+
+      Enum.find_value(H.entries(points), fn {_i, point} ->
+        body = S.getprop(point, "body")
+
+        if S.getprop(body, "kind") == "raw" and S.getprop(body, "binary") == true do
+          params = H.entries(S.getprop(S.getprop(point, "args"), "params"))
+          match = Map.new(for {_j, p} <- params, is_binary(S.getprop(p, "name")), do: {S.getprop(p, "name"), "p1"})
+          action = S.getprop(S.getprop(point, "select"), "$action")
+          match = if action != nil, do: Map.put(match, "$action", action), else: match
+          {{name, acc, op, match}, S.getprop(body, "media")}
         end
       end)
     end)
@@ -583,6 +666,13 @@ defmodule BluefinPayconex.CleanTest do
     assert S.getprop(direct, "ok") == false, "a transport failure should fail direct()"
     add(sinks, forms("direct", S.getprop(direct, "err")))
 
+    # The clean registry holds every credential in plain form, and is no option.
+    held = BluefinPayconex.options_map(construct(S.jm(["apikey", @canary.apikey])))
+    heldjson = S.jsonify(held)
+    assert S.getprop(held, "apikey") == @canary.apikey
+    assert leaks(String.replace(heldjson, @canary.apikey, "", global: false)) == [],
+           "options_map carries a credential beyond the option the caller set: " <> heldjson
+
     all = sink_list(sinks)
     leaked = Enum.filter(all, fn s -> leaks(s.text) != [] end)
 
@@ -600,7 +690,7 @@ defmodule BluefinPayconex.CleanTest do
     assert BluefinPayconex.Error.status(notfound) == 404
     spec = notfound.spec
 
-    unless @auth.suppressed do
+    unless @auth.suppressed or signs?() do
       case @auth.where do
         "query" ->
           assert header(S.getprop(spec, "query"), @auth.name) == @mask
@@ -642,7 +732,7 @@ defmodule BluefinPayconex.CleanTest do
     assert Enum.any?(sink_list(sinks), fn s -> leaks(s.text) != [] end),
            "with clean off, nothing showed the canary: the sweep is blind"
 
-    unless @auth.suppressed do
+    unless @auth.suppressed or signs?() do
       text = S.jsonify(err.spec)
 
       assert String.contains?(text, @canary.apikey) or
@@ -653,7 +743,7 @@ defmodule BluefinPayconex.CleanTest do
 
   test "a registered value used as a property name is masked, collisions kept" do
     cfg = BluefinPayconex.Utility.make_clean_config(S.jm(["keys", "key,secret,token"]))
-    ctx = S.jm(["options", S.jm(["__derived__", S.jm(["clean", cfg])])])
+    ctx = S.jm(["cleancfg", cfg])
     BluefinPayconex.Utility.clean_add_impl(ctx, "ZZVAL-abc123")
     BluefinPayconex.Utility.clean_add_impl(ctx, "ZZVAL-xyz789")
     out = BluefinPayconex.Utility.clean_impl(ctx, S.jm(["ZZVAL-abc123", 1, "ZZVAL-xyz789", 2, "plain", 3]))
@@ -676,7 +766,8 @@ defmodule BluefinPayconex.CleanTest do
           "apikey", @canary.apikey,
           "feature",
           S.jm([
-            "secrets", S.jm(["active", false, "name", "ZZNAME-feat123", "token", "ZZTOKEN-feat456"]),
+            "secrets", S.jm(["active", false, "name", "ZZNAME-feat123",
+                             "providers", S.jt([S.jm(["name", "static", "token", "ZZTOKEN-feat456"])])]),
             "rbac", S.jm(["active", false, "rules", S.jm(["zztoken.load", "PLAINRULE-k7j5h3g1"])]),
             "test", S.jm(["active", false, "entity", record])
           ]),
@@ -694,7 +785,8 @@ defmodule BluefinPayconex.CleanTest do
   test "the generated config's own clean block is honoured" do
     config = S.jm(["options", S.jm(["clean", S.jm(["keys", "zzsens", "values", "CONFIG-SEEDED-1"])])])
     ctx = S.jm(["config", config, "options", S.jm(["clean", S.jm(["values", "CALLER-SEEDED-2"])])])
-    cctx = S.jm(["options", BluefinPayconex.Utility.make_options_impl(ctx)])
+    S.setprop(ctx, "options", BluefinPayconex.Utility.make_options_impl(ctx))
+    cctx = ctx
 
     assert BluefinPayconex.Utility.clean_impl(cctx, "a CONFIG-SEEDED-1 b CALLER-SEEDED-2") ==
              "a " <> @mask <> " b " <> @mask
@@ -708,7 +800,7 @@ defmodule BluefinPayconex.CleanTest do
 
   test "clean_add_sensitive registers every scalar under a sensitive name, at any depth" do
     cfg = BluefinPayconex.Utility.make_clean_config(S.jm(["keys", "key,secret,token"]))
-    ctx = S.jm(["options", S.jm(["__derived__", S.jm(["clean", cfg])])])
+    ctx = S.jm(["cleancfg", cfg])
 
     BluefinPayconex.Utility.clean_add_sensitive(ctx, S.jm([
       "apikey", S.jm(["value", "NESTED-SECRET-1"]),
@@ -722,5 +814,156 @@ defmodule BluefinPayconex.CleanTest do
     assert "LISTED-SECRET-2" in values
     assert "123456789" in values
     refute "not-a-secret" in values
+  end
+
+  @no_binary "no operation of this SDK sends a binary body; nothing to sweep"
+
+  test "no body of bytes leaves the SDK in any form" do
+    case binary_op() do
+      nil -> IO.puts("SKIP no body of bytes leaves the SDK in any form: " <> @no_binary)
+      {target, media} -> sweep_content(target, media)
+    end
+  end
+
+  test "the sweep can see a body: clean switched off shows the bytes" do
+    case binary_op() do
+      nil -> IO.puts("SKIP the sweep can see a body: " <> @no_binary)
+      {target, _media} -> sweep_content_blind(target)
+    end
+  end
+
+  defp described(node), do: if(S.ismap(node), do: Map.new(H.entries(node)), else: node)
+
+  defp sweep_content({name, acc, op, match}, media) do
+    sinks = S.jt([])
+    sent = S.jm([])
+
+    variants = [
+      {"throw", fn -> S.jm([]) end},
+      {"explain", fn -> S.jm(["explain", S.jm([])]) end},
+      {"nothrow", fn -> S.jm(["throw", false, "explain", S.jm([])]) end}
+    ]
+
+    {errors, explains} =
+      for {cname, body} <- carriers(), {sname, respond} <- Enum.take(scenarios(), 4),
+          {vname, mkctrl} <- variants, reduce: {%{}, %{}} do
+        {errors, explains} ->
+          key = cname <> "/" <> sname <> "/" <> vname
+
+          # The transport is where the bytes are meant to arrive, whole.
+          seen = fn url, fd ->
+            S.setprop(sent, key, S.getprop(fd, "body"))
+            respond.(url, fd)
+          end
+
+          sdk = make_sdk(seen, sinks, [])
+          ctrl = mkctrl.()
+          err = drive(sdk, {name, acc, op, Map.put(match, "$body", body)}, ctrl, sinks)
+          add(sinks, forms("sdk", sdk))
+          errors = if err != nil, do: Map.put(errors, key, err), else: errors
+          ex = S.getprop(ctrl, "explain")
+          explains = if ex != nil, do: Map.put(explains, key, ex), else: explains
+          {errors, explains}
+      end
+
+    all = sink_list(sinks)
+    leaked = Enum.filter(all, fn s -> content_leaks(s.text) != [] end)
+
+    IO.puts("clean: content swept #{length(all)} surface(s), #{length(leaked)} leak(s)")
+
+    assert leaked == [],
+           "a body of bytes leaked through: " <>
+             Enum.map_join(leaked, "; ", fn s -> s.name <> " [" <> Enum.join(content_leaks(s.text), ", ") <> "]" end)
+
+    for {cname, body} <- carriers() do
+      # The request itself is untouched: what the transport was handed is the body.
+      assert S.getprop(sent, cname <> "/notfound/throw") == body,
+             cname <> ": the transport was handed something else"
+
+      # The positive half: where the body was, what describes it now is.
+      desc = %{"binary$" => "bytes", "size" => byte_size(body)}
+      desc = if media != nil, do: Map.put(desc, "type", media), else: desc
+      failed = errors[cname <> "/notfound/throw"]
+      assert match?(%BluefinPayconex.Error{}, failed), cname <> ": the 404 scenario must throw"
+      assert described(S.getprop(failed.spec, "body")) == desc, cname <> ": the thrown spec"
+      explained = S.getprop(explains[cname <> "/ok/explain"], "spec")
+      assert described(S.getprop(explained, "body")) == desc, cname <> ": the explain record"
+    end
+  end
+
+  defp sweep_content_blind({name, acc, op, match}) do
+    [_ok, {_nf, notfound} | _] = scenarios()
+
+    for {cname, body} <- carriers() do
+      sinks = S.jt([])
+      sdk = make_sdk(notfound, sinks, [{"active", false}])
+      err = drive(sdk, {name, acc, op, Map.put(match, "$body", body)}, S.jm([]), sinks)
+      assert err != nil, cname <> ": the 404 scenario must throw"
+
+      assert Enum.any?(sink_list(sinks), fn s -> content_leaks(s.text) != [] end),
+             cname <> ": with clean off, nothing showed the bytes: the sweep is blind"
+    end
+  end
+
+  test "no response of bytes leaves the SDK in any form" do
+    case usable_op() do
+      nil -> IO.puts("SKIP no response of bytes leaves the SDK in any form: " <> @no_target)
+      target -> sweep_response(target)
+    end
+  end
+
+  test "the sweep can see a response: clean switched off shows the bytes" do
+    case usable_op() do
+      nil -> IO.puts("SKIP the sweep can see a response: " <> @no_target)
+      target -> sweep_response_blind(target)
+    end
+  end
+
+  defp sweep_response(target) do
+    sinks = S.jt([])
+
+    variants = [
+      {"throw", fn -> S.jm([]) end},
+      {"explain", fn -> S.jm(["explain", S.jm([])]) end},
+      {"nothrow", fn -> S.jm(["throw", false, "explain", S.jm([])]) end}
+    ]
+
+    errors =
+      for status <- [200, 404, 500], {vname, mkctrl} <- variants, reduce: %{} do
+        errors ->
+          sdk = make_sdk(fn _url, _fd -> {bytes_response(status, "audio/wav"), nil} end, sinks, [])
+          err = drive(sdk, target, mkctrl.(), sinks)
+          add(sinks, forms("sdk", sdk))
+          if err != nil, do: Map.put(errors, "#{status}/" <> vname, err), else: errors
+      end
+
+    all = sink_list(sinks)
+    leaked = Enum.filter(all, fn s -> content_leaks(s.text, @response) != [] end)
+
+    IO.puts("clean: response swept #{length(all)} surface(s), #{length(leaked)} leak(s)")
+
+    assert leaked == [],
+           "a response of bytes leaked through: " <>
+             Enum.map_join(leaked, "; ", fn s ->
+               s.name <> " [" <> Enum.join(content_leaks(s.text, @response), ", ") <> "]"
+             end)
+
+    # The failure still names what it could not read.
+    failed = errors["200/throw"]
+    assert match?(%BluefinPayconex.Error{}, failed), "a response of bytes must fail the operation"
+    assert failed.code == "response_content_type"
+
+    assert String.contains?(Exception.message(failed), "audio/wav"),
+           "the error does not name the type: " <> Exception.message(failed)
+  end
+
+  defp sweep_response_blind(target) do
+    sinks = S.jt([])
+    respond = fn _url, _fd -> {bytes_response(200, "audio/wav"), nil} end
+    err = drive(make_sdk(respond, sinks, [{"active", false}]), target, S.jm([]), sinks)
+    assert err != nil, "a response of bytes must fail the operation"
+
+    assert Enum.any?(sink_list(sinks), fn s -> content_leaks(s.text, @response) != [] end),
+           "with clean off, nothing showed the response: the sweep is blind"
   end
 end

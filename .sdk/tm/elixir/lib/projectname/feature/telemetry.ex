@@ -25,7 +25,6 @@ defmodule BluefinPayconex.Feature.Telemetry do
 
   def init(f, ctx, options) do
     F.init_common(f, ctx, options)
-    S.setprop(f, "seq", 0)
 
     client = S.getprop(f, "client")
 
@@ -53,6 +52,7 @@ defmodule BluefinPayconex.Feature.Telemetry do
         S.jm([
           "traceId", gen_id(f, "trace"),
           "spanId", gen_id(f, "span"),
+          "correlationId", S.getprop(ctx, "id"),
           "name", entity <> "." <> opname,
           "start", F.now(f),
           "end", nil,
@@ -158,13 +158,14 @@ defmodule BluefinPayconex.Feature.Telemetry do
     if S.isfunc(idgen) do
       idgen.(kind)
     else
-      # Deterministic-ish sequential id; unique within a client instance.
-      seq = S.getprop(f, "seq") + 1
-      S.setprop(f, "seq", seq)
-      n = seq |> Integer.to_string(16) |> String.downcase() |> String.pad_leading(4, "0")
-      prefix = if kind == "trace", do: "t", else: "s"
-      prefix <> String.pad_trailing(n, 16, "0")
+      random_hex(if kind == "trace", do: 16, else: 8)
     end
+  end
+
+  # W3C trace context: lowercase hex from the platform's random source, never all zeros.
+  defp random_hex(nbytes) do
+    hex = :crypto.strong_rand_bytes(nbytes) |> Base.encode16(case: :lower)
+    if String.trim(hex, "0") == "", do: random_hex(nbytes), else: hex
   end
 
   # Python `v or default`: falsy = nil, false, "".

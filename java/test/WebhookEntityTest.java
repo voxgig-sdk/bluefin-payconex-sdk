@@ -55,6 +55,61 @@ public class WebhookEntityTest {
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
+    if (setup.live && "TRUE".equals(System.getenv("VOXGIG_GETONLY_GUARD"))) {
+      System.out.println("LIVE STEP {\"id\":\"webhook.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/webhooks\"}");
+      System.out.println("LIVE STEP {\"id\":\"webhook.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}");
+      System.out.println("LIVE STEP {\"id\":\"webhook.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}");
+      System.out.println("LIVE STEP {\"id\":\"webhook.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}");
+    if (setup.live && (setup.syntheticOnly || setup.idmap.get("account01") == null)) {
+      setup.idmap.put("account01", "120615523104");
+    }
+    BluefinPayconexSDK client = setup.client;
+    if (setup.live) {
+      Object liveId = setup.syntheticOnly ? null : setup.idmap.get("webhook01");
+      if (liveId == null) {
+        liveId = "wbh_d193148ac2624de7b43a191682a8822f";
+      }
+      RunnerSupport.livePace();
+      RunnerSupport.liveExisting(setup.data, LIVE_STRICT, "webhook",
+          "id", liveId, () -> {
+        Map<String, Object> match = new LinkedHashMap<>(); match.put("account_id", setup.idmap.get("account01"));
+        return client.webhook(null).list(match, null);
+      });
+    }
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    List<List<Object>> webhookRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.webhook")));
+    Map<String, Object> webhookRef01Data = webhookRef01DataRaw.isEmpty()
+        ? null : Helpers.toMapAny(webhookRef01DataRaw.get(0).get(1));
+
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
+    // LIST
+    SdkEntity webhookRef01Ent = client.webhook(null);
+    Map<String, Object> webhookRef01Match = new LinkedHashMap<>();
+    webhookRef01Match.put("account_id", setup.idmap.get("account01"));
+
+    Object webhookRef01ListResult = webhookRef01Ent.list(webhookRef01Match, null);
+    assertTrue(webhookRef01ListResult instanceof List,
+        "expected list result to be an array, got " + webhookRef01ListResult);
+
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
+    // LOAD
+    Map<String, Object> webhookRef01MatchDt0 = new LinkedHashMap<>();
+    webhookRef01MatchDt0.put("id", webhookRef01Data.get("id"));
+    webhookRef01MatchDt0.put("account_id", null != setup.idmap.get("account_id") ? setup.idmap.get("account_id") : setup.idmap.get("account01"));
+    Object webhookRef01DataDt0Loaded = webhookRef01Ent.load(webhookRef01MatchDt0, null);
+    Map<String, Object> webhookRef01DataDt0LoadResult = Helpers.toMapAny(webhookRef01DataDt0Loaded instanceof SdkEntity ? ((SdkEntity) webhookRef01DataDt0Loaded).data() : webhookRef01DataDt0Loaded);
+    assertNotNull(webhookRef01DataDt0LoadResult, "expected load result to be a map");
+    assertTrue(RunnerSupport.liveSameId(webhookRef01DataDt0LoadResult.get("id"), webhookRef01Data.get("id")), "expected load result id to match");
+
+      return;
+    }
+
     if (setup.live) {
       for (String liveKey : new String[] { "account01" }) {
         if (setup.syntheticOnly || setup.idmap.get(liveKey) == null) {
@@ -64,6 +119,9 @@ public class WebhookEntityTest {
     }
     BluefinPayconexSDK client = setup.client;
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // CREATE
     SdkEntity webhookRef01Ent = client.webhook(null);
     Map<String, Object> webhookRef01Data = Helpers.toMapAny(Struct.getprop(
@@ -75,6 +133,9 @@ public class WebhookEntityTest {
     assertNotNull(webhookRef01Data, "expected create result to be a map");
     assertNotNull(webhookRef01Data.get("id"), "expected created entity to have an id");
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // LIST
     Map<String, Object> webhookRef01Match = new LinkedHashMap<>();
     webhookRef01Match.put("account_id", setup.idmap.get("account01"));
@@ -89,6 +150,9 @@ public class WebhookEntityTest {
         Struct.jm("id", webhookRef01Data.get("id")));
     assertFalse(Struct.isempty(foundItem), "expected to find created entity in list");
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // UPDATE
     Map<String, Object> webhookRef01DataUp0Up = new LinkedHashMap<>();
     webhookRef01DataUp0Up.put("id", webhookRef01Data.get("id"));
@@ -101,22 +165,25 @@ public class WebhookEntityTest {
     Object webhookRef01ResdataUp0Result = webhookRef01Ent.update(webhookRef01DataUp0Up, null);
     Map<String, Object> webhookRef01ResdataUp0 = Helpers.toMapAny(webhookRef01ResdataUp0Result instanceof SdkEntity ? ((SdkEntity) webhookRef01ResdataUp0Result).data() : webhookRef01ResdataUp0Result);
     assertNotNull(webhookRef01ResdataUp0, "expected update result to be a map");
-    assertEquals(webhookRef01DataUp0Up.get("id"), webhookRef01ResdataUp0.get("id"),
-        "expected update result id to match");
+    assertTrue(RunnerSupport.liveSameId(webhookRef01ResdataUp0.get("id"), webhookRef01DataUp0Up.get("id")), "expected update result id to match");
     assertEquals(webhookRef01MarkdefUp0Value, webhookRef01ResdataUp0.get(webhookRef01MarkdefUp0Name),
         "expected " + webhookRef01MarkdefUp0Name + " to be updated");
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // LOAD
     Map<String, Object> webhookRef01MatchDt0 = new LinkedHashMap<>();
     webhookRef01MatchDt0.put("id", webhookRef01Data.get("id"));
-    webhookRef01MatchDt0.put("account_id", null != setup.idmap.get("account_id")
-        ? setup.idmap.get("account_id") : setup.idmap.get("account01"));
+    webhookRef01MatchDt0.put("account_id", null != setup.idmap.get("account_id") ? setup.idmap.get("account_id") : setup.idmap.get("account01"));
     Object webhookRef01DataDt0Loaded = webhookRef01Ent.load(webhookRef01MatchDt0, null);
     Map<String, Object> webhookRef01DataDt0LoadResult = Helpers.toMapAny(webhookRef01DataDt0Loaded instanceof SdkEntity ? ((SdkEntity) webhookRef01DataDt0Loaded).data() : webhookRef01DataDt0Loaded);
     assertNotNull(webhookRef01DataDt0LoadResult, "expected load result to be a map");
-    assertEquals(webhookRef01Data.get("id"), webhookRef01DataDt0LoadResult.get("id"),
-        "expected load result id to match");
+    assertTrue(RunnerSupport.liveSameId(webhookRef01DataDt0LoadResult.get("id"), webhookRef01Data.get("id")), "expected load result id to match");
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // REMOVE
     Map<String, Object> webhookRef01MatchRm0 = new LinkedHashMap<>();
     webhookRef01MatchRm0.put("id", webhookRef01Data.get("id"));
@@ -124,6 +191,9 @@ public class WebhookEntityTest {
         ? setup.idmap.get("account_id") : setup.idmap.get("account01"));
     webhookRef01Ent.remove(webhookRef01MatchRm0, null);
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // LIST
     Map<String, Object> webhookRef01MatchRt0 = new LinkedHashMap<>();
     webhookRef01MatchRt0.put("account_id", setup.idmap.get("account01"));
@@ -155,6 +225,28 @@ public class WebhookEntityTest {
     assertEquals("validate_failed", err.code);
   }
 
+  @Test
+  public void createRoute() {
+    BluefinPayconexSDK client = BluefinPayconexSDK.testSDK();
+    SdkEntity onEntity = client.webhook(Struct.jm("account_id", "route101"));
+    assertTrue(onEntity == onEntity.create(Struct.jm(), null));
+    SdkEntity inData = client.webhook(null);
+    assertTrue(inData == inData.create(Struct.jm("account_id", "route101"), null));
+    SdkEntity byOption = BluefinPayconexSDK.testSDK(null, Struct.jm("params", Struct.jm("account_id", "route101"))).webhook(null);
+    assertTrue(byOption == byOption.create(Struct.jm(), null));
+  }
+
+  @Test
+  public void directRoute() {
+    Map<String, Object> given = Struct.jm("account_id", "route101");
+    Map<String, Object> fetchdef = BluefinPayconexSDK.testSDK(null, Struct.jm("params", given))
+        .prepare(Struct.jm("path", "/api/v4/accounts/{accountId}/webhooks", "method", "GET"));
+    String url = String.valueOf(fetchdef.get("url"));
+    for (Object val : given.values()) {
+      assertTrue(url.contains(String.valueOf(val)), url);
+    }
+  }
+
   static RunnerSupport.EntityTestSetup webhookBasicSetup(Map<String, Object> extra) {
     RunnerSupport.loadEnvLocal();
 
@@ -179,6 +271,8 @@ public class WebhookEntityTest {
     idnames.add("webhook02");
     idnames.add("webhook03");
     idnames.add("account01");
+    idnames.add("account02");
+    idnames.add("account03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","
@@ -196,6 +290,7 @@ public class WebhookEntityTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"));
@@ -214,6 +309,7 @@ public class WebhookEntityTest {
       Map<String, Object> liveOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      liveOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       // An empty map, not a null one: merge answers null when its last
       // entry is null, and basicSetup is normally called with no extras -
       // so a bare null silently discarded the apikey and server values

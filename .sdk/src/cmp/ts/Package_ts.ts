@@ -13,11 +13,13 @@ import {
   PUBLISHER_URL,
   packageVersion,
   authorInfo,
-  targetFeatures, envName,
+  targetFeatures,
+  optionalDeps,
   hasLiveScenarios,
   npmScriptRm,
   npmScriptEnv,
   npmScriptTestSome,
+  fact,
 } from '@voxgig/sdkgen'
 
 
@@ -48,17 +50,29 @@ const Package = cmp(async function Package(props: any) {
   const only = (kind: string, deps: any) =>
     omap(deps, ([k, v]: any) => [v.active && kind === v.kind ? k : undefined, v.version])
 
+  // An optional dependency is an optional peer: npm installs it only where
+  // the application does.
+  const optional = optionalDeps(model, target.name, target.deps).map((dep: any) => dep.name)
+
   const deps =
     each(feature, (feature: any) =>
       omap(feature.deps?.[target.name], ([k, v]: any) =>
         [v.active ? k : undefined, v]))
 
-      .reduce((a: any, deps: any) => (each(deps, (dep: any) =>
-        a[dep.kind][dep.key$] = dep.version), a),
+      .reduce((a: any, deps: any) => (each(deps, (dep: any) => {
+        if (optional.includes(dep.key$)) {
+          a.peer[dep.key$] = dep.version
+          a.peermeta[dep.key$] = { optional: true }
+        }
+        else {
+          a[dep.kind][dep.key$] = dep.version
+        }
+      }), a),
         {
           prod: only('prod', target.deps),
           peer: only('peer', target.deps),
           dev: only('dev', target.deps),
+          peermeta: {},
         })
 
   const SdkName = nom(model, 'Name')
@@ -76,11 +90,11 @@ const Package = cmp(async function Package(props: any) {
     type: 'commonjs',
     types: `dist/${SdkName}SDK.d.ts`,
 
-    files: ['dist', '!dist/**/*.tsbuildinfo', 'src', 'README.md', 'REFERENCE.md'],
+    files: ['dist', '!dist/**/*.tsbuildinfo', 'src', '!src/**/AGENTS.md', '!src/**/CLAUDE.md', 'README.md', 'REFERENCE.md', 'SKILL.md'],
     scripts: {
       ...(hasLiveScenarios(model) ? {
         'test:live': 'npm run build && node ' +
-          npmScriptEnv(envName(model) + '_TEST_LIVE', 'TRUE') + ' --test dist-test/live.test.js',
+          npmScriptEnv(fact(model.main[KIT], 'env').live, 'TRUE') + ' --test dist-test/live.test.js',
       } : {}),
 
       'pretest': 'npm run build',
@@ -113,6 +127,7 @@ const Package = cmp(async function Package(props: any) {
 
     dependencies: deps.prod,
     peerDependencies: deps.peer,
+    ...(0 < Object.keys(deps.peermeta).length ? { peerDependenciesMeta: deps.peermeta } : {}),
     devDependencies: deps.dev,
   }
 

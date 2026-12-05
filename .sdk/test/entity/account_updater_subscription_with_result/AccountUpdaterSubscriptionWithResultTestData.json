@@ -3,49 +3,43 @@
     "account_updater_subscription_with_result": {
       "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT00": {
         "account_updater_pan_updates": [],
-        "account_updater_shieldconex_updates": [],
-        "account_updater_token_updates": [],
-        "createdAt": "s7b",
+        "createdAt": "s65",
         "enabled": true,
         "id": "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT00",
-        "periodDate": "s7e",
-        "periodId": "s7f",
+        "periodDate": "s68",
+        "periodId": "s69",
         "records": [],
-        "responseFormat": "s81",
-        "templateRef": "s82",
-        "updatedAt": "s83",
+        "responseFormat": "s6b",
+        "templateRef": "s6c",
+        "updatedAt": "s6d",
         "account_id": "ACCOUNT01",
         "subscription_id": "SUBSCRIPTION01"
       },
       "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT01": {
         "account_updater_pan_updates": [],
-        "account_updater_shieldconex_updates": [],
-        "account_updater_token_updates": [],
-        "createdAt": "sf3",
+        "createdAt": "sc9",
         "enabled": true,
         "id": "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT01",
-        "periodDate": "sf6",
-        "periodId": "sf7",
+        "periodDate": "scc",
+        "periodId": "scd",
         "records": [],
-        "responseFormat": "sf9",
-        "templateRef": "sfa",
-        "updatedAt": "sfb",
+        "responseFormat": "scf",
+        "templateRef": "sd0",
+        "updatedAt": "sd1",
         "account_id": "ACCOUNT01",
         "subscription_id": "SUBSCRIPTION01"
       },
       "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT02": {
         "account_updater_pan_updates": [],
-        "account_updater_shieldconex_updates": [],
-        "account_updater_token_updates": [],
-        "createdAt": "s16b",
+        "createdAt": "s12d",
         "enabled": true,
         "id": "ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT02",
-        "periodDate": "s16e",
-        "periodId": "s16f",
+        "periodDate": "s130",
+        "periodId": "s131",
         "records": [],
-        "responseFormat": "s171",
-        "templateRef": "s172",
-        "updatedAt": "s173",
+        "responseFormat": "s133",
+        "templateRef": "s134",
+        "updatedAt": "s135",
         "account_id": "ACCOUNT01",
         "subscription_id": "SUBSCRIPTION01"
       }
@@ -55,16 +49,14 @@
     "account_updater_subscription_with_result": {
       "account_updater_subscription_with_result_ref01": {
         "account_updater_pan_updates": [],
-        "account_updater_shieldconex_updates": [],
-        "account_updater_token_updates": [],
-        "createdAt": "s1e3",
+        "createdAt": "s191",
         "enabled": true,
-        "periodDate": "s1e6",
-        "periodId": "s1e7",
+        "periodDate": "s194",
+        "periodId": "s195",
         "records": [],
-        "responseFormat": "s1e9",
-        "templateRef": "s1ea",
-        "updatedAt": "s1eb"
+        "responseFormat": "s197",
+        "templateRef": "s198",
+        "updatedAt": "s199"
       }
     }
   },
@@ -74,22 +66,12 @@
       "version": 2,
       "source": "openapi3"
     },
-    "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex": {
-      "provenance": "operation-contract",
-      "version": 2,
-      "source": "openapi3"
-    },
     "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex": {
       "provenance": "operation-contract",
       "version": 2,
       "source": "openapi3"
     },
-    "GET /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}": {
-      "provenance": "operation-contract",
-      "version": 2,
-      "source": "openapi3"
-    },
-    "PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}": {
+    "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex": {
       "provenance": "operation-contract",
       "version": 2,
       "source": "openapi3"

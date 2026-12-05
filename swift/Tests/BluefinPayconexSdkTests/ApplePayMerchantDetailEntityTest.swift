@@ -16,7 +16,7 @@ final class ApplePayMerchantDetailEntityTest: XCTestCase {
     try XCTSkipUnless(ApplePayMerchantDetailEntityTest.hasFeature("validate"), "feature not present in this SDK: validate")
     let client = BluefinPayconexSDK.testSDK(nil, vm(("feature", .map(vm(("validate", .map(vm(("active", .bool(true))))))))))
     var err: Error? = nil
-    do { _ = try client.ApplePayMerchantDetail().list(vm(("account_id", .string("x"))), nil) } catch { err = error }
+    do { _ = try client.ApplePayMerchantDetail().load(vm(("account_id", .string("x"))), nil) } catch { err = error }
     XCTAssertEqual((err as? BluefinPayconexError)?.code, "validate_failed",
       "expected validate_failed, got \(String(describing: err))")
   }

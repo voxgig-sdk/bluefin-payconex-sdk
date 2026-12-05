@@ -30,6 +30,9 @@ class TransactionDetailDirectTest extends TestCase
             $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
             return;
         }
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         $client = $setup["client"];
 
         $params = [];
@@ -64,6 +67,7 @@ class TransactionDetailDirectTest extends TestCase
             if (is_array($result["data"]) && isset($result["data"]["id"])) {
                 $this->assertEquals("direct01", $result["data"]["id"]);
             }
+            $this->assertSame($setup["body"], $result["text"]);
             $this->assertCount(1, $setup["calls"]);
         }
     }
@@ -81,6 +85,7 @@ function transaction_detail_direct_setup($mockres)
         "BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID" => [],
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $live = $env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE";
@@ -90,9 +95,13 @@ function transaction_detail_direct_setup($mockres)
         // test.client.options adds to the live client, it does not redirect it.
         $merged_opts = array_merge(Runner::live_client_options(), [
             "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+            "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
         ]);
         $client = new BluefinPayconexSDK($merged_opts);
         $idmap = $env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"] ?? [];
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        $idmap = array_merge(["account01" => '120615523104', "transaction01" => 1861],
+            is_array($idmap) ? $idmap : []);
         return [
             "client" => $client,
             "calls" => $calls,
@@ -101,7 +110,10 @@ function transaction_detail_direct_setup($mockres)
         ];
     }
 
-    $mock_fetch = function ($url, $init) use ($calls, $mockres) {
+    $mockres = $mockres ?? ["id" => "direct01"];
+    $body = json_encode($mockres);
+
+    $mock_fetch = function ($url, $init) use ($calls, $mockres, $body) {
         $calls[] = ["url" => $url, "init" => $init];
         return [
             [
@@ -109,18 +121,16 @@ function transaction_detail_direct_setup($mockres)
                 "statusText" => "OK",
                 "headers" => [],
                 "json" => function () use ($mockres) {
-                    if ($mockres !== null) {
-                        return $mockres;
-                    }
-                    return ["id" => "direct01"];
+                    return $mockres;
                 },
-                "body" => "mock",
+                "body" => $body,
             ],
             null,
         ];
     };
 
     $client = new BluefinPayconexSDK([
+        "auth" => null,
         "base" => "http://localhost:8080",
         "system" => [
             "fetch" => $mock_fetch,
@@ -132,5 +142,6 @@ function transaction_detail_direct_setup($mockres)
         "calls" => $calls,
         "live" => false,
         "idmap" => [],
+        "body" => $body,
     ];
 }

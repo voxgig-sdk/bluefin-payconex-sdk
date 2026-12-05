@@ -17,6 +17,8 @@ class ApiKeyEntity(clientIn: SdkClient, entoptsIn: MutableMap<String, Any?>?) :
   }
 
 
+
+
   override fun load(reqmatch: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
     val ctxmap = linkedMapOf<String, Any?>()
     ctxmap["opname"] = "load"
@@ -34,7 +36,7 @@ class ApiKeyEntity(clientIn: SdkClient, entoptsIn: MutableMap<String, Any?>?) :
         }
         if (result.resdata != null) {
           val d = Helpers.toMapAny(Struct.clone(result.resdata))
-          this.data = d ?: linkedMapOf()
+          this.data = d ?: linkedMapOf<String, Any?>()
         }
       }
     }
@@ -79,7 +81,7 @@ class ApiKeyEntity(clientIn: SdkClient, entoptsIn: MutableMap<String, Any?>?) :
       if (result != null) {
         if (result.resdata != null) {
           val d = Helpers.toMapAny(Struct.clone(result.resdata))
-          this.data = d ?: linkedMapOf()
+          this.data = d ?: linkedMapOf<String, Any?>()
         }
       }
     }
@@ -105,7 +107,7 @@ class ApiKeyEntity(clientIn: SdkClient, entoptsIn: MutableMap<String, Any?>?) :
         }
         if (result.resdata != null) {
           val d = Helpers.toMapAny(Struct.clone(result.resdata))
-          this.data = d ?: linkedMapOf()
+          this.data = d ?: linkedMapOf<String, Any?>()
         }
       }
     }
@@ -136,7 +138,7 @@ class ApiKeyEntity(clientIn: SdkClient, entoptsIn: MutableMap<String, Any?>?) :
         }
         if (result.resdata != null) {
           val d = Helpers.toMapAny(Struct.clone(result.resdata))
-          this.data = d ?: linkedMapOf()
+          this.data = d ?: linkedMapOf<String, Any?>()
         }
       }
     }

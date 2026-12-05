@@ -19,6 +19,13 @@ const Feature = types.Feature;
 const OpResult = types.OpResult;
 const Spec = spec_mod.Spec;
 
+// A client, or the error that refused its options: an error union carries no
+// payload, so the error travels here, as an operation's does in OpResult.
+pub const NewResult = union(enum) {
+    ok: *ProjectNameSDK,
+    err: *errmod.ProjectNameError,
+};
+
 pub const ProjectNameSDK = struct {
     mode: []const u8 = "live",
     options: Value = .{ .null = {} },
@@ -39,7 +46,7 @@ pub const ProjectNameSDK = struct {
     features: std.ArrayList(Feature),
     rootctx: ?*Context = null,
 
-    pub fn new(options: Value) *ProjectNameSDK {
+    pub fn new(options: Value) NewResult {
         return new_with(options, &.{});
     }
 
@@ -55,7 +62,7 @@ pub const ProjectNameSDK = struct {
     // purchases) by probing the config first; here the seam itself keeps the
     // set to one feature per name, so a suite can always hand in the feature
     // it needs and hold in any generated tree.
-    pub fn new_with(options: Value, extend: []const Feature) *ProjectNameSDK {
+    pub fn new_with(options: Value, extend: []const Feature) NewResult {
         const sdk = h.A().create(ProjectNameSDK) catch unreachable;
         sdk.* = .{
             .mode = "live",
@@ -77,7 +84,13 @@ pub const ProjectNameSDK = struct {
             .shared = h.omap(),
         }, null);
 
-        const opts = sdk.sdkUtility.make_options(rootctx);
+        // make_options refuses an active feature the config lacks unless an
+        // extension carries its name, so it reads the names from here.
+        const extended = h.omap();
+        for (extend) |f| h.setp(extended, f.name(), h.vbool(true));
+        h.setp(rootctx.shared, "extend$", extended);
+
+        const opts = sdk.sdkUtility.make_options(rootctx) catch return .{ .err = rootctx.take_err().? };
         sdk.options = opts;
 
         if (h.veq(h.getpath(&.{ "feature", "test", "active" }, opts), h.vbool(true))) {
@@ -90,41 +103,88 @@ pub const ProjectNameSDK = struct {
         // Add features in the resolved order (make_options puts an explicit
         // list order first, else defaults to test-first). Ordering matters:
         // the `test` feature installs the base mock transport and the
-        // transport features (retry/cache/netsim/proxy/ratelimit) wrap
-        // whatever is current, so `test` must be added before them to sit at
-        // the base of the transport wrapper chain.
+        // features whose model declares `transport: 'wrap'` wrap whatever is
+        // current, so `test` must be added before them to sit at the base of
+        // the transport wrapper chain.
         const feature_opts = h.to_map(h.getp(opts, "feature"));
         const feature_order = h.getpath(&.{ "__derived__", "featureorder" }, opts);
+        var placed: std.ArrayList([]const u8) = .empty;
         if (feature_opts == .object and feature_order == .array) {
             for (feature_order.array.data.items) |fname_v| {
                 if (fname_v != .string) continue;
                 const fname = fname_v.string;
-                const fopts = h.getp(feature_opts, fname);
-                if (fopts == .object) {
-                    if (h.get_bool(fopts, "active") orelse false) {
-                        sdk.sdkUtility.feature_add(rootctx, config.make_feature(fname));
+                if (!featureActive(feature_opts, fname)) continue;
+                const gen = config.make_feature(fname);
+                // An active name with no generated class is legal when an
+                // extend-supplied instance carries that name (station's adopt
+                // path): the instance takes the slot the order gives its name.
+                var carried: ?Feature = null;
+                if (!std.mem.eql(u8, gen.name(), fname)) {
+                    for (extend) |f| {
+                        if (std.mem.eql(u8, f.name(), fname)) {
+                            carried = f;
+                            break;
+                        }
                     }
+                }
+                if (carried) |f| {
+                    placed.append(h.A(), fname) catch {};
+                    sdk.sdkUtility.feature_add(rootctx, f);
+                } else {
+                    sdk.sdkUtility.feature_add(rootctx, gen);
                 }
             }
         }
 
-        // Add extension features (see new_with).
+        // Add extension features (see new_with). An extend feature is
+        // active by its option, else by its own flag.
         for (extend) |f| {
             var present = false;
+            for (placed.items) |name| {
+                if (std.mem.eql(u8, name, f.name())) present = true;
+            }
             for (sdk.features.items) |have| {
                 if (std.mem.eql(u8, have.name(), f.name())) present = true;
             }
-            if (!present) sdk.sdkUtility.feature_add(rootctx, f);
+            if (!present and extActive(feature_opts, f)) sdk.sdkUtility.feature_add(rootctx, f);
         }
 
-        // Initialize features.
+        // A signer wraps the base transport wherever it sits in the order: it
+        // inits after the last base feature and before every wrapping one.
         var snap: std.ArrayList(Feature) = .empty;
-        for (sdk.features.items) |f| snap.append(h.A(), f) catch {};
+        var signers: std.ArrayList(Feature) = .empty;
+        var at: usize = 0;
+        for (sdk.features.items) |f| {
+            const role = h.getpath(&.{ "feature", f.name(), "transport" }, cfg);
+            if (role == .string and std.mem.eql(u8, role.string, "sign")) {
+                signers.append(h.A(), f) catch {};
+                continue;
+            }
+            snap.append(h.A(), f) catch {};
+            if (role == .string and std.mem.eql(u8, role.string, "base")) at = snap.items.len;
+        }
+        snap.insertSlice(h.A(), at, signers.items) catch {};
         for (snap.items) |f| sdk.sdkUtility.feature_init(rootctx, f);
 
         sdk.sdkUtility.feature_hook(rootctx, "PostConstruct");
 
-        return sdk;
+        return .{ .ok = sdk };
+    }
+
+    fn featureActive(feature_opts: Value, fname: []const u8) bool {
+        if (feature_opts != .object) return false;
+        const fopts = h.getp(feature_opts, fname);
+        return fopts == .object and (h.get_bool(fopts, "active") orelse false);
+    }
+
+    fn extActive(feature_opts: Value, f: Feature) bool {
+        if (feature_opts == .object) {
+            const fopts = h.getp(feature_opts, f.name());
+            if (fopts == .object) {
+                if (h.get_bool(fopts, "active")) |b| return b;
+            }
+        }
+        return f.active();
     }
 
     pub fn options_map(self: *ProjectNameSDK) Value {
@@ -177,10 +237,7 @@ pub const ProjectNameSDK = struct {
                 .{ method, shown }) catch "");
         }
 
-        const params: Value = switch (h.to_map(h.getp(fetchargs, "params"))) {
-            .object => h.to_map(h.getp(fetchargs, "params")),
-            else => h.omap(),
-        };
+        const params: Value = utility_mod.direct_params(ctx, path, h.to_map(h.getp(fetchargs, "params")));
         const query: Value = switch (h.to_map(h.getp(fetchargs, "query"))) {
             .object => h.to_map(h.getp(fetchargs, "query")),
             else => h.omap(),
@@ -208,6 +265,22 @@ pub const ProjectNameSDK = struct {
             const uh = h.getp(fetchargs, "headers");
             var it = uh.object.iterator();
             while (it.next()) |kv| h.setp(spec.headers, kv.key_ptr.*, kv.value_ptr.*);
+        }
+
+        // A raw request has no point to declare its response type, so it
+        // asks for the JSON it reads: an API that negotiates on Accept
+        // otherwise answers in its own default format. A caller's own accept
+        // wins.
+        if (spec.headers == .object) {
+            var has_accept = false;
+            var hit = spec.headers.object.iterator();
+            while (hit.next()) |kv| {
+                if (std.ascii.eqlIgnoreCase(kv.key_ptr.*, "accept")) {
+                    has_accept = true;
+                    break;
+                }
+            }
+            if (!has_accept) h.setp(spec.headers, "accept", h.vstr("application/json"));
         }
 
         _ = try self.sdkUtility.prepare_auth(ctx);
@@ -301,27 +374,42 @@ pub const ProjectNameSDK = struct {
                 break :blk if (jf == .function) h.call_json(jf) else h.vnull();
             };
 
+            // Bytes are not text: decoding them would invent characters.
+            const rawbody = h.getp(fetched, "body");
+            const rawtext: ?Value = if (utility_mod.is_binary_response(h.vnull(), utility_mod.body_header(headers, "content-type")))
+                null
+            else if (no_body)
+                h.vstr("")
+            else if (rawbody == .string)
+                rawbody
+            else
+                null;
+
             if (!no_body and (h.get_bool(fetched, "unreadable") orelse false)) {
                 const failed: ?*errmod.ProjectNameError = if (200 <= status and status < 300) null else ctx.make_error(
                     "request_status",
                     std.fmt.allocPrint(h.A(), "request: {d}: {s}", .{ status, h.get_str(fetched, "statusText") orelse "" }) catch "",
                 );
-                const body_err = utility_mod.unreadable_body(ctx, status, headers, h.getp(fetched, "body"), h.getp(fetchdef, "headers"), failed);
-                return h.jo(&.{
+                const body_err = utility_mod.unreadable_body(ctx, status, headers, rawbody, h.getp(fetchdef, "headers"), failed);
+                const unread = h.jo(&.{
                     .{ "ok", h.vbool(false) },
                     .{ "status", h.vnum(status) },
                     .{ "headers", headers },
                     .{ "data", json_data },
                     .{ "err", h.vstr(self.sdkUtility.clean_str(ctx, body_err.msg)) },
                 });
+                if (rawtext) |t| h.setp(unread, "text", t);
+                return unread;
             }
 
-            return h.jo(&.{
+            const answer = h.jo(&.{
                 .{ "ok", h.vbool(200 <= status and status < 300) },
                 .{ "status", h.vnum(status) },
                 .{ "headers", headers },
                 .{ "data", json_data },
             });
+            if (rawtext) |t| h.setp(answer, "text", t);
+            return answer;
         }
 
         return h.jo(&.{
@@ -340,8 +428,8 @@ pub const ProjectNameSDK = struct {
     // 200 as a top-level `errors` array, so status alone would report a
     // failed query as ok.
     //
-    // NOTE: like direct, this bypasses the feature pipeline — no retry,
-    // ratelimit or paging features apply.
+    // NOTE: like direct, this bypasses the feature pipeline: no feature
+    // hook runs on this path.
     pub fn graphql(
         self: *ProjectNameSDK, query: []const u8, variables: Value, ctrl: Value,
     ) Value {
@@ -404,11 +492,15 @@ pub fn test_sdk(testopts_in: Value, sdkopts_in: Value) *ProjectNameSDK {
     };
     h.setp(testopts, "active", h.vbool(true));
 
-    // set_path mutates `sdkopts` in place; keep the ROOT (gotcha #8 — do not
-    // rebind to the return of setpath).
+    // set_path mutates `sdkopts` in place; keep the ROOT (do not rebind to
+    // the return of setpath).
     h.setpath(sdkopts, &.{ "feature", "test" }, testopts);
 
-    const sdk = ProjectNameSDK.new(sdkopts);
+    // Test mode fills every server variable, so construction cannot refuse.
+    const sdk = switch (ProjectNameSDK.new(sdkopts)) {
+        .ok => |client| client,
+        .err => |e| std.debug.panic("{s}", .{e.msg}),
+    };
     sdk.mode = "test";
 
     return sdk;

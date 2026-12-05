@@ -1,5 +1,8 @@
 -- BluefinPayconex SDK utility: done
 
+---@param ctx BluefinPayconexContext
+---@return any
+---@return BluefinPayconexError?
 local function done_util(ctx)
   ctx.utility.clean_explain(ctx)
 

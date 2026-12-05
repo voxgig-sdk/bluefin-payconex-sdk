@@ -10,25 +10,24 @@ module SdkClient
   , newSdk0
   , testSdk
   , testSdk0
-  , account_updater
-  , account_updater_schedule
+  , account
   , account_updater_schedule_with_result
   , account_updater_subscription_with_result
   , account_updater_update
   , api_key
+  , api_key_scope
   , apple_pay_merchant_detail
   , apple_pay_session
   , dynamic_descriptor
-  , i_frame_create_instance
-  , i_frame_instance
   , iframe
-  , init
-  , list_api_key_scopes_entry
-  , payment_iframe
-  , three_d_secure_auth
+  , iframe_instance
+  , n3_d
+  , record
+  , subscription
+  , three_d_secure_browser_authenticate
   , three_d_secure_browser_init
-  , three_d_secure_status
   , transaction_detail
+  , transaction_meta
   , webhook
   ) where
 
@@ -63,13 +62,9 @@ testSdk0 = testSdk VNoval VNoval
 clientMode :: Client -> IO String
 clientMode = readIORef . clMode
 
--- | The AccountUpdater entity bound to this client.
-account_updater :: Client -> Value -> IO Entity
-account_updater client entopts = F.makeEntity client "account_updater" entopts
-
--- | The AccountUpdaterSchedule entity bound to this client.
-account_updater_schedule :: Client -> Value -> IO Entity
-account_updater_schedule client entopts = F.makeEntity client "account_updater_schedule" entopts
+-- | The Account entity bound to this client.
+account :: Client -> Value -> IO Entity
+account client entopts = F.makeEntity client "account" entopts
 
 -- | The AccountUpdaterScheduleWithResult entity bound to this client.
 account_updater_schedule_with_result :: Client -> Value -> IO Entity
@@ -87,6 +82,10 @@ account_updater_update client entopts = F.makeEntity client "account_updater_upd
 api_key :: Client -> Value -> IO Entity
 api_key client entopts = F.makeEntity client "api_key" entopts
 
+-- | The ApiKeyScope entity bound to this client.
+api_key_scope :: Client -> Value -> IO Entity
+api_key_scope client entopts = F.makeEntity client "api_key_scope" entopts
+
 -- | The ApplePayMerchantDetail entity bound to this client.
 apple_pay_merchant_detail :: Client -> Value -> IO Entity
 apple_pay_merchant_detail client entopts = F.makeEntity client "apple_pay_merchant_detail" entopts
@@ -99,45 +98,41 @@ apple_pay_session client entopts = F.makeEntity client "apple_pay_session" entop
 dynamic_descriptor :: Client -> Value -> IO Entity
 dynamic_descriptor client entopts = F.makeEntity client "dynamic_descriptor" entopts
 
--- | The IFrameCreateInstance entity bound to this client.
-i_frame_create_instance :: Client -> Value -> IO Entity
-i_frame_create_instance client entopts = F.makeEntity client "i_frame_create_instance" entopts
-
--- | The IFrameInstance entity bound to this client.
-i_frame_instance :: Client -> Value -> IO Entity
-i_frame_instance client entopts = F.makeEntity client "i_frame_instance" entopts
-
 -- | The Iframe entity bound to this client.
 iframe :: Client -> Value -> IO Entity
 iframe client entopts = F.makeEntity client "iframe" entopts
 
--- | The Init entity bound to this client.
-init :: Client -> Value -> IO Entity
-init client entopts = F.makeEntity client "init" entopts
+-- | The IframeInstance entity bound to this client.
+iframe_instance :: Client -> Value -> IO Entity
+iframe_instance client entopts = F.makeEntity client "iframe_instance" entopts
 
--- | The ListApiKeyScopesEntry entity bound to this client.
-list_api_key_scopes_entry :: Client -> Value -> IO Entity
-list_api_key_scopes_entry client entopts = F.makeEntity client "list_api_key_scopes_entry" entopts
+-- | The N3D entity bound to this client.
+n3_d :: Client -> Value -> IO Entity
+n3_d client entopts = F.makeEntity client "n3_d" entopts
 
--- | The PaymentIframe entity bound to this client.
-payment_iframe :: Client -> Value -> IO Entity
-payment_iframe client entopts = F.makeEntity client "payment_iframe" entopts
+-- | The Record entity bound to this client.
+record :: Client -> Value -> IO Entity
+record client entopts = F.makeEntity client "record" entopts
 
--- | The ThreeDSecureAuth entity bound to this client.
-three_d_secure_auth :: Client -> Value -> IO Entity
-three_d_secure_auth client entopts = F.makeEntity client "three_d_secure_auth" entopts
+-- | The Subscription entity bound to this client.
+subscription :: Client -> Value -> IO Entity
+subscription client entopts = F.makeEntity client "subscription" entopts
+
+-- | The ThreeDSecureBrowserAuthenticate entity bound to this client.
+three_d_secure_browser_authenticate :: Client -> Value -> IO Entity
+three_d_secure_browser_authenticate client entopts = F.makeEntity client "three_d_secure_browser_authenticate" entopts
 
 -- | The ThreeDSecureBrowserInit entity bound to this client.
 three_d_secure_browser_init :: Client -> Value -> IO Entity
 three_d_secure_browser_init client entopts = F.makeEntity client "three_d_secure_browser_init" entopts
 
--- | The ThreeDSecureStatus entity bound to this client.
-three_d_secure_status :: Client -> Value -> IO Entity
-three_d_secure_status client entopts = F.makeEntity client "three_d_secure_status" entopts
-
 -- | The TransactionDetail entity bound to this client.
 transaction_detail :: Client -> Value -> IO Entity
 transaction_detail client entopts = F.makeEntity client "transaction_detail" entopts
+
+-- | The TransactionMeta entity bound to this client.
+transaction_meta :: Client -> Value -> IO Entity
+transaction_meta client entopts = F.makeEntity client "transaction_meta" entopts
 
 -- | The Webhook entity bound to this client.
 webhook :: Client -> Value -> IO Entity

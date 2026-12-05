@@ -26,20 +26,30 @@ function prepareQuery(ctx) {
             }
         }
     }
-    // A header or cookie parameter travels in the headers, which prepareHeaders
-    // fills, unless a query parameter shares its name: then both are sent.
+    // A header or cookie argument travels in the headers, and a field the point's
+    // body declares in the body, unless a query parameter shares its name.
     const elsewhere = (point.args?.header || []).concat(point.args?.cookie || [])
-        .map((a) => a?.name).filter((name) => !declared.includes(name));
+        .map((a) => a?.name)
+        .concat(Array.isArray(point.fields) ? point.fields : [])
+        .filter((name) => !declared.includes(name));
     const out = {};
     for (let [key, val] of items(reqmatch)) {
         if (null != val && '$action' !== key && !inpath.includes(key) && !elsewhere.includes(key)) {
             out[wire[key] ?? key] = val;
         }
     }
-    // A create or update passes its query arguments in its data.
+    // A create or update passes its query arguments in its data, and the
+    // client's params option gives one the call does not.
     for (const arg of (0, ParamUtility_1.callArgs)(ctx, 'query')) {
-        if (null != arg.val && !inpath.includes(arg.name)) {
-            out[arg.wire] = arg.val;
+        if (inpath.includes(arg.name)) {
+            continue;
+        }
+        let val = arg.val;
+        if (null == val && null == struct.getprop(out, arg.wire)) {
+            val = (0, ParamUtility_1.paramDefault)(ctx, arg.name, arg.wire);
+        }
+        if (null != val) {
+            out[arg.wire] = val;
         }
     }
     return out;

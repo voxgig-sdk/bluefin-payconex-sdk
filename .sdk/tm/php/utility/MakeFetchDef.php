@@ -8,6 +8,10 @@ require_once __DIR__ . '/Media.php';
 
 class BluefinPayconexMakeFetchDef
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return array{0: ?array<string, mixed>, 1: ?BluefinPayconexError}
+     */
     public static function call(BluefinPayconexContext $ctx): array
     {
         $spec = $ctx->spec;
@@ -28,6 +32,9 @@ class BluefinPayconexMakeFetchDef
         $spec->url = $url;
 
         $fetchdef = ['url' => $url, 'method' => $spec->method, 'headers' => $spec->headers];
+        if (null !== $ctx->ctrl->signal) {
+            $fetchdef['signal'] = $ctx->ctrl->signal;
+        }
         if ($spec->body !== null) {
             $fetchdef['body'] = BluefinPayconexMedia::requestBody($ctx->point, $spec->body);
         }

@@ -10,7 +10,8 @@ Complete API reference for the BluefinPayconex C SDK.
 ```c
 #include "core/api.h"
 
-BluefinPayconexSDK* client = bluefinpayconex_sdk_new(options);
+PNError* err = NULL;
+BluefinPayconexSDK* client = bluefinpayconex_sdk_new(options, &err);
 ```
 
 Create a new SDK client instance. `options` is a `voxgig_value*` map
@@ -21,12 +22,27 @@ Create a new SDK client instance. `options` is a `voxgig_value*` map
 | Key | Value type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
-| `base` | `string` | Base URL for API requests. |
-| `prefix` | `string` | URL prefix appended after base. |
-| `suffix` | `string` | URL suffix appended after path. |
-| `headers` | `map` | Custom headers for all requests. |
-| `feature` | `map` | Feature configuration. |
-| `system` | `map` | System overrides. |
+| `secret` | `string` | API secret for authentication. |
+| `base` | `string` | Base URL of the API server. |
+| `prefix` | `string` | URL path prefix prepended to all requests. |
+| `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `map` | Headers sent with every request. |
+| `params` | `map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `feature` | `map` | Feature activation flags. |
+| `system` | `map` | System overrides, such as a custom fetch function. |
+| `tls` | `map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Test Constructor
@@ -43,110 +59,124 @@ BluefinPayconexSDK* client = test_sdk(NULL, NULL);
 
 ### Entity Accessors
 
-#### `Entity* bluefinpayconex_account_updater(BluefinPayconexSDK* client, voxgig_value* entopts)`
+#### `Entity* bluefinpayconex_account(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `AccountUpdater` entity instance. Pass `NULL` for no initial
-options.
-
-#### `Entity* bluefinpayconex_account_updater_schedule(BluefinPayconexSDK* client, voxgig_value* entopts)`
-
-Create a new `AccountUpdaterSchedule` entity instance. Pass `NULL` for no initial
-options.
+Create a new `Account` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_account_updater_schedule_with_result(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `NULL` for no initial
-options.
+Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_account_updater_subscription_with_result(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `NULL` for no initial
-options.
+Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_account_updater_update(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `AccountUpdaterUpdate` entity instance. Pass `NULL` for no initial
-options.
+Create a new `AccountUpdaterUpdate` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_api_key(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `ApiKey` entity instance. Pass `NULL` for no initial
-options.
+Create a new `ApiKey` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `Entity* bluefinpayconex_api_key_scope(BluefinPayconexSDK* client, voxgig_value* entopts)`
+
+Create a new `ApiKeyScope` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_apple_pay_merchant_detail(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `ApplePayMerchantDetail` entity instance. Pass `NULL` for no initial
-options.
+Create a new `ApplePayMerchantDetail` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_apple_pay_session(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `ApplePaySession` entity instance. Pass `NULL` for no initial
-options.
+Create a new `ApplePaySession` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_dynamic_descriptor(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `DynamicDescriptor` entity instance. Pass `NULL` for no initial
-options.
-
-#### `Entity* bluefinpayconex_i_frame_create_instance(BluefinPayconexSDK* client, voxgig_value* entopts)`
-
-Create a new `IFrameCreateInstance` entity instance. Pass `NULL` for no initial
-options.
-
-#### `Entity* bluefinpayconex_i_frame_instance(BluefinPayconexSDK* client, voxgig_value* entopts)`
-
-Create a new `IFrameInstance` entity instance. Pass `NULL` for no initial
-options.
+Create a new `DynamicDescriptor` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_iframe(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `Iframe` entity instance. Pass `NULL` for no initial
-options.
+Create a new `Iframe` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Entity* bluefinpayconex_init(BluefinPayconexSDK* client, voxgig_value* entopts)`
+#### `Entity* bluefinpayconex_iframe_instance(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `Init` entity instance. Pass `NULL` for no initial
-options.
+Create a new `IframeInstance` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Entity* bluefinpayconex_list_api_key_scopes_entry(BluefinPayconexSDK* client, voxgig_value* entopts)`
+#### `Entity* bluefinpayconex_n3_d(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `ListApiKeyScopesEntry` entity instance. Pass `NULL` for no initial
-options.
+Create a new `N3D` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Entity* bluefinpayconex_payment_iframe(BluefinPayconexSDK* client, voxgig_value* entopts)`
+#### `Entity* bluefinpayconex_record(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `PaymentIframe` entity instance. Pass `NULL` for no initial
-options.
+Create a new `Record` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Entity* bluefinpayconex_three_d_secure_auth(BluefinPayconexSDK* client, voxgig_value* entopts)`
+#### `Entity* bluefinpayconex_subscription(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `ThreeDSecureAuth` entity instance. Pass `NULL` for no initial
-options.
+Create a new `Subscription` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `Entity* bluefinpayconex_three_d_secure_browser_authenticate(BluefinPayconexSDK* client, voxgig_value* entopts)`
+
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_three_d_secure_browser_init(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `ThreeDSecureBrowserInit` entity instance. Pass `NULL` for no initial
-options.
-
-#### `Entity* bluefinpayconex_three_d_secure_status(BluefinPayconexSDK* client, voxgig_value* entopts)`
-
-Create a new `ThreeDSecureStatus` entity instance. Pass `NULL` for no initial
-options.
+Create a new `ThreeDSecureBrowserInit` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_transaction_detail(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `TransactionDetail` entity instance. Pass `NULL` for no initial
-options.
+Create a new `TransactionDetail` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `Entity* bluefinpayconex_transaction_meta(BluefinPayconexSDK* client, voxgig_value* entopts)`
+
+Create a new `TransactionMeta` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Entity* bluefinpayconex_webhook(BluefinPayconexSDK* client, voxgig_value* entopts)`
 
-Create a new `Webhook` entity instance. Pass `NULL` for no initial
-options.
+Create a new `Webhook` entity instance. Pass `NULL` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `voxgig_value* sdk_direct(BluefinPayconexSDK* client, voxgig_value* fetchargs, PNError** err)`
 
 Make a direct HTTP request to any API endpoint. Returns a result map with
-`ok`, `status`, `headers`, and `data` (or `err` on failure). This escape
+`ok`, `status`, `headers`, `data`, and `text` (or `err` on failure). This escape
 hatch never sets `*err` for a non-2xx response — branch on
 `getp(result, "ok")`.
 
@@ -169,77 +199,17 @@ Prepare a fetch definition without sending. Returns the fetchdef and sets
 
 ---
 
-## AccountUpdater
+## Account
 
 ```c
-Entity* account_updater = bluefinpayconex_account_updater(client, NULL);
-```
-
-### Operations
-
-#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
-
-```c
-Entity* account_updater = bluefinpayconex_account_updater(client, NULL);
-Entity* result = account_updater->vt->remove(account_updater, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
-if (result) {
-    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
-}
-```
-
-### Common Methods
-
-#### `voxgig_value* vt->data(Entity* e, voxgig_value* args)`
-
-Get the entity data. Pass a map to set it.
-
-#### `voxgig_value* vt->matchv(Entity* e, voxgig_value* args)`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `Entity* vt->make(Entity* e)`
-
-Create a new `AccountUpdater` entity instance with the same options.
-
-#### `const char* vt->get_name(Entity* e)`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterSchedule
-
-```c
-Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(client, NULL);
+Entity* account = bluefinpayconex_account(client, NULL);
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `char*` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `char*` | Yes | How often a specified action should happen. |
-| `responseFormat` | `char*` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `voxgig_value* (list)` | Yes |  |
-
-### Operations
-
-#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(client, NULL);
-Entity* result = account_updater_schedule->vt->create(account_updater_schedule, cmap(3,
-    "account_id", v_str("example_account_id"),  // char*
-    "periodId", v_str("example_periodId"),  // char*
-    "tokens", v_list())  // voxgig_value* (list)
-, NULL, &err);
-```
+| `id` | `char*` | No |  |
 
 ### Common Methods
 
@@ -253,7 +223,7 @@ Get the entity match criteria. Pass a map to set it.
 
 #### `Entity* vt->make(Entity* e)`
 
-Create a new `AccountUpdaterSchedule` entity instance with the same options.
+Create a new `Account` entity instance with the same options.
 
 #### `const char* vt->get_name(Entity* e)`
 
@@ -272,62 +242,20 @@ Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_s
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `voxgig_value* (list)` | Yes |  |
 | `createdAt` | `char*` | Yes | When this record was created |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `char*` | No | The card expiration of the record |
 | `id` | `char*` | Yes | The ID of this record |
 | `mostRecentUpdate` | `voxgig_value* (map)` | No |  |
-| `periodDate` | `char*` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `char*` | Yes | How often a specified action should happen. |
-| `responseFormat` | `char*` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `char*` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `voxgig_value* (list)` | Yes |  |
 | `type` | `char*` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `char*` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
-Entity* result = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(9,
-    "account_id", v_str("example_account_id"),  // char*
-    "cards", v_list(),  // voxgig_value* (list)
-    "createdAt", v_str("example_createdAt"),  // char*
-    "id", v_str("example_id"),  // char*
-    "periodId", v_str("example_periodId"),  // char*
-    "token", v_str("example_token"),  // char*
-    "tokens", v_list(),  // voxgig_value* (list)
-    "type", v_str("example_type"),  // char*
-    "updatedAt", v_str("example_updatedAt"))  // char*
-, NULL, &err);
-```
 
 #### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
@@ -369,8 +297,6 @@ Entity* account_updater_subscription_with_result = bluefinpayconex_account_updat
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `voxgig_value* (list)` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `voxgig_value* (list)` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `voxgig_value* (list)` | No | Details about the subscription to create |
 | `createdAt` | `char*` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `char*` | No | The ID of the schedule |
@@ -393,27 +319,6 @@ Entity* result = account_updater_subscription_with_result->vt->create(account_up
     "account_id", v_str("example_account_id"),  // char*
     "subscription_id", v_str("example_subscription_id"))  // char*
 , NULL, &err);
-```
-
-#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
-
-```c
-Entity* account_updater_subscription_with_result = bluefinpayconex_account_updater_subscription_with_result(client, NULL);
-Entity* result = account_updater_subscription_with_result->vt->load(account_updater_subscription_with_result, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
-if (result) {
-    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
-}
-```
-
-#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* account_updater_subscription_with_result = bluefinpayconex_account_updater_subscription_with_result(client, NULL);
-Entity* result = account_updater_subscription_with_result->vt->update(account_updater_subscription_with_result, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -461,15 +366,15 @@ Entity* account_updater_update = bluefinpayconex_account_updater_update(client, 
 
 ### Operations
 
-#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* account_updater_update = bluefinpayconex_account_updater_update(client, NULL);
-Entity* result = account_updater_update->vt->load(account_updater_update, cmap(2, "id", v_str("account_updater_update_id"), "account_id", v_str("account_id")), NULL, &err);
-if (result) {
-    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+Entity** results = account_updater_update->vt->list(account_updater_update, cmap(2, "account_id", v_str("example"), "update_id", v_str("example")), NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
 }
 ```
 
@@ -530,20 +435,9 @@ Entity* api_key = bluefinpayconex_api_key(client, NULL);
 
 ### Operations
 
-#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* api_key = bluefinpayconex_api_key(client, NULL);
-Entity* result = api_key->vt->create(api_key, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
-, NULL, &err);
-```
-
 #### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
+List entities matching the given criteria. The match must include `account_id`. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
@@ -565,6 +459,28 @@ if (result) {
 }
 ```
 
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* api_key = bluefinpayconex_api_key(client, NULL);
+Entity* result = api_key->vt->create(api_key, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "label", v_str("example_label"),  // char*
+    "scopes", v_list())  // voxgig_value* (list)
+, NULL, &err);
+```
+
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* api_key = bluefinpayconex_api_key(client, NULL);
+Entity* result = api_key->vt->update(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
+```
+
 #### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
@@ -575,15 +491,6 @@ Entity* result = api_key->vt->remove(api_key, cmap(2, "id", v_str("api_key_id"),
 if (result) {
     printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
 }
-```
-
-#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* api_key = bluefinpayconex_api_key(client, NULL);
-Entity* result = api_key->vt->update(api_key, cmap(2, "id", v_str("api_key_id"), "account_id", v_str("account_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -599,6 +506,57 @@ Get the entity match criteria. Pass a map to set it.
 #### `Entity* vt->make(Entity* e)`
 
 Create a new `ApiKey` entity instance with the same options.
+
+#### `const char* vt->get_name(Entity* e)`
+
+Return the entity name.
+
+
+---
+
+## ApiKeyScope
+
+```c
+Entity* api_key_scope = bluefinpayconex_api_key_scope(client, NULL);
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `char*` | No | Scoped category |
+| `description` | `char*` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int64_t` | No | The scopes level. |
+| `scope` | `char*` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+
+List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
+
+```c
+Entity* api_key_scope = bluefinpayconex_api_key_scope(client, NULL);
+Entity** results = api_key_scope->vt->list(api_key_scope, NULL, NULL, &err);
+for (size_t i = 0; results && results[i]; i++) {
+    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
+}
+```
+
+### Common Methods
+
+#### `voxgig_value* vt->data(Entity* e, voxgig_value* args)`
+
+Get the entity data. Pass a map to set it.
+
+#### `voxgig_value* vt->matchv(Entity* e, voxgig_value* args)`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `Entity* vt->make(Entity* e)`
+
+Create a new `ApiKeyScope` entity instance with the same options.
 
 #### `const char* vt->get_name(Entity* e)`
 
@@ -624,7 +582,7 @@ Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(cl
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -633,30 +591,28 @@ Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(cl
 
 ### Operations
 
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
+
+```c
+Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
+Entity* result = apple_pay_merchant_detail->vt->load(apple_pay_merchant_detail, cmap(1, "account_id", v_num(1)), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
+```
+
 #### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
 Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-Entity* result = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(4,
+Entity* result = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(2,
     "account_id", v_num(1),  // int64_t
-    "domains", v_list(),  // voxgig_value* (list)
-    "merchantUrl", v_str("example_merchantUrl"),  // char*
-    "payconexAccountId", v_str("example_payconexAccountId"))  // char*
+    "domains", v_list())  // voxgig_value* (list)
 , NULL, &err);
-```
-
-#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
-
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
-
-```c
-Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-Entity** results = apple_pay_merchant_detail->vt->list(apple_pay_merchant_detail, cmap(1, "account_id", v_num(1)), NULL, &err);
-for (size_t i = 0; results && results[i]; i++) {
-    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
-}
 ```
 
 ### Common Methods
@@ -766,20 +722,9 @@ Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
 
 ### Operations
 
-#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-Entity* result = dynamic_descriptor->vt->create(dynamic_descriptor, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
-, NULL, &err);
-```
-
 #### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
+List entities matching the given criteria. The match must include `account_id`. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
@@ -801,6 +746,30 @@ if (result) {
 }
 ```
 
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
+Entity* result = dynamic_descriptor->vt->create(dynamic_descriptor, cmap(5,
+    "account_id", v_str("example_account_id"),  // char*
+    "city", v_str("example_city"),  // char*
+    "descriptor", v_str("example_descriptor"),  // char*
+    "name", v_str("example_name"),  // char*
+    "state", v_str("example_state"))  // char*
+, NULL, &err);
+```
+
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
+Entity* result = dynamic_descriptor->vt->update(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
+```
+
 #### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
@@ -811,15 +780,6 @@ Entity* result = dynamic_descriptor->vt->remove(dynamic_descriptor, cmap(2, "id"
 if (result) {
     printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
 }
-```
-
-#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-Entity* result = dynamic_descriptor->vt->update(dynamic_descriptor, cmap(2, "id", v_str("dynamic_descriptor_id"), "account_id", v_str("account_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -835,109 +795,6 @@ Get the entity match criteria. Pass a map to set it.
 #### `Entity* vt->make(Entity* e)`
 
 Create a new `DynamicDescriptor` entity instance with the same options.
-
-#### `const char* vt->get_name(Entity* e)`
-
-Return the entity name.
-
-
----
-
-## IFrameCreateInstance
-
-```c
-Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client, NULL);
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `char*` | No | The amount that the payment iFrame is for |
-| `currency` | `char*` | No |  |
-| `customer` | `voxgig_value* (map)` | No |  |
-| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
-| `label` | `char*` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `char*` | No |  |
-| `reference` | `char*` | No | Merchant reference. |
-| `timeout` | `double` | No | timeout in seconds |
-| `tokens` | `voxgig_value* (list)` | No |  |
-
-### Operations
-
-#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client, NULL);
-Entity* result = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(3,
-    "account_id", v_str("example_account_id"),  // char*
-    "payment_iframe_id", v_str("example_payment_iframe_id"),  // char*
-    "label", v_str("example_label"))  // char*
-, NULL, &err);
-```
-
-### Common Methods
-
-#### `voxgig_value* vt->data(Entity* e, voxgig_value* args)`
-
-Get the entity data. Pass a map to set it.
-
-#### `voxgig_value* vt->matchv(Entity* e, voxgig_value* args)`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `Entity* vt->make(Entity* e)`
-
-Create a new `IFrameCreateInstance` entity instance with the same options.
-
-#### `const char* vt->get_name(Entity* e)`
-
-Return the entity name.
-
-
----
-
-## IFrameInstance
-
-```c
-Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `char*` | No |  |
-
-### Operations
-
-#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
-
-```c
-Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);
-Entity* result = i_frame_instance->vt->load(i_frame_instance, cmap(3, "id", v_str("i_frame_instance_id"), "account_id", v_str("account_id"), "payment_iframe_id", v_str("payment_iframe_id")), NULL, &err);
-if (result) {
-    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
-}
-```
-
-### Common Methods
-
-#### `voxgig_value* vt->data(Entity* e, voxgig_value* args)`
-
-Get the entity data. Pass a map to set it.
-
-#### `voxgig_value* vt->matchv(Entity* e, voxgig_value* args)`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `Entity* vt->make(Entity* e)`
-
-Create a new `IFrameInstance` entity instance with the same options.
 
 #### `const char* vt->get_name(Entity* e)`
 
@@ -969,38 +826,24 @@ Entity* iframe = bluefinpayconex_iframe(client, NULL);
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
-#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* iframe = bluefinpayconex_iframe(client, NULL);
-Entity* result = iframe->vt->create(iframe, cmap(4,
-    "account_id", v_str("example_account_id"),  // char*
-    "allowedParentDomains", v_list(),  // voxgig_value* (list)
-    "allowedPaymentMethods", v_list(),  // voxgig_value* (list)
-    "label", v_str("example_label"))  // char*
-, NULL, &err);
-```
-
 #### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
+List entities matching the given criteria. The match must include `account_id`. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
@@ -1022,13 +865,39 @@ if (result) {
 }
 ```
 
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* iframe = bluefinpayconex_iframe(client, NULL);
+Entity* result = iframe->vt->create(iframe, cmap(4,
+    "account_id", v_str("example_account_id"),  // char*
+    "allowedParentDomains", v_list(),  // voxgig_value* (list)
+    "allowedPaymentMethods", v_list(),  // voxgig_value* (list)
+    "label", v_str("example_label"))  // char*
+, NULL, &err);
+```
+
 #### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
+Update an existing entity. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
 Entity* result = iframe->vt->update(iframe, cmap(2, "account_id", v_str("account_id"), "iframe_id", v_str("iframe_id")), NULL, &err);
+```
+
+#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
+
+```c
+Entity* iframe = bluefinpayconex_iframe(client, NULL);
+Entity* result = iframe->vt->remove(iframe, cmap(2, "account_id", v_str("account_id"), "iframe_id", v_str("iframe_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
 ```
 
 ### Common Methods
@@ -1052,35 +921,51 @@ Return the entity name.
 
 ---
 
-## Init
+## IframeInstance
 
 ```c
-Entity* init = bluefinpayconex_init(client, NULL);
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `char*` | No | The amount that the payment iFrame is for |
+| `currency` | `char*` | No |  |
 | `customer` | `voxgig_value* (map)` | No |  |
-| `description` | `char*` | No |  |
-| `items` | `voxgig_value* (list)` | No |  |
-| `level2` | `voxgig_value* (map)` | No |  |
-| `level3` | `voxgig_value* (map)` | No |  |
-| `shippingAddress` | `voxgig_value* (map)` | Yes |  |
-| `trace` | `voxgig_value* (map)` | No |  |
+| `id` | `char*` | No |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `char*` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `char*` | No |  |
+| `reference` | `char*` | No | Merchant reference. |
+| `timeout` | `double` | No | timeout in seconds |
+| `tokens` | `voxgig_value* (list)` | No |  |
 
 ### Operations
+
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
+
+```c
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
+Entity* result = iframe_instance->vt->load(iframe_instance, cmap(3, "id", v_str("iframe_instance_id"), "account_id", v_str("account_id"), "payment_iframe_id", v_str("payment_iframe_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
+```
 
 #### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
 Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
-Entity* init = bluefinpayconex_init(client, NULL);
-Entity* result = init->vt->create(init, cmap(2,
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
+Entity* result = iframe_instance->vt->create(iframe_instance, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
-    "shippingAddress", v_map())  // voxgig_value* (map)
+    "payment_iframe_id", v_str("example_payment_iframe_id"),  // char*
+    "label", v_str("example_label"))  // char*
 , NULL, &err);
 ```
 
@@ -1096,7 +981,7 @@ Get the entity match criteria. Pass a map to set it.
 
 #### `Entity* vt->make(Entity* e)`
 
-Create a new `Init` entity instance with the same options.
+Create a new `IframeInstance` entity instance with the same options.
 
 #### `const char* vt->get_name(Entity* e)`
 
@@ -1105,34 +990,10 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntry
+## N3D
 
 ```c
-Entity* list_api_key_scopes_entry = bluefinpayconex_list_api_key_scopes_entry(client, NULL);
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `char*` | No | Scoped category |
-| `description` | `char*` | No | A short description for the scope |
-| `enabled` | `bool` | No | Indicates if the scope is enabled. |
-| `level` | `int64_t` | No | The scopes level. |
-| `scope` | `char*` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
-
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
-
-```c
-Entity* list_api_key_scopes_entry = bluefinpayconex_list_api_key_scopes_entry(client, NULL);
-Entity** results = list_api_key_scopes_entry->vt->list(list_api_key_scopes_entry, NULL, NULL, &err);
-for (size_t i = 0; results && results[i]; i++) {
-    printf("%s\n", voxgig_to_json(results[i]->vt->data(results[i], NULL)));
-}
+Entity* n3_d = bluefinpayconex_n3_d(client, NULL);
 ```
 
 ### Common Methods
@@ -1147,7 +1008,7 @@ Get the entity match criteria. Pass a map to set it.
 
 #### `Entity* vt->make(Entity* e)`
 
-Create a new `ListApiKeyScopesEntry` entity instance with the same options.
+Create a new `N3D` entity instance with the same options.
 
 #### `const char* vt->get_name(Entity* e)`
 
@@ -1156,10 +1017,10 @@ Return the entity name.
 
 ---
 
-## PaymentIframe
+## Record
 
 ```c
-Entity* payment_iframe = bluefinpayconex_payment_iframe(client, NULL);
+Entity* record = bluefinpayconex_record(client, NULL);
 ```
 
 ### Fields
@@ -1175,8 +1036,8 @@ Entity* payment_iframe = bluefinpayconex_payment_iframe(client, NULL);
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
 
 ```c
-Entity* payment_iframe = bluefinpayconex_payment_iframe(client, NULL);
-Entity* result = payment_iframe->vt->remove(payment_iframe, cmap(2, "id", v_str("payment_iframe_id"), "account_id", v_str("account_id")), NULL, &err);
+Entity* record = bluefinpayconex_record(client, NULL);
+Entity* result = record->vt->remove(record, cmap(3, "id", v_str("record_id"), "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
 if (result) {
     printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
 }
@@ -1194,7 +1055,7 @@ Get the entity match criteria. Pass a map to set it.
 
 #### `Entity* vt->make(Entity* e)`
 
-Create a new `PaymentIframe` entity instance with the same options.
+Create a new `Record` entity instance with the same options.
 
 #### `const char* vt->get_name(Entity* e)`
 
@@ -1203,23 +1064,99 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuth
+## Subscription
 
 ```c
-Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
+Entity* subscription = bluefinpayconex_subscription(client, NULL);
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `voxgig_value* (map)` | Yes |  |
-| `card` | `voxgig_value* (map)` | Yes |  |
+| `createdAt` | `char*` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `char*` | No | The ID of the schedule |
+| `periodDate` | `char*` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `char*` | No | How often a specified action should happen. |
+| `records` | `voxgig_value* (list)` | No |  |
+| `responseFormat` | `char*` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `char*` | No | The ShieldConex template reference |
+| `updatedAt` | `char*` | No | When this record was last updated |
+
+### Operations
+
+#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
+
+```c
+Entity* subscription = bluefinpayconex_subscription(client, NULL);
+Entity* result = subscription->vt->load(subscription, cmap(2, "id", v_str("subscription_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
+```
+
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* subscription = bluefinpayconex_subscription(client, NULL);
+Entity* result = subscription->vt->update(subscription, cmap(2, "id", v_str("subscription_id"), "account_id", v_str("account_id")), NULL, &err);
+```
+
+#### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
+
+```c
+Entity* subscription = bluefinpayconex_subscription(client, NULL);
+Entity* result = subscription->vt->remove(subscription, cmap(2, "id", v_str("subscription_id"), "account_id", v_str("account_id")), NULL, &err);
+if (result) {
+    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
+}
+```
+
+### Common Methods
+
+#### `voxgig_value* vt->data(Entity* e, voxgig_value* args)`
+
+Get the entity data. Pass a map to set it.
+
+#### `voxgig_value* vt->matchv(Entity* e, voxgig_value* args)`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `Entity* vt->make(Entity* e)`
+
+Create a new `Subscription` entity instance with the same options.
+
+#### `const char* vt->get_name(Entity* e)`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticate
+
+```c
+Entity* three_d_secure_browser_authenticate = bluefinpayconex_three_d_secure_browser_authenticate(client, NULL);
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `voxgig_value* (map)` | No |  |
+| `card` | `voxgig_value* (map)` | No |  |
 | `challenge` | `voxgig_value* (map)` | No |  |
-| `customer` | `voxgig_value* (map)` | No |  |
-| `purchase` | `voxgig_value* (map)` | Yes |  |
+| `customer` | `voxgig_value*` | No |  |
+| `purchase` | `voxgig_value* (map)` | No |  |
 | `serverTransactionID` | `char*` | No | server transaction id |
-| `shipping` | `voxgig_value* (map)` | Yes |  |
+| `shipping` | `voxgig_value* (map)` | No |  |
 | `status` | `char*` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `char*` | No |  |
 | `threeDSecureId` | `char*` | No | 3DSecure transaction id |
@@ -1232,14 +1169,10 @@ Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
 Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
 
 ```c
-Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
-Entity* result = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(6,
+Entity* three_d_secure_browser_authenticate = bluefinpayconex_three_d_secure_browser_authenticate(client, NULL);
+Entity* result = three_d_secure_browser_authenticate->vt->create(three_d_secure_browser_authenticate, cmap(2,
     "account_id", v_str("example_account_id"),  // char*
-    "resource_id", v_str("example_resource_id"),  // char*
-    "browser", v_map(),  // voxgig_value* (map)
-    "card", v_map(),  // voxgig_value* (map)
-    "purchase", v_map(),  // voxgig_value* (map)
-    "shipping", v_map())  // voxgig_value* (map)
+    "resource_id", v_str("example_resource_id"))  // char*
 , NULL, &err);
 ```
 
@@ -1255,7 +1188,7 @@ Get the entity match criteria. Pass a map to set it.
 
 #### `Entity* vt->make(Entity* e)`
 
-Create a new `ThreeDSecureAuth` entity instance with the same options.
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance with the same options.
 
 #### `const char* vt->get_name(Entity* e)`
 
@@ -1274,8 +1207,8 @@ Entity* three_d_secure_browser_init = bluefinpayconex_three_d_secure_browser_ini
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `char*` | No | acs result checker url |
-| `acsUrl` | `char*` | No | acs url |
+| `acsResultUrl` | `voxgig_value*` | No | acs result checker url |
+| `acsUrl` | `voxgig_value*` | No | acs url |
 | `cvv` | `char*` | No |  |
 | `expiry` | `char*` | Yes | The expiration date of the card |
 | `pan` | `char*` | Yes |  |
@@ -1321,58 +1254,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatus
-
-```c
-Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NULL);
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `voxgig_value* (map)` | No |  |
-| `info` | `voxgig_value* (map)` | No |  |
-| `serverTransactionID` | `char*` | No | server transaction id |
-| `status` | `char*` | No | 3DS Internal status |
-| `threeDSecure` | `voxgig_value* (map)` | No |  |
-| `threeDSecureId` | `char*` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `Entity* vt->load(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `vt->data` reads, or `NULL` with `*err` set on failure.
-
-```c
-Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NULL);
-Entity* result = three_d_secure_status->vt->load(three_d_secure_status, cmap(2, "account_id", v_str("account_id"), "resource_id", v_str("resource_id")), NULL, &err);
-if (result) {
-    printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
-}
-```
-
-### Common Methods
-
-#### `voxgig_value* vt->data(Entity* e, voxgig_value* args)`
-
-Get the entity data. Pass a map to set it.
-
-#### `voxgig_value* vt->matchv(Entity* e, voxgig_value* args)`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `Entity* vt->make(Entity* e)`
-
-Create a new `ThreeDSecureStatus` entity instance with the same options.
-
-#### `const char* vt->get_name(Entity* e)`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetail
 
 ```c
@@ -1383,8 +1264,8 @@ Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `voxgig_value* (map)` | Yes |  |
-| `auth` | `voxgig_value* (map)` | Yes |  |
+| `amounts` | `voxgig_value* (map)` | No |  |
+| `auth` | `voxgig_value* (map)` | No |  |
 | `card` | `voxgig_value* (map)` | No | Details about the card used for the transaction |
 | `customer` | `voxgig_value* (map)` | No |  |
 | `description` | `char*` | No |  |
@@ -1393,29 +1274,10 @@ Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
 | `level2` | `voxgig_value* (map)` | No |  |
 | `level3` | `voxgig_value* (map)` | No |  |
 | `overrides` | `voxgig_value* (map)` | No |  |
-| `shippingAddress` | `voxgig_value* (map)` | Yes |  |
-| `status` | `char*` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `voxgig_value* (map)` | No |  |
+| `status` | `char*` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `char*` | No |  |
 | `trace` | `voxgig_value* (map)` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1433,7 +1295,7 @@ if (result) {
 
 #### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
 
-Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
+Update an existing entity. Returns the updated entity, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* transaction_detail = bluefinpayconex_transaction_detail(client, NULL);
@@ -1461,6 +1323,58 @@ Return the entity name.
 
 ---
 
+## TransactionMeta
+
+```c
+Entity* transaction_meta = bluefinpayconex_transaction_meta(client, NULL);
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `voxgig_value* (map)` | No |  |
+| `description` | `char*` | No |  |
+| `items` | `voxgig_value* (list)` | No |  |
+| `level2` | `voxgig_value* (map)` | No |  |
+| `level3` | `voxgig_value* (map)` | No |  |
+| `shippingAddress` | `voxgig_value* (map)` | No |  |
+| `trace` | `voxgig_value* (map)` | No |  |
+
+### Operations
+
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* transaction_meta = bluefinpayconex_transaction_meta(client, NULL);
+Entity* result = transaction_meta->vt->create(transaction_meta, cmap(1,
+    "account_id", v_str("example_account_id"))  // char*
+, NULL, &err);
+```
+
+### Common Methods
+
+#### `voxgig_value* vt->data(Entity* e, voxgig_value* args)`
+
+Get the entity data. Pass a map to set it.
+
+#### `voxgig_value* vt->matchv(Entity* e, voxgig_value* args)`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `Entity* vt->make(Entity* e)`
+
+Create a new `TransactionMeta` entity instance with the same options.
+
+#### `const char* vt->get_name(Entity* e)`
+
+Return the entity name.
+
+
+---
+
 ## Webhook
 
 ```c
@@ -1477,22 +1391,9 @@ Entity* webhook = bluefinpayconex_webhook(client, NULL);
 
 ### Operations
 
-#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* webhook = bluefinpayconex_webhook(client, NULL);
-Entity* result = webhook->vt->create(webhook, cmap(3,
-    "account_id", v_str("example_account_id"),  // char*
-    "event", v_str("example_event"),  // char*
-    "url", v_str("example_url"))  // char*
-, NULL, &err);
-```
-
 #### `Entity** vt->list(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
-List entities matching the given criteria. The match is optional — pass `NULL` to list all records. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
+List entities matching the given criteria. The match must include `account_id`. Returns a `NULL`-terminated array of entities, one per record, or `NULL` with `*err` set on failure.
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
@@ -1514,6 +1415,28 @@ if (result) {
 }
 ```
 
+#### `Entity* vt->create(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Create a new entity with the given data. Returns the created entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* webhook = bluefinpayconex_webhook(client, NULL);
+Entity* result = webhook->vt->create(webhook, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "event", v_str("example_event"),  // char*
+    "url", v_str("example_url"))  // char*
+, NULL, &err);
+```
+
+#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `NULL` with `*err` set on failure.
+
+```c
+Entity* webhook = bluefinpayconex_webhook(client, NULL);
+Entity* result = webhook->vt->update(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
+```
+
 #### `Entity* vt->remove(Entity* e, voxgig_value* reqmatch, voxgig_value* ctrl, PNError** err)`
 
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `NULL` with `*err` set on failure.
@@ -1524,15 +1447,6 @@ Entity* result = webhook->vt->remove(webhook, cmap(2, "id", v_str("webhook_id"),
 if (result) {
     printf("%s\n", voxgig_to_json(result->vt->data(result, NULL)));
 }
-```
-
-#### `Entity* vt->update(Entity* e, voxgig_value* reqdata, voxgig_value* ctrl, PNError** err)`
-
-Update an existing entity. The data must include the entity id. Returns the updated entity, or `NULL` with `*err` set on failure.
-
-```c
-Entity* webhook = bluefinpayconex_webhook(client, NULL);
-Entity* result = webhook->vt->update(webhook, cmap(2, "id", v_str("webhook_id"), "account_id", v_str("account_id")), NULL, &err);
 ```
 
 ### Common Methods
@@ -1552,6 +1466,50 @@ Create a new `Webhook` entity instance with the same options.
 #### `const char* vt->get_name(Entity* e)`
 
 Return the entity name.
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
 
 
 ---
@@ -1577,6 +1535,7 @@ Return the entity name.
 Features are activated via the `feature` option:
 
 ```c
+PNError* err = NULL;
 BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(1,
     "feature", cmap(12,
         "audit", cmap(1, "active", v_bool(true)),
@@ -1591,17 +1550,17 @@ BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(1,
         "telemetry", cmap(1, "active", v_bool(true)),
         "test", cmap(1, "active", v_bool(true)),
         "timeout", cmap(1, "active", v_bool(true)))
-));
+), &err);
 ```
 
 
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1612,10 +1571,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1692,6 +1651,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1751,7 +1711,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1785,6 +1745,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1813,6 +1774,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1844,11 +1806,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -1956,10 +1918,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

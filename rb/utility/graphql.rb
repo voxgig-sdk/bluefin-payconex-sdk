@@ -25,11 +25,13 @@ module BluefinPayconexUtilities
   # a caller handles auth or rate limiting identically on both transports.
   # Servers put the machine-readable code in `extensions.code`;
   # Linear-style APIs use `extensions.type`.
+  # @param gqlerr [Hash]
+  # @return [String]
   GraphqlErrorCode = ->(gqlerr) {
-    ext = VoxgigStruct.getprop(gqlerr, 'extensions') || {}
+    ext = BluefinPayconexStruct.getprop(gqlerr, 'extensions') || {}
 
-    raw = VoxgigStruct.getprop(ext, 'code') ||
-          VoxgigStruct.getprop(ext, 'type') || ''
+    raw = BluefinPayconexStruct.getprop(ext, 'code') ||
+          BluefinPayconexStruct.getprop(ext, 'type') || ''
     raw = raw.to_s.upcase
 
     if raw.include?('AUTH') || raw.include?('FORBIDDEN') ||
@@ -54,8 +56,10 @@ module BluefinPayconexUtilities
   # the like-named argument (`from`), and the input-object variable (empty
   # `from`) takes the request data as a whole — which is what makes a
   # generated create/update call look exactly like its REST equivalent.
+  # @param ctx [BluefinPayconexContext]
+  # @return [Hash, nil]
   GraphqlBody = ->(ctx) {
-    gql = VoxgigStruct.getprop(ctx.point, 'graphql')
+    gql = BluefinPayconexStruct.getprop(ctx.point, 'graphql')
     next nil unless gql.is_a?(Hash)
 
     # reqmatch/reqdata hold the caller's arguments for THIS call; data/match
@@ -71,14 +75,14 @@ module BluefinPayconexUtilities
 
     variables = {}
 
-    varlist = VoxgigStruct.getprop(gql, 'vars')
+    varlist = BluefinPayconexStruct.getprop(gql, 'vars')
     varlist = [] unless varlist.is_a?(Array)
 
     varlist.each do |spec|
       next unless spec.is_a?(Hash)
 
-      name = VoxgigStruct.getprop(spec, 'name')
-      from = VoxgigStruct.getprop(spec, 'from')
+      name = BluefinPayconexStruct.getprop(spec, 'name')
+      from = BluefinPayconexStruct.getprop(spec, 'from')
 
       if from.nil? || '' == from
         # The input object IS the request body. Strip the action selector,
@@ -91,13 +95,13 @@ module BluefinPayconexUtilities
 
       # Only send variables the caller actually supplied: sending an
       # explicit null would clear a field on many APIs.
-      val = VoxgigStruct.getprop(reqsrc, from)
-      val = VoxgigStruct.getprop(datasrc, from) if val.nil?
+      val = BluefinPayconexStruct.getprop(reqsrc, from)
+      val = BluefinPayconexStruct.getprop(datasrc, from) if val.nil?
       variables[name] = val unless val.nil?
     end
 
     {
-      'query' => VoxgigStruct.getprop(gql, 'doc'),
+      'query' => BluefinPayconexStruct.getprop(gql, 'doc'),
       'variables' => variables
     }
   }
@@ -109,18 +113,20 @@ module BluefinPayconexUtilities
   # REST surface has no partial-success concept, and silently returning
   # half an object would be worse than failing. The raw envelope stays
   # available on the result for callers that need it.
+  # @param ctx [BluefinPayconexContext]
+  # @return [Boolean]
   GraphqlErrors = ->(ctx) {
     result = ctx.result
     point = ctx.point
 
     next false if result.nil? || point.nil?
-    next false unless 'graphql' == VoxgigStruct.getprop(point, 'kind')
+    next false unless 'graphql' == BluefinPayconexStruct.getprop(point, 'kind')
 
-    errors = VoxgigStruct.getprop(result.body, 'errors')
+    errors = BluefinPayconexStruct.getprop(result.body, 'errors')
     next false unless errors.is_a?(Array) && !errors.empty?
 
     first = errors[0]
-    msg = VoxgigStruct.getprop(first, 'message') || 'graphql error'
+    msg = BluefinPayconexStruct.getprop(first, 'message') || 'graphql error'
     msg = msg + ' (+' + (errors.length - 1).to_s + ' more)' if 1 < errors.length
 
     result.err = ctx.make_error(GraphqlErrorCode.call(first), 'graphql: ' + msg)

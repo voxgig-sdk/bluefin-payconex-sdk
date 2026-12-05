@@ -3,6 +3,7 @@ import {
   Content,
   File,
   cmp,
+  entitySlots,
   invalidRequest,
   opReachable,
 } from '@voxgig/sdkgen'
@@ -20,7 +21,9 @@ const TestEntity = cmp(function TestEntity(props: any) {
 
   const fn = ocamlVarName(entity.name)
   const hasList = opReachable(entity.op?.list, [])
-  const hasLoad = opReachable(entity.op?.load, ['id'])
+  // A plain load on a route that answers bytes is refused before it is sent.
+  const ownBytes = entitySlots(entity).some((slot: any) => '' === slot.name && null != slot.read)
+  const hasLoad = opReachable(entity.op?.load, ['id']) && !ownBytes
   const hasId = null != entity.id
   const id = entity.name + '01'
 
@@ -55,7 +58,7 @@ let () =
 `)
       if (hasList) {
         Content(`      (* The op resolves to one ENTITY per record; the record is reached
-         with e_data_get. See AGENTS.md "Entity operations return ENTITIES". *)
+         with e_data_get. *)
       let listed = ent.e_list (empty_map ()) Noval in
       check_int "list size" (List.length listed) 1;
       List.iter (fun en -> check "list entry data is a map" (ismap (en.e_data_get ()))) listed;

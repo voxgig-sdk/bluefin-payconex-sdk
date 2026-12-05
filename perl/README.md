@@ -5,7 +5,7 @@
 The Perl SDK for the BluefinPayconex API — an entity-oriented client
 following idiomatic Perl conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `$client->AccountUpdater` — each
+The SDK exposes the API as capitalised, semantic **Entities** — for example `$client->Account` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -30,10 +30,31 @@ use BluefinPayconexSDK;
 ```
 
 
+### On Windows
+
+The Makefile's `clean` and `publish` recipes run Unix shell commands: on Windows, run
+them from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Perl to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `BluefinPayconexSDK->test()`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -43,58 +64,50 @@ use BluefinPayconexSDK;
 
 my $client = BluefinPayconexSDK->new({
     'apikey' => $ENV{'BLUEFIN_PAYCONEX_APIKEY'},
+    'secret' => $ENV{'BLUEFIN_PAYCONEX_SECRET'},
 });
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load()` returns the ENTITY — call data_get for the record — and dies on error.
 
 ```perl
-my $iframeinstance = eval { $client->IFrameInstance->load({ 'account_id' => 'example_account_id', 'payment_iframe_id' => 'example_payment_iframe_id', 'id' => 'example_id' }) };
+my $apikey = eval { $client->ApiKey->load({ 'account_id' => 'example_account_id', 'id' => 'example_id' }) };
 if (my $err = $@) {
     print "load failed: $err\n";
 }
 else {
-    print $iframeinstance->data_get->{id}, "\n";
+    print $apikey->data_get->{id}, "\n";
 }
-```
-
-### 4. Create, update, and remove
-
-```perl
-# Remove
-$client->AccountUpdater->remove({ 'account_id' => 'example_account_id', 'subscription_id' => 'example_subscription_id' });
 ```
 
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations die on failure, so wrap them in `eval` and check `$@`:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
+```perl
+my $iframeinstance = eval { $client->IframeInstance->load({ 'account_id' => 'example', 'id' => 'example_id', 'payment_iframe_id' => 'example' }) };
+if (my $err = $@) {
+    warn "load failed: $err";
 }
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`direct` does **not** die — it
+returns the result hashref. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
+```perl
+my $result = $client->direct({
+    'path' => '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+    'method' => 'POST',
+    'params' => { 'accountId' => 'example_id' },
+});
 
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
+unless ($result->{ok}) {
+    warn 'request failed: ', ($result->{status} // ''), ' ', ($result->{err} // ''), "\n";
 }
 ```
 
@@ -107,9 +120,9 @@ For endpoints not covered by entity methods:
 
 ```perl
 my $result = $client->direct({
-    'path' => '/api/resource/{id}',
-    'method' => 'GET',
-    'params' => { 'id' => 'example' },
+    'path' => '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+    'method' => 'POST',
+    'params' => { 'accountId' => 'example' },
 });
 
 if ($result->{ok}) {
@@ -129,9 +142,9 @@ else {
 ```perl
 # prepare() returns the fetch definition and dies on error.
 my $fetchdef = $client->prepare({
-    'path' => '/api/resource/{id}',
-    'method' => 'DELETE',
-    'params' => { 'id' => 'example' },
+    'path' => '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+    'method' => 'POST',
+    'params' => { 'accountId' => 'example' },
 });
 
 print $fetchdef->{url}, "\n";
@@ -146,8 +159,8 @@ Create a mock client for unit testing — no server required:
 ```perl
 my $client = BluefinPayconexSDK->test(undef, undef);
 
-# Entity ops return the entity, and list one per record; they die on error.
-my $threedsecurestatus = $client->ThreeDSecureStatus->load();
+# Entity ops return the entity; they die on error.
+my $iframeinstance = $client->IframeInstance->load({ 'id' => 'test01', 'account_id' => 'example', 'payment_iframe_id' => 'example' });
 # data_get on an entity reads its mock response record
 ```
 
@@ -179,7 +192,12 @@ Create a `.env.local` file at the project root:
 ```
 BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
 BLUEFIN_PAYCONEX_APIKEY=<your-key>
+BLUEFIN_PAYCONEX_SECRET=<your-secret>
 ```
+
+Each entity's tests also read `BLUEFIN_PAYCONEX_TEST_<ENTITY>_ENTID`, with the
+entity's name in capitals: a JSON object of the ids of existing records, for
+the tests that do not create their own.
 
 Then run:
 
@@ -204,12 +222,16 @@ Creates a new SDK client.
 | Option | Type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
+| `secret` | `string` | API secret for authentication. |
 | `base` | `string` | Base URL of the API server. |
 | `prefix` | `string` | URL path prefix prepended to all requests. |
 | `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `hashref` | Headers sent with every request. |
+| `params` | `hashref` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `hashref` | Feature activation flags. |
 | `extend` | `arrayref` | Additional feature instances to load. |
-| `system` | `hashref` | System overrides (e.g. custom `fetch` coderef). |
+| `system` | `hashref` | System overrides, such as a custom fetch function. |
+| `tls` | `hashref` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### test
 
@@ -227,30 +249,29 @@ Creates a test-mode client with mock transport. Both arguments may be `undef`.
 | `get_utility` | `() -> utility` | Copy of the SDK utility object. |
 | `prepare` | `($fetchargs) -> hashref` | Build an HTTP request definition without sending. Dies on error. |
 | `direct` | `($fetchargs) -> hashref` | Build and send an HTTP request. Returns a result hashref (branch on `ok`). |
-| `AccountUpdater` | `($data) -> AccountUpdater entity` | Create an AccountUpdater entity instance. |
-| `AccountUpdaterSchedule` | `($data) -> AccountUpdaterSchedule entity` | Create an AccountUpdaterSchedule entity instance. |
+| `Account` | `($data) -> Account entity` | Create an Account entity instance. |
 | `AccountUpdaterScheduleWithResult` | `($data) -> AccountUpdaterScheduleWithResult entity` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `AccountUpdaterSubscriptionWithResult` | `($data) -> AccountUpdaterSubscriptionWithResult entity` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `AccountUpdaterUpdate` | `($data) -> AccountUpdaterUpdate entity` | Create an AccountUpdaterUpdate entity instance. |
 | `ApiKey` | `($data) -> ApiKey entity` | Create an ApiKey entity instance. |
+| `ApiKeyScope` | `($data) -> ApiKeyScope entity` | Create an ApiKeyScope entity instance. |
 | `ApplePayMerchantDetail` | `($data) -> ApplePayMerchantDetail entity` | Create an ApplePayMerchantDetail entity instance. |
 | `ApplePaySession` | `($data) -> ApplePaySession entity` | Create an ApplePaySession entity instance. |
 | `DynamicDescriptor` | `($data) -> DynamicDescriptor entity` | Create a DynamicDescriptor entity instance. |
-| `IFrameCreateInstance` | `($data) -> IFrameCreateInstance entity` | Create an IFrameCreateInstance entity instance. |
-| `IFrameInstance` | `($data) -> IFrameInstance entity` | Create an IFrameInstance entity instance. |
 | `Iframe` | `($data) -> Iframe entity` | Create an Iframe entity instance. |
-| `Init` | `($data) -> Init entity` | Create an Init entity instance. |
-| `ListApiKeyScopesEntry` | `($data) -> ListApiKeyScopesEntry entity` | Create a ListApiKeyScopesEntry entity instance. |
-| `PaymentIframe` | `($data) -> PaymentIframe entity` | Create a PaymentIframe entity instance. |
-| `ThreeDSecureAuth` | `($data) -> ThreeDSecureAuth entity` | Create a ThreeDSecureAuth entity instance. |
+| `IframeInstance` | `($data) -> IframeInstance entity` | Create an IframeInstance entity instance. |
+| `N3D` | `($data) -> N3D entity` | Create a N3D entity instance. |
+| `Record` | `($data) -> Record entity` | Create a Record entity instance. |
+| `Subscription` | `($data) -> Subscription entity` | Create a Subscription entity instance. |
+| `ThreeDSecureBrowserAuthenticate` | `($data) -> ThreeDSecureBrowserAuthenticate entity` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `ThreeDSecureBrowserInit` | `($data) -> ThreeDSecureBrowserInit entity` | Create a ThreeDSecureBrowserInit entity instance. |
-| `ThreeDSecureStatus` | `($data) -> ThreeDSecureStatus entity` | Create a ThreeDSecureStatus entity instance. |
 | `TransactionDetail` | `($data) -> TransactionDetail entity` | Create a TransactionDetail entity instance. |
+| `TransactionMeta` | `($data) -> TransactionMeta entity` | Create a TransactionMeta entity instance. |
 | `Webhook` | `($data) -> Webhook entity` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Method | Signature | Description |
 | --- | --- | --- |
@@ -282,63 +303,44 @@ you branch on via `$result->{ok}`:
 | `status` | `integer` | HTTP status code. |
 | `headers` | `hashref` | Response headers. |
 | `data` | `any` | Parsed JSON response body. |
+| `text` | `string` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is false and `err` contains the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -349,7 +351,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -369,7 +371,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -387,9 +389,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -400,7 +416,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -421,7 +437,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -435,37 +451,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -482,51 +470,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -542,7 +542,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -561,24 +561,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -595,13 +580,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -611,7 +612,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -620,46 +621,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `my $account_updater = $client->AccountUpdater;`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove($match)` | Remove the matching entity. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `my $account_updater_schedule = $client->AccountUpdaterSchedule;`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create($data)` | Create a new entity with the given data. |
+Create an instance: `my $account = $client->Account;`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `boolean` | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `arrayref` |  |
-
-#### Example: Create
-
-```perl
-my $account_updater_schedule = $client->AccountUpdaterSchedule->create({
-    'account_id' => 'example_account_id',  # string
-    'periodId' => 'example_periodId',  # string
-    'tokens' => [],  # arrayref
-});
-```
+| `id` | `string` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -670,24 +640,18 @@ Create an instance: `my $account_updater_schedule_with_result = $client->Account
 
 | Method | Description |
 | --- | --- |
-| `create($data)` | Create a new entity with the given data. |
 | `list()` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `arrayref` |  |
 | `createdAt` | `string` | When this record was created |
-| `enabled` | `boolean` | Whether the schedule is enabled or disabled |
+| `enabled` | `boolean` | Whether this record is enabled or not |
 | `expiry` | `string` | The card expiration of the record |
 | `id` | `string` | The ID of this record |
 | `mostRecentUpdate` | `hashref` |  |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `arrayref` |  |
 | `type` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | When this record was updated |
 
@@ -695,24 +659,8 @@ Create an instance: `my $account_updater_schedule_with_result = $client->Account
 
 ```perl
 # an arrayref of entities, one per record; data_get reads each record
-my $account_updater_schedule_with_results = $client->AccountUpdaterScheduleWithResult->list({ 'account_id' => 'example', 'schedule_id' => 'example' });
-print $_->data_get->{id}, "\n" for @$account_updater_schedule_with_results;
-```
-
-#### Example: Create
-
-```perl
-my $account_updater_schedule_with_result = $client->AccountUpdaterScheduleWithResult->create({
-    'account_id' => 'example_account_id',  # string
-    'cards' => [],  # arrayref
-    'createdAt' => 'example_createdAt',  # string
-    'id' => 'example_id',  # string
-    'periodId' => 'example_periodId',  # string
-    'token' => 'example_token',  # string
-    'tokens' => [],  # arrayref
-    'type' => 'example_type',  # string
-    'updatedAt' => 'example_updatedAt',  # string
-});
+my $account_updater_schedule_with_result_list = $client->AccountUpdaterScheduleWithResult->list({ 'account_id' => 'example', 'schedule_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$account_updater_schedule_with_result_list;
 ```
 
 
@@ -725,16 +673,12 @@ Create an instance: `my $account_updater_subscription_with_result = $client->Acc
 | Method | Description |
 | --- | --- |
 | `create($data)` | Create a new entity with the given data. |
-| `load($match)` | Load a single entity by match criteria. |
-| `update($data)` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `arrayref` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `arrayref` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `arrayref` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `boolean` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -744,12 +688,6 @@ Create an instance: `my $account_updater_subscription_with_result = $client->Acc
 | `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `string` | The ShieldConex template reference |
 | `updatedAt` | `string` | When this record was last updated |
-
-#### Example: Load
-
-```perl
-my $account_updater_subscription_with_result = $client->AccountUpdaterSubscriptionWithResult->load({ 'account_id' => 'account_id', 'subscription_id' => 'subscription_id' });
-```
 
 #### Example: Create
 
@@ -769,7 +707,7 @@ Create an instance: `my $account_updater_update = $client->AccountUpdaterUpdate;
 
 | Method | Description |
 | --- | --- |
-| `load($match)` | Load a single entity by match criteria. |
+| `list()` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -787,10 +725,12 @@ Create an instance: `my $account_updater_update = $client->AccountUpdaterUpdate;
 | `updateId` | `string` | The ID linking updates together |
 | `updatedAt` | `string` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```perl
-my $account_updater_update = $client->AccountUpdaterUpdate->load({ 'id' => 'account_updater_update_id', 'account_id' => 'account_id' });
+# an arrayref of entities, one per record; data_get reads each record
+my $account_updater_update_list = $client->AccountUpdaterUpdate->list({ 'account_id' => 'example', 'update_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$account_updater_update_list;
 ```
 
 
@@ -802,11 +742,11 @@ Create an instance: `my $api_key = $client->ApiKey;`
 
 | Method | Description |
 | --- | --- |
-| `create($data)` | Create a new entity with the given data. |
 | `list()` | List entities, optionally matching the given criteria. |
 | `load($match)` | Load a single entity by match criteria. |
-| `remove($match)` | Remove the matching entity. |
+| `create($data)` | Create a new entity with the given data. |
 | `update($data)` | Update an existing entity. |
+| `remove($match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -832,8 +772,8 @@ my $api_key = $client->ApiKey->load({ 'id' => 'api_key_id', 'account_id' => 'acc
 
 ```perl
 # an arrayref of entities, one per record; data_get reads each record
-my $api_keys = $client->ApiKey->list({ 'account_id' => 'example' });
-print $_->data_get->{id}, "\n" for @$api_keys;
+my $api_key_list = $client->ApiKey->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$api_key_list;
 ```
 
 #### Example: Create
@@ -841,7 +781,38 @@ print $_->data_get->{id}, "\n" for @$api_keys;
 ```perl
 my $api_key = $client->ApiKey->create({
     'account_id' => 'example_account_id',  # string
+    'label' => 'example_label',  # string
+    'scopes' => [],  # arrayref
 });
+```
+
+
+### ApiKeyScope
+
+Create an instance: `my $api_key_scope = $client->ApiKeyScope;`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list()` | List entities, optionally matching the given criteria. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `string` | Scoped category |
+| `description` | `string` | A short description for the scope |
+| `enabled` | `boolean` | Indicates if the scope is enabled. |
+| `level` | `integer` | The scopes level. |
+| `scope` | `string` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```perl
+# an arrayref of entities, one per record; data_get reads each record
+my $api_key_scope_list = $client->ApiKeyScope->list;
+print $_->data_get->{id}, "\n" for @$api_key_scope_list;
 ```
 
 
@@ -853,8 +824,8 @@ Create an instance: `my $apple_pay_merchant_detail = $client->ApplePayMerchantDe
 
 | Method | Description |
 | --- | --- |
+| `load($match)` | Load a single entity by match criteria. |
 | `create($data)` | Create a new entity with the given data. |
-| `list()` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -865,12 +836,10 @@ Create an instance: `my $apple_pay_merchant_detail = $client->ApplePayMerchantDe
 | `partnerMerchantName` | `string` | The display name of the merchant |
 | `payconexAccountId` | `string` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```perl
-# an arrayref of entities, one per record; data_get reads each record
-my $apple_pay_merchant_details = $client->ApplePayMerchantDetail->list({ 'account_id' => 1 });
-print $_->data_get->{id}, "\n" for @$apple_pay_merchant_details;
+my $apple_pay_merchant_detail = $client->ApplePayMerchantDetail->load({ 'account_id' => 1 });
 ```
 
 #### Example: Create
@@ -879,8 +848,6 @@ print $_->data_get->{id}, "\n" for @$apple_pay_merchant_details;
 my $apple_pay_merchant_detail = $client->ApplePayMerchantDetail->create({
     'account_id' => 1,  # integer
     'domains' => [],  # arrayref
-    'merchantUrl' => 'example_merchantUrl',  # string
-    'payconexAccountId' => 'example_payconexAccountId',  # string
 });
 ```
 
@@ -930,11 +897,11 @@ Create an instance: `my $dynamic_descriptor = $client->DynamicDescriptor;`
 
 | Method | Description |
 | --- | --- |
-| `create($data)` | Create a new entity with the given data. |
 | `list()` | List entities, optionally matching the given criteria. |
 | `load($match)` | Load a single entity by match criteria. |
-| `remove($match)` | Remove the matching entity. |
+| `create($data)` | Create a new entity with the given data. |
 | `update($data)` | Update an existing entity. |
+| `remove($match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -956,8 +923,8 @@ my $dynamic_descriptor = $client->DynamicDescriptor->load({ 'id' => 'dynamic_des
 
 ```perl
 # an arrayref of entities, one per record; data_get reads each record
-my $dynamic_descriptors = $client->DynamicDescriptor->list({ 'account_id' => 'example' });
-print $_->data_get->{id}, "\n" for @$dynamic_descriptors;
+my $dynamic_descriptor_list = $client->DynamicDescriptor->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$dynamic_descriptor_list;
 ```
 
 #### Example: Create
@@ -965,65 +932,11 @@ print $_->data_get->{id}, "\n" for @$dynamic_descriptors;
 ```perl
 my $dynamic_descriptor = $client->DynamicDescriptor->create({
     'account_id' => 'example_account_id',  # string
+    'city' => 'example_city',  # string
+    'descriptor' => 'example_descriptor',  # string
+    'name' => 'example_name',  # string
+    'state' => 'example_state',  # string
 });
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `my $i_frame_create_instance = $client->IFrameCreateInstance;`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create($data)` | Create a new entity with the given data. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `string` | The amount that the payment iFrame is for |
-| `currency` | `string` |  |
-| `customer` | `hashref` |  |
-| `initializeTransaction` | `boolean` | Make a tranaction init in the background |
-| `label` | `string` | A word or short phrase that describes the iframe instance. |
-| `language` | `string` |  |
-| `reference` | `string` | Merchant reference. |
-| `timeout` | `number` | timeout in seconds |
-| `tokens` | `arrayref` |  |
-
-#### Example: Create
-
-```perl
-my $i_frame_create_instance = $client->IFrameCreateInstance->create({
-    'account_id' => 'example_account_id',  # string
-    'payment_iframe_id' => 'example_payment_iframe_id',  # string
-    'label' => 'example_label',  # string
-});
-```
-
-
-### IFrameInstance
-
-Create an instance: `my $i_frame_instance = $client->IFrameInstance;`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load($match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `string` |  |
-
-#### Example: Load
-
-```perl
-my $i_frame_instance = $client->IFrameInstance->load({ 'id' => 'i_frame_instance_id', 'account_id' => 'account_id', 'payment_iframe_id' => 'payment_iframe_id' });
 ```
 
 
@@ -1035,10 +948,11 @@ Create an instance: `my $iframe = $client->Iframe;`
 
 | Method | Description |
 | --- | --- |
-| `create($data)` | Create a new entity with the given data. |
 | `list()` | List entities, optionally matching the given criteria. |
 | `load($match)` | Load a single entity by match criteria. |
+| `create($data)` | Create a new entity with the given data. |
 | `update($data)` | Update an existing entity. |
+| `remove($match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1065,8 +979,8 @@ my $iframe = $client->Iframe->load({ 'account_id' => 'account_id', 'iframe_id' =
 
 ```perl
 # an arrayref of entities, one per record; data_get reads each record
-my $iframes = $client->Iframe->list({ 'account_id' => 'example' });
-print $_->data_get->{id}, "\n" for @$iframes;
+my $iframe_list = $client->Iframe->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$iframe_list;
 ```
 
 #### Example: Create
@@ -1081,70 +995,57 @@ my $iframe = $client->Iframe->create({
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `my $init = $client->Init;`
+Create an instance: `my $iframe_instance = $client->IframeInstance;`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load($match)` | Load a single entity by match criteria. |
 | `create($data)` | Create a new entity with the given data. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `string` | The amount that the payment iFrame is for |
+| `currency` | `string` |  |
 | `customer` | `hashref` |  |
-| `description` | `string` |  |
-| `items` | `arrayref` |  |
-| `level2` | `hashref` |  |
-| `level3` | `hashref` |  |
-| `shippingAddress` | `hashref` |  |
-| `trace` | `hashref` |  |
+| `id` | `string` |  |
+| `initializeTransaction` | `boolean` | Make a tranaction init in the background |
+| `label` | `string` | A word or short phrase that describes the iframe instance. |
+| `language` | `string` |  |
+| `reference` | `string` | Merchant reference. |
+| `timeout` | `number` | timeout in seconds |
+| `tokens` | `arrayref` |  |
+
+#### Example: Load
+
+```perl
+my $iframe_instance = $client->IframeInstance->load({ 'id' => 'iframe_instance_id', 'account_id' => 'account_id', 'payment_iframe_id' => 'payment_iframe_id' });
+```
 
 #### Example: Create
 
 ```perl
-my $init = $client->Init->create({
+my $iframe_instance = $client->IframeInstance->create({
     'account_id' => 'example_account_id',  # string
-    'shippingAddress' => {},  # hashref
+    'payment_iframe_id' => 'example_payment_iframe_id',  # string
+    'label' => 'example_label',  # string
 });
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `my $list_api_key_scopes_entry = $client->ListApiKeyScopesEntry;`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list()` | List entities, optionally matching the given criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `string` | Scoped category |
-| `description` | `string` | A short description for the scope |
-| `enabled` | `boolean` | Indicates if the scope is enabled. |
-| `level` | `integer` | The scopes level. |
-| `scope` | `string` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```perl
-# an arrayref of entities, one per record; data_get reads each record
-my $list_api_key_scopes_entrys = $client->ListApiKeyScopesEntry->list;
-print $_->data_get->{id}, "\n" for @$list_api_key_scopes_entrys;
-```
+Create an instance: `my $n3_d = $client->N3D;`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `my $payment_iframe = $client->PaymentIframe;`
+Create an instance: `my $record = $client->Record;`
 
 #### Operations
 
@@ -1159,9 +1060,42 @@ Create an instance: `my $payment_iframe = $client->PaymentIframe;`
 | `id` | `string` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `my $three_d_secure_auth = $client->ThreeDSecureAuth;`
+Create an instance: `my $subscription = $client->Subscription;`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load($match)` | Load a single entity by match criteria. |
+| `update($data)` | Update an existing entity. |
+| `remove($match)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `string` | When this schedule was created |
+| `enabled` | `boolean` | Whether this schedule is enabled or not |
+| `id` | `string` | The ID of the schedule |
+| `periodDate` | `string` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | How often a specified action should happen. |
+| `records` | `arrayref` |  |
+| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | The ShieldConex template reference |
+| `updatedAt` | `string` | When this record was last updated |
+
+#### Example: Load
+
+```perl
+my $subscription = $client->Subscription->load({ 'id' => 'subscription_id', 'account_id' => 'account_id' });
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `my $three_d_secure_browser_authenticate = $client->ThreeDSecureBrowserAuthenticate;`
 
 #### Operations
 
@@ -1176,7 +1110,7 @@ Create an instance: `my $three_d_secure_auth = $client->ThreeDSecureAuth;`
 | `browser` | `hashref` |  |
 | `card` | `hashref` |  |
 | `challenge` | `hashref` |  |
-| `customer` | `hashref` |  |
+| `customer` | `scalar` |  |
 | `purchase` | `hashref` |  |
 | `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `hashref` |  |
@@ -1188,13 +1122,9 @@ Create an instance: `my $three_d_secure_auth = $client->ThreeDSecureAuth;`
 #### Example: Create
 
 ```perl
-my $three_d_secure_auth = $client->ThreeDSecureAuth->create({
+my $three_d_secure_browser_authenticate = $client->ThreeDSecureBrowserAuthenticate->create({
     'account_id' => 'example_account_id',  # string
     'resource_id' => 'example_resource_id',  # string
-    'browser' => {},  # hashref
-    'card' => {},  # hashref
-    'purchase' => {},  # hashref
-    'shipping' => {},  # hashref
 });
 ```
 
@@ -1213,8 +1143,8 @@ Create an instance: `my $three_d_secure_browser_init = $client->ThreeDSecureBrow
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `string` | acs result checker url |
-| `acsUrl` | `string` | acs url |
+| `acsResultUrl` | `scalar` | acs result checker url |
+| `acsUrl` | `scalar` | acs url |
 | `cvv` | `string` |  |
 | `expiry` | `string` | The expiration date of the card |
 | `pan` | `string` |  |
@@ -1232,34 +1162,6 @@ my $three_d_secure_browser_init = $client->ThreeDSecureBrowserInit->create({
     'expiry' => 'example_expiry',  # string
     'pan' => 'example_pan',  # string
 });
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `my $three_d_secure_status = $client->ThreeDSecureStatus;`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load($match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `hashref` |  |
-| `info` | `hashref` |  |
-| `serverTransactionID` | `string` | server transaction id |
-| `status` | `string` | 3DS Internal status |
-| `threeDSecure` | `hashref` |  |
-| `threeDSecureId` | `string` | 3DSecure transaction id |
-
-#### Example: Load
-
-```perl
-my $three_d_secure_status = $client->ThreeDSecureStatus->load({ 'account_id' => 'account_id', 'resource_id' => 'resource_id' });
 ```
 
 
@@ -1289,7 +1191,7 @@ Create an instance: `my $transaction_detail = $client->TransactionDetail;`
 | `level3` | `hashref` |  |
 | `overrides` | `hashref` |  |
 | `shippingAddress` | `hashref` |  |
-| `status` | `string` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `string` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` |  |
 | `trace` | `hashref` |  |
 
@@ -1297,6 +1199,37 @@ Create an instance: `my $transaction_detail = $client->TransactionDetail;`
 
 ```perl
 my $transaction_detail = $client->TransactionDetail->load({ 'account_id' => 'account_id', 'transaction_id' => 'transaction_id' });
+```
+
+
+### TransactionMeta
+
+Create an instance: `my $transaction_meta = $client->TransactionMeta;`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create($data)` | Create a new entity with the given data. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `hashref` |  |
+| `description` | `string` |  |
+| `items` | `arrayref` |  |
+| `level2` | `hashref` |  |
+| `level3` | `hashref` |  |
+| `shippingAddress` | `hashref` |  |
+| `trace` | `hashref` |  |
+
+#### Example: Create
+
+```perl
+my $transaction_meta = $client->TransactionMeta->create({
+    'account_id' => 'example_account_id',  # string
+});
 ```
 
 
@@ -1308,11 +1241,11 @@ Create an instance: `my $webhook = $client->Webhook;`
 
 | Method | Description |
 | --- | --- |
-| `create($data)` | Create a new entity with the given data. |
 | `list()` | List entities, optionally matching the given criteria. |
 | `load($match)` | Load a single entity by match criteria. |
-| `remove($match)` | Remove the matching entity. |
+| `create($data)` | Create a new entity with the given data. |
 | `update($data)` | Update an existing entity. |
+| `remove($match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1332,8 +1265,8 @@ my $webhook = $client->Webhook->load({ 'id' => 'webhook_id', 'account_id' => 'ac
 
 ```perl
 # an arrayref of entities, one per record; data_get reads each record
-my $webhooks = $client->Webhook->list({ 'account_id' => 'example' });
-print $_->data_get->{id}, "\n" for @$webhooks;
+my $webhook_list = $client->Webhook->list({ 'account_id' => 'example' });
+print $_->data_get->{id}, "\n" for @$webhook_list;
 ```
 
 #### Example: Create
@@ -1348,12 +1281,11 @@ my $webhook = $client->Webhook->create({
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1385,6 +1317,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1395,6 +1332,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1407,6 +1351,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1421,6 +1371,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1429,7 +1383,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1440,6 +1399,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1454,8 +1418,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1466,8 +1436,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1488,6 +1463,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1502,6 +1482,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1511,6 +1498,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1522,6 +1514,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1545,16 +1543,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1562,9 +1556,9 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature is a Perl class
+with hook methods named after pipeline stages (e.g. `PrePoint`,
+`PreSpec`). Each method receives the context.
 
 The SDK ships with built-in features:
 
@@ -1603,7 +1597,7 @@ perl/
 ├── features.pm                  -- Feature factory
 ├── core/                        -- Core types and context
 ├── entity/                      -- Entity implementations
-├── feature/                     -- Built-in features (base, test, log)
+├── feature/                     -- Feature implementations
 ├── utility/                     -- Utility functions
 ├── lib/Voxgig/Struct.pm         -- Vendored struct library
 └── t/                           -- Test suites
@@ -1616,29 +1610,29 @@ utility modules directly only when needed.
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```perl
+my $iframeinstance = $client->IframeInstance;
+$iframeinstance->load({ 'account_id' => 'example', 'id' => 'example_id', 'payment_iframe_id' => 'example' });
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+# $iframeinstance->data_get now returns the iframeinstance data from the last load
+# $iframeinstance->match_get returns the last match criteria
 ```
 
-Call `make()` to create a fresh instance with the same configuration
+Call `make` to create a fresh instance with the same configuration
 but no stored state.
 
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`direct` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `prepare` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

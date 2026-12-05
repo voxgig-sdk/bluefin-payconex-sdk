@@ -1,0 +1,33 @@
+# BasicN3DFlow
+
+main: kit: flow: BasicN3DFlow:
+{
+  entity: "n3_d",
+  kind: "basic",
+  name: "BasicN3DFlow",
+  step: [
+    {
+      i: {
+        ref: "n3_d_ref01",
+        srcdatavar: "n3_d_ref01_data",
+        suffix: "_dt0"
+      }
+
+      m: {
+        account_id: "account01",
+        id: "n3_d01"
+      }
+
+      o: "load",
+      v: [
+        {
+          apply: "TextFieldMark",
+          def: {
+            mark: "Mark01-n3_d_ref01"
+          }
+        }
+      ]
+    }
+  ],
+  "key$": "BasicN3DFlow"
+}

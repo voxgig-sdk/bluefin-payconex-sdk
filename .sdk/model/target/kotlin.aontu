@@ -13,7 +13,11 @@ main: kit: target: kotlin: {
   # whose `needs` is exactly this tag — applies here. Without it
   # featureApplies() refuses the feature and Config emits neither the
   # import nor the registry entry.
-  provides: { sekreto: true, schema: true }
+  codec: tier: 'encoded'
+
+  # `sign`: it carries the hmac signer.
+  provides: { sekreto: true, schema: true, sign: true }
+  sign: digest: ['sha256', 'sha512']
 
   superseded: [
     'test/StructRunner.kt'
@@ -33,6 +37,7 @@ main: kit: feature: &: target: kotlin: deps: &: {
 
 
 main: kit: target: kotlin: publish: {
+  recipe: false
   registry: {
     name: 'maven-central'
     url: 'https://central.sonatype.com'
@@ -45,3 +50,6 @@ main: kit: target: kotlin: feature: {
   trim: true
   fullset: ['test/FeatureTest.kt']
 }
+
+
+main: kit: target: kotlin: make: unix: ['publish']

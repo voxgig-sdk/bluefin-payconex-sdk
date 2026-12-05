@@ -6,40 +6,25 @@
 -- @voxgig/apidef VALID_CANON). Annotations only — no runtime effect. Do not
 -- edit by hand.
 
----@class AccountUpdater
+---@class Account
+---@field id? string
 
----@class AccountUpdaterRemoveMatch
----@field account_id string
----@field record_id? string
----@field subscription_id string
-
----@class AccountUpdaterSchedule
----@field enabled? boolean
----@field periodDate? string
----@field periodId string
----@field responseFormat? string
----@field tokens table
-
----@class AccountUpdaterScheduleCreateData
----@field account_id string
----@field enabled? boolean
----@field periodDate? string
----@field periodId string
----@field responseFormat? string
----@field tokens table
+---@class AccountCreateData
+---@field id string
+---@field cards? any
+---@field enabled? any
+---@field periodDate? any
+---@field periodId? any
+---@field responseFormat? any
+---@field tokens? any
 
 ---@class AccountUpdaterScheduleWithResult
----@field cards table
 ---@field createdAt string
----@field enabled? boolean
+---@field enabled boolean
 ---@field expiry? string
 ---@field id string
 ---@field mostRecentUpdate? table
----@field periodDate? string
----@field periodId string
----@field responseFormat? string
 ---@field token string
----@field tokens table
 ---@field type string
 ---@field updatedAt string
 
@@ -47,26 +32,8 @@
 ---@field account_id string
 ---@field schedule_id string
 
----@class AccountUpdaterScheduleWithResultCreateData
----@field account_id string
----@field cards table
----@field createdAt string
----@field enabled? boolean
----@field expiry? string
----@field id string
----@field mostRecentUpdate? table
----@field periodDate? string
----@field periodId string
----@field responseFormat? string
----@field token string
----@field tokens table
----@field type string
----@field updatedAt string
-
 ---@class AccountUpdaterSubscriptionWithResult
 ---@field account_updater_pan_updates? table
----@field account_updater_shieldconex_updates? table
----@field account_updater_token_updates? table
 ---@field createdAt? string
 ---@field enabled? boolean
 ---@field id? string
@@ -76,42 +43,11 @@
 ---@field responseFormat? string
 ---@field templateRef? string
 ---@field updatedAt? string
-
----@class AccountUpdaterSubscriptionWithResultLoadMatch
----@field account_id string
----@field subscription_id string
 
 ---@class AccountUpdaterSubscriptionWithResultCreateData
 ---@field account_id string
 ---@field subscription_id string
 ---@field account_updater_pan_updates? table
----@field account_updater_shieldconex_updates? table
----@field account_updater_token_updates? table
----@field createdAt? string
----@field enabled? boolean
----@field id? string
----@field periodDate? string
----@field periodId? string
----@field records? table
----@field responseFormat? string
----@field templateRef? string
----@field updatedAt? string
-
----@class AccountUpdaterSubscriptionWithResultUpdateData
----@field account_id string
----@field subscription_id string
----@field account_updater_pan_updates? table
----@field account_updater_shieldconex_updates? table
----@field account_updater_token_updates? table
----@field createdAt? string
----@field enabled? boolean
----@field id? string
----@field periodDate? string
----@field periodId? string
----@field records? table
----@field responseFormat? string
----@field templateRef? string
----@field updatedAt? string
 
 ---@class AccountUpdaterUpdate
 ---@field accountUpdaterScheduleRecordId? string
@@ -126,9 +62,9 @@
 ---@field updateId? string
 ---@field updatedAt? string
 
----@class AccountUpdaterUpdateLoadMatch
+---@class AccountUpdaterUpdateListMatch
 ---@field account_id string
----@field id string
+---@field update_id string
 
 ---@class ApiKey
 ---@field accounts? table
@@ -157,11 +93,9 @@
 ---@field enabled? boolean
 ---@field expiresAt? string
 ---@field expiresIn? string
----@field id? string
----@field label? string
+---@field label string
 ---@field methods? table
----@field scopes? table
----@field secret? string
+---@field scopes table
 
 ---@class ApiKeyUpdateData
 ---@field account_id string
@@ -173,11 +107,24 @@
 ---@field label? string
 ---@field methods? table
 ---@field scopes? table
----@field secret? string
 
 ---@class ApiKeyRemoveMatch
 ---@field account_id string
 ---@field id string
+
+---@class ApiKeyScope
+---@field category? string
+---@field description? string
+---@field enabled? boolean
+---@field level? number
+---@field scope? string
+
+---@class ApiKeyScopeListMatch
+---@field category? string
+---@field description? string
+---@field enabled? boolean
+---@field level? number
+---@field scope? string
 
 ---@class ApplePayMerchantDetail
 ---@field domains table
@@ -185,15 +132,13 @@
 ---@field partnerMerchantName? string
 ---@field payconexAccountId string
 
----@class ApplePayMerchantDetailListMatch
+---@class ApplePayMerchantDetailLoadMatch
 ---@field account_id number
 
 ---@class ApplePayMerchantDetailCreateData
 ---@field account_id number
 ---@field domains table
----@field merchantUrl string
----@field partnerMerchantName? string
----@field payconexAccountId string
+---@field merchantUrl? string
 
 ---@class ApplePaySession
 ---@field displayName? string
@@ -211,18 +156,8 @@
 
 ---@class ApplePaySessionCreateData
 ---@field account_id number
----@field displayName? string
 ---@field display_name? string
----@field domainName? string
----@field epochTimestamp? number
----@field expiresAt? number
----@field merchantIdentifier? string
----@field merchantSessionIdentifier? string
----@field nonce? number
----@field operationalAnalyticsIdentifier? string
 ---@field referrer string
----@field retries? number
----@field signature? string
 
 ---@class DynamicDescriptor
 ---@field city? string
@@ -243,11 +178,10 @@
 
 ---@class DynamicDescriptorCreateData
 ---@field account_id string
----@field city? string
----@field descriptor? string
----@field id? string
----@field name? string
----@field state? string
+---@field city string
+---@field descriptor string
+---@field name string
+---@field state string
 
 ---@class DynamicDescriptorUpdateData
 ---@field account_id string
@@ -260,38 +194,6 @@
 ---@class DynamicDescriptorRemoveMatch
 ---@field account_id string
 ---@field id string
-
----@class IFrameCreateInstance
----@field amount? string
----@field currency? string
----@field customer? table
----@field initializeTransaction? boolean
----@field label string
----@field language? string
----@field reference? string
----@field timeout? number
----@field tokens? table
-
----@class IFrameCreateInstanceCreateData
----@field account_id string
----@field payment_iframe_id string
----@field amount? string
----@field currency? string
----@field customer? table
----@field initializeTransaction? boolean
----@field label string
----@field language? string
----@field reference? string
----@field timeout? number
----@field tokens? table
-
----@class IFrameInstance
----@field id? string
-
----@class IFrameInstanceLoadMatch
----@field account_id string
----@field id string
----@field payment_iframe_id string
 
 ---@class Iframe
 ---@field achSettings? table
@@ -320,7 +222,6 @@
 ---@field cardSettings? table
 ---@field clickToPaySettings? table
 ---@field currency? string
----@field id? string
 ---@field label string
 ---@field language? string
 ---@field timeout? number
@@ -334,82 +235,112 @@
 ---@field cardSettings? table
 ---@field clickToPaySettings? table
 ---@field currency? string
----@field id? string
 ---@field label? string
 ---@field language? string
 ---@field timeout? number
 
----@class Init
----@field customer? table
----@field description? string
----@field items? table
----@field level2? table
----@field level3? table
----@field shippingAddress table
----@field trace? table
-
----@class InitCreateData
+---@class IframeRemoveMatch
 ---@field account_id string
+---@field iframe_id string
+
+---@class IframeInstance
+---@field amount? string
+---@field currency? string
 ---@field customer? table
----@field description? string
----@field items? table
----@field level2? table
----@field level3? table
----@field shippingAddress table
----@field trace? table
+---@field id? string
+---@field initializeTransaction? boolean
+---@field label string
+---@field language? string
+---@field reference? string
+---@field timeout? number
+---@field tokens? table
 
----@class ListApiKeyScopesEntry
----@field category? string
----@field description? string
----@field enabled? boolean
----@field level? number
----@field scope? string
+---@class IframeInstanceLoadMatch
+---@field account_id string
+---@field id string
+---@field payment_iframe_id string
 
----@class ListApiKeyScopesEntryListMatch
----@field category? string
----@field description? string
----@field enabled? boolean
----@field level? number
----@field scope? string
+---@class IframeInstanceCreateData
+---@field account_id string
+---@field payment_iframe_id string
+---@field amount? string
+---@field currency? string
+---@field customer? table
+---@field initializeTransaction? boolean
+---@field label string
+---@field language? string
+---@field reference? string
+---@field timeout? number
+---@field tokens? table
 
----@class PaymentIframe
+---@class N3D
+
+---@class N3DLoadMatch
+---@field account_id string
+---@field resource_id string
+
+---@class Record
 ---@field id? string
 
----@class PaymentIframeRemoveMatch
+---@class RecordRemoveMatch
+---@field account_id string
+---@field id string
+---@field subscription_id string
+
+---@class Subscription
+---@field createdAt? string
+---@field enabled? boolean
+---@field id? string
+---@field periodDate? string
+---@field periodId? string
+---@field records? table
+---@field responseFormat? string
+---@field templateRef? string
+---@field updatedAt? string
+
+---@class SubscriptionLoadMatch
 ---@field account_id string
 ---@field id string
 
----@class ThreeDSecureAuth
----@field browser table
----@field card table
+---@class SubscriptionUpdateData
+---@field account_id string
+---@field id string
+---@field enabled? boolean
+---@field periodDate? string
+---@field periodId? string
+---@field responseFormat? string
+
+---@class SubscriptionRemoveMatch
+---@field account_id string
+---@field id string
+
+---@class ThreeDSecureBrowserAuthenticate
+---@field browser? table
+---@field card? table
 ---@field challenge? table
----@field customer? table
----@field purchase table
+---@field customer? table|nil
+---@field purchase? table
 ---@field serverTransactionID? string
----@field shipping table
+---@field shipping? table
 ---@field status? string
 ---@field threeDSecureChallengeIndicator? string
 ---@field threeDSecureId? string
 ---@field trace? table
 
----@class ThreeDSecureAuthCreateData
+---@class ThreeDSecureBrowserAuthenticateCreateData
 ---@field account_id string
 ---@field resource_id string
----@field browser table
----@field card table
----@field challenge? table
----@field customer? table
----@field purchase table
----@field serverTransactionID? string
----@field shipping table
----@field status? string
+---@field browser? table
+---@field card? table
+---@field customer? table|nil
+---@field purchase? table
+---@field shipping? table
 ---@field threeDSecureChallengeIndicator? string
----@field threeDSecureId? string
 ---@field trace? table
 
 ---@class ThreeDSecureBrowserInit
----@field acsResultUrl? string
----@field acsUrl? string
+---@field acsResultUrl? string|nil
+---@field acsUrl? string|nil
 ---@field cvv? string
 ---@field expiry string
 ---@field pan string
@@ -421,52 +352,11 @@
 
 ---@class ThreeDSecureBrowserInitCreateData
 ---@field account_id string
----@field acsResultUrl? string
----@field acsUrl? string
 ---@field cvv? string
 ---@field expiry string
 ---@field pan string
----@field paymentDetailsReference? string
----@field serverTransactionID? string
----@field status? string
----@field threeDSecureData? string
----@field threeDSecureId? string
-
----@class ThreeDSecureStatus
----@field error? table
----@field info? table
----@field serverTransactionID? string
----@field status? string
----@field threeDSecure? table
----@field threeDSecureId? string
-
----@class ThreeDSecureStatusLoadMatch
----@field account_id string
----@field resource_id string
 
 ---@class TransactionDetail
----@field amounts table
----@field auth table
----@field card? table
----@field customer? table
----@field description? string
----@field id? string
----@field items? table
----@field level2? table
----@field level3? table
----@field overrides? table
----@field shippingAddress table
----@field status string
----@field timestamp? string
----@field trace? table
-
----@class TransactionDetailLoadMatch
----@field account_id string
----@field transaction_id string
-
----@class TransactionDetailUpdateData
----@field account_id string
----@field transaction_id string
 ---@field amounts? table
 ---@field auth? table
 ---@field card? table
@@ -478,8 +368,41 @@
 ---@field level3? table
 ---@field overrides? table
 ---@field shippingAddress? table
----@field status? string
+---@field status string
 ---@field timestamp? string
+---@field trace? table
+
+---@class TransactionDetailLoadMatch
+---@field account_id string
+---@field transaction_id string
+
+---@class TransactionDetailUpdateData
+---@field account_id string
+---@field transaction_id string
+---@field customer? table
+---@field description? string
+---@field items? table
+---@field level3? table
+---@field overrides? table
+---@field shippingAddress? table
+
+---@class TransactionMeta
+---@field customer? table
+---@field description? string
+---@field items? table
+---@field level2? table
+---@field level3? table
+---@field shippingAddress? table
+---@field trace? table
+
+---@class TransactionMetaCreateData
+---@field account_id string
+---@field customer? table
+---@field description? string
+---@field items? table
+---@field level2? table
+---@field level3? table
+---@field shippingAddress? table
 ---@field trace? table
 
 ---@class Webhook
@@ -497,7 +420,6 @@
 ---@class WebhookCreateData
 ---@field account_id string
 ---@field event string
----@field id? string
 ---@field url string
 
 ---@class WebhookUpdateData

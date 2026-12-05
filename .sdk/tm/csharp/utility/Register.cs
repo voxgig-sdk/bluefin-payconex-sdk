@@ -10,6 +10,7 @@ public static partial class SdkUtility
     {
         u.Clean = CleanUtil;
         u.CleanAdd = CleanAddUtil;
+        u.CleanSecret = CleanSecretUtil;
         u.Done = DoneUtil;
         u.MakeError = MakeErrorUtil;
         u.FeatureAdd = FeatureAddUtil;
@@ -40,5 +41,7 @@ public static partial class SdkUtility
         u.ResultHeaders = ResultHeadersUtil;
         u.TransformRequest = TransformRequestUtil;
         u.TransformResponse = TransformResponseUtil;
+        u.Codec = CodecIndex();
+        u.MultipartBoundary = u.Codec.GetValueOrDefault("multipartBoundary") as Func<Context, string>;
     }
 }

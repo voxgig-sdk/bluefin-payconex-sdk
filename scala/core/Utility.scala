@@ -9,6 +9,7 @@ class Utility private (noregister: Boolean) {
 
   var clean: CleanFn = null
   var cleanAdd: CleanAddFn = null
+  var cleanSecret: CleanSecretFn = null
   var done: CtxFn[Object] = null
   var makeError: MakeErrorFn = null
   var featureAdd: FeatureFn = null
@@ -41,6 +42,10 @@ class Utility private (noregister: Boolean) {
   var transformResponse: CtxFn[Object] = null
   var custom: JMap[String, Object] = new LinkedHashMap[String, Object]()
 
+  // The body codecs this SDK was generated with; see utility/codec/CodecIndex.scala.
+  var codec: JMap[String, Object] = new LinkedHashMap[String, Object]()
+  var multipartBoundary: CtxFn[String] = null
+
   // The struct utility surface, exposed as a member so features/tests can
   // reach the struct functions through the utility object.
   val struct: voxgig.bluefinpayconexsdk.utility.StructUtility.type = voxgig.bluefinpayconexsdk.utility.StructUtility
@@ -55,6 +60,7 @@ class Utility private (noregister: Boolean) {
     val u = new Utility(true)
     u.clean = this.clean
     u.cleanAdd = this.cleanAdd
+    u.cleanSecret = this.cleanSecret
     u.done = this.done
     u.makeError = this.makeError
     u.featureAdd = this.featureAdd
@@ -86,6 +92,8 @@ class Utility private (noregister: Boolean) {
     u.transformRequest = this.transformRequest
     u.transformResponse = this.transformResponse
     u.custom = new LinkedHashMap[String, Object](this.custom)
+    u.codec = this.codec
+    u.multipartBoundary = this.multipartBoundary
     u
   }
 }

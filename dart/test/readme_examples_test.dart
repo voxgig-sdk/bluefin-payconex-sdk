@@ -26,7 +26,7 @@ const String _sdkClass = 'BluefinPayconexSDK';
 
 // The API's capitalised semantic entities, used to spot a client.<Entity>()
 // factory call inside a block.
-const List<String> _entities = <String>['AccountUpdater', 'AccountUpdaterSchedule', 'AccountUpdaterScheduleWithResult', 'AccountUpdaterSubscriptionWithResult', 'AccountUpdaterUpdate', 'ApiKey', 'ApplePayMerchantDetail', 'ApplePaySession', 'DynamicDescriptor', 'IFrameCreateInstance', 'IFrameInstance', 'Iframe', 'Init', 'ListApiKeyScopesEntry', 'PaymentIframe', 'ThreeDSecureAuth', 'ThreeDSecureBrowserInit', 'ThreeDSecureStatus', 'TransactionDetail', 'Webhook'];
+const List<String> _entities = <String>['Account', 'AccountUpdaterScheduleWithResult', 'AccountUpdaterSubscriptionWithResult', 'AccountUpdaterUpdate', 'ApiKey', 'ApiKeyScope', 'ApplePayMerchantDetail', 'ApplePaySession', 'DynamicDescriptor', 'Iframe', 'IframeInstance', 'N3D', 'Record', 'Subscription', 'ThreeDSecureBrowserAuthenticate', 'ThreeDSecureBrowserInit', 'TransactionDetail', 'TransactionMeta', 'Webhook'];
 
 // The three documents held to the gate, tagged by human label and path
 // (relative to the package root, which is the CWD for 'dart run test/...').

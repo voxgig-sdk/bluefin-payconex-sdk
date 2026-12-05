@@ -1,6 +1,9 @@
 package utility
 
-import "github.com/voxgig-sdk/bluefin-payconex-sdk/go/core"
+import (
+	"github.com/voxgig-sdk/bluefin-payconex-sdk/go/core"
+	"github.com/voxgig-sdk/bluefin-payconex-sdk/go/utility/codec"
+)
 
 func init() {
 	core.UtilityRegistrar = registerAll
@@ -9,6 +12,7 @@ func init() {
 func registerAll(u *core.Utility) {
 	u.Clean = cleanUtil
 	u.CleanAdd = cleanAddUtil
+	u.CleanSecret = cleanSecretUtil
 	u.CleanExplain = cleanExplain
 	u.Done = doneUtil
 	u.MakeError = makeErrorUtil
@@ -26,6 +30,7 @@ func registerAll(u *core.Utility) {
 	u.MakeSpec = makeSpecUtil
 	u.MakeUrl = makeUrlUtil
 	u.Param = paramUtil
+	u.DirectParams = directParamsUtil
 	u.PrepareAuth = prepareAuthUtil
 	u.PrepareBody = prepareBodyUtil
 	u.PrepareHeaders = prepareHeadersUtil
@@ -40,6 +45,28 @@ func registerAll(u *core.Utility) {
 	u.ResultHeaders = resultHeadersUtil
 	u.TransformRequest = transformRequestUtil
 	u.TransformResponse = transformResponseUtil
+	u.Codec = codec.CODEC
+	u.MultipartBoundary = codec.MultipartBoundary
+}
+
+// An error the caller's own fetcher returned, which the SDK error keeps as its
+// cause: the caller wrote that code, so it is not cleaned.
+type callerFetchError struct {
+	err error
+}
+
+func (e *callerFetchError) Error() string { return e.err.Error() }
+
+func (e *callerFetchError) Unwrap() error { return e.err }
+
+func callerFetcher(fn core.FetcherFunc) core.FetcherFunc {
+	return func(ctx *core.Context, fullurl string, fetchdef map[string]any) (any, error) {
+		res, err := fn(ctx, fullurl, fetchdef)
+		if _, sdkown := err.(*core.BluefinPayconexError); nil != err && !sdkown {
+			err = &callerFetchError{err: err}
+		}
+		return res, err
+	}
 }
 
 func overrideUtil(u *core.Utility, key string, val any) bool {
@@ -52,6 +79,11 @@ func overrideUtil(u *core.Utility, key string, val any) bool {
 	case "cleanAdd":
 		if fn, ok := val.(func(ctx *core.Context, val any)); ok {
 			u.CleanAdd = fn
+			return true
+		}
+	case "cleanSecret":
+		if fn, ok := val.(func(ctx *core.Context, key string, val any) bool); ok {
+			u.CleanSecret = fn
 			return true
 		}
 	case "cleanExplain":
@@ -86,12 +118,12 @@ func overrideUtil(u *core.Utility, key string, val any) bool {
 		}
 	case "fetcher":
 		if fn, ok := val.(core.FetcherFunc); ok {
-			u.Fetcher = fn
+			u.Fetcher = callerFetcher(fn)
 			return true
 		}
 		if fn, ok := val.(func(ctx *core.Context, fullurl string,
 			fetchdef map[string]any) (any, error)); ok {
-			u.Fetcher = fn
+			u.Fetcher = callerFetcher(fn)
 			return true
 		}
 	case "makeFetchDef":
@@ -105,8 +137,13 @@ func overrideUtil(u *core.Utility, key string, val any) bool {
 			return true
 		}
 	case "makeOptions":
-		if fn, ok := val.(func(ctx *core.Context) map[string]any); ok {
+		if fn, ok := val.(func(ctx *core.Context) (map[string]any, error)); ok {
 			u.MakeOptions = fn
+			return true
+		}
+		// A one-result override cannot refuse, so it keeps working wrapped.
+		if fn, ok := val.(func(ctx *core.Context) map[string]any); ok {
+			u.MakeOptions = func(ctx *core.Context) (map[string]any, error) { return fn(ctx), nil }
 			return true
 		}
 	case "makeRequest":
@@ -140,7 +177,7 @@ func overrideUtil(u *core.Utility, key string, val any) bool {
 			return true
 		}
 	case "param":
-		if fn, ok := val.(func(ctx *core.Context, paramdef any) any); ok {
+		if fn, ok := val.(func(ctx *core.Context, paramdef *core.ParamDef) any); ok {
 			u.Param = fn
 			return true
 		}
@@ -207,6 +244,11 @@ func overrideUtil(u *core.Utility, key string, val any) bool {
 	case "transformRequest":
 		if fn, ok := val.(func(ctx *core.Context) any); ok {
 			u.TransformRequest = fn
+			return true
+		}
+	case "multipartBoundary":
+		if fn, ok := val.(func(ctx *core.Context) string); ok {
+			u.MultipartBoundary = fn
 			return true
 		}
 	case "transformResponse":

@@ -10,6 +10,7 @@ require_once __DIR__ . '/core/Helpers.php';
 
 // Load utility registration
 require_once __DIR__ . '/utility/Register.php';
+require_once __DIR__ . '/utility/Binary.php';
 
 // Load config and features
 require_once __DIR__ . '/config.php';
@@ -66,10 +67,11 @@ class BluefinPayconexSDK implements \JsonSerializable
 
         // Add features in the resolved order (make_options puts an explicit
         // list order first, else defaults to test-first). Ordering matters: the
-        // `test` feature installs the base mock transport and the transport
-        // features (retry/cache/netsim/proxy/ratelimit) wrap whatever is
+        // `test` feature installs the base mock transport and the features
+        // whose model declares `transport: 'wrap'` wrap whatever is
         // current, so `test` must be added before them to sit at the base.
         $feature_opts = BluefinPayconexHelpers::to_map(Struct::getprop($this->options, "feature"));
+        $placed = [];
         if ($feature_opts) {
             $featureorder = Struct::getpath($this->options, "__derived__.featureorder");
             if (is_array($featureorder)) {
@@ -78,14 +80,14 @@ class BluefinPayconexSDK implements \JsonSerializable
                     if ($fopts && isset($fopts["active"]) && $fopts["active"] === true) {
                         // An active name with no generated feature class is
                         // legal when an extend-supplied instance carries that
-                        // name (station's adopt path): the instance is added
-                        // below, positioned by its own __after__ entry, so
-                        // skip it here rather than add a BaseFeature stray
-                        // that would silently shift feature positions.
+                        // name (station's adopt path): the instance takes the
+                        // slot the order gives its name.
                         if (!BluefinPayconexFeatures::has_feature($fname)) {
                             foreach ($extend_val as $ef) {
                                 if (is_object($ef) && method_exists($ef, 'get_name')
                                     && $fname === $ef->get_name()) {
+                                    $placed[] = $ef;
+                                    ($utility->feature_add)($this->_rootctx, $ef);
                                     continue 2;
                                 }
                             }
@@ -96,15 +98,33 @@ class BluefinPayconexSDK implements \JsonSerializable
             }
         }
 
-        // Add extension features.
+        // An extend feature is active by its option, else by its own flag.
         foreach ($extend_val as $f) {
-            if (is_object($f) && method_exists($f, 'get_name')) {
+            if (!is_object($f) || !method_exists($f, 'get_name') || in_array($f, $placed, true)) {
+                continue;
+            }
+            $fopts = BluefinPayconexHelpers::to_map($feature_opts[$f->get_name()] ?? null);
+            $fa = $fopts ? ($fopts["active"] ?? null) : null;
+            $own = method_exists($f, 'get_active') ? $f->get_active() : ($f->active ?? null);
+            if (true === $fa || (null === $fa && true === $own)) {
                 ($utility->feature_add)($this->_rootctx, $f);
             }
         }
 
-        // Initialize features.
-        foreach ($this->features as $f) {
+        // A signer wraps the base transport wherever it sits in the order: it
+        // inits after the last base feature and before every wrapping one.
+        $role = fn ($f) => method_exists($f, 'get_name')
+            ? Struct::getpath($config, ['feature', $f->get_name(), 'transport']) : null;
+        $signers = array_values(array_filter($this->features, fn ($f) => 'sign' === $role($f)));
+        $rest = array_values(array_filter($this->features, fn ($f) => 'sign' !== $role($f)));
+        $at = 0;
+        foreach ($rest as $i => $f) {
+            if ('base' === $role($f)) {
+                $at = $i + 1;
+            }
+        }
+        array_splice($rest, $at, 0, $signers);
+        foreach ($rest as $f) {
             ($utility->feature_init)($this->_rootctx, $f);
         }
 
@@ -140,6 +160,12 @@ class BluefinPayconexSDK implements \JsonSerializable
         return $this->_rootctx;
     }
 
+    // Builds the file sources a binary field or a raw body takes.
+    public function binary(): BluefinPayconexBinary
+    {
+        return new BluefinPayconexBinary();
+    }
+
     public function prepare(array $fetchargs = []): mixed
     {
         $utility = $this->_utility;
@@ -163,7 +189,8 @@ class BluefinPayconexSDK implements \JsonSerializable
                 "Method \"" . $method_val . "\" not allowed by SDK option allow.method value: \"" .
                 (is_string($allow_method) ? $allow_method : "") . "\""));
         }
-        $params = BluefinPayconexHelpers::to_map(Struct::getprop($fetchargs, "params")) ?? [];
+        $params = BluefinPayconexParam::directParams($ctx, $path,
+            BluefinPayconexHelpers::to_map(Struct::getprop($fetchargs, "params")));
         $query = BluefinPayconexHelpers::to_map(Struct::getprop($fetchargs, "query")) ?? [];
         $headers = ($utility->prepare_headers)($ctx);
 
@@ -188,6 +215,20 @@ class BluefinPayconexSDK implements \JsonSerializable
             foreach ($uh as $k => $v) {
                 $ctx->spec->headers[$k] = $v;
             }
+        }
+
+        // A raw request has no point to declare its response type, so it asks
+        // for the JSON it reads: an API that negotiates on Accept otherwise
+        // answers in its own default format. A caller's own accept wins.
+        $has_accept = false;
+        foreach (array_keys($ctx->spec->headers) as $k) {
+            if (strtolower((string)$k) === 'accept') {
+                $has_accept = true;
+                break;
+            }
+        }
+        if (!$has_accept) {
+            $ctx->spec->headers['accept'] = 'application/json';
         }
 
         [$_, $err] = ($utility->prepare_auth)($ctx);
@@ -310,6 +351,12 @@ class BluefinPayconexSDK implements \JsonSerializable
                 "headers" => Struct::getprop($fetched, "headers"),
                 "data" => $json_data,
             ];
+            // Bytes are not text: decoding them would invent characters.
+            $text = $no_body ? "" : Struct::getprop($fetched, "body");
+            if (is_string($text) && !BluefinPayconexMedia::isBinaryResponse(null,
+                BluefinPayconexMedia::headerValue($headers, "content-type"))) {
+                $out["text"] = $text;
+            }
             if (null !== $body_err) {
                 $out["err"] = ($utility->clean)($ctx, $body_err);
             }
@@ -332,8 +379,8 @@ class BluefinPayconexSDK implements \JsonSerializable
     // HTTP 200 as a top-level `errors` array, so status alone would report
     // a failed query as ok.
     //
-    // NOTE: like direct, this bypasses the feature pipeline — no retry,
-    // ratelimit or paging features apply.
+    // NOTE: like direct, this bypasses the feature pipeline: no feature
+    // hook runs on this path.
     public function graphql(string $query, ?array $variables = null, ?array $ctrl = null): mixed
     {
         if (!$this->op_allowed("graphql")) {
@@ -375,39 +422,21 @@ class BluefinPayconexSDK implements \JsonSerializable
     }
 
 
-    private $_account_updater = null;
+    private $_account = null;
 
-    // Canonical facade: $client->AccountUpdater()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->account_updater()
+    // Canonical facade: $client->Account()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->account()
     // resolves here too.
-    public function AccountUpdater($data = null)
+    public function Account($data = null)
     {
-        require_once __DIR__ . '/entity/account_updater_entity.php';
+        require_once __DIR__ . '/entity/account_entity.php';
         if ($data === null) {
-            if ($this->_account_updater === null) {
-                $this->_account_updater = new AccountUpdaterEntity($this, null);
+            if ($this->_account === null) {
+                $this->_account = new AccountEntity($this, null);
             }
-            return $this->_account_updater;
+            return $this->_account;
         }
-        return new AccountUpdaterEntity($this, $data);
-    }
-
-
-    private $_account_updater_schedule = null;
-
-    // Canonical facade: $client->AccountUpdaterSchedule()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->account_updater_schedule()
-    // resolves here too.
-    public function AccountUpdaterSchedule($data = null)
-    {
-        require_once __DIR__ . '/entity/account_updater_schedule_entity.php';
-        if ($data === null) {
-            if ($this->_account_updater_schedule === null) {
-                $this->_account_updater_schedule = new AccountUpdaterScheduleEntity($this, null);
-            }
-            return $this->_account_updater_schedule;
-        }
-        return new AccountUpdaterScheduleEntity($this, $data);
+        return new AccountEntity($this, $data);
     }
 
 
@@ -483,6 +512,24 @@ class BluefinPayconexSDK implements \JsonSerializable
     }
 
 
+    private $_api_key_scope = null;
+
+    // Canonical facade: $client->ApiKeyScope()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->api_key_scope()
+    // resolves here too.
+    public function ApiKeyScope($data = null)
+    {
+        require_once __DIR__ . '/entity/api_key_scope_entity.php';
+        if ($data === null) {
+            if ($this->_api_key_scope === null) {
+                $this->_api_key_scope = new ApiKeyScopeEntity($this, null);
+            }
+            return $this->_api_key_scope;
+        }
+        return new ApiKeyScopeEntity($this, $data);
+    }
+
+
     private $_apple_pay_merchant_detail = null;
 
     // Canonical facade: $client->ApplePayMerchantDetail()->list() / ->load(["id" => ...]).
@@ -537,42 +584,6 @@ class BluefinPayconexSDK implements \JsonSerializable
     }
 
 
-    private $_i_frame_create_instance = null;
-
-    // Canonical facade: $client->IFrameCreateInstance()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->i_frame_create_instance()
-    // resolves here too.
-    public function IFrameCreateInstance($data = null)
-    {
-        require_once __DIR__ . '/entity/i_frame_create_instance_entity.php';
-        if ($data === null) {
-            if ($this->_i_frame_create_instance === null) {
-                $this->_i_frame_create_instance = new IFrameCreateInstanceEntity($this, null);
-            }
-            return $this->_i_frame_create_instance;
-        }
-        return new IFrameCreateInstanceEntity($this, $data);
-    }
-
-
-    private $_i_frame_instance = null;
-
-    // Canonical facade: $client->IFrameInstance()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->i_frame_instance()
-    // resolves here too.
-    public function IFrameInstance($data = null)
-    {
-        require_once __DIR__ . '/entity/i_frame_instance_entity.php';
-        if ($data === null) {
-            if ($this->_i_frame_instance === null) {
-                $this->_i_frame_instance = new IFrameInstanceEntity($this, null);
-            }
-            return $this->_i_frame_instance;
-        }
-        return new IFrameInstanceEntity($this, $data);
-    }
-
-
     private $_iframe = null;
 
     // Canonical facade: $client->Iframe()->list() / ->load(["id" => ...]).
@@ -591,75 +602,93 @@ class BluefinPayconexSDK implements \JsonSerializable
     }
 
 
-    private $_init = null;
+    private $_iframe_instance = null;
 
-    // Canonical facade: $client->Init()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->init()
+    // Canonical facade: $client->IframeInstance()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->iframe_instance()
     // resolves here too.
-    public function Init($data = null)
+    public function IframeInstance($data = null)
     {
-        require_once __DIR__ . '/entity/init_entity.php';
+        require_once __DIR__ . '/entity/iframe_instance_entity.php';
         if ($data === null) {
-            if ($this->_init === null) {
-                $this->_init = new InitEntity($this, null);
+            if ($this->_iframe_instance === null) {
+                $this->_iframe_instance = new IframeInstanceEntity($this, null);
             }
-            return $this->_init;
+            return $this->_iframe_instance;
         }
-        return new InitEntity($this, $data);
+        return new IframeInstanceEntity($this, $data);
     }
 
 
-    private $_list_api_key_scopes_entry = null;
+    private $_n3_d = null;
 
-    // Canonical facade: $client->ListApiKeyScopesEntry()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->list_api_key_scopes_entry()
+    // Canonical facade: $client->N3D()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->n3_d()
     // resolves here too.
-    public function ListApiKeyScopesEntry($data = null)
+    public function N3D($data = null)
     {
-        require_once __DIR__ . '/entity/list_api_key_scopes_entry_entity.php';
+        require_once __DIR__ . '/entity/n3_d_entity.php';
         if ($data === null) {
-            if ($this->_list_api_key_scopes_entry === null) {
-                $this->_list_api_key_scopes_entry = new ListApiKeyScopesEntryEntity($this, null);
+            if ($this->_n3_d === null) {
+                $this->_n3_d = new N3DEntity($this, null);
             }
-            return $this->_list_api_key_scopes_entry;
+            return $this->_n3_d;
         }
-        return new ListApiKeyScopesEntryEntity($this, $data);
+        return new N3DEntity($this, $data);
     }
 
 
-    private $_payment_iframe = null;
+    private $_record = null;
 
-    // Canonical facade: $client->PaymentIframe()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->payment_iframe()
+    // Canonical facade: $client->Record()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->record()
     // resolves here too.
-    public function PaymentIframe($data = null)
+    public function Record($data = null)
     {
-        require_once __DIR__ . '/entity/payment_iframe_entity.php';
+        require_once __DIR__ . '/entity/record_entity.php';
         if ($data === null) {
-            if ($this->_payment_iframe === null) {
-                $this->_payment_iframe = new PaymentIframeEntity($this, null);
+            if ($this->_record === null) {
+                $this->_record = new RecordEntity($this, null);
             }
-            return $this->_payment_iframe;
+            return $this->_record;
         }
-        return new PaymentIframeEntity($this, $data);
+        return new RecordEntity($this, $data);
     }
 
 
-    private $_three_d_secure_auth = null;
+    private $_subscription = null;
 
-    // Canonical facade: $client->ThreeDSecureAuth()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->three_d_secure_auth()
+    // Canonical facade: $client->Subscription()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->subscription()
     // resolves here too.
-    public function ThreeDSecureAuth($data = null)
+    public function Subscription($data = null)
     {
-        require_once __DIR__ . '/entity/three_d_secure_auth_entity.php';
+        require_once __DIR__ . '/entity/subscription_entity.php';
         if ($data === null) {
-            if ($this->_three_d_secure_auth === null) {
-                $this->_three_d_secure_auth = new ThreeDSecureAuthEntity($this, null);
+            if ($this->_subscription === null) {
+                $this->_subscription = new SubscriptionEntity($this, null);
             }
-            return $this->_three_d_secure_auth;
+            return $this->_subscription;
         }
-        return new ThreeDSecureAuthEntity($this, $data);
+        return new SubscriptionEntity($this, $data);
+    }
+
+
+    private $_three_d_secure_browser_authenticate = null;
+
+    // Canonical facade: $client->ThreeDSecureBrowserAuthenticate()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->three_d_secure_browser_authenticate()
+    // resolves here too.
+    public function ThreeDSecureBrowserAuthenticate($data = null)
+    {
+        require_once __DIR__ . '/entity/three_d_secure_browser_authenticate_entity.php';
+        if ($data === null) {
+            if ($this->_three_d_secure_browser_authenticate === null) {
+                $this->_three_d_secure_browser_authenticate = new ThreeDSecureBrowserAuthenticateEntity($this, null);
+            }
+            return $this->_three_d_secure_browser_authenticate;
+        }
+        return new ThreeDSecureBrowserAuthenticateEntity($this, $data);
     }
 
 
@@ -681,24 +710,6 @@ class BluefinPayconexSDK implements \JsonSerializable
     }
 
 
-    private $_three_d_secure_status = null;
-
-    // Canonical facade: $client->ThreeDSecureStatus()->list() / ->load(["id" => ...]).
-    // PHP method names are case-insensitive, so lowercase $client->three_d_secure_status()
-    // resolves here too.
-    public function ThreeDSecureStatus($data = null)
-    {
-        require_once __DIR__ . '/entity/three_d_secure_status_entity.php';
-        if ($data === null) {
-            if ($this->_three_d_secure_status === null) {
-                $this->_three_d_secure_status = new ThreeDSecureStatusEntity($this, null);
-            }
-            return $this->_three_d_secure_status;
-        }
-        return new ThreeDSecureStatusEntity($this, $data);
-    }
-
-
     private $_transaction_detail = null;
 
     // Canonical facade: $client->TransactionDetail()->list() / ->load(["id" => ...]).
@@ -714,6 +725,24 @@ class BluefinPayconexSDK implements \JsonSerializable
             return $this->_transaction_detail;
         }
         return new TransactionDetailEntity($this, $data);
+    }
+
+
+    private $_transaction_meta = null;
+
+    // Canonical facade: $client->TransactionMeta()->list() / ->load(["id" => ...]).
+    // PHP method names are case-insensitive, so lowercase $client->transaction_meta()
+    // resolves here too.
+    public function TransactionMeta($data = null)
+    {
+        require_once __DIR__ . '/entity/transaction_meta_entity.php';
+        if ($data === null) {
+            if ($this->_transaction_meta === null) {
+                $this->_transaction_meta = new TransactionMetaEntity($this, null);
+            }
+            return $this->_transaction_meta;
+        }
+        return new TransactionMetaEntity($this, $data);
     }
 
 

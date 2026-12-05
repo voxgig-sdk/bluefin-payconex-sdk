@@ -75,12 +75,10 @@ func runOp(client *sdk.BluefinPayconexSDK, op string, query *eng.Value, entityAt
 
 // entityFor dispatches on the lowercase entity name. The generator
 // emits one `case "<name>":` per entity defined in the SDK model.
-func entityFor(client *sdk.BluefinPayconexSDK, name string) (sdk.BluefinPayconexEntity, error) {
+func entityFor(client *sdk.BluefinPayconexSDK, name string) (sdk.BluefinPayconexEntityBase, error) {
 	switch strings.ToLower(name) {
-	case "account_updater":
-		return client.AccountUpdater(nil), nil
-	case "account_updater_schedule":
-		return client.AccountUpdaterSchedule(nil), nil
+	case "account":
+		return client.Account(nil), nil
 	case "account_updater_schedule_with_result":
 		return client.AccountUpdaterScheduleWithResult(nil), nil
 	case "account_updater_subscription_with_result":
@@ -89,32 +87,32 @@ func entityFor(client *sdk.BluefinPayconexSDK, name string) (sdk.BluefinPayconex
 		return client.AccountUpdaterUpdate(nil), nil
 	case "api_key":
 		return client.ApiKey(nil), nil
+	case "api_key_scope":
+		return client.ApiKeyScope(nil), nil
 	case "apple_pay_merchant_detail":
 		return client.ApplePayMerchantDetail(nil), nil
 	case "apple_pay_session":
 		return client.ApplePaySession(nil), nil
 	case "dynamic_descriptor":
 		return client.DynamicDescriptor(nil), nil
-	case "i_frame_create_instance":
-		return client.IFrameCreateInstance(nil), nil
-	case "i_frame_instance":
-		return client.IFrameInstance(nil), nil
 	case "iframe":
 		return client.Iframe(nil), nil
-	case "init":
-		return client.Init(nil), nil
-	case "list_api_key_scopes_entry":
-		return client.ListApiKeyScopesEntry(nil), nil
-	case "payment_iframe":
-		return client.PaymentIframe(nil), nil
-	case "three_d_secure_auth":
-		return client.ThreeDSecureAuth(nil), nil
+	case "iframe_instance":
+		return client.IframeInstance(nil), nil
+	case "n3_d":
+		return client.N3D(nil), nil
+	case "record":
+		return client.Record(nil), nil
+	case "subscription":
+		return client.Subscription(nil), nil
+	case "three_d_secure_browser_authenticate":
+		return client.ThreeDSecureBrowserAuthenticate(nil), nil
 	case "three_d_secure_browser_init":
 		return client.ThreeDSecureBrowserInit(nil), nil
-	case "three_d_secure_status":
-		return client.ThreeDSecureStatus(nil), nil
 	case "transaction_detail":
 		return client.TransactionDetail(nil), nil
+	case "transaction_meta":
+		return client.TransactionMeta(nil), nil
 	case "webhook":
 		return client.Webhook(nil), nil
 

@@ -1,6 +1,6 @@
 # BluefinPayconex Elixir — Agent Guide
 
-The Elixir client for the BluefinPayconex API. This directory is **generated** — do not edit it by hand; change the model/template/component in `.sdk/` and regenerate. See the [project guide](../AGENTS.md) for the full workflow and the aontu model language.
+The Elixir client for the PayConex 4 API. This directory is **generated** — do not edit it by hand; change the model/template/component in `.sdk/` and regenerate. See the [project guide](../AGENTS.md) for the full workflow and the aontu model language.
 
 > Paths below (`.sdk/…`) are relative to the **project root** — one level up
 > from this `elixir/` directory.
@@ -12,6 +12,10 @@ cd ../.sdk
 npm run build        # only if you changed a component
 npm run generate     # refreshes this elixir/ directory
 ```
+
+Each `npm run generate` rewrites every file it generates, so an edit
+made to generated output is lost, and deletes the files it generated before
+and no longer emits. A target or a phase switched off is left as it was.
 
 Then build and test the generated output:
 
@@ -33,27 +37,30 @@ make test
 Decision rule: *same for every API → template; depends on the API →
 component.* After editing a component run `npm run build` before
 `npm run generate`; template-only edits just need `npm run generate`.
+`target add` and `feature add` copy templates and components into
+`.sdk/`, and merge toolchain updates into the copies this project has
+edited.
 
 ## Features in this target
 
-Each feature is a flat file in the `feature/` package. Its hooks and
-default activation come from `.sdk/model/feature/<name>.aontu`; customise
-the runtime under `.sdk/tm/elixir/feature/` and regenerate.
+Each feature's hooks and default activation come from
+`.sdk/model/feature/<name>.aontu`. Its runtime is generated from the template
+listed here: customise that and regenerate.
 
-| Feature | Runtime file | Active hooks |
+| Feature | Template | Active hooks |
 | --- | --- | --- |
-| **audit** — Audit trail | `feature/audit_feature.ex` | `PreDone`, `PreUnexpected` |
-| **clienttrack** — Client tracking | `feature/clienttrack_feature.ex` | `PostConstruct`, `PreRequest` |
-| **debug** — Debug capture | `feature/debug_feature.ex` | `PreDone`, `PreRequest`, `PreResponse`, `PreUnexpected` |
-| **idempotency** — Idempotency | `feature/idempotency_feature.ex` | `PreRequest` |
-| **log** — Logging | `feature/log_feature.ex` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
-| **metrics** — Metrics | `feature/metrics_feature.ex` | `PreDone`, `PrePoint`, `PreUnexpected` |
-| **paging** — Paging | `feature/paging_feature.ex` | `PreRequest`, `PreResult` |
-| **ratelimit** — Rate limiting | `feature/ratelimit_feature.ex` | — |
-| **retry** — Retry | `feature/retry_feature.ex` | — |
-| **telemetry** — Telemetry | `feature/telemetry_feature.ex` | `PreDone`, `PrePoint`, `PreRequest`, `PreUnexpected` |
-| **test** — Test transport | `feature/test_feature.ex` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
-| **timeout** — Timeout | `feature/timeout_feature.ex` | — |
+| **audit** — Audit trail | `.sdk/tm/elixir/lib/projectname/feature/audit.ex` | `PreDone`, `PreUnexpected` |
+| **clienttrack** — Client tracking | `.sdk/tm/elixir/lib/projectname/feature/clienttrack.ex` | `PostConstruct`, `PreRequest` |
+| **debug** — Debug capture | `.sdk/tm/elixir/lib/projectname/feature/debug.ex` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **idempotency** — Idempotency | `.sdk/tm/elixir/lib/projectname/feature/idempotency.ex` | `PreRequest` |
+| **log** — Logging | `.sdk/tm/elixir/lib/projectname/feature/log.ex` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
+| **metrics** — Metrics | `.sdk/tm/elixir/lib/projectname/feature/metrics.ex` | `PreDone`, `PrePoint`, `PreUnexpected` |
+| **paging** — Paging | `.sdk/tm/elixir/lib/projectname/feature/paging.ex` | `PreRequest`, `PreResult` |
+| **ratelimit** — Rate limiting | `.sdk/tm/elixir/lib/projectname/feature/ratelimit.ex` | — |
+| **retry** — Retry | `.sdk/tm/elixir/lib/projectname/feature/retry.ex` | — |
+| **telemetry** — Telemetry | `.sdk/tm/elixir/lib/projectname/feature/telemetry.ex` | `PreDone`, `PrePoint`, `PreRequest`, `PreUnexpected` |
+| **test** — Test transport | `.sdk/tm/elixir/lib/projectname/feature/test.ex` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
+| **timeout** — Timeout | `.sdk/tm/elixir/lib/projectname/feature/timeout.ex` | — |
 
 ---
 

@@ -19,16 +19,22 @@ main: kit: flow: BasicApplePayMerchantDetailFlow:
     }
 
     {
-      m: {
-        account_id: "account01"
+      i: {
+        ref: "apple_pay_merchant_detail_ref01",
+        srcdatavar: "apple_pay_merchant_detail_ref01_data",
+        suffix: "_dt0"
       }
 
-      o: "list",
+      m: {
+        id: "apple_pay_merchant_detail01"
+      }
+
+      o: "load",
       v: [
         {
-          apply: "ItemExists",
+          apply: "TextFieldMark",
           def: {
-            ref: "apple_pay_merchant_detail_ref01"
+            mark: "Mark01-apple_pay_merchant_detail_ref01"
           }
         }
       ]

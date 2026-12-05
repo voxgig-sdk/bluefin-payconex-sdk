@@ -11,12 +11,13 @@ use common::*;
 
 use bluefin_payconex_sdk::core::helpers::{getp, getpath, ja, jo, now_ms, setp, to_map};
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
-use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntity, BluefinPayconexSDK, Value};
+use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntityBase, BluefinPayconexSDK, Value};
 
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,
 // fails the test.
 // An account with no record for a test to read skips it either way.
+#[allow(dead_code)]
 const LIVE_STRICT: bool = true;
 
 #[test]
@@ -31,9 +32,15 @@ fn apple_pay_session_entity_validate() {
     if getp(&getp(&bluefin_payconex_sdk::make_config(), "feature"), "validate").is_noval() {
         return;
     }
+    let called = Rc::new(std::cell::Cell::new(0));
+    let seen = called.clone();
+    let on_invalid = bluefin_payconex_sdk::core::helpers::vfn(move |_: &Value| -> Value {
+        seen.set(seen.get() + 1);
+        panic!("onInvalid failure")
+    });
     let client = test_sdk(Value::Noval, jo(vec![(
         "feature",
-        jo(vec![("validate", jo(vec![("active", Value::Bool(true))]))]),
+        jo(vec![("validate", jo(vec![("active", Value::Bool(true)), ("onInvalid", on_invalid)]))]),
     )]));
     let err = client
         .apple_pay_session(Value::Noval)
@@ -41,6 +48,33 @@ fn apple_pay_session_entity_validate() {
         .err()
         .expect("an invalid request should fail");
     assert_eq!(err.code, "validate_failed");
+    assert_eq!(called.get(), 1, "onInvalid was not called once");
+}
+
+#[test]
+fn apple_pay_session_entity_create_route() {
+    let client = test_sdk(Value::Noval, Value::Noval);
+    let dflt = test_sdk(Value::Noval, jo(vec![("params", jo(vec![("account_id", Value::Num(101.0))]))]));
+    for (ent, data) in [(client.apple_pay_session(jo(vec![("account_id", Value::Num(101.0))])), jo(vec![])), (client.apple_pay_session(Value::Noval), jo(vec![("account_id", Value::Num(101.0))])),
+        (dflt.apple_pay_session(Value::Noval), jo(vec![]))] {
+        let out = ent.create(data, Value::Noval).expect("create should reach its route");
+        assert!(Rc::ptr_eq(&out, &ent));
+    }
+}
+
+#[test]
+fn apple_pay_session_entity_direct_route() {
+    let dflt = test_sdk(Value::Noval, jo(vec![("params", jo(vec![("account_id", Value::Num(101.0))]))]));
+    let fetchdef = dflt
+        .prepare(jo(vec![("path", Value::str("/api/v4/accounts/{accountId}/applePay/session")), ("method", Value::str("GET"))]))
+        .expect("prepare should fill its route");
+    let url = match getp(&fetchdef, "url") {
+        Value::Str(s) => s,
+        _ => String::new(),
+    };
+    for val in ["101"] {
+        assert!(url.contains(val), "{} lacks {}", url, val);
+    }
 }
 
 #[test]
@@ -61,6 +95,12 @@ fn apple_pay_session_entity_basic() {
             return;
         }
     }
+    if setup.live && std::env::var("VOXGIG_GETONLY_GUARD").map(|v| v == "TRUE").unwrap_or(false) {
+        println!("{}", "LIVE STEP {\"id\":\"apple_pay_session.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session\"}");
+        eprintln!("skip: {}", "Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)");
+        return;
+    }
+
     if setup.live {
         for live_key in ["account01"] {
             if setup.synthetic_only || getp(&setup.idmap, live_key).is_noval() {
@@ -70,6 +110,9 @@ fn apple_pay_session_entity_basic() {
         }
     }
     let client = setup.client.clone();
+    if setup.live {
+        live_pace();
+    }
     // CREATE
     let apple_pay_session_ref01_ent = client.apple_pay_session(Value::Noval);
     let apple_pay_session_ref01_data = to_map(&getp(
@@ -108,7 +151,7 @@ fn apple_pay_session_basic_setup(extra: Value) -> EntityTestSetup {
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("apple_pay_session01"), Value::str("apple_pay_session02"), Value::str("apple_pay_session03"), Value::str("account01")]),
+        &ja(vec![Value::str("apple_pay_session01"), Value::str("apple_pay_session02"), Value::str("apple_pay_session03"), Value::str("account01"), Value::str("account02"), Value::str("account03")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![
@@ -141,6 +184,7 @@ fn apple_pay_session_basic_setup(extra: Value) -> EntityTestSetup {
         ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_APIKEY", Value::str("")),
+        ("BLUEFIN_PAYCONEX_SECRET", Value::str("")),
     ]));
 
     let idmap_resolved = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID")) {
@@ -157,7 +201,7 @@ fn apple_pay_session_basic_setup(extra: Value) -> EntityTestSetup {
             // client, it does not redirect it.
             &ja(vec![
                 live_client_options(),
-                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]),
+                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY")), ("secret", getp(&env, "BLUEFIN_PAYCONEX_SECRET"))]),
                 // A NON-NODE later entry REPLACES the accumulated map in
                 // vs::merge, and the normal call passes Value::Noval - so a
                 // a bare extra discarded live_client_options() and the
@@ -170,7 +214,7 @@ fn apple_pay_session_basic_setup(extra: Value) -> EntityTestSetup {
             ]),
             None,
         );
-        BluefinPayconexSDK::new(to_map(&merged))
+        BluefinPayconexSDK::new(to_map(&merged)).unwrap()
     } else {
         client
     };

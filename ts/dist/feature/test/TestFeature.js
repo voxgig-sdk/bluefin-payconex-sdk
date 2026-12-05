@@ -2,8 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TestFeature = void 0;
 exports.ownIdField = ownIdField;
+exports.ownIdFields = ownIdFields;
 exports.mintId = mintId;
 const BaseFeature_1 = require("../base/BaseFeature");
+const ParamUtility_1 = require("../../utility/ParamUtility");
 const S_NOT_FOUND = 'Not found';
 // The `%04x%04x%04x%04x` every other target mints, so the id's shape does not
 // depend on which language answered.
@@ -14,7 +16,21 @@ function mintId() {
     }
     return out;
 }
+// The entity's declared identity field (`entity.id.field`), where it names
+// one other than the `id` every record already carries.
+function declaredIdField(config, getpath, entityName) {
+    const field = getpath(config, ['entity', entityName, 'id', 'field']);
+    return 'string' === typeof field && '' !== field && 'id' !== field ? field : null;
+}
 function ownIdField(config, getpath, entityName) {
+    return declaredIdField(config, getpath, entityName) ?? routeIdField(config, getpath, entityName);
+}
+// The keys besides `id` a record is found by: declared field, then route param.
+function ownIdFields(config, getpath, entityName) {
+    const fields = [ownIdField(config, getpath, entityName), routeIdField(config, getpath, entityName)];
+    return fields.filter((f, i) => 'id' !== f && i === fields.indexOf(f));
+}
+function routeIdField(config, getpath, entityName) {
     let fallback = '';
     for (const opname of ['load', 'remove', 'update', 'patch']) {
         const points = getpath(config, ['entity', entityName, 'op', opname, 'points']) || [];
@@ -36,8 +52,9 @@ function ownIdField(config, getpath, entityName) {
         // No path param at all (or the route ends in a literal, e.g.
         // /orgs/{org}/private-registries/public-key): a single required QUERY
         // param can still be the record's own key (e.g. GET /result?trace_id=).
+        // The config omits `reqd` where it is false, so only `true` is required.
         const query = (best && best.args && best.args.query) || [];
-        const reqdQuery = query.filter((q) => false !== q.reqd);
+        const reqdQuery = query.filter((q) => true === q.reqd);
         if (1 === reqdQuery.length)
             return String(reqdQuery[0].name);
         // The last path parameter of a literal-terminal route is remembered as
@@ -95,8 +112,7 @@ class TestFeature extends BaseFeature_1.BaseFeature {
         walk(entity, (k, v, _parent, path) => {
             if (2 === size(path)) {
                 setprop(v, 'id', k);
-                const idField = ownIdField(ctx.config, getpath, String(path[0]));
-                if ('id' !== idField) {
+                for (const idField of ownIdFields(ctx.config, getpath, String(path[0]))) {
                     setprop(v, idField, k);
                 }
             }
@@ -105,7 +121,6 @@ class TestFeature extends BaseFeature_1.BaseFeature {
         const self = this;
         function testFetcher(ctx, _fullurl, _fetchdef) {
             const struct = ctx.utility.struct;
-            const param = ctx.utility.param;
             const getprop = struct.getprop;
             const clone = struct.clone;
             const merge = struct.merge;
@@ -210,7 +225,7 @@ class TestFeature extends BaseFeature_1.BaseFeature {
             }
             else if ('create' === op.name) {
                 const args = self.buildArgs(ctx, op, recordOf(ctx.reqdata));
-                let id = param(ctx, 'id');
+                let id = (0, ParamUtility_1.paramValue)(ctx, ctx.point, 'id');
                 if (null == id) {
                     id = mintId();
                 }
@@ -220,9 +235,10 @@ class TestFeature extends BaseFeature_1.BaseFeature {
                 // the initial walk gives seed data (see ownIdField above) — without
                 // it, only `id` is set, and a load by the entity's own key right
                 // after create (recordKey !== 'id') finds nothing.
-                const idField = ownIdField(ctx.config, struct.getpath, getprop(op, 'entity'));
-                if ('id' !== idField && null == getprop(ent, idField)) {
-                    setprop(ent, idField, id);
+                for (const idField of ownIdFields(ctx.config, struct.getpath, getprop(op, 'entity'))) {
+                    if (null == getprop(ent, idField)) {
+                        setprop(ent, idField, id);
+                    }
                 }
                 setprop(entmap, id, ent);
                 delprop(ent, '$KEY');
@@ -231,10 +247,7 @@ class TestFeature extends BaseFeature_1.BaseFeature {
             }
             return respond(404, undefined, { statusText: 'Unknown operation' });
         }
-        // Optional network behaviour simulation over the mock transport. Enable
-        // per test via `SDK.test({ net: { latency, failTimes, ... } })`. When
-        // `net` is absent the mock behaves exactly as before (no wrapping), so
-        // existing generated tests are unaffected.
+        // Network simulation over the mock, when `SDK.test({ net })` asks for it.
         const net = this._options.net;
         ctx.utility.fetcher = (null == net) ? testFetcher : this.makeNetsim(net, testFetcher);
     }
@@ -295,7 +308,6 @@ class TestFeature extends BaseFeature_1.BaseFeature {
     }
     buildArgs(ctx, op, args) {
         const struct = ctx.utility.struct;
-        const param = ctx.utility.param;
         const getprop = struct.getprop;
         const keysof = struct.keysof;
         const getpath = struct.getpath;
@@ -344,20 +356,23 @@ class TestFeature extends BaseFeature_1.BaseFeature {
             return out;
         };
         const match = ctx.match || {};
+        const data = ctx.data || {};
         const names = [...keysof(args)];
+        // With no id in the call, the entity's held id (or composite parts) stands in.
         if (null == getprop(args, 'id')) {
-            for (const part of (getpath(ctx.config, [
-                'entity', getprop(ctx.entity, 'name'), 'id', 'parts'
-            ]) || [])) {
+            const parts = getpath(ctx.config, ['entity', getprop(ctx.entity, 'name'), 'id', 'parts']) ||
+                ('list' === opname ? [] : ['id']);
+            for (const part of parts) {
                 const pname = String(part);
-                if (!names.includes(pname) && null != getprop(match, pname)) {
+                if (!names.includes(pname) &&
+                    (null != getprop(match, pname) || null != getprop(data, pname))) {
                     names.push(pname);
                 }
             }
         }
         for (let k of names) {
             if ('id' === k || !isempty(select(reqd, k))) {
-                const v = param(ctx, k);
+                const v = (0, ParamUtility_1.paramValue)(ctx, ctx.point, k);
                 const ka = getprop(op.alias, k);
                 let qor = [{ [k]: v }];
                 if (null != ka) {

@@ -10,14 +10,26 @@ main: kit: entity: three_d_secure_browser_init: {
       n: "acsResultUrl"
       r: false
       sh: "acs result checker url"
-      t: "`$STRING`"
+      t: [
+        "`$ONE`"
+        [
+          "`$STRING`"
+          "`$NULL`"
+        ]
+      ]
     }
     acsUrl: {
       h: "Acs Url"
       n: "acsUrl"
       r: false
       sh: "acs url"
-      t: "`$STRING`"
+      t: [
+        "`$ONE`"
+        [
+          "`$STRING`"
+          "`$NULL`"
+        ]
+      ]
     }
     cvv: {
       fo: "number"
@@ -155,5 +167,8 @@ main: kit: entity: three_d_secure_browser_init: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account")]
+  ]
 
 }

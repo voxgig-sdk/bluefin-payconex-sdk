@@ -1,5 +1,6 @@
-// Generated canary sweep (see TestClean_c): no credential leaves the SDK
-// in any form, and the sweep can see one when clean is switched off.
+// Generated canary sweep (see TestClean_c): no credential and no body of
+// bytes leaves the SDK in any form, and the sweep can see either when clean
+// is switched off.
 
 #include "ctest.h"
 
@@ -24,6 +25,13 @@ static const char* CANARY_HEADER = "CANARY-HEADER-z1x4c7v0b3";
 static const char* CANARY_VALUE = "CANARY-VALUE-n5m8b2v9c4";
 
 static const char* MASK = "[redacted]";
+
+// The marker a body of bytes carries.
+static const char* CONTENT = "CANARY-CONTENT-b7n3v9x1c5";
+
+// The marker a response of bytes carries, as the default transport hands
+// such a body on: read into text, and marked unreadable.
+static const char* RESPONSE = "CANARY-RESPONSE-k2m8q4w6z0";
 
 // The sweep's own encoders: a leak of an encoded form must not hide behind
 // the SDK's encoder.
@@ -76,6 +84,36 @@ static void build_forms(void) {
   char pair[256];
   snprintf(pair, sizeof(pair), "%s:%s", CANARY_APIKEY, CANARY_SECRET);
   FORMS[NFORMS++] = b64(pair);
+}
+
+// A marker as bytes are copied: a list of byte values, hex, base64.
+typedef struct {
+  const char* text;
+  char values[128];
+  char hex[64];
+  char hex_upper[64];
+  char* b64;
+} Marker;
+
+static Marker CONTENT_FORMS;
+static Marker RESPONSE_FORMS;
+
+static void build_marker(Marker* m, const char* text) {
+  size_t n = strlen(text);
+  size_t v = 0;
+  m->text = text;
+  for (size_t i = 0; i < n; i++) {
+    unsigned int c = (unsigned char)text[i];
+    v += (size_t)sprintf(m->values + v, i ? ",%u" : "%u", c);
+    sprintf(m->hex + 2 * i, "%02x", c);
+    sprintf(m->hex_upper + 2 * i, "%02X", c);
+  }
+  m->b64 = b64(text);
+}
+
+static void build_content_forms(void) {
+  build_marker(&CONTENT_FORMS, CONTENT);
+  build_marker(&RESPONSE_FORMS, RESPONSE);
 }
 
 typedef struct {
@@ -205,7 +243,8 @@ static const FeatureVT STREAMOK_VT = {
   streamok_name, capture_active, capture_add_options, capture_init, streamok_hook, NULL,
 };
 
-enum { SC_OK = 0, SC_NOTFOUND, SC_SERVER, SC_TRANSPORT, SC_NOTJSON, SC_COUNT };
+// SC_BYTES plus a status answers with that status and a body of bytes.
+enum { SC_OK = 0, SC_NOTFOUND, SC_SERVER, SC_TRANSPORT, SC_NOTJSON, SC_COUNT, SC_BYTES = 1000 };
 static const char* SC_NAMES[] = { "ok", "notfound", "server", "transport", "notjson" };
 
 static voxgig_value* response(int status, voxgig_value* data, const char* hk, const char* hv) {
@@ -219,7 +258,19 @@ static voxgig_value* response(int status, voxgig_value* data, const char* hk, co
     "json", json_thunk(data));
 }
 
+// A response of bytes under the type it declares.
+static voxgig_value* bytes_response(int status, const char* type) {
+  return cmap(6,
+    "status", v_num((double)status),
+    "statusText", v_str(status < 400 ? "OK" : "ERR"),
+    "headers", cmap(1, "content-type", v_str(type)),
+    "body", v_str(RESPONSE),
+    "json", json_thunk(v_undef()),
+    "unreadable", v_bool(true));
+}
+
 static voxgig_value* respond(int sc, const char* url) {
+  if (SC_BYTES <= sc) return bytes_response(sc - SC_BYTES, "audio/wav");
   switch (sc) {
     case SC_OK:
       return response(200, cmap(2, "id", v_str("i1"), "name", v_str("n1")),
@@ -243,6 +294,10 @@ static voxgig_value* respond(int sc, const char* url) {
   }
 }
 
+// The body the transport was last handed: where the bytes are meant to
+// arrive, whole.
+static voxgig_value* SENT = NULL;
+
 // The transport seam: system.fetch is called with [url, fetchdef].
 static voxgig_value* transport_fn(void* ud, voxgig_value* args) {
   int sc = (int)(intptr_t)ud;
@@ -250,6 +305,9 @@ static voxgig_value* transport_fn(void* ud, voxgig_value* args) {
   if (voxgig_is_list(args) && 0 < voxgig_as_list(args)->len) {
     voxgig_value* u = voxgig_as_list(args)->items[0];
     if (voxgig_is_string(u)) url = voxgig_as_string(u);
+  }
+  if (voxgig_is_list(args) && 1 < voxgig_as_list(args)->len) {
+    SENT = getp(voxgig_as_list(args)->items[1], "body");
   }
   return respond(sc, url);
 }
@@ -262,6 +320,23 @@ static voxgig_value* offline(voxgig_value* opts) {
   return opts;
 }
 
+// A signing scheme places no credential in the request: its signature is
+// written on the transport's own copy, which no diagnostic reads.
+static bool signs(void) {
+  BluefinPayconexSDK* sdk = bluefinpayconex_sdk_new(offline(cmap(2,
+    "apikey", v_str(CANARY_APIKEY), "secret", v_str(CANARY_SECRET))), NULL);
+  voxgig_value* opts = sdk_options_map(sdk);
+  voxgig_value* name = getpath2(opts, "auth", "scheme");
+  voxgig_value* schemes = getp(shared_config(), "schemes");
+  voxgig_list* sl = v_is_list(schemes) ? voxgig_as_list(schemes) : NULL;
+  for (size_t i = 0; NULL != sl && i < sl->len; i++) {
+    if (voxgig_is_string(name) && v_str_eq(getp(sl->items[i], "name"), voxgig_as_string(name))) {
+      return v_str_eq(getp(sl->items[i], "kind"), "hmac");
+    }
+  }
+  return false;
+}
+
 static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Feature* extra,
     voxgig_value* auth) {
   voxgig_value* feature = v_map();
@@ -269,7 +344,10 @@ static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Featur
     const char* name = FEATURES[i];
     voxgig_value* fopts = cmap(1, "active", v_bool(true));
     if (0 == strcmp(name, "log")) setp(fopts, "logger", vfn(capture_fn, (void*)"log"));
-    else if (0 == strcmp(name, "debug")) setp(fopts, "onEntry", vfn(capture_fn, (void*)"debug"));
+    else if (0 == strcmp(name, "debug")) {
+      setp(fopts, "onEntry", vfn(capture_fn, (void*)"debug"));
+      setp(fopts, "trace", v_bool(true));
+    }
     else if (0 == strcmp(name, "audit")) setp(fopts, "sink", vfn(capture_fn, (void*)"audit"));
     else if (0 == strcmp(name, "telemetry")) setp(fopts, "exporter", vfn(capture_fn, (void*)"telemetry"));
     else if (0 == strcmp(name, "cost")) setp(fopts, "sink", vfn(capture_fn, (void*)"cost"));
@@ -292,7 +370,7 @@ static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Featur
     "feature", feature,
     "system", cmap(1, "fetch", vfn(transport_fn, (void*)(intptr_t)sc)));
   if (auth) setp(opts, "auth", auth);
-  BluefinPayconexSDK* sdk = bluefinpayconex_sdk_new(offline(opts));
+  BluefinPayconexSDK* sdk = bluefinpayconex_sdk_new(offline(opts), NULL);
 
   // C options are pure data, so the extension feature is added after
   // construction (the `extend` option of the ts client).
@@ -313,21 +391,10 @@ typedef PNError* (*Drive)(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_va
     voxgig_value** match);
 typedef voxgig_value* (*Streamer)(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err);
 
-static PNError* drive_account_updater_remove(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+static PNError* drive_account_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
     voxgig_value** match) {
   PNError* err = NULL;
-  Entity* e = bluefinpayconex_account_updater(sdk, NULL);
-  Entity* r = e->vt->remove(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
-static PNError* drive_account_updater_schedule_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_account_updater_schedule(sdk, NULL);
+  Entity* e = bluefinpayconex_account(sdk, NULL);
   Entity* r = e->vt->create(e, mtch, ctrl, &err);
   if (match) *match = e->vt->matchv(e, NULL);
   if (err) return err;
@@ -350,28 +417,6 @@ static PNError* drive_account_updater_schedule_with_result_list(BluefinPayconexS
   return NULL;
 }
 
-static PNError* drive_account_updater_schedule_with_result_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_account_updater_schedule_with_result(sdk, NULL);
-  Entity* r = e->vt->create(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
-static PNError* drive_account_updater_subscription_with_result_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_account_updater_subscription_with_result(sdk, NULL);
-  Entity* r = e->vt->load(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
 static PNError* drive_account_updater_subscription_with_result_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
     voxgig_value** match) {
   PNError* err = NULL;
@@ -383,25 +428,18 @@ static PNError* drive_account_updater_subscription_with_result_create(BluefinPay
   return NULL;
 }
 
-static PNError* drive_account_updater_subscription_with_result_update(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_account_updater_subscription_with_result(sdk, NULL);
-  Entity* r = e->vt->update(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
-static PNError* drive_account_updater_update_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+static PNError* drive_account_updater_update_list(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
     voxgig_value** match) {
   PNError* err = NULL;
   Entity* e = bluefinpayconex_account_updater_update(sdk, NULL);
-  Entity* r = e->vt->load(e, mtch, ctrl, &err);
+  Entity** items = e->vt->list(e, mtch, ctrl, &err);
   if (match) *match = e->vt->matchv(e, NULL);
   if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
+  voxgig_value* list = v_list();
+  for (size_t i = 0; items && items[i]; i++) {
+    voxgig_list_push(voxgig_as_list(list), items[i]->vt->data(items[i], NULL));
+  }
+  *out = list;
   return NULL;
 }
 
@@ -464,10 +502,10 @@ static PNError* drive_api_key_remove(BluefinPayconexSDK* sdk, voxgig_value* mtch
   return NULL;
 }
 
-static PNError* drive_apple_pay_merchant_detail_list(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+static PNError* drive_api_key_scope_list(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
     voxgig_value** match) {
   PNError* err = NULL;
-  Entity* e = bluefinpayconex_apple_pay_merchant_detail(sdk, NULL);
+  Entity* e = bluefinpayconex_api_key_scope(sdk, NULL);
   Entity** items = e->vt->list(e, mtch, ctrl, &err);
   if (match) *match = e->vt->matchv(e, NULL);
   if (err) return err;
@@ -476,6 +514,17 @@ static PNError* drive_apple_pay_merchant_detail_list(BluefinPayconexSDK* sdk, vo
     voxgig_list_push(voxgig_as_list(list), items[i]->vt->data(items[i], NULL));
   }
   *out = list;
+  return NULL;
+}
+
+static PNError* drive_apple_pay_merchant_detail_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_apple_pay_merchant_detail(sdk, NULL);
+  Entity* r = e->vt->load(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
   return NULL;
 }
 
@@ -560,28 +609,6 @@ static PNError* drive_dynamic_descriptor_remove(BluefinPayconexSDK* sdk, voxgig_
   return NULL;
 }
 
-static PNError* drive_i_frame_create_instance_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_i_frame_create_instance(sdk, NULL);
-  Entity* r = e->vt->create(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
-static PNError* drive_i_frame_instance_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_i_frame_instance(sdk, NULL);
-  Entity* r = e->vt->load(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
 static PNError* drive_iframe_list(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
     voxgig_value** match) {
   PNError* err = NULL;
@@ -630,36 +657,10 @@ static PNError* drive_iframe_update(BluefinPayconexSDK* sdk, voxgig_value* mtch,
   return NULL;
 }
 
-static PNError* drive_init_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+static PNError* drive_iframe_remove(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
     voxgig_value** match) {
   PNError* err = NULL;
-  Entity* e = bluefinpayconex_init(sdk, NULL);
-  Entity* r = e->vt->create(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
-static PNError* drive_list_api_key_scopes_entry_list(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_list_api_key_scopes_entry(sdk, NULL);
-  Entity** items = e->vt->list(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  voxgig_value* list = v_list();
-  for (size_t i = 0; items && items[i]; i++) {
-    voxgig_list_push(voxgig_as_list(list), items[i]->vt->data(items[i], NULL));
-  }
-  *out = list;
-  return NULL;
-}
-
-static PNError* drive_payment_iframe_remove(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_payment_iframe(sdk, NULL);
+  Entity* e = bluefinpayconex_iframe(sdk, NULL);
   Entity* r = e->vt->remove(e, mtch, ctrl, &err);
   if (match) *match = e->vt->matchv(e, NULL);
   if (err) return err;
@@ -667,10 +668,87 @@ static PNError* drive_payment_iframe_remove(BluefinPayconexSDK* sdk, voxgig_valu
   return NULL;
 }
 
-static PNError* drive_three_d_secure_auth_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+static PNError* drive_iframe_instance_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
     voxgig_value** match) {
   PNError* err = NULL;
-  Entity* e = bluefinpayconex_three_d_secure_auth(sdk, NULL);
+  Entity* e = bluefinpayconex_iframe_instance(sdk, NULL);
+  Entity* r = e->vt->load(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_iframe_instance_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_iframe_instance(sdk, NULL);
+  Entity* r = e->vt->create(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_n3_d_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_n3_d(sdk, NULL);
+  Entity* r = e->vt->load(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_record_remove(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_record(sdk, NULL);
+  Entity* r = e->vt->remove(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_subscription_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_subscription(sdk, NULL);
+  Entity* r = e->vt->load(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_subscription_update(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_subscription(sdk, NULL);
+  Entity* r = e->vt->update(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_subscription_remove(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_subscription(sdk, NULL);
+  Entity* r = e->vt->remove(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_three_d_secure_browser_authenticate_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_three_d_secure_browser_authenticate(sdk, NULL);
   Entity* r = e->vt->create(e, mtch, ctrl, &err);
   if (match) *match = e->vt->matchv(e, NULL);
   if (err) return err;
@@ -683,17 +761,6 @@ static PNError* drive_three_d_secure_browser_init_create(BluefinPayconexSDK* sdk
   PNError* err = NULL;
   Entity* e = bluefinpayconex_three_d_secure_browser_init(sdk, NULL);
   Entity* r = e->vt->create(e, mtch, ctrl, &err);
-  if (match) *match = e->vt->matchv(e, NULL);
-  if (err) return err;
-  *out = r ? r->vt->data(r, NULL) : v_undef();
-  return NULL;
-}
-
-static PNError* drive_three_d_secure_status_load(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
-    voxgig_value** match) {
-  PNError* err = NULL;
-  Entity* e = bluefinpayconex_three_d_secure_status(sdk, NULL);
-  Entity* r = e->vt->load(e, mtch, ctrl, &err);
   if (match) *match = e->vt->matchv(e, NULL);
   if (err) return err;
   *out = r ? r->vt->data(r, NULL) : v_undef();
@@ -716,6 +783,17 @@ static PNError* drive_transaction_detail_update(BluefinPayconexSDK* sdk, voxgig_
   PNError* err = NULL;
   Entity* e = bluefinpayconex_transaction_detail(sdk, NULL);
   Entity* r = e->vt->update(e, mtch, ctrl, &err);
+  if (match) *match = e->vt->matchv(e, NULL);
+  if (err) return err;
+  *out = r ? r->vt->data(r, NULL) : v_undef();
+  return NULL;
+}
+
+static PNError* drive_transaction_meta_create(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* ctrl, voxgig_value** out,
+    voxgig_value** match) {
+  PNError* err = NULL;
+  Entity* e = bluefinpayconex_transaction_meta(sdk, NULL);
+  Entity* r = e->vt->create(e, mtch, ctrl, &err);
   if (match) *match = e->vt->matchv(e, NULL);
   if (err) return err;
   *out = r ? r->vt->data(r, NULL) : v_undef();
@@ -781,36 +859,20 @@ static PNError* drive_webhook_remove(BluefinPayconexSDK* sdk, voxgig_value* mtch
   return NULL;
 }
 
-static voxgig_value* drive_account_updater_remove_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return account_updater_stream(bluefinpayconex_account_updater(sdk, NULL), "remove", mtch, callopts, err);
-}
-
-static voxgig_value* drive_account_updater_schedule_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return account_updater_schedule_stream(bluefinpayconex_account_updater_schedule(sdk, NULL), "create", mtch, callopts, err);
+static voxgig_value* drive_account_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return account_stream(bluefinpayconex_account(sdk, NULL), "create", mtch, callopts, err);
 }
 
 static voxgig_value* drive_account_updater_schedule_with_result_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
   return account_updater_schedule_with_result_stream(bluefinpayconex_account_updater_schedule_with_result(sdk, NULL), "list", mtch, callopts, err);
 }
 
-static voxgig_value* drive_account_updater_schedule_with_result_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return account_updater_schedule_with_result_stream(bluefinpayconex_account_updater_schedule_with_result(sdk, NULL), "create", mtch, callopts, err);
-}
-
-static voxgig_value* drive_account_updater_subscription_with_result_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return account_updater_subscription_with_result_stream(bluefinpayconex_account_updater_subscription_with_result(sdk, NULL), "load", mtch, callopts, err);
-}
-
 static voxgig_value* drive_account_updater_subscription_with_result_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
   return account_updater_subscription_with_result_stream(bluefinpayconex_account_updater_subscription_with_result(sdk, NULL), "create", mtch, callopts, err);
 }
 
-static voxgig_value* drive_account_updater_subscription_with_result_update_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return account_updater_subscription_with_result_stream(bluefinpayconex_account_updater_subscription_with_result(sdk, NULL), "update", mtch, callopts, err);
-}
-
-static voxgig_value* drive_account_updater_update_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return account_updater_update_stream(bluefinpayconex_account_updater_update(sdk, NULL), "load", mtch, callopts, err);
+static voxgig_value* drive_account_updater_update_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return account_updater_update_stream(bluefinpayconex_account_updater_update(sdk, NULL), "list", mtch, callopts, err);
 }
 
 static voxgig_value* drive_api_key_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
@@ -833,8 +895,12 @@ static voxgig_value* drive_api_key_remove_stream(BluefinPayconexSDK* sdk, voxgig
   return api_key_stream(bluefinpayconex_api_key(sdk, NULL), "remove", mtch, callopts, err);
 }
 
-static voxgig_value* drive_apple_pay_merchant_detail_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return apple_pay_merchant_detail_stream(bluefinpayconex_apple_pay_merchant_detail(sdk, NULL), "list", mtch, callopts, err);
+static voxgig_value* drive_api_key_scope_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return api_key_scope_stream(bluefinpayconex_api_key_scope(sdk, NULL), "list", mtch, callopts, err);
+}
+
+static voxgig_value* drive_apple_pay_merchant_detail_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return apple_pay_merchant_detail_stream(bluefinpayconex_apple_pay_merchant_detail(sdk, NULL), "load", mtch, callopts, err);
 }
 
 static voxgig_value* drive_apple_pay_merchant_detail_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
@@ -865,14 +931,6 @@ static voxgig_value* drive_dynamic_descriptor_remove_stream(BluefinPayconexSDK* 
   return dynamic_descriptor_stream(bluefinpayconex_dynamic_descriptor(sdk, NULL), "remove", mtch, callopts, err);
 }
 
-static voxgig_value* drive_i_frame_create_instance_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return i_frame_create_instance_stream(bluefinpayconex_i_frame_create_instance(sdk, NULL), "create", mtch, callopts, err);
-}
-
-static voxgig_value* drive_i_frame_instance_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return i_frame_instance_stream(bluefinpayconex_i_frame_instance(sdk, NULL), "load", mtch, callopts, err);
-}
-
 static voxgig_value* drive_iframe_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
   return iframe_stream(bluefinpayconex_iframe(sdk, NULL), "list", mtch, callopts, err);
 }
@@ -889,28 +947,44 @@ static voxgig_value* drive_iframe_update_stream(BluefinPayconexSDK* sdk, voxgig_
   return iframe_stream(bluefinpayconex_iframe(sdk, NULL), "update", mtch, callopts, err);
 }
 
-static voxgig_value* drive_init_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return init_stream(bluefinpayconex_init(sdk, NULL), "create", mtch, callopts, err);
+static voxgig_value* drive_iframe_remove_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return iframe_stream(bluefinpayconex_iframe(sdk, NULL), "remove", mtch, callopts, err);
 }
 
-static voxgig_value* drive_list_api_key_scopes_entry_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return list_api_key_scopes_entry_stream(bluefinpayconex_list_api_key_scopes_entry(sdk, NULL), "list", mtch, callopts, err);
+static voxgig_value* drive_iframe_instance_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return iframe_instance_stream(bluefinpayconex_iframe_instance(sdk, NULL), "load", mtch, callopts, err);
 }
 
-static voxgig_value* drive_payment_iframe_remove_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return payment_iframe_stream(bluefinpayconex_payment_iframe(sdk, NULL), "remove", mtch, callopts, err);
+static voxgig_value* drive_iframe_instance_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return iframe_instance_stream(bluefinpayconex_iframe_instance(sdk, NULL), "create", mtch, callopts, err);
 }
 
-static voxgig_value* drive_three_d_secure_auth_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return three_d_secure_auth_stream(bluefinpayconex_three_d_secure_auth(sdk, NULL), "create", mtch, callopts, err);
+static voxgig_value* drive_n3_d_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return n3_d_stream(bluefinpayconex_n3_d(sdk, NULL), "load", mtch, callopts, err);
+}
+
+static voxgig_value* drive_record_remove_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return record_stream(bluefinpayconex_record(sdk, NULL), "remove", mtch, callopts, err);
+}
+
+static voxgig_value* drive_subscription_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return subscription_stream(bluefinpayconex_subscription(sdk, NULL), "load", mtch, callopts, err);
+}
+
+static voxgig_value* drive_subscription_update_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return subscription_stream(bluefinpayconex_subscription(sdk, NULL), "update", mtch, callopts, err);
+}
+
+static voxgig_value* drive_subscription_remove_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return subscription_stream(bluefinpayconex_subscription(sdk, NULL), "remove", mtch, callopts, err);
+}
+
+static voxgig_value* drive_three_d_secure_browser_authenticate_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return three_d_secure_browser_authenticate_stream(bluefinpayconex_three_d_secure_browser_authenticate(sdk, NULL), "create", mtch, callopts, err);
 }
 
 static voxgig_value* drive_three_d_secure_browser_init_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
   return three_d_secure_browser_init_stream(bluefinpayconex_three_d_secure_browser_init(sdk, NULL), "create", mtch, callopts, err);
-}
-
-static voxgig_value* drive_three_d_secure_status_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
-  return three_d_secure_status_stream(bluefinpayconex_three_d_secure_status(sdk, NULL), "load", mtch, callopts, err);
 }
 
 static voxgig_value* drive_transaction_detail_load_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
@@ -919,6 +993,10 @@ static voxgig_value* drive_transaction_detail_load_stream(BluefinPayconexSDK* sd
 
 static voxgig_value* drive_transaction_detail_update_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
   return transaction_detail_stream(bluefinpayconex_transaction_detail(sdk, NULL), "update", mtch, callopts, err);
+}
+
+static voxgig_value* drive_transaction_meta_create_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
+  return transaction_meta_stream(bluefinpayconex_transaction_meta(sdk, NULL), "create", mtch, callopts, err);
 }
 
 static voxgig_value* drive_webhook_list_stream(BluefinPayconexSDK* sdk, voxgig_value* mtch, voxgig_value* callopts, PNError** err) {
@@ -944,20 +1022,17 @@ static voxgig_value* drive_webhook_remove_stream(BluefinPayconexSDK* sdk, voxgig
 // Generated: every CRUD operation of every active entity, list and load
 // first (they need no body), with the path parameters its points declare.
 static const struct { const char* name; Drive fn; Streamer stream; const char* params[16]; } CANDIDATES[] = {
-  { "account_updater.remove", drive_account_updater_remove, drive_account_updater_remove_stream, { "account_id", "record_id", "subscription_id", NULL } },
-  { "account_updater_schedule.create", drive_account_updater_schedule_create, drive_account_updater_schedule_create_stream, { "account_id", NULL } },
+  { "account.create", drive_account_create, drive_account_create_stream, { "id", NULL } },
   { "account_updater_schedule_with_result.list", drive_account_updater_schedule_with_result_list, drive_account_updater_schedule_with_result_list_stream, { "account_id", "schedule_id", NULL } },
-  { "account_updater_schedule_with_result.create", drive_account_updater_schedule_with_result_create, drive_account_updater_schedule_with_result_create_stream, { "account_id", NULL } },
-  { "account_updater_subscription_with_result.load", drive_account_updater_subscription_with_result_load, drive_account_updater_subscription_with_result_load_stream, { "account_id", "subscription_id", NULL } },
   { "account_updater_subscription_with_result.create", drive_account_updater_subscription_with_result_create, drive_account_updater_subscription_with_result_create_stream, { "account_id", "subscription_id", NULL } },
-  { "account_updater_subscription_with_result.update", drive_account_updater_subscription_with_result_update, drive_account_updater_subscription_with_result_update_stream, { "account_id", "subscription_id", NULL } },
-  { "account_updater_update.load", drive_account_updater_update_load, drive_account_updater_update_load_stream, { "account_id", "id", NULL } },
+  { "account_updater_update.list", drive_account_updater_update_list, drive_account_updater_update_list_stream, { "account_id", "update_id", NULL } },
   { "api_key.list", drive_api_key_list, drive_api_key_list_stream, { "account_id", NULL } },
   { "api_key.load", drive_api_key_load, drive_api_key_load_stream, { "account_id", "id", NULL } },
   { "api_key.create", drive_api_key_create, drive_api_key_create_stream, { "account_id", NULL } },
   { "api_key.update", drive_api_key_update, drive_api_key_update_stream, { "account_id", "id", NULL } },
   { "api_key.remove", drive_api_key_remove, drive_api_key_remove_stream, { "account_id", "id", NULL } },
-  { "apple_pay_merchant_detail.list", drive_apple_pay_merchant_detail_list, drive_apple_pay_merchant_detail_list_stream, { "account_id", NULL } },
+  { "api_key_scope.list", drive_api_key_scope_list, drive_api_key_scope_list_stream, { NULL } },
+  { "apple_pay_merchant_detail.load", drive_apple_pay_merchant_detail_load, drive_apple_pay_merchant_detail_load_stream, { "account_id", NULL } },
   { "apple_pay_merchant_detail.create", drive_apple_pay_merchant_detail_create, drive_apple_pay_merchant_detail_create_stream, { "account_id", NULL } },
   { "apple_pay_session.create", drive_apple_pay_session_create, drive_apple_pay_session_create_stream, { "account_id", NULL } },
   { "dynamic_descriptor.list", drive_dynamic_descriptor_list, drive_dynamic_descriptor_list_stream, { "account_id", NULL } },
@@ -965,20 +1040,23 @@ static const struct { const char* name; Drive fn; Streamer stream; const char* p
   { "dynamic_descriptor.create", drive_dynamic_descriptor_create, drive_dynamic_descriptor_create_stream, { "account_id", NULL } },
   { "dynamic_descriptor.update", drive_dynamic_descriptor_update, drive_dynamic_descriptor_update_stream, { "account_id", "id", NULL } },
   { "dynamic_descriptor.remove", drive_dynamic_descriptor_remove, drive_dynamic_descriptor_remove_stream, { "account_id", "id", NULL } },
-  { "i_frame_create_instance.create", drive_i_frame_create_instance_create, drive_i_frame_create_instance_create_stream, { "account_id", "payment_iframe_id", NULL } },
-  { "i_frame_instance.load", drive_i_frame_instance_load, drive_i_frame_instance_load_stream, { "account_id", "id", "payment_iframe_id", NULL } },
   { "iframe.list", drive_iframe_list, drive_iframe_list_stream, { "account_id", NULL } },
   { "iframe.load", drive_iframe_load, drive_iframe_load_stream, { "account_id", "iframe_id", NULL } },
   { "iframe.create", drive_iframe_create, drive_iframe_create_stream, { "account_id", NULL } },
   { "iframe.update", drive_iframe_update, drive_iframe_update_stream, { "account_id", "iframe_id", NULL } },
-  { "init.create", drive_init_create, drive_init_create_stream, { "account_id", NULL } },
-  { "list_api_key_scopes_entry.list", drive_list_api_key_scopes_entry_list, drive_list_api_key_scopes_entry_list_stream, { NULL } },
-  { "payment_iframe.remove", drive_payment_iframe_remove, drive_payment_iframe_remove_stream, { "account_id", "id", NULL } },
-  { "three_d_secure_auth.create", drive_three_d_secure_auth_create, drive_three_d_secure_auth_create_stream, { "account_id", "resource_id", NULL } },
+  { "iframe.remove", drive_iframe_remove, drive_iframe_remove_stream, { "account_id", "iframe_id", NULL } },
+  { "iframe_instance.load", drive_iframe_instance_load, drive_iframe_instance_load_stream, { "account_id", "id", "payment_iframe_id", NULL } },
+  { "iframe_instance.create", drive_iframe_instance_create, drive_iframe_instance_create_stream, { "account_id", "payment_iframe_id", NULL } },
+  { "n3_d.load", drive_n3_d_load, drive_n3_d_load_stream, { "account_id", "resource_id", NULL } },
+  { "record.remove", drive_record_remove, drive_record_remove_stream, { "account_id", "id", "subscription_id", NULL } },
+  { "subscription.load", drive_subscription_load, drive_subscription_load_stream, { "account_id", "id", NULL } },
+  { "subscription.update", drive_subscription_update, drive_subscription_update_stream, { "account_id", "id", NULL } },
+  { "subscription.remove", drive_subscription_remove, drive_subscription_remove_stream, { "account_id", "id", NULL } },
+  { "three_d_secure_browser_authenticate.create", drive_three_d_secure_browser_authenticate_create, drive_three_d_secure_browser_authenticate_create_stream, { "account_id", "resource_id", NULL } },
   { "three_d_secure_browser_init.create", drive_three_d_secure_browser_init_create, drive_three_d_secure_browser_init_create_stream, { "account_id", NULL } },
-  { "three_d_secure_status.load", drive_three_d_secure_status_load, drive_three_d_secure_status_load_stream, { "account_id", "resource_id", NULL } },
   { "transaction_detail.load", drive_transaction_detail_load, drive_transaction_detail_load_stream, { "account_id", "transaction_id", NULL } },
   { "transaction_detail.update", drive_transaction_detail_update, drive_transaction_detail_update_stream, { "account_id", "transaction_id", NULL } },
+  { "transaction_meta.create", drive_transaction_meta_create, drive_transaction_meta_create_stream, { "account_id", NULL } },
   { "webhook.list", drive_webhook_list, drive_webhook_list_stream, { "account_id", NULL } },
   { "webhook.load", drive_webhook_load, drive_webhook_load_stream, { "account_id", "id", NULL } },
   { "webhook.create", drive_webhook_create, drive_webhook_create_stream, { "account_id", NULL } },
@@ -998,7 +1076,7 @@ typedef struct {
 static bool usable_op(Target* target) {
   BluefinPayconexSDK* plain = bluefinpayconex_sdk_new(offline(cmap(2,
     "apikey", v_str(CANARY_APIKEY),
-    "system", cmap(1, "fetch", vfn(transport_fn, (void*)(intptr_t)SC_OK)))));
+    "system", cmap(1, "fetch", vfn(transport_fn, (void*)(intptr_t)SC_OK)))), NULL);
   for (size_t i = 0; CANDIDATES[i].name; i++) {
     voxgig_value* filled = v_map();
     for (size_t p = 0; CANDIDATES[i].params[p]; p++) {
@@ -1019,12 +1097,53 @@ static bool usable_op(Target* target) {
   return false;
 }
 
-static PNError* drive(BluefinPayconexSDK* sdk, Target* target, voxgig_value* ctrl) {
+// The first operation with a point that sends a raw body the model marks
+// binary, with every path parameter of that point filled in, and the media
+// type the point declares.
+static bool binary_op(Target* target, const char** media) {
+  BluefinPayconexSDK* plain = bluefinpayconex_sdk_new(offline(cmap(1, "apikey", v_str(CANARY_APIKEY))), NULL);
+  voxgig_value* entities = getp(sdk_get_root_ctx(plain)->config, "entity");
+  for (size_t i = 0; CANDIDATES[i].name; i++) {
+    const char* dot = strchr(CANDIDATES[i].name, '.');
+    if (!dot) continue;
+    char entity[256];
+    snprintf(entity, sizeof(entity), "%.*s", (int)(dot - CANDIDATES[i].name), CANDIDATES[i].name);
+    voxgig_value* points = getp(getp(getp(getp(entities, entity), "op"), dot + 1), "points");
+    if (!v_is_list(points)) continue;
+    voxgig_list* pl = voxgig_as_list(points);
+    for (size_t p = 0; p < pl->len; p++) {
+      voxgig_value* body = getp(pl->items[p], "body");
+      bool binary = false;
+      if (!v_str_eq(getp(body, "kind"), "raw") || !get_bool(body, "binary", &binary) || !binary) {
+        continue;
+      }
+      voxgig_value* mtch = v_map();
+      voxgig_value* params = getp(getp(pl->items[p], "args"), "params");
+      for (size_t a = 0; v_is_list(params) && a < voxgig_as_list(params)->len; a++) {
+        const char* pname = get_str(voxgig_as_list(params)->items[a], "name");
+        if (pname) setp(mtch, pname, v_str("p1"));
+      }
+      voxgig_value* action = getp(getp(pl->items[p], "select"), "$action");
+      if (!v_is_noval(action) && !v_is_null(action)) setp(mtch, "$action", action);
+      target->fn = CANDIDATES[i].fn;
+      target->stream = CANDIDATES[i].stream;
+      target->mtch = mtch;
+      *media = get_str(body, "media");
+      return true;
+    }
+  }
+  return false;
+}
+
+// With a raw body beside the match, when one is given.
+static PNError* drive_with(BluefinPayconexSDK* sdk, Target* target, voxgig_value* ctrl, voxgig_value* body) {
   // A caller may keep the record it passed rather than read ctrl.explain.
   voxgig_value* held = ctrl ? getp(ctrl, "explain") : NULL;
   voxgig_value* out = NULL;
   voxgig_value* match = NULL;
-  PNError* err = target->fn(sdk, voxgig_clone(target->mtch), ctrl, &out, &match);
+  voxgig_value* args = voxgig_clone(target->mtch);
+  if (body) setp(args, "$body", body);
+  PNError* err = target->fn(sdk, args, ctrl, &out, &match);
   if (err) {
     push_error("error", err);
   } else {
@@ -1036,6 +1155,10 @@ static PNError* drive(BluefinPayconexSDK* sdk, Target* target, voxgig_value* ctr
   if (v_is_map(explain)) push_value("explain", explain);
   if (v_is_map(held) && held != explain) push_value("explain:held", held);
   return err;
+}
+
+static PNError* drive(BluefinPayconexSDK* sdk, Target* target, voxgig_value* ctrl) {
+  return drive_with(sdk, target, ctrl, NULL);
 }
 
 // Header maps keep the caller's spelling; the assertion should not care.
@@ -1070,13 +1193,177 @@ static bool ends_with(const char* s, const char* suffix) {
   return sl >= xl && 0 == strcmp(s + sl - xl, suffix);
 }
 
+// The forms bytes travel in once copied: the text, and with the whitespace
+// of a pretty print dropped, a list of byte values, hex, base64.
+static size_t content_leaks(const Marker* m, const char* text, char* found, size_t cap) {
+  char* flat = (char*)malloc(strlen(text) + 1);
+  size_t o = 0;
+  for (const char* p = text; *p; p++) {
+    if (!isspace((unsigned char)*p)) flat[o++] = *p;
+  }
+  flat[o] = '\0';
+  const char* names[4] = { "text", "byte values", "hex", "base64" };
+  bool hit[4] = {
+    NULL != strstr(text, m->text),
+    NULL != strstr(flat, m->values),
+    NULL != strstr(flat, m->hex) || NULL != strstr(flat, m->hex_upper),
+    NULL != strstr(flat, m->b64),
+  };
+  free(flat);
+  size_t n = 0;
+  found[0] = '\0';
+  for (int i = 0; i < 4; i++) {
+    if (!hit[i]) continue;
+    if (n) strncat(found, ", ", cap - strlen(found) - 1);
+    strncat(found, names[i], cap - strlen(found) - 1);
+    n++;
+  }
+  return n;
+}
+
+// The second sweep: a body of bytes through the outcomes that reach the
+// transport, every surface searched for the marker, then the control.
+static void content_sweep(Target* op, const char* media) {
+  size_t first = NSINKS;
+  size_t size = strlen(CONTENT);
+  voxgig_value* sent = NULL;
+  PNError* failed = NULL;
+  voxgig_value* explained = NULL;
+
+  for (int sc = 0; sc <= SC_TRANSPORT; sc++) {
+    for (int variant = 0; variant < 3; variant++) {
+      BluefinPayconexSDK* sdk = make_sdk(sc, NULL, NULL);
+      voxgig_value* explain = v_map();
+      voxgig_value* ctrl = NULL;
+      if (1 == variant) ctrl = cmap(1, "explain", explain);
+      if (2 == variant) ctrl = cmap(2, "throw", v_bool(false), "explain", explain);
+      SENT = NULL;
+      PNError* err = drive_with(sdk, op, ctrl, voxgig_new_string_n(CONTENT, size));
+      if (SC_NOTFOUND == sc && 0 == variant) {
+        failed = err;
+        sent = SENT;
+      }
+      if (SC_OK == sc && 1 == variant) explained = explain;
+    }
+  }
+
+  size_t nleaks = 0;
+  char found[64];
+  for (size_t i = first; i < NSINKS; i++) {
+    if (content_leaks(&CONTENT_FORMS, SINKS[i].text, found, sizeof(found))) {
+      fprintf(stderr, "a body of bytes leaked through: %s [%s]\n", SINKS[i].name, found);
+      nleaks++;
+    }
+  }
+
+  printf("clean: content swept %zu surface(s), %zu leak(s)\n", NSINKS - first, nleaks);
+  CHECK(0 == nleaks, "a body of bytes leaked (see above)");
+
+  // The request itself is untouched: what the transport was handed is the body.
+  CHECK(voxgig_is_string(sent) && voxgig_string_len(sent) == size &&
+        0 == memcmp(voxgig_as_string(sent), CONTENT, size),
+        "the transport was handed something other than the body");
+
+  // The positive half: where the body was, what describes it now is.
+  voxgig_value* desc = cmap(2, "binary$", v_str("bytes"), "size", v_int((int64_t)size));
+  if (media) setp(desc, "type", v_str(media));
+  CHECK(failed != NULL, "the 404 scenario must throw");
+  CHECK(failed != NULL && v_eq(getp(failed->spec, "body"), desc),
+        "the thrown spec describes the body");
+  CHECK(explained != NULL && v_eq(getp(getp(explained, "spec"), "body"), desc),
+        "the explain record describes the body");
+
+  // The negative control: with clean switched off the bytes MUST show, or
+  // the sweep is blind.
+  size_t before = NSINKS;
+  PNError* rawerr = drive_with(make_sdk(SC_NOTFOUND, cmap(1, "active", v_bool(false)), NULL),
+                               op, NULL, voxgig_new_string_n(CONTENT, size));
+  CHECK(rawerr != NULL, "the 404 scenario must throw with clean off");
+  size_t shown = 0;
+  for (size_t i = before; i < NSINKS; i++) {
+    if (content_leaks(&CONTENT_FORMS, SINKS[i].text, found, sizeof(found))) shown++;
+  }
+  CHECK(0 < shown, "with clean off, nothing showed the bytes: the sweep is blind");
+}
+
+// Run whether or not the credential sweep found an operation to drive.
+static void sweep_content(void) {
+  Target binary;
+  const char* media = NULL;
+  if (binary_op(&binary, &media)) {
+    content_sweep(&binary, media);
+  } else {
+    printf("SKIP: no operation of this SDK sends a binary body; nothing to sweep\n");
+  }
+}
+
+// What a hook that cleans the response body it holds is handed back.
+static voxgig_value* carried(const char* type, bool active) {
+  BluefinPayconexSDK* sdk = bluefinpayconex_sdk_new(offline(cmap(1, "clean", cmap(1, "active", v_bool(active)))), NULL);
+  CtxSpec cs;
+  memset(&cs, 0, sizeof(cs));
+  cs.response = response_new(bytes_response(200, type));
+  Context* ctx = make_context_util(cs, sdk_get_root_ctx(sdk));
+  return getp(clean_util(ctx, cmap(1, "body", v_str(RESPONSE))), "body");
+}
+
+// The third sweep: an operation answered with bytes, every surface searched
+// for the marker.
+static void response_sweep(Target* op) {
+  static const int STATUS[3] = { 200, 404, 500 };
+  size_t first = NSINKS;
+  PNError* failed = NULL;
+
+  for (int s = 0; s < 3; s++) {
+    for (int variant = 0; variant < 3; variant++) {
+      BluefinPayconexSDK* sdk = make_sdk(SC_BYTES + STATUS[s], NULL, NULL);
+      voxgig_value* ctrl = NULL;
+      if (1 == variant) ctrl = cmap(1, "explain", v_map());
+      if (2 == variant) ctrl = cmap(2, "throw", v_bool(false), "explain", v_map());
+      PNError* err = drive(sdk, op, ctrl);
+      if (0 == s && 0 == variant) failed = err;
+    }
+  }
+
+  size_t nleaks = 0;
+  char found[64];
+  for (size_t i = first; i < NSINKS; i++) {
+    if (content_leaks(&RESPONSE_FORMS, SINKS[i].text, found, sizeof(found))) {
+      fprintf(stderr, "a response of bytes leaked through: %s [%s]\n", SINKS[i].name, found);
+      nleaks++;
+    }
+  }
+
+  printf("clean: response swept %zu surface(s), %zu leak(s)\n", NSINKS - first, nleaks);
+  CHECK(0 == nleaks, "a response of bytes leaked (see above)");
+
+  // The failure still names what it could not read.
+  CHECK(failed != NULL, "a response of bytes must fail the operation");
+  CHECK_STR_EQ(failed ? failed->code : NULL, "response_content_type",
+               "a response of bytes fails by its content type");
+  CHECK(failed && failed->msg && strstr(failed->msg, "audio/wav"),
+        "the error does not name the type");
+
+  // No sweep control: no surface of this SDK carries the response body, even
+  // with clean off. The rule is held for a hook that cleans one itself.
+  voxgig_value* desc = cmap(2, "binary$", v_str("bytes"), "type", v_str("audio/wav"));
+  CHECK(v_eq(carried("audio/wav", true), desc), "a carried response of bytes is described");
+  CHECK(v_str_eq(carried("", true), RESPONSE), "a carried response with no type stays");
+  CHECK(v_str_eq(carried("application/json", true), RESPONSE),
+        "a carried response that is text stays");
+  CHECK(v_str_eq(carried("audio/wav", false), RESPONSE),
+        "with clean off a carried response of bytes stays");
+}
+
 int main(void) {
   build_forms();
+  build_content_forms();
 
   Target target;
   if (!usable_op(&target)) {
     printf("SKIP: no operation of this SDK completes against a plain 200; nothing to sweep\n");
-    return 0;
+    sweep_content();
+    TEST_SUMMARY("clean");
   }
   Target* op = &target;
 
@@ -1101,18 +1388,16 @@ int main(void) {
   // out whichever name prepare_auth placed.
   drive(make_sdk_with(SC_OK, NULL, NULL, cmap(1, "name", v_str("zzcred"))), op, NULL);
 
-  // A credential mistyped as a map. The C validator defaults rather than
-  // rejects, so what the constructor produced is swept instead: a string
-  // quoting the value, cleaned the way a validation message is.
-  BluefinPayconexSDK* mistyped = bluefinpayconex_sdk_new(offline(cmap(2,
+  // A credential mistyped as a map is rejected by validation, whose message
+  // quotes the value it rejected.
+  PNError* rejected = NULL;
+  BluefinPayconexSDK* refused = bluefinpayconex_sdk_new(offline(cmap(2,
     "apikey", cmap(1, "value", v_str(CANARY_APIKEY)),
-    "clean", cmap(1, "values", v_str(CANARY_VALUE)))));
-  {
-    char quoted[256];
-    snprintf(quoted, sizeof(quoted), "apikey: expected string, got {\"value\":\"%s\"}",
-             CANARY_APIKEY);
-    push("mistyped:quoted", clean_str(sdk_get_root_ctx(mistyped), quoted));
-  }
+    "clean", cmap(1, "values", v_str(CANARY_VALUE)))), &rejected);
+  CHECK(NULL == refused && NULL != rejected, "a credential mistyped as a map should be rejected");
+  if (rejected) push_error("rejected", rejected);
+  BluefinPayconexSDK* mistyped = bluefinpayconex_sdk_new(offline(cmap(1,
+    "clean", cmap(1, "values", v_str(CANARY_VALUE)))), NULL);
 
   // An error a feature hook raises, quoting the request, with explain on.
   Feature* thrower = (Feature*)calloc(1, sizeof(CaptureFeature));
@@ -1159,7 +1444,7 @@ int main(void) {
     "apikey", v_str(CANARY_APIKEY),
     "secret", v_str(CANARY_SECRET),
     "headers", cmap(1, "X-Custom-Token", v_str(CANARY_HEADER)),
-    "system", cmap(1, "fetch", vfn(transport_fn, (void*)(intptr_t)SC_NOTFOUND)))));
+    "system", cmap(1, "fetch", vfn(transport_fn, (void*)(intptr_t)SC_NOTFOUND)))), NULL);
   PNError* barerr = drive(bare, op, NULL);
   CHECK(barerr != NULL, "the 404 scenario must throw without a clean block");
 
@@ -1171,6 +1456,20 @@ int main(void) {
   CHECK(NULL == directerr && get_bool(direct, "ok", &directok) && !directok,
         "a transport failure should fail direct()");
   push_value("direct", direct);
+
+  // The clean registry holds every credential in plain form, and is no option.
+  {
+    voxgig_value* held = sdk_options_map(bluefinpayconex_sdk_new(offline(cmap(1,
+      "apikey", v_str(CANARY_APIKEY))), NULL));
+    char* heldjson = voxgig_jsonify(held, NULL);
+    CHECK_STR_EQ(header(held, "apikey"), CANARY_APIKEY, "options_map keeps the caller's apikey");
+    char* at = strstr(heldjson, CANARY_APIKEY);
+    if (at) memmove(at, at + strlen(CANARY_APIKEY), strlen(at + strlen(CANARY_APIKEY)) + 1);
+    char heldfound[4096];
+    CHECK(0 == leaks(heldjson, heldfound, sizeof(heldfound)),
+          "options_map carries a credential beyond the option the caller set");
+    if (heldfound[0]) fprintf(stderr, "options_map: [%s]\n", heldfound);
+  }
 
   size_t nleaks = 0;
   char found[4096];
@@ -1190,7 +1489,7 @@ int main(void) {
   if (notfound) {
     CHECK_INT_EQ(to_int(getp(notfound->result, "status")), 404, "the 404 error carries its status");
     voxgig_value* headers = getp(notfound->spec, "headers");
-    if (!AUTH_SUPPRESSED) {
+    if (!AUTH_SUPPRESSED && !signs()) {
       if (0 == strcmp(AUTH_WHERE, "query")) {
         CHECK_STR_EQ(header(getp(notfound->spec, "query"), AUTH_NAME), MASK, "the query credential is masked");
       } else if (0 == strcmp(AUTH_WHERE, "cookie")) {
@@ -1232,7 +1531,7 @@ int main(void) {
     if (leaks(SINKS[i].text, found, sizeof(found))) shown++;
   }
   CHECK(0 < shown, "with clean off, nothing showed the canary: the sweep is blind");
-  if (rawerr && !AUTH_SUPPRESSED) {
+  if (rawerr && !AUTH_SUPPRESSED && !signs()) {
     char* text = voxgig_jsonify(rawerr->spec, NULL);
     char pair[256];
     snprintf(pair, sizeof(pair), "%s:%s", CANARY_APIKEY, CANARY_SECRET);
@@ -1253,7 +1552,7 @@ int main(void) {
   // A registered value used as a property name is masked; names that mask
   // alike are all kept.
   BluefinPayconexSDK* named = bluefinpayconex_sdk_new(offline(cmap(1,
-    "clean", cmap(1, "values", v_str("ZZVAL-abc123,ZZVAL-xyz789")))));
+    "clean", cmap(1, "values", v_str("ZZVAL-abc123,ZZVAL-xyz789")))), NULL);
   voxgig_value* renamed = clean_util(sdk_get_root_ctx(named), cmap(3,
     "ZZVAL-abc123", v_num(1), "ZZVAL-xyz789", v_num(2), "plain", v_num(3)));
   voxgig_map* rm = voxgig_as_map(renamed);
@@ -1275,7 +1574,7 @@ int main(void) {
     cs.options = cmap(1, "clean", cmap(1, "values", v_str("CALLER-SEEDED-2")));
     cs.config = config;
     Context* cctx = make_context_util(cs, NULL);
-    cctx->options = make_options_util(cctx);
+    cctx->options = make_options_util(cctx, NULL);
     char want[128];
     snprintf(want, sizeof(want), "a %s b %s", MASK, MASK);
     CHECK_STR_EQ(clean_str(cctx, "a CONFIG-SEEDED-1 b CALLER-SEEDED-2"), want,
@@ -1295,13 +1594,16 @@ int main(void) {
   // name and id, is not read at all, and nor are rbac's rules, keyed by entity
   // and operation names.
   {
+    voxgig_value* providers = v_list();
+    voxgig_list_push(voxgig_as_list(providers),
+                     cmap(2, "name", v_str("static"), "token", v_str("ZZTOKEN-feat456")));
     BluefinPayconexSDK* featured = bluefinpayconex_sdk_new(offline(cmap(3,
       "apikey", v_str(CANARY_APIKEY),
       "feature", cmap(3,
         "secrets", cmap(3,
           "active", v_bool(false),
           "name", v_str("ZZNAME-feat123"),
-          "token", v_str("ZZTOKEN-feat456")),
+          "providers", providers),
         "rbac", cmap(2,
           "active", v_bool(false),
           "rules", cmap(1, "zztoken.load", v_str("PLAINRULE-k7j5h3g1"))),
@@ -1310,7 +1612,7 @@ int main(void) {
           "entity", cmap(1, "zztoken", cmap(1, "ZZTOKEN01",
             cmap(1, "note", v_str("PLAINRECORD-t5r3e1w9")))))),
       "entity", cmap(1, "zztoken", cmap(1, "alias",
-        cmap(1, "zzkey", v_str("PLAINALIAS-m2n4b6v8")))))));
+        cmap(1, "zzkey", v_str("PLAINALIAS-m2n4b6v8")))))), NULL);
     Context* fctx = sdk_get_root_ctx(featured);
     char want[128];
     snprintf(want, sizeof(want), "ZZNAME-feat123 %s", MASK);
@@ -1323,6 +1625,12 @@ int main(void) {
     CHECK_STR_EQ(clean_str(fctx, "rule PLAINRULE-k7j5h3g1"), "rule PLAINRULE-k7j5h3g1",
                  "an rbac rule keyed by entity and operation is not registered");
   }
+
+  // No body of bytes leaves the SDK in any form.
+  sweep_content();
+
+  // Nor a response of bytes.
+  response_sweep(op);
 
   TEST_SUMMARY("clean");
 }

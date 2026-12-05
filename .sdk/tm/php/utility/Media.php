@@ -11,14 +11,102 @@ class BluefinPayconexMedia
     // be a declared argument name.
     public const RAW_BODY = '$body';
 
+    /**
+     * @param mixed $media
+     * @return bool
+     */
     public static function isJsonMedia(mixed $media): bool
     {
         $m = strtolower(trim(explode(';', is_string($media) ? $media : '')[0]));
         return 'application/json' === $m || 'text/json' === $m || str_ends_with($m, '+json');
     }
 
+    // Text is no declared type, text/*, or a structured text format.
+    /**
+     * @param mixed $type
+     * @return bool
+     */
+    public static function isTextMedia(mixed $type): bool
+    {
+        $media = strtolower(trim(explode(';', is_string($type) ? $type : '', 2)[0]));
+        return '' === $media || str_starts_with($media, 'text/') ||
+            1 === preg_match('/json|xml|html|javascript|ecmascript|yaml|urlencoded|graphql/', $media);
+    }
+
+    // A response whose body is bytes: by the model, or by the type it declares.
+    /**
+     * @param array<string, mixed>|null $point
+     * @param mixed $type
+     * @return bool
+     */
+    public static function isBinaryResponse(mixed $point, mixed $type): bool
+    {
+        $res = is_array($point) ? ($point['response'] ?? null) : null;
+        return (is_array($res) && true === ($res['binary'] ?? null)) || !self::isTextMedia($type);
+    }
+
+    // A header's value, from a map in any spelling.
+    /**
+     * @param mixed $headers
+     * @param string $name
+     * @return string
+     */
+    public static function headerValue(mixed $headers, string $name): string
+    {
+        if (!is_array($headers)) {
+            return '';
+        }
+        foreach ($headers as $key => $val) {
+            if (strtolower((string)$key) === $name) {
+                return (string)$val;
+            }
+        }
+        return '';
+    }
+
     // The declared JSON type alone, else every declared type in the model's
     // order; null when no success response declares a body.
+    // Every response type a point declares, in model order.
+    /**
+     * @param array<string, mixed>|null $point
+     * @return list<string>
+     */
+    public static function declaredMedia(mixed $point): array
+    {
+        $res = \Voxgig\Struct\Struct::getprop($point, 'response');
+        $media = \Voxgig\Struct\Struct::getprop($res, 'media');
+        $types = is_string($media) && '' !== $media ? [$media] : [];
+        $alts = \Voxgig\Struct\Struct::getprop($res, 'alternatives');
+        foreach (is_array($alts) ? $alts : [] as $alt) {
+            $m = \Voxgig\Struct\Struct::getprop($alt, 'media');
+            if (is_string($m) && '' !== $m) {
+                $types[] = $m;
+            }
+        }
+        return $types;
+    }
+
+    // The declared type a call names with ctrl.accept, in its declared spelling.
+    /**
+     * @param array<string, mixed>|null $point
+     * @param string $accept
+     * @return ?string
+     */
+    public static function chosenMedia(mixed $point, string $accept): ?string
+    {
+        $want = strtolower(trim($accept));
+        foreach (self::declaredMedia($point) as $media) {
+            if ($want === strtolower($media)) {
+                return $media;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed>|null $point
+     * @return ?string
+     */
     public static function acceptOf(mixed $point): ?string
     {
         $res = \Voxgig\Struct\Struct::getprop($point, 'response');
@@ -40,11 +128,19 @@ class BluefinPayconexMedia
         return implode(', ', $types);
     }
 
+    /**
+     * @param array<string, mixed>|null $point
+     * @return bool
+     */
     public static function isRawRequest(mixed $point): bool
     {
         return 'raw' === \Voxgig\Struct\Struct::getprop(\Voxgig\Struct\Struct::getprop($point, 'body'), 'kind');
     }
 
+    /**
+     * @param array<string, mixed>|null $point
+     * @return bool
+     */
     public static function isJsonRequest(mixed $point): bool
     {
         return 'json' === \Voxgig\Struct\Struct::getprop(\Voxgig\Struct\Struct::getprop($point, 'body'), 'kind');
@@ -52,6 +148,11 @@ class BluefinPayconexMedia
 
     // A stream goes as given. An array or an object is JSON, and so is a
     // scalar on a point that declares a JSON body.
+    /**
+     * @param array<string, mixed>|null $point
+     * @param mixed $body
+     * @return mixed
+     */
     public static function requestBody(mixed $point, mixed $body): mixed
     {
         if (is_resource($body)) {
@@ -75,6 +176,11 @@ class BluefinPayconexMedia
 
     // A caller's accept wins. A declared request type replaces each JSON
     // content-type, the SDK default, and leaves any other the caller set.
+    /**
+     * @param array<string, mixed>|null $point
+     * @param array<string, mixed> $headers
+     * @return array<string, mixed>
+     */
     public static function headers(mixed $point, array $headers): array
     {
         $accept = self::acceptOf($point);
@@ -98,14 +204,5 @@ class BluefinPayconexMedia
         }
 
         return $headers;
-    }
-
-    // A string of bytes or text, or a stream, sent as it is. A stream can be
-    // read once, so it is read here, before the first attempt, and a retry
-    // sends the same bytes again.
-    public static function rawBody(mixed $reqdata): mixed
-    {
-        $body = is_array($reqdata) ? ($reqdata[self::RAW_BODY] ?? null) : null;
-        return is_resource($body) ? stream_get_contents($body) : $body;
     }
 }

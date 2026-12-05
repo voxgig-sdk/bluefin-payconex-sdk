@@ -32,6 +32,26 @@ SKIP: {
     'api_key: an invalid request fails with validate_failed');
 }
 
+{
+  my $client = BluefinPayconexSDK->test(undef, undef);
+  my $dflt = BluefinPayconexSDK->test(undef, { 'params' => { 'account_id' => 'route101' } });
+  for my $call ([$client->ApiKey({ 'account_id' => 'route101' }), {}], [$client->ApiKey(undef), { 'account_id' => 'route101' }],
+    [$dflt->ApiKey(undef), {}]) {
+    my ($ent, $data) = @$call;
+    is($ent->create($data, undef), $ent,
+      'api_key: create takes its route parameters from the entity, the data or the params option');
+  }
+}
+
+{
+  my $given = { 'account_id' => 'route101' };
+  my $url = (eval { BluefinPayconexSDK->test(undef, { 'params' => $given })
+    ->prepare({ 'path' => '/api/v4/accounts/{accountId}/api-keys', 'method' => 'GET' }) } || {})->{url} // '';
+  my @missing = grep { index($url, "$_") < 0 } values %$given;
+  ok(!@missing, 'api_key: direct() takes its route parameters from the params option')
+    or diag("$url $@");
+}
+
 BASIC_FLOW: {
   my $setup = api_key_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
@@ -45,6 +65,60 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"api_key.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/api-keys"}');
+    note('LIVE STEP {"id":"api_key.update.2","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}"}');
+    note('LIVE STEP {"id":"api_key.remove.4","state":"excluded","attempted":false,"reason":"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/api-keys/{resourceId}"}');
+    note('LIVE STEP {"id":"api_key.list.5","state":"excluded","attempted":false,"reason":"GET-only live run: checks a removal this run does not make"}');
+  if ($setup->{live}) {
+    my %live_ex = ('account01' => 180000027666);
+    for my $k (sort keys %live_ex) {
+      $setup->{idmap}{$k} = $live_ex{$k} if $setup->{synthetic_only} || !defined $setup->{idmap}{$k};
+    }
+  }
+  my $client = $setup->{client};
+  if ($setup->{live}) {
+    my $live_id = $setup->{synthetic_only} ? undef : $setup->{idmap}{'api_key01'};
+    $live_id //= 'api_d193148ac2624de7b43a191682a8822f';
+    BluefinPayconexTestRunner::live_pace();
+    BluefinPayconexTestRunner::live_existing($setup, LIVE_STRICT, 'api_key: basic flow', 'api_key',
+      sub { $client->ApiKey(undef)->list({'account_id' => $setup->{idmap}{'account01'}}, undef) }, 'id', $live_id)
+      or last BASIC_FLOW;
+  }
+  my %V;
+
+  # Bootstrap entity data from existing test data.
+  $V{api_key_ref01_data_raw} = Voxgig::Struct::items(BluefinPayconexHelpers::to_map(
+    BluefinPayconexHelpers::gpath($setup->{data}, 'existing.api_key')));
+  $V{api_key_ref01_data} = undef;
+  if (@{ $V{api_key_ref01_data_raw} || [] }) {
+    $V{api_key_ref01_data} = BluefinPayconexHelpers::to_map($V{api_key_ref01_data_raw}[0][1]);
+  }
+
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LIST
+  $V{api_key_ref01_ent} = $client->ApiKey(undef);
+  $V{api_key_ref01_match} = {
+    'account_id' => $setup->{idmap}{'account01'},
+  };
+
+  $V{api_key_ref01_list_result} = $V{api_key_ref01_ent}->list($V{api_key_ref01_match}, undef);
+  ok(Voxgig::Struct::islist($V{api_key_ref01_list_result}), 'api_key list: is array');
+
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LOAD
+  $V{api_key_ref01_match_dt0} = {
+    'id' => $V{api_key_ref01_data}{id},
+  };
+  $V{api_key_ref01_match_dt0}{'account_id'} = $setup->{idmap}{'account_id'} // $setup->{idmap}{'account01'};
+  $V{api_key_ref01_data_dt0_loaded} = $V{api_key_ref01_ent}->load($V{api_key_ref01_match_dt0}, undef);
+  $V{api_key_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{api_key_ref01_data_dt0_loaded}) && $V{api_key_ref01_data_dt0_loaded}->can('data_get') ? $V{api_key_ref01_data_dt0_loaded}->data_get : $V{api_key_ref01_data_dt0_loaded});
+  ok(defined $V{api_key_ref01_data_dt0_load_result}, 'api_key load: data');
+  is($V{api_key_ref01_data_dt0_load_result}{id}, $V{api_key_ref01_data}{id}, 'api_key load: id');
+
+    last BASIC_FLOW;
+  }
+
   if ($setup->{live}) {
     my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01');
     if (@missing) {
@@ -55,6 +129,7 @@ BASIC_FLOW: {
   my $client = $setup->{client};
   my %V;
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # CREATE
   $V{api_key_ref01_ent} = $client->ApiKey(undef);
   $V{api_key_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
@@ -66,6 +141,7 @@ BASIC_FLOW: {
   ok(defined $V{api_key_ref01_data}, 'api_key create: data');
   ok(defined $V{api_key_ref01_data}{id}, 'api_key create: id');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LIST
   $V{api_key_ref01_match} = {
     'account_id' => $setup->{idmap}{'account01'},
@@ -79,6 +155,7 @@ BASIC_FLOW: {
     { 'id' => $V{api_key_ref01_data}{id} });
   ok(!Voxgig::Struct::isempty($V{found_item}), 'api_key list: item exists');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # UPDATE
   $V{api_key_ref01_data_up0_up} = {
     'id' => $V{api_key_ref01_data}{id},
@@ -95,6 +172,7 @@ BASIC_FLOW: {
   is($V{api_key_ref01_resdata_up0}{id}, $V{api_key_ref01_data_up0_up}{id}, 'api_key update: id');
   is($V{api_key_ref01_resdata_up0}{ $V{api_key_ref01_markdef_up0_name} }, $V{api_key_ref01_markdef_up0_value}, 'api_key update: mark');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LOAD
   $V{api_key_ref01_match_dt0} = {
     'id' => $V{api_key_ref01_data}{id},
@@ -105,6 +183,7 @@ BASIC_FLOW: {
   ok(defined $V{api_key_ref01_data_dt0_load_result}, 'api_key load: data');
   is($V{api_key_ref01_data_dt0_load_result}{id}, $V{api_key_ref01_data}{id}, 'api_key load: id');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # REMOVE
   $V{api_key_ref01_match_rm0} = {
     'id' => $V{api_key_ref01_data}{id},
@@ -113,6 +192,7 @@ BASIC_FLOW: {
   $V{api_key_ref01_ent}->remove($V{api_key_ref01_match_rm0}, undef);
   pass('api_key remove: completed');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LIST
   $V{api_key_ref01_match_rt0} = {
     'account_id' => $setup->{idmap}{'account01'},
@@ -147,7 +227,7 @@ sub api_key_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['api_key01', 'api_key02', 'api_key03', 'account01'],
+    ['api_key01', 'api_key02', 'api_key03', 'account01', 'account02', 'account03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -166,6 +246,7 @@ sub api_key_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID'});
@@ -183,6 +264,7 @@ sub api_key_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

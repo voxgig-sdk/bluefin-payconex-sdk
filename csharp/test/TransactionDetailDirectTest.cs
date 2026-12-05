@@ -27,6 +27,10 @@ public class TransactionDetailDirectTest
         {
             return; // skipped via sdk-test-control.json
         }
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         var client = setup.Client;
 
         var pathParams = new Dictionary<string, object?>();
@@ -77,6 +81,7 @@ public class TransactionDetailDirectTest
                 Assert.True(Equals(dataMap["id"], "direct01"),
                     $"expected data.id to be direct01, got {dataMap["id"]}");
             }
+            Assert.Equal(setup.Body, result.GetValueOrDefault("text") as string);
 
             Assert.True(setup.Calls.Count == 1,
                 $"expected 1 call, got {setup.Calls.Count}");
@@ -95,6 +100,7 @@ public class TransactionDetailDirectTest
         public List<Dictionary<string, object?>> Calls = new();
         public bool Live;
         public Dictionary<string, object?> Idmap = new();
+        public string Body = "";
     }
 
     private static TransactionDetailDirectSetupResult TransactionDetailDirectSetup(object? mockres)
@@ -108,6 +114,7 @@ public class TransactionDetailDirectTest
             ["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"] = new Dictionary<string, object?>(),
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
@@ -121,6 +128,7 @@ public class TransactionDetailDirectTest
             foreach (var _kv in new Dictionary<string, object?>
             {
                 ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
             })
             {
                 liveOpts[_kv.Key] = _kv.Value;
@@ -145,6 +153,10 @@ public class TransactionDetailDirectTest
             {
                 idmap = entidMap;
             }
+            // A path parameter's example stands in for an id *_ENTID does not give.
+            idmap = new Dictionary<string, object?>(idmap);
+            idmap.TryAdd("account01", "120615523104");
+            idmap.TryAdd("transaction01", 1861);
 
             return new TransactionDetailDirectSetupResult
             {
@@ -154,6 +166,9 @@ public class TransactionDetailDirectTest
                 Idmap = idmap,
             };
         }
+
+        var mockdata = mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" };
+        var body = JsonSerializer.Serialize(mockdata);
 
         Func<string, Dictionary<string, object?>, Dictionary<string, object?>> mockFetch =
             (url, init) =>
@@ -168,13 +183,14 @@ public class TransactionDetailDirectTest
                     ["status"] = 200,
                     ["statusText"] = "OK",
                     ["headers"] = new Dictionary<string, object?>(),
-                    ["json"] = (Func<object?>)(() =>
-                        mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" }),
+                    ["json"] = (Func<object?>)(() => mockdata),
+                    ["body"] = body,
                 };
             };
 
         var client = new BluefinPayconexSDK(new Dictionary<string, object?>
         {
+            ["auth"] = null,
             ["base"] = "http://localhost:8080",
             ["system"] = new Dictionary<string, object?>
             {
@@ -188,6 +204,7 @@ public class TransactionDetailDirectTest
             Calls = calls,
             Live = false,
             Idmap = new Dictionary<string, object?>(),
+            Body = body,
         };
     }
 }

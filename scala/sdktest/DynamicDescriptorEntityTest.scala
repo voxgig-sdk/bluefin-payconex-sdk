@@ -49,6 +49,8 @@ object DynamicDescriptorEntityTest {
       idmap.put("dynamic_descriptor02", "DYNAMIC_DESCRIPTOR02")
       idmap.put("dynamic_descriptor03", "DYNAMIC_DESCRIPTOR03")
       idmap.put("account01", "ACCOUNT01")
+      idmap.put("account02", "ACCOUNT02")
+      idmap.put("account03", "ACCOUNT03")
       idmap.put("account_id", "ACCOUNT01")
       val now = System.currentTimeMillis()
 

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK
 import voxgig.bluefinpayconexsdk.utility.Json
+import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 @Suppress("UNCHECKED_CAST", "UNUSED_VARIABLE")
 class TransactionDetailDirectTest {
@@ -36,6 +37,9 @@ class TransactionDetailDirectTest {
       reason == null,
       if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
     )
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     val client = setup.client
 
     val params = linkedMapOf<String, Any?>()
@@ -71,6 +75,7 @@ class TransactionDetailDirectTest {
       if (dataMap != null) {
         assertEquals("direct01", dataMap["id"], "expected data.id to be direct01")
       }
+      assertEquals(setup.body, result["text"], "expected text to be the body sent")
 
       assertEquals(1, setup.calls.size, "expected 1 call")
       val call = setup.calls[0]
@@ -102,6 +107,7 @@ class TransactionDetailDirectTest {
       var calls: MutableList<MutableMap<String, Any?>> = mutableListOf()
       var live: Boolean = false
       var idmap: MutableMap<String, Any?> = linkedMapOf()
+      var body: String = ""
     }
 
     fun directSetup(mockres: Any?): DirectSetup {
@@ -112,7 +118,8 @@ class TransactionDetailDirectTest {
       val envm = linkedMapOf<String, Any?>()
       envm["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"] = linkedMapOf<String, Any?>()
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
@@ -121,8 +128,11 @@ class TransactionDetailDirectTest {
       setup.calls = calls
 
       if (live) {
-        val mergedOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val mergedOpts = RunnerSupport.liveClientOptions()
         mergedOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
+        mergedOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
         setup.client = BluefinPayconexSDK(mergedOpts)
         setup.live = true
 
@@ -136,25 +146,33 @@ class TransactionDetailDirectTest {
         } else if (entidRaw is MutableMap<*, *>) {
           idmap = entidRaw as MutableMap<String, Any?>
         }
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        idmap = LinkedHashMap(idmap)
+        if (idmap["account01"] == null) idmap["account01"] = "120615523104"
+        if (idmap["transaction01"] == null) idmap["transaction01"] = 1861
         setup.idmap = idmap
         return setup
       }
 
       val mockdata: Any? = mockres ?: jm("id", "direct01")
+      val body = Struct.jsonify(mockdata)
       val mockFetch = BiFunction<String, MutableMap<String, Any?>, MutableMap<String, Any?>> { url, init ->
         calls.add(jm("url", url, "init", init))
         jm(
             "status", 200,
             "statusText", "OK",
             "headers", linkedMapOf<String, Any?>(),
-            "json", Supplier<Any?> { mockdata })
+            "json", Supplier<Any?> { mockdata },
+            "body", body)
       }
 
       setup.client = BluefinPayconexSDK(jm(
+          "auth", null,
           "base", "http://localhost:8080",
           "system", jm("fetch", mockFetch)))
       setup.live = false
       setup.idmap = linkedMapOf()
+      setup.body = body
       return setup
     }
   }

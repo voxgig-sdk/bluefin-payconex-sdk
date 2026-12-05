@@ -2,7 +2,7 @@
 // (mirrors java test/PipelineTest.java + tm/go/test/pipeline_test.go). The
 // generated entity tests exercise the happy path; these drive the error and
 // edge branches (missing spec/response/result, 4xx handling, transport
-// failures, feature add semantics, auth header shaping) that a normal
+// failures, feature add semantics, auth placement) that a normal
 // success-path op never reaches. All utilities are reached through the client
 // utility, so this suite is API-agnostic.
 
@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "harness.hpp"
+#include "auth_credential.hpp"
 
 using namespace sdk;
 using namespace sdk::fh;
@@ -269,6 +270,36 @@ static void makeRequest_recordsFetchdefToCtrlExplain() {
   ASSERT_NOVAL(getp(ctx->ctrl->explain, "fetchdef"), "expected explain.fetchdef recorded");
 }
 
+static void done_cleanedExplainKeepsTheBodySizeNeverASensitiveField() {
+  const std::string field = "CANARY-PW-j4k8m2n6p0";
+  auto client = plClient(Value::undef());
+  UtilityPtr utility = client->getUtility();
+  auto sent = std::make_shared<Value>(Value::undef());
+  utility->fetcher = [sent](CtxPtr, const std::string&, const Value& fetchdef) -> Value {
+    *sent = getp(fetchdef, "body");
+    return fhResponse(200, Value(nullptr), Value::undef());
+  };
+  CtxPtr ctx = plCtx(client, utility, fhMap({{"explain", vmap()}}));
+  ctx->spec = reqSpec();
+  ctx->spec->method = "POST";
+  ctx->spec->body = fhMap({{"password", Value(field)}, {"title", Value("t")}});
+  utility->makeRequest(ctx);
+  map_put(ctx->ctrl->explain, "spec", ctx->spec->toValue());
+  ctx->result = std::make_shared<Result>(vmap({{"ok", Value(true)}}));
+  utility->done(ctx);
+  ASSERT_TRUE(sent->is_string() && sent->as_string().find(field) != std::string::npos,
+    "expected the transport to be handed the field");
+  if (!sent->is_string()) return;
+  std::string text = vs::jsonify(ctx->ctrl->explain, 0);
+  ASSERT_TRUE(text.find(field) == std::string::npos, "the explain record carries the field: " + text);
+  Value fetchdef = getp(ctx->ctrl->explain, "fetchdef");
+  Value size = getp(fetchdef, "bodySize");
+  ASSERT_TRUE(size.is_number() && size.as_int() == (int64_t)sent->as_string().size(),
+    "expected the size of the body sent");
+  ASSERT_TRUE(getp(fetchdef, "body").is_undef(), "expected no body in the fetch definition");
+  ASSERT_EQ_VAL(getp(fetchdef, "method"), Value("POST"), "expected the fetch definition's method");
+}
+
 // --- done / makeError -------------------------------------------------------
 
 static void done_returnsResdataOnSuccess() {
@@ -390,33 +421,37 @@ static void prepareAuth_guardsMissingSpec() {
 }
 
 static void prepareAuth_apikeyWithPrefixSpaceJoined() {
+  auto cred = authCredential();
   auto client = plClient(fhMap({{"apikey", Value("K")}, {"auth", fhMap({{"prefix", Value("Bearer")}, {"basic", Value(false)}})}}));
   UtilityPtr utility = client->getUtility();
   CtxPtr ctx = plCtx(client, utility, Value::undef());
   ctx->spec = authSpec(Value::undef());
   utility->prepareAuth(ctx);
-  ASSERT_EQ_VAL(getp(ctx->spec->headers, "authorization"), Value("Bearer K"), "expected Bearer K");
+  ASSERT_EQ_VAL(authActual(ctx->spec, cred), authExpected(cred, "Bearer", "K"), "credential with prefix");
 }
 
 static void prepareAuth_rawApikeyEmptyPrefixAsIs() {
+  auto cred = authCredential();
   auto client = plClient(fhMap({{"apikey", Value("K")}, {"auth", fhMap({{"prefix", Value("")}, {"basic", Value(false)}})}}));
   UtilityPtr utility = client->getUtility();
   CtxPtr ctx = plCtx(client, utility, Value::undef());
   ctx->spec = authSpec(Value::undef());
   utility->prepareAuth(ctx);
-  ASSERT_EQ_VAL(getp(ctx->spec->headers, "authorization"), Value("K"), "expected K");
+  ASSERT_EQ_VAL(authActual(ctx->spec, cred), authExpected(cred, "", "K"), "raw credential");
 }
 
 static void prepareAuth_emptyApikeyDropsHeader() {
+  auto cred = authCredential();
   auto client = plClient(fhMap({{"apikey", Value("")}, {"auth", fhMap({{"prefix", Value("Bearer")}, {"basic", Value(false)}})}}));
   UtilityPtr utility = client->getUtility();
   CtxPtr ctx = plCtx(client, utility, Value::undef());
-  ctx->spec = authSpec(fhMap({{"authorization", Value("stale")}}));
+  ctx->spec = authSeed(cred);
   utility->prepareAuth(ctx);
-  ASSERT_FALSE(map_contains(ctx->spec->headers, "authorization"), "expected authorization dropped");
+  ASSERT_FALSE(authContains(ctx->spec, cred), "expected credential dropped");
 }
 
 static void prepareAuth_missingApikeyDropsHeader() {
+  auto cred = authCredential();
   auto client = plClient(fhMap({{"auth", fhMap({{"prefix", Value("Bearer")}, {"basic", Value(false)}})}}));
   Value options = client->optionsMap();
   Value apikey = getp(options, "apikey");
@@ -426,12 +461,13 @@ static void prepareAuth_missingApikeyDropsHeader() {
   }
   UtilityPtr utility = client->getUtility();
   CtxPtr ctx = plCtx(client, utility, Value::undef());
-  ctx->spec = authSpec(fhMap({{"authorization", Value("stale")}}));
+  ctx->spec = authSeed(cred);
   utility->prepareAuth(ctx);
-  ASSERT_FALSE(map_contains(ctx->spec->headers, "authorization"), "expected authorization dropped");
+  ASSERT_FALSE(authContains(ctx->spec, cred), "expected credential dropped");
 }
 
 static void prepareAuth_publicApiNoAuthBlockDropsHeader() {
+  auto cred = authCredential();
   auto client = plClient(fhMap({{"apikey", Value("K")}}));
   Value options = client->optionsMap();
   if (!is_nullish(getp(options, "auth"))) {
@@ -441,20 +477,22 @@ static void prepareAuth_publicApiNoAuthBlockDropsHeader() {
   }
   UtilityPtr utility = client->getUtility();
   CtxPtr ctx = plCtx(client, utility, Value::undef());
-  ctx->spec = authSpec(fhMap({{"authorization", Value("stale")}}));
+  ctx->spec = authSeed(cred);
   utility->prepareAuth(ctx);
-  ASSERT_TRUE(is_nullish(getp(ctx->spec->headers, "authorization")), "expected authorization dropped");
+  ASSERT_TRUE(is_nullish(authActual(ctx->spec, cred)), "expected credential dropped");
 }
 
 // --- feature order (array form + test-first default) ------------------------
 
+// The config declares each feature named here: makeOptions refuses any other.
 static Value featureOrderOpts(const Value& feature) {
   auto client = plClient(Value::undef());
   UtilityPtr utility = client->getUtility();
   CtxSpec cs;
   cs.utility = utility;
   cs.options = fhMap({{"feature", feature}});
-  cs.config = fhMap({{"options", vmap()}});
+  cs.config = fhMap({{"options", vmap()}, {"feature", fhMap({{"cache", vmap()},
+    {"metrics", vmap()}, {"retry", vmap()}, {"test", vmap()}})}});
   CtxPtr ctx = utility->makeContext(cs, nullptr);
   return utility->makeOptions(ctx);
 }
@@ -499,8 +537,53 @@ static void featureOrder_mapNoTestSorted() {
   ASSERT_EQ(orderJoin(opts), std::string("cache,retry"), "map no-test sorted");
 }
 
+// --- makePoint: allow.op ---------------------------------------------------
+
+static void makePoint_allowEntryMayNameAnAction() {
+  Value plain = vmap({{"method", Value("GET")}, {"parts", vlist({Value("episode"), Value("{id}")})},
+                      {"select", vmap({{"exist", vlist({Value("id")})}})}});
+  Value audio = vmap({{"method", Value("GET")},
+                      {"parts", vlist({Value("episode"), Value("{id}"), Value("audio")})},
+                      {"select", vmap({{"exist", vlist({Value("id")})}, {"$action", Value("audio")}})}});
+  auto client = plClient(Value::undef());
+  UtilityPtr utility = client->getUtility();
+  auto run = [&](const std::string& allow, const Value& reqmatch) {
+    CtxPtr ctx = plCtx(client, utility, Value::undef());
+    ctx->op = std::make_shared<Operation>(vmap({{"entity", Value("episode")}, {"name", Value("load")},
+        {"input", Value("match")}, {"points", vlist({plain, audio})}}));
+    ctx->options = vmap({{"allow", vmap({{"op", Value(allow)}})}});
+    ctx->reqmatch = reqmatch;
+    ctx->match = vmap();
+    return utility->makePoint(ctx);
+  };
+  auto point = [&](const std::string& allow, const Value& reqmatch) {
+    try { return run(allow, reqmatch); } catch (const SdkErrorPtr&) { return Value::undef(); }
+  };
+  auto code = [&](const std::string& allow, const Value& reqmatch) {
+    return errCodeOf([&]() { run(allow, reqmatch); });
+  };
+  Value AUDIO = vmap({{"$action", Value("audio")}, {"id", Value("e1")}});
+  Value RECORD = vmap({{"id", Value("e1")}});
+
+  ASSERT_EQ_VAL(point("episode.load:audio", AUDIO), audio, "allow episode.load:audio admits the action");
+  ASSERT_EQ(code("episode.load:audio", RECORD), std::string("point_op_allow"),
+            "allow episode.load:audio refuses the plain op");
+  ASSERT_EQ_VAL(point("Episode.Load:AUDIO", AUDIO), audio, "allow matches any case");
+  ASSERT_EQ(code("episode.load:video", AUDIO), std::string("point_op_allow"),
+            "allow episode.load:video refuses audio");
+  ASSERT_EQ_VAL(point("episode.load", AUDIO), audio, "allow episode.load admits its actions");
+  ASSERT_EQ_VAL(point("load", AUDIO), audio, "allow load admits its actions");
+  ASSERT_EQ_VAL(point("load", RECORD), plain, "allow load admits the plain op");
+  ASSERT_EQ(code("list", RECORD), std::string("point_op_allow"), "allow list refuses load");
+
+  std::string msg;
+  try { run("episode.load:video", AUDIO); } catch (const SdkErrorPtr& e) { msg = e->msg; }
+  ASSERT_TRUE(msg.find("Operation \"load:audio\"") != std::string::npos, "allow refusal names load:audio");
+}
+
 int main() {
   T_RUN(makeResponse_guardsMissingSpecResponseResult);
+  T_RUN(makePoint_allowEntryMayNameAnAction);
   T_RUN(makeResponse_4xxSetsResultErrAndCopiesHeaders);
   T_RUN(makeResponse_2xxParsesBodyAndMarksOk);
   T_RUN(makeResponse_recordsToCtrlExplain);
@@ -512,6 +595,7 @@ int main() {
   T_RUN(makeRequest_nilTransportResultBecomesResponseError);
   T_RUN(makeRequest_normalTransportResponseWrapped);
   T_RUN(makeRequest_recordsFetchdefToCtrlExplain);
+  T_RUN(done_cleanedExplainKeepsTheBodySizeNeverASensitiveField);
   T_RUN(done_returnsResdataOnSuccess);
   T_RUN(done_errorsWhenNotOk);
   T_RUN(makeError_returnsResdataWhenThrowFalse);

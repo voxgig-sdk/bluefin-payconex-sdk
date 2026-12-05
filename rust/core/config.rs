@@ -25,7 +25,7 @@ pub fn make_config() -> Value {
                     ("now".to_string(), Value::str("`$FUNCTION`")),
                     ("sink".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("clienttrack".to_string(), Value::map_of([
@@ -40,7 +40,7 @@ pub fn make_config() -> Value {
                     ("idgen".to_string(), Value::str("`$FUNCTION`")),
                     ("sessionId".to_string(), Value::str("`$STRING`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("debug".to_string(), Value::map_of([
@@ -56,12 +56,13 @@ pub fn make_config() -> Value {
                         Value::str("x-api-key"),
                         Value::str("idempotency-key"),
                     ])),
+                    ("trace".to_string(), Value::Bool(false)),
                 ])),
                 ("optspec".to_string(), Value::map_of([
                     ("now".to_string(), Value::str("`$FUNCTION`")),
                     ("onEntry".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("idempotency".to_string(), Value::map_of([
@@ -83,18 +84,18 @@ pub fn make_config() -> Value {
                 ("optspec".to_string(), Value::map_of([
                     ("keygen".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("log".to_string(), Value::map_of([
                 ("options".to_string(), Value::map_of([
-                    ("active".to_string(), Value::Bool(true)),
+                    ("active".to_string(), Value::Bool(false)),
                 ])),
                 ("optspec".to_string(), Value::map_of([
                     ("level".to_string(), Value::str("`$STRING`")),
                     ("logger".to_string(), Value::str("`$ANY`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("metrics".to_string(), Value::map_of([
@@ -103,8 +104,9 @@ pub fn make_config() -> Value {
                 ])),
                 ("optspec".to_string(), Value::map_of([
                     ("now".to_string(), Value::str("`$FUNCTION`")),
+                    ("sink".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("paging".to_string(), Value::map_of([
@@ -114,6 +116,7 @@ pub fn make_config() -> Value {
                     ("cursorParam".to_string(), Value::str("cursor")),
                     ("firstVar".to_string(), Value::str("first")),
                     ("limitParam".to_string(), Value::str("limit")),
+                    ("next".to_string(), Value::str("auto")),
                     ("pageParam".to_string(), Value::str("page")),
                     ("startPage".to_string(), Value::Num(1f64)),
                 ])),
@@ -121,20 +124,20 @@ pub fn make_config() -> Value {
                     ("limit".to_string(), Value::str("`$NUMBER`")),
                     ("ops".to_string(), Value::str("`$LIST`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("ratelimit".to_string(), Value::map_of([
                 ("options".to_string(), Value::map_of([
                     ("active".to_string(), Value::Bool(false)),
-                    ("burst".to_string(), Value::Num(5f64)),
                     ("rate".to_string(), Value::Num(5f64)),
                 ])),
                 ("optspec".to_string(), Value::map_of([
+                    ("burst".to_string(), Value::str("`$NUMBER`")),
                     ("now".to_string(), Value::str("`$FUNCTION`")),
                     ("sleep".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("wrap")),
             ])),
             ("retry".to_string(), Value::map_of([
@@ -158,7 +161,7 @@ pub fn make_config() -> Value {
                     ("jitter".to_string(), Value::str("`$BOOLEAN`")),
                     ("sleep".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("wrap")),
             ])),
             ("telemetry".to_string(), Value::map_of([
@@ -171,7 +174,7 @@ pub fn make_config() -> Value {
                     ("idgen".to_string(), Value::str("`$FUNCTION`")),
                     ("now".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
             ("test".to_string(), Value::map_of([
@@ -182,7 +185,7 @@ pub fn make_config() -> Value {
                     ("entity".to_string(), Value::str("`$MAP`")),
                     ("net".to_string(), Value::str("`$MAP`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("base")),
             ])),
             ("timeout".to_string(), Value::map_of([
@@ -195,7 +198,7 @@ pub fn make_config() -> Value {
                     ("now".to_string(), Value::str("`$FUNCTION`")),
                     ("setTimer".to_string(), Value::str("`$FUNCTION`")),
                 ])),
-                ("strict".to_string(), Value::Bool(false)),
+                ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("wrap")),
             ])),
         ])),
@@ -209,249 +212,120 @@ pub fn make_config() -> Value {
                 ("content-type".to_string(), Value::str("application/json")),
             ])),
             ("entity".to_string(), Value::map_of([
-                ("account_updater".to_string(), Value::empty_map()),
-                ("account_updater_schedule".to_string(), Value::empty_map()),
+                ("account".to_string(), Value::empty_map()),
                 ("account_updater_schedule_with_result".to_string(), Value::empty_map()),
                 ("account_updater_subscription_with_result".to_string(), Value::empty_map()),
                 ("account_updater_update".to_string(), Value::empty_map()),
                 ("api_key".to_string(), Value::empty_map()),
+                ("api_key_scope".to_string(), Value::empty_map()),
                 ("apple_pay_merchant_detail".to_string(), Value::empty_map()),
                 ("apple_pay_session".to_string(), Value::empty_map()),
                 ("dynamic_descriptor".to_string(), Value::empty_map()),
-                ("i_frame_create_instance".to_string(), Value::empty_map()),
-                ("i_frame_instance".to_string(), Value::empty_map()),
                 ("iframe".to_string(), Value::empty_map()),
-                ("init".to_string(), Value::empty_map()),
-                ("list_api_key_scopes_entry".to_string(), Value::empty_map()),
-                ("payment_iframe".to_string(), Value::empty_map()),
-                ("three_d_secure_auth".to_string(), Value::empty_map()),
+                ("iframe_instance".to_string(), Value::empty_map()),
+                ("n3_d".to_string(), Value::empty_map()),
+                ("record".to_string(), Value::empty_map()),
+                ("subscription".to_string(), Value::empty_map()),
+                ("three_d_secure_browser_authenticate".to_string(), Value::empty_map()),
                 ("three_d_secure_browser_init".to_string(), Value::empty_map()),
-                ("three_d_secure_status".to_string(), Value::empty_map()),
                 ("transaction_detail".to_string(), Value::empty_map()),
+                ("transaction_meta".to_string(), Value::empty_map()),
                 ("webhook".to_string(), Value::empty_map()),
             ])),
         ])),
         ("entity".to_string(), Value::map_of([
-            ("account_updater".to_string(), Value::map_of([
-                ("fields".to_string(), Value::empty_list()),
-                ("name".to_string(), Value::str("account_updater")),
-                ("op".to_string(), Value::map_of([
-                    ("remove".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("remove")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("DELETE")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("account-updater")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("subscriptions")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("subscription_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("records")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("record_id")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("account-updater"),
-                                    Value::str("subscriptions"),
-                                    Value::str("{subscription_id}"),
-                                    Value::str("records"),
-                                    Value::str("{record_id}"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("account".to_string(), Value::str("account_id")),
-                                        ("recordId".to_string(), Value::str("record_id")),
-                                        ("subscriptionId".to_string(), Value::str("subscription_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("record_id")),
-                                            ("orig".to_string(), Value::str("recordId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscriptionId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                        Value::str("record_id"),
-                                        Value::str("subscription_id"),
-                                    ])),
-                                ])),
-                            ]),
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("DELETE")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("account-updater")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("subscriptions")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("subscription_id")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("account-updater"),
-                                    Value::str("subscriptions"),
-                                    Value::str("{subscription_id}"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("account".to_string(), Value::str("account_id")),
-                                        ("subscriptionId".to_string(), Value::str("subscription_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscriptionId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                        Value::str("subscription_id"),
-                                    ])),
-                                ])),
-                            ]),
-                        ])),
-                    ])),
-                ])),
-                ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
-                ])),
-            ])),
-            ("account_updater_schedule".to_string(), Value::map_of([
+            ("account".to_string(), Value::map_of([
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
-                        ("name".to_string(), Value::str("enabled")),
-                        ("title".to_string(), Value::str("Enabled")),
-                        ("type".to_string(), Value::str("`$BOOLEAN`")),
-                        ("short".to_string(), Value::str("Whether the schedule is enabled or disabled")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("periodDate")),
-                        ("title".to_string(), Value::str("Period Date")),
+                        ("name".to_string(), Value::str("id")),
+                        ("title".to_string(), Value::str("Id")),
                         ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("The date that should be used for calculating when a token should be sent to card_sync")),
-                        ("format".to_string(), Value::str("date")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("periodId")),
-                        ("title".to_string(), Value::str("Period Id")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("req".to_string(), Value::Bool(true)),
-                        ("short".to_string(), Value::str("How often a specified action should happen.")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("responseFormat")),
-                        ("title".to_string(), Value::str("Response Format")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("tokens")),
-                        ("title".to_string(), Value::str("Tokens")),
-                        ("type".to_string(), Value::str("`$ARRAY`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                 ])),
-                ("name".to_string(), Value::str("account_updater_schedule")),
+                ("id".to_string(), Value::map_of([
+                    ("field".to_string(), Value::str("id")),
+                    ("name".to_string(), Value::str("id")),
+                ])),
+                ("name".to_string(), Value::str("account")),
                 ("op".to_string(), Value::map_of([
                     ("create".to_string(), Value::map_of([
                         ("input".to_string(), Value::str("data")),
                         ("name".to_string(), Value::str("create")),
                         ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("POST")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("account-updater")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("pan")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("subscribe")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{id}"),
+                                    Value::str("account-updater"),
+                                    Value::str("pan"),
+                                    Value::str("subscribe"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("accountId".to_string(), Value::str("id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::map_of([
+                                        ("cards".to_string(), Value::str("`reqdata.card`")),
+                                        ("enabled".to_string(), Value::str("`reqdata.enabled`")),
+                                        ("periodDate".to_string(), Value::str("`reqdata.period_date`")),
+                                        ("periodId".to_string(), Value::str("`reqdata.period_id`")),
+                                        ("responseFormat".to_string(), Value::str("`reqdata.response_format`")),
+                                    ])),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("id")),
+                                            ("orig".to_string(), Value::str("accountId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("120615523104")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("$action".to_string(), Value::str("account_updater_pan_subscribe")),
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
                             Value::map_of([
                                 ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
@@ -467,7 +341,7 @@ pub fn make_config() -> Value {
                                         ("lit".to_string(), Value::str("accounts")),
                                     ]),
                                     Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
+                                        ("var".to_string(), Value::str("id")),
                                     ]),
                                     Value::map_of([
                                         ("lit".to_string(), Value::str("account-updater")),
@@ -483,14 +357,14 @@ pub fn make_config() -> Value {
                                     Value::str("api"),
                                     Value::str("v4"),
                                     Value::str("accounts"),
-                                    Value::str("{account_id}"),
+                                    Value::str("{id}"),
                                     Value::str("account-updater"),
                                     Value::str("payconex"),
                                     Value::str("subscribe"),
                                 ])),
                                 ("rename".to_string(), Value::map_of([
                                     ("param".to_string(), Value::map_of([
-                                        ("accountId".to_string(), Value::str("account_id")),
+                                        ("accountId".to_string(), Value::str("id")),
                                     ])),
                                 ])),
                                 ("transform".to_string(), Value::map_of([
@@ -506,7 +380,7 @@ pub fn make_config() -> Value {
                                 ("args".to_string(), Value::map_of([
                                     ("params".to_string(), Value::list(vec![
                                         Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
+                                            ("name".to_string(), Value::str("id")),
                                             ("orig".to_string(), Value::str("accountId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
@@ -516,8 +390,83 @@ pub fn make_config() -> Value {
                                     ])),
                                 ])),
                                 ("select".to_string(), Value::map_of([
+                                    ("$action".to_string(), Value::str("account_updater_payconex_subscribe")),
                                     ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
+                                        Value::str("id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("POST")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("account-updater")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("shieldconex")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("subscribe")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{id}"),
+                                    Value::str("account-updater"),
+                                    Value::str("shieldconex"),
+                                    Value::str("subscribe"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("accountId".to_string(), Value::str("id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::map_of([
+                                        ("enabled".to_string(), Value::str("`reqdata.enabled`")),
+                                        ("periodDate".to_string(), Value::str("`reqdata.period_date`")),
+                                        ("periodId".to_string(), Value::str("`reqdata.period_id`")),
+                                        ("responseFormat".to_string(), Value::str("`reqdata.response_format`")),
+                                        ("tokens".to_string(), Value::str("`reqdata.token`")),
+                                    ])),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("id")),
+                                            ("orig".to_string(), Value::str("accountId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("120615523104")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("$action".to_string(), Value::str("account_updater_shieldconex_subscribe")),
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("id"),
                                     ])),
                                 ])),
                                 ("response".to_string(), Value::map_of([
@@ -535,12 +484,6 @@ pub fn make_config() -> Value {
             ("account_updater_schedule_with_result".to_string(), Value::map_of([
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
-                        ("name".to_string(), Value::str("cards")),
-                        ("title".to_string(), Value::str("Cards")),
-                        ("type".to_string(), Value::str("`$ARRAY`")),
-                        ("req".to_string(), Value::Bool(true)),
-                    ]),
-                    Value::map_of([
                         ("name".to_string(), Value::str("createdAt")),
                         ("title".to_string(), Value::str("Created At")),
                         ("type".to_string(), Value::str("`$STRING`")),
@@ -552,13 +495,8 @@ pub fn make_config() -> Value {
                         ("name".to_string(), Value::str("enabled")),
                         ("title".to_string(), Value::str("Enabled")),
                         ("type".to_string(), Value::str("`$BOOLEAN`")),
-                        ("op".to_string(), Value::map_of([
-                            ("list".to_string(), Value::map_of([
-                                ("req".to_string(), Value::Bool(true)),
-                                ("type".to_string(), Value::str("`$BOOLEAN`")),
-                            ])),
-                        ])),
-                        ("short".to_string(), Value::str("Whether the schedule is enabled or disabled")),
+                        ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("Whether this record is enabled or not")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("expiry")),
@@ -581,37 +519,11 @@ pub fn make_config() -> Value {
                         ("type".to_string(), Value::str("`$OBJECT`")),
                     ]),
                     Value::map_of([
-                        ("name".to_string(), Value::str("periodDate")),
-                        ("title".to_string(), Value::str("Period Date")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("The date that should be used for calculating when a token should be sent to card_sync")),
-                        ("format".to_string(), Value::str("date")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("periodId")),
-                        ("title".to_string(), Value::str("Period Id")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("req".to_string(), Value::Bool(true)),
-                        ("short".to_string(), Value::str("How often a specified action should happen.")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("responseFormat")),
-                        ("title".to_string(), Value::str("Response Format")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
-                    ]),
-                    Value::map_of([
                         ("name".to_string(), Value::str("token")),
                         ("title".to_string(), Value::str("Token")),
                         ("type".to_string(), Value::str("`$STRING`")),
                         ("req".to_string(), Value::Bool(true)),
                         ("short".to_string(), Value::str("The token that can be used to fetch the real PAN to be updated")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("tokens")),
-                        ("title".to_string(), Value::str("Tokens")),
-                        ("type".to_string(), Value::str("`$ARRAY`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("type")),
@@ -635,158 +547,6 @@ pub fn make_config() -> Value {
                 ])),
                 ("name".to_string(), Value::str("account_updater_schedule_with_result")),
                 ("op".to_string(), Value::map_of([
-                    ("create".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("create")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("POST")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("account-updater")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("pan")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("subscribe")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("account-updater"),
-                                    Value::str("pan"),
-                                    Value::str("subscribe"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("accountId".to_string(), Value::str("account_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::map_of([
-                                        ("cards".to_string(), Value::str("`reqdata.card`")),
-                                        ("enabled".to_string(), Value::str("`reqdata.enabled`")),
-                                        ("periodDate".to_string(), Value::str("`reqdata.period_date`")),
-                                        ("periodId".to_string(), Value::str("`reqdata.period_id`")),
-                                        ("responseFormat".to_string(), Value::str("`reqdata.response_format`")),
-                                    ])),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("accountId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("120615523104")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("POST")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("account-updater")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("shieldconex")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("subscribe")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("account-updater"),
-                                    Value::str("shieldconex"),
-                                    Value::str("subscribe"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("accountId".to_string(), Value::str("account_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::map_of([
-                                        ("enabled".to_string(), Value::str("`reqdata.enabled`")),
-                                        ("periodDate".to_string(), Value::str("`reqdata.period_date`")),
-                                        ("periodId".to_string(), Value::str("`reqdata.period_id`")),
-                                        ("responseFormat".to_string(), Value::str("`reqdata.response_format`")),
-                                        ("tokens".to_string(), Value::str("`reqdata.token`")),
-                                    ])),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("accountId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("120615523104")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                        ])),
-                    ])),
                     ("list".to_string(), Value::map_of([
                         ("input".to_string(), Value::str("data")),
                         ("name".to_string(), Value::str("list")),
@@ -876,7 +636,11 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
             ("account_updater_subscription_with_result".to_string(), Value::map_of([
@@ -884,18 +648,6 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("account_updater_pan_updates")),
                         ("title".to_string(), Value::str("Account Updater Pan Updates")),
-                        ("type".to_string(), Value::str("`$ARRAY`")),
-                        ("short".to_string(), Value::str("Details about the subscription to create")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("account_updater_shieldconex_updates")),
-                        ("title".to_string(), Value::str("Account Updater Shieldconex Updates")),
-                        ("type".to_string(), Value::str("`$ARRAY`")),
-                        ("short".to_string(), Value::str("Details about the records to add to the existing subscription")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("account_updater_token_updates")),
-                        ("title".to_string(), Value::str("Account Updater Token Updates")),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                         ("short".to_string(), Value::str("Details about the subscription to create")),
                     ]),
@@ -1051,88 +803,6 @@ pub fn make_config() -> Value {
                             Value::map_of([
                                 ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("account-updater")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("subscriptions")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("subscription_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("shieldconex")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("account-updater"),
-                                    Value::str("subscriptions"),
-                                    Value::str("{subscription_id}"),
-                                    Value::str("shieldconex"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("account".to_string(), Value::str("account_id")),
-                                        ("subscriptionId".to_string(), Value::str("subscription_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata.account_updater_shieldconex_updates`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscriptionId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("css_42ffe2fd59e74d719970f1c966430323")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                        Value::str("account_updater_shieldconex_updates"),
-                                        Value::str("subscription_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("POST")),
                                 ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex")),
                                 ("segments".to_string(), Value::list(vec![
                                     Value::map_of([
@@ -1201,6 +871,7 @@ pub fn make_config() -> Value {
                                     ])),
                                 ])),
                                 ("select".to_string(), Value::map_of([
+                                    ("$action".to_string(), Value::str("payconex")),
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
                                         Value::str("account_updater_token_updates"),
@@ -1212,16 +883,10 @@ pub fn make_config() -> Value {
                                     ("media".to_string(), Value::str("application/json")),
                                 ])),
                             ]),
-                        ])),
-                    ])),
-                    ("load".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("load")),
-                        ("points".to_string(), Value::list(vec![
                             Value::map_of([
                                 ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("GET")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
+                                ("method".to_string(), Value::str("POST")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex")),
                                 ("segments".to_string(), Value::list(vec![
                                     Value::map_of([
                                         ("lit".to_string(), Value::str("api")),
@@ -1244,6 +909,9 @@ pub fn make_config() -> Value {
                                     Value::map_of([
                                         ("var".to_string(), Value::str("subscription_id")),
                                     ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("shieldconex")),
+                                    ]),
                                 ])),
                                 ("parts".to_string(), Value::list(vec![
                                     Value::str("api"),
@@ -1253,6 +921,7 @@ pub fn make_config() -> Value {
                                     Value::str("account-updater"),
                                     Value::str("subscriptions"),
                                     Value::str("{subscription_id}"),
+                                    Value::str("shieldconex"),
                                 ])),
                                 ("rename".to_string(), Value::map_of([
                                     ("param".to_string(), Value::map_of([
@@ -1261,7 +930,7 @@ pub fn make_config() -> Value {
                                     ])),
                                 ])),
                                 ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("req".to_string(), Value::str("`reqdata.account_updater_shieldconex_updates`")),
                                     ("res".to_string(), Value::str("`body`")),
                                 ])),
                                 ("args".to_string(), Value::map_of([
@@ -1285,96 +954,10 @@ pub fn make_config() -> Value {
                                     ])),
                                 ])),
                                 ("select".to_string(), Value::map_of([
+                                    ("$action".to_string(), Value::str("shieldconex")),
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
-                                        Value::str("subscription_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                        ])),
-                    ])),
-                    ("update".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("update")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("PATCH")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("account-updater")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("subscriptions")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("subscription_id")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("account-updater"),
-                                    Value::str("subscriptions"),
-                                    Value::str("{subscription_id}"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("account".to_string(), Value::str("account_id")),
-                                        ("subscriptionId".to_string(), Value::str("subscription_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::map_of([
-                                        ("enabled".to_string(), Value::str("`reqdata.enabled`")),
-                                        ("periodDate".to_string(), Value::str("`reqdata.period_date`")),
-                                        ("periodId".to_string(), Value::str("`reqdata.period_id`")),
-                                        ("responseFormat".to_string(), Value::str("`reqdata.response_format`")),
-                                    ])),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("account")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("subscription_id")),
-                                            ("orig".to_string(), Value::str("subscriptionId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("css_42ffe2fd59e74d719970f1c966430323")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
+                                        Value::str("account_updater_shieldconex_updates"),
                                         Value::str("subscription_id"),
                                     ])),
                                 ])),
@@ -1387,7 +970,12 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                            Value::str("$.main.kit.entity.subscription"),
+                        ]),
+                    ])),
                 ])),
             ])),
             ("account_updater_update".to_string(), Value::map_of([
@@ -1466,9 +1054,9 @@ pub fn make_config() -> Value {
                 ])),
                 ("name".to_string(), Value::str("account_updater_update")),
                 ("op".to_string(), Value::map_of([
-                    ("load".to_string(), Value::map_of([
+                    ("list".to_string(), Value::map_of([
                         ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("load")),
+                        ("name".to_string(), Value::str("list")),
                         ("points".to_string(), Value::list(vec![
                             Value::map_of([
                                 ("kind".to_string(), Value::str("http")),
@@ -1494,7 +1082,7 @@ pub fn make_config() -> Value {
                                         ("lit".to_string(), Value::str("updates")),
                                     ]),
                                     Value::map_of([
-                                        ("var".to_string(), Value::str("id")),
+                                        ("var".to_string(), Value::str("update_id")),
                                     ]),
                                 ])),
                                 ("parts".to_string(), Value::list(vec![
@@ -1504,12 +1092,12 @@ pub fn make_config() -> Value {
                                     Value::str("{account_id}"),
                                     Value::str("account-updater"),
                                     Value::str("updates"),
-                                    Value::str("{id}"),
+                                    Value::str("{update_id}"),
                                 ])),
                                 ("rename".to_string(), Value::map_of([
                                     ("param".to_string(), Value::map_of([
                                         ("account".to_string(), Value::str("account_id")),
-                                        ("updateId".to_string(), Value::str("id")),
+                                        ("updateId".to_string(), Value::str("update_id")),
                                     ])),
                                 ])),
                                 ("transform".to_string(), Value::map_of([
@@ -1527,7 +1115,7 @@ pub fn make_config() -> Value {
                                             ("example".to_string(), Value::Num(120615523104f64)),
                                         ]),
                                         Value::map_of([
-                                            ("name".to_string(), Value::str("id")),
+                                            ("name".to_string(), Value::str("update_id")),
                                             ("orig".to_string(), Value::str("updateId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
@@ -1539,7 +1127,7 @@ pub fn make_config() -> Value {
                                 ("select".to_string(), Value::map_of([
                                     ("exist".to_string(), Value::list(vec![
                                         Value::str("account_id"),
-                                        Value::str("id"),
+                                        Value::str("update_id"),
                                     ])),
                                 ])),
                                 ("response".to_string(), Value::map_of([
@@ -1551,7 +1139,11 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
             ("api_key".to_string(), Value::map_of([
@@ -2031,6 +1623,88 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
+                ])),
+            ])),
+            ("api_key_scope".to_string(), Value::map_of([
+                ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("category")),
+                        ("title".to_string(), Value::str("Category")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("Scoped category")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("description")),
+                        ("title".to_string(), Value::str("Description")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("A short description for the scope")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("enabled")),
+                        ("title".to_string(), Value::str("Enabled")),
+                        ("type".to_string(), Value::str("`$BOOLEAN`")),
+                        ("short".to_string(), Value::str("Indicates if the scope is enabled.")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("level")),
+                        ("title".to_string(), Value::str("Level")),
+                        ("type".to_string(), Value::str("`$INTEGER`")),
+                        ("short".to_string(), Value::str("The scopes level.")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("scope")),
+                        ("title".to_string(), Value::str("Scope")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an…")),
+                    ]),
+                ])),
+                ("name".to_string(), Value::str("api_key_scope")),
+                ("op".to_string(), Value::map_of([
+                    ("list".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("list")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("GET")),
+                                ("orig".to_string(), Value::str("/api/v4/api-key-scopes")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api-key-scopes")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("api-key-scopes"),
+                                ])),
+                                ("rename".to_string(), Value::empty_map()),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::empty_map()),
+                                ("select".to_string(), Value::empty_map()),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
+                ])),
+                ("relations".to_string(), Value::map_of([
                     ("ancestors".to_string(), Value::empty_list()),
                 ])),
             ])),
@@ -2139,9 +1813,9 @@ pub fn make_config() -> Value {
                             ]),
                         ])),
                     ])),
-                    ("list".to_string(), Value::map_of([
+                    ("load".to_string(), Value::map_of([
                         ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("list")),
+                        ("name".to_string(), Value::str("load")),
                         ("points".to_string(), Value::list(vec![
                             Value::map_of([
                                 ("kind".to_string(), Value::str("http")),
@@ -2182,7 +1856,7 @@ pub fn make_config() -> Value {
                                 ])),
                                 ("transform".to_string(), Value::map_of([
                                     ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body.domains`")),
+                                    ("res".to_string(), Value::str("`body`")),
                                 ])),
                                 ("args".to_string(), Value::map_of([
                                     ("params".to_string(), Value::list(vec![
@@ -2209,7 +1883,11 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
             ("apple_pay_session".to_string(), Value::map_of([
@@ -2360,7 +2038,11 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
             ("dynamic_descriptor".to_string(), Value::map_of([
@@ -2811,287 +2493,9 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
-                ])),
-            ])),
-            ("i_frame_create_instance".to_string(), Value::map_of([
-                ("fields".to_string(), Value::list(vec![
-                    Value::map_of([
-                        ("name".to_string(), Value::str("amount")),
-                        ("title".to_string(), Value::str("Amount")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("The amount that the payment iFrame is for")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("currency")),
-                        ("title".to_string(), Value::str("Currency")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("customer")),
-                        ("title".to_string(), Value::str("Customer")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("initializeTransaction")),
-                        ("title".to_string(), Value::str("Initialize Transaction")),
-                        ("type".to_string(), Value::str("`$BOOLEAN`")),
-                        ("short".to_string(), Value::str("Make a tranaction init in the background")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("label")),
-                        ("title".to_string(), Value::str("Label")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("req".to_string(), Value::Bool(true)),
-                        ("short".to_string(), Value::str("A word or short phrase that describes the iframe instance.")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("language")),
-                        ("title".to_string(), Value::str("Language")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("reference")),
-                        ("title".to_string(), Value::str("Reference")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("Merchant reference.")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("timeout")),
-                        ("title".to_string(), Value::str("Timeout")),
-                        ("type".to_string(), Value::str("`$NUMBER`")),
-                        ("short".to_string(), Value::str("timeout in seconds")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("tokens")),
-                        ("title".to_string(), Value::str("Tokens")),
-                        ("type".to_string(), Value::str("`$ARRAY`")),
-                    ]),
-                ])),
-                ("name".to_string(), Value::str("i_frame_create_instance")),
-                ("op".to_string(), Value::map_of([
-                    ("create".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("create")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("POST")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("payment-iframe")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("payment_iframe_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("instance")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("init")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("payment-iframe"),
-                                    Value::str("{payment_iframe_id}"),
-                                    Value::str("instance"),
-                                    Value::str("init"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("accountId".to_string(), Value::str("account_id")),
-                                        ("iframeId".to_string(), Value::str("payment_iframe_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::map_of([
-                                        ("amount".to_string(), Value::str("`reqdata.amount`")),
-                                        ("currency".to_string(), Value::str("`reqdata.currency`")),
-                                        ("customer".to_string(), Value::str("`reqdata.customer`")),
-                                        ("initializeTransaction".to_string(), Value::str("`reqdata.initialize_transaction`")),
-                                        ("label".to_string(), Value::str("`reqdata.label`")),
-                                        ("language".to_string(), Value::str("`reqdata.language`")),
-                                        ("reference".to_string(), Value::str("`reqdata.reference`")),
-                                        ("timeout".to_string(), Value::str("`reqdata.timeout`")),
-                                        ("tokens".to_string(), Value::str("`reqdata.token`")),
-                                    ])),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("accountId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("payment_iframe_id")),
-                                            ("orig".to_string(), Value::str("iframeId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                        Value::str("payment_iframe_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                        ])),
-                    ])),
-                ])),
-                ("relations".to_string(), Value::map_of([
                     ("ancestors".to_string(), Value::list(vec![
                         Value::list(vec![
-                            Value::str("$.main.kit.entity.payment_iframe"),
-                        ]),
-                    ])),
-                ])),
-            ])),
-            ("i_frame_instance".to_string(), Value::map_of([
-                ("fields".to_string(), Value::list(vec![
-                    Value::map_of([
-                        ("name".to_string(), Value::str("id")),
-                        ("title".to_string(), Value::str("Id")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                    ]),
-                ])),
-                ("id".to_string(), Value::map_of([
-                    ("field".to_string(), Value::str("id")),
-                    ("name".to_string(), Value::str("id")),
-                ])),
-                ("name".to_string(), Value::str("i_frame_instance")),
-                ("op".to_string(), Value::map_of([
-                    ("load".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("load")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("GET")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("payment-iframe")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("payment_iframe_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("instance")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("id")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("payment-iframe"),
-                                    Value::str("{payment_iframe_id}"),
-                                    Value::str("instance"),
-                                    Value::str("{id}"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("accountId".to_string(), Value::str("account_id")),
-                                        ("iframeId".to_string(), Value::str("payment_iframe_id")),
-                                        ("iframeInstanceId".to_string(), Value::str("id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("accountId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::Num(120615523104f64)),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("id")),
-                                            ("orig".to_string(), Value::str("iframeInstanceId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9")),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("payment_iframe_id")),
-                                            ("orig".to_string(), Value::str("iframeId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                        Value::str("id"),
-                                        Value::str("payment_iframe_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                        ])),
-                    ])),
-                ])),
-                ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::list(vec![
-                        Value::list(vec![
-                            Value::str("$.main.kit.entity.payment_iframe"),
+                            Value::str("$.main.kit.entity.account"),
                         ]),
                     ])),
                 ])),
@@ -3407,6 +2811,81 @@ pub fn make_config() -> Value {
                             ]),
                         ])),
                     ])),
+                    ("remove".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("remove")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("DELETE")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("payment-iframe")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("iframe_id")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("payment-iframe"),
+                                    Value::str("{iframe_id}"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("accountId".to_string(), Value::str("account_id")),
+                                        ("iframeId".to_string(), Value::str("iframe_id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("iframe_id")),
+                                            ("orig".to_string(), Value::str("iframeId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("ifr_d193148ac2624de7b43a191682a8822f")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("iframe_id"),
+                                    ])),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
                     ("update".to_string(), Value::map_of([
                         ("input".to_string(), Value::str("data")),
                         ("name".to_string(), Value::str("update")),
@@ -3500,51 +2979,78 @@ pub fn make_config() -> Value {
                 ("relations".to_string(), Value::map_of([
                     ("ancestors".to_string(), Value::list(vec![
                         Value::list(vec![
-                            Value::str("$.main.kit.entity.payment_iframe"),
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
                         ]),
                     ])),
                 ])),
             ])),
-            ("init".to_string(), Value::map_of([
+            ("iframe_instance".to_string(), Value::map_of([
                 ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("amount")),
+                        ("title".to_string(), Value::str("Amount")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("The amount that the payment iFrame is for")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("currency")),
+                        ("title".to_string(), Value::str("Currency")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                    ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("customer")),
                         ("title".to_string(), Value::str("Customer")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
                     ]),
                     Value::map_of([
-                        ("name".to_string(), Value::str("description")),
-                        ("title".to_string(), Value::str("Description")),
+                        ("name".to_string(), Value::str("id")),
+                        ("title".to_string(), Value::str("Id")),
                         ("type".to_string(), Value::str("`$STRING`")),
                     ]),
                     Value::map_of([
-                        ("name".to_string(), Value::str("items")),
-                        ("title".to_string(), Value::str("Items")),
+                        ("name".to_string(), Value::str("initializeTransaction")),
+                        ("title".to_string(), Value::str("Initialize Transaction")),
+                        ("type".to_string(), Value::str("`$BOOLEAN`")),
+                        ("short".to_string(), Value::str("Make a tranaction init in the background")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("label")),
+                        ("title".to_string(), Value::str("Label")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("req".to_string(), Value::Bool(true)),
+                        ("short".to_string(), Value::str("A word or short phrase that describes the iframe instance.")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("language")),
+                        ("title".to_string(), Value::str("Language")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("reference")),
+                        ("title".to_string(), Value::str("Reference")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("Merchant reference.")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("timeout")),
+                        ("title".to_string(), Value::str("Timeout")),
+                        ("type".to_string(), Value::str("`$NUMBER`")),
+                        ("short".to_string(), Value::str("timeout in seconds")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("tokens")),
+                        ("title".to_string(), Value::str("Tokens")),
                         ("type".to_string(), Value::str("`$ARRAY`")),
                     ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("level2")),
-                        ("title".to_string(), Value::str("Level2")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("level3")),
-                        ("title".to_string(), Value::str("Level3")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("shippingAddress")),
-                        ("title".to_string(), Value::str("Shipping Address")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("trace")),
-                        ("title".to_string(), Value::str("Trace")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
                 ])),
-                ("name".to_string(), Value::str("init")),
+                ("id".to_string(), Value::map_of([
+                    ("field".to_string(), Value::str("id")),
+                    ("name".to_string(), Value::str("id")),
+                ])),
+                ("name".to_string(), Value::str("iframe_instance")),
                 ("op".to_string(), Value::map_of([
                     ("create".to_string(), Value::map_of([
                         ("input".to_string(), Value::str("data")),
@@ -3553,173 +3059,7 @@ pub fn make_config() -> Value {
                             Value::map_of([
                                 ("kind".to_string(), Value::str("http")),
                                 ("method".to_string(), Value::str("POST")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payments/init")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("payments")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("init")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("payments"),
-                                    Value::str("init"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("accountId".to_string(), Value::str("account_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("accountId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("120615523104")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                        ])),
-                    ])),
-                ])),
-                ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
-                ])),
-            ])),
-            ("list_api_key_scopes_entry".to_string(), Value::map_of([
-                ("fields".to_string(), Value::list(vec![
-                    Value::map_of([
-                        ("name".to_string(), Value::str("category")),
-                        ("title".to_string(), Value::str("Category")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("Scoped category")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("description")),
-                        ("title".to_string(), Value::str("Description")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("A short description for the scope")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("enabled")),
-                        ("title".to_string(), Value::str("Enabled")),
-                        ("type".to_string(), Value::str("`$BOOLEAN`")),
-                        ("short".to_string(), Value::str("Indicates if the scope is enabled.")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("level")),
-                        ("title".to_string(), Value::str("Level")),
-                        ("type".to_string(), Value::str("`$INTEGER`")),
-                        ("short".to_string(), Value::str("The scopes level.")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("scope")),
-                        ("title".to_string(), Value::str("Scope")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…")),
-                    ]),
-                ])),
-                ("name".to_string(), Value::str("list_api_key_scopes_entry")),
-                ("op".to_string(), Value::map_of([
-                    ("list".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("list")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("GET")),
-                                ("orig".to_string(), Value::str("/api/v4/api-key-scopes")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api-key-scopes")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("api-key-scopes"),
-                                ])),
-                                ("rename".to_string(), Value::empty_map()),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::empty_map()),
-                                ("select".to_string(), Value::empty_map()),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                        ])),
-                    ])),
-                ])),
-                ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
-                ])),
-            ])),
-            ("payment_iframe".to_string(), Value::map_of([
-                ("fields".to_string(), Value::list(vec![
-                    Value::map_of([
-                        ("name".to_string(), Value::str("id")),
-                        ("title".to_string(), Value::str("Id")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                    ]),
-                ])),
-                ("id".to_string(), Value::map_of([
-                    ("field".to_string(), Value::str("id")),
-                    ("name".to_string(), Value::str("id")),
-                ])),
-                ("name".to_string(), Value::str("payment_iframe")),
-                ("op".to_string(), Value::map_of([
-                    ("remove".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("remove")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("DELETE")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init")),
                                 ("segments".to_string(), Value::list(vec![
                                     Value::map_of([
                                         ("lit".to_string(), Value::str("api")),
@@ -3737,6 +3077,109 @@ pub fn make_config() -> Value {
                                         ("lit".to_string(), Value::str("payment-iframe")),
                                     ]),
                                     Value::map_of([
+                                        ("var".to_string(), Value::str("payment_iframe_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("instance")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("init")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("payment-iframe"),
+                                    Value::str("{payment_iframe_id}"),
+                                    Value::str("instance"),
+                                    Value::str("init"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("accountId".to_string(), Value::str("account_id")),
+                                        ("iframeId".to_string(), Value::str("payment_iframe_id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::map_of([
+                                        ("amount".to_string(), Value::str("`reqdata.amount`")),
+                                        ("currency".to_string(), Value::str("`reqdata.currency`")),
+                                        ("customer".to_string(), Value::str("`reqdata.customer`")),
+                                        ("initializeTransaction".to_string(), Value::str("`reqdata.initialize_transaction`")),
+                                        ("label".to_string(), Value::str("`reqdata.label`")),
+                                        ("language".to_string(), Value::str("`reqdata.language`")),
+                                        ("reference".to_string(), Value::str("`reqdata.reference`")),
+                                        ("timeout".to_string(), Value::str("`reqdata.timeout`")),
+                                        ("tokens".to_string(), Value::str("`reqdata.token`")),
+                                    ])),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("payment_iframe_id")),
+                                            ("orig".to_string(), Value::str("iframeId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("payment_iframe_id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
+                    ("load".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("load")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("GET")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("payment-iframe")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("payment_iframe_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("instance")),
+                                    ]),
+                                    Value::map_of([
                                         ("var".to_string(), Value::str("id")),
                                     ]),
                                 ])),
@@ -3746,12 +3189,15 @@ pub fn make_config() -> Value {
                                     Value::str("accounts"),
                                     Value::str("{account_id}"),
                                     Value::str("payment-iframe"),
+                                    Value::str("{payment_iframe_id}"),
+                                    Value::str("instance"),
                                     Value::str("{id}"),
                                 ])),
                                 ("rename".to_string(), Value::map_of([
                                     ("param".to_string(), Value::map_of([
                                         ("accountId".to_string(), Value::str("account_id")),
-                                        ("iframeId".to_string(), Value::str("id")),
+                                        ("iframeId".to_string(), Value::str("payment_iframe_id")),
+                                        ("iframeInstanceId".to_string(), Value::str("id")),
                                     ])),
                                 ])),
                                 ("transform".to_string(), Value::map_of([
@@ -3770,11 +3216,478 @@ pub fn make_config() -> Value {
                                         ]),
                                         Value::map_of([
                                             ("name".to_string(), Value::str("id")),
+                                            ("orig".to_string(), Value::str("iframeInstanceId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9")),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("payment_iframe_id")),
                                             ("orig".to_string(), Value::str("iframeId")),
                                             ("type".to_string(), Value::str("`$STRING`")),
                                             ("kind".to_string(), Value::str("param")),
                                             ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("ifr_d193148ac2624de7b43a191682a8822f")),
+                                            ("example".to_string(), Value::str("ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("id"),
+                                        Value::str("payment_iframe_id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
+                ])),
+                ("relations".to_string(), Value::map_of([
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
+                ])),
+            ])),
+            ("n3_d".to_string(), Value::map_of([
+                ("fields".to_string(), Value::empty_list()),
+                ("name".to_string(), Value::str("n3_d")),
+                ("op".to_string(), Value::map_of([
+                    ("load".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("load")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("GET")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/3DS/{resourceId}/status")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("3DS")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("resource_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("status")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("3DS"),
+                                    Value::str("{resource_id}"),
+                                    Value::str("status"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("accountId".to_string(), Value::str("account_id")),
+                                        ("resourceId".to_string(), Value::str("resource_id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("120615523104")),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("resource_id")),
+                                            ("orig".to_string(), Value::str("resourceId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("tds_23d0e53de3c64e94887116da65abc8ce")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("$action".to_string(), Value::str("status")),
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("resource_id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
+                ])),
+                ("relations".to_string(), Value::map_of([
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
+                ])),
+            ])),
+            ("record".to_string(), Value::map_of([
+                ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("id")),
+                        ("title".to_string(), Value::str("Id")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                    ]),
+                ])),
+                ("id".to_string(), Value::map_of([
+                    ("field".to_string(), Value::str("id")),
+                    ("name".to_string(), Value::str("id")),
+                ])),
+                ("name".to_string(), Value::str("record")),
+                ("op".to_string(), Value::map_of([
+                    ("remove".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("remove")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("DELETE")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("account-updater")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("subscriptions")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("subscription_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("records")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("id")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("account-updater"),
+                                    Value::str("subscriptions"),
+                                    Value::str("{subscription_id}"),
+                                    Value::str("records"),
+                                    Value::str("{id}"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("account".to_string(), Value::str("account_id")),
+                                        ("recordId".to_string(), Value::str("id")),
+                                        ("subscriptionId".to_string(), Value::str("subscription_id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("account")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("id")),
+                                            ("orig".to_string(), Value::str("recordId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("subscription_id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("id"),
+                                        Value::str("subscription_id"),
+                                    ])),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
+                ])),
+                ("relations".to_string(), Value::map_of([
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                            Value::str("$.main.kit.entity.subscription"),
+                        ]),
+                    ])),
+                ])),
+            ])),
+            ("subscription".to_string(), Value::map_of([
+                ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("createdAt")),
+                        ("title".to_string(), Value::str("Created At")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("When this schedule was created")),
+                        ("format".to_string(), Value::str("date-time")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("enabled")),
+                        ("title".to_string(), Value::str("Enabled")),
+                        ("type".to_string(), Value::str("`$BOOLEAN`")),
+                        ("short".to_string(), Value::str("Whether this schedule is enabled or not")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("id")),
+                        ("title".to_string(), Value::str("Id")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("The ID of the schedule")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("periodDate")),
+                        ("title".to_string(), Value::str("Period Date")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("The date that should be used to calculate when a schedule should run")),
+                        ("format".to_string(), Value::str("date")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("periodId")),
+                        ("title".to_string(), Value::str("Period Id")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("How often a specified action should happen.")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("records")),
+                        ("title".to_string(), Value::str("Records")),
+                        ("type".to_string(), Value::str("`$ARRAY`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("responseFormat")),
+                        ("title".to_string(), Value::str("Response Format")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("The formats that an Account Updater schedule can be created with, and that the values can be returned in.")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("templateRef")),
+                        ("title".to_string(), Value::str("Template Ref")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("The ShieldConex template reference")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("updatedAt")),
+                        ("title".to_string(), Value::str("Updated At")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("short".to_string(), Value::str("When this record was last updated")),
+                        ("format".to_string(), Value::str("date-time")),
+                    ]),
+                ])),
+                ("id".to_string(), Value::map_of([
+                    ("field".to_string(), Value::str("id")),
+                    ("name".to_string(), Value::str("id")),
+                ])),
+                ("name".to_string(), Value::str("subscription")),
+                ("op".to_string(), Value::map_of([
+                    ("load".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("load")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("GET")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("account-updater")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("subscriptions")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("id")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("account-updater"),
+                                    Value::str("subscriptions"),
+                                    Value::str("{id}"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("account".to_string(), Value::str("account_id")),
+                                        ("subscriptionId".to_string(), Value::str("id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("account")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("css_42ffe2fd59e74d719970f1c966430323")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
+                    ("remove".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("remove")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("DELETE")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("account-updater")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("subscriptions")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("id")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("account-updater"),
+                                    Value::str("subscriptions"),
+                                    Value::str("{id}"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("account".to_string(), Value::str("account_id")),
+                                        ("subscriptionId".to_string(), Value::str("id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("account")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
                                         ]),
                                     ])),
                                 ])),
@@ -3787,24 +3700,114 @@ pub fn make_config() -> Value {
                             ]),
                         ])),
                     ])),
+                    ("update".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("update")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("PATCH")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("account-updater")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("subscriptions")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("id")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("account-updater"),
+                                    Value::str("subscriptions"),
+                                    Value::str("{id}"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("account".to_string(), Value::str("account_id")),
+                                        ("subscriptionId".to_string(), Value::str("id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::map_of([
+                                        ("enabled".to_string(), Value::str("`reqdata.enabled`")),
+                                        ("periodDate".to_string(), Value::str("`reqdata.period_date`")),
+                                        ("periodId".to_string(), Value::str("`reqdata.period_id`")),
+                                        ("responseFormat".to_string(), Value::str("`reqdata.response_format`")),
+                                    ])),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("account")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::Num(120615523104f64)),
+                                        ]),
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("id")),
+                                            ("orig".to_string(), Value::str("subscriptionId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("css_42ffe2fd59e74d719970f1c966430323")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                        Value::str("id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
-            ("three_d_secure_auth".to_string(), Value::map_of([
+            ("three_d_secure_browser_authenticate".to_string(), Value::map_of([
                 ("fields".to_string(), Value::list(vec![
                     Value::map_of([
                         ("name".to_string(), Value::str("browser")),
                         ("title".to_string(), Value::str("Browser")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("card")),
                         ("title".to_string(), Value::str("Card")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("challenge")),
@@ -3814,13 +3817,18 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("customer")),
                         ("title".to_string(), Value::str("Customer")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
+                        ("type".to_string(), Value::list(vec![
+                            Value::str("`$ONE`"),
+                            Value::list(vec![
+                                Value::str("`$OBJECT`"),
+                                Value::str("`$NULL`"),
+                            ]),
+                        ])),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("purchase")),
                         ("title".to_string(), Value::str("Purchase")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("serverTransactionID")),
@@ -3832,7 +3840,6 @@ pub fn make_config() -> Value {
                         ("name".to_string(), Value::str("shipping")),
                         ("title".to_string(), Value::str("Shipping")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("status")),
@@ -3857,7 +3864,7 @@ pub fn make_config() -> Value {
                         ("type".to_string(), Value::str("`$OBJECT`")),
                     ]),
                 ])),
-                ("name".to_string(), Value::str("three_d_secure_auth")),
+                ("name".to_string(), Value::str("three_d_secure_browser_authenticate")),
                 ("op".to_string(), Value::map_of([
                     ("create".to_string(), Value::map_of([
                         ("input".to_string(), Value::str("data")),
@@ -3952,7 +3959,11 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
             ("three_d_secure_browser_init".to_string(), Value::map_of([
@@ -3960,13 +3971,25 @@ pub fn make_config() -> Value {
                     Value::map_of([
                         ("name".to_string(), Value::str("acsResultUrl")),
                         ("title".to_string(), Value::str("Acs Result Url")),
-                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("type".to_string(), Value::list(vec![
+                            Value::str("`$ONE`"),
+                            Value::list(vec![
+                                Value::str("`$STRING`"),
+                                Value::str("`$NULL`"),
+                            ]),
+                        ])),
                         ("short".to_string(), Value::str("acs result checker url")),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("acsUrl")),
                         ("title".to_string(), Value::str("Acs Url")),
-                        ("type".to_string(), Value::str("`$STRING`")),
+                        ("type".to_string(), Value::list(vec![
+                            Value::str("`$ONE`"),
+                            Value::list(vec![
+                                Value::str("`$STRING`"),
+                                Value::str("`$NULL`"),
+                            ]),
+                        ])),
                         ("short".to_string(), Value::str("acs url")),
                     ]),
                     Value::map_of([
@@ -4097,133 +4120,11 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
-                ])),
-            ])),
-            ("three_d_secure_status".to_string(), Value::map_of([
-                ("fields".to_string(), Value::list(vec![
-                    Value::map_of([
-                        ("name".to_string(), Value::str("error")),
-                        ("title".to_string(), Value::str("Error")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("info")),
-                        ("title".to_string(), Value::str("Info")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("serverTransactionID")),
-                        ("title".to_string(), Value::str("Server Transaction Id")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("server transaction id")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("status")),
-                        ("title".to_string(), Value::str("Status")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("3DS Internal status")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("threeDSecure")),
-                        ("title".to_string(), Value::str("Three D Secure")),
-                        ("type".to_string(), Value::str("`$OBJECT`")),
-                    ]),
-                    Value::map_of([
-                        ("name".to_string(), Value::str("threeDSecureId")),
-                        ("title".to_string(), Value::str("Three D Secure Id")),
-                        ("type".to_string(), Value::str("`$STRING`")),
-                        ("short".to_string(), Value::str("3DSecure transaction id")),
-                    ]),
-                ])),
-                ("name".to_string(), Value::str("three_d_secure_status")),
-                ("op".to_string(), Value::map_of([
-                    ("load".to_string(), Value::map_of([
-                        ("input".to_string(), Value::str("data")),
-                        ("name".to_string(), Value::str("load")),
-                        ("points".to_string(), Value::list(vec![
-                            Value::map_of([
-                                ("kind".to_string(), Value::str("http")),
-                                ("method".to_string(), Value::str("GET")),
-                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/3DS/{resourceId}/status")),
-                                ("segments".to_string(), Value::list(vec![
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("api")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("v4")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("accounts")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("account_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("3DS")),
-                                    ]),
-                                    Value::map_of([
-                                        ("var".to_string(), Value::str("resource_id")),
-                                    ]),
-                                    Value::map_of([
-                                        ("lit".to_string(), Value::str("status")),
-                                    ]),
-                                ])),
-                                ("parts".to_string(), Value::list(vec![
-                                    Value::str("api"),
-                                    Value::str("v4"),
-                                    Value::str("accounts"),
-                                    Value::str("{account_id}"),
-                                    Value::str("3DS"),
-                                    Value::str("{resource_id}"),
-                                    Value::str("status"),
-                                ])),
-                                ("rename".to_string(), Value::map_of([
-                                    ("param".to_string(), Value::map_of([
-                                        ("accountId".to_string(), Value::str("account_id")),
-                                        ("resourceId".to_string(), Value::str("resource_id")),
-                                    ])),
-                                ])),
-                                ("transform".to_string(), Value::map_of([
-                                    ("req".to_string(), Value::str("`reqdata`")),
-                                    ("res".to_string(), Value::str("`body`")),
-                                ])),
-                                ("args".to_string(), Value::map_of([
-                                    ("params".to_string(), Value::list(vec![
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("account_id")),
-                                            ("orig".to_string(), Value::str("accountId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("120615523104")),
-                                        ]),
-                                        Value::map_of([
-                                            ("name".to_string(), Value::str("resource_id")),
-                                            ("orig".to_string(), Value::str("resourceId")),
-                                            ("type".to_string(), Value::str("`$STRING`")),
-                                            ("kind".to_string(), Value::str("param")),
-                                            ("reqd".to_string(), Value::Bool(true)),
-                                            ("example".to_string(), Value::str("tds_23d0e53de3c64e94887116da65abc8ce")),
-                                        ]),
-                                    ])),
-                                ])),
-                                ("select".to_string(), Value::map_of([
-                                    ("exist".to_string(), Value::list(vec![
-                                        Value::str("account_id"),
-                                        Value::str("resource_id"),
-                                    ])),
-                                ])),
-                                ("response".to_string(), Value::map_of([
-                                    ("kind".to_string(), Value::str("json")),
-                                    ("media".to_string(), Value::str("application/json")),
-                                ])),
-                            ]),
-                        ])),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
                     ])),
-                ])),
-                ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
                 ])),
             ])),
             ("transaction_detail".to_string(), Value::map_of([
@@ -4232,13 +4133,11 @@ pub fn make_config() -> Value {
                         ("name".to_string(), Value::str("amounts")),
                         ("title".to_string(), Value::str("Amounts")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("auth")),
                         ("title".to_string(), Value::str("Auth")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("card")),
@@ -4286,12 +4185,6 @@ pub fn make_config() -> Value {
                         ("name".to_string(), Value::str("shippingAddress")),
                         ("title".to_string(), Value::str("Shipping Address")),
                         ("type".to_string(), Value::str("`$OBJECT`")),
-                        ("req".to_string(), Value::Bool(true)),
-                        ("op".to_string(), Value::map_of([
-                            ("update".to_string(), Value::map_of([
-                                ("type".to_string(), Value::str("`$OBJECT`")),
-                            ])),
-                        ])),
                     ]),
                     Value::map_of([
                         ("name".to_string(), Value::str("status")),
@@ -4478,7 +4371,129 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
+                ])),
+            ])),
+            ("transaction_meta".to_string(), Value::map_of([
+                ("fields".to_string(), Value::list(vec![
+                    Value::map_of([
+                        ("name".to_string(), Value::str("customer")),
+                        ("title".to_string(), Value::str("Customer")),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("description")),
+                        ("title".to_string(), Value::str("Description")),
+                        ("type".to_string(), Value::str("`$STRING`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("items")),
+                        ("title".to_string(), Value::str("Items")),
+                        ("type".to_string(), Value::str("`$ARRAY`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("level2")),
+                        ("title".to_string(), Value::str("Level2")),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("level3")),
+                        ("title".to_string(), Value::str("Level3")),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("shippingAddress")),
+                        ("title".to_string(), Value::str("Shipping Address")),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
+                    ]),
+                    Value::map_of([
+                        ("name".to_string(), Value::str("trace")),
+                        ("title".to_string(), Value::str("Trace")),
+                        ("type".to_string(), Value::str("`$OBJECT`")),
+                    ]),
+                ])),
+                ("name".to_string(), Value::str("transaction_meta")),
+                ("op".to_string(), Value::map_of([
+                    ("create".to_string(), Value::map_of([
+                        ("input".to_string(), Value::str("data")),
+                        ("name".to_string(), Value::str("create")),
+                        ("points".to_string(), Value::list(vec![
+                            Value::map_of([
+                                ("kind".to_string(), Value::str("http")),
+                                ("method".to_string(), Value::str("POST")),
+                                ("orig".to_string(), Value::str("/api/v4/accounts/{accountId}/payments/init")),
+                                ("segments".to_string(), Value::list(vec![
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("api")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("v4")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("accounts")),
+                                    ]),
+                                    Value::map_of([
+                                        ("var".to_string(), Value::str("account_id")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("payments")),
+                                    ]),
+                                    Value::map_of([
+                                        ("lit".to_string(), Value::str("init")),
+                                    ]),
+                                ])),
+                                ("parts".to_string(), Value::list(vec![
+                                    Value::str("api"),
+                                    Value::str("v4"),
+                                    Value::str("accounts"),
+                                    Value::str("{account_id}"),
+                                    Value::str("payments"),
+                                    Value::str("init"),
+                                ])),
+                                ("rename".to_string(), Value::map_of([
+                                    ("param".to_string(), Value::map_of([
+                                        ("accountId".to_string(), Value::str("account_id")),
+                                    ])),
+                                ])),
+                                ("transform".to_string(), Value::map_of([
+                                    ("req".to_string(), Value::str("`reqdata`")),
+                                    ("res".to_string(), Value::str("`body`")),
+                                ])),
+                                ("args".to_string(), Value::map_of([
+                                    ("params".to_string(), Value::list(vec![
+                                        Value::map_of([
+                                            ("name".to_string(), Value::str("account_id")),
+                                            ("orig".to_string(), Value::str("accountId")),
+                                            ("type".to_string(), Value::str("`$STRING`")),
+                                            ("kind".to_string(), Value::str("param")),
+                                            ("reqd".to_string(), Value::Bool(true)),
+                                            ("example".to_string(), Value::str("120615523104")),
+                                        ]),
+                                    ])),
+                                ])),
+                                ("select".to_string(), Value::map_of([
+                                    ("exist".to_string(), Value::list(vec![
+                                        Value::str("account_id"),
+                                    ])),
+                                ])),
+                                ("response".to_string(), Value::map_of([
+                                    ("kind".to_string(), Value::str("json")),
+                                    ("media".to_string(), Value::str("application/json")),
+                                ])),
+                            ]),
+                        ])),
+                    ])),
+                ])),
+                ("relations".to_string(), Value::map_of([
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
             ("webhook".to_string(), Value::map_of([
@@ -4875,9 +4890,41 @@ pub fn make_config() -> Value {
                     ])),
                 ])),
                 ("relations".to_string(), Value::map_of([
-                    ("ancestors".to_string(), Value::empty_list()),
+                    ("ancestors".to_string(), Value::list(vec![
+                        Value::list(vec![
+                            Value::str("$.main.kit.entity.account"),
+                        ]),
+                    ])),
                 ])),
             ])),
+        ])),
+        ("servers".to_string(), Value::list(vec![
+            Value::map_of([
+                ("name".to_string(), Value::str("prod")),
+                ("url".to_string(), Value::str("https://api.payconex.net/")),
+            ]),
+            Value::map_of([
+                ("name".to_string(), Value::str("cert")),
+                ("url".to_string(), Value::str("https://api-cert.payconex.net")),
+            ]),
+        ])),
+        ("credential".to_string(), Value::list(vec![
+            Value::str("apikey"),
+            Value::str("secret"),
+        ])),
+        ("schemes".to_string(), Value::list(vec![
+            Value::map_of([
+                ("name".to_string(), Value::str("basicAuth")),
+                ("kind".to_string(), Value::str("basic")),
+                ("credential".to_string(), Value::list(vec![
+                    Value::str("apikey"),
+                    Value::str("secret"),
+                ])),
+                ("auth".to_string(), Value::map_of([
+                    ("prefix".to_string(), Value::str("Basic")),
+                    ("basic".to_string(), Value::Bool(true)),
+                ])),
+            ]),
         ])),
     ])
 }

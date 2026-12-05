@@ -4,7 +4,7 @@
 
 The Scala SDK for the BluefinPayconex API — an entity-oriented client following idiomatic Scala conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `client.accountUpdater(null)` — each
+The SDK exposes the API as semantic **Entities** — for example `client.account(null)` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -25,10 +25,31 @@ cd scala && scala-cli compile .
 ```
 
 
+### On Windows
+
+The Makefile's `clean` recipe runs Unix shell commands: on Windows, run
+it from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Scala to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `BluefinPayconexSDK.testSDK(null, null)`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -38,58 +59,53 @@ import voxgig.bluefinpayconexsdk.core.SdkEntity
 
 val options = new java.util.LinkedHashMap[String, Object]()
 options.put("apikey", System.getenv("BLUEFIN_PAYCONEX_APIKEY"))
+options.put("secret", System.getenv("BLUEFIN_PAYCONEX_SECRET"))
 val client = new BluefinPayconexSDK(options)
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load()` returns the ENTITY — call data() for the record — and raises on error.
 
 ```scala
 try {
-    val iFrameInstance = client.iFrameInstance(null).load(java.util.Map.of("account_id", "example_account_id", "payment_iframe_id", "example_payment_iframe_id", "id", "example_id"), null).asInstanceOf[SdkEntity]
-    println(iFrameInstance.data())
+    val apiKey = client.apiKey(null).load(java.util.Map.of("account_id", "example_account_id", "id", "example_id"), null).asInstanceOf[SdkEntity]
+    println(apiKey.data())
 }
 catch {
     case err: RuntimeException => println("load failed: " + err.getMessage)
 }
 ```
 
-### 4. Create, update, and remove
-
-```scala
-// Remove
-client.accountUpdater(null).remove(java.util.Map.of("account_id", "example_account_id", "subscription_id", "example_subscription_id"), null)
-```
-
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations throw a `RuntimeException` on failure, so wrap them in
+`try` / `catch`:
 
-```ts
+```scala
 try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
+    val iframeInstance = client.iframeInstance(null).load(java.util.Map.of("account_id", "example", "id", "example_id", "payment_iframe_id", "example"), null).asInstanceOf[SdkEntity]
+    println(iframeInstance.data())
+}
+catch {
+    case err: RuntimeException => println("load failed: " + err.getMessage)
 }
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`direct()` does **not** throw — it
+returns the result map. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
+```scala
+val result = client.direct(java.util.Map.of(
+    "path", "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+    "method", "POST",
+    "params", java.util.Map.of("accountId", "example_id")))
 
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
+if (java.lang.Boolean.TRUE != result.get("ok")) {
+    println("request failed: " + result.get("status") + " " + result.get("err"))
 }
 ```
 
@@ -102,9 +118,9 @@ For endpoints not covered by entity methods:
 
 ```scala
 val result = client.direct(java.util.Map.of(
-    "path", "/api/resource/{id}",
-    "method", "GET",
-    "params", java.util.Map.of("id", "example")))
+    "path", "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+    "method", "POST",
+    "params", java.util.Map.of("accountId", "example")))
 
 if (java.lang.Boolean.TRUE == result.get("ok")) {
     println(result.get("status"))  // 200
@@ -123,9 +139,9 @@ else {
 ```scala
 // prepare() returns the fetch definition and raises on error.
 val fetchdef = client.prepare(java.util.Map.of(
-    "path", "/api/resource/{id}",
-    "method", "DELETE",
-    "params", java.util.Map.of("id", "example")))
+    "path", "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+    "method", "POST",
+    "params", java.util.Map.of("accountId", "example")))
 
 println(fetchdef.get("url"))
 println(fetchdef.get("method"))
@@ -140,9 +156,9 @@ Create a mock client for unit testing — no server required:
 val client = BluefinPayconexSDK.testSDK(null, null)
 
 // Entity ops return the entity; they raise on error.
-val threeDSecureStatus = client.threeDSecureStatus(null).load(null, null).asInstanceOf[SdkEntity]
+val iframeInstance = client.iframeInstance(null).load(java.util.Map.of("id", "test01", "account_id", "example", "payment_iframe_id", "example"), null).asInstanceOf[SdkEntity]
 // data() reads the entity's mock record
-println(threeDSecureStatus.data())
+println(iframeInstance.data())
 ```
 
 ### Use a custom fetch function
@@ -166,16 +182,10 @@ options.put("system", java.util.Map.of("fetch", mockFetch))
 val client = new BluefinPayconexSDK(options)
 ```
 
-### Run live tests
+### Run the test suite
 
-Create a `.env.local` file at the project root:
-
-```
-BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
-BLUEFIN_PAYCONEX_APIKEY=<your-key>
-```
-
-Then run:
+The generated suite runs offline, against the mock transport. This SDK
+has no live tests.
 
 ```bash
 cd scala && make test
@@ -195,12 +205,16 @@ Creates a new SDK client. `options` is a `java.util.Map[String, Object]`.
 | Option | Type | Description |
 | --- | --- | --- |
 | `apikey` | `String` | API key for authentication. |
+| `secret` | `String` | API secret for authentication. |
 | `base` | `String` | Base URL of the API server. |
 | `prefix` | `String` | URL path prefix prepended to all requests. |
 | `suffix` | `String` | URL path suffix appended to all requests. |
+| `headers` | `Map` | Headers sent with every request. |
+| `params` | `Map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `Map` | Feature activation flags. |
-| `extend` | `List` | Additional Feature instances to load. |
-| `system` | `Map` | System overrides (e.g. custom `fetch` function). |
+| `extend` | `List` | Additional feature instances to load. |
+| `system` | `Map` | System overrides, such as a custom fetch function. |
+| `tls` | `Map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### testSDK
 
@@ -218,30 +232,29 @@ Creates a test-mode client with mock transport. Both arguments may be `null`.
 | `getUtility` | `() -> Utility` | Copy of the SDK utility object. |
 | `prepare` | `(fetchargs) -> Map` | Build an HTTP request definition without sending. Raises on error. |
 | `direct` | `(fetchargs) -> Map` | Build and send an HTTP request. Returns a result map (branch on `ok`). |
-| `accountUpdater` | `(entopts) -> SdkEntity` | Create an AccountUpdater entity instance. |
-| `accountUpdaterSchedule` | `(entopts) -> SdkEntity` | Create an AccountUpdaterSchedule entity instance. |
+| `account` | `(entopts) -> SdkEntity` | Create an Account entity instance. |
 | `accountUpdaterScheduleWithResult` | `(entopts) -> SdkEntity` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `accountUpdaterSubscriptionWithResult` | `(entopts) -> SdkEntity` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `accountUpdaterUpdate` | `(entopts) -> SdkEntity` | Create an AccountUpdaterUpdate entity instance. |
 | `apiKey` | `(entopts) -> SdkEntity` | Create an ApiKey entity instance. |
+| `apiKeyScope` | `(entopts) -> SdkEntity` | Create an ApiKeyScope entity instance. |
 | `applePayMerchantDetail` | `(entopts) -> SdkEntity` | Create an ApplePayMerchantDetail entity instance. |
 | `applePaySession` | `(entopts) -> SdkEntity` | Create an ApplePaySession entity instance. |
 | `dynamicDescriptor` | `(entopts) -> SdkEntity` | Create a DynamicDescriptor entity instance. |
-| `iFrameCreateInstance` | `(entopts) -> SdkEntity` | Create an IFrameCreateInstance entity instance. |
-| `iFrameInstance` | `(entopts) -> SdkEntity` | Create an IFrameInstance entity instance. |
 | `iframe` | `(entopts) -> SdkEntity` | Create an Iframe entity instance. |
-| `init` | `(entopts) -> SdkEntity` | Create an Init entity instance. |
-| `listApiKeyScopesEntry` | `(entopts) -> SdkEntity` | Create a ListApiKeyScopesEntry entity instance. |
-| `paymentIframe` | `(entopts) -> SdkEntity` | Create a PaymentIframe entity instance. |
-| `threeDSecureAuth` | `(entopts) -> SdkEntity` | Create a ThreeDSecureAuth entity instance. |
+| `iframeInstance` | `(entopts) -> SdkEntity` | Create an IframeInstance entity instance. |
+| `n3D` | `(entopts) -> SdkEntity` | Create a N3D entity instance. |
+| `record` | `(entopts) -> SdkEntity` | Create a Record entity instance. |
+| `subscription` | `(entopts) -> SdkEntity` | Create a Subscription entity instance. |
+| `threeDSecureBrowserAuthenticate` | `(entopts) -> SdkEntity` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `threeDSecureBrowserInit` | `(entopts) -> SdkEntity` | Create a ThreeDSecureBrowserInit entity instance. |
-| `threeDSecureStatus` | `(entopts) -> SdkEntity` | Create a ThreeDSecureStatus entity instance. |
 | `transactionDetail` | `(entopts) -> SdkEntity` | Create a TransactionDetail entity instance. |
+| `transactionMeta` | `(entopts) -> SdkEntity` | Create a TransactionMeta entity instance. |
 | `webhook` | `(entopts) -> SdkEntity` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Method | Signature | Description |
 | --- | --- | --- |
@@ -271,63 +284,44 @@ The `direct()` escape hatch never raises — it returns a result
 | `status` | `Int` | HTTP status code. |
 | `headers` | `Map` | Response headers. |
 | `data` | `Object` | Parsed JSON response body. |
+| `text` | `String` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is `false` and `err` contains the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: create, list.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -338,7 +332,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: create, load, update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -358,7 +352,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -376,9 +370,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: create, list, load, remove, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -389,7 +397,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: create, list.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -424,37 +432,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: create, list, load, remove, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -471,41 +451,35 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: create, list, load, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: list.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
@@ -513,9 +487,27 @@ API path: `/api/v4/api-key-scopes`
 
 Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -554,21 +546,6 @@ Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
-
 #### TransactionDetail
 
 | Field | Description |
@@ -584,13 +561,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
 Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -600,7 +593,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: create, list, load, remove, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -609,46 +602,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `val accountUpdater = client.accountUpdater(null)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove(match, null)` | Remove the matching entity. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `val accountUpdaterSchedule = client.accountUpdaterSchedule(null)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data, null)` | Create a new entity with the given data. |
+Create an instance: `val account = client.account(null)`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `java.lang.Boolean` | Whether the schedule is enabled or disabled |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `java.util.List[Object]` |  |
-
-#### Example: Create
-
-```scala
-val accountUpdaterSchedule = client.accountUpdaterSchedule(null).create(java.util.Map.of(
-    "account_id", "example_account_id",  // String
-    "periodId", "example_periodId",  // String
-    "tokens", java.util.List.of()  // java.util.List[Object]
-), null)
-```
+| `id` | `String` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -659,24 +621,18 @@ Create an instance: `val accountUpdaterScheduleWithResult = client.accountUpdate
 
 | Method | Description |
 | --- | --- |
-| `create(data, null)` | Create a new entity with the given data. |
 | `list(null, null)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `java.util.List[Object]` |  |
 | `createdAt` | `String` | When this record was created |
-| `enabled` | `java.lang.Boolean` | Whether the schedule is enabled or disabled |
+| `enabled` | `java.lang.Boolean` | Whether this record is enabled or not |
 | `expiry` | `String` | The card expiration of the record |
 | `id` | `String` | The ID of this record |
 | `mostRecentUpdate` | `java.util.Map[String, Object]` |  |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `java.util.List[Object]` |  |
 | `type` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String` | When this record was updated |
 
@@ -684,22 +640,6 @@ Create an instance: `val accountUpdaterScheduleWithResult = client.accountUpdate
 
 ```scala
 val accountUpdaterScheduleWithResultList = client.accountUpdaterScheduleWithResult(null).list(java.util.Map.of("account_id", "example", "schedule_id", "example"), null)
-```
-
-#### Example: Create
-
-```scala
-val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(null).create(java.util.Map.of(
-    "account_id", "example_account_id",  // String
-    "cards", java.util.List.of(),  // java.util.List[Object]
-    "createdAt", "example_createdAt",  // String
-    "id", "example_id",  // String
-    "periodId", "example_periodId",  // String
-    "token", "example_token",  // String
-    "tokens", java.util.List.of(),  // java.util.List[Object]
-    "type", "example_type",  // String
-    "updatedAt", "example_updatedAt"  // String
-), null)
 ```
 
 
@@ -712,16 +652,12 @@ Create an instance: `val accountUpdaterSubscriptionWithResult = client.accountUp
 | Method | Description |
 | --- | --- |
 | `create(data, null)` | Create a new entity with the given data. |
-| `load(match, null)` | Load a single entity by match criteria. |
-| `update(data, null)` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `java.util.List[Object]` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `java.util.List[Object]` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `java.util.List[Object]` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `java.lang.Boolean` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -731,12 +667,6 @@ Create an instance: `val accountUpdaterSubscriptionWithResult = client.accountUp
 | `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `String` | The ShieldConex template reference |
 | `updatedAt` | `String` | When this record was last updated |
-
-#### Example: Load
-
-```scala
-val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWithResult(null).load(java.util.Map.of("account_id", "account_id", "subscription_id", "subscription_id"), null)
-```
 
 #### Example: Create
 
@@ -756,7 +686,7 @@ Create an instance: `val accountUpdaterUpdate = client.accountUpdaterUpdate(null
 
 | Method | Description |
 | --- | --- |
-| `load(match, null)` | Load a single entity by match criteria. |
+| `list(null, null)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -774,10 +704,10 @@ Create an instance: `val accountUpdaterUpdate = client.accountUpdaterUpdate(null
 | `updateId` | `String` | The ID linking updates together |
 | `updatedAt` | `String` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```scala
-val accountUpdaterUpdate = client.accountUpdaterUpdate(null).load(java.util.Map.of("id", "account_updater_update_id", "account_id", "account_id"), null)
+val accountUpdaterUpdateList = client.accountUpdaterUpdate(null).list(java.util.Map.of("account_id", "example", "update_id", "example"), null)
 ```
 
 
@@ -789,11 +719,11 @@ Create an instance: `val apiKey = client.apiKey(null)`
 
 | Method | Description |
 | --- | --- |
-| `create(data, null)` | Create a new entity with the given data. |
 | `list(null, null)` | List entities, optionally matching the given criteria. |
 | `load(match, null)` | Load a single entity by match criteria. |
-| `remove(match, null)` | Remove the matching entity. |
+| `create(data, null)` | Create a new entity with the given data. |
 | `update(data, null)` | Update an existing entity. |
+| `remove(match, null)` | Remove the matching entity. |
 
 #### Fields
 
@@ -825,8 +755,37 @@ val apiKeyList = client.apiKey(null).list(java.util.Map.of("account_id", "exampl
 
 ```scala
 val apiKey = client.apiKey(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
+    "account_id", "example_account_id",  // String
+    "label", "example_label",  // String
+    "scopes", java.util.List.of()  // java.util.List[Object]
 ), null)
+```
+
+
+### ApiKeyScope
+
+Create an instance: `val apiKeyScope = client.apiKeyScope(null)`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list(null, null)` | List entities, optionally matching the given criteria. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `String` | Scoped category |
+| `description` | `String` | A short description for the scope |
+| `enabled` | `java.lang.Boolean` | Indicates if the scope is enabled. |
+| `level` | `java.lang.Long` | The scopes level. |
+| `scope` | `String` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```scala
+val apiKeyScopeList = client.apiKeyScope(null).list(null, null)
 ```
 
 
@@ -838,8 +797,8 @@ Create an instance: `val applePayMerchantDetail = client.applePayMerchantDetail(
 
 | Method | Description |
 | --- | --- |
+| `load(match, null)` | Load a single entity by match criteria. |
 | `create(data, null)` | Create a new entity with the given data. |
-| `list(null, null)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -850,10 +809,10 @@ Create an instance: `val applePayMerchantDetail = client.applePayMerchantDetail(
 | `partnerMerchantName` | `String` | The display name of the merchant |
 | `payconexAccountId` | `String` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```scala
-val applePayMerchantDetailList = client.applePayMerchantDetail(null).list(java.util.Map.of("account_id", 1L), null)
+val applePayMerchantDetail = client.applePayMerchantDetail(null).load(java.util.Map.of("account_id", 1L), null)
 ```
 
 #### Example: Create
@@ -861,9 +820,7 @@ val applePayMerchantDetailList = client.applePayMerchantDetail(null).list(java.u
 ```scala
 val applePayMerchantDetail = client.applePayMerchantDetail(null).create(java.util.Map.of(
     "account_id", 1L,  // java.lang.Long
-    "domains", java.util.List.of(),  // java.util.List[Object]
-    "merchantUrl", "example_merchantUrl",  // String
-    "payconexAccountId", "example_payconexAccountId"  // String
+    "domains", java.util.List.of()  // java.util.List[Object]
 ), null)
 ```
 
@@ -913,11 +870,11 @@ Create an instance: `val dynamicDescriptor = client.dynamicDescriptor(null)`
 
 | Method | Description |
 | --- | --- |
-| `create(data, null)` | Create a new entity with the given data. |
 | `list(null, null)` | List entities, optionally matching the given criteria. |
 | `load(match, null)` | Load a single entity by match criteria. |
-| `remove(match, null)` | Remove the matching entity. |
+| `create(data, null)` | Create a new entity with the given data. |
 | `update(data, null)` | Update an existing entity. |
+| `remove(match, null)` | Remove the matching entity. |
 
 #### Fields
 
@@ -945,66 +902,12 @@ val dynamicDescriptorList = client.dynamicDescriptor(null).list(java.util.Map.of
 
 ```scala
 val dynamicDescriptor = client.dynamicDescriptor(null).create(java.util.Map.of(
-    "account_id", "example_account_id"  // String
-), null)
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `val iFrameCreateInstance = client.iFrameCreateInstance(null)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data, null)` | Create a new entity with the given data. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `String` | The amount that the payment iFrame is for |
-| `currency` | `String` |  |
-| `customer` | `java.util.Map[String, Object]` |  |
-| `initializeTransaction` | `java.lang.Boolean` | Make a tranaction init in the background |
-| `label` | `String` | A word or short phrase that describes the iframe instance. |
-| `language` | `String` |  |
-| `reference` | `String` | Merchant reference. |
-| `timeout` | `java.lang.Double` | timeout in seconds |
-| `tokens` | `java.util.List[Object]` |  |
-
-#### Example: Create
-
-```scala
-val iFrameCreateInstance = client.iFrameCreateInstance(null).create(java.util.Map.of(
     "account_id", "example_account_id",  // String
-    "payment_iframe_id", "example_payment_iframe_id",  // String
-    "label", "example_label"  // String
+    "city", "example_city",  // String
+    "descriptor", "example_descriptor",  // String
+    "name", "example_name",  // String
+    "state", "example_state"  // String
 ), null)
-```
-
-
-### IFrameInstance
-
-Create an instance: `val iFrameInstance = client.iFrameInstance(null)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match, null)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `String` |  |
-
-#### Example: Load
-
-```scala
-val iFrameInstance = client.iFrameInstance(null).load(java.util.Map.of("id", "i_frame_instance_id", "account_id", "account_id", "payment_iframe_id", "payment_iframe_id"), null)
 ```
 
 
@@ -1016,10 +919,11 @@ Create an instance: `val iframe = client.iframe(null)`
 
 | Method | Description |
 | --- | --- |
-| `create(data, null)` | Create a new entity with the given data. |
 | `list(null, null)` | List entities, optionally matching the given criteria. |
 | `load(match, null)` | Load a single entity by match criteria. |
+| `create(data, null)` | Create a new entity with the given data. |
 | `update(data, null)` | Update an existing entity. |
+| `remove(match, null)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1060,68 +964,57 @@ val iframe = client.iframe(null).create(java.util.Map.of(
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `val init = client.init(null)`
+Create an instance: `val iframeInstance = client.iframeInstance(null)`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load(match, null)` | Load a single entity by match criteria. |
 | `create(data, null)` | Create a new entity with the given data. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `String` | The amount that the payment iFrame is for |
+| `currency` | `String` |  |
 | `customer` | `java.util.Map[String, Object]` |  |
-| `description` | `String` |  |
-| `items` | `java.util.List[Object]` |  |
-| `level2` | `java.util.Map[String, Object]` |  |
-| `level3` | `java.util.Map[String, Object]` |  |
-| `shippingAddress` | `java.util.Map[String, Object]` |  |
-| `trace` | `java.util.Map[String, Object]` |  |
+| `id` | `String` |  |
+| `initializeTransaction` | `java.lang.Boolean` | Make a tranaction init in the background |
+| `label` | `String` | A word or short phrase that describes the iframe instance. |
+| `language` | `String` |  |
+| `reference` | `String` | Merchant reference. |
+| `timeout` | `java.lang.Double` | timeout in seconds |
+| `tokens` | `java.util.List[Object]` |  |
+
+#### Example: Load
+
+```scala
+val iframeInstance = client.iframeInstance(null).load(java.util.Map.of("id", "iframe_instance_id", "account_id", "account_id", "payment_iframe_id", "payment_iframe_id"), null)
+```
 
 #### Example: Create
 
 ```scala
-val init = client.init(null).create(java.util.Map.of(
+val iframeInstance = client.iframeInstance(null).create(java.util.Map.of(
     "account_id", "example_account_id",  // String
-    "shippingAddress", java.util.Map.of()  // java.util.Map[String, Object]
+    "payment_iframe_id", "example_payment_iframe_id",  // String
+    "label", "example_label"  // String
 ), null)
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `val listApiKeyScopesEntry = client.listApiKeyScopesEntry(null)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list(null, null)` | List entities, optionally matching the given criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `String` | Scoped category |
-| `description` | `String` | A short description for the scope |
-| `enabled` | `java.lang.Boolean` | Indicates if the scope is enabled. |
-| `level` | `java.lang.Long` | The scopes level. |
-| `scope` | `String` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```scala
-val listApiKeyScopesEntryList = client.listApiKeyScopesEntry(null).list(null, null)
-```
+Create an instance: `val n3D = client.n3D(null)`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `val paymentIframe = client.paymentIframe(null)`
+Create an instance: `val record = client.record(null)`
 
 #### Operations
 
@@ -1136,9 +1029,42 @@ Create an instance: `val paymentIframe = client.paymentIframe(null)`
 | `id` | `String` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `val threeDSecureAuth = client.threeDSecureAuth(null)`
+Create an instance: `val subscription = client.subscription(null)`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load(match, null)` | Load a single entity by match criteria. |
+| `update(data, null)` | Update an existing entity. |
+| `remove(match, null)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `String` | When this schedule was created |
+| `enabled` | `java.lang.Boolean` | Whether this schedule is enabled or not |
+| `id` | `String` | The ID of the schedule |
+| `periodDate` | `String` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | How often a specified action should happen. |
+| `records` | `java.util.List[Object]` |  |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | The ShieldConex template reference |
+| `updatedAt` | `String` | When this record was last updated |
+
+#### Example: Load
+
+```scala
+val subscription = client.subscription(null).load(java.util.Map.of("id", "subscription_id", "account_id", "account_id"), null)
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `val threeDSecureBrowserAuthenticate = client.threeDSecureBrowserAuthenticate(null)`
 
 #### Operations
 
@@ -1153,7 +1079,7 @@ Create an instance: `val threeDSecureAuth = client.threeDSecureAuth(null)`
 | `browser` | `java.util.Map[String, Object]` |  |
 | `card` | `java.util.Map[String, Object]` |  |
 | `challenge` | `java.util.Map[String, Object]` |  |
-| `customer` | `java.util.Map[String, Object]` |  |
+| `customer` | `Object` |  |
 | `purchase` | `java.util.Map[String, Object]` |  |
 | `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `java.util.Map[String, Object]` |  |
@@ -1165,13 +1091,9 @@ Create an instance: `val threeDSecureAuth = client.threeDSecureAuth(null)`
 #### Example: Create
 
 ```scala
-val threeDSecureAuth = client.threeDSecureAuth(null).create(java.util.Map.of(
+val threeDSecureBrowserAuthenticate = client.threeDSecureBrowserAuthenticate(null).create(java.util.Map.of(
     "account_id", "example_account_id",  // String
-    "resource_id", "example_resource_id",  // String
-    "browser", java.util.Map.of(),  // java.util.Map[String, Object]
-    "card", java.util.Map.of(),  // java.util.Map[String, Object]
-    "purchase", java.util.Map.of(),  // java.util.Map[String, Object]
-    "shipping", java.util.Map.of()  // java.util.Map[String, Object]
+    "resource_id", "example_resource_id"  // String
 ), null)
 ```
 
@@ -1190,8 +1112,8 @@ Create an instance: `val threeDSecureBrowserInit = client.threeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String` | acs result checker url |
-| `acsUrl` | `String` | acs url |
+| `acsResultUrl` | `Object` | acs result checker url |
+| `acsUrl` | `Object` | acs url |
 | `cvv` | `String` |  |
 | `expiry` | `String` | The expiration date of the card |
 | `pan` | `String` |  |
@@ -1209,34 +1131,6 @@ val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null).create(java.u
     "expiry", "example_expiry",  // String
     "pan", "example_pan"  // String
 ), null)
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `val threeDSecureStatus = client.threeDSecureStatus(null)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match, null)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `java.util.Map[String, Object]` |  |
-| `info` | `java.util.Map[String, Object]` |  |
-| `serverTransactionID` | `String` | server transaction id |
-| `status` | `String` | 3DS Internal status |
-| `threeDSecure` | `java.util.Map[String, Object]` |  |
-| `threeDSecureId` | `String` | 3DSecure transaction id |
-
-#### Example: Load
-
-```scala
-val threeDSecureStatus = client.threeDSecureStatus(null).load(java.util.Map.of("account_id", "account_id", "resource_id", "resource_id"), null)
 ```
 
 
@@ -1266,7 +1160,7 @@ Create an instance: `val transactionDetail = client.transactionDetail(null)`
 | `level3` | `java.util.Map[String, Object]` |  |
 | `overrides` | `java.util.Map[String, Object]` |  |
 | `shippingAddress` | `java.util.Map[String, Object]` |  |
-| `status` | `String` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `String` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String` |  |
 | `trace` | `java.util.Map[String, Object]` |  |
 
@@ -1274,6 +1168,37 @@ Create an instance: `val transactionDetail = client.transactionDetail(null)`
 
 ```scala
 val transactionDetail = client.transactionDetail(null).load(java.util.Map.of("account_id", "account_id", "transaction_id", "transaction_id"), null)
+```
+
+
+### TransactionMeta
+
+Create an instance: `val transactionMeta = client.transactionMeta(null)`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create(data, null)` | Create a new entity with the given data. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `java.util.Map[String, Object]` |  |
+| `description` | `String` |  |
+| `items` | `java.util.List[Object]` |  |
+| `level2` | `java.util.Map[String, Object]` |  |
+| `level3` | `java.util.Map[String, Object]` |  |
+| `shippingAddress` | `java.util.Map[String, Object]` |  |
+| `trace` | `java.util.Map[String, Object]` |  |
+
+#### Example: Create
+
+```scala
+val transactionMeta = client.transactionMeta(null).create(java.util.Map.of(
+    "account_id", "example_account_id"  // String
+), null)
 ```
 
 
@@ -1285,11 +1210,11 @@ Create an instance: `val webhook = client.webhook(null)`
 
 | Method | Description |
 | --- | --- |
-| `create(data, null)` | Create a new entity with the given data. |
 | `list(null, null)` | List entities, optionally matching the given criteria. |
 | `load(match, null)` | Load a single entity by match criteria. |
-| `remove(match, null)` | Remove the matching entity. |
+| `create(data, null)` | Create a new entity with the given data. |
 | `update(data, null)` | Update an existing entity. |
+| `remove(match, null)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1323,12 +1248,11 @@ val webhook = client.webhook(null).create(java.util.Map.of(
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1360,6 +1284,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1370,6 +1299,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1382,6 +1318,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1396,6 +1338,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1404,7 +1350,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1415,6 +1366,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1429,8 +1385,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1441,8 +1403,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1463,6 +1430,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1477,6 +1449,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1486,6 +1465,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1497,6 +1481,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1520,16 +1510,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1537,9 +1523,9 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature is a Scala class extending `BaseFeature`
+with hook methods named after pipeline stages (e.g. `prePoint`,
+`preSpec`). Each method receives the context.
 
 The SDK ships with built-in features:
 
@@ -1577,7 +1563,7 @@ scala/
 ├── project.scala               -- scala-cli project config (Scala 3, no deps)
 ├── core/                        -- Main SDK client, config, entity base, error type
 ├── entity/                      -- Entity implementations
-├── feature/                     -- Built-in features (Base, Test, Log, ...)
+├── feature/                     -- Feature implementations
 ├── utility/                     -- Utility functions and the vendored struct library
 └── sdktest/                     -- Generated per-entity tests (scala-cli mains)
 ```
@@ -1592,15 +1578,14 @@ the vendored `utility/Json.java`, HTTP transport is the JDK
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```scala
+val iframeInstance = client.iframeInstance(null)
+iframeInstance.load(java.util.Map.of("account_id", "example", "id", "example_id", "payment_iframe_id", "example"), null)
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+// iframeInstance.data() now returns the iframeInstance data from the last load
+// iframeInstance.matchArgs() returns the last match criteria
 ```
 
 Call `make()` to create a fresh instance with the same configuration
@@ -1609,12 +1594,13 @@ but no stored state.
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`direct()` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `prepare()` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

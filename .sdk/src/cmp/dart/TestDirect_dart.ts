@@ -1,5 +1,6 @@
 
 import {
+  KIT,
   Model,
   ModelEntity,
   ModelPoint,
@@ -17,6 +18,7 @@ import {
   cmp,
   snakify,
   isAuthActive, envName, envToken,
+  fact,
   serverVarEnv,
   serverVariables,
   pointParts,
@@ -41,12 +43,14 @@ const TestDirect = cmp(function TestDirect(props: any) {
   const entidEnvVar = `${PROJECTNAME}_TEST_${envToken(entity.name)}_ENTID`
 
   const authActive = isAuthActive(model)
+  const secret = fact(model.main[KIT], 'auth').secret
   const apikeyEnvEntry = authActive
-    ? `\n    '${PROJECTNAME}_APIKEY': '',`
+    ? `\n    '${PROJECTNAME}_APIKEY': '',${secret ? `\n    '${PROJECTNAME}_SECRET': '',` : ''}`
     : ''
   const apikeyLiveField = authActive
     ? `
-      'apikey': env['${PROJECTNAME}_APIKEY'],`
+      'apikey': env['${PROJECTNAME}_APIKEY'],${secret ? `
+      'secret': env['${PROJECTNAME}_SECRET'],` : ''}`
     : ''
 
   // A templated server URL (OpenAPI server variables) makes a LIVE client
@@ -113,13 +117,17 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     return {'client': client, 'calls': calls, 'live': live, 'idmap': idmap};
   }
 
+  final sent = mockres ?? {'id': 'direct01'};
+  final body = jsonEncode(sent);
+
   mockFetch(dynamic url, dynamic init) async {
     calls.add({'url': url, 'init': init});
     return {
       'status': 200,
       'statusText': 'OK',
       'headers': <String, dynamic>{},
-      'json': () => mockres ?? {'id': 'direct01'},
+      'json': () => sent,
+      'body': body,
     };
   }
 
@@ -133,6 +141,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     'calls': calls,
     'live': live,
     'idmap': <String, dynamic>{},
+    'body': body,
   };
 }
 
@@ -358,6 +367,7 @@ ${liveParamsBlock}
         ok(200 == result['status']);
         ok(null != result['data']);
         ok('direct01' == result['data']['id']);
+        ok(setup['body'] == result['text']);
         ok(1 == calls.length);
         ok('GET' == calls[0]['init']['method']);
 ${paramAsserts}      }
@@ -465,6 +475,7 @@ ${paramsBlock}
         final listArr = unwrapListData(result['data']);
         ok(listArr is List);
         ok(2 == listArr.length);
+        ok(setup['body'] == result['text']);
         ok(1 == calls.length);
         ok('GET' == calls[0]['init']['method']);
 ${paramAsserts}      }

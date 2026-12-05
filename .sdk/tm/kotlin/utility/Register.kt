@@ -8,6 +8,7 @@ object Register {
   fun registerAll(u: Utility) {
     u.clean = ::clean
     u.cleanAdd = ::cleanAdd
+    u.cleanSecret = ::cleanSecret
     u.done = ::done
     u.makeError = ::makeError
     u.featureAdd = ::featureAdd
@@ -38,5 +39,7 @@ object Register {
     u.resultHeaders = ::resultHeaders
     u.transformRequest = ::transformRequest
     u.transformResponse = ::transformResponse
+    u.codec = KOTLINPACKAGE.utility.codec.CodecIndex.codec()
+    u.multipartBoundary = KOTLINPACKAGE.utility.codec.CodecIndex.multipartBoundary()
   }
 }

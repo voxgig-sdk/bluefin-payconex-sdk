@@ -1,5 +1,7 @@
 # BluefinPayconex SDK utility: make_response
 module BluefinPayconexUtilities
+  # @param ctx [BluefinPayconexContext]
+  # @return [Array(BluefinPayconexResponse, nil), Array(nil, BluefinPayconexError)]
   MakeResponse = ->(ctx) {
     return ctx.out["response"], nil if ctx.out["response"]
     utility = ctx.utility

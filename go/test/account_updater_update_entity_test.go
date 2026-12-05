@@ -35,12 +35,17 @@ func TestAccountUpdaterUpdateEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
-		_, err := client.AccountUpdaterUpdate(nil).Load(map[string]any{"account_id": 1, "id": "x"}, nil)
+		_, err := client.AccountUpdaterUpdate(nil).List(map[string]any{"account_id": 1, "update_id": "x"}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
 		}
 	})
 
@@ -53,7 +58,7 @@ func TestAccountUpdaterUpdateEntity(t *testing.T) {
 		if setup.live {
 			_mode = "live"
 		}
-		for _, _op := range []string{"load"} {
+		for _, _op := range []string{"list"} {
 			if _shouldSkip, _reason := isControlSkipped("entityOp", "account_updater_update." + _op, _mode); _shouldSkip {
 				if _reason == "" {
 					_reason = "skipped via sdk-test-control.json"
@@ -63,7 +68,11 @@ func TestAccountUpdaterUpdateEntity(t *testing.T) {
 			}
 		}
 		if setup.live {
-			liveMiss(t, account_updater_updateEntityLiveStrict, "Live entity test blocked: %s", "the flow loads a account_updater_update record it has no list to find")
+			for _liveKey, _liveEx := range map[string]any{"account01": float64(120615523104), "update01": float64(120615523104)} {
+				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
+					setup.idmap[_liveKey] = _liveEx
+				}
+			}
 		}
 		client := setup.client
 		_ = client
@@ -78,26 +87,23 @@ func TestAccountUpdaterUpdateEntity(t *testing.T) {
 		// happen not to consume the bootstrap data (e.g. list-only flows).
 		_ = accountUpdaterUpdateRef01Data
 
-		// LOAD
+		if setup.live {
+			livePace()
+		}
+		// LIST
 		accountUpdaterUpdateRef01Ent := client.AccountUpdaterUpdate(nil)
-		accountUpdaterUpdateRef01MatchDt0 := map[string]any{
-			"id": accountUpdaterUpdateRef01Data["id"],
+		accountUpdaterUpdateRef01Match := map[string]any{
+			"account_id": setup.idmap["account01"],
+			"update_id": setup.idmap["update01"],
 		}
-		if v := setup.idmap["account_id"]; v != nil {
-			accountUpdaterUpdateRef01MatchDt0["account_id"] = v
-		} else {
-			accountUpdaterUpdateRef01MatchDt0["account_id"] = setup.idmap["account01"]
-		}
-		accountUpdaterUpdateRef01DataDt0Loaded, err := accountUpdaterUpdateRef01Ent.Load(accountUpdaterUpdateRef01MatchDt0, nil)
+
+		accountUpdaterUpdateRef01ListResult, err := accountUpdaterUpdateRef01Ent.List(accountUpdaterUpdateRef01Match, nil)
 		if err != nil {
-			t.Fatalf("load failed: %v", err)
+			t.Fatalf("list failed: %v", err)
 		}
-		accountUpdaterUpdateRef01DataDt0LoadResult := core.ToMapAny(entityData(accountUpdaterUpdateRef01DataDt0Loaded))
-		if accountUpdaterUpdateRef01DataDt0LoadResult == nil {
-			t.Fatal("expected load result to be a map")
-		}
-		if accountUpdaterUpdateRef01DataDt0LoadResult["id"] != accountUpdaterUpdateRef01Data["id"] {
-			t.Fatal("expected load result id to match")
+		_, accountUpdaterUpdateRef01ListOk := accountUpdaterUpdateRef01ListResult.([]any)
+		if !accountUpdaterUpdateRef01ListOk {
+			t.Fatalf("expected list result to be an array, got %T", accountUpdaterUpdateRef01ListResult)
 		}
 
 	})
@@ -128,7 +134,7 @@ func account_updater_updateBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"account_updater_update01", "account_updater_update02", "account_updater_update03", "account01"},
+		[]any{"account_updater_update01", "account_updater_update02", "account_updater_update03", "account01", "account02", "account03", "update01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -147,6 +153,7 @@ func account_updater_updateBasicSetup(extra map[string]any) *entityTestSetup {
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"])
@@ -170,10 +177,11 @@ func account_updater_updateBasicSetup(extra map[string]any) *entityTestSetup {
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

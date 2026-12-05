@@ -1,22 +1,21 @@
-import { AccountUpdaterEntity } from './entity/AccountUpdaterEntity';
-import { AccountUpdaterScheduleEntity } from './entity/AccountUpdaterScheduleEntity';
+import { AccountEntity } from './entity/AccountEntity';
 import { AccountUpdaterScheduleWithResultEntity } from './entity/AccountUpdaterScheduleWithResultEntity';
 import { AccountUpdaterSubscriptionWithResultEntity } from './entity/AccountUpdaterSubscriptionWithResultEntity';
 import { AccountUpdaterUpdateEntity } from './entity/AccountUpdaterUpdateEntity';
 import { ApiKeyEntity } from './entity/ApiKeyEntity';
+import { ApiKeyScopeEntity } from './entity/ApiKeyScopeEntity';
 import { ApplePayMerchantDetailEntity } from './entity/ApplePayMerchantDetailEntity';
 import { ApplePaySessionEntity } from './entity/ApplePaySessionEntity';
 import { DynamicDescriptorEntity } from './entity/DynamicDescriptorEntity';
-import { IFrameCreateInstanceEntity } from './entity/IFrameCreateInstanceEntity';
-import { IFrameInstanceEntity } from './entity/IFrameInstanceEntity';
 import { IframeEntity } from './entity/IframeEntity';
-import { InitEntity } from './entity/InitEntity';
-import { ListApiKeyScopesEntryEntity } from './entity/ListApiKeyScopesEntryEntity';
-import { PaymentIframeEntity } from './entity/PaymentIframeEntity';
-import { ThreeDSecureAuthEntity } from './entity/ThreeDSecureAuthEntity';
+import { IframeInstanceEntity } from './entity/IframeInstanceEntity';
+import { N3DEntity } from './entity/N3DEntity';
+import { RecordEntity } from './entity/RecordEntity';
+import { SubscriptionEntity } from './entity/SubscriptionEntity';
+import { ThreeDSecureBrowserAuthenticateEntity } from './entity/ThreeDSecureBrowserAuthenticateEntity';
 import { ThreeDSecureBrowserInitEntity } from './entity/ThreeDSecureBrowserInitEntity';
-import { ThreeDSecureStatusEntity } from './entity/ThreeDSecureStatusEntity';
 import { TransactionDetailEntity } from './entity/TransactionDetailEntity';
+import { TransactionMetaEntity } from './entity/TransactionMetaEntity';
 import { WebhookEntity } from './entity/WebhookEntity';
 export type * from './BluefinPayconexTypes';
 import { inspect } from 'node:util';
@@ -24,6 +23,7 @@ import type { Context, Feature } from './types';
 import { config } from './Config';
 import { BluefinPayconexEntityBase } from './BluefinPayconexEntityBase';
 import { Utility } from './utility/Utility';
+import { BinarySource, binary } from './utility/BinaryUtility';
 import { BaseFeature } from './feature/base/BaseFeature';
 declare const stdutil: Utility;
 type DirectResult = {
@@ -32,11 +32,13 @@ type DirectResult = {
     status?: undefined;
     headers?: undefined;
     data?: undefined;
+    text?: undefined;
 } | {
     ok: boolean;
     status: number;
     headers: any;
     data: any;
+    text?: string;
     err?: any;
 };
 declare class BluefinPayconexSDK {
@@ -45,6 +47,9 @@ declare class BluefinPayconexSDK {
     _utility: Utility;
     _features: Feature[];
     _rootctx: Context;
+    binary: {
+        bytes(data: Uint8Array | ArrayBuffer | ArrayBufferView | Blob | string, opts?: import("./utility/BinaryUtility").SourceOptions): BinarySource;
+    };
     constructor(options?: any);
     options(): any;
     utility(): any;
@@ -52,25 +57,24 @@ declare class BluefinPayconexSDK {
     direct(fetchargs?: any): Promise<DirectResult>;
     _rawRequest(fetchargs?: any): Promise<DirectResult>;
     graphql(query: string, variables?: any, ctrl?: any): Promise<any>;
-    AccountUpdater(entopts?: Record<string, any>): AccountUpdaterEntity;
-    AccountUpdaterSchedule(entopts?: Record<string, any>): AccountUpdaterScheduleEntity;
+    Account(entopts?: Record<string, any>): AccountEntity;
     AccountUpdaterScheduleWithResult(entopts?: Record<string, any>): AccountUpdaterScheduleWithResultEntity;
     AccountUpdaterSubscriptionWithResult(entopts?: Record<string, any>): AccountUpdaterSubscriptionWithResultEntity;
     AccountUpdaterUpdate(entopts?: Record<string, any>): AccountUpdaterUpdateEntity;
     ApiKey(entopts?: Record<string, any>): ApiKeyEntity;
+    ApiKeyScope(entopts?: Record<string, any>): ApiKeyScopeEntity;
     ApplePayMerchantDetail(entopts?: Record<string, any>): ApplePayMerchantDetailEntity;
     ApplePaySession(entopts?: Record<string, any>): ApplePaySessionEntity;
     DynamicDescriptor(entopts?: Record<string, any>): DynamicDescriptorEntity;
-    IFrameCreateInstance(entopts?: Record<string, any>): IFrameCreateInstanceEntity;
-    IFrameInstance(entopts?: Record<string, any>): IFrameInstanceEntity;
     Iframe(entopts?: Record<string, any>): IframeEntity;
-    Init(entopts?: Record<string, any>): InitEntity;
-    ListApiKeyScopesEntry(entopts?: Record<string, any>): ListApiKeyScopesEntryEntity;
-    PaymentIframe(entopts?: Record<string, any>): PaymentIframeEntity;
-    ThreeDSecureAuth(entopts?: Record<string, any>): ThreeDSecureAuthEntity;
+    IframeInstance(entopts?: Record<string, any>): IframeInstanceEntity;
+    N3D(entopts?: Record<string, any>): N3DEntity;
+    Record(entopts?: Record<string, any>): RecordEntity;
+    Subscription(entopts?: Record<string, any>): SubscriptionEntity;
+    ThreeDSecureBrowserAuthenticate(entopts?: Record<string, any>): ThreeDSecureBrowserAuthenticateEntity;
     ThreeDSecureBrowserInit(entopts?: Record<string, any>): ThreeDSecureBrowserInitEntity;
-    ThreeDSecureStatus(entopts?: Record<string, any>): ThreeDSecureStatusEntity;
     TransactionDetail(entopts?: Record<string, any>): TransactionDetailEntity;
+    TransactionMeta(entopts?: Record<string, any>): TransactionMetaEntity;
     Webhook(entopts?: Record<string, any>): WebhookEntity;
     static test(testoptsarg?: any, sdkoptsarg?: any): BluefinPayconexSDK;
     tester(testopts?: any, sdkopts?: any): BluefinPayconexSDK;
@@ -81,5 +85,5 @@ declare class BluefinPayconexSDK {
     [inspect.custom](): string;
 }
 declare const SDK: typeof BluefinPayconexSDK;
-export { stdutil, config, BaseFeature, BluefinPayconexEntityBase, BluefinPayconexSDK, SDK, };
+export { stdutil, config, BaseFeature, BinarySource, BluefinPayconexEntityBase, BluefinPayconexSDK, binary, SDK, };
 export type { DirectResult };

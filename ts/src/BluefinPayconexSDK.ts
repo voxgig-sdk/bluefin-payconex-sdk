@@ -1,24 +1,23 @@
-// BluefinPayconex Ts SDK
+// BluefinPayconex TypeScript SDK
 
-import { AccountUpdaterEntity } from './entity/AccountUpdaterEntity'
-import { AccountUpdaterScheduleEntity } from './entity/AccountUpdaterScheduleEntity'
+import { AccountEntity } from './entity/AccountEntity'
 import { AccountUpdaterScheduleWithResultEntity } from './entity/AccountUpdaterScheduleWithResultEntity'
 import { AccountUpdaterSubscriptionWithResultEntity } from './entity/AccountUpdaterSubscriptionWithResultEntity'
 import { AccountUpdaterUpdateEntity } from './entity/AccountUpdaterUpdateEntity'
 import { ApiKeyEntity } from './entity/ApiKeyEntity'
+import { ApiKeyScopeEntity } from './entity/ApiKeyScopeEntity'
 import { ApplePayMerchantDetailEntity } from './entity/ApplePayMerchantDetailEntity'
 import { ApplePaySessionEntity } from './entity/ApplePaySessionEntity'
 import { DynamicDescriptorEntity } from './entity/DynamicDescriptorEntity'
-import { IFrameCreateInstanceEntity } from './entity/IFrameCreateInstanceEntity'
-import { IFrameInstanceEntity } from './entity/IFrameInstanceEntity'
 import { IframeEntity } from './entity/IframeEntity'
-import { InitEntity } from './entity/InitEntity'
-import { ListApiKeyScopesEntryEntity } from './entity/ListApiKeyScopesEntryEntity'
-import { PaymentIframeEntity } from './entity/PaymentIframeEntity'
-import { ThreeDSecureAuthEntity } from './entity/ThreeDSecureAuthEntity'
+import { IframeInstanceEntity } from './entity/IframeInstanceEntity'
+import { N3DEntity } from './entity/N3DEntity'
+import { RecordEntity } from './entity/RecordEntity'
+import { SubscriptionEntity } from './entity/SubscriptionEntity'
+import { ThreeDSecureBrowserAuthenticateEntity } from './entity/ThreeDSecureBrowserAuthenticateEntity'
 import { ThreeDSecureBrowserInitEntity } from './entity/ThreeDSecureBrowserInitEntity'
-import { ThreeDSecureStatusEntity } from './entity/ThreeDSecureStatusEntity'
 import { TransactionDetailEntity } from './entity/TransactionDetailEntity'
+import { TransactionMetaEntity } from './entity/TransactionMetaEntity'
 import { WebhookEntity } from './entity/WebhookEntity'
 
 export type * from './BluefinPayconexTypes'
@@ -31,9 +30,12 @@ import type { Context, Feature } from './types'
 import { config } from './Config'
 import { BluefinPayconexEntityBase } from './BluefinPayconexEntityBase'
 import { Utility } from './utility/Utility'
-import { unreadableBody } from './utility/ResultBodyUtility'
+import { noBody, unreadableBody } from './utility/ResultBodyUtility'
+import { headerValue, isBinaryResponse } from './utility/MediaUtility'
 import { abortError } from './utility/MakeRequestUtility'
 import { allowed } from './utility/PrepareMethodUtility'
+import { directParams } from './utility/ParamUtility'
+import { BinarySource, binary } from './utility/BinaryUtility'
 
 
 import { BaseFeature } from './feature/base/BaseFeature'
@@ -46,8 +48,8 @@ const stdutil = new Utility()
 // A request's outcome: ok is false alone on an error with no response, so a
 // caller narrowing on it reaches the status and the data.
 type DirectResult =
-  | { ok: false, err: any, status?: undefined, headers?: undefined, data?: undefined }
-  | { ok: boolean, status: number, headers: any, data: any, err?: any }
+  | { ok: false, err: any, status?: undefined, headers?: undefined, data?: undefined, text?: undefined }
+  | { ok: boolean, status: number, headers: any, data: any, text?: string, err?: any }
 
 
 class BluefinPayconexSDK {
@@ -57,6 +59,9 @@ class BluefinPayconexSDK {
   _features: Feature[]
   _rootctx: Context
   
+
+  // Builds the file sources a binary field or a raw body takes.
+  binary = binary
 
   constructor(options?: any) {
 
@@ -92,32 +97,45 @@ class BluefinPayconexSDK {
 
     // Add features in the resolved order (makeOptions puts an explicit
     // array order first, else defaults to test-first). Ordering matters:
-    // the `test` feature installs the base mock transport and the transport
-    // features (retry/cache/netsim/proxy/ratelimit) wrap whatever is current,
+    // the `test` feature installs the base mock transport and the features
+    // whose model declares `transport: 'wrap'` wrap whatever is current,
     // so `test` must be added before them to sit at the base of the chain.
     const extend = this._options.extend || []
 
     const featureorder = getpath(this._options, '__derived__.featureorder') || []
+    const placed = new Set()
     for (const fname of featureorder) {
       const fopts = this._options.feature[fname] || {}
       if (fopts.active) {
         // An active name with no generated class is legal when an
         // extend-supplied instance carries that name (station's adopt
-        // path): the instance is added below, positioned by its own
-        // __after__ entry, so skip it here rather than fail construction.
-        if (!this._rootctx.config.hasFeature(fname) &&
-          extend.some((f: any) => fname === f.name)) {
+        // path): the instance takes the slot the order gives its name.
+        const carried = this._rootctx.config.hasFeature(fname) ? undefined :
+          extend.find((f: any) => fname === f.name)
+        if (null != carried) {
+          placed.add(carried)
+          featureAdd(this._rootctx, carried)
           continue
         }
         featureAdd(this._rootctx, this._rootctx.config.makeFeature(fname))
       }
     }
 
+    // An extend feature is active by its option, else by its own flag.
     for (let f of extend) {
-      featureAdd(this._rootctx, f)
+      const fa = this._options.feature[f.name]?.active
+      if (!placed.has(f) && (true === fa || (null == fa && true === f.active))) {
+        featureAdd(this._rootctx, f)
+      }
     }
 
-    for (let f of this._features) {
+    // A signer wraps the base transport wherever it sits in the order: it
+    // inits after the last base feature and before every wrapping one.
+    const role = (f: any) => this._rootctx.config.feature[f.name]?.transport
+    const rest = this._features.filter((f: any) => 'sign' !== role(f))
+    const at = rest.map(role).lastIndexOf('base') + 1
+    const signers = this._features.filter((f: any) => 'sign' === role(f))
+    for (let f of [...rest.slice(0, at), ...signers, ...rest.slice(at)]) {
       featureInit(this._rootctx, f)
     }
 
@@ -138,7 +156,7 @@ class BluefinPayconexSDK {
   
 
 
-  async prepare(fetchargs?: any) {
+  async prepare(fetchargs?: any): Promise<any> {
     const utility = this._utility
     const struct = utility.struct
     const clone = struct.clone
@@ -171,7 +189,7 @@ class BluefinPayconexSDK {
       suffix: options.suffix,
       path: fetchargs.path || '',
       method,
-      params: fetchargs.params || {},
+      params: directParams(ctx, fetchargs.path, fetchargs.params),
       query: fetchargs.query || {},
       headers: prepareHeaders(ctx),
       body: fetchargs.body,
@@ -185,6 +203,13 @@ class BluefinPayconexSDK {
       for (let key in uheaders) {
         spec.headers[key] = uheaders[key]
       }
+    }
+
+    // A raw request has no point to declare its response type, so it asks
+    // for the JSON it reads: an API that negotiates on Accept otherwise
+    // answers in its own default format. A caller's own accept wins.
+    if (!Object.keys(spec.headers).some((key) => 'accept' === key.toLowerCase())) {
+      spec.headers.accept = 'application/json'
     }
 
     
@@ -254,15 +279,12 @@ class BluefinPayconexSDK {
       // zero content-length must skip JSON parsing — fetched.json() would
       // throw `Unexpected end of JSON input` on an empty body.
       const headers = fetched.headers
-      const contentLength = headers && 'function' === typeof headers.get
-        ? headers.get('content-length')
-        : (headers || {})['content-length']
-      const noBody = 204 === status || 304 === status || '0' === String(contentLength)
+      const empty = noBody(status, headers)
 
       let json: any = undefined
+      let text: any = empty ? '' : undefined
       let err: any = undefined
-      if (!noBody) {
-        let text: any = undefined
+      if (!empty) {
         try {
           const raw: any = fetched
           if ('function' === typeof raw.text) {
@@ -277,19 +299,25 @@ class BluefinPayconexSDK {
           if ('SyntaxError' !== parseErr?.name) {
             throw parseErr
           }
+          text = text ?? parseErr.text
           err = unreadableBody(ctx, {
-            status, headers, text: text ?? parseErr.text, sent: fetchdef.headers,
+            status, headers, text, sent: fetchdef.headers,
             failed: 200 <= status && status < 300 ? undefined :
               ctx.error('request_status', 'request: ' + status + ': ' + fetched.statusText),
           })
         }
       }
 
+      // Bytes are not text: decoding them would invent characters.
+      const verbatim = 'string' === typeof text &&
+        !isBinaryResponse(undefined, headerValue(headers, 'content-type'))
+
       return {
         ok: null == err && status >= 200 && status < 300,
         status,
         headers: fetched.headers,
         data: json,
+        ...(verbatim ? { text } : {}),
         ...(null == err ? {} : { err: utility.clean(ctx, err) }),
       }
     }
@@ -330,7 +358,10 @@ class BluefinPayconexSDK {
       const err: any = new Error('BluefinPayconexSDK: graphql: ' +
         (first.message || 'graphql error'))
       err.graphql = errors
-      return { ok: false, status: res.status, headers: res.headers, err, data: res.data }
+      return {
+        ok: false, status: res.status, headers: res.headers, err, data: res.data,
+        ...(null == res.text ? {} : { text: res.text }),
+      }
     }
 
     return res
@@ -338,27 +369,18 @@ class BluefinPayconexSDK {
 
 
 
-  // Entity access: `client.AccountUpdater().list()` / `client.AccountUpdater().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  AccountUpdater(entopts?: Record<string, any>) {
+  // Entity access: `client.Account().list()` / `client.Account().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  Account(entopts?: Record<string, any>) {
     const self = this
-    return new AccountUpdaterEntity(self, entopts)
-  }
-
-
-  // Entity access: `client.AccountUpdaterSchedule().list()` / `client.AccountUpdaterSchedule().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  AccountUpdaterSchedule(entopts?: Record<string, any>) {
-    const self = this
-    return new AccountUpdaterScheduleEntity(self, entopts)
+    return new AccountEntity(self, entopts)
   }
 
 
   // Entity access: `client.AccountUpdaterScheduleWithResult().list()` / `client.AccountUpdaterScheduleWithResult().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   AccountUpdaterScheduleWithResult(entopts?: Record<string, any>) {
     const self = this
     return new AccountUpdaterScheduleWithResultEntity(self, entopts)
@@ -366,8 +388,8 @@ class BluefinPayconexSDK {
 
 
   // Entity access: `client.AccountUpdaterSubscriptionWithResult().list()` / `client.AccountUpdaterSubscriptionWithResult().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   AccountUpdaterSubscriptionWithResult(entopts?: Record<string, any>) {
     const self = this
     return new AccountUpdaterSubscriptionWithResultEntity(self, entopts)
@@ -375,8 +397,8 @@ class BluefinPayconexSDK {
 
 
   // Entity access: `client.AccountUpdaterUpdate().list()` / `client.AccountUpdaterUpdate().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   AccountUpdaterUpdate(entopts?: Record<string, any>) {
     const self = this
     return new AccountUpdaterUpdateEntity(self, entopts)
@@ -384,17 +406,26 @@ class BluefinPayconexSDK {
 
 
   // Entity access: `client.ApiKey().list()` / `client.ApiKey().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   ApiKey(entopts?: Record<string, any>) {
     const self = this
     return new ApiKeyEntity(self, entopts)
   }
 
 
+  // Entity access: `client.ApiKeyScope().list()` / `client.ApiKeyScope().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  ApiKeyScope(entopts?: Record<string, any>) {
+    const self = this
+    return new ApiKeyScopeEntity(self, entopts)
+  }
+
+
   // Entity access: `client.ApplePayMerchantDetail().list()` / `client.ApplePayMerchantDetail().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   ApplePayMerchantDetail(entopts?: Record<string, any>) {
     const self = this
     return new ApplePayMerchantDetailEntity(self, entopts)
@@ -402,8 +433,8 @@ class BluefinPayconexSDK {
 
 
   // Entity access: `client.ApplePaySession().list()` / `client.ApplePaySession().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   ApplePaySession(entopts?: Record<string, any>) {
     const self = this
     return new ApplePaySessionEntity(self, entopts)
@@ -411,107 +442,98 @@ class BluefinPayconexSDK {
 
 
   // Entity access: `client.DynamicDescriptor().list()` / `client.DynamicDescriptor().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   DynamicDescriptor(entopts?: Record<string, any>) {
     const self = this
     return new DynamicDescriptorEntity(self, entopts)
   }
 
 
-  // Entity access: `client.IFrameCreateInstance().list()` / `client.IFrameCreateInstance().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  IFrameCreateInstance(entopts?: Record<string, any>) {
-    const self = this
-    return new IFrameCreateInstanceEntity(self, entopts)
-  }
-
-
-  // Entity access: `client.IFrameInstance().list()` / `client.IFrameInstance().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  IFrameInstance(entopts?: Record<string, any>) {
-    const self = this
-    return new IFrameInstanceEntity(self, entopts)
-  }
-
-
   // Entity access: `client.Iframe().list()` / `client.Iframe().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   Iframe(entopts?: Record<string, any>) {
     const self = this
     return new IframeEntity(self, entopts)
   }
 
 
-  // Entity access: `client.Init().list()` / `client.Init().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  Init(entopts?: Record<string, any>) {
+  // Entity access: `client.IframeInstance().list()` / `client.IframeInstance().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  IframeInstance(entopts?: Record<string, any>) {
     const self = this
-    return new InitEntity(self, entopts)
+    return new IframeInstanceEntity(self, entopts)
   }
 
 
-  // Entity access: `client.ListApiKeyScopesEntry().list()` / `client.ListApiKeyScopesEntry().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  ListApiKeyScopesEntry(entopts?: Record<string, any>) {
+  // Entity access: `client.N3D().list()` / `client.N3D().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  N3D(entopts?: Record<string, any>) {
     const self = this
-    return new ListApiKeyScopesEntryEntity(self, entopts)
+    return new N3DEntity(self, entopts)
   }
 
 
-  // Entity access: `client.PaymentIframe().list()` / `client.PaymentIframe().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  PaymentIframe(entopts?: Record<string, any>) {
+  // Entity access: `client.Record().list()` / `client.Record().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  Record(entopts?: Record<string, any>) {
     const self = this
-    return new PaymentIframeEntity(self, entopts)
+    return new RecordEntity(self, entopts)
   }
 
 
-  // Entity access: `client.ThreeDSecureAuth().list()` / `client.ThreeDSecureAuth().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  ThreeDSecureAuth(entopts?: Record<string, any>) {
+  // Entity access: `client.Subscription().list()` / `client.Subscription().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  Subscription(entopts?: Record<string, any>) {
     const self = this
-    return new ThreeDSecureAuthEntity(self, entopts)
+    return new SubscriptionEntity(self, entopts)
+  }
+
+
+  // Entity access: `client.ThreeDSecureBrowserAuthenticate().list()` / `client.ThreeDSecureBrowserAuthenticate().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  ThreeDSecureBrowserAuthenticate(entopts?: Record<string, any>) {
+    const self = this
+    return new ThreeDSecureBrowserAuthenticateEntity(self, entopts)
   }
 
 
   // Entity access: `client.ThreeDSecureBrowserInit().list()` / `client.ThreeDSecureBrowserInit().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   ThreeDSecureBrowserInit(entopts?: Record<string, any>) {
     const self = this
     return new ThreeDSecureBrowserInitEntity(self, entopts)
   }
 
 
-  // Entity access: `client.ThreeDSecureStatus().list()` / `client.ThreeDSecureStatus().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
-  ThreeDSecureStatus(entopts?: Record<string, any>) {
-    const self = this
-    return new ThreeDSecureStatusEntity(self, entopts)
-  }
-
-
   // Entity access: `client.TransactionDetail().list()` / `client.TransactionDetail().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   TransactionDetail(entopts?: Record<string, any>) {
     const self = this
     return new TransactionDetailEntity(self, entopts)
   }
 
 
+  // Entity access: `client.TransactionMeta().list()` / `client.TransactionMeta().load({ id })`.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
+  TransactionMeta(entopts?: Record<string, any>) {
+    const self = this
+    return new TransactionMetaEntity(self, entopts)
+  }
+
+
   // Entity access: `client.Webhook().list()` / `client.Webhook().load({ id })`.
-  // The argument is the entity OPTIONS object (passed to the entity
-  // constructor as entopts), not initial entity data.
+  // The argument holds the entity option `active` and, under any other
+  // name, the match the entity starts with: a parent path parameter.
   Webhook(entopts?: Record<string, any>) {
     const self = this
     return new WebhookEntity(self, entopts)
@@ -570,9 +592,11 @@ export {
   
 
   BaseFeature,
+  BinarySource,
   BluefinPayconexEntityBase,
 
   BluefinPayconexSDK,
+  binary,
   SDK,
 }
 

@@ -25,6 +25,13 @@ public static partial class SdkUtility
         err ??= ctx.MakeError("unknown", "unknown error");
 
         var errmsg = err.Message;
+        // .NET's transport exceptions end in "see inner exception", so the
+        // chain's messages follow: a refused certificate names its reason.
+        for (var inner = err is BluefinPayconexError ? null : err.InnerException;
+            inner != null; inner = inner.InnerException)
+        {
+            errmsg += " (" + inner.Message + ")";
+        }
         var msg = "BluefinPayconexSDK: " + opname + ": " + errmsg;
 
         result.Err = null;
@@ -34,7 +41,7 @@ public static partial class SdkUtility
         // The context stays reachable on the error for a debugger; the error
         // type keeps it out of every serialiser.
         var sdkErr = new BluefinPayconexError(
-            err is BluefinPayconexError se ? se.Code : "", msg, ctx);
+            err is BluefinPayconexError se ? se.Code : "", msg, ctx, CallerCause(ctx, err));
 
         CleanUtil(ctx, sdkErr);
 
@@ -60,11 +67,10 @@ public static partial class SdkUtility
 
         ctx.Ctrl.Err = sdkErr;
 
-        // Fire PreUnexpected so observability features (metrics, telemetry,
-        // audit, debug) close/record error paths that never reach PreDone
-        // (e.g. a PrePoint rbac short-circuit). Fires after ctx.Ctrl.Err is set
-        // so hooks can read the error; features guard against double-recording
-        // when PreDone already fired.
+        // Fire PreUnexpected so features hooked on it close/record error paths
+        // that never reach PreDone (e.g. a PrePoint short-circuit). Fires after
+        // ctx.Ctrl.Err is set so hooks can read the error; features guard
+        // against double-recording when PreDone already fired.
         if (ctx.Utility?.FeatureHook != null)
         {
             ctx.Utility.FeatureHook(ctx, "PreUnexpected");

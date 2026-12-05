@@ -16,15 +16,12 @@ class ApplePayMerchantDetailEntity(clientIn: SdkClient, entoptsIn: MutableMap<St
     return ApplePayMerchantDetailEntity(this.client, opts)
   }
 
-  override fun load(req: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
-    throw Helpers.unsupportedOp("load", this.name)
-  }
 
 
 
-  override fun list(reqmatch: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
+  override fun load(reqmatch: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
     val ctxmap = linkedMapOf<String, Any?>()
-    ctxmap["opname"] = "list"
+    ctxmap["opname"] = "load"
     ctxmap["ctrl"] = ctrl
     ctxmap["match"] = this.match
     ctxmap["data"] = this.data
@@ -37,10 +34,19 @@ class ApplePayMerchantDetailEntity(clientIn: SdkClient, entoptsIn: MutableMap<St
         if (result.resmatch != null) {
           this.match = result.resmatch!!
         }
+        if (result.resdata != null) {
+          val d = Helpers.toMapAny(Struct.clone(result.resdata))
+          this.data = d ?: linkedMapOf<String, Any?>()
+        }
       }
     }
   }
 
+
+
+  override fun list(req: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
+    throw Helpers.unsupportedOp("list", this.name)
+  }
 
 
 
@@ -58,7 +64,7 @@ class ApplePayMerchantDetailEntity(clientIn: SdkClient, entoptsIn: MutableMap<St
       if (result != null) {
         if (result.resdata != null) {
           val d = Helpers.toMapAny(Struct.clone(result.resdata))
-          this.data = d ?: linkedMapOf()
+          this.data = d ?: linkedMapOf<String, Any?>()
         }
       }
     }

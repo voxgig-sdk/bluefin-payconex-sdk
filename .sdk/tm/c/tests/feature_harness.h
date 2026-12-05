@@ -21,6 +21,25 @@
 
 #define FH __attribute__((unused)) static
 
+// ---- environment ------------------------------------------------------------
+
+// MinGW declares neither setenv nor unsetenv.
+FH void fh_setenv(const char* key, const char* val) {
+#ifdef _WIN32
+  _putenv_s(key, val);
+#else
+  setenv(key, val, 1);
+#endif
+}
+
+FH void fh_unsetenv(const char* key) {
+#ifdef _WIN32
+  _putenv_s(key, "");
+#else
+  unsetenv(key);
+#endif
+}
+
 // ---- feature presence -------------------------------------------------------
 
 FH bool fh_has_feature(const char* name) {
@@ -167,8 +186,11 @@ typedef struct {
 // fh_make: a real (test-mode) client, an isolated utility whose fetcher is the
 // mock server, and the requested features initialised (in order) against it.
 // Fires PostConstruct once wiring is complete.
-FH FhHarness fh_make(Fetcher* server, FhFeat* feats, size_t nfeats) {
-  BluefinPayconexSDK* client = test_sdk(NULL, NULL);
+// fh_make_opts: fh_make with the client's own options (sdkopts), so a test can
+// reach what make_options does with them, such as registering a secret.
+FH FhHarness fh_make_opts(voxgig_value* sdkopts, Fetcher* server, FhFeat* feats,
+                          size_t nfeats) {
+  BluefinPayconexSDK* client = test_sdk(NULL, sdkopts);
   client->features_len = 0; // clear the config-driven features
 
   Utility* utility = sdk_get_utility(client);
@@ -203,6 +225,10 @@ FH FhHarness fh_make(Fetcher* server, FhFeat* feats, size_t nfeats) {
   return h;
 }
 
+FH FhHarness fh_make(Fetcher* server, FhFeat* feats, size_t nfeats) {
+  return fh_make_opts(NULL, server, feats, nfeats);
+}
+
 typedef struct {
   const char* entity; // NULL/"" -> "widget"
   const char* op;     // NULL/"" -> "load"
@@ -212,6 +238,8 @@ typedef struct {
   voxgig_value* headers;
   voxgig_value* body;
   voxgig_value* ctrl;
+  voxgig_value* reqmatch; // the call's request argument (match ops)
+  voxgig_value* reqdata;  // the call's request argument (data ops)
 } FhOpSpec;
 
 typedef struct {
@@ -227,6 +255,13 @@ FH const char* fh_default_method(const char* op) {
   if (strcmp(op, "update") == 0 || strcmp(op, "patch") == 0) return "PATCH";
   if (strcmp(op, "remove") == 0) return "DELETE";
   return "GET";
+}
+
+// Which request argument an operation reads, as the generated Context decides.
+FH const char* fh_op_input(const char* op) {
+  return (strcmp(op, "create") == 0 || strcmp(op, "update") == 0 || strcmp(op, "patch") == 0)
+             ? "data"
+             : "match";
 }
 
 FH char* fh_scalar_str(voxgig_value* v) {
@@ -352,8 +387,11 @@ FH FhOpResult fh_op(FhHarness* h, FhOpSpec o) {
   memset(&cs, 0, sizeof(cs));
   cs.opname = opname;
   cs.ctrl = ctrl;
+  cs.reqmatch = o.reqmatch;
+  cs.reqdata = o.reqdata;
   Context* ctx = make_context_util(cs, h->rootctx);
-  ctx->op = operation_new(cmap(2, "entity", v_str(entity), "name", v_str(opname)));
+  ctx->op = operation_new(cmap(3, "entity", v_str(entity), "name", v_str(opname), "input",
+                               v_str(fh_op_input(opname))));
 
   Utility* util = context_util(ctx);
 
@@ -398,7 +436,17 @@ FH FhOpResult fh_op(FhHarness* h, FhOpSpec o) {
 
   voxgig_value* fetchdef = cmap(3, "url", v_str(url), "method", v_str(spec->method),
                                 "headers", v_share(spec->headers));
-  if (spec->body && !v_is_noval(spec->body)) setp(fetchdef, "body", v_share(spec->body));
+  // Serialised, as make_fetch_def serialises a structured body.
+  if (spec->body && voxgig_is_node(spec->body)) {
+    char* js = voxgig_jsonify(spec->body, NULL);
+    setp(fetchdef, "body", v_str(js ? js : ""));
+    free(js);
+  }
+  else if (spec->body && !v_is_noval(spec->body)) {
+    setp(fetchdef, "body", v_share(spec->body));
+  }
+  if (voxgig_is_func(ctx->ctrl->signal)) setp(fetchdef, "signal", v_share(ctx->ctrl->signal));
+  ctx_out_extra_set(ctx, "fetchdef", v_share(fetchdef));
 
   PNError* ferr = NULL;
   voxgig_value* fetched = utility_fetch(util, ctx, url, fetchdef, &ferr);

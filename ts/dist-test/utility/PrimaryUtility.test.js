@@ -1,9 +1,15 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
 const node_assert_1 = require("node:assert");
+const node_assert_2 = __importDefault(require("node:assert"));
+const node_http_1 = __importDefault(require("node:http"));
 const omni_1 = require("../omni");
 const index_1 = require("./index");
+const __1 = require("../..");
 (0, node_test_1.describe)('PrimaryUtility', async () => {
     let spec;
     let runset;
@@ -106,7 +112,12 @@ const index_1 = require("./index");
         }
         return out;
     }
-    (0, node_test_1.test)('auth-basic', async () => {
+    // Read from the config, never from a probe: a probe that finds no
+    // credential is the regression this section exists to catch.
+    (0, node_test_1.test)('auth-basic', async (t) => {
+        if (null == __1.config.options?.auth) {
+            return t.skip("this SDK's config declares no auth, so it places no credential");
+        }
         const sdkopts = spec.prepareAuth?.DEF?.setup?.a || {};
         const authClient = index_1.SDK.test({}, sdkopts);
         const cred = credential();
@@ -140,7 +151,11 @@ const index_1 = require("./index");
         });
     });
     (0, node_test_1.test)('findparam-basic', async () => {
-        await runsection('param', utility.param);
+        // The corpus names the parameter; param takes its record.
+        await runsection('param', (ctx, name) => {
+            const paramdef = 'string' === typeof name ? { name } : name;
+            return utility.param(ctx, paramdef);
+        });
     });
     (0, node_test_1.test)('fullurl-basic', async () => {
         await runsection('makeUrl', utility.makeUrl);
@@ -203,10 +218,88 @@ const index_1 = require("./index");
             return utility.resultBody(ctx);
         });
     });
+    // A codec section a project's corpus has not pulled yet is skipped, as is one
+    // for a codec this SDK was generated without: its model has no such point.
+    async function runcodec(t, name, kind, codec, subject) {
+        const section = spec[name]?.[kind];
+        if (null == section) {
+            return t.skip(`this project's test.json has no ${name}.${kind} section`);
+        }
+        if (null != codec && 'function' !== typeof utility.codec?.[codec]) {
+            return t.skip(`this SDK was generated without a ${codec} codec`);
+        }
+        (0, node_assert_1.ok)(Array.isArray(section.set) && 0 < section.set.length, `test corpus section '${name}.${kind}' is EMPTY`);
+        return runset(section, subject);
+    }
+    // `source$` is a source built by binary.bytes, `bytes$` bytes; both latin1.
+    function sourced(val) {
+        if (null == val || 'object' !== typeof val)
+            return val;
+        if (Array.isArray(val))
+            return val.map(sourced);
+        if ('string' === typeof val.source$) {
+            const data = Buffer.from(val.source$, 'latin1');
+            return client.binary.bytes(true === val.blob ?
+                new Blob([data], { type: val.type || '' }) : new Uint8Array(data), { name: val.name, type: val.type });
+        }
+        if ('string' === typeof val.bytes$)
+            return new Uint8Array(Buffer.from(val.bytes$, 'latin1'));
+        return Object.fromEntries(Object.keys(val).map((k) => [k, sourced(val[k])]));
+    }
+    async function latin1(body) {
+        return null == body || 'string' === typeof body ? body : body instanceof Blob ?
+            Buffer.from(await body.arrayBuffer()).toString('latin1') :
+            Buffer.from(body).toString('latin1');
+    }
+    for (const kind of ['form', 'multipart', 'raw']) {
+        (0, node_test_1.test)('body-' + kind, async (t) => {
+            const boundary = utility.multipartBoundary;
+            utility.multipartBoundary = () => 'BOUNDARY';
+            try {
+                await runcodec(t, 'prepareBody', kind, 'raw' === kind ? null : kind, async (ctx) => {
+                    fixctx(ctx);
+                    ctx.reqdata = sourced(ctx.reqdata);
+                    ctx.reqmatch = sourced(ctx.reqmatch);
+                    ctx.spec = { headers: {} };
+                    const body = await latin1(utility.prepareBody(ctx));
+                    const type = ctx.spec.headers['content-type'];
+                    return null == type ? { body } : { type, body };
+                });
+            }
+            finally {
+                utility.multipartBoundary = boundary;
+            }
+        });
+    }
+    (0, node_test_1.test)('resbody-raw', async (t) => {
+        await runcodec(t, 'resultBody', 'raw', 'raw', async (ctx) => {
+            ctx.response.body = sourced(ctx.response.body);
+            await utility.resultBody(ctx);
+            const transfer = ctx.ctrl?.transfer;
+            if (null != transfer?.bytes)
+                transfer.bytes = await latin1(transfer.bytes);
+            return ctx.result;
+        });
+    });
+    (0, node_test_1.test)('fetchdef-encoded', async (t) => {
+        await runcodec(t, 'makeFetchDef', 'encoded', null, async (ctx) => {
+            ctx.spec.body = sourced(ctx.spec.body);
+            ctx.utility = Object.assign(Object.create(utility), { makeUrl: () => ctx.spec.url });
+            const fetchdef = utility.makeFetchDef(ctx);
+            return { ...fetchdef, body: await latin1(fetchdef.body) };
+        });
+    });
+    (0, node_test_1.test)('clean-binary', async (t) => {
+        await runcodec(t, 'clean', 'binary', null, (cctx, val) => {
+            const ctx = sourced(cctx);
+            return utility.clean(ctx, 'spec$' === val ? ctx.spec : sourced(val));
+        });
+    });
     // An accepted delete answers 202 with an empty body, which is no body.
     (0, node_test_1.test)('resbody-empty', async () => {
         const read = async (res) => {
             const reqClient = new index_1.SDK({
+                auth: null,
                 base: 'http://localhost:8080',
                 system: { fetch: async () => res },
             });
@@ -234,6 +327,7 @@ const index_1 = require("./index");
             body: 'present',
         });
         const reqClient = new index_1.SDK({
+            auth: null,
             base: 'http://localhost:8080',
             system: { fetch: mockFetch }
         });
@@ -368,6 +462,7 @@ const index_1 = require("./index");
     (0, node_test_1.test)('fetcher-live', async () => {
         const calls = [];
         const liveClient = new index_1.SDK({
+            auth: null,
             base: 'http://localhost:8080',
             system: {
                 fetch: async (url, init) => {
@@ -387,6 +482,7 @@ const index_1 = require("./index");
     });
     (0, node_test_1.test)('fetcher-blocked-test-mode', async () => {
         const blockedClient = new index_1.SDK({
+            auth: null,
             base: 'http://localhost:8080',
             system: { fetch: async () => ({}) }
         });
@@ -398,6 +494,63 @@ const index_1 = require("./index");
         const result = await blockedUtility.fetcher(ctx, 'http://example.com/test', fetchdef);
         (0, node_assert_1.ok)(result instanceof Error);
         (0, node_assert_1.ok)(result.message.includes('mode'));
+    });
+    // Nothing listens on port 9: a request the guard let through fails there.
+    (0, node_test_1.test)('fetcher-getonly-guard', async () => {
+        const liveClient = new index_1.SDK({ base: 'http://127.0.0.1:9', auth: null });
+        const liveUtility = liveClient.utility();
+        const ctx = liveUtility.makeContext({ opname: 'create' }, liveClient._rootctx);
+        ctx.client = liveClient;
+        const url = 'http://127.0.0.1:9/planet/p1?apikey=GUARDKEY01';
+        const prior = process.env.VOXGIG_GETONLY_GUARD;
+        process.env.VOXGIG_GETONLY_GUARD = 'TRUE';
+        try {
+            const refused = await liveUtility.fetcher(ctx, url, { method: 'POST', headers: {} });
+            (0, node_assert_1.equal)(refused?.code, 'fetch_getonly_block');
+            (0, node_assert_1.ok)(refused.message.includes('[GET-ONLY GUARD] blocked POST /planet/p1'), refused.message);
+            (0, node_assert_1.ok)(!refused.message.includes('GUARDKEY01'));
+            await node_assert_2.default.rejects(liveUtility.fetcher(ctx, url, { method: 'GET', headers: {} }));
+        }
+        finally {
+            if (undefined === prior)
+                delete process.env.VOXGIG_GETONLY_GUARD;
+            else
+                process.env.VOXGIG_GETONLY_GUARD = prior;
+        }
+    });
+    // A Django route answers its slashless form with a relative Location. The
+    // transport follows each hop, and answers a "manual" fetch with the 3xx.
+    (0, node_test_1.test)('fetcher-redirect', async () => {
+        const seen = [];
+        const moved = {
+            '/redirect/r1': [301, '/redirect/r1/'],
+            '/redirect/r1/': [308, 'done'],
+        };
+        const server = node_http_1.default.createServer((req, res) => {
+            seen.push(req.url);
+            const to = moved[req.url];
+            const done = '/redirect/r1/done' === req.url;
+            res.writeHead(to ? to[0] : done ? 200 : 404, to ? { location: to[1], connection: 'close' } :
+                { 'content-type': 'application/json', connection: 'close' });
+            res.end(done ? '{"id":"r1"}' : '');
+        });
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+        const base = 'http://127.0.0.1:' + server.address().port;
+        try {
+            const liveClient = new index_1.SDK({ base, auth: null });
+            const liveUtility = liveClient.utility();
+            const ctx = liveUtility.makeContext({ opname: 'load' }, liveClient._rootctx);
+            ctx.client = liveClient;
+            const res = await liveUtility.fetcher(ctx, base + '/redirect/r1', { method: 'GET', headers: {} });
+            (0, node_assert_1.equal)(res.status, 200);
+            (0, node_assert_1.deepStrictEqual)(await res.json(), { id: 'r1' });
+            (0, node_assert_1.deepStrictEqual)(seen, ['/redirect/r1', '/redirect/r1/', '/redirect/r1/done']);
+            const manual = await liveUtility.fetcher(ctx, base + '/redirect/r1', { method: 'GET', headers: {}, redirect: 'manual' });
+            (0, node_assert_1.equal)(manual.status, 301);
+        }
+        finally {
+            server.close();
+        }
     });
     (0, node_test_1.test)('makeError-no-throw', () => {
         const ctx = makeFullCtx();

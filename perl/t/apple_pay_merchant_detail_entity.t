@@ -27,16 +27,36 @@ SKIP: {
   skip('feature not present in this SDK: validate', 1)
     unless BluefinPayconexConfig::shared_config()->{feature}{validate};
   my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
-  my $err = eval { $client->ApplePayMerchantDetail(undef)->list({ 'account_id' => 'x' }, undef); undef } // $@;
+  my $err = eval { $client->ApplePayMerchantDetail(undef)->load({ 'account_id' => 'x' }, undef); undef } // $@;
   is(ref $err ? $err->{code} : undef, 'validate_failed',
     'apple_pay_merchant_detail: an invalid request fails with validate_failed');
+}
+
+{
+  my $client = BluefinPayconexSDK->test(undef, undef);
+  my $dflt = BluefinPayconexSDK->test(undef, { 'params' => { 'account_id' => 101 } });
+  for my $call ([$client->ApplePayMerchantDetail({ 'account_id' => 101 }), {}], [$client->ApplePayMerchantDetail(undef), { 'account_id' => 101 }],
+    [$dflt->ApplePayMerchantDetail(undef), {}]) {
+    my ($ent, $data) = @$call;
+    is($ent->create($data, undef), $ent,
+      'apple_pay_merchant_detail: create takes its route parameters from the entity, the data or the params option');
+  }
+}
+
+{
+  my $given = { 'account_id' => 101 };
+  my $url = (eval { BluefinPayconexSDK->test(undef, { 'params' => $given })
+    ->prepare({ 'path' => '/api/v4/accounts/{accountId}/applePay/enrollment', 'method' => 'GET' }) } || {})->{url} // '';
+  my @missing = grep { index($url, "$_") < 0 } values %$given;
+  ok(!@missing, 'apple_pay_merchant_detail: direct() takes its route parameters from the params option')
+    or diag("$url $@");
 }
 
 BASIC_FLOW: {
   my $setup = apple_pay_merchant_detail_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op (('create', 'list')) {
+  for my $_op (('create', 'load')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "apple_pay_merchant_detail." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {
@@ -45,6 +65,29 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"apple_pay_merchant_detail.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment"}');
+  my $client = $setup->{client};
+  my %V;
+
+  # Bootstrap entity data from existing test data.
+  $V{apple_pay_merchant_detail_ref01_data_raw} = Voxgig::Struct::items(BluefinPayconexHelpers::to_map(
+    BluefinPayconexHelpers::gpath($setup->{data}, 'existing.apple_pay_merchant_detail')));
+  $V{apple_pay_merchant_detail_ref01_data} = undef;
+  if (@{ $V{apple_pay_merchant_detail_ref01_data_raw} || [] }) {
+    $V{apple_pay_merchant_detail_ref01_data} = BluefinPayconexHelpers::to_map($V{apple_pay_merchant_detail_ref01_data_raw}[0][1]);
+  }
+
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LOAD
+  $V{apple_pay_merchant_detail_ref01_ent} = $client->ApplePayMerchantDetail(undef);
+  $V{apple_pay_merchant_detail_ref01_match_dt0} = {};
+  $V{apple_pay_merchant_detail_ref01_data_dt0_loaded} = $V{apple_pay_merchant_detail_ref01_ent}->load($V{apple_pay_merchant_detail_ref01_match_dt0}, undef);
+  ok(defined $V{apple_pay_merchant_detail_ref01_data_dt0_loaded}, 'apple_pay_merchant_detail load: data');
+
+    last BASIC_FLOW;
+  }
+
   if ($setup->{live}) {
     my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01');
     if (@missing) {
@@ -55,6 +98,7 @@ BASIC_FLOW: {
   my $client = $setup->{client};
   my %V;
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # CREATE
   $V{apple_pay_merchant_detail_ref01_ent} = $client->ApplePayMerchantDetail(undef);
   $V{apple_pay_merchant_detail_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
@@ -65,18 +109,11 @@ BASIC_FLOW: {
   $V{apple_pay_merchant_detail_ref01_data} = BluefinPayconexHelpers::to_map(ref($V{apple_pay_merchant_detail_ref01_data_result}) && $V{apple_pay_merchant_detail_ref01_data_result}->can('data_get') ? $V{apple_pay_merchant_detail_ref01_data_result}->data_get : $V{apple_pay_merchant_detail_ref01_data_result});
   ok(defined $V{apple_pay_merchant_detail_ref01_data}, 'apple_pay_merchant_detail create: data');
 
-  # LIST
-  $V{apple_pay_merchant_detail_ref01_match} = {
-    'account_id' => $setup->{idmap}{'account01'},
-  };
-
-  $V{apple_pay_merchant_detail_ref01_list_result} = $V{apple_pay_merchant_detail_ref01_ent}->list($V{apple_pay_merchant_detail_ref01_match}, undef);
-  ok(Voxgig::Struct::islist($V{apple_pay_merchant_detail_ref01_list_result}), 'apple_pay_merchant_detail list: is array');
-
-  $V{found_item} = Voxgig::Struct::select(
-    BluefinPayconexTestRunner::entity_list_to_data($V{apple_pay_merchant_detail_ref01_list_result}),
-    { 'id' => $V{apple_pay_merchant_detail_ref01_data}{id} });
-  ok(!Voxgig::Struct::isempty($V{found_item}), 'apple_pay_merchant_detail list: item exists');
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LOAD
+  $V{apple_pay_merchant_detail_ref01_match_dt0} = {};
+  $V{apple_pay_merchant_detail_ref01_data_dt0_loaded} = $V{apple_pay_merchant_detail_ref01_ent}->load($V{apple_pay_merchant_detail_ref01_match_dt0}, undef);
+  ok(defined $V{apple_pay_merchant_detail_ref01_data_dt0_loaded}, 'apple_pay_merchant_detail load: data');
 
 }
 
@@ -99,7 +136,7 @@ sub apple_pay_merchant_detail_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['apple_pay_merchant_detail01', 'apple_pay_merchant_detail02', 'apple_pay_merchant_detail03', 'account01'],
+    ['apple_pay_merchant_detail01', 'apple_pay_merchant_detail02', 'apple_pay_merchant_detail03', 'account01', 'account02', 'account03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -118,6 +155,7 @@ sub apple_pay_merchant_detail_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID'});
@@ -132,6 +170,7 @@ sub apple_pay_merchant_detail_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

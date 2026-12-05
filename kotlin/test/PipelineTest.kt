@@ -2,12 +2,11 @@ package voxgig.bluefinpayconexsdk.sdktest
 
 // Direct unit tests for the operation-pipeline utilities. These drive the
 // error and edge branches (missing spec/response/result, 4xx handling,
-// transport failures, feature add semantics, auth header shaping).
+// transport failures, feature add semantics, auth placement).
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -44,16 +43,19 @@ class PipelineTest {
     return utility.makeContext(ctxmap, client.getRootCtx())
   }
 
-  // --- feature order (PR #2) ----------------------------------------------
+  // --- feature order ------------------------------------------------------
 
   // resolveOpts runs makeOptions over an options.feature value (map or list)
   // and returns the derived options so __derived__.featureorder can be
-  // asserted.
+  // asserted. The config declares each feature named here: makeOptions
+  // refuses any other.
   private fun resolveOpts(feature: Any?): MutableMap<String, Any?> {
     val client = plClient(null)
     val utility = client.getUtility()
     val options = linkedMapOf<String, Any?>("feature" to feature)
-    val cfg = linkedMapOf<String, Any?>("options" to linkedMapOf<String, Any?>())
+    val generated = linkedMapOf<String, Any?>()
+    for (name in listOf("cache", "metrics", "retry", "test")) generated[name] = linkedMapOf<String, Any?>()
+    val cfg = linkedMapOf<String, Any?>("options" to linkedMapOf<String, Any?>(), "feature" to generated)
     val ctxmap = linkedMapOf<String, Any?>()
     ctxmap["client"] = client
     ctxmap["utility"] = utility
@@ -347,6 +349,37 @@ class PipelineTest {
     assertNotNull(ctx.ctrl.explain!!["fetchdef"], "expected explain.fetchdef recorded")
   }
 
+  @Test
+  fun done_cleanedExplainKeepsTheBodySizeNeverASensitiveField() {
+    val field = "CANARY-PW-j4k8m2n6p0"
+    var sent: Any? = null
+    val client = plClient(null)
+    val utility = client.getUtility()
+    utility.fetcher = { _, _, fd ->
+      sent = fd["body"]
+      fhResponse(200, null, null)
+    }
+
+    val ctx = plCtx(client, utility, fhMap("explain", linkedMapOf<String, Any?>()))
+    val spec = reqSpec()
+    spec.method = "POST"
+    spec.body = fhMap("password", field, "title", "t")
+    ctx.spec = spec
+    utility.makeRequest(ctx)
+    val explain = ctx.ctrl.explain!!
+    explain["spec"] = spec
+    ctx.result = Result(fhMap("ok", true))
+    utility.done(ctx)
+    val body = sent
+    assertTrue(body is String && body.contains(field), "expected the transport to be handed the field, got $body")
+    assertFalse(explain.toString().contains(field), "the explain record carries the field: $explain")
+    @Suppress("UNCHECKED_CAST")
+    val fetchdef = explain["fetchdef"] as MutableMap<String, Any?>
+    assertEquals((body as String).length, fetchdef["bodySize"], "expected the body's size")
+    assertFalse(fetchdef.containsKey("body"), "expected no body, got $fetchdef")
+    assertEquals("POST", fetchdef["method"])
+  }
+
   // --- done / makeError -------------------------------------------------------
 
   @Test
@@ -495,36 +528,40 @@ class PipelineTest {
 
   @Test
   fun prepareAuth_apikeyWithPrefixSpaceJoined() {
+    val cred = AuthCredential.discover()
     val client = plClient(fhMap("apikey", "K", "auth", fhMap("prefix", "Bearer", "basic", false)))
     val utility = client.getUtility()
     val ctx = plCtx(client, utility, null)
     ctx.spec = authSpec(null)
     utility.prepareAuth(ctx)
-    assertEquals("Bearer K", ctx.spec!!.headers["authorization"])
+    assertEquals(AuthCredential.expected(cred, "Bearer", "K"), AuthCredential.actual(ctx.spec!!, cred))
   }
 
   @Test
   fun prepareAuth_rawApikeyEmptyPrefixAsIs() {
+    val cred = AuthCredential.discover()
     val client = plClient(fhMap("apikey", "K", "auth", fhMap("prefix", "", "basic", false)))
     val utility = client.getUtility()
     val ctx = plCtx(client, utility, null)
     ctx.spec = authSpec(null)
     utility.prepareAuth(ctx)
-    assertEquals("K", ctx.spec!!.headers["authorization"])
+    assertEquals(AuthCredential.expected(cred, "", "K"), AuthCredential.actual(ctx.spec!!, cred))
   }
 
   @Test
   fun prepareAuth_emptyApikeyDropsHeader() {
+    val cred = AuthCredential.discover()
     val client = plClient(fhMap("apikey", "", "auth", fhMap("prefix", "Bearer", "basic", false)))
     val utility = client.getUtility()
     val ctx = plCtx(client, utility, null)
-    ctx.spec = authSpec(fhMap("authorization", "stale"))
+    ctx.spec = AuthCredential.seed(cred)
     utility.prepareAuth(ctx)
-    assertFalse(ctx.spec!!.headers.containsKey("authorization"), "expected authorization dropped")
+    assertFalse(AuthCredential.contains(ctx.spec!!, cred), "expected credential dropped")
   }
 
   @Test
   fun prepareAuth_missingApikeyDropsHeader() {
+    val cred = AuthCredential.discover()
     val client = plClient(fhMap("auth", fhMap("prefix", "Bearer", "basic", false)))
     val options = client.optionsMap()
     val apikey = options["apikey"]
@@ -534,13 +571,14 @@ class PipelineTest {
     }
     val utility = client.getUtility()
     val ctx = plCtx(client, utility, null)
-    ctx.spec = authSpec(fhMap("authorization", "stale"))
+    ctx.spec = AuthCredential.seed(cred)
     utility.prepareAuth(ctx)
-    assertFalse(ctx.spec!!.headers.containsKey("authorization"), "expected authorization dropped")
+    assertFalse(AuthCredential.contains(ctx.spec!!, cred), "expected credential dropped")
   }
 
   @Test
   fun prepareAuth_publicApiNoAuthBlockDropsHeader() {
+    val cred = AuthCredential.discover()
     val client = plClient(fhMap("apikey", "K"))
     val options = client.optionsMap()
     if (options["auth"] != null) {
@@ -549,8 +587,45 @@ class PipelineTest {
     }
     val utility = client.getUtility()
     val ctx = plCtx(client, utility, null)
-    ctx.spec = authSpec(fhMap("authorization", "stale"))
+    ctx.spec = AuthCredential.seed(cred)
     utility.prepareAuth(ctx)
-    assertNull(ctx.spec!!.headers["authorization"], "expected authorization dropped")
+    assertFalse(AuthCredential.contains(ctx.spec!!, cred), "expected credential dropped")
+  }
+
+  // --- makePoint: allow.op ---------------------------------------------------
+
+  private fun plPoint(allow: String, reqmatch: MutableMap<String, Any?>, points: MutableList<Any?>): Any? {
+    val client = plClient(null)
+    val utility = client.getUtility()
+    val ctx = plCtx(client, utility, null)
+    ctx.op = Operation(fhMap("name", "load", "entity", "episode", "input", "match", "points", points))
+    ctx.options = fhMap("allow", fhMap("op", allow))
+    ctx.reqmatch = reqmatch
+    ctx.match = linkedMapOf()
+    return try {
+      utility.makePoint(ctx)
+    } catch (e: SdkError) {
+      e.code
+    }
+  }
+
+  @Test
+  fun makePoint_allowListEntryMayNameAnAction() {
+    val plain = fhMap("method", "GET", "parts", mutableListOf<Any?>("episode", "{id}"),
+      "select", fhMap("exist", mutableListOf<Any?>("id")))
+    val audio = fhMap("method", "GET", "parts", mutableListOf<Any?>("episode", "{id}", "audio"),
+      "select", fhMap("exist", mutableListOf<Any?>("id"), "\$action", "audio"))
+    val points = mutableListOf<Any?>(plain, audio)
+    val record = fhMap("id", "e1")
+    val action = fhMap("\$action", "audio", "id", "e1")
+
+    assertTrue(audio === plPoint("episode.load:audio", action, points))
+    assertEquals("point_op_allow", plPoint("episode.load:audio", record, points))
+    assertTrue(audio === plPoint("Episode.Load:AUDIO", action, points))
+    assertEquals("point_op_allow", plPoint("episode.load:video", action, points))
+    assertTrue(audio === plPoint("episode.load", action, points))
+    assertTrue(audio === plPoint("load", action, points))
+    assertTrue(plain === plPoint("load", record, points))
+    assertEquals("point_op_allow", plPoint("list", record, points))
   }
 }

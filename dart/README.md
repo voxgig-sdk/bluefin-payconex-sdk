@@ -4,7 +4,7 @@
 
 The Dart SDK for the BluefinPayconex API — an entity-oriented client following idiomatic Dart conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `client.AccountUpdater()` — each
+The SDK exposes the API as capitalised, semantic **Entities** — for example `client.Account()` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -15,8 +15,8 @@ keeps the cognitive load low.
 
 ## Install
 This package is not yet published to pub.dev. Add it as a git
-dependency (pinned to a release tag `dart/vX.Y.Z`, see
-[Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) in your `pubspec.yaml`:
+dependency, pinned to a GitHub release tag (`dart/vX.Y.Z`, see
+[Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)), in your `pubspec.yaml`:
 
 ```yaml
 dependencies:
@@ -27,19 +27,34 @@ dependencies:
       ref: dart/v0.1.1
 ```
 
-Or depend on a local source checkout:
+Or depend on it from a local source checkout:
 
 ```yaml
 dependencies:
   bluefin_payconex_sdk:
-    path: ../dart
+    path: ../bluefin-payconex-sdk/dart
+```
+
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Dart to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is its test-mode constructor, as its README shows.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
 ```
 
 
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -49,57 +64,51 @@ import 'package:bluefin_payconex_sdk/BluefinPayconexSDK.dart';
 
 final client = BluefinPayconexSDK({
   'apikey': Platform.environment['BLUEFIN_PAYCONEX_APIKEY'],
+  'secret': Platform.environment['BLUEFIN_PAYCONEX_SECRET'],
 });
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load()` returns the entity and throws on error; `.data()` reads its record.
 
 ```dart
 try {
-  final iframeinstance = await client.IFrameInstance().load({'account_id': 'example_account_id', 'payment_iframe_id': 'example_payment_iframe_id', 'id': 'example_id'});
+  final apikey = await client.ApiKey().load({'account_id': 'example_account_id', 'id': 'example_id'});
+  print(apikey.data());
+} catch (err) {
+  print('load failed: $err');
+}
+```
+
+
+## Error handling
+
+Entity operations throw on failure, so wrap them in `try` / `catch`:
+
+```dart
+try {
+  final iframeinstance = await client.IframeInstance().load({'account_id': 'example', 'id': 'example_id', 'payment_iframe_id': 'example'});
   print(iframeinstance.data());
 } catch (err) {
   print('load failed: $err');
 }
 ```
 
-### 4. Create, update, and remove
+`direct()` does **not** throw — it returns the result map. Branch on
+`ok`; on failure `status` holds the HTTP status (for error responses) and
+`err` holds a transport error:
 
 ```dart
-// Remove — returns the entity, marked as deleted
-await client.AccountUpdater().remove({'account_id': 'example_account_id', 'subscription_id': 'example_subscription_id'});
-```
+final result = await client.direct({
+  'path': '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+  'method': 'POST',
+  'params': {'accountId': 'example_id'},
+});
 
-
-## Error handling
-
-Entity operations reject on failure, so wrap them in `try` / `catch`:
-
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
-}
-```
-
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
-
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
-
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
+if (true != result['ok']) {
+  print('request failed: ${result["status"]} ${result["err"]}');
 }
 ```
 
@@ -112,9 +121,9 @@ For endpoints not covered by entity methods:
 
 ```dart
 final result = await client.direct({
-  'path': '/api/resource/{id}',
-  'method': 'GET',
-  'params': {'id': 'example'},
+  'path': '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+  'method': 'POST',
+  'params': {'accountId': 'example'},
 });
 
 if (true == result['ok']) {
@@ -134,9 +143,9 @@ if (true == result['ok']) {
 ```dart
 // prepare() returns the fetch definition (or an error value on failure).
 final fetchdef = await client.prepare({
-  'path': '/api/resource/{id}',
-  'method': 'DELETE',
-  'params': {'id': 'example'},
+  'path': '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+  'method': 'POST',
+  'params': {'accountId': 'example'},
 });
 
 print(fetchdef['url']);
@@ -149,12 +158,19 @@ print(fetchdef['headers']);
 Create a mock client for unit testing — no server required:
 
 ```dart
-final client = BluefinPayconexSDK.test();
+// The offline mock starts empty: seed the record the call reads.
+final client = BluefinPayconexSDK.test({
+  'entity': {
+    'iframe_instance': {
+      'test01': {'id': 'test01', 'account_id': 'example', 'payment_iframe_id': 'example'},
+    },
+  },
+});
 
 // Entity ops return the entity and throw on error;
 // data() reads its mock record.
-final threedsecurestatus = await client.ThreeDSecureStatus().load();
-print(threedsecurestatus.data());
+final iframeinstance = await client.IframeInstance().load({'id': 'test01', 'account_id': 'example', 'payment_iframe_id': 'example'});
+print(iframeinstance.data());
 ```
 
 ### Use a custom fetch function
@@ -186,7 +202,12 @@ Set the live-mode environment variables:
 ```bash
 export BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
 export BLUEFIN_PAYCONEX_APIKEY=<your-key>
+export BLUEFIN_PAYCONEX_SECRET=<your-secret>
 ```
+
+Each entity's tests also read `BLUEFIN_PAYCONEX_TEST_<ENTITY>_ENTID`, with the
+entity's name in capitals: a JSON object of the ids of existing records, for
+the tests that do not create their own.
 
 Then run:
 
@@ -210,12 +231,16 @@ Creates a new SDK client.
 | Option | Type | Description |
 | --- | --- | --- |
 | `apikey` | `String` | API key for authentication. |
+| `secret` | `String` | API secret for authentication. |
 | `base` | `String` | Base URL of the API server. |
 | `prefix` | `String` | URL path prefix prepended to all requests. |
 | `suffix` | `String` | URL path suffix appended to all requests. |
+| `headers` | `Map` | Headers sent with every request. |
+| `params` | `Map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `Map` | Feature activation flags. |
-| `extend` | `List` | Additional Feature instances to load. |
-| `system` | `Map` | System overrides (e.g. custom `fetch` function). |
+| `extend` | `List` | Additional feature instances to load. |
+| `system` | `Map` | System overrides, such as a custom fetch function. |
+| `tls` | `Map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### test
 
@@ -233,30 +258,29 @@ Creates a test-mode client with mock transport. Both arguments may be `null`.
 | `utility` | `() -> Utility` | The SDK utility object. |
 | `prepare` | `([fetchargs]) -> Future` | Build an HTTP request definition without sending. Returns an error value on failure. |
 | `direct` | `([fetchargs]) -> Future<Map>` | Build and send an HTTP request. Returns a result map (branch on `ok`); never throws. |
-| `AccountUpdater` | `([entopts]) -> AccountUpdaterEntity` | Create an AccountUpdater entity instance. |
-| `AccountUpdaterSchedule` | `([entopts]) -> AccountUpdaterScheduleEntity` | Create an AccountUpdaterSchedule entity instance. |
+| `Account` | `([entopts]) -> AccountEntity` | Create an Account entity instance. |
 | `AccountUpdaterScheduleWithResult` | `([entopts]) -> AccountUpdaterScheduleWithResultEntity` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `AccountUpdaterSubscriptionWithResult` | `([entopts]) -> AccountUpdaterSubscriptionWithResultEntity` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `AccountUpdaterUpdate` | `([entopts]) -> AccountUpdaterUpdateEntity` | Create an AccountUpdaterUpdate entity instance. |
 | `ApiKey` | `([entopts]) -> ApiKeyEntity` | Create an ApiKey entity instance. |
+| `ApiKeyScope` | `([entopts]) -> ApiKeyScopeEntity` | Create an ApiKeyScope entity instance. |
 | `ApplePayMerchantDetail` | `([entopts]) -> ApplePayMerchantDetailEntity` | Create an ApplePayMerchantDetail entity instance. |
 | `ApplePaySession` | `([entopts]) -> ApplePaySessionEntity` | Create an ApplePaySession entity instance. |
 | `DynamicDescriptor` | `([entopts]) -> DynamicDescriptorEntity` | Create a DynamicDescriptor entity instance. |
-| `IFrameCreateInstance` | `([entopts]) -> IFrameCreateInstanceEntity` | Create an IFrameCreateInstance entity instance. |
-| `IFrameInstance` | `([entopts]) -> IFrameInstanceEntity` | Create an IFrameInstance entity instance. |
 | `Iframe` | `([entopts]) -> IframeEntity` | Create an Iframe entity instance. |
-| `Init` | `([entopts]) -> InitEntity` | Create an Init entity instance. |
-| `ListApiKeyScopesEntry` | `([entopts]) -> ListApiKeyScopesEntryEntity` | Create a ListApiKeyScopesEntry entity instance. |
-| `PaymentIframe` | `([entopts]) -> PaymentIframeEntity` | Create a PaymentIframe entity instance. |
-| `ThreeDSecureAuth` | `([entopts]) -> ThreeDSecureAuthEntity` | Create a ThreeDSecureAuth entity instance. |
+| `IframeInstance` | `([entopts]) -> IframeInstanceEntity` | Create an IframeInstance entity instance. |
+| `N3D` | `([entopts]) -> N3DEntity` | Create a N3D entity instance. |
+| `Record` | `([entopts]) -> RecordEntity` | Create a Record entity instance. |
+| `Subscription` | `([entopts]) -> SubscriptionEntity` | Create a Subscription entity instance. |
+| `ThreeDSecureBrowserAuthenticate` | `([entopts]) -> ThreeDSecureBrowserAuthenticateEntity` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `ThreeDSecureBrowserInit` | `([entopts]) -> ThreeDSecureBrowserInitEntity` | Create a ThreeDSecureBrowserInit entity instance. |
-| `ThreeDSecureStatus` | `([entopts]) -> ThreeDSecureStatusEntity` | Create a ThreeDSecureStatus entity instance. |
 | `TransactionDetail` | `([entopts]) -> TransactionDetailEntity` | Create a TransactionDetail entity instance. |
+| `TransactionMeta` | `([entopts]) -> TransactionMetaEntity` | Create a TransactionMeta entity instance. |
 | `Webhook` | `([entopts]) -> WebhookEntity` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Method | Signature | Description |
 | --- | --- | --- |
@@ -287,63 +311,44 @@ branch on via `result['ok']`:
 | `status` | `int` | HTTP status code. |
 | `headers` | `Map` | Response headers. |
 | `data` | `dynamic` | Parsed JSON response body. |
+| `text` | `String` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text.
 On error, `ok` is `false` and `err` contains the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -354,7 +359,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -374,7 +379,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -392,9 +397,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -405,7 +424,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -426,7 +445,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -440,37 +459,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -487,51 +478,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -547,7 +550,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -566,24 +569,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -600,13 +588,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -616,7 +620,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -625,46 +629,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `final account_updater = client.AccountUpdater();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `final account_updater_schedule = client.AccountUpdaterSchedule();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data)` | Create a new entity with the given data. Returns the entity. |
+Create an instance: `final account = client.Account();`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `List<dynamic>` |  |
-
-#### Example: Create
-
-```dart
-final account_updater_schedule = await client.AccountUpdaterSchedule().create({
-  'account_id': 'example_account_id',  // String
-  'periodId': 'example_periodId',  // String
-  'tokens': <dynamic>[],  // List<dynamic>
-});
-```
+| `id` | `String` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -675,47 +648,25 @@ Create an instance: `final account_updater_schedule_with_result = client.Account
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `List<dynamic>` |  |
 | `createdAt` | `String` | When this record was created |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Whether this record is enabled or not |
 | `expiry` | `String` | The card expiration of the record |
 | `id` | `String` | The ID of this record |
 | `mostRecentUpdate` | `Map<String, dynamic>` |  |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `List<dynamic>` |  |
 | `type` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String` | When this record was updated |
 
 #### Example: List
 
 ```dart
-final account_updater_schedule_with_results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" });
-```
-
-#### Example: Create
-
-```dart
-final account_updater_schedule_with_result = await client.AccountUpdaterScheduleWithResult().create({
-  'account_id': 'example_account_id',  // String
-  'cards': <dynamic>[],  // List<dynamic>
-  'createdAt': 'example_createdAt',  // String
-  'id': 'example_id',  // String
-  'periodId': 'example_periodId',  // String
-  'token': 'example_token',  // String
-  'tokens': <dynamic>[],  // List<dynamic>
-  'type': 'example_type',  // String
-  'updatedAt': 'example_updatedAt',  // String
-});
+final account_updater_schedule_with_resultList = await client.AccountUpdaterScheduleWithResult().list({'account_id': 'example', 'schedule_id': 'example'});
 ```
 
 
@@ -728,16 +679,12 @@ Create an instance: `final account_updater_subscription_with_result = client.Acc
 | Method | Description |
 | --- | --- |
 | `create(data)` | Create a new entity with the given data. Returns the entity. |
-| `load(match)` | Load a single entity by match criteria. Returns the entity. |
-| `update(data)` | Update an existing entity. Returns the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `List<dynamic>` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `List<dynamic>` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `List<dynamic>` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -747,12 +694,6 @@ Create an instance: `final account_updater_subscription_with_result = client.Acc
 | `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `String` | The ShieldConex template reference |
 | `updatedAt` | `String` | When this record was last updated |
-
-#### Example: Load
-
-```dart
-final account_updater_subscription_with_result = await client.AccountUpdaterSubscriptionWithResult().load({'account_id': 'account_id', 'subscription_id': 'subscription_id'});
-```
 
 #### Example: Create
 
@@ -772,7 +713,7 @@ Create an instance: `final account_updater_update = client.AccountUpdaterUpdate(
 
 | Method | Description |
 | --- | --- |
-| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 
 #### Fields
 
@@ -790,10 +731,10 @@ Create an instance: `final account_updater_update = client.AccountUpdaterUpdate(
 | `updateId` | `String` | The ID linking updates together |
 | `updatedAt` | `String` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```dart
-final account_updater_update = await client.AccountUpdaterUpdate().load({'id': 'account_updater_update_id', 'account_id': 'account_id'});
+final account_updater_updateList = await client.AccountUpdaterUpdate().list({'account_id': 'example', 'update_id': 'example'});
 ```
 
 
@@ -805,11 +746,11 @@ Create an instance: `final api_key = client.ApiKey();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 | `load(match)` | Load a single entity by match criteria. Returns the entity. |
-| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `update(data)` | Update an existing entity. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
 
 #### Fields
 
@@ -834,7 +775,7 @@ final api_key = await client.ApiKey().load({'id': 'api_key_id', 'account_id': 'a
 #### Example: List
 
 ```dart
-final api_keys = await client.ApiKey().list({ account_id: "example" });
+final api_keyList = await client.ApiKey().list({'account_id': 'example'});
 ```
 
 #### Example: Create
@@ -842,7 +783,36 @@ final api_keys = await client.ApiKey().list({ account_id: "example" });
 ```dart
 final api_key = await client.ApiKey().create({
   'account_id': 'example_account_id',  // String
+  'label': 'example_label',  // String
+  'scopes': <dynamic>[],  // List<dynamic>
 });
+```
+
+
+### ApiKeyScope
+
+Create an instance: `final api_key_scope = client.ApiKeyScope();`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `String` | Scoped category |
+| `description` | `String` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `int` | The scopes level. |
+| `scope` | `String` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```dart
+final api_key_scopeList = await client.ApiKeyScope().list();
 ```
 
 
@@ -854,8 +824,8 @@ Create an instance: `final apple_pay_merchant_detail = client.ApplePayMerchantDe
 
 | Method | Description |
 | --- | --- |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
 | `create(data)` | Create a new entity with the given data. Returns the entity. |
-| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 
 #### Fields
 
@@ -866,10 +836,10 @@ Create an instance: `final apple_pay_merchant_detail = client.ApplePayMerchantDe
 | `partnerMerchantName` | `String` | The display name of the merchant |
 | `payconexAccountId` | `String` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```dart
-final apple_pay_merchant_details = await client.ApplePayMerchantDetail().list({ account_id: 1 });
+final apple_pay_merchant_detail = await client.ApplePayMerchantDetail().load({'account_id': 1});
 ```
 
 #### Example: Create
@@ -878,8 +848,6 @@ final apple_pay_merchant_details = await client.ApplePayMerchantDetail().list({ 
 final apple_pay_merchant_detail = await client.ApplePayMerchantDetail().create({
   'account_id': 1,  // int
   'domains': <dynamic>[],  // List<dynamic>
-  'merchantUrl': 'example_merchantUrl',  // String
-  'payconexAccountId': 'example_payconexAccountId',  // String
 });
 ```
 
@@ -929,11 +897,11 @@ Create an instance: `final dynamic_descriptor = client.DynamicDescriptor();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 | `load(match)` | Load a single entity by match criteria. Returns the entity. |
-| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `update(data)` | Update an existing entity. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
 
 #### Fields
 
@@ -954,7 +922,7 @@ final dynamic_descriptor = await client.DynamicDescriptor().load({'id': 'dynamic
 #### Example: List
 
 ```dart
-final dynamic_descriptors = await client.DynamicDescriptor().list({ account_id: "example" });
+final dynamic_descriptorList = await client.DynamicDescriptor().list({'account_id': 'example'});
 ```
 
 #### Example: Create
@@ -962,65 +930,11 @@ final dynamic_descriptors = await client.DynamicDescriptor().list({ account_id: 
 ```dart
 final dynamic_descriptor = await client.DynamicDescriptor().create({
   'account_id': 'example_account_id',  // String
+  'city': 'example_city',  // String
+  'descriptor': 'example_descriptor',  // String
+  'name': 'example_name',  // String
+  'state': 'example_state',  // String
 });
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `final i_frame_create_instance = client.IFrameCreateInstance();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data)` | Create a new entity with the given data. Returns the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `String` | The amount that the payment iFrame is for |
-| `currency` | `String` |  |
-| `customer` | `Map<String, dynamic>` |  |
-| `initializeTransaction` | `bool` | Make a tranaction init in the background |
-| `label` | `String` | A word or short phrase that describes the iframe instance. |
-| `language` | `String` |  |
-| `reference` | `String` | Merchant reference. |
-| `timeout` | `num` | timeout in seconds |
-| `tokens` | `List<dynamic>` |  |
-
-#### Example: Create
-
-```dart
-final i_frame_create_instance = await client.IFrameCreateInstance().create({
-  'account_id': 'example_account_id',  // String
-  'payment_iframe_id': 'example_payment_iframe_id',  // String
-  'label': 'example_label',  // String
-});
-```
-
-
-### IFrameInstance
-
-Create an instance: `final i_frame_instance = client.IFrameInstance();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match)` | Load a single entity by match criteria. Returns the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `String` |  |
-
-#### Example: Load
-
-```dart
-final i_frame_instance = await client.IFrameInstance().load({'id': 'i_frame_instance_id', 'account_id': 'account_id', 'payment_iframe_id': 'payment_iframe_id'});
 ```
 
 
@@ -1032,10 +946,11 @@ Create an instance: `final iframe = client.Iframe();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 | `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `update(data)` | Update an existing entity. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
 
 #### Fields
 
@@ -1061,7 +976,7 @@ final iframe = await client.Iframe().load({'account_id': 'account_id', 'iframe_i
 #### Example: List
 
 ```dart
-final iframes = await client.Iframe().list({ account_id: "example" });
+final iframeList = await client.Iframe().list({'account_id': 'example'});
 ```
 
 #### Example: Create
@@ -1076,68 +991,57 @@ final iframe = await client.Iframe().create({
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `final init = client.Init();`
+Create an instance: `final iframe_instance = client.IframeInstance();`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
 | `create(data)` | Create a new entity with the given data. Returns the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `String` | The amount that the payment iFrame is for |
+| `currency` | `String` |  |
 | `customer` | `Map<String, dynamic>` |  |
-| `description` | `String` |  |
-| `items` | `List<dynamic>` |  |
-| `level2` | `Map<String, dynamic>` |  |
-| `level3` | `Map<String, dynamic>` |  |
-| `shippingAddress` | `Map<String, dynamic>` |  |
-| `trace` | `Map<String, dynamic>` |  |
+| `id` | `String` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `String` | A word or short phrase that describes the iframe instance. |
+| `language` | `String` |  |
+| `reference` | `String` | Merchant reference. |
+| `timeout` | `num` | timeout in seconds |
+| `tokens` | `List<dynamic>` |  |
+
+#### Example: Load
+
+```dart
+final iframe_instance = await client.IframeInstance().load({'id': 'iframe_instance_id', 'account_id': 'account_id', 'payment_iframe_id': 'payment_iframe_id'});
+```
 
 #### Example: Create
 
 ```dart
-final init = await client.Init().create({
+final iframe_instance = await client.IframeInstance().create({
   'account_id': 'example_account_id',  // String
-  'shippingAddress': <String, dynamic>{},  // Map<String, dynamic>
+  'payment_iframe_id': 'example_payment_iframe_id',  // String
+  'label': 'example_label',  // String
 });
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `final list_api_key_scopes_entry = client.ListApiKeyScopesEntry();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `String` | Scoped category |
-| `description` | `String` | A short description for the scope |
-| `enabled` | `bool` | Indicates if the scope is enabled. |
-| `level` | `int` | The scopes level. |
-| `scope` | `String` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```dart
-final list_api_key_scopes_entrys = await client.ListApiKeyScopesEntry().list();
-```
+Create an instance: `final n3_d = client.N3D();`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `final payment_iframe = client.PaymentIframe();`
+Create an instance: `final record = client.Record();`
 
 #### Operations
 
@@ -1152,9 +1056,42 @@ Create an instance: `final payment_iframe = client.PaymentIframe();`
 | `id` | `String` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `final three_d_secure_auth = client.ThreeDSecureAuth();`
+Create an instance: `final subscription = client.Subscription();`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load(match)` | Load a single entity by match criteria. Returns the entity. |
+| `update(data)` | Update an existing entity. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `String` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `String` | The ID of the schedule |
+| `periodDate` | `String` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | How often a specified action should happen. |
+| `records` | `List<dynamic>` |  |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | The ShieldConex template reference |
+| `updatedAt` | `String` | When this record was last updated |
+
+#### Example: Load
+
+```dart
+final subscription = await client.Subscription().load({'id': 'subscription_id', 'account_id': 'account_id'});
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `final three_d_secure_browser_authenticate = client.ThreeDSecureBrowserAuthenticate();`
 
 #### Operations
 
@@ -1169,7 +1106,7 @@ Create an instance: `final three_d_secure_auth = client.ThreeDSecureAuth();`
 | `browser` | `Map<String, dynamic>` |  |
 | `card` | `Map<String, dynamic>` |  |
 | `challenge` | `Map<String, dynamic>` |  |
-| `customer` | `Map<String, dynamic>` |  |
+| `customer` | `dynamic` |  |
 | `purchase` | `Map<String, dynamic>` |  |
 | `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `Map<String, dynamic>` |  |
@@ -1181,13 +1118,9 @@ Create an instance: `final three_d_secure_auth = client.ThreeDSecureAuth();`
 #### Example: Create
 
 ```dart
-final three_d_secure_auth = await client.ThreeDSecureAuth().create({
+final three_d_secure_browser_authenticate = await client.ThreeDSecureBrowserAuthenticate().create({
   'account_id': 'example_account_id',  // String
   'resource_id': 'example_resource_id',  // String
-  'browser': <String, dynamic>{},  // Map<String, dynamic>
-  'card': <String, dynamic>{},  // Map<String, dynamic>
-  'purchase': <String, dynamic>{},  // Map<String, dynamic>
-  'shipping': <String, dynamic>{},  // Map<String, dynamic>
 });
 ```
 
@@ -1206,8 +1139,8 @@ Create an instance: `final three_d_secure_browser_init = client.ThreeDSecureBrow
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String` | acs result checker url |
-| `acsUrl` | `String` | acs url |
+| `acsResultUrl` | `dynamic` | acs result checker url |
+| `acsUrl` | `dynamic` | acs url |
 | `cvv` | `String` |  |
 | `expiry` | `String` | The expiration date of the card |
 | `pan` | `String` |  |
@@ -1225,34 +1158,6 @@ final three_d_secure_browser_init = await client.ThreeDSecureBrowserInit().creat
   'expiry': 'example_expiry',  // String
   'pan': 'example_pan',  // String
 });
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `final three_d_secure_status = client.ThreeDSecureStatus();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match)` | Load a single entity by match criteria. Returns the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `Map<String, dynamic>` |  |
-| `info` | `Map<String, dynamic>` |  |
-| `serverTransactionID` | `String` | server transaction id |
-| `status` | `String` | 3DS Internal status |
-| `threeDSecure` | `Map<String, dynamic>` |  |
-| `threeDSecureId` | `String` | 3DSecure transaction id |
-
-#### Example: Load
-
-```dart
-final three_d_secure_status = await client.ThreeDSecureStatus().load({'account_id': 'account_id', 'resource_id': 'resource_id'});
 ```
 
 
@@ -1282,7 +1187,7 @@ Create an instance: `final transaction_detail = client.TransactionDetail();`
 | `level3` | `Map<String, dynamic>` |  |
 | `overrides` | `Map<String, dynamic>` |  |
 | `shippingAddress` | `Map<String, dynamic>` |  |
-| `status` | `String` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `String` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String` |  |
 | `trace` | `Map<String, dynamic>` |  |
 
@@ -1290,6 +1195,37 @@ Create an instance: `final transaction_detail = client.TransactionDetail();`
 
 ```dart
 final transaction_detail = await client.TransactionDetail().load({'account_id': 'account_id', 'transaction_id': 'transaction_id'});
+```
+
+
+### TransactionMeta
+
+Create an instance: `final transaction_meta = client.TransactionMeta();`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `Map<String, dynamic>` |  |
+| `description` | `String` |  |
+| `items` | `List<dynamic>` |  |
+| `level2` | `Map<String, dynamic>` |  |
+| `level3` | `Map<String, dynamic>` |  |
+| `shippingAddress` | `Map<String, dynamic>` |  |
+| `trace` | `Map<String, dynamic>` |  |
+
+#### Example: Create
+
+```dart
+final transaction_meta = await client.TransactionMeta().create({
+  'account_id': 'example_account_id',  // String
+});
 ```
 
 
@@ -1301,11 +1237,11 @@ Create an instance: `final webhook = client.Webhook();`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `list()` | List entities, optionally matching the given criteria. Returns one entity per record. |
 | `load(match)` | Load a single entity by match criteria. Returns the entity. |
-| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
+| `create(data)` | Create a new entity with the given data. Returns the entity. |
 | `update(data)` | Update an existing entity. Returns the entity. |
+| `remove(match)` | Remove the matching entity. Returns the entity, marked as deleted. |
 
 #### Fields
 
@@ -1324,7 +1260,7 @@ final webhook = await client.Webhook().load({'id': 'webhook_id', 'account_id': '
 #### Example: List
 
 ```dart
-final webhooks = await client.Webhook().list({ account_id: "example" });
+final webhookList = await client.Webhook().list({'account_id': 'example'});
 ```
 
 #### Example: Create
@@ -1339,12 +1275,11 @@ final webhook = await client.Webhook().create({
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1376,6 +1311,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1386,6 +1326,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1398,6 +1345,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1412,6 +1365,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1420,7 +1377,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1431,6 +1393,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1445,8 +1412,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1457,8 +1430,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1479,6 +1457,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1493,6 +1476,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1502,6 +1492,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1513,6 +1508,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1536,16 +1537,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1553,9 +1550,8 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature implements hooks named
+after the pipeline stages, and each hook receives the context.
 
 The SDK ships with built-in features:
 
@@ -1586,6 +1582,7 @@ For a typed, documented view of each entity and operation, the generated
 `BluefinPayconexTypes.dart` provides a class per entity plus per-op request/match
 classes (e.g. `BluefinPayconex.fromMap(entity.data())` and `model.toMap()`), so you
 can convert to and from those maps wherever you want compile-time structure.
+The typed models follow the schema only when the SDK is regenerated.
 
 ### Package structure
 
@@ -1598,7 +1595,7 @@ dart/
 │   ├── BluefinPayconexError.dart        -- SDK error type
 │   ├── Config.dart              -- Configuration
 │   ├── entity/                  -- Entity implementations
-│   ├── feature/                 -- Built-in features (base, test, log, ...)
+│   ├── feature/                 -- Feature implementations
 │   └── utility/                 -- Utility functions and vendored struct library
 └── test/                        -- Test suites (dart run test/main.dart)
 ```
@@ -1611,15 +1608,14 @@ brings in everything you need.
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```dart
+final iframeinstance = client.IframeInstance();
+await iframeinstance.load({'id': 'test01', 'account_id': 'example', 'payment_iframe_id': 'example'});
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+// iframeinstance.data() now returns the iframeinstance data from the last load
+// iframeinstance.match() returns the last match criteria
 ```
 
 Call `make()` to create a fresh instance with the same configuration
@@ -1628,7 +1624,8 @@ but no stored state.
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
 The `direct` method gives full control over the HTTP request. Use it
 for non-standard endpoints, bulk operations, or any path not modelled

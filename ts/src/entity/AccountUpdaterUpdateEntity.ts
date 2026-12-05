@@ -16,8 +16,9 @@ import type {
 
 import type {
   AccountUpdaterUpdate,
-  AccountUpdaterUpdateLoadMatch,
+  AccountUpdaterUpdateListMatch,
 } from '../BluefinPayconexTypes'
+
 
 class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase<AccountUpdaterUpdate> {
 
@@ -35,7 +36,9 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase<AccountUpdate
 
 
 
-  async load(this: any, reqmatch?: AccountUpdaterUpdateLoadMatch, ctrl?: Control): Promise<AccountUpdaterUpdateEntity> {
+
+
+  async list(this: any, reqmatch?: AccountUpdaterUpdateListMatch, ctrl?: Control): Promise<AccountUpdaterUpdateEntity[]> {
 
     const utility = this._utility
 
@@ -53,9 +56,10 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase<AccountUpdate
     } = utility
 
     let fres: Promise<any> | undefined = undefined
+    let predone = false
 
     let ctx: Context = makeContext({
-      opname: 'load',
+      opname: 'list',
       ctrl,
       match: this._match,
       data: this._data,
@@ -113,6 +117,7 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase<AccountUpdate
       }
 
 
+      predone = true
 
       fres = featureHook(ctx, 'PreDone')
       if (fres instanceof Promise) { await fres }
@@ -121,22 +126,19 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase<AccountUpdate
         if (null != ctx.result.resmatch) {
           this._match = ctx.result.resmatch
         }
-
-        if (null != ctx.result.resdata) {
-          this._data = ctx.result.resdata
-        }
       }
 
-      const out = done(ctx)
-
-      return (ctx.result && ctx.result.ok) ? this : out
+      return done(ctx)
     }
     catch (err: any) {
       // What a hook throws here must not escape the cleaning below.
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (!ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected')
-        if (fres instanceof Promise) { await fres }
+          fres = featureHook(ctx, 'PreUnexpected')
+          if (fres instanceof Promise) { await fres }
+        }
       }
       catch (hookerr: any) {
         err = hookerr
@@ -149,12 +151,17 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase<AccountUpdate
       }
       else {
         // Off-happy-path (throw disabled): typed as any so the method's
-        // Promise<AccountUpdaterUpdateEntity> return stays clean under strict null checks.
+        // Promise<AccountUpdaterUpdateEntity[]> return stays clean under strict null checks.
         return undefined as any
       }
     }
+    finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await this._lateDone(ctx)
+      }
+    }
   }
-
 
 
 

@@ -16,6 +16,7 @@ package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# (BluefinPayconexContext $ctx) -> HashRef
 $REGISTRY{prepare_query} = sub {
   my ($ctx) = @_;
   my $point = $ctx->{point};
@@ -34,7 +35,9 @@ $REGISTRY{prepare_query} = sub {
       }
     }
     # A header or cookie parameter travels in the headers, which prepare_headers
-    # fills, unless a query parameter shares its name: then both are sent.
+    # fills, and a field the point's body declares travels in the body, which
+    # prepare_body fills, unless a query parameter shares its name: then both
+    # are sent.
     my $ql = BluefinPayconexHelpers::gpath($point, 'args.query');
     my %declared = Voxgig::Struct::islist($ql)
       ? map { my $n = BluefinPayconexHelpers::gp($_, 'name'); defined $n && !ref $n ? ($n => 1) : () } @$ql
@@ -46,6 +49,10 @@ $REGISTRY{prepare_query} = sub {
         my $name = BluefinPayconexHelpers::gp($hd, 'name');
         push @$params, $name if defined $name && !ref $name && !$declared{$name};
       }
+    }
+    my $fields = BluefinPayconexHelpers::gp($point, 'fields');
+    if (Voxgig::Struct::islist($fields)) {
+      push @$params, grep { defined $_ && !ref $_ && !$declared{$_} } @$fields;
     }
   }
   # A query parameter travels under the name the definition gives it, its
@@ -73,12 +80,14 @@ $REGISTRY{prepare_query} = sub {
       $out->{exists $wire{$key} ? $wire{$key} : $key} = $val;
     }
   }
-  # A create or update passes its query arguments in its data.
+  # A create or update passes its query arguments in its data, and the
+  # client's params option gives one the call does not.
   for my $arg (BluefinPayconexUtilities::call_args($ctx, 'query')) {
     my ($name, $orig, $val) = @$arg;
-    next unless defined $val;
     next if grep { defined $_ && !ref $_ && $_ eq $name } @$params;
-    $out->{$orig} = $val;
+    $val = BluefinPayconexUtilities::param_default($ctx, $name, $orig)
+      if !defined $val && !defined $out->{$orig};
+    $out->{$orig} = $val if defined $val;
   }
   return $out;
 };

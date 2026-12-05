@@ -1,6 +1,7 @@
 
 
-const { clean, cleanAdd } = require('./CleanUtility')
+const { clean, cleanAdd, cleanSecret } = require('./CleanUtility')
+const { CODEC } = require('./codec')
 const { cleanExplain, done } = require('./DoneUtility')
 const { makeError } = require('./MakeErrorUtility')
 const { featureAdd } = require('./FeatureAddUtility')
@@ -38,6 +39,7 @@ class Utility {
 
   clean = clean
   cleanAdd = cleanAdd
+  cleanSecret = cleanSecret
   cleanExplain = cleanExplain
   done = done
   makeError = makeError
@@ -70,6 +72,12 @@ class Utility {
   resultHeaders = resultHeaders
   transformRequest = transformRequest
   transformResponse = transformResponse
+
+  // The body codecs this SDK was generated with; see codec/index.
+  /** @type {Record<string, any>} */
+  codec = CODEC
+  /** @type {(ctx: any) => string} */
+  multipartBoundary = CODEC.multipartBoundary
 
   struct = new StructUtility()
 }

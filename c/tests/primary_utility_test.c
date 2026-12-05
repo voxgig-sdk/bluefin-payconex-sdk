@@ -106,7 +106,8 @@ static void test_primary_utility_exists(void) {
   CHECK(voxgig_is_map(prepare_headers_util(ctx)), "prepare_headers is map");
   CHECK(voxgig_is_map(prepare_query_util(ctx)), "prepare_query is map");
   CHECK(voxgig_is_map(prepare_params_util(ctx)), "prepare_params is map");
-  CHECK(voxgig_is_map(make_options_util(ctx)), "make_options is map");
+  ctx->options = cmap(1, "auth", v_null());
+  CHECK(voxgig_is_map(make_options_util(ctx, NULL)), "make_options is map");
   clean_util(ctx, v_str("x"));
 }
 
@@ -177,14 +178,17 @@ static void test_primary_prepare_body_basic(void) {
   cs.utility = U;
   cs.reqdata = cmap(1, "name", v_str("x"));
   Context* ctx = make_context_util(cs, sdk_get_root_ctx(C));
-  voxgig_value* body = prepare_body_util(ctx);
+  PNError* berr = NULL;
+  voxgig_value* body = prepare_body_util(ctx, &berr);
+  CHECK(NULL == berr, "prepare_body: no error");
   CHECK_STR_EQ(get_str(body, "name"), "x", "prepare_body returns reqdata for data op");
 }
 
 static void test_primary_make_options_basic(void) {
   base_client();
   Context* ctx = test_ctx();
-  voxgig_value* opts = make_options_util(ctx);
+  ctx->options = cmap(1, "auth", v_null());
+  voxgig_value* opts = make_options_util(ctx, NULL);
   CHECK(voxgig_is_map(opts), "make_options map");
   CHECK(!v_is_noval(getp(opts, "base")), "make_options has base");
 }
@@ -336,7 +340,8 @@ static void test_primary_operator_basic(void) {
 static void test_primary_param_basic(void) {
   base_client();
   Context* ctx = full_ctx();
-  voxgig_value* val = param_util(ctx, v_str("id"));
+  ParamDef pd = param_def_from_value(cmap(1, "name", v_str("id")));
+  voxgig_value* val = param_util(ctx, &pd);
   CHECK(v_str_eq(val, "item01"), "param resolves id");
 }
 
@@ -487,8 +492,8 @@ static void test_primary_feature_init_inactive(void) {
 
 static void test_primary_fetcher_live(void) {
   voxgig_value* calls = v_list();
-  BluefinPayconexSDK* live = bluefinpayconex_sdk_new(cmap(2, "base", v_str(PU_LIVE_BASE),
-      "system", cmap(1, "fetch", vfn(pu_sysfetch, calls))));
+  BluefinPayconexSDK* live = bluefinpayconex_sdk_new(cmap(3, "base", v_str(PU_LIVE_BASE), "auth", v_null(),
+      "system", cmap(1, "fetch", vfn(pu_sysfetch, calls))), NULL);
   Utility* util = sdk_get_utility(live);
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
@@ -507,8 +512,8 @@ static void test_primary_fetcher_live(void) {
 }
 
 static void test_primary_fetcher_blocked_test_mode(void) {
-  BluefinPayconexSDK* blocked = bluefinpayconex_sdk_new(cmap(2, "base", v_str(PU_LIVE_BASE),
-      "system", cmap(1, "fetch", vfn(pu_sysfetch, v_list()))));
+  BluefinPayconexSDK* blocked = bluefinpayconex_sdk_new(cmap(3, "base", v_str(PU_LIVE_BASE), "auth", v_null(),
+      "system", cmap(1, "fetch", vfn(pu_sysfetch, v_list()))), NULL);
   free(blocked->mode);
   blocked->mode = strdup("test");
   Utility* util = sdk_get_utility(blocked);
@@ -527,8 +532,44 @@ static void test_primary_fetcher_blocked_test_mode(void) {
   CHECK(has_blocked, "fetcher blocked: message contains 'blocked'");
 }
 
+// Nothing listens on port 9: a request the guard let through fails there.
+static void test_primary_fetcher_getonly_guard(void) {
+  BluefinPayconexSDK* live = bluefinpayconex_sdk_new(cmap(2, "base", v_str("http://127.0.0.1:9"), "auth", v_null()), NULL);
+  Utility* util = sdk_get_utility(live);
+  CtxSpec cs;
+  memset(&cs, 0, sizeof(cs));
+  cs.opname = "create";
+  cs.client = live;
+  cs.utility = util;
+  Context* ctx = make_context_util(cs, NULL);
+  const char* url = "http://127.0.0.1:9/planet/p1?apikey=GUARDKEY01";
+  const char* prior = getenv("VOXGIG_GETONLY_GUARD");
+  char* saved = NULL == prior ? NULL : strdup(prior);
+  fh_setenv("VOXGIG_GETONLY_GUARD", "TRUE");
+
+  PNError* err = NULL;
+  utility_fetch(util, ctx, url, cmap(2, "method", v_str("POST"), "headers", v_map()), &err);
+  CHECK(err && err->code && 0 == strcmp(err->code, "fetch_getonly_block"),
+        "fetcher getonly: a POST is refused");
+  CHECK(err && err->msg && strstr(err->msg, "[GET-ONLY GUARD] blocked POST /planet/p1"),
+        "fetcher getonly: names the path");
+  CHECK(err && err->msg && !strstr(err->msg, "GUARDKEY01"), "fetcher getonly: leaves out the query");
+
+  PNError* geterr = NULL;
+  utility_fetch(util, ctx, url, cmap(2, "method", v_str("GET"), "headers", v_map()), &geterr);
+  CHECK(geterr && geterr->code && 0 != strcmp(geterr->code, "fetch_getonly_block"),
+        "fetcher getonly: a GET reaches the closed port");
+
+  if (NULL == saved) {
+    fh_unsetenv("VOXGIG_GETONLY_GUARD");
+  } else {
+    fh_setenv("VOXGIG_GETONLY_GUARD", saved);
+    free(saved);
+  }
+}
+
 static void test_primary_new_sdk_smoke(void) {
-  BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(1, "base", v_str(PU_LIVE_BASE)));
+  BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(2, "base", v_str(PU_LIVE_BASE), "auth", v_null()), NULL);
   CHECK_STR_EQ(client->mode, "live", "new sdk mode live");
 }
 
@@ -573,6 +614,7 @@ int main(void) {
   RUN(test_primary_feature_init_inactive);
   RUN(test_primary_fetcher_live);
   RUN(test_primary_fetcher_blocked_test_mode);
+  RUN(test_primary_fetcher_getonly_guard);
   RUN(test_primary_new_sdk_smoke);
 
   printf("primary: %d unit tests run\n", TESTS);

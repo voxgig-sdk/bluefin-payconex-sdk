@@ -1,0 +1,75 @@
+{
+  "existing": {
+    "iframe_instance": {
+      "IFRAME_INSTANCE00": {
+        "amount": "s64",
+        "currency": "s65",
+        "customer": {},
+        "id": "IFRAME_INSTANCE00",
+        "initializeTransaction": true,
+        "label": "s69",
+        "language": "s6a",
+        "reference": "s6b",
+        "timeout": 108,
+        "tokens": [],
+        "account_id": "ACCOUNT01",
+        "payment_iframe_id": "PAYMENT_IFRAME01"
+      },
+      "IFRAME_INSTANCE01": {
+        "amount": "sc8",
+        "currency": "sc9",
+        "customer": {},
+        "id": "IFRAME_INSTANCE01",
+        "initializeTransaction": true,
+        "label": "scd",
+        "language": "sce",
+        "reference": "scf",
+        "timeout": 208,
+        "tokens": [],
+        "account_id": "ACCOUNT01",
+        "payment_iframe_id": "PAYMENT_IFRAME01"
+      },
+      "IFRAME_INSTANCE02": {
+        "amount": "s12c",
+        "currency": "s12d",
+        "customer": {},
+        "id": "IFRAME_INSTANCE02",
+        "initializeTransaction": true,
+        "label": "s131",
+        "language": "s132",
+        "reference": "s133",
+        "timeout": 308,
+        "tokens": [],
+        "account_id": "ACCOUNT01",
+        "payment_iframe_id": "PAYMENT_IFRAME01"
+      }
+    }
+  },
+  "new": {
+    "iframe_instance": {
+      "iframe_instance_ref01": {
+        "amount": "s190",
+        "currency": "s191",
+        "customer": {},
+        "initializeTransaction": true,
+        "label": "s195",
+        "language": "s196",
+        "reference": "s197",
+        "timeout": 408,
+        "tokens": []
+      }
+    }
+  },
+  "requests": {
+    "POST /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    },
+    "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    }
+  }
+}

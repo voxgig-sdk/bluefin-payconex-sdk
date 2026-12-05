@@ -53,10 +53,10 @@ FEATURE_OBJ ?=
 FEATURE_LINK ?=
 -include $(wildcard feature/*/feature.mk)
 
-INC = -I utility -I . -I test -I test/vendor/omni $(FEATURE_INC)
+INC = -I utility -I codec -I . -I test -I test/vendor/omni $(FEATURE_INC)
 
 # The shared JSON corpus lives in the sibling .sdk workspace.
-CORPUS = ../.sdk/test/test.json
+CORPUS = SDKREL/.sdk/test/test.json
 
 # A gated feature's modules come AFTER sdk_features.ml (a feature module
 # opens it) and BEFORE sdk_config.ml (the generated factory names them).
@@ -65,8 +65,8 @@ CORPUS = ../.sdk/test/test.json
 # because ocaml links a FIXED order and compiles a module before anything
 # that calls it — there is no link-time reordering.
 #
-# sdk_schema.ml is the model's option spec and entity specs; sdk_runtime.ml's
-# make_options reads it, and the validate feature reads its entity specs.
+# sdk_schema.ml is the model's option spec and entity specs; sdk_make_options.ml
+# reads it, and the validate feature reads its entity specs.
 #
 # sdk_prepare_auth.ml is GENERATED (src/cmp/ocaml/PrepareAuth_ocaml.ts), not
 # copied from the template tree: WHERE the credential goes - a header, a query
@@ -74,9 +74,29 @@ CORPUS = ../.sdk/test/test.json
 # template can hold only one answer. It goes after sdk_helpers.ml, whose
 # client/value accessors it uses, and before sdk_runtime.ml, which binds
 # `prepare_auth_util` to it and registers that in the utility record.
+#
+# The body codecs under codec/ ship only when the model's points use them, so
+# they are listed by wildcard in a fixed order; sdk_codec.ml, GENERATED, names
+# those present, and sdk_runtime.ml reads it.
+CODEC_SRC = $(wildcard codec/form_codec.ml codec/multipart_codec.ml \
+  codec/raw_codec.ml codec/handle_codec.ml)
+
+# One module per utility, each after the utilities it calls by name;
+# sdk_runtime.ml includes them all and registers them.
+UTILITY_SRC = sdk_media.ml sdk_prepare_method.ml sdk_clean.ml sdk_op_key.ml \
+  sdk_make_error.ml sdk_done.ml sdk_feature_hook.ml sdk_feature_add.ml \
+  sdk_feature_init.ml sdk_param.ml sdk_prepare_headers.ml sdk_prepare_params.ml \
+  sdk_prepare_path.ml sdk_prepare_query.ml sdk_transform_request.ml \
+  sdk_prepare_body.ml sdk_graphql.ml sdk_transform_response.ml \
+  sdk_result_basic.ml sdk_result_body.ml sdk_result_headers.ml \
+  sdk_make_point.ml sdk_make_spec.ml sdk_make_url.ml sdk_make_fetch_def.ml \
+  sdk_make_request.ml sdk_make_response.ml sdk_make_result.ml sdk_fetcher.ml \
+  sdk_make_options.ml sdk_make_context.ml
+
 RUNTIME = utility/vregex.ml utility/voxgig_struct.ml sdk_json.ml \
   sdk_types.ml sdk_helpers.ml sdk_schema.ml sdk_prepare_auth.ml \
-  sdk_runtime.ml sdk_features.ml $(FEATURE_SRC)
+  sdk_binary.ml $(CODEC_SRC) sdk_codec.ml \
+  $(UTILITY_SRC) sdk_runtime.ml sdk_features.ml $(FEATURE_SRC)
 
 # The vendored corpus engine plus the adapter that drives it. Order matters:
 # the adapter references the vendored module.
@@ -108,6 +128,14 @@ SDK_TEST = $(RUNTIME) sdk_config.ml $(ENTITIES) sdk_client.ml sdk_error.ml \
   test/t_pipeline.ml test/t_feature.ml test/custom_utility.ml \
   $(ENTITY_TESTS) $(CLEAN_TESTS) $(DOC_TESTS) $(FEATURE_TESTS) test/t_main.ml
 
+# The feature suite alone.
+FEATURE_SUITE = $(RUNTIME) sdk_config.ml $(ENTITIES) sdk_client.ml sdk_error.ml \
+  test/testutil.ml test/harness.ml test/t_feature.ml test/t_main.ml
+
+# Every body point through a local listener, when the SDK has codecs.
+CODEC_TESTS = $(wildcard test/codec_test.ml)
+CODEC_SUITE = $(RUNTIME) sdk_config.ml $(ENTITIES) sdk_client.ml sdk_error.ml $(CODEC_TESTS)
+
 # The struct corpus needs only the struct library and the corpus engine —
 # omni carries its own JSON reader and regex engine, so nothing of the SDK
 # runtime is linked here.
@@ -123,12 +151,15 @@ PRIMARY_SRC = $(RUNTIME) sdk_config.ml $(ENTITIES) sdk_client.ml sdk_error.ml \
 SMOKE_SRC = utility/vregex.ml utility/voxgig_struct.ml \
   $(OMNI) test/omni_smoke_test.ml
 
-.PHONY: test test-sdk test-omni test-corpus test-primary test-concurrency build lint clean
+.PHONY: test test-sdk test-feature test-omni test-corpus test-primary test-concurrency test-codec build lint clean
 
-test: test-sdk test-omni test-corpus test-primary test-concurrency
+test: test-sdk test-omni test-corpus test-primary test-concurrency $(if $(CODEC_TESTS),test-codec)
 
 test-sdk: run_sdk_test
 	./run_sdk_test
+
+test-feature: run_feature_test
+	./run_feature_test
 
 test-omni: run_omni_smoke
 	./run_omni_smoke
@@ -142,11 +173,21 @@ test-primary: run_primary_corpus
 test-concurrency: run_concurrency_test
 	./run_concurrency_test
 
+test-codec: run_codec_test
+	./run_codec_test
+
+# The sdk suite sets the GET-only flag with Unix.putenv; a feature tier that
+# links unix.cma already brings it.
+SDK_UNIX = $(if $(filter unix.cma,$(FEATURE_LIB)),,unix.cma)
+
 # Every executable that links the RUNTIME links the gated feature tier with
 # it: library archives FIRST (an archive must precede the modules that use
 # it), stub objects and link flags LAST.
 run_sdk_test: $(SDK_TEST) $(FEATURE_OBJ)
-	$(OCAMLC) $(INC) $(FEATURE_LIB) $(SDK_TEST) $(FEATURE_OBJ) $(FEATURE_LINK) -o run_sdk_test
+	$(OCAMLC) $(INC) -I +unix $(SDK_UNIX) $(FEATURE_LIB) $(SDK_TEST) $(FEATURE_OBJ) $(FEATURE_LINK) -o run_sdk_test
+
+run_feature_test: $(FEATURE_SUITE) $(FEATURE_OBJ)
+	$(OCAMLC) $(INC) -I +unix $(SDK_UNIX) $(FEATURE_LIB) $(FEATURE_SUITE) $(FEATURE_OBJ) $(FEATURE_LINK) -o run_feature_test
 
 run_omni_smoke: $(SMOKE_SRC)
 	$(OCAMLC) $(INC) $(SMOKE_SRC) -o run_omni_smoke
@@ -161,6 +202,10 @@ run_concurrency_test: $(CONCURRENCY_SRC) $(FEATURE_OBJ)
 	$(OCAMLC) $(INC) -I +unix -I +threads unix.cma threads.cma $(filter-out unix.cma,$(FEATURE_LIB)) \
 	  $(CONCURRENCY_SRC) $(FEATURE_OBJ) $(FEATURE_LINK) -o run_concurrency_test
 
+run_codec_test: $(CODEC_SUITE) $(FEATURE_OBJ)
+	$(OCAMLC) $(INC) -I +unix -I +threads unix.cma threads.cma $(filter-out unix.cma,$(FEATURE_LIB)) \
+	  $(CODEC_SUITE) $(FEATURE_OBJ) $(FEATURE_LINK) -o run_codec_test
+
 # Type-check the SDK library (a clean compile means it is sound).
 build: lint
 lint:
@@ -172,4 +217,4 @@ clean:
 	  test/vendor/omni/*.cmi test/vendor/omni/*.cmo \
 	  feature/*.cmi feature/*.cmo feature/*/*/*.cmi feature/*/*/*.cmo \
 	  feature/*/*/*.o test/feature/*/*.cmi test/feature/*/*.cmo \
-	  run_sdk_test run_omni_smoke run_struct_corpus run_primary_corpus run_concurrency_test a.out
+	  run_sdk_test run_feature_test run_omni_smoke run_struct_corpus run_primary_corpus run_concurrency_test run_codec_test a.out

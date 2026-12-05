@@ -68,23 +68,31 @@
                     (rec suite false
                          (str "the " fname " feature suite failed to load: "
                               (or (.getMessage e) (str e))))
-                    ::failed))]
-      (cond
-        (= ::failed runfn) nil
+                    ::failed))
+          outcome (cond
+                    (= ::failed runfn) nil
 
-        (nil? runfn)
-        (rec suite false (str "no " ns-sym "/run in the " fname " feature suite"))
+                    (nil? runfn)
+                    (rec suite false (str "no " ns-sym "/run in the " fname " feature suite"))
 
-        :else
-        (try
-          (runfn counting)
-          (catch Throwable e
-            (rec suite false
-                 (str "the " fname " feature suite threw outside a check: "
-                      (or (.getMessage e) (str e)))))))
+                    :else
+                    (try
+                      (runfn counting)
+                      (catch Throwable e
+                        (rec suite false
+                             (str "the " fname " feature suite threw outside a check: "
+                                  (or (.getMessage e) (str e)))))))]
       (println (str "feature." fname ": ran " @ran " check(s)"))
-      (when (zero? @ran)
+      ;; A suite that returns :skipped has printed why it ran nothing.
+      (when (and (zero? @ran) (not= :skipped outcome))
         (rec suite false (str "the " fname " feature suite ran no checks"))))))
+
+;; The codec suite ships only with a model whose points need a codec, so it
+;; is required by the file that shipped, as the feature suites are.
+(defn- run-codec-suite [rec]
+  (when (io/resource "sdk/test/codec_test.clj")
+    (require 'sdk.test.codec-test)
+    ((resolve 'sdk.test.codec-test/run) rec)))
 
 (defn- find-corpus-file []
   (first (filter (fn [p] (.exists (java.io.File. ^String p)))
@@ -117,7 +125,9 @@
     ;; The shared corpus, driven through this SDK's utilities.
     (when-not sdk-only? (primary/run-corpus rec))
     (pipeline/run rec)
-    (feature/run rec)
+    (let [ran (atom 0)]
+      (feature/run (fn [name ok? msg] (swap! ran inc) (rec name ok? msg)))
+      (println (str "feature: ran " @ran " check(s)")))
     (run-feature-suites rec)
     (netsim/run rec)
     (concurrency/run rec)
@@ -125,6 +135,7 @@
     ;; The canary sweep (generated: sdk/test/clean.clj) prints its own
     ;; `clean: swept N surface(s), M leak(s)` line, which sdkgen's lane reads.
     (clean/run rec)
+    (run-codec-suite rec)
     (let [fails (filter (complement :ok) @results)
           np (count (filter :ok @results))
           nf (count fails)]

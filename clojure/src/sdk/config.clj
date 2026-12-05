@@ -4,170 +4,20 @@
 
 (defn make-config []
   (vs/jm
+    "credential" (vs/jt
+      "apikey"
+      "secret")
     "entity" (vs/jm
-      "account_updater" (vs/jm
-        "fields" (vs/jt)
-        "name" "account_updater"
-        "op" (vs/jm
-          "remove" (vs/jm
-            "input" "data"
-            "name" "remove"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "account"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "record_id"
-                      "orig" "recordId"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "subscription_id"
-                      "orig" "subscriptionId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "DELETE"
-                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "account-updater"
-                  "subscriptions"
-                  "{subscription_id}"
-                  "records"
-                  "{record_id}")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "account" "account_id"
-                    "recordId" "record_id"
-                    "subscriptionId" "subscription_id"))
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "account-updater")
-                  (vs/jm
-                    "lit" "subscriptions")
-                  (vs/jm
-                    "var" "subscription_id")
-                  (vs/jm
-                    "lit" "records")
-                  (vs/jm
-                    "var" "record_id"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "record_id"
-                    "subscription_id"))
-                "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`"))
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "account"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "subscription_id"
-                      "orig" "subscriptionId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "DELETE"
-                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "account-updater"
-                  "subscriptions"
-                  "{subscription_id}")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "account" "account_id"
-                    "subscriptionId" "subscription_id"))
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "account-updater")
-                  (vs/jm
-                    "lit" "subscriptions")
-                  (vs/jm
-                    "var" "subscription_id"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "subscription_id"))
-                "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`")))))
-        "relations" (vs/jm
-          "ancestors" (vs/jt)))
-      "account_updater_schedule" (vs/jm
+      "account" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "name" "enabled"
-            "short" "Whether the schedule is enabled or disabled"
-            "title" "Enabled"
-            "type" "`$BOOLEAN`")
-          (vs/jm
-            "format" "date"
-            "name" "periodDate"
-            "short" "The date that should be used for calculating when a token should be sent to card_sync"
-            "title" "Period Date"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "periodId"
-            "req" true
-            "short" "How often a specified action should happen."
-            "title" "Period Id"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "responseFormat"
-            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
-            "title" "Response Format"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "tokens"
-            "req" true
-            "title" "Tokens"
-            "type" "`$ARRAY`"))
-        "name" "account_updater_schedule"
+            "name" "id"
+            "title" "Id"
+            "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
+        "name" "account"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
@@ -179,24 +29,24 @@
                     (vs/jm
                       "example" "120615523104"
                       "kind" "param"
-                      "name" "account_id"
+                      "name" "id"
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
                 "method" "POST"
-                "orig" "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe"
+                "orig" "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"
                 "parts" (vs/jt
                   "api"
                   "v4"
                   "accounts"
-                  "{account_id}"
+                  "{id}"
                   "account-updater"
-                  "payconex"
+                  "pan"
                   "subscribe")
                 "rename" (vs/jm
                   "param" (vs/jm
-                    "accountId" "account_id"))
+                    "accountId" "id"))
                 "response" (vs/jm
                   "kind" "json"
                   "media" "application/json")
@@ -208,7 +58,61 @@
                   (vs/jm
                     "lit" "accounts")
                   (vs/jm
-                    "var" "account_id")
+                    "var" "id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "pan")
+                  (vs/jm
+                    "lit" "subscribe"))
+                "select" (vs/jm
+                  "$action" "account_updater_pan_subscribe"
+                  "exist" (vs/jt
+                    "id"))
+                "transform" (vs/jm
+                  "req" (vs/jm
+                    "cards" "`reqdata.card`"
+                    "enabled" "`reqdata.enabled`"
+                    "periodDate" "`reqdata.period_date`"
+                    "periodId" "`reqdata.period_id`"
+                    "responseFormat" "`reqdata.response_format`")
+                  "res" "`body`"))
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" "120615523104"
+                      "kind" "param"
+                      "name" "id"
+                      "orig" "accountId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "POST"
+                "orig" "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{id}"
+                  "account-updater"
+                  "payconex"
+                  "subscribe")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "accountId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "id")
                   (vs/jm
                     "lit" "account-updater")
                   (vs/jm
@@ -216,8 +120,63 @@
                   (vs/jm
                     "lit" "subscribe"))
                 "select" (vs/jm
+                  "$action" "account_updater_payconex_subscribe"
                   "exist" (vs/jt
-                    "account_id"))
+                    "id"))
+                "transform" (vs/jm
+                  "req" (vs/jm
+                    "enabled" "`reqdata.enabled`"
+                    "periodDate" "`reqdata.period_date`"
+                    "periodId" "`reqdata.period_id`"
+                    "responseFormat" "`reqdata.response_format`"
+                    "tokens" "`reqdata.token`")
+                  "res" "`body`"))
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" "120615523104"
+                      "kind" "param"
+                      "name" "id"
+                      "orig" "accountId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "POST"
+                "orig" "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{id}"
+                  "account-updater"
+                  "shieldconex"
+                  "subscribe")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "accountId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "shieldconex")
+                  (vs/jm
+                    "lit" "subscribe"))
+                "select" (vs/jm
+                  "$action" "account_updater_shieldconex_subscribe"
+                  "exist" (vs/jt
+                    "id"))
                 "transform" (vs/jm
                   "req" (vs/jm
                     "enabled" "`reqdata.enabled`"
@@ -231,11 +190,6 @@
       "account_updater_schedule_with_result" (vs/jm
         "fields" (vs/jt
           (vs/jm
-            "name" "cards"
-            "req" true
-            "title" "Cards"
-            "type" "`$ARRAY`")
-          (vs/jm
             "format" "date-time"
             "name" "createdAt"
             "req" true
@@ -244,11 +198,8 @@
             "type" "`$STRING`")
           (vs/jm
             "name" "enabled"
-            "op" (vs/jm
-              "list" (vs/jm
-                "req" true
-                "type" "`$BOOLEAN`"))
-            "short" "Whether the schedule is enabled or disabled"
+            "req" true
+            "short" "Whether this record is enabled or not"
             "title" "Enabled"
             "type" "`$BOOLEAN`")
           (vs/jm
@@ -269,33 +220,11 @@
             "title" "Most Recent Update"
             "type" "`$OBJECT`")
           (vs/jm
-            "format" "date"
-            "name" "periodDate"
-            "short" "The date that should be used for calculating when a token should be sent to card_sync"
-            "title" "Period Date"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "periodId"
-            "req" true
-            "short" "How often a specified action should happen."
-            "title" "Period Id"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "responseFormat"
-            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
-            "title" "Response Format"
-            "type" "`$STRING`")
-          (vs/jm
             "name" "token"
             "req" true
             "short" "The token that can be used to fetch the real PAN to be updated"
             "title" "Token"
             "type" "`$STRING`")
-          (vs/jm
-            "name" "tokens"
-            "req" true
-            "title" "Tokens"
-            "type" "`$ARRAY`")
           (vs/jm
             "name" "type"
             "req" true
@@ -314,116 +243,6 @@
           "name" "id")
         "name" "account_updater_schedule_with_result"
         "op" (vs/jm
-          "create" (vs/jm
-            "input" "data"
-            "name" "create"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" "120615523104"
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "accountId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "POST"
-                "orig" "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "account-updater"
-                  "pan"
-                  "subscribe")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "accountId" "account_id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "account-updater")
-                  (vs/jm
-                    "lit" "pan")
-                  (vs/jm
-                    "lit" "subscribe"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"))
-                "transform" (vs/jm
-                  "req" (vs/jm
-                    "cards" "`reqdata.card`"
-                    "enabled" "`reqdata.enabled`"
-                    "periodDate" "`reqdata.period_date`"
-                    "periodId" "`reqdata.period_id`"
-                    "responseFormat" "`reqdata.response_format`")
-                  "res" "`body`"))
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" "120615523104"
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "accountId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "POST"
-                "orig" "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "account-updater"
-                  "shieldconex"
-                  "subscribe")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "accountId" "account_id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "account-updater")
-                  (vs/jm
-                    "lit" "shieldconex")
-                  (vs/jm
-                    "lit" "subscribe"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"))
-                "transform" (vs/jm
-                  "req" (vs/jm
-                    "enabled" "`reqdata.enabled`"
-                    "periodDate" "`reqdata.period_date`"
-                    "periodId" "`reqdata.period_id`"
-                    "responseFormat" "`reqdata.response_format`"
-                    "tokens" "`reqdata.token`")
-                  "res" "`body`"))))
           "list" (vs/jm
             "input" "data"
             "name" "list"
@@ -489,23 +308,15 @@
                   "req" "`reqdata`"
                   "res" "`body.records`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
       "account_updater_subscription_with_result" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "account_updater_pan_updates"
             "short" "Details about the subscription to create"
             "title" "Account Updater Pan Updates"
-            "type" "`$ARRAY`")
-          (vs/jm
-            "name" "account_updater_shieldconex_updates"
-            "short" "Details about the records to add to the existing subscription"
-            "title" "Account Updater Shieldconex Updates"
-            "type" "`$ARRAY`")
-          (vs/jm
-            "name" "account_updater_token_updates"
-            "short" "Details about the subscription to create"
-            "title" "Account Updater Token Updates"
             "type" "`$ARRAY`")
           (vs/jm
             "format" "date-time"
@@ -643,67 +454,6 @@
                       "type" "`$STRING`")))
                 "kind" "http"
                 "method" "POST"
-                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "account-updater"
-                  "subscriptions"
-                  "{subscription_id}"
-                  "shieldconex")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "account" "account_id"
-                    "subscriptionId" "subscription_id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "account-updater")
-                  (vs/jm
-                    "lit" "subscriptions")
-                  (vs/jm
-                    "var" "subscription_id")
-                  (vs/jm
-                    "lit" "shieldconex"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "account_updater_shieldconex_updates"
-                    "subscription_id"))
-                "transform" (vs/jm
-                  "req" "`reqdata.account_updater_shieldconex_updates`"
-                  "res" "`body`"))
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "account"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "kind" "param"
-                      "name" "subscription_id"
-                      "orig" "subscriptionId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "POST"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
                 "parts" (vs/jt
                   "api"
@@ -739,17 +489,14 @@
                   (vs/jm
                     "lit" "payconex"))
                 "select" (vs/jm
+                  "$action" "payconex"
                   "exist" (vs/jt
                     "account_id"
                     "account_updater_token_updates"
                     "subscription_id"))
                 "transform" (vs/jm
                   "req" "`reqdata.account_updater_token_updates`"
-                  "res" "`body`"))))
-          "load" (vs/jm
-            "input" "data"
-            "name" "load"
-            "points" (vs/jt
+                  "res" "`body`"))
               (vs/jm
                 "args" (vs/jm
                   "params" (vs/jt
@@ -768,8 +515,8 @@
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
-                "method" "GET"
-                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
+                "method" "POST"
+                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
                 "parts" (vs/jt
                   "api"
                   "v4"
@@ -777,7 +524,8 @@
                   "{account_id}"
                   "account-updater"
                   "subscriptions"
-                  "{subscription_id}")
+                  "{subscription_id}"
+                  "shieldconex")
                 "rename" (vs/jm
                   "param" (vs/jm
                     "account" "account_id"
@@ -799,81 +547,23 @@
                   (vs/jm
                     "lit" "subscriptions")
                   (vs/jm
-                    "var" "subscription_id"))
+                    "var" "subscription_id")
+                  (vs/jm
+                    "lit" "shieldconex"))
                 "select" (vs/jm
+                  "$action" "shieldconex"
                   "exist" (vs/jt
                     "account_id"
+                    "account_updater_shieldconex_updates"
                     "subscription_id"))
                 "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`"))))
-          "update" (vs/jm
-            "input" "data"
-            "name" "update"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "account"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" "css_42ffe2fd59e74d719970f1c966430323"
-                      "kind" "param"
-                      "name" "subscription_id"
-                      "orig" "subscriptionId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "PATCH"
-                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "account-updater"
-                  "subscriptions"
-                  "{subscription_id}")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "account" "account_id"
-                    "subscriptionId" "subscription_id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "account-updater")
-                  (vs/jm
-                    "lit" "subscriptions")
-                  (vs/jm
-                    "var" "subscription_id"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "subscription_id"))
-                "transform" (vs/jm
-                  "req" (vs/jm
-                    "enabled" "`reqdata.enabled`"
-                    "periodDate" "`reqdata.period_date`"
-                    "periodId" "`reqdata.period_id`"
-                    "responseFormat" "`reqdata.response_format`")
+                  "req" "`reqdata.account_updater_shieldconex_updates`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"
+              "$.main.kit.entity.subscription"))))
       "account_updater_update" (vs/jm
         "fields" (vs/jt
           (vs/jm
@@ -937,9 +627,9 @@
           "name" "id")
         "name" "account_updater_update"
         "op" (vs/jm
-          "load" (vs/jm
+          "list" (vs/jm
             "input" "data"
-            "name" "load"
+            "name" "list"
             "points" (vs/jt
               (vs/jm
                 "args" (vs/jm
@@ -954,7 +644,7 @@
                     (vs/jm
                       "example" 120615523104
                       "kind" "param"
-                      "name" "id"
+                      "name" "update_id"
                       "orig" "updateId"
                       "reqd" true
                       "type" "`$STRING`")))
@@ -968,11 +658,11 @@
                   "{account_id}"
                   "account-updater"
                   "updates"
-                  "{id}")
+                  "{update_id}")
                 "rename" (vs/jm
                   "param" (vs/jm
                     "account" "account_id"
-                    "updateId" "id"))
+                    "updateId" "update_id"))
                 "response" (vs/jm
                   "kind" "json"
                   "media" "application/json")
@@ -990,16 +680,18 @@
                   (vs/jm
                     "lit" "updates")
                   (vs/jm
-                    "var" "id"))
+                    "var" "update_id"))
                 "select" (vs/jm
                   "exist" (vs/jt
                     "account_id"
-                    "id"))
+                    "update_id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
       "api_key" (vs/jm
         "fields" (vs/jt
           (vs/jm
@@ -1355,6 +1047,67 @@
                     "scopes" "`reqdata.scope`")
                   "res" "`body`")))))
         "relations" (vs/jm
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
+      "api_key_scope" (vs/jm
+        "fields" (vs/jt
+          (vs/jm
+            "name" "category"
+            "short" "Scoped category"
+            "title" "Category"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "description"
+            "short" "A short description for the scope"
+            "title" "Description"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "enabled"
+            "short" "Indicates if the scope is enabled."
+            "title" "Enabled"
+            "type" "`$BOOLEAN`")
+          (vs/jm
+            "name" "level"
+            "short" "The scopes level."
+            "title" "Level"
+            "type" "`$INTEGER`")
+          (vs/jm
+            "name" "scope"
+            "short" "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an…"
+            "title" "Scope"
+            "type" "`$STRING`"))
+        "name" "api_key_scope"
+        "op" (vs/jm
+          "list" (vs/jm
+            "input" "data"
+            "name" "list"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm)
+                "kind" "http"
+                "method" "GET"
+                "orig" "/api/v4/api-key-scopes"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "api-key-scopes")
+                "rename" (vs/jm)
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "api-key-scopes"))
+                "select" (vs/jm)
+                "transform" (vs/jm
+                  "req" "`reqdata`"
+                  "res" "`body`")))))
+        "relations" (vs/jm
           "ancestors" (vs/jt)))
       "apple_pay_merchant_detail" (vs/jm
         "fields" (vs/jt
@@ -1434,9 +1187,9 @@
                 "transform" (vs/jm
                   "req" "`reqdata`"
                   "res" "`body`"))))
-          "list" (vs/jm
+          "load" (vs/jm
             "input" "data"
-            "name" "list"
+            "name" "load"
             "points" (vs/jt
               (vs/jm
                 "args" (vs/jm
@@ -1481,9 +1234,11 @@
                     "account_id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
-                  "res" "`body.domains`")))))
+                  "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
       "apple_pay_session" (vs/jm
         "fields" (vs/jt
           (vs/jm
@@ -1598,7 +1353,9 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
       "dynamic_descriptor" (vs/jm
         "fields" (vs/jt
           (vs/jm
@@ -1927,218 +1684,9 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
-      "i_frame_create_instance" (vs/jm
-        "fields" (vs/jt
-          (vs/jm
-            "name" "amount"
-            "short" "The amount that the payment iFrame is for"
-            "title" "Amount"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "currency"
-            "title" "Currency"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "customer"
-            "title" "Customer"
-            "type" "`$OBJECT`")
-          (vs/jm
-            "name" "initializeTransaction"
-            "short" "Make a tranaction init in the background"
-            "title" "Initialize Transaction"
-            "type" "`$BOOLEAN`")
-          (vs/jm
-            "name" "label"
-            "req" true
-            "short" "A word or short phrase that describes the iframe instance."
-            "title" "Label"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "language"
-            "title" "Language"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "reference"
-            "short" "Merchant reference."
-            "title" "Reference"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "timeout"
-            "short" "timeout in seconds"
-            "title" "Timeout"
-            "type" "`$NUMBER`")
-          (vs/jm
-            "name" "tokens"
-            "title" "Tokens"
-            "type" "`$ARRAY`"))
-        "name" "i_frame_create_instance"
-        "op" (vs/jm
-          "create" (vs/jm
-            "input" "data"
-            "name" "create"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "accountId"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
-                      "kind" "param"
-                      "name" "payment_iframe_id"
-                      "orig" "iframeId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "POST"
-                "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "payment-iframe"
-                  "{payment_iframe_id}"
-                  "instance"
-                  "init")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "accountId" "account_id"
-                    "iframeId" "payment_iframe_id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "payment-iframe")
-                  (vs/jm
-                    "var" "payment_iframe_id")
-                  (vs/jm
-                    "lit" "instance")
-                  (vs/jm
-                    "lit" "init"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "payment_iframe_id"))
-                "transform" (vs/jm
-                  "req" (vs/jm
-                    "amount" "`reqdata.amount`"
-                    "currency" "`reqdata.currency`"
-                    "customer" "`reqdata.customer`"
-                    "initializeTransaction" "`reqdata.initialize_transaction`"
-                    "label" "`reqdata.label`"
-                    "language" "`reqdata.language`"
-                    "reference" "`reqdata.reference`"
-                    "timeout" "`reqdata.timeout`"
-                    "tokens" "`reqdata.token`")
-                  "res" "`body`")))))
-        "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
-              "$.main.kit.entity.payment_iframe"))))
-      "i_frame_instance" (vs/jm
-        "fields" (vs/jt
-          (vs/jm
-            "name" "id"
-            "title" "Id"
-            "type" "`$STRING`"))
-        "id" (vs/jm
-          "field" "id"
-          "name" "id")
-        "name" "i_frame_instance"
-        "op" (vs/jm
-          "load" (vs/jm
-            "input" "data"
-            "name" "load"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" 120615523104
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "accountId"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
-                      "kind" "param"
-                      "name" "id"
-                      "orig" "iframeInstanceId"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
-                      "kind" "param"
-                      "name" "payment_iframe_id"
-                      "orig" "iframeId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "GET"
-                "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "payment-iframe"
-                  "{payment_iframe_id}"
-                  "instance"
-                  "{id}")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "accountId" "account_id"
-                    "iframeId" "payment_iframe_id"
-                    "iframeInstanceId" "id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "payment-iframe")
-                  (vs/jm
-                    "var" "payment_iframe_id")
-                  (vs/jm
-                    "lit" "instance")
-                  (vs/jm
-                    "var" "id"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "id"
-                    "payment_iframe_id"))
-                "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`")))))
-        "relations" (vs/jm
-          "ancestors" (vs/jt
-            (vs/jt
-              "$.main.kit.entity.payment_iframe"))))
+              "$.main.kit.entity.account"))))
       "iframe" (vs/jm
         "fields" (vs/jt
           (vs/jm
@@ -2369,6 +1917,61 @@
                 "transform" (vs/jm
                   "req" "`reqdata`"
                   "res" "`body`"))))
+          "remove" (vs/jm
+            "input" "data"
+            "name" "remove"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "accountId"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "ifr_d193148ac2624de7b43a191682a8822f"
+                      "kind" "param"
+                      "name" "iframe_id"
+                      "orig" "iframeId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "DELETE"
+                "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "payment-iframe"
+                  "{iframe_id}")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "accountId" "account_id"
+                    "iframeId" "iframe_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe")
+                  (vs/jm
+                    "var" "iframe_id"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"
+                    "iframe_id"))
+                "transform" (vs/jm
+                  "req" "`reqdata`"
+                  "res" "`body`"))))
           "update" (vs/jm
             "input" "data"
             "name" "update"
@@ -2439,164 +2042,65 @@
         "relations" (vs/jm
           "ancestors" (vs/jt
             (vs/jt
-              "$.main.kit.entity.payment_iframe"))))
-      "init" (vs/jm
+              "$.main.kit.entity.account")
+            (vs/jt
+              "$.main.kit.entity.account"))))
+      "iframe_instance" (vs/jm
         "fields" (vs/jt
+          (vs/jm
+            "name" "amount"
+            "short" "The amount that the payment iFrame is for"
+            "title" "Amount"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "currency"
+            "title" "Currency"
+            "type" "`$STRING`")
           (vs/jm
             "name" "customer"
             "title" "Customer"
             "type" "`$OBJECT`")
           (vs/jm
-            "name" "description"
-            "title" "Description"
+            "name" "id"
+            "title" "Id"
             "type" "`$STRING`")
           (vs/jm
-            "name" "items"
-            "title" "Items"
-            "type" "`$ARRAY`")
+            "name" "initializeTransaction"
+            "short" "Make a tranaction init in the background"
+            "title" "Initialize Transaction"
+            "type" "`$BOOLEAN`")
           (vs/jm
-            "name" "level2"
-            "title" "Level2"
-            "type" "`$OBJECT`")
-          (vs/jm
-            "name" "level3"
-            "title" "Level3"
-            "type" "`$OBJECT`")
-          (vs/jm
-            "name" "shippingAddress"
+            "name" "label"
             "req" true
-            "title" "Shipping Address"
-            "type" "`$OBJECT`")
+            "short" "A word or short phrase that describes the iframe instance."
+            "title" "Label"
+            "type" "`$STRING`")
           (vs/jm
-            "name" "trace"
-            "title" "Trace"
-            "type" "`$OBJECT`"))
-        "name" "init"
+            "name" "language"
+            "title" "Language"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "reference"
+            "short" "Merchant reference."
+            "title" "Reference"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "timeout"
+            "short" "timeout in seconds"
+            "title" "Timeout"
+            "type" "`$NUMBER`")
+          (vs/jm
+            "name" "tokens"
+            "title" "Tokens"
+            "type" "`$ARRAY`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
+        "name" "iframe_instance"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
             "name" "create"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" "120615523104"
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "accountId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "POST"
-                "orig" "/api/v4/accounts/{accountId}/payments/init"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "payments"
-                  "init")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "accountId" "account_id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "payments")
-                  (vs/jm
-                    "lit" "init"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"))
-                "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`")))))
-        "relations" (vs/jm
-          "ancestors" (vs/jt)))
-      "list_api_key_scopes_entry" (vs/jm
-        "fields" (vs/jt
-          (vs/jm
-            "name" "category"
-            "short" "Scoped category"
-            "title" "Category"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "description"
-            "short" "A short description for the scope"
-            "title" "Description"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "enabled"
-            "short" "Indicates if the scope is enabled."
-            "title" "Enabled"
-            "type" "`$BOOLEAN`")
-          (vs/jm
-            "name" "level"
-            "short" "The scopes level."
-            "title" "Level"
-            "type" "`$INTEGER`")
-          (vs/jm
-            "name" "scope"
-            "short" "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…"
-            "title" "Scope"
-            "type" "`$STRING`"))
-        "name" "list_api_key_scopes_entry"
-        "op" (vs/jm
-          "list" (vs/jm
-            "input" "data"
-            "name" "list"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm)
-                "kind" "http"
-                "method" "GET"
-                "orig" "/api/v4/api-key-scopes"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "api-key-scopes")
-                "rename" (vs/jm)
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "api-key-scopes"))
-                "select" (vs/jm)
-                "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`")))))
-        "relations" (vs/jm
-          "ancestors" (vs/jt)))
-      "payment_iframe" (vs/jm
-        "fields" (vs/jt
-          (vs/jm
-            "name" "id"
-            "title" "Id"
-            "type" "`$STRING`"))
-        "id" (vs/jm
-          "field" "id"
-          "name" "id")
-        "name" "payment_iframe"
-        "op" (vs/jm
-          "remove" (vs/jm
-            "input" "data"
-            "name" "remove"
             "points" (vs/jt
               (vs/jm
                 "args" (vs/jm
@@ -2609,26 +2113,31 @@
                       "reqd" true
                       "type" "`$STRING`")
                     (vs/jm
-                      "example" "ifr_d193148ac2624de7b43a191682a8822f"
+                      "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
                       "kind" "param"
-                      "name" "id"
+                      "name" "payment_iframe_id"
                       "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
                 "kind" "http"
-                "method" "DELETE"
-                "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
+                "method" "POST"
+                "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"
                 "parts" (vs/jt
                   "api"
                   "v4"
                   "accounts"
                   "{account_id}"
                   "payment-iframe"
-                  "{id}")
+                  "{payment_iframe_id}"
+                  "instance"
+                  "init")
                 "rename" (vs/jm
                   "param" (vs/jm
                     "accountId" "account_id"
-                    "iframeId" "id"))
+                    "iframeId" "payment_iframe_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
                 "segments" (vs/jt
                   (vs/jm
                     "lit" "api")
@@ -2641,6 +2150,370 @@
                   (vs/jm
                     "lit" "payment-iframe")
                   (vs/jm
+                    "var" "payment_iframe_id")
+                  (vs/jm
+                    "lit" "instance")
+                  (vs/jm
+                    "lit" "init"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"
+                    "payment_iframe_id"))
+                "transform" (vs/jm
+                  "req" (vs/jm
+                    "amount" "`reqdata.amount`"
+                    "currency" "`reqdata.currency`"
+                    "customer" "`reqdata.customer`"
+                    "initializeTransaction" "`reqdata.initialize_transaction`"
+                    "label" "`reqdata.label`"
+                    "language" "`reqdata.language`"
+                    "reference" "`reqdata.reference`"
+                    "timeout" "`reqdata.timeout`"
+                    "tokens" "`reqdata.token`")
+                  "res" "`body`"))))
+          "load" (vs/jm
+            "input" "data"
+            "name" "load"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "accountId"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
+                      "kind" "param"
+                      "name" "id"
+                      "orig" "iframeInstanceId"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9"
+                      "kind" "param"
+                      "name" "payment_iframe_id"
+                      "orig" "iframeId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "GET"
+                "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "payment-iframe"
+                  "{payment_iframe_id}"
+                  "instance"
+                  "{id}")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "accountId" "account_id"
+                    "iframeId" "payment_iframe_id"
+                    "iframeInstanceId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payment-iframe")
+                  (vs/jm
+                    "var" "payment_iframe_id")
+                  (vs/jm
+                    "lit" "instance")
+                  (vs/jm
+                    "var" "id"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"
+                    "id"
+                    "payment_iframe_id"))
+                "transform" (vs/jm
+                  "req" "`reqdata`"
+                  "res" "`body`")))))
+        "relations" (vs/jm
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
+      "n3_d" (vs/jm
+        "fields" (vs/jt)
+        "name" "n3_d"
+        "op" (vs/jm
+          "load" (vs/jm
+            "input" "data"
+            "name" "load"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" "120615523104"
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "accountId"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "tds_23d0e53de3c64e94887116da65abc8ce"
+                      "kind" "param"
+                      "name" "resource_id"
+                      "orig" "resourceId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "GET"
+                "orig" "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "3DS"
+                  "{resource_id}"
+                  "status")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "accountId" "account_id"
+                    "resourceId" "resource_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "3DS")
+                  (vs/jm
+                    "var" "resource_id")
+                  (vs/jm
+                    "lit" "status"))
+                "select" (vs/jm
+                  "$action" "status"
+                  "exist" (vs/jt
+                    "account_id"
+                    "resource_id"))
+                "transform" (vs/jm
+                  "req" "`reqdata`"
+                  "res" "`body`")))))
+        "relations" (vs/jm
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
+      "record" (vs/jm
+        "fields" (vs/jt
+          (vs/jm
+            "name" "id"
+            "title" "Id"
+            "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
+        "name" "record"
+        "op" (vs/jm
+          "remove" (vs/jm
+            "input" "data"
+            "name" "remove"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "account"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "id"
+                      "orig" "recordId"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "subscription_id"
+                      "orig" "subscriptionId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "DELETE"
+                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "account-updater"
+                  "subscriptions"
+                  "{subscription_id}"
+                  "records"
+                  "{id}")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "account" "account_id"
+                    "recordId" "id"
+                    "subscriptionId" "subscription_id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "subscription_id")
+                  (vs/jm
+                    "lit" "records")
+                  (vs/jm
+                    "var" "id"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"
+                    "id"
+                    "subscription_id"))
+                "transform" (vs/jm
+                  "req" "`reqdata`"
+                  "res" "`body`")))))
+        "relations" (vs/jm
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"
+              "$.main.kit.entity.subscription"))))
+      "subscription" (vs/jm
+        "fields" (vs/jt
+          (vs/jm
+            "format" "date-time"
+            "name" "createdAt"
+            "short" "When this schedule was created"
+            "title" "Created At"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "enabled"
+            "short" "Whether this schedule is enabled or not"
+            "title" "Enabled"
+            "type" "`$BOOLEAN`")
+          (vs/jm
+            "name" "id"
+            "short" "The ID of the schedule"
+            "title" "Id"
+            "type" "`$STRING`")
+          (vs/jm
+            "format" "date"
+            "name" "periodDate"
+            "short" "The date that should be used to calculate when a schedule should run"
+            "title" "Period Date"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "periodId"
+            "short" "How often a specified action should happen."
+            "title" "Period Id"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "records"
+            "title" "Records"
+            "type" "`$ARRAY`")
+          (vs/jm
+            "name" "responseFormat"
+            "short" "The formats that an Account Updater schedule can be created with, and that the values can be returned in."
+            "title" "Response Format"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "templateRef"
+            "short" "The ShieldConex template reference"
+            "title" "Template Ref"
+            "type" "`$STRING`")
+          (vs/jm
+            "format" "date-time"
+            "name" "updatedAt"
+            "short" "When this record was last updated"
+            "title" "Updated At"
+            "type" "`$STRING`"))
+        "id" (vs/jm
+          "field" "id"
+          "name" "id")
+        "name" "subscription"
+        "op" (vs/jm
+          "load" (vs/jm
+            "input" "data"
+            "name" "load"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "account"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "css_42ffe2fd59e74d719970f1c966430323"
+                      "kind" "param"
+                      "name" "id"
+                      "orig" "subscriptionId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "GET"
+                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "account-updater"
+                  "subscriptions"
+                  "{id}")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "account" "account_id"
+                    "subscriptionId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
                     "var" "id"))
                 "select" (vs/jm
                   "exist" (vs/jt
@@ -2648,19 +2521,142 @@
                     "id"))
                 "transform" (vs/jm
                   "req" "`reqdata`"
+                  "res" "`body`"))))
+          "remove" (vs/jm
+            "input" "data"
+            "name" "remove"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "account"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "id"
+                      "orig" "subscriptionId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "DELETE"
+                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "account-updater"
+                  "subscriptions"
+                  "{id}")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "account" "account_id"
+                    "subscriptionId" "id"))
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "id"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"
+                    "id"))
+                "transform" (vs/jm
+                  "req" "`reqdata`"
+                  "res" "`body`"))))
+          "update" (vs/jm
+            "input" "data"
+            "name" "update"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" 120615523104
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "account"
+                      "reqd" true
+                      "type" "`$STRING`")
+                    (vs/jm
+                      "example" "css_42ffe2fd59e74d719970f1c966430323"
+                      "kind" "param"
+                      "name" "id"
+                      "orig" "subscriptionId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "PATCH"
+                "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "account-updater"
+                  "subscriptions"
+                  "{id}")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "account" "account_id"
+                    "subscriptionId" "id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "account-updater")
+                  (vs/jm
+                    "lit" "subscriptions")
+                  (vs/jm
+                    "var" "id"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"
+                    "id"))
+                "transform" (vs/jm
+                  "req" (vs/jm
+                    "enabled" "`reqdata.enabled`"
+                    "periodDate" "`reqdata.period_date`"
+                    "periodId" "`reqdata.period_id`"
+                    "responseFormat" "`reqdata.response_format`")
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
-      "three_d_secure_auth" (vs/jm
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
+      "three_d_secure_browser_authenticate" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "browser"
-            "req" true
             "title" "Browser"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "card"
-            "req" true
             "title" "Card"
             "type" "`$OBJECT`")
           (vs/jm
@@ -2670,10 +2666,13 @@
           (vs/jm
             "name" "customer"
             "title" "Customer"
-            "type" "`$OBJECT`")
+            "type" (vs/jt
+              "`$ONE`"
+              (vs/jt
+                "`$OBJECT`"
+                "`$NULL`")))
           (vs/jm
             "name" "purchase"
-            "req" true
             "title" "Purchase"
             "type" "`$OBJECT`")
           (vs/jm
@@ -2683,7 +2682,6 @@
             "type" "`$STRING`")
           (vs/jm
             "name" "shipping"
-            "req" true
             "title" "Shipping"
             "type" "`$OBJECT`")
           (vs/jm
@@ -2704,7 +2702,7 @@
             "name" "trace"
             "title" "Trace"
             "type" "`$OBJECT`"))
-        "name" "three_d_secure_auth"
+        "name" "three_d_secure_browser_authenticate"
         "op" (vs/jm
           "create" (vs/jm
             "input" "data"
@@ -2775,19 +2773,29 @@
                     "trace" "`reqdata.trace`")
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
       "three_d_secure_browser_init" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "acsResultUrl"
             "short" "acs result checker url"
             "title" "Acs Result Url"
-            "type" "`$STRING`")
+            "type" (vs/jt
+              "`$ONE`"
+              (vs/jt
+                "`$STRING`"
+                "`$NULL`")))
           (vs/jm
             "name" "acsUrl"
             "short" "acs url"
             "title" "Acs Url"
-            "type" "`$STRING`")
+            "type" (vs/jt
+              "`$ONE`"
+              (vs/jt
+                "`$STRING`"
+                "`$NULL`")))
           (vs/jm
             "format" "number"
             "name" "cvv"
@@ -2885,111 +2893,17 @@
                     "pan" "`reqdata.pan`")
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
-      "three_d_secure_status" (vs/jm
-        "fields" (vs/jt
-          (vs/jm
-            "name" "error"
-            "title" "Error"
-            "type" "`$OBJECT`")
-          (vs/jm
-            "name" "info"
-            "title" "Info"
-            "type" "`$OBJECT`")
-          (vs/jm
-            "name" "serverTransactionID"
-            "short" "server transaction id"
-            "title" "Server Transaction Id"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "status"
-            "short" "3DS Internal status"
-            "title" "Status"
-            "type" "`$STRING`")
-          (vs/jm
-            "name" "threeDSecure"
-            "title" "Three D Secure"
-            "type" "`$OBJECT`")
-          (vs/jm
-            "name" "threeDSecureId"
-            "short" "3DSecure transaction id"
-            "title" "Three D Secure Id"
-            "type" "`$STRING`"))
-        "name" "three_d_secure_status"
-        "op" (vs/jm
-          "load" (vs/jm
-            "input" "data"
-            "name" "load"
-            "points" (vs/jt
-              (vs/jm
-                "args" (vs/jm
-                  "params" (vs/jt
-                    (vs/jm
-                      "example" "120615523104"
-                      "kind" "param"
-                      "name" "account_id"
-                      "orig" "accountId"
-                      "reqd" true
-                      "type" "`$STRING`")
-                    (vs/jm
-                      "example" "tds_23d0e53de3c64e94887116da65abc8ce"
-                      "kind" "param"
-                      "name" "resource_id"
-                      "orig" "resourceId"
-                      "reqd" true
-                      "type" "`$STRING`")))
-                "kind" "http"
-                "method" "GET"
-                "orig" "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"
-                "parts" (vs/jt
-                  "api"
-                  "v4"
-                  "accounts"
-                  "{account_id}"
-                  "3DS"
-                  "{resource_id}"
-                  "status")
-                "rename" (vs/jm
-                  "param" (vs/jm
-                    "accountId" "account_id"
-                    "resourceId" "resource_id"))
-                "response" (vs/jm
-                  "kind" "json"
-                  "media" "application/json")
-                "segments" (vs/jt
-                  (vs/jm
-                    "lit" "api")
-                  (vs/jm
-                    "lit" "v4")
-                  (vs/jm
-                    "lit" "accounts")
-                  (vs/jm
-                    "var" "account_id")
-                  (vs/jm
-                    "lit" "3DS")
-                  (vs/jm
-                    "var" "resource_id")
-                  (vs/jm
-                    "lit" "status"))
-                "select" (vs/jm
-                  "exist" (vs/jt
-                    "account_id"
-                    "resource_id"))
-                "transform" (vs/jm
-                  "req" "`reqdata`"
-                  "res" "`body`")))))
-        "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
       "transaction_detail" (vs/jm
         "fields" (vs/jt
           (vs/jm
             "name" "amounts"
-            "req" true
             "title" "Amounts"
             "type" "`$OBJECT`")
           (vs/jm
             "name" "auth"
-            "req" true
             "title" "Auth"
             "type" "`$OBJECT`")
           (vs/jm
@@ -3028,10 +2942,6 @@
             "type" "`$OBJECT`")
           (vs/jm
             "name" "shippingAddress"
-            "op" (vs/jm
-              "update" (vs/jm
-                "type" "`$OBJECT`"))
-            "req" true
             "title" "Shipping Address"
             "type" "`$OBJECT`")
           (vs/jm
@@ -3171,7 +3081,94 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt)))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
+      "transaction_meta" (vs/jm
+        "fields" (vs/jt
+          (vs/jm
+            "name" "customer"
+            "title" "Customer"
+            "type" "`$OBJECT`")
+          (vs/jm
+            "name" "description"
+            "title" "Description"
+            "type" "`$STRING`")
+          (vs/jm
+            "name" "items"
+            "title" "Items"
+            "type" "`$ARRAY`")
+          (vs/jm
+            "name" "level2"
+            "title" "Level2"
+            "type" "`$OBJECT`")
+          (vs/jm
+            "name" "level3"
+            "title" "Level3"
+            "type" "`$OBJECT`")
+          (vs/jm
+            "name" "shippingAddress"
+            "title" "Shipping Address"
+            "type" "`$OBJECT`")
+          (vs/jm
+            "name" "trace"
+            "title" "Trace"
+            "type" "`$OBJECT`"))
+        "name" "transaction_meta"
+        "op" (vs/jm
+          "create" (vs/jm
+            "input" "data"
+            "name" "create"
+            "points" (vs/jt
+              (vs/jm
+                "args" (vs/jm
+                  "params" (vs/jt
+                    (vs/jm
+                      "example" "120615523104"
+                      "kind" "param"
+                      "name" "account_id"
+                      "orig" "accountId"
+                      "reqd" true
+                      "type" "`$STRING`")))
+                "kind" "http"
+                "method" "POST"
+                "orig" "/api/v4/accounts/{accountId}/payments/init"
+                "parts" (vs/jt
+                  "api"
+                  "v4"
+                  "accounts"
+                  "{account_id}"
+                  "payments"
+                  "init")
+                "rename" (vs/jm
+                  "param" (vs/jm
+                    "accountId" "account_id"))
+                "response" (vs/jm
+                  "kind" "json"
+                  "media" "application/json")
+                "segments" (vs/jt
+                  (vs/jm
+                    "lit" "api")
+                  (vs/jm
+                    "lit" "v4")
+                  (vs/jm
+                    "lit" "accounts")
+                  (vs/jm
+                    "var" "account_id")
+                  (vs/jm
+                    "lit" "payments")
+                  (vs/jm
+                    "lit" "init"))
+                "select" (vs/jm
+                  "exist" (vs/jt
+                    "account_id"))
+                "transform" (vs/jm
+                  "req" "`reqdata`"
+                  "res" "`body`")))))
+        "relations" (vs/jm
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account"))))
       "webhook" (vs/jm
         "fields" (vs/jt
           (vs/jm
@@ -3460,7 +3457,9 @@
                   "req" "`reqdata`"
                   "res" "`body`")))))
         "relations" (vs/jm
-          "ancestors" (vs/jt))))
+          "ancestors" (vs/jt
+            (vs/jt
+              "$.main.kit.entity.account")))))
     "feature" (vs/jm
       "audit" (vs/jm
         "options" (vs/jm
@@ -3470,7 +3469,7 @@
         "optspec" (vs/jm
           "now" "`$FUNCTION`"
           "sink" "`$FUNCTION`")
-        "strict" false
+        "strict" true
         "transport" "none")
       "clienttrack" (vs/jm
         "options" (vs/jm
@@ -3482,7 +3481,7 @@
           "headers" "`$MAP`"
           "idgen" "`$FUNCTION`"
           "sessionId" "`$STRING`")
-        "strict" false
+        "strict" true
         "transport" "none")
       "debug" (vs/jm
         "options" (vs/jm
@@ -3495,11 +3494,12 @@
             "api-key"
             "apikey"
             "x-api-key"
-            "idempotency-key"))
+            "idempotency-key")
+          "trace" false)
         "optspec" (vs/jm
           "now" "`$FUNCTION`"
           "onEntry" "`$FUNCTION`")
-        "strict" false
+        "strict" true
         "transport" "none")
       "idempotency" (vs/jm
         "options" (vs/jm
@@ -3516,22 +3516,23 @@
             "remove"))
         "optspec" (vs/jm
           "keygen" "`$FUNCTION`")
-        "strict" false
+        "strict" true
         "transport" "none")
       "log" (vs/jm
         "options" (vs/jm
-          "active" true)
+          "active" false)
         "optspec" (vs/jm
           "level" "`$STRING`"
           "logger" "`$ANY`")
-        "strict" false
+        "strict" true
         "transport" "none")
       "metrics" (vs/jm
         "options" (vs/jm
           "active" false)
         "optspec" (vs/jm
-          "now" "`$FUNCTION`")
-        "strict" false
+          "now" "`$FUNCTION`"
+          "sink" "`$FUNCTION`")
+        "strict" true
         "transport" "none")
       "paging" (vs/jm
         "options" (vs/jm
@@ -3540,22 +3541,23 @@
           "cursorParam" "cursor"
           "firstVar" "first"
           "limitParam" "limit"
+          "next" "auto"
           "pageParam" "page"
           "startPage" 1)
         "optspec" (vs/jm
           "limit" "`$NUMBER`"
           "ops" "`$LIST`")
-        "strict" false
+        "strict" true
         "transport" "none")
       "ratelimit" (vs/jm
         "options" (vs/jm
           "active" false
-          "burst" 5
           "rate" 5)
         "optspec" (vs/jm
+          "burst" "`$NUMBER`"
           "now" "`$FUNCTION`"
           "sleep" "`$FUNCTION`")
-        "strict" false
+        "strict" true
         "transport" "wrap")
       "retry" (vs/jm
         "options" (vs/jm
@@ -3575,7 +3577,7 @@
         "optspec" (vs/jm
           "jitter" "`$BOOLEAN`"
           "sleep" "`$FUNCTION`")
-        "strict" false
+        "strict" true
         "transport" "wrap")
       "telemetry" (vs/jm
         "options" (vs/jm
@@ -3585,7 +3587,7 @@
           "headers" "`$MAP`"
           "idgen" "`$FUNCTION`"
           "now" "`$FUNCTION`")
-        "strict" false
+        "strict" true
         "transport" "none")
       "test" (vs/jm
         "options" (vs/jm
@@ -3593,7 +3595,7 @@
         "optspec" (vs/jm
           "entity" "`$MAP`"
           "net" "`$MAP`")
-        "strict" false
+        "strict" true
         "transport" "base")
       "timeout" (vs/jm
         "options" (vs/jm
@@ -3603,7 +3605,7 @@
           "clearTimer" "`$FUNCTION`"
           "now" "`$FUNCTION`"
           "setTimer" "`$FUNCTION`")
-        "strict" false
+        "strict" true
         "transport" "wrap"))
     "main" (vs/jm
       "name" "BluefinPayconex"
@@ -3616,28 +3618,44 @@
         "prefix" "Basic")
       "base" "https://api.payconex.net/"
       "entity" (vs/jm
-        "account_updater" (vs/jm)
-        "account_updater_schedule" (vs/jm)
+        "account" (vs/jm)
         "account_updater_schedule_with_result" (vs/jm)
         "account_updater_subscription_with_result" (vs/jm)
         "account_updater_update" (vs/jm)
         "api_key" (vs/jm)
+        "api_key_scope" (vs/jm)
         "apple_pay_merchant_detail" (vs/jm)
         "apple_pay_session" (vs/jm)
         "dynamic_descriptor" (vs/jm)
-        "i_frame_create_instance" (vs/jm)
-        "i_frame_instance" (vs/jm)
         "iframe" (vs/jm)
-        "init" (vs/jm)
-        "list_api_key_scopes_entry" (vs/jm)
-        "payment_iframe" (vs/jm)
-        "three_d_secure_auth" (vs/jm)
+        "iframe_instance" (vs/jm)
+        "n3_d" (vs/jm)
+        "record" (vs/jm)
+        "subscription" (vs/jm)
+        "three_d_secure_browser_authenticate" (vs/jm)
         "three_d_secure_browser_init" (vs/jm)
-        "three_d_secure_status" (vs/jm)
         "transaction_detail" (vs/jm)
+        "transaction_meta" (vs/jm)
         "webhook" (vs/jm))
       "headers" (vs/jm
-        "content-type" "application/json"))))
+        "content-type" "application/json"))
+    "schemes" (vs/jt
+      (vs/jm
+        "auth" (vs/jm
+          "basic" true
+          "prefix" "Basic")
+        "credential" (vs/jt
+          "apikey"
+          "secret")
+        "kind" "basic"
+        "name" "basicAuth"))
+    "servers" (vs/jt
+      (vs/jm
+        "name" "prod"
+        "url" "https://api.payconex.net/")
+      (vs/jm
+        "name" "cert"
+        "url" "https://api-cert.payconex.net"))))
 
 (def feature-plugins
   {})

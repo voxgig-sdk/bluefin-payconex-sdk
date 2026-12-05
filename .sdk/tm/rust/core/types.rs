@@ -3,10 +3,13 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::core::context::Context;
+use crate::core::control::Transfer;
 use crate::core::error::BluefinPayconexError;
+use crate::core::helpers::{get_bool, get_str, getp};
 use crate::core::response::Response;
 use crate::core::result::SdkResult;
 use crate::core::spec::Spec;
+use crate::utility::binary::Sources;
 use crate::utility::voxgigstruct::Value;
 
 /// Feature: every pipeline hook, with no-op defaults. Features are trait
@@ -76,15 +79,67 @@ pub trait Entity {
     fn deleted(&self) -> bool;
 }
 
-/// BluefinPayconexEntity: the full CRUD contract every generated entity
+/// BluefinPayconexEntityBase: the full CRUD contract every generated entity
 /// implements. Ops the API spec doesn't define are runtime-error stubs.
-pub trait BluefinPayconexEntity: Entity + Sized {
-    fn load(self: &Rc<Self>, reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>;
+/// The with-forms take what the closed `Value` union cannot carry: the
+/// sources of the call's binary fields, and a binary handle's transfer.
+pub trait BluefinPayconexEntityBase: Entity + Sized {
+    fn load_with(self: &Rc<Self>, reqmatch: Value, ctrl: Value, opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError>;
     fn list(self: &Rc<Self>, reqmatch: Value, ctrl: Value) -> Result<Vec<Rc<Self>>, BluefinPayconexError>;
-    fn create(self: &Rc<Self>, reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>;
-    fn update(self: &Rc<Self>, reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>;
-    fn patch(self: &Rc<Self>, reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>;
+    fn create_with(self: &Rc<Self>, reqdata: Value, ctrl: Value, opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError>;
+    fn update_with(self: &Rc<Self>, reqdata: Value, ctrl: Value, opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError>;
+    fn patch_with(self: &Rc<Self>, reqdata: Value, ctrl: Value, opwith: OpWith) -> Result<Rc<Self>, BluefinPayconexError>;
     fn remove(self: &Rc<Self>, reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError>;
+
+    fn load(self: &Rc<Self>, reqmatch: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+        self.load_with(reqmatch, ctrl, OpWith::default())
+    }
+    fn create(self: &Rc<Self>, reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+        self.create_with(reqdata, ctrl, OpWith::default())
+    }
+    fn update(self: &Rc<Self>, reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+        self.update_with(reqdata, ctrl, OpWith::default())
+    }
+    fn patch(self: &Rc<Self>, reqdata: Value, ctrl: Value) -> Result<Rc<Self>, BluefinPayconexError> {
+        self.patch_with(reqdata, ctrl, OpWith::default())
+    }
+}
+
+// One entry of a point's `args.params`, as the model declares it.
+#[derive(Default, Clone)]
+pub struct ParamDef {
+    pub name: String,
+    pub orig: String,
+    pub r#type: String,
+    pub kind: String,
+    pub reqd: bool,
+    pub example: Option<Value>,
+}
+
+impl ParamDef {
+    pub fn from_value(pd: &Value) -> ParamDef {
+        let example = getp(pd, "example");
+        ParamDef {
+            name: get_str(pd, "name").unwrap_or_default(),
+            orig: get_str(pd, "orig").unwrap_or_default(),
+            r#type: get_str(pd, "type").unwrap_or_default(),
+            kind: get_str(pd, "kind").unwrap_or_default(),
+            reqd: get_bool(pd, "reqd").unwrap_or(false),
+            example: if example.is_noval() { None } else { Some(example) },
+        }
+    }
+}
+
+#[derive(Default, Clone)]
+pub struct OpWith {
+    pub sources: Sources,
+    pub transfer: Option<Rc<RefCell<Transfer>>>,
+}
+
+impl OpWith {
+    pub fn sources(sources: Sources) -> OpWith {
+        OpWith { sources, transfer: None }
+    }
 }
 
 /// Transport: `(ctx, url, fetchdef) -> transport-shaped response map`.

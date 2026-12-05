@@ -2,12 +2,18 @@
 import * as Path from 'node:path'
 
 import {
-  cmp, each, names, cmap,
+  cmp, each, names, cmap, camelify,
   List, File, Content, Copy, Folder, Fragment, Line, FeatureHook,
   inactiveFeatureExcludes,
   pluginExcludes,
+  codecExcludes,
+  stationLibrary,
   targetFeatures,
-  TEST_CONTROL_EXCLUDE
+  TEST_CONTROL_EXCLUDE,
+  TargetLicense,
+  TargetVersion,
+  LICENSE_EXCLUDE,
+  VERSION_EXCLUDE,
 } from '@voxgig/sdkgen'
 
 
@@ -29,6 +35,7 @@ import { PrepareAuth } from './PrepareAuth_php'
 import { Gitignore } from './Gitignore_php'
 import { MainEntity } from './MainEntity_php'
 import { EntityTypes } from './EntityTypes_php'
+import { CodecIndex } from './CodecIndex_php'
 
 
 const Main = cmp(async function Main(props: any) {
@@ -45,12 +52,15 @@ const Main = cmp(async function Main(props: any) {
   Package({ target })
 
   Gitignore({})
+  TargetLicense({ target })
+  TargetVersion({ target })
 
   // Copy tm/php files with replacements
   Copy({
     from: 'tm/' + target.name,
-    exclude: [/^src(\/|$)/, TEST_CONTROL_EXCLUDE,
-      ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model)],
+    exclude: [LICENSE_EXCLUDE, VERSION_EXCLUDE, /^src(\/|$)/, TEST_CONTROL_EXCLUDE,
+      ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model),
+      ...codecExcludes(model)],
     replace: {
       ...props.ctx$.stdrep,
     }
@@ -63,14 +73,6 @@ const Main = cmp(async function Main(props: any) {
         from: Path.normalize(__dirname + '/../../../src/cmp/php/fragment/Main.fragment.php'),
         replace: {
           ...props.ctx$.stdrep,
-
-          '#BuildFeatures': ({ indent }: any) => {
-            each(feature, (feat: any) => {
-              const fname = feat.name.charAt(0).toUpperCase() + feat.name.slice(1)
-              Content({ indent }, `  // feature: ${feat.name}
-`)
-            })
-          },
 
           '#Feature-Hook': ({ name, indent }: any) => Content({ indent }, `
 ($utility->feature_hook)($this->_rootctx, "${name}");
@@ -87,6 +89,19 @@ const Main = cmp(async function Main(props: any) {
           MainEntity(entprops)
         })
       })
+
+    const stationPkg = stationLibrary(model, target.name)
+    if (null != stationPkg) {
+      Fragment({
+        from: Path.normalize(__dirname + '/../../../src/cmp/php/fragment/MainStation.fragment.php'),
+        replace: {
+          ...props.ctx$.stdrep,
+          // The composer package's namespace, camelized as station's php
+          // loader reads a package name.
+          STATIONNS: stationPkg.split('/').map((seg: string) => camelify(seg)).join('\\'),
+        }
+      })
+    }
   })
 
   // Generate config module
@@ -100,6 +115,8 @@ const Main = cmp(async function Main(props: any) {
   // itself, because nothing is open here: Main writes into the target root.
   // See PrepareAuth_php.
   PrepareAuth({ target })
+
+  CodecIndex({ target })
 
   // Generate typed models (types/<Sdk>Types.php) — classmap-autoloaded.
   EntityTypes({ target })

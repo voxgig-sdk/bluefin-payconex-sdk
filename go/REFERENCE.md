@@ -1,6 +1,6 @@
-# BluefinPayconex Golang SDK Reference
+# BluefinPayconex Go SDK Reference
 
-Complete API reference for the BluefinPayconex Golang SDK.
+Complete API reference for the BluefinPayconex Go SDK.
 
 
 ## BluefinPayconexSDK
@@ -8,7 +8,7 @@ Complete API reference for the BluefinPayconex Golang SDK.
 ### Constructor
 
 ```go
-func NewBluefinPayconexSDK(options map[string]any) *BluefinPayconexSDK
+func NewBluefinPayconexSDK(options map[string]any) (*BluefinPayconexSDK, error)
 ```
 
 Create a new SDK client instance.
@@ -19,12 +19,28 @@ Create a new SDK client instance.
 | --- | --- | --- |
 | `options` | `map[string]any` | SDK configuration options. |
 | `options["apikey"]` | `string` | API key for authentication. |
-| `options["base"]` | `string` | Base URL for API requests. |
-| `options["prefix"]` | `string` | URL prefix appended after base. |
-| `options["suffix"]` | `string` | URL suffix appended after path. |
-| `options["headers"]` | `map[string]any` | Custom headers for all requests. |
-| `options["feature"]` | `map[string]any` | Feature configuration. |
-| `options["system"]` | `map[string]any` | System overrides (e.g. custom fetch). |
+| `options["secret"]` | `string` | API secret for authentication. |
+| `options["base"]` | `string` | Base URL of the API server. |
+| `options["prefix"]` | `string` | URL path prefix prepended to all requests. |
+| `options["suffix"]` | `string` | URL path suffix appended to all requests. |
+| `options["headers"]` | `map[string]any` | Headers sent with every request. |
+| `options["params"]` | `map[string]any` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options["feature"]` | `map[string]any` | Feature activation flags. |
+| `options["extend"]` | `[]any` | Additional feature instances to load. |
+| `options["system"]` | `map[string]any` | System overrides, such as a custom fetch function. |
+| `options["tls"]` | `map[string]any` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -48,85 +64,119 @@ client := sdk.TestSDK(testopts, sdkopts)
 
 ### Instance Methods
 
-#### `AccountUpdater(data map[string]any) BluefinPayconexEntity`
+#### `Account(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `AccountUpdater` entity instance. Pass `nil` for no initial data.
+Create a new `Account` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `AccountUpdaterSchedule(data map[string]any) BluefinPayconexEntity`
+#### `AccountUpdaterScheduleWithResult(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `AccountUpdaterSchedule` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `AccountUpdaterScheduleWithResult(data map[string]any) BluefinPayconexEntity`
+#### `AccountUpdaterSubscriptionWithResult(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `AccountUpdaterSubscriptionWithResult(data map[string]any) BluefinPayconexEntity`
+#### `AccountUpdaterUpdate(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `AccountUpdaterUpdate(data map[string]any) BluefinPayconexEntity`
+#### `ApiKey(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for no initial data.
+Create a new `ApiKey` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ApiKey(data map[string]any) BluefinPayconexEntity`
+#### `ApiKeyScope(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `ApiKey` entity instance. Pass `nil` for no initial data.
+Create a new `ApiKeyScope` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ApplePayMerchantDetail(data map[string]any) BluefinPayconexEntity`
+#### `ApplePayMerchantDetail(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for no initial data.
+Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ApplePaySession(data map[string]any) BluefinPayconexEntity`
+#### `ApplePaySession(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `ApplePaySession` entity instance. Pass `nil` for no initial data.
+Create a new `ApplePaySession` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `DynamicDescriptor(data map[string]any) BluefinPayconexEntity`
+#### `DynamicDescriptor(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `DynamicDescriptor` entity instance. Pass `nil` for no initial data.
+Create a new `DynamicDescriptor` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `IFrameCreateInstance(data map[string]any) BluefinPayconexEntity`
+#### `Iframe(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `IFrameCreateInstance` entity instance. Pass `nil` for no initial data.
+Create a new `Iframe` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `IFrameInstance(data map[string]any) BluefinPayconexEntity`
+#### `IframeInstance(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `IFrameInstance` entity instance. Pass `nil` for no initial data.
+Create a new `IframeInstance` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Iframe(data map[string]any) BluefinPayconexEntity`
+#### `N3D(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `Iframe` entity instance. Pass `nil` for no initial data.
+Create a new `N3D` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Init(data map[string]any) BluefinPayconexEntity`
+#### `Record(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `Init` entity instance. Pass `nil` for no initial data.
+Create a new `Record` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ListApiKeyScopesEntry(data map[string]any) BluefinPayconexEntity`
+#### `Subscription(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `ListApiKeyScopesEntry` entity instance. Pass `nil` for no initial data.
+Create a new `Subscription` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `PaymentIframe(data map[string]any) BluefinPayconexEntity`
+#### `ThreeDSecureBrowserAuthenticate(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `PaymentIframe` entity instance. Pass `nil` for no initial data.
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureAuth(data map[string]any) BluefinPayconexEntity`
+#### `ThreeDSecureBrowserInit(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `ThreeDSecureAuth` entity instance. Pass `nil` for no initial data.
+Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureBrowserInit(data map[string]any) BluefinPayconexEntity`
+#### `TransactionDetail(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for no initial data.
+Create a new `TransactionDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureStatus(data map[string]any) BluefinPayconexEntity`
+#### `TransactionMeta(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `ThreeDSecureStatus` entity instance. Pass `nil` for no initial data.
+Create a new `TransactionMeta` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `TransactionDetail(data map[string]any) BluefinPayconexEntity`
+#### `Webhook(data map[string]any) BluefinPayconexEntityBase`
 
-Create a new `TransactionDetail` entity instance. Pass `nil` for no initial data.
-
-#### `Webhook(data map[string]any) BluefinPayconexEntity`
-
-Create a new `Webhook` entity instance. Pass `nil` for no initial data.
+Create a new `Webhook` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `OptionsMap() map[string]any`
 
@@ -164,93 +214,18 @@ same parameters as `Direct()`.
 
 ---
 
-## AccountUpdaterEntity
+## AccountEntity
 
 ```go
-accountUpdater := client.AccountUpdater(nil)
-fmt.Println(accountUpdater.GetName()) // "account_updater"
-```
-
-### Operations
-
-#### `Remove(reqmatch, ctrl map[string]any) (any, error)`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted; `err` is non-nil on failure.
-
-```go
-result, err := client.AccountUpdater(nil).Remove(map[string]any{"account_id": "account_id", "subscription_id": "subscription_id"}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
-```
-
-### Common Methods
-
-#### `Data(args ...any) any`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `Match(args ...any) any`
-
-Get or set the entity match criteria. Works the same as `Data()`.
-
-#### `Make() Entity`
-
-Create a new `AccountUpdaterEntity` instance with the same client and
-options.
-
-#### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
-
-Run an operation through the pipeline and send its result items on the
-returned channel, which closes when the stream ends. A `StreamItem` holds
-one item in `Item`, or in `Err` the error that ended the stream: the
-error the operation itself would return, sent as the last value. Under
-`throw: false` in `callopts["ctrl"]`, no error is sent.
-
-#### `GetName() string`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterScheduleEntity
-
-```go
-accountUpdaterSchedule := client.AccountUpdaterSchedule(nil)
-fmt.Println(accountUpdaterSchedule.GetName()) // "account_updater_schedule"
+account := client.Account(nil)
+fmt.Println(account.GetName()) // "account"
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `[]any` | Yes |  |
-
-### Operations
-
-#### `Create(reqdata, ctrl map[string]any) (any, error)`
-
-Create a new entity with the given data. Returns the created entity; `err` is non-nil on failure.
-
-```go
-result, err := client.AccountUpdaterSchedule(nil).Create(map[string]any{
-    "account_id": "example_account_id",
-    "periodId": "example_periodId",
-    "tokens": []any{},
-}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
-```
+| `id` | `string` | No |  |
 
 ### Common Methods
 
@@ -266,7 +241,7 @@ Get or set the entity match criteria. Works the same as `Data()`.
 
 #### `Make() Entity`
 
-Create a new `AccountUpdaterScheduleEntity` instance with the same client and
+Create a new `AccountEntity` instance with the same client and
 options.
 
 #### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
@@ -295,37 +270,14 @@ fmt.Println(accountUpdaterScheduleWithResult.GetName()) // "account_updater_sche
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `[]any` | Yes |  |
 | `createdAt` | `string` | Yes | When this record was created |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `string` | No | The card expiration of the record |
 | `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `map[string]any` | No |  |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `[]any` | Yes |  |
 | `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | Yes | When this record was updated |
-
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
 
 ### Operations
 
@@ -341,28 +293,6 @@ if err != nil {
 for _, item := range results.([]any) {
     fmt.Println(item.(sdk.Entity).Data())
 }
-```
-
-#### `Create(reqdata, ctrl map[string]any) (any, error)`
-
-Create a new entity with the given data. Returns the created entity; `err` is non-nil on failure.
-
-```go
-result, err := client.AccountUpdaterScheduleWithResult(nil).Create(map[string]any{
-    "account_id": "example_account_id",
-    "cards": []any{},
-    "createdAt": "example_createdAt",
-    "id": "example_id",
-    "periodId": "example_periodId",
-    "token": "example_token",
-    "tokens": []any{},
-    "type": "example_type",
-    "updatedAt": "example_updatedAt",
-}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
 ```
 
 ### Common Methods
@@ -409,8 +339,6 @@ fmt.Println(accountUpdaterSubscriptionWithResult.GetName()) // "account_updater_
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `[]any` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `[]any` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `[]any` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -423,18 +351,6 @@ fmt.Println(accountUpdaterSubscriptionWithResult.GetName()) // "account_updater_
 
 ### Operations
 
-#### `Load(reqmatch, ctrl map[string]any) (any, error)`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads; `err` is non-nil on failure.
-
-```go
-result, err := client.AccountUpdaterSubscriptionWithResult(nil).Load(map[string]any{"account_id": "account_id", "subscription_id": "subscription_id"}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
-```
-
 #### `Create(reqdata, ctrl map[string]any) (any, error)`
 
 Create a new entity with the given data. Returns the created entity; `err` is non-nil on failure.
@@ -443,22 +359,6 @@ Create a new entity with the given data. Returns the created entity; `err` is no
 result, err := client.AccountUpdaterSubscriptionWithResult(nil).Create(map[string]any{
     "account_id": "example_account_id",
     "subscription_id": "example_subscription_id",
-}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
-```
-
-#### `Update(reqdata, ctrl map[string]any) (any, error)`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity; `err` is non-nil on failure.
-
-```go
-result, err := client.AccountUpdaterSubscriptionWithResult(nil).Update(map[string]any{
-    "account_id": "account_id",
-    "subscription_id": "subscription_id",
-    // Fields to update
 }, nil)
 if err != nil {
     panic(err)
@@ -523,16 +423,18 @@ fmt.Println(accountUpdaterUpdate.GetName()) // "account_updater_update"
 
 ### Operations
 
-#### `Load(reqmatch, ctrl map[string]any) (any, error)`
+#### `List(reqmatch, ctrl map[string]any) (any, error)`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads; `err` is non-nil on failure.
+List entities matching the given criteria. Returns a `[]any` of entities, one per record; `err` is non-nil on failure.
 
 ```go
-result, err := client.AccountUpdaterUpdate(nil).Load(map[string]any{"id": "account_updater_update_id", "account_id": "account_id"}, nil)
+results, err := client.AccountUpdaterUpdate(nil).List(map[string]any{"account_id": "example", "update_id": "example"}, nil)
 if err != nil {
     panic(err)
 }
-fmt.Println(result.(sdk.Entity).Data())
+for _, item := range results.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
 ```
 
 ### Common Methods
@@ -637,6 +539,8 @@ Create a new entity with the given data. Returns the created entity; `err` is no
 ```go
 result, err := client.ApiKey(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "label": "example_label",
+    "scopes": []any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -704,6 +608,71 @@ Return the entity name.
 
 ---
 
+## ApiKeyScopeEntity
+
+```go
+apiKeyScope := client.ApiKeyScope(nil)
+fmt.Println(apiKeyScope.GetName()) // "api_key_scope"
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int` | No | The scopes level. |
+| `scope` | `string` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `List(reqmatch, ctrl map[string]any) (any, error)`
+
+List entities matching the given criteria. Returns a `[]any` of entities, one per record; `err` is non-nil on failure.
+
+```go
+results, err := client.ApiKeyScope(nil).List(nil, nil)
+if err != nil {
+    panic(err)
+}
+for _, item := range results.([]any) {
+    fmt.Println(item.(sdk.Entity).Data())
+}
+```
+
+### Common Methods
+
+#### `Data(args ...any) any`
+
+Get or set the entity data. When called with data, sets the entity's
+internal data and returns the current data. When called without
+arguments, returns a copy of the current data.
+
+#### `Match(args ...any) any`
+
+Get or set the entity match criteria. Works the same as `Data()`.
+
+#### `Make() Entity`
+
+Create a new `ApiKeyScopeEntity` instance with the same client and
+options.
+
+#### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
+
+Run an operation through the pipeline and send its result items on the
+returned channel, which closes when the stream ends. A `StreamItem` holds
+one item in `Item`, or in `Err` the error that ended the stream: the
+error the operation itself would return, sent as the last value. Under
+`throw: false` in `callopts["ctrl"]`, no error is sent.
+
+#### `GetName() string`
+
+Return the entity name.
+
+
+---
+
 ## ApplePayMerchantDetailEntity
 
 ```go
@@ -722,7 +691,7 @@ fmt.Println(applePayMerchantDetail.GetName()) // "apple_pay_merchant_detail"
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -731,18 +700,16 @@ fmt.Println(applePayMerchantDetail.GetName()) // "apple_pay_merchant_detail"
 
 ### Operations
 
-#### `List(reqmatch, ctrl map[string]any) (any, error)`
+#### `Load(reqmatch, ctrl map[string]any) (any, error)`
 
-List entities matching the given criteria. Returns a `[]any` of entities, one per record; `err` is non-nil on failure.
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads; `err` is non-nil on failure.
 
 ```go
-results, err := client.ApplePayMerchantDetail(nil).List(map[string]any{"account_id": 1}, nil)
+result, err := client.ApplePayMerchantDetail(nil).Load(map[string]any{"account_id": 1}, nil)
 if err != nil {
     panic(err)
 }
-for _, item := range results.([]any) {
-    fmt.Println(item.(sdk.Entity).Data())
-}
+fmt.Println(result.(sdk.Entity).Data())
 ```
 
 #### `Create(reqdata, ctrl map[string]any) (any, error)`
@@ -753,8 +720,6 @@ Create a new entity with the given data. Returns the created entity; `err` is no
 result, err := client.ApplePayMerchantDetail(nil).Create(map[string]any{
     "account_id": 1,
     "domains": []any{},
-    "merchantUrl": "example_merchantUrl",
-    "payconexAccountId": "example_payconexAccountId",
 }, nil)
 if err != nil {
     panic(err)
@@ -929,6 +894,10 @@ Create a new entity with the given data. Returns the created entity; `err` is no
 ```go
 result, err := client.DynamicDescriptor(nil).Create(map[string]any{
     "account_id": "example_account_id",
+    "city": "example_city",
+    "descriptor": "example_descriptor",
+    "name": "example_name",
+    "state": "example_state",
 }, nil)
 if err != nil {
     panic(err)
@@ -996,136 +965,6 @@ Return the entity name.
 
 ---
 
-## IFrameCreateInstanceEntity
-
-```go
-iFrameCreateInstance := client.IFrameCreateInstance(nil)
-fmt.Println(iFrameCreateInstance.GetName()) // "i_frame_create_instance"
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `string` | No | The amount that the payment iFrame is for |
-| `currency` | `string` | No |  |
-| `customer` | `map[string]any` | No |  |
-| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
-| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `string` | No |  |
-| `reference` | `string` | No | Merchant reference. |
-| `timeout` | `float64` | No | timeout in seconds |
-| `tokens` | `[]any` | No |  |
-
-### Operations
-
-#### `Create(reqdata, ctrl map[string]any) (any, error)`
-
-Create a new entity with the given data. Returns the created entity; `err` is non-nil on failure.
-
-```go
-result, err := client.IFrameCreateInstance(nil).Create(map[string]any{
-    "account_id": "example_account_id",
-    "payment_iframe_id": "example_payment_iframe_id",
-    "label": "example_label",
-}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
-```
-
-### Common Methods
-
-#### `Data(args ...any) any`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `Match(args ...any) any`
-
-Get or set the entity match criteria. Works the same as `Data()`.
-
-#### `Make() Entity`
-
-Create a new `IFrameCreateInstanceEntity` instance with the same client and
-options.
-
-#### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
-
-Run an operation through the pipeline and send its result items on the
-returned channel, which closes when the stream ends. A `StreamItem` holds
-one item in `Item`, or in `Err` the error that ended the stream: the
-error the operation itself would return, sent as the last value. Under
-`throw: false` in `callopts["ctrl"]`, no error is sent.
-
-#### `GetName() string`
-
-Return the entity name.
-
-
----
-
-## IFrameInstanceEntity
-
-```go
-iFrameInstance := client.IFrameInstance(nil)
-fmt.Println(iFrameInstance.GetName()) // "i_frame_instance"
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | No |  |
-
-### Operations
-
-#### `Load(reqmatch, ctrl map[string]any) (any, error)`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads; `err` is non-nil on failure.
-
-```go
-result, err := client.IFrameInstance(nil).Load(map[string]any{"id": "i_frame_instance_id", "account_id": "account_id", "payment_iframe_id": "payment_iframe_id"}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
-```
-
-### Common Methods
-
-#### `Data(args ...any) any`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `Match(args ...any) any`
-
-Get or set the entity match criteria. Works the same as `Data()`.
-
-#### `Make() Entity`
-
-Create a new `IFrameInstanceEntity` instance with the same client and
-options.
-
-#### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
-
-Run an operation through the pipeline and send its result items on the
-returned channel, which closes when the stream ends. A `StreamItem` holds
-one item in `Item`, or in `Err` the error that ended the stream: the
-error the operation itself would return, sent as the last value. Under
-`throw: false` in `callopts["ctrl"]`, no error is sent.
-
-#### `GetName() string`
-
-Return the entity name.
-
-
----
-
 ## IframeEntity
 
 ```go
@@ -1150,18 +989,18 @@ fmt.Println(iframe.GetName()) // "iframe"
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
@@ -1210,7 +1049,7 @@ fmt.Println(result.(sdk.Entity).Data())
 
 #### `Update(reqdata, ctrl map[string]any) (any, error)`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity; `err` is non-nil on failure.
+Update an existing entity. Returns the updated entity; `err` is non-nil on failure.
 
 ```go
 result, err := client.Iframe(nil).Update(map[string]any{
@@ -1218,6 +1057,18 @@ result, err := client.Iframe(nil).Update(map[string]any{
     "iframe_id": "iframe_id",
     // Fields to update
 }, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(result.(sdk.Entity).Data())
+```
+
+#### `Remove(reqmatch, ctrl map[string]any) (any, error)`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted; `err` is non-nil on failure.
+
+```go
+result, err := client.Iframe(nil).Remove(map[string]any{"account_id": "account_id", "iframe_id": "iframe_id"}, nil)
 if err != nil {
     panic(err)
 }
@@ -1256,35 +1107,51 @@ Return the entity name.
 
 ---
 
-## InitEntity
+## IframeInstanceEntity
 
 ```go
-init := client.Init(nil)
-fmt.Println(init.GetName()) // "init"
+iframeInstance := client.IframeInstance(nil)
+fmt.Println(iframeInstance.GetName()) // "iframe_instance"
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
+| `currency` | `string` | No |  |
 | `customer` | `map[string]any` | No |  |
-| `description` | `string` | No |  |
-| `items` | `[]any` | No |  |
-| `level2` | `map[string]any` | No |  |
-| `level3` | `map[string]any` | No |  |
-| `shippingAddress` | `map[string]any` | Yes |  |
-| `trace` | `map[string]any` | No |  |
+| `id` | `string` | No |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `float64` | No | timeout in seconds |
+| `tokens` | `[]any` | No |  |
 
 ### Operations
+
+#### `Load(reqmatch, ctrl map[string]any) (any, error)`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads; `err` is non-nil on failure.
+
+```go
+result, err := client.IframeInstance(nil).Load(map[string]any{"id": "iframe_instance_id", "account_id": "account_id", "payment_iframe_id": "payment_iframe_id"}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(result.(sdk.Entity).Data())
+```
 
 #### `Create(reqdata, ctrl map[string]any) (any, error)`
 
 Create a new entity with the given data. Returns the created entity; `err` is non-nil on failure.
 
 ```go
-result, err := client.Init(nil).Create(map[string]any{
+result, err := client.IframeInstance(nil).Create(map[string]any{
     "account_id": "example_account_id",
-    "shippingAddress": map[string]any{},
+    "payment_iframe_id": "example_payment_iframe_id",
+    "label": "example_label",
 }, nil)
 if err != nil {
     panic(err)
@@ -1306,7 +1173,7 @@ Get or set the entity match criteria. Works the same as `Data()`.
 
 #### `Make() Entity`
 
-Create a new `InitEntity` instance with the same client and
+Create a new `IframeInstanceEntity` instance with the same client and
 options.
 
 #### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
@@ -1324,37 +1191,11 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntryEntity
+## N3DEntity
 
 ```go
-listApiKeyScopesEntry := client.ListApiKeyScopesEntry(nil)
-fmt.Println(listApiKeyScopesEntry.GetName()) // "list_api_key_scopes_entry"
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `string` | No | Scoped category |
-| `description` | `string` | No | A short description for the scope |
-| `enabled` | `bool` | No | Indicates if the scope is enabled. |
-| `level` | `int` | No | The scopes level. |
-| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `List(reqmatch, ctrl map[string]any) (any, error)`
-
-List entities matching the given criteria. Returns a `[]any` of entities, one per record; `err` is non-nil on failure.
-
-```go
-results, err := client.ListApiKeyScopesEntry(nil).List(nil, nil)
-if err != nil {
-    panic(err)
-}
-for _, item := range results.([]any) {
-    fmt.Println(item.(sdk.Entity).Data())
-}
+n3D := client.N3D(nil)
+fmt.Println(n3D.GetName()) // "n3_d"
 ```
 
 ### Common Methods
@@ -1371,7 +1212,7 @@ Get or set the entity match criteria. Works the same as `Data()`.
 
 #### `Make() Entity`
 
-Create a new `ListApiKeyScopesEntryEntity` instance with the same client and
+Create a new `N3DEntity` instance with the same client and
 options.
 
 #### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
@@ -1389,11 +1230,11 @@ Return the entity name.
 
 ---
 
-## PaymentIframeEntity
+## RecordEntity
 
 ```go
-paymentIframe := client.PaymentIframe(nil)
-fmt.Println(paymentIframe.GetName()) // "payment_iframe"
+record := client.Record(nil)
+fmt.Println(record.GetName()) // "record"
 ```
 
 ### Fields
@@ -1409,7 +1250,7 @@ fmt.Println(paymentIframe.GetName()) // "payment_iframe"
 Remove the entity matching the given criteria. Returns the entity, marked as deleted; `err` is non-nil on failure.
 
 ```go
-result, err := client.PaymentIframe(nil).Remove(map[string]any{"id": "payment_iframe_id", "account_id": "account_id"}, nil)
+result, err := client.Record(nil).Remove(map[string]any{"id": "record_id", "account_id": "account_id", "subscription_id": "subscription_id"}, nil)
 if err != nil {
     panic(err)
 }
@@ -1430,7 +1271,7 @@ Get or set the entity match criteria. Works the same as `Data()`.
 
 #### `Make() Entity`
 
-Create a new `PaymentIframeEntity` instance with the same client and
+Create a new `RecordEntity` instance with the same client and
 options.
 
 #### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
@@ -1448,24 +1289,119 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuthEntity
+## SubscriptionEntity
 
 ```go
-threeDSecureAuth := client.ThreeDSecureAuth(nil)
-fmt.Println(threeDSecureAuth.GetName()) // "three_d_secure_auth"
+subscription := client.Subscription(nil)
+fmt.Println(subscription.GetName()) // "subscription"
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `map[string]any` | Yes |  |
-| `card` | `map[string]any` | Yes |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
+| `records` | `[]any` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
+
+### Operations
+
+#### `Load(reqmatch, ctrl map[string]any) (any, error)`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads; `err` is non-nil on failure.
+
+```go
+result, err := client.Subscription(nil).Load(map[string]any{"id": "subscription_id", "account_id": "account_id"}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(result.(sdk.Entity).Data())
+```
+
+#### `Update(reqdata, ctrl map[string]any) (any, error)`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity; `err` is non-nil on failure.
+
+```go
+result, err := client.Subscription(nil).Update(map[string]any{
+    "id": "subscription_id",
+    "account_id": "account_id",
+    // Fields to update
+}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(result.(sdk.Entity).Data())
+```
+
+#### `Remove(reqmatch, ctrl map[string]any) (any, error)`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted; `err` is non-nil on failure.
+
+```go
+result, err := client.Subscription(nil).Remove(map[string]any{"id": "subscription_id", "account_id": "account_id"}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(result.(sdk.Entity).Data())
+```
+
+### Common Methods
+
+#### `Data(args ...any) any`
+
+Get or set the entity data. When called with data, sets the entity's
+internal data and returns the current data. When called without
+arguments, returns a copy of the current data.
+
+#### `Match(args ...any) any`
+
+Get or set the entity match criteria. Works the same as `Data()`.
+
+#### `Make() Entity`
+
+Create a new `SubscriptionEntity` instance with the same client and
+options.
+
+#### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
+
+Run an operation through the pipeline and send its result items on the
+returned channel, which closes when the stream ends. A `StreamItem` holds
+one item in `Item`, or in `Err` the error that ended the stream: the
+error the operation itself would return, sent as the last value. Under
+`throw: false` in `callopts["ctrl"]`, no error is sent.
+
+#### `GetName() string`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticateEntity
+
+```go
+threeDSecureBrowserAuthenticate := client.ThreeDSecureBrowserAuthenticate(nil)
+fmt.Println(threeDSecureBrowserAuthenticate.GetName()) // "three_d_secure_browser_authenticate"
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `map[string]any` | No |  |
+| `card` | `map[string]any` | No |  |
 | `challenge` | `map[string]any` | No |  |
-| `customer` | `map[string]any` | No |  |
-| `purchase` | `map[string]any` | Yes |  |
+| `customer` | `any` | No |  |
+| `purchase` | `map[string]any` | No |  |
 | `serverTransactionID` | `string` | No | server transaction id |
-| `shipping` | `map[string]any` | Yes |  |
+| `shipping` | `map[string]any` | No |  |
 | `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `threeDSecureId` | `string` | No | 3DSecure transaction id |
@@ -1478,13 +1414,9 @@ fmt.Println(threeDSecureAuth.GetName()) // "three_d_secure_auth"
 Create a new entity with the given data. Returns the created entity; `err` is non-nil on failure.
 
 ```go
-result, err := client.ThreeDSecureAuth(nil).Create(map[string]any{
+result, err := client.ThreeDSecureBrowserAuthenticate(nil).Create(map[string]any{
     "account_id": "example_account_id",
     "resource_id": "example_resource_id",
-    "browser": map[string]any{},
-    "card": map[string]any{},
-    "purchase": map[string]any{},
-    "shipping": map[string]any{},
 }, nil)
 if err != nil {
     panic(err)
@@ -1506,7 +1438,7 @@ Get or set the entity match criteria. Works the same as `Data()`.
 
 #### `Make() Entity`
 
-Create a new `ThreeDSecureAuthEntity` instance with the same client and
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance with the same client and
 options.
 
 #### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
@@ -1535,8 +1467,8 @@ fmt.Println(threeDSecureBrowserInit.GetName()) // "three_d_secure_browser_init"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No | acs result checker url |
-| `acsUrl` | `string` | No | acs url |
+| `acsResultUrl` | `any` | No | acs result checker url |
+| `acsUrl` | `any` | No | acs url |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
@@ -1596,70 +1528,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatusEntity
-
-```go
-threeDSecureStatus := client.ThreeDSecureStatus(nil)
-fmt.Println(threeDSecureStatus.GetName()) // "three_d_secure_status"
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `map[string]any` | No |  |
-| `info` | `map[string]any` | No |  |
-| `serverTransactionID` | `string` | No | server transaction id |
-| `status` | `string` | No | 3DS Internal status |
-| `threeDSecure` | `map[string]any` | No |  |
-| `threeDSecureId` | `string` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `Load(reqmatch, ctrl map[string]any) (any, error)`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads; `err` is non-nil on failure.
-
-```go
-result, err := client.ThreeDSecureStatus(nil).Load(map[string]any{"account_id": "account_id", "resource_id": "resource_id"}, nil)
-if err != nil {
-    panic(err)
-}
-fmt.Println(result.(sdk.Entity).Data())
-```
-
-### Common Methods
-
-#### `Data(args ...any) any`
-
-Get or set the entity data. When called with data, sets the entity's
-internal data and returns the current data. When called without
-arguments, returns a copy of the current data.
-
-#### `Match(args ...any) any`
-
-Get or set the entity match criteria. Works the same as `Data()`.
-
-#### `Make() Entity`
-
-Create a new `ThreeDSecureStatusEntity` instance with the same client and
-options.
-
-#### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
-
-Run an operation through the pipeline and send its result items on the
-returned channel, which closes when the stream ends. A `StreamItem` holds
-one item in `Item`, or in `Err` the error that ended the stream: the
-error the operation itself would return, sent as the last value. Under
-`throw: false` in `callopts["ctrl"]`, no error is sent.
-
-#### `GetName() string`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetailEntity
 
 ```go
@@ -1671,8 +1539,8 @@ fmt.Println(transactionDetail.GetName()) // "transaction_detail"
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `map[string]any` | Yes |  |
-| `auth` | `map[string]any` | Yes |  |
+| `amounts` | `map[string]any` | No |  |
+| `auth` | `map[string]any` | No |  |
 | `card` | `map[string]any` | No | Details about the card used for the transaction |
 | `customer` | `map[string]any` | No |  |
 | `description` | `string` | No |  |
@@ -1681,29 +1549,10 @@ fmt.Println(transactionDetail.GetName()) // "transaction_detail"
 | `level2` | `map[string]any` | No |  |
 | `level3` | `map[string]any` | No |  |
 | `overrides` | `map[string]any` | No |  |
-| `shippingAddress` | `map[string]any` | Yes |  |
-| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `map[string]any` | No |  |
+| `status` | `string` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `map[string]any` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1721,7 +1570,7 @@ fmt.Println(result.(sdk.Entity).Data())
 
 #### `Update(reqdata, ctrl map[string]any) (any, error)`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity; `err` is non-nil on failure.
+Update an existing entity. Returns the updated entity; `err` is non-nil on failure.
 
 ```go
 result, err := client.TransactionDetail(nil).Update(map[string]any{
@@ -1750,6 +1599,73 @@ Get or set the entity match criteria. Works the same as `Data()`.
 #### `Make() Entity`
 
 Create a new `TransactionDetailEntity` instance with the same client and
+options.
+
+#### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
+
+Run an operation through the pipeline and send its result items on the
+returned channel, which closes when the stream ends. A `StreamItem` holds
+one item in `Item`, or in `Err` the error that ended the stream: the
+error the operation itself would return, sent as the last value. Under
+`throw: false` in `callopts["ctrl"]`, no error is sent.
+
+#### `GetName() string`
+
+Return the entity name.
+
+
+---
+
+## TransactionMetaEntity
+
+```go
+transactionMeta := client.TransactionMeta(nil)
+fmt.Println(transactionMeta.GetName()) // "transaction_meta"
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `map[string]any` | No |  |
+| `description` | `string` | No |  |
+| `items` | `[]any` | No |  |
+| `level2` | `map[string]any` | No |  |
+| `level3` | `map[string]any` | No |  |
+| `shippingAddress` | `map[string]any` | No |  |
+| `trace` | `map[string]any` | No |  |
+
+### Operations
+
+#### `Create(reqdata, ctrl map[string]any) (any, error)`
+
+Create a new entity with the given data. Returns the created entity; `err` is non-nil on failure.
+
+```go
+result, err := client.TransactionMeta(nil).Create(map[string]any{
+    "account_id": "example_account_id",
+}, nil)
+if err != nil {
+    panic(err)
+}
+fmt.Println(result.(sdk.Entity).Data())
+```
+
+### Common Methods
+
+#### `Data(args ...any) any`
+
+Get or set the entity data. When called with data, sets the entity's
+internal data and returns the current data. When called without
+arguments, returns a copy of the current data.
+
+#### `Match(args ...any) any`
+
+Get or set the entity match criteria. Works the same as `Data()`.
+
+#### `Make() Entity`
+
+Create a new `TransactionMetaEntity` instance with the same client and
 options.
 
 #### `Stream(action string, args map[string]any, callopts map[string]any) <-chan StreamItem`
@@ -1886,6 +1802,52 @@ Return the entity name.
 
 ---
 
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
+
+
+---
+
 ## Features
 
 | Feature | Version | Description |
@@ -1907,7 +1869,7 @@ Return the entity name.
 Features are activated via the `feature` option:
 
 ```go
-client := sdk.NewBluefinPayconexSDK(map[string]any{
+client, err := sdk.NewBluefinPayconexSDK(map[string]any{
     "feature": map[string]any{
         "audit": map[string]any{"active": true},
         "clienttrack": map[string]any{"active": true},
@@ -1923,16 +1885,19 @@ client := sdk.NewBluefinPayconexSDK(map[string]any{
         "timeout": map[string]any{"active": true},
     },
 })
+if err != nil {
+    panic(err)
+}
 ```
 
 
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1943,10 +1908,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -2023,6 +1988,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -2082,7 +2048,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -2116,6 +2082,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -2144,6 +2111,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -2175,11 +2143,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -2287,10 +2255,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

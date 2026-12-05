@@ -13,6 +13,8 @@ BEGIN { $__dir = File::Basename::dirname(Cwd::abs_path(__FILE__)) }
 require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
 require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 require(Cwd::abs_path("$__dir/../schema.pm"));
+require(Cwd::abs_path("$__dir/media.pm"));
+require(Cwd::abs_path("$__dir/binary.pm"));
 
 # Everything that leaves the pipeline passes through clean: the error, the
 # explain record, the serialised context, and whatever a feature emits.
@@ -27,6 +29,9 @@ my $CIRCULAR = '[circular]';
 
 # Marks a value the copy omits (a coderef), as ts omits `undefined`.
 my $DROP = \'drop';
+
+# The key of what stands in for a body of bytes; its value is the kind.
+my $BINARY = 'binary$';
 
 sub _dropped {
   my ($v) = @_;
@@ -65,20 +70,20 @@ sub count {
   return $n < 0 ? $dflt : $n;
 }
 
-# The derived block make_options builds; a context without options
-# (make_error is reached with a bare one) falls back to the schema
-# defaults, so nothing leaves raw for want of a constructor. A plain hash
-# stands in for a context before one exists (make_options).
+# The registry make_options builds; a context without one (make_error is
+# reached with a bare one) falls back to the schema defaults, so nothing
+# leaves raw for want of a constructor. A plain hash stands in for a context
+# before one exists (make_options).
+# (BluefinPayconexContext|undef $ctx) -> HashRef
 sub config {
   my ($ctx) = @_;
-  my $opts = (defined $ctx && ref $ctx && (Scalar::Util::reftype($ctx) // '') eq 'HASH')
-    ? $ctx->{options} : undef;
-  my $derived = Voxgig::Struct::ismap($opts) ? $opts->{__derived__} : undef;
-  my $cfg = Voxgig::Struct::ismap($derived) ? $derived->{clean} : undef;
+  my $cfg = (defined $ctx && ref $ctx && (Scalar::Util::reftype($ctx) // '') eq 'HASH')
+    ? $ctx->{cleancfg} : undef;
   return $cfg if Voxgig::Struct::ismap($cfg) && Voxgig::Struct::islist($cfg->{values});
   return make_config(BluefinPayconexSchema::optspec()->{clean});
 }
 
+# (HashRef|undef $cleanopts) -> HashRef
 sub make_config {
   my ($cleanopts) = @_;
   my $o = Voxgig::Struct::ismap($cleanopts) ? $cleanopts : {};
@@ -134,6 +139,7 @@ sub forms {
 
 # Register a secret value. Idempotent; shorter than `min` is not a secret
 # the SDK can mask without blanking ordinary text.
+# (BluefinPayconexContext|undef $ctx, Any $value) -> undef
 sub add {
   my ($ctx, $value) = @_;
   my $cfg = config($ctx);
@@ -183,21 +189,130 @@ sub sensitive_key {
   return 0;
 }
 
+# The request body of a point the model marks binary, and a response body
+# that is bytes, each with its type. A response read as text does not say
+# how many bytes it was, so it is not sized.
+sub binary_bodies {
+  my ($ctx) = @_;
+  return [] unless Voxgig::Struct::ismap($ctx);
+  # A string shorter than the registry accepts is not told from ordinary text.
+  my $min = config($ctx)->{min};
+  my $known = sub { [ grep { defined $_ && (ref $_ || length($_) >= $min) } @_ ] };
+  my @bodies;
+
+  my $body = BluefinPayconexHelpers::gp($ctx->{point}, 'body');
+  my $kind = BluefinPayconexHelpers::gp($body, 'kind');
+  if (defined $kind && 'raw' eq $kind
+    && BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gp($body, 'binary'))) {
+    my $media = BluefinPayconexHelpers::gp($body, 'media');
+    my $raw = BluefinPayconexHelpers::gp($ctx->{sources}, $BluefinPayconexUtilities::RAW_BODY)
+      // BluefinPayconexHelpers::gp($ctx->{reqdata}, $BluefinPayconexUtilities::RAW_BODY);
+    push @bodies, {
+      'live' => $known->(BluefinPayconexHelpers::gp($ctx->{spec}, 'body'), $raw,
+        (BluefinPayconexUtilities::is_source($raw) ? $raw->data : undef)),
+      'type' => (defined $media && !ref $media ? $media : undef),
+      'sized' => 1,
+    };
+  }
+
+  # An encoded multipart body, and a form body that carries a file.
+  my $fields = BluefinPayconexHelpers::gp($body, 'fields');
+  my $files = Voxgig::Struct::islist($fields)
+    && grep { BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gp($_, 'binary')) } @$fields;
+  if (defined $kind && ('multipart' eq $kind || ('form' eq $kind && $files))) {
+    my $type = BluefinPayconexUtilities::header_value(
+      BluefinPayconexHelpers::gp($ctx->{spec}, 'headers'), 'content-type');
+    push @bodies, {
+      'live' => $known->(BluefinPayconexHelpers::gp($ctx->{spec}, 'body')),
+      'type' => (length $type ? $type : undef),
+      'sized' => 1,
+    };
+  }
+
+  my $response = $ctx->{response};
+  if (Voxgig::Struct::ismap($response)) {
+    my $type = BluefinPayconexUtilities::header_value($response->{headers}, 'content-type');
+    if (BluefinPayconexUtilities::is_binary_response($ctx->{point}, $type)) {
+      my $text = ref $ctx->{result} ? $ctx->{result}{text} : undef;
+      push @bodies, { 'live' => $known->($response->{body}, $text),
+        'type' => (length $type ? $type : undef), 'sized' => 0 };
+    }
+  }
+
+  return [ grep { @{ $_->{live} } } @bodies ];
+}
+
+# The same reference, or a scalar equal to it.
+sub same_body {
+  my ($live, $val) = @_;
+  if (ref $live && ref $val) {
+    return Scalar::Util::refaddr($live) == Scalar::Util::refaddr($val) ? 1 : 0;
+  }
+  return (!ref $live && !ref $val && $live eq $val) ? 1 : 0;
+}
+
+# A filehandle, open or closed, or an object that reads like one.
+sub is_stream {
+  my ($val) = @_;
+  return 0 unless ref $val;
+  my $type = Scalar::Util::reftype($val) // '';
+  return 1 if 'GLOB' eq $type || 'IO' eq $type;
+  return (Scalar::Util::blessed($val) && $val->can('read')) ? 1 : 0;
+}
+
+# The bytes a string is sent as: a character string goes as UTF-8.
+sub byte_length {
+  my ($text) = @_;
+  return length $text unless utf8::is_utf8($text);
+  my $bytes = "$text";
+  utf8::encode($bytes);
+  return length $bytes;
+}
+
+# Bytes are described, never copied (ADR-006): the kind, and the size and
+# media type where they are known. A string is bytes only as a live body;
+# a filehandle is read once, so it is a stream.
+sub describe_binary {
+  my ($val, $bins) = @_;
+  my ($live, $bin);
+  for my $one (@$bins) {
+    ($live) = grep { same_body($_, $val) } @{ $one->{live} };
+    if (defined $live) { $bin = $one; last }
+  }
+  my $desc;
+  if (!ref $val) {
+    if (defined $live) {
+      $desc = { $BINARY => 'bytes' };
+      $desc->{size} = byte_length($live) if $bin->{sized};
+    }
+  }
+  elsif (is_stream($val)) {
+    $desc = { $BINARY => 'stream' };
+  }
+  $desc->{type} = $bin->{type} if $desc && defined $live && defined $bin->{type};
+  return $desc;
+}
+
 # A plain-data copy of what is about to leave: TO_JSON is honoured (an
 # entity gives its data, a context its record), coderefs are dropped,
 # cycles are cut, and no live object is shared with the copy - masking the
 # copy must never mask the pipeline's own spec. Any other blessed hash
 # copies as its fields; the error keeps its context out of them.
 sub snapshot {
-  my ($cfg, $val, $key, $depth, $seen) = @_;
+  my ($cfg, $bin, $val, $key, $depth, $seen) = @_;
   return $val unless defined $val;
 
   if (!ref $val) {
-    return sensitive_key($cfg, $key) ? mask_value($cfg, "$val") : clean_string($cfg, $val);
+    return mask_value($cfg, "$val") if sensitive_key($cfg, $key);
+    return describe_binary($val, $bin) // clean_string($cfg, $val);
   }
 
   if (Voxgig::Struct::is_jbool($val) || Voxgig::Struct::is_jnull($val) || Voxgig::Struct::is_none($val)) {
     return sensitive_key($cfg, $key) ? $cfg->{mask} : $val;
+  }
+
+  if (is_stream($val)) {
+    return sensitive_key($cfg, $key) ? $cfg->{mask} : describe_binary($val, $bin);
   }
 
   my $type = Scalar::Util::reftype($val) // '';
@@ -212,30 +327,31 @@ sub snapshot {
   if ('ARRAY' eq $type) {
     $out = [];
     for (my $i = 0; $i < @$val; $i++) {
-      my $v = snapshot($cfg, $val->[$i], "$i", $depth + 1, $seen);
+      my $v = snapshot($cfg, $bin, $val->[$i], "$i", $depth + 1, $seen);
       push @$out, $v unless _dropped($v);
     }
   }
   elsif (Scalar::Util::blessed($val) && $val->isa('BluefinPayconexError')) {
-    $out = plain($cfg, $val, $depth, $seen);
+    $out = plain($cfg, $bin, $val, $depth, $seen);
     $out->{message} = clean_string($cfg, defined $val->{msg} ? "$val->{msg}" : '');
   }
   elsif (Scalar::Util::blessed($val) && $val->can('TO_JSON')) {
     my $json = eval { $val->TO_JSON };
-    $out = $@ ? plain($cfg, $val, $depth, $seen) : snapshot($cfg, $json, $key, $depth + 1, $seen);
+    $out = $@ ? plain($cfg, $bin, $val, $depth, $seen)
+      : snapshot($cfg, $bin, $json, $key, $depth + 1, $seen);
   }
   else {
-    $out = plain($cfg, $val, $depth, $seen);
+    $out = plain($cfg, $bin, $val, $depth, $seen);
   }
   delete $seen->{$addr};
   return $out;
 }
 
 sub plain {
-  my ($cfg, $val, $depth, $seen) = @_;
+  my ($cfg, $bin, $val, $depth, $seen) = @_;
   my $out = {};
   for my $k (sort keys %$val) {
-    my $v = snapshot($cfg, $val->{$k}, $k, $depth + 1, $seen);
+    my $v = snapshot($cfg, $bin, $val->{$k}, $k, $depth + 1, $seen);
     $out->{ clean_name($cfg, $out, $k) } = $v unless _dropped($v);
   }
   return $out;
@@ -255,8 +371,8 @@ sub clean_name {
 
 # Clean a value on its way out. A string is redacted; an SDK error is
 # redacted IN PLACE (it is about to be thrown, and its identity matters to
-# the caller); another blessed object is not this SDK's to rewrite and comes
-# back as it is; anything else comes back as a masked plain-data copy.
+# the caller); anything else comes back as a masked plain-data copy.
+# (BluefinPayconexContext|undef $ctx, Any $val) -> Any
 sub clean {
   my ($ctx, $val) = @_;
   my $cfg = config($ctx);
@@ -265,8 +381,9 @@ sub clean {
   return $val unless defined $val;
   return clean_string($cfg, $val) unless ref $val;
 
-  if (Scalar::Util::blessed($val)) {
-    return $val unless $val->isa('BluefinPayconexError');
+  my $bin = binary_bodies($ctx);
+
+  if (Scalar::Util::blessed($val) && $val->isa('BluefinPayconexError')) {
     $val->{msg} = clean_string($cfg, "$val->{msg}") if defined $val->{msg};
     for my $k (sort keys %$val) {
       next if 'msg' eq $k;
@@ -274,8 +391,8 @@ sub clean {
       if (defined $v && !ref $v) {
         $v = sensitive_key($cfg, $k) ? mask_value($cfg, "$v") : clean_string($cfg, $v);
       }
-      elsif (ref $v && (Scalar::Util::reftype($v) // '') =~ /\A(?:HASH|ARRAY)\z/) {
-        $v = snapshot($cfg, $v, $k, 1, {});
+      elsif (ref $v && ((Scalar::Util::reftype($v) // '') =~ /\A(?:HASH|ARRAY)\z/ || is_stream($v))) {
+        $v = snapshot($cfg, $bin, $v, $k, 1, {});
       }
       my $name = clean_string($cfg, $k);
       delete $val->{$k} if $name ne $k;
@@ -284,13 +401,14 @@ sub clean {
     return $val;
   }
 
-  my $out = snapshot($cfg, $val, undef, 0, {});
+  my $out = snapshot($cfg, $bin, $val, undef, 0, {});
   return _dropped($out) ? undef : $out;
 }
 
 # Every scalar under a sensitive name, at any depth and of any shape: a
 # credential mistyped as a map or a number is still a credential, and the
 # validation error that rejects it quotes it.
+# (BluefinPayconexContext|undef $ctx, Any $val, Str|undef $under, Int|undef $depth, HashRef|undef $seen) -> undef
 sub add_sensitive {
   my ($ctx, $val, $under, $depth, $seen) = @_;
   $depth //= 0;
@@ -316,6 +434,7 @@ sub add_sensitive {
 # settings count, so `secrets` does not make every setting a secret. Entity
 # blocks (per-entity settings, seeded records) hold no credential, and nor do
 # rbac's rules, keyed by entity and operation names.
+# (BluefinPayconexContext|undef $ctx, HashRef $opts) -> undef
 sub add_options {
   my ($ctx, $opts) = @_;
   my %scan = %$opts;
@@ -342,23 +461,46 @@ sub plain_settings {
 }
 
 # Is this key name sensitive under the context's clean configuration?
+# (BluefinPayconexContext|undef $ctx, Any $key) -> Bool
 sub key {
   my ($ctx, $key) = @_;
   return sensitive_key(config($ctx), $key);
+}
+
+# Whether a named value is a secret: by its name, or by a registered value
+# it holds. Answered with clean off too: a redirect asks, not a diagnostic.
+# (BluefinPayconexContext|undef $ctx, Any $key, Any $value) -> Bool
+sub secret {
+  my ($ctx, $key, $value) = @_;
+  my $cfg = config($ctx);
+  return 1 if sensitive_key($cfg, $key);
+  return 0 unless defined $value && !ref $value;
+  for my $v (@{ $cfg->{values} }) {
+    return 1 if index("$value", $v) >= 0;
+  }
+  return 0;
 }
 
 package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# (BluefinPayconexContext|undef $ctx, Any $val) -> Any
 $REGISTRY{clean} = sub {
   my ($ctx, $val) = @_;
   return BluefinPayconexCleanSupport::clean($ctx, $val);
 };
 
+# (BluefinPayconexContext|undef $ctx, Any $value) -> undef
 $REGISTRY{clean_add} = sub {
   my ($ctx, $value) = @_;
   return BluefinPayconexCleanSupport::add($ctx, $value);
+};
+
+# (BluefinPayconexContext|undef $ctx, Any $key, Any $value) -> Bool
+$REGISTRY{clean_secret} = sub {
+  my ($ctx, $key, $value) = @_;
+  return BluefinPayconexCleanSupport::secret($ctx, $key, $value);
 };
 
 1;

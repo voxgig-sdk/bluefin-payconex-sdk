@@ -3,6 +3,7 @@ import type { Context, FeatureOptions } from '../../types'
 import type { BluefinPayconexSDK } from '../../BluefinPayconexSDK'
 
 import { BaseFeature } from '../base/BaseFeature'
+import { opFileKey } from '../../utility/OpKeyUtility'
 
 
 class MetricsFeature extends BaseFeature {
@@ -25,7 +26,7 @@ class MetricsFeature extends BaseFeature {
     if (null == client._metrics) {
       client._metrics = {
         total: { count: 0, ok: 0, err: 0, totalMs: 0, maxMs: 0 },
-        ops: {},
+        ops: Object.create(null),
       }
     }
   }
@@ -61,7 +62,7 @@ class MetricsFeature extends BaseFeature {
 
     const client: any = this._client
     const m = client._metrics
-    const key = ((ctx.op && ctx.op.entity) || '_') + '.' + ((ctx.op && ctx.op.name) || '_')
+    const key = opFileKey(ctx)
 
     let op = m.ops[key]
     if (null == op) {
@@ -70,6 +71,23 @@ class MetricsFeature extends BaseFeature {
 
     this._bump(m.total, ok, dur)
     this._bump(op, ok, dur)
+
+    const sink = this._options.sink
+    if ('function' === typeof sink) {
+      try { sink(this._counters(ctx, m)) } catch (_e) { }
+    }
+  }
+
+
+  // An operation name is a name, not a field: each bucket is cleaned on its
+  // own, so a sensitive word in the name cannot mask the counters under it.
+  _counters(this: any, ctx: any, m: any): any {
+    const clean = ctx.utility.clean
+    const ops: any = Object.create(null)
+    for (const name of Object.keys(m.ops)) {
+      ops[name] = clean(ctx, m.ops[name])
+    }
+    return { total: clean(ctx, m.total), ops }
   }
 
 

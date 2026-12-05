@@ -14,50 +14,30 @@
 
 #include "sdk.h"
 
-// AccountUpdater is the typed data model for the account_updater entity.
+// Account is the typed data model for the account entity.
 typedef struct {
-  char _unused;  // placeholder: no modelled members
-} AccountUpdater;
+  char*id;  // optional
+} Account;
 
-// AccountUpdaterRemoveMatch is the typed request payload for AccountUpdater.remove.
+// AccountCreateData is the typed request payload for Account.create.
 typedef struct {
-  char*account_id;
-  char*record_id;  // optional
-  char*subscription_id;
-} AccountUpdaterRemoveMatch;
-
-// AccountUpdaterSchedule is the typed data model for the account_updater_schedule entity.
-typedef struct {
-  bool enabled;  // optional
-  char*perioddate;  // optional
-  char*periodid;
-  char*responseformat;  // optional
-  voxgig_value*tokens;
-} AccountUpdaterSchedule;
-
-// AccountUpdaterScheduleCreateData is the typed request payload for AccountUpdaterSchedule.create.
-typedef struct {
-  char*account_id;
-  bool enabled;  // optional
-  char*perioddate;  // optional
-  char*periodid;
-  char*responseformat;  // optional
-  voxgig_value*tokens;
-} AccountUpdaterScheduleCreateData;
+  char*id;
+  voxgig_value*cards;  // optional
+  voxgig_value*enabled;  // optional
+  voxgig_value*perioddate;  // optional
+  voxgig_value*periodid;  // optional
+  voxgig_value*responseformat;  // optional
+  voxgig_value*tokens;  // optional
+} AccountCreateData;
 
 // AccountUpdaterScheduleWithResult is the typed data model for the account_updater_schedule_with_result entity.
 typedef struct {
-  voxgig_value*cards;
   char*createdat;
-  bool enabled;  // optional
+  bool enabled;
   char*expiry;  // optional
   char*id;
   voxgig_value*mostrecentupdate;  // optional
-  char*perioddate;  // optional
-  char*periodid;
-  char*responseformat;  // optional
   char*token;
-  voxgig_value*tokens;
   char*type;
   char*updatedat;
 } AccountUpdaterScheduleWithResult;
@@ -68,29 +48,9 @@ typedef struct {
   char*schedule_id;
 } AccountUpdaterScheduleWithResultListMatch;
 
-// AccountUpdaterScheduleWithResultCreateData is the typed request payload for AccountUpdaterScheduleWithResult.create.
-typedef struct {
-  char*account_id;
-  voxgig_value*cards;
-  char*createdat;
-  bool enabled;  // optional
-  char*expiry;  // optional
-  char*id;
-  voxgig_value*mostrecentupdate;  // optional
-  char*perioddate;  // optional
-  char*periodid;
-  char*responseformat;  // optional
-  char*token;
-  voxgig_value*tokens;
-  char*type;
-  char*updatedat;
-} AccountUpdaterScheduleWithResultCreateData;
-
 // AccountUpdaterSubscriptionWithResult is the typed data model for the account_updater_subscription_with_result entity.
 typedef struct {
   voxgig_value*account_updater_pan_updates;  // optional
-  voxgig_value*account_updater_shieldconex_updates;  // optional
-  voxgig_value*account_updater_token_updates;  // optional
   char*createdat;  // optional
   bool enabled;  // optional
   char*id;  // optional
@@ -102,47 +62,12 @@ typedef struct {
   char*updatedat;  // optional
 } AccountUpdaterSubscriptionWithResult;
 
-// AccountUpdaterSubscriptionWithResultLoadMatch is the typed request payload for AccountUpdaterSubscriptionWithResult.load.
-typedef struct {
-  char*account_id;
-  char*subscription_id;
-} AccountUpdaterSubscriptionWithResultLoadMatch;
-
 // AccountUpdaterSubscriptionWithResultCreateData is the typed request payload for AccountUpdaterSubscriptionWithResult.create.
 typedef struct {
   char*account_id;
   char*subscription_id;
   voxgig_value*account_updater_pan_updates;  // optional
-  voxgig_value*account_updater_shieldconex_updates;  // optional
-  voxgig_value*account_updater_token_updates;  // optional
-  char*createdat;  // optional
-  bool enabled;  // optional
-  char*id;  // optional
-  char*perioddate;  // optional
-  char*periodid;  // optional
-  voxgig_value*records;  // optional
-  char*responseformat;  // optional
-  char*templateref;  // optional
-  char*updatedat;  // optional
 } AccountUpdaterSubscriptionWithResultCreateData;
-
-// AccountUpdaterSubscriptionWithResultUpdateData is the typed request payload for AccountUpdaterSubscriptionWithResult.update.
-typedef struct {
-  char*account_id;
-  char*subscription_id;
-  voxgig_value*account_updater_pan_updates;  // optional
-  voxgig_value*account_updater_shieldconex_updates;  // optional
-  voxgig_value*account_updater_token_updates;  // optional
-  char*createdat;  // optional
-  bool enabled;  // optional
-  char*id;  // optional
-  char*perioddate;  // optional
-  char*periodid;  // optional
-  voxgig_value*records;  // optional
-  char*responseformat;  // optional
-  char*templateref;  // optional
-  char*updatedat;  // optional
-} AccountUpdaterSubscriptionWithResultUpdateData;
 
 // AccountUpdaterUpdate is the typed data model for the account_updater_update entity.
 typedef struct {
@@ -159,11 +84,11 @@ typedef struct {
   char*updatedat;  // optional
 } AccountUpdaterUpdate;
 
-// AccountUpdaterUpdateLoadMatch is the typed request payload for AccountUpdaterUpdate.load.
+// AccountUpdaterUpdateListMatch is the typed request payload for AccountUpdaterUpdate.list.
 typedef struct {
   char*account_id;
-  char*id;
-} AccountUpdaterUpdateLoadMatch;
+  char*update_id;
+} AccountUpdaterUpdateListMatch;
 
 // ApiKey is the typed data model for the api_key entity.
 typedef struct {
@@ -199,11 +124,9 @@ typedef struct {
   bool enabled;  // optional
   char*expiresat;  // optional
   char*expiresin;  // optional
-  char*id;  // optional
-  char*label;  // optional
+  char*label;
   voxgig_value*methods;  // optional
-  voxgig_value*scopes;  // optional
-  char*secret;  // optional
+  voxgig_value*scopes;
 } ApiKeyCreateData;
 
 // ApiKeyUpdateData is the typed request payload for ApiKey.update.
@@ -217,7 +140,6 @@ typedef struct {
   char*label;  // optional
   voxgig_value*methods;  // optional
   voxgig_value*scopes;  // optional
-  char*secret;  // optional
 } ApiKeyUpdateData;
 
 // ApiKeyRemoveMatch is the typed request payload for ApiKey.remove.
@@ -225,6 +147,24 @@ typedef struct {
   char*account_id;
   char*id;
 } ApiKeyRemoveMatch;
+
+// ApiKeyScope is the typed data model for the api_key_scope entity.
+typedef struct {
+  char*category;  // optional
+  char*description;  // optional
+  bool enabled;  // optional
+  int64_t level;  // optional
+  char*scope;  // optional
+} ApiKeyScope;
+
+// ApiKeyScopeListMatch is the typed request payload for ApiKeyScope.list.
+typedef struct {
+  char*category;  // optional
+  char*description;  // optional
+  bool enabled;  // optional
+  int64_t level;  // optional
+  char*scope;  // optional
+} ApiKeyScopeListMatch;
 
 // ApplePayMerchantDetail is the typed data model for the apple_pay_merchant_detail entity.
 typedef struct {
@@ -234,18 +174,16 @@ typedef struct {
   char*payconexaccountid;
 } ApplePayMerchantDetail;
 
-// ApplePayMerchantDetailListMatch is the typed request payload for ApplePayMerchantDetail.list.
+// ApplePayMerchantDetailLoadMatch is the typed request payload for ApplePayMerchantDetail.load.
 typedef struct {
   int64_t account_id;
-} ApplePayMerchantDetailListMatch;
+} ApplePayMerchantDetailLoadMatch;
 
 // ApplePayMerchantDetailCreateData is the typed request payload for ApplePayMerchantDetail.create.
 typedef struct {
   int64_t account_id;
   voxgig_value*domains;
-  char*merchanturl;
-  char*partnermerchantname;  // optional
-  char*payconexaccountid;
+  char*merchanturl;  // optional
 } ApplePayMerchantDetailCreateData;
 
 // ApplePaySession is the typed data model for the apple_pay_session entity.
@@ -267,18 +205,8 @@ typedef struct {
 // ApplePaySessionCreateData is the typed request payload for ApplePaySession.create.
 typedef struct {
   int64_t account_id;
-  char*displayname;  // optional
   char*display_name;  // optional
-  char*domainname;  // optional
-  int64_t epochtimestamp;  // optional
-  int64_t expiresat;  // optional
-  char*merchantidentifier;  // optional
-  char*merchantsessionidentifier;  // optional
-  int64_t nonce;  // optional
-  char*operationalanalyticsidentifier;  // optional
   char*referrer;
-  int64_t retries;  // optional
-  char*signature;  // optional
 } ApplePaySessionCreateData;
 
 // DynamicDescriptor is the typed data model for the dynamic_descriptor entity.
@@ -307,11 +235,10 @@ typedef struct {
 // DynamicDescriptorCreateData is the typed request payload for DynamicDescriptor.create.
 typedef struct {
   char*account_id;
-  char*city;  // optional
-  char*descriptor;  // optional
-  char*id;  // optional
-  char*name;  // optional
-  char*state;  // optional
+  char*city;
+  char*descriptor;
+  char*name;
+  char*state;
 } DynamicDescriptorCreateData;
 
 // DynamicDescriptorUpdateData is the typed request payload for DynamicDescriptor.update.
@@ -329,46 +256,6 @@ typedef struct {
   char*account_id;
   char*id;
 } DynamicDescriptorRemoveMatch;
-
-// IFrameCreateInstance is the typed data model for the i_frame_create_instance entity.
-typedef struct {
-  char*amount;  // optional
-  char*currency;  // optional
-  voxgig_value*customer;  // optional
-  bool initializetransaction;  // optional
-  char*label;
-  char*language;  // optional
-  char*reference;  // optional
-  double timeout;  // optional
-  voxgig_value*tokens;  // optional
-} IFrameCreateInstance;
-
-// IFrameCreateInstanceCreateData is the typed request payload for IFrameCreateInstance.create.
-typedef struct {
-  char*account_id;
-  char*payment_iframe_id;
-  char*amount;  // optional
-  char*currency;  // optional
-  voxgig_value*customer;  // optional
-  bool initializetransaction;  // optional
-  char*label;
-  char*language;  // optional
-  char*reference;  // optional
-  double timeout;  // optional
-  voxgig_value*tokens;  // optional
-} IFrameCreateInstanceCreateData;
-
-// IFrameInstance is the typed data model for the i_frame_instance entity.
-typedef struct {
-  char*id;  // optional
-} IFrameInstance;
-
-// IFrameInstanceLoadMatch is the typed request payload for IFrameInstance.load.
-typedef struct {
-  char*account_id;
-  char*id;
-  char*payment_iframe_id;
-} IFrameInstanceLoadMatch;
 
 // Iframe is the typed data model for the iframe entity.
 typedef struct {
@@ -404,7 +291,6 @@ typedef struct {
   voxgig_value*cardsettings;  // optional
   voxgig_value*clicktopaysettings;  // optional
   char*currency;  // optional
-  char*id;  // optional
   char*label;
   char*language;  // optional
   double timeout;  // optional
@@ -420,100 +306,143 @@ typedef struct {
   voxgig_value*cardsettings;  // optional
   voxgig_value*clicktopaysettings;  // optional
   char*currency;  // optional
-  char*id;  // optional
   char*label;  // optional
   char*language;  // optional
   double timeout;  // optional
 } IframeUpdateData;
 
-// Init is the typed data model for the init entity.
-typedef struct {
-  voxgig_value*customer;  // optional
-  char*description;  // optional
-  voxgig_value*items;  // optional
-  voxgig_value*level2;  // optional
-  voxgig_value*level3;  // optional
-  voxgig_value*shippingaddress;
-  voxgig_value*trace;  // optional
-} Init;
-
-// InitCreateData is the typed request payload for Init.create.
+// IframeRemoveMatch is the typed request payload for Iframe.remove.
 typedef struct {
   char*account_id;
+  char*iframe_id;
+} IframeRemoveMatch;
+
+// IframeInstance is the typed data model for the iframe_instance entity.
+typedef struct {
+  char*amount;  // optional
+  char*currency;  // optional
   voxgig_value*customer;  // optional
-  char*description;  // optional
-  voxgig_value*items;  // optional
-  voxgig_value*level2;  // optional
-  voxgig_value*level3;  // optional
-  voxgig_value*shippingaddress;
-  voxgig_value*trace;  // optional
-} InitCreateData;
-
-// ListApiKeyScopesEntry is the typed data model for the list_api_key_scopes_entry entity.
-typedef struct {
-  char*category;  // optional
-  char*description;  // optional
-  bool enabled;  // optional
-  int64_t level;  // optional
-  char*scope;  // optional
-} ListApiKeyScopesEntry;
-
-// ListApiKeyScopesEntryListMatch is the typed request payload for ListApiKeyScopesEntry.list.
-typedef struct {
-  char*category;  // optional
-  char*description;  // optional
-  bool enabled;  // optional
-  int64_t level;  // optional
-  char*scope;  // optional
-} ListApiKeyScopesEntryListMatch;
-
-// PaymentIframe is the typed data model for the payment_iframe entity.
-typedef struct {
   char*id;  // optional
-} PaymentIframe;
+  bool initializetransaction;  // optional
+  char*label;
+  char*language;  // optional
+  char*reference;  // optional
+  double timeout;  // optional
+  voxgig_value*tokens;  // optional
+} IframeInstance;
 
-// PaymentIframeRemoveMatch is the typed request payload for PaymentIframe.remove.
+// IframeInstanceLoadMatch is the typed request payload for IframeInstance.load.
 typedef struct {
   char*account_id;
   char*id;
-} PaymentIframeRemoveMatch;
+  char*payment_iframe_id;
+} IframeInstanceLoadMatch;
 
-// ThreeDSecureAuth is the typed data model for the three_d_secure_auth entity.
+// IframeInstanceCreateData is the typed request payload for IframeInstance.create.
 typedef struct {
-  voxgig_value*browser;
-  voxgig_value*card;
-  voxgig_value*challenge;  // optional
+  char*account_id;
+  char*payment_iframe_id;
+  char*amount;  // optional
+  char*currency;  // optional
   voxgig_value*customer;  // optional
-  voxgig_value*purchase;
-  char*servertransactionid;  // optional
-  voxgig_value*shipping;
-  char*status;  // optional
-  char*threedsecurechallengeindicator;  // optional
-  char*threedsecureid;  // optional
-  voxgig_value*trace;  // optional
-} ThreeDSecureAuth;
+  bool initializetransaction;  // optional
+  char*label;
+  char*language;  // optional
+  char*reference;  // optional
+  double timeout;  // optional
+  voxgig_value*tokens;  // optional
+} IframeInstanceCreateData;
 
-// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
+// N3D is the typed data model for the n3_d entity.
+typedef struct {
+  char _unused;  // placeholder: no modelled members
+} N3D;
+
+// N3DLoadMatch is the typed request payload for N3D.load.
 typedef struct {
   char*account_id;
   char*resource_id;
-  voxgig_value*browser;
-  voxgig_value*card;
+} N3DLoadMatch;
+
+// Record is the typed data model for the record entity.
+typedef struct {
+  char*id;  // optional
+} Record;
+
+// RecordRemoveMatch is the typed request payload for Record.remove.
+typedef struct {
+  char*account_id;
+  char*id;
+  char*subscription_id;
+} RecordRemoveMatch;
+
+// Subscription is the typed data model for the subscription entity.
+typedef struct {
+  char*createdat;  // optional
+  bool enabled;  // optional
+  char*id;  // optional
+  char*perioddate;  // optional
+  char*periodid;  // optional
+  voxgig_value*records;  // optional
+  char*responseformat;  // optional
+  char*templateref;  // optional
+  char*updatedat;  // optional
+} Subscription;
+
+// SubscriptionLoadMatch is the typed request payload for Subscription.load.
+typedef struct {
+  char*account_id;
+  char*id;
+} SubscriptionLoadMatch;
+
+// SubscriptionUpdateData is the typed request payload for Subscription.update.
+typedef struct {
+  char*account_id;
+  char*id;
+  bool enabled;  // optional
+  char*perioddate;  // optional
+  char*periodid;  // optional
+  char*responseformat;  // optional
+} SubscriptionUpdateData;
+
+// SubscriptionRemoveMatch is the typed request payload for Subscription.remove.
+typedef struct {
+  char*account_id;
+  char*id;
+} SubscriptionRemoveMatch;
+
+// ThreeDSecureBrowserAuthenticate is the typed data model for the three_d_secure_browser_authenticate entity.
+typedef struct {
+  voxgig_value*browser;  // optional
+  voxgig_value*card;  // optional
   voxgig_value*challenge;  // optional
   voxgig_value*customer;  // optional
-  voxgig_value*purchase;
+  voxgig_value*purchase;  // optional
   char*servertransactionid;  // optional
-  voxgig_value*shipping;
+  voxgig_value*shipping;  // optional
   char*status;  // optional
   char*threedsecurechallengeindicator;  // optional
   char*threedsecureid;  // optional
   voxgig_value*trace;  // optional
-} ThreeDSecureAuthCreateData;
+} ThreeDSecureBrowserAuthenticate;
+
+// ThreeDSecureBrowserAuthenticateCreateData is the typed request payload for ThreeDSecureBrowserAuthenticate.create.
+typedef struct {
+  char*account_id;
+  char*resource_id;
+  voxgig_value*browser;  // optional
+  voxgig_value*card;  // optional
+  voxgig_value*customer;  // optional
+  voxgig_value*purchase;  // optional
+  voxgig_value*shipping;  // optional
+  char*threedsecurechallengeindicator;  // optional
+  voxgig_value*trace;  // optional
+} ThreeDSecureBrowserAuthenticateCreateData;
 
 // ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.
 typedef struct {
-  char*acsresulturl;  // optional
-  char*acsurl;  // optional
+  voxgig_value*acsresulturl;  // optional
+  voxgig_value*acsurl;  // optional
   char*cvv;  // optional
   char*expiry;
   char*pan;
@@ -527,38 +456,15 @@ typedef struct {
 // ThreeDSecureBrowserInitCreateData is the typed request payload for ThreeDSecureBrowserInit.create.
 typedef struct {
   char*account_id;
-  char*acsresulturl;  // optional
-  char*acsurl;  // optional
   char*cvv;  // optional
   char*expiry;
   char*pan;
-  char*paymentdetailsreference;  // optional
-  char*servertransactionid;  // optional
-  char*status;  // optional
-  char*threedsecuredata;  // optional
-  char*threedsecureid;  // optional
 } ThreeDSecureBrowserInitCreateData;
-
-// ThreeDSecureStatus is the typed data model for the three_d_secure_status entity.
-typedef struct {
-  voxgig_value*error;  // optional
-  voxgig_value*info;  // optional
-  char*servertransactionid;  // optional
-  char*status;  // optional
-  voxgig_value*threedsecure;  // optional
-  char*threedsecureid;  // optional
-} ThreeDSecureStatus;
-
-// ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.load.
-typedef struct {
-  char*account_id;
-  char*resource_id;
-} ThreeDSecureStatusLoadMatch;
 
 // TransactionDetail is the typed data model for the transaction_detail entity.
 typedef struct {
-  voxgig_value*amounts;
-  voxgig_value*auth;
+  voxgig_value*amounts;  // optional
+  voxgig_value*auth;  // optional
   voxgig_value*card;  // optional
   voxgig_value*customer;  // optional
   char*description;  // optional
@@ -567,7 +473,7 @@ typedef struct {
   voxgig_value*level2;  // optional
   voxgig_value*level3;  // optional
   voxgig_value*overrides;  // optional
-  voxgig_value*shippingaddress;
+  voxgig_value*shippingaddress;  // optional
   char*status;
   char*timestamp;  // optional
   voxgig_value*trace;  // optional
@@ -583,21 +489,36 @@ typedef struct {
 typedef struct {
   char*account_id;
   char*transaction_id;
-  voxgig_value*amounts;  // optional
-  voxgig_value*auth;  // optional
-  voxgig_value*card;  // optional
   voxgig_value*customer;  // optional
   char*description;  // optional
-  char*id;  // optional
   voxgig_value*items;  // optional
-  voxgig_value*level2;  // optional
   voxgig_value*level3;  // optional
   voxgig_value*overrides;  // optional
   voxgig_value*shippingaddress;  // optional
-  char*status;  // optional
-  char*timestamp;  // optional
-  voxgig_value*trace;  // optional
 } TransactionDetailUpdateData;
+
+// TransactionMeta is the typed data model for the transaction_meta entity.
+typedef struct {
+  voxgig_value*customer;  // optional
+  char*description;  // optional
+  voxgig_value*items;  // optional
+  voxgig_value*level2;  // optional
+  voxgig_value*level3;  // optional
+  voxgig_value*shippingaddress;  // optional
+  voxgig_value*trace;  // optional
+} TransactionMeta;
+
+// TransactionMetaCreateData is the typed request payload for TransactionMeta.create.
+typedef struct {
+  char*account_id;
+  voxgig_value*customer;  // optional
+  char*description;  // optional
+  voxgig_value*items;  // optional
+  voxgig_value*level2;  // optional
+  voxgig_value*level3;  // optional
+  voxgig_value*shippingaddress;  // optional
+  voxgig_value*trace;  // optional
+} TransactionMetaCreateData;
 
 // Webhook is the typed data model for the webhook entity.
 typedef struct {
@@ -621,7 +542,6 @@ typedef struct {
 typedef struct {
   char*account_id;
   char*event;
-  char*id;  // optional
   char*url;
 } WebhookCreateData;
 

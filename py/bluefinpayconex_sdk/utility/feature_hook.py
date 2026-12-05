@@ -1,7 +1,13 @@
 # BluefinPayconex SDK utility: feature_hook
 
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 
-def feature_hook_util(ctx, name):
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
+
+
+def feature_hook_util(ctx: BluefinPayconexContext, name: str) -> None:
     client = ctx.client
     if client is None:
         return

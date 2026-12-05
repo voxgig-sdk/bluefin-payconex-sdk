@@ -1,3 +1,6 @@
+// VENDORED: @voxgig/struct 0.2.1 (rust/src/value.rs)
+// Source: https://github.com/voxgig/struct @ a0b3c17e6a0c0ae09d1dd78567957478925955a6  [tag: sdk-20261204-2100-0]
+// License: MIT (c) voxgig - see repository LICENSE. Do not edit: resync from upstream.
 // Copyright (c) 2025-2026 Voxgig Ltd. MIT LICENSE.
 // VERSION: @voxgig/struct 0.1.0
 //
@@ -15,8 +18,8 @@ use std::cell::RefCell;
 use std::fmt;
 use std::rc::Rc;
 
-use crate::utility::voxgigstruct::major::Inj;
-use crate::utility::voxgigstruct::ordered_map::OrderedMap;
+use super::major::Inj;
+use super::ordered_map::OrderedMap;
 
 pub type VList = Rc<RefCell<Vec<Value>>>;
 pub type VMap = Rc<RefCell<OrderedMap<Value>>>;

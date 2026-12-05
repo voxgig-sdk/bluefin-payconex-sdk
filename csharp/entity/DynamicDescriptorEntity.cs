@@ -16,6 +16,7 @@ public class DynamicDescriptorEntity : BluefinPayconexEntityBase
         return new DynamicDescriptorEntity(client, CloneOpts());
     }
 
+
     public override object? Load(Dictionary<string, object?>? reqmatch,
         Dictionary<string, object?>? ctrl = null)
     {

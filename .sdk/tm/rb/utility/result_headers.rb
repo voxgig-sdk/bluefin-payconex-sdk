@@ -1,5 +1,7 @@
 # BluefinPayconex SDK utility: result_headers
 module BluefinPayconexUtilities
+  # @param ctx [BluefinPayconexContext]
+  # @return [BluefinPayconexResult, nil]
   ResultHeaders = ->(ctx) {
     response = ctx.response
     result = ctx.result

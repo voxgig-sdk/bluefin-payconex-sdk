@@ -14,13 +14,13 @@ use warnings;
 
 use File::Basename ();
 use Cwd ();
-use Scalar::Util ();
 
 my $__dir;
 BEGIN { $__dir = File::Basename::dirname(Cwd::abs_path(__FILE__)) }
 require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
 require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 require(Cwd::abs_path("$__dir/base_feature.pm"));
+require(Cwd::abs_path("$__dir/../utility/op_key.pm"));
 
 package BluefinPayconexAuditFeature;
 
@@ -36,7 +36,6 @@ sub new {
   $self->{client} = undef;
   $self->{options} = {};
   $self->{seq} = 0;
-  $self->{seen} = {};
   return $self;
 }
 
@@ -46,7 +45,6 @@ sub init {
   $self->{options} = Voxgig::Struct::ismap($options) ? $options : {};
   $self->{active} = BluefinPayconexHelpers::is_true($self->{options}{active});
   $self->{seq} = 0;
-  $self->{seen} = {};
 
   return unless $self->{active};
 
@@ -76,13 +74,13 @@ sub PreUnexpected {
 sub _emit {
   my ($self, $ctx, $outcome) = @_;
   # One record per operation (PreDone + a following PreUnexpected on a
-  # non-2xx must not double-log).
-  my $addr = Scalar::Util::refaddr($ctx);
-  return if exists $self->{seen}{$addr};
-  $self->{seen}{$addr} = 1;
+  # non-2xx must not double-log). The marker lives on the context: a table
+  # keyed by refaddr grows per call, and a reused address skips a call.
+  return if $ctx->{out}{audit_seen};
+  $ctx->{out}{audit_seen} = 1;
   $self->{seq} += 1;
 
-  my $record = $ctx->{utility}{clean}->($ctx, {
+  my $entry = {
     'seq' => $self->{seq},
     'ts' => $self->_now,
     'actor' => $self->_actor($ctx),
@@ -91,7 +89,10 @@ sub _emit {
     'outcome' => $outcome,
     'status' => ($ctx->{result} ? $ctx->{result}{status} : undef),
     'correlationId' => $ctx->{id},
-  });
+  };
+  my $action = BluefinPayconexUtilities::op_action($ctx);
+  $entry->{action} = $action if defined $action;
+  my $record = $ctx->{utility}{clean}->($ctx, $entry);
 
   my $track = $self->{client}{_audit};
   if (!$track) {

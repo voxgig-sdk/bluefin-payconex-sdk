@@ -7,23 +7,17 @@ main: kit: flow: BasicAccountUpdaterUpdateFlow:
   name: "BasicAccountUpdaterUpdateFlow",
   step: [
     {
-      i: {
-        ref: "account_updater_update_ref01",
-        srcdatavar: "account_updater_update_ref01_data",
-        suffix: "_dt0"
-      }
-
       m: {
         account_id: "account01",
-        id: "account_updater_update01"
+        update_id: "update01"
       }
 
-      o: "load",
+      o: "list",
       v: [
         {
-          apply: "TextFieldMark",
+          apply: "ItemExists",
           def: {
-            mark: "Mark01-account_updater_update_ref01"
+            ref: "account_updater_update_ref01"
           }
         }
       ]

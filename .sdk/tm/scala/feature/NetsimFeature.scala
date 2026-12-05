@@ -1,5 +1,6 @@
 package SCALAPACKAGE.feature
 
+import java.nio.charset.StandardCharsets
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 import java.util.function.Supplier
 import SCALAPACKAGE.core.{Context, FetcherFn, SdkClient}
@@ -38,21 +39,21 @@ class NetsimFeature extends BaseFeature("netsim", "0.0.1", true) {
     val appliedRec = new LinkedHashMap[String, Object]()
 
     if (FeatureOptions.foptBool(opts, "offline", false)) {
-      sleep(pickLatency())
+      sleep(ctx, fetchdef, pickLatency())
       appliedRec.put("offline", java.lang.Boolean.TRUE)
       track(ctx, appliedRec)
       throw ctx.makeError("netsim_offline", "Simulated network offline (URL was: \"" + url + "\")")
     }
 
     if (call <= FeatureOptions.foptInt(opts, "errorTimes", 0)) {
-      sleep(pickLatency())
+      sleep(ctx, fetchdef, pickLatency())
       appliedRec.put("error", java.lang.Boolean.TRUE)
       track(ctx, appliedRec)
       throw ctx.makeError("netsim_conn", "Simulated connection error (call " + call + ")")
     }
 
     if (call <= FeatureOptions.foptInt(opts, "rateLimitTimes", 0)) {
-      sleep(pickLatency())
+      sleep(ctx, fetchdef, pickLatency())
       appliedRec.put("rateLimited", java.lang.Boolean.TRUE)
       track(ctx, appliedRec)
       val extra = new LinkedHashMap[String, Object]()
@@ -70,7 +71,7 @@ class NetsimFeature extends BaseFeature("netsim", "0.0.1", true) {
     val failRate = FeatureOptions.foptNum(opts, "failRate", 0)
     val failByRate = failRate > 0 && rand() < failRate
     if (failByCount || failByEvery || failByRate) {
-      sleep(pickLatency())
+      sleep(ctx, fetchdef, pickLatency())
       appliedRec.put("failStatus", java.lang.Integer.valueOf(failStatus))
       track(ctx, appliedRec)
       val extra = new LinkedHashMap[String, Object]()
@@ -81,7 +82,7 @@ class NetsimFeature extends BaseFeature("netsim", "0.0.1", true) {
     val latency = pickLatency()
     appliedRec.put("latency", java.lang.Integer.valueOf(latency))
     track(ctx, appliedRec)
-    sleep(latency)
+    sleep(ctx, fetchdef, latency)
     inner(ctx, url, fetchdef)
   }
 
@@ -99,9 +100,10 @@ class NetsimFeature extends BaseFeature("netsim", "0.0.1", true) {
     }
   }
 
-  private def sleep(ms: Int): Unit = {
-    if (ms <= 0) return
-    FeatureOptions.foptSleep(this.options).accept(ms)
+  private def sleep(ctx: Context, fetchdef: JMap[String, Object], ms: Int): Unit = {
+    if (FeatureOptions.fwait(this.options, fetchdef, ms)) {
+      throw ctx.makeError("request_aborted", "request aborted")
+    }
   }
 
   // Deterministic 0..1 pseudo-random via a linear congruential generator.
@@ -126,7 +128,7 @@ class NetsimFeature extends BaseFeature("netsim", "0.0.1", true) {
     out.put("status", java.lang.Integer.valueOf(status))
     out.put("statusText", "OK")
     out.put("json", js)
-    out.put("body", "not-used")
+    out.put("body", "not-used".getBytes(StandardCharsets.UTF_8))
     out.put("headers", new LinkedHashMap[String, Object]())
     if (extra != null) out.putAll(extra)
     out

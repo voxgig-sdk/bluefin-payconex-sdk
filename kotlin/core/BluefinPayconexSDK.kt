@@ -11,21 +11,12 @@ class BluefinPayconexSDK(options: MutableMap<String, Any?>?) : SdkClient(options
 
 
   /**
-   * Returns a account_updater entity bound to this client.
-   * Idiomatic usage: client.accountUpdater(null).list(null, null) or
-   * client.accountUpdater(null).load(mutableMapOf("id" to ...), null).
+   * Returns a account entity bound to this client.
+   * Idiomatic usage: client.account(null).list(null, null) or
+   * client.account(null).load(mutableMapOf("id" to ...), null).
    */
-  fun accountUpdater(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.AccountUpdaterEntity(this, entopts)
-  }
-
-  /**
-   * Returns a account_updater_schedule entity bound to this client.
-   * Idiomatic usage: client.accountUpdaterSchedule(null).list(null, null) or
-   * client.accountUpdaterSchedule(null).load(mutableMapOf("id" to ...), null).
-   */
-  fun accountUpdaterSchedule(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.AccountUpdaterScheduleEntity(this, entopts)
+  fun account(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.AccountEntity(this, entopts)
   }
 
   /**
@@ -65,6 +56,15 @@ class BluefinPayconexSDK(options: MutableMap<String, Any?>?) : SdkClient(options
   }
 
   /**
+   * Returns a api_key_scope entity bound to this client.
+   * Idiomatic usage: client.apiKeyScope(null).list(null, null) or
+   * client.apiKeyScope(null).load(mutableMapOf("id" to ...), null).
+   */
+  fun apiKeyScope(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.ApiKeyScopeEntity(this, entopts)
+  }
+
+  /**
    * Returns a apple_pay_merchant_detail entity bound to this client.
    * Idiomatic usage: client.applePayMerchantDetail(null).list(null, null) or
    * client.applePayMerchantDetail(null).load(mutableMapOf("id" to ...), null).
@@ -92,24 +92,6 @@ class BluefinPayconexSDK(options: MutableMap<String, Any?>?) : SdkClient(options
   }
 
   /**
-   * Returns a i_frame_create_instance entity bound to this client.
-   * Idiomatic usage: client.iFrameCreateInstance(null).list(null, null) or
-   * client.iFrameCreateInstance(null).load(mutableMapOf("id" to ...), null).
-   */
-  fun iFrameCreateInstance(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.IFrameCreateInstanceEntity(this, entopts)
-  }
-
-  /**
-   * Returns a i_frame_instance entity bound to this client.
-   * Idiomatic usage: client.iFrameInstance(null).list(null, null) or
-   * client.iFrameInstance(null).load(mutableMapOf("id" to ...), null).
-   */
-  fun iFrameInstance(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.IFrameInstanceEntity(this, entopts)
-  }
-
-  /**
    * Returns a iframe entity bound to this client.
    * Idiomatic usage: client.iframe(null).list(null, null) or
    * client.iframe(null).load(mutableMapOf("id" to ...), null).
@@ -119,39 +101,48 @@ class BluefinPayconexSDK(options: MutableMap<String, Any?>?) : SdkClient(options
   }
 
   /**
-   * Returns a init entity bound to this client.
-   * Idiomatic usage: client.init(null).list(null, null) or
-   * client.init(null).load(mutableMapOf("id" to ...), null).
+   * Returns a iframe_instance entity bound to this client.
+   * Idiomatic usage: client.iframeInstance(null).list(null, null) or
+   * client.iframeInstance(null).load(mutableMapOf("id" to ...), null).
    */
-  fun init(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.InitEntity(this, entopts)
+  fun iframeInstance(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.IframeInstanceEntity(this, entopts)
   }
 
   /**
-   * Returns a list_api_key_scopes_entry entity bound to this client.
-   * Idiomatic usage: client.listApiKeyScopesEntry(null).list(null, null) or
-   * client.listApiKeyScopesEntry(null).load(mutableMapOf("id" to ...), null).
+   * Returns a n3_d entity bound to this client.
+   * Idiomatic usage: client.n3D(null).list(null, null) or
+   * client.n3D(null).load(mutableMapOf("id" to ...), null).
    */
-  fun listApiKeyScopesEntry(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.ListApiKeyScopesEntryEntity(this, entopts)
+  fun n3D(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.N3DEntity(this, entopts)
   }
 
   /**
-   * Returns a payment_iframe entity bound to this client.
-   * Idiomatic usage: client.paymentIframe(null).list(null, null) or
-   * client.paymentIframe(null).load(mutableMapOf("id" to ...), null).
+   * Returns a record entity bound to this client.
+   * Idiomatic usage: client.record(null).list(null, null) or
+   * client.record(null).load(mutableMapOf("id" to ...), null).
    */
-  fun paymentIframe(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.PaymentIframeEntity(this, entopts)
+  fun record(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.RecordEntity(this, entopts)
   }
 
   /**
-   * Returns a three_d_secure_auth entity bound to this client.
-   * Idiomatic usage: client.threeDSecureAuth(null).list(null, null) or
-   * client.threeDSecureAuth(null).load(mutableMapOf("id" to ...), null).
+   * Returns a subscription entity bound to this client.
+   * Idiomatic usage: client.subscription(null).list(null, null) or
+   * client.subscription(null).load(mutableMapOf("id" to ...), null).
    */
-  fun threeDSecureAuth(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.ThreeDSecureAuthEntity(this, entopts)
+  fun subscription(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.SubscriptionEntity(this, entopts)
+  }
+
+  /**
+   * Returns a three_d_secure_browser_authenticate entity bound to this client.
+   * Idiomatic usage: client.threeDSecureBrowserAuthenticate(null).list(null, null) or
+   * client.threeDSecureBrowserAuthenticate(null).load(mutableMapOf("id" to ...), null).
+   */
+  fun threeDSecureBrowserAuthenticate(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.ThreeDSecureBrowserAuthenticateEntity(this, entopts)
   }
 
   /**
@@ -164,21 +155,21 @@ class BluefinPayconexSDK(options: MutableMap<String, Any?>?) : SdkClient(options
   }
 
   /**
-   * Returns a three_d_secure_status entity bound to this client.
-   * Idiomatic usage: client.threeDSecureStatus(null).list(null, null) or
-   * client.threeDSecureStatus(null).load(mutableMapOf("id" to ...), null).
-   */
-  fun threeDSecureStatus(entopts: MutableMap<String, Any?>?): SdkEntity {
-    return voxgig.bluefinpayconexsdk.entity.ThreeDSecureStatusEntity(this, entopts)
-  }
-
-  /**
    * Returns a transaction_detail entity bound to this client.
    * Idiomatic usage: client.transactionDetail(null).list(null, null) or
    * client.transactionDetail(null).load(mutableMapOf("id" to ...), null).
    */
   fun transactionDetail(entopts: MutableMap<String, Any?>?): SdkEntity {
     return voxgig.bluefinpayconexsdk.entity.TransactionDetailEntity(this, entopts)
+  }
+
+  /**
+   * Returns a transaction_meta entity bound to this client.
+   * Idiomatic usage: client.transactionMeta(null).list(null, null) or
+   * client.transactionMeta(null).load(mutableMapOf("id" to ...), null).
+   */
+  fun transactionMeta(entopts: MutableMap<String, Any?>?): SdkEntity {
+    return voxgig.bluefinpayconexsdk.entity.TransactionMetaEntity(this, entopts)
   }
 
   /**

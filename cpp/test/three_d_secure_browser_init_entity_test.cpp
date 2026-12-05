@@ -27,7 +27,7 @@ static ThreeDSecureBrowserInitSetup three_d_secure_browser_init_basic_setup(cons
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("three_d_secure_browser_init01"), Value("three_d_secure_browser_init02"), Value("three_d_secure_browser_init03"), Value("account01")}),
+      vlist({Value("three_d_secure_browser_init01"), Value("three_d_secure_browser_init02"), Value("three_d_secure_browser_init03"), Value("account01"), Value("account02"), Value("account03")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -40,13 +40,24 @@ static ThreeDSecureBrowserInitSetup three_d_secure_browser_init_basic_setup(cons
   Value env = env_override(vmap({
     {"BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID", idmap},
     {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_APIKEY", Value("")},
+    {"BLUEFIN_PAYCONEX_SECRET", Value("")}
   }));
 
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
+  if (live) {
+    // sdk-test-control.json's test.client.options seeds the live client; the
+    // generated fields below overwrite anything they name.
+    Value liveopts = live_client_options();
+    map_put(liveopts, "apikey", getp(env, "BLUEFIN_PAYCONEX_APIKEY"));
+    map_put(liveopts, "secret", getp(env, "BLUEFIN_PAYCONEX_SECRET"));
+    client = std::make_shared<BluefinPayconexSDK>(
+        Struct::merge(vlist({liveopts, extra.is_map() ? extra : vmap()})));
+  }
 
   ThreeDSecureBrowserInitSetup s;
   s.client = client;
@@ -87,6 +98,32 @@ static void three_d_secure_browser_init_entity_validate() {
   ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
+static void three_d_secure_browser_init_entity_create_route() {
+  auto rsdk = BluefinPayconexSDK::testSDK(Value::undef(), Value::undef());
+  auto onent = rsdk->three_d_secure_browser_init(vmap({{"account_id", Value("route101")}}));
+  ASSERT_TRUE(onent.get() == onent->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the entity");
+  auto indata = rsdk->three_d_secure_browser_init();
+  ASSERT_TRUE(indata.get() == indata->create(vmap({{"account_id", Value("route101")}}), Value::undef()).get(),
+      "create takes its route parameters from the data");
+  auto dsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value("route101")}})}}));
+  auto byopt = dsdk->three_d_secure_browser_init();
+  ASSERT_TRUE(byopt.get() == byopt->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the params option");
+}
+
+static void three_d_secure_browser_init_entity_direct_route() {
+  auto xsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value("route101")}})}}));
+  std::string url;
+  try {
+    url = getp(xsdk->prepare(vmap({{"path", Value("/api/v4/accounts/{accountId}/3DS/init-card-details")}, {"method", Value("GET")}})), "url")
+      .as_string();
+  } catch (const std::exception& err) {
+    url = err.what();
+  }
+  ASSERT_TRUE(std::string::npos != url.find("route101"), "direct takes its route parameters from the params option");
+}
+
 static void three_d_secure_browser_init_entity_basic() {
   auto setup = three_d_secure_browser_init_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
@@ -112,6 +149,8 @@ static void three_d_secure_browser_init_entity_basic() {
 int main() {
   T_RUN(three_d_secure_browser_init_entity_instance);
   T_RUN(three_d_secure_browser_init_entity_validate);
+  T_RUN(three_d_secure_browser_init_entity_create_route);
+  T_RUN(three_d_secure_browser_init_entity_direct_route);
   T_RUN(three_d_secure_browser_init_entity_basic);
   return sdktest::summary("three_d_secure_browser_init_entity_test");
 }

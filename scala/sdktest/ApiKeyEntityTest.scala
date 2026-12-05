@@ -49,6 +49,8 @@ object ApiKeyEntityTest {
       idmap.put("api_key02", "API_KEY02")
       idmap.put("api_key03", "API_KEY03")
       idmap.put("account01", "ACCOUNT01")
+      idmap.put("account02", "ACCOUNT02")
+      idmap.put("account03", "ACCOUNT03")
       idmap.put("account_id", "ACCOUNT01")
       val now = System.currentTimeMillis()
 

@@ -1,5 +1,7 @@
 # BluefinPayconex SDK utility: make_result
 module BluefinPayconexUtilities
+  # @param ctx [BluefinPayconexContext]
+  # @return [Array(BluefinPayconexResult, nil), Array(nil, BluefinPayconexError)]
   MakeResult = ->(ctx) {
     return ctx.out["result"], nil if ctx.out["result"]
     utility = ctx.utility
@@ -20,7 +22,7 @@ module BluefinPayconexUtilities
       if resdata.is_a?(Array) && !resdata.empty? && entity
         entities = resdata.map do |entry|
           ent = entity.make
-          ent.data_set(entry) if entry.is_a?(Hash)
+          ent.data_set(entry)
           ent
         end
         result.resdata = entities

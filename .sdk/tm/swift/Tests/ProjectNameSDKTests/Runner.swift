@@ -17,14 +17,14 @@ import XCTest
 @testable import BluefinPayconexSdk
 
 enum SdkRunner {
-  // The shared SDK test spec lives at <project>/.sdk/test/test.json, i.e. up
-  // three dirs from this file (swift/Tests/BluefinPayconexSDKTests -> project).
+  // The shared SDK test spec lives at <project>/.sdk/test/test.json, reached
+  // from this package's directory (swift/Tests/BluefinPayconexSDKTests -> swift).
   static func testJsonPath(_ file: String = #filePath) -> String {
     let dir = URL(fileURLWithPath: file)
       .deletingLastPathComponent()  // BluefinPayconexSDKTests
       .deletingLastPathComponent()  // Tests
       .deletingLastPathComponent()  // swift
-      .deletingLastPathComponent()  // project (holds .sdk)
+      .appendingPathComponent("SDKREL")  // project (holds .sdk)
     return dir.appendingPathComponent(".sdk").appendingPathComponent("test")
       .appendingPathComponent("test.json").path
   }

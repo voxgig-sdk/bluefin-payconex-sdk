@@ -24,7 +24,7 @@ class PipelineTest < Minitest::Test
     end
 
     def options_map
-      out = VoxgigStruct.clone(@options)
+      out = BluefinPayconexStruct.clone(@options)
       out.is_a?(Hash) ? out : {}
     end
   end
@@ -65,18 +65,20 @@ class PipelineTest < Minitest::Test
   end
 
 
-  # === feature order (feature #2) ===
+  # === feature order ===
   # options["feature"] accepts an ordered ARRAY (developer add-order) or a map
   # (defaults test-first); make_options records the resolved order in
   # __derived__.featureorder.
 
+  # The config declares each feature named here: make_options refuses any other.
   def resolve_order(feature)
     ctx = @utility.make_context.call({
       "client" => @client,
       "utility" => @utility,
     }, nil)
     ctx.options = { "feature" => feature }
-    ctx.config = { "options" => {} }
+    ctx.config = { "options" => {},
+                   "feature" => { "cache" => {}, "metrics" => {}, "retry" => {}, "test" => {} } }
     opts = @utility.make_options.call(ctx)
     (opts["__derived__"]["featureorder"] || []).join(",")
   end
@@ -145,6 +147,43 @@ class PipelineTest < Minitest::Test
     out, err = @utility.make_point.call(ctx)
     assert_nil out
     assert_equal "rbac_denied", err.code
+  end
+
+
+  def test_make_point_an_allow_list_entry_may_name_an_action
+    plain = { "method" => "GET", "parts" => ["episode", "{id}"], "select" => { "exist" => ["id"] } }
+    audio = { "method" => "GET", "parts" => ["episode", "{id}", "audio"],
+              "select" => { "exist" => ["id"], "$action" => "audio" } }
+    point = ->(allow, reqmatch) {
+      ctx = make_ctx
+      ctx.op = BluefinPayconexOperation.new({
+        "name" => "load", "entity" => "episode", "input" => "match", "points" => [plain, audio] })
+      ctx.options = { "allow" => { "op" => allow } }
+      ctx.reqmatch = reqmatch
+      ctx.match = {}
+      out, err = @utility.make_point.call(ctx)
+      err.nil? ? out : err.code
+    }
+    audio_req = { "$action" => "audio", "id" => "e1" }
+    record_req = { "id" => "e1" }
+    assert_same audio, point.call("episode.load:audio", audio_req)
+    assert_equal "point_op_allow", point.call("episode.load:audio", record_req)
+    assert_same audio, point.call("Episode.Load:AUDIO", audio_req)
+    assert_equal "point_op_allow", point.call("episode.load:video", audio_req)
+    assert_same audio, point.call("episode.load", audio_req)
+    assert_same audio, point.call("load", audio_req)
+    assert_same plain, point.call("load", record_req)
+    assert_equal "point_op_allow", point.call("list", record_req)
+  end
+
+  def test_make_point_an_action_refusal_names_the_action
+    ctx = make_ctx
+    ctx.op = BluefinPayconexOperation.new({ "name" => "load", "entity" => "episode", "input" => "match",
+                                        "points" => [{ "parts" => ["a"] }] })
+    ctx.options = { "allow" => { "op" => "list" } }
+    ctx.reqmatch = { "$action" => "audio" }
+    _, err = @utility.make_point.call(ctx)
+    assert_includes err.message, "Operation \"load:audio\""
   end
 
 
@@ -268,13 +307,13 @@ class PipelineTest < Minitest::Test
     }, nil)
     ctx.spec = spec_of
     ctx.result = BluefinPayconexResult.new({
-      "ok" => true, "resdata" => [{ "a" => 1 }, { "a" => 2 }],
+      "ok" => true, "resdata" => [{ "a" => 1 }, "b.md"],
     })
     result, err = @utility.make_result.call(ctx)
     assert_nil err
     assert_equal 2, result.resdata.length
     assert_equal 2, made.length
-    assert_equal [{ "a" => 1 }, { "a" => 2 }], made
+    assert_equal [{ "a" => 1 }, "b.md"], made
   end
 
   def test_make_result_empty_list_yields_an_empty_resdata_array
@@ -316,7 +355,7 @@ class PipelineTest < Minitest::Test
   end
 
   def test_make_request_a_transport_error_tuple_lands_on_the_response
-    boom = BluefinPayconexError.new("boom", "boom")
+    boom = BluefinPayconexError.new("boom", code: "boom")
     u = util_with(->(_c, _u, _f) { [nil, boom] })
     ctx = make_ctx(utility: u)
     ctx.spec = request_spec
@@ -358,9 +397,34 @@ class PipelineTest < Minitest::Test
     refute_nil ctx.ctrl.explain["fetchdef"]
   end
 
+  def test_the_cleaned_explain_record_keeps_the_body_size_never_a_sensitive_field
+    field = "CANARY-PW-j4k8m2n6p0"
+    sent = nil
+    u = util_with(->(_c, _u, fetchdef) {
+      sent = fetchdef["body"]
+      [{ "status" => 200, "statusText" => "OK", "headers" => {},
+         "json" => -> { nil }, "body" => "b" }, nil]
+    })
+    ctx = make_ctx(utility: u)
+    ctx.ctrl.explain = {}
+    ctx.spec = spec_of("base" => "http://h", "path" => "a", "method" => "POST",
+                       "body" => { "password" => field, "title" => "t" })
+    u.make_request.call(ctx)
+    ctx.ctrl.explain["spec"] = ctx.spec
+    ctx.result.ok = true
+    u.done.call(ctx)
+    assert_kind_of String, sent
+    assert_includes sent, field
+    refute_includes ctx.ctrl.explain.inspect, field
+    fetchdef = ctx.ctrl.explain["fetchdef"]
+    refute fetchdef.key?("body"), "the explain record keeps the body"
+    assert_equal sent.length, fetchdef["bodySize"]
+    assert_equal "POST", fetchdef["method"]
+  end
+
   def test_make_request_a_fetchdef_error_surfaces_as_a_response_error
     u = @client.get_utility
-    u.make_fetch_def = ->(ctx) { [nil, BluefinPayconexError.new("fetchdef_boom", "boom")] }
+    u.make_fetch_def = ->(ctx) { [nil, BluefinPayconexError.new("boom", code: "fetchdef_boom")] }
     ctx = make_ctx(utility: u)
     ctx.spec = request_spec
     response, err = u.make_request.call(ctx)
@@ -446,6 +510,23 @@ class PipelineTest < Minitest::Test
       @utility.make_error.call(ctx, ctx.make_error("rbac_denied", "denied"))
     }
     assert_equal "rbac_denied", err.code
+  end
+
+  # minitest reports an escaped error it cannot marshal as
+  # `e.class.new(e.message)`, so both forms must keep the message.
+  def test_make_error_survives_a_rebuild_and_a_marshal
+    ctx = make_ctx
+    ctx.result = BluefinPayconexResult.new({ "ok" => false, "status" => 429 })
+    err = assert_raises(BluefinPayconexError) {
+      @utility.make_error.call(ctx, ctx.make_error("request_status", "request: 429: Too Many Requests"))
+    }
+    refute_empty err.message
+    assert_equal err.message, err.class.new(err.message).message
+
+    copy = Marshal.load(Marshal.dump(err))
+    assert_equal [BluefinPayconexError, err.message, "request_status", 429, err.backtrace],
+      [copy.class, copy.message, copy.code, copy.status, copy.backtrace]
+    assert_nil copy.ctx
   end
 
 

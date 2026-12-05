@@ -18,7 +18,6 @@ class BluefinPayconexTelemetryFeature extends BluefinPayconexBaseFeature
     private mixed $client;
     private ?array $options;
     private ?\WeakMap $spans;
-    private int $seq;
 
     public function __construct()
     {
@@ -29,7 +28,6 @@ class BluefinPayconexTelemetryFeature extends BluefinPayconexBaseFeature
         $this->client = null;
         $this->options = null;
         $this->spans = null;
-        $this->seq = 0;
     }
 
     public function init(BluefinPayconexContext $ctx, array $options): void
@@ -38,7 +36,6 @@ class BluefinPayconexTelemetryFeature extends BluefinPayconexBaseFeature
         $this->options = $options;
         $this->active = ($options['active'] ?? null) === true;
         $this->spans = new \WeakMap();
-        $this->seq = 0;
 
         if (!$this->active) {
             return;
@@ -58,6 +55,7 @@ class BluefinPayconexTelemetryFeature extends BluefinPayconexBaseFeature
         $span = [
             'traceId' => $this->_id('trace'),
             'spanId' => $this->_id('span'),
+            'correlationId' => $ctx->id,
             'name' => ($ctx->op->entity !== '' ? $ctx->op->entity : '_')
                 . '.' . ($ctx->op->name !== '' ? $ctx->op->name : '_'),
             'start' => $this->_now(),
@@ -141,10 +139,16 @@ class BluefinPayconexTelemetryFeature extends BluefinPayconexBaseFeature
         if (is_callable($idgen)) {
             return (string)$idgen($kind);
         }
-        // Deterministic-ish sequential id; unique within a client instance.
-        $this->seq++;
-        $n = str_pad(dechex($this->seq), 4, '0', STR_PAD_LEFT);
-        return ($kind === 'trace' ? 't' : 's') . str_pad($n, 16, '0', STR_PAD_RIGHT);
+        return self::randomHex($kind === 'trace' ? 16 : 8);
+    }
+
+    // W3C trace context: lowercase hex from the platform's random source, never all zeros.
+    private static function randomHex(int $bytes): string
+    {
+        do {
+            $hex = bin2hex(random_bytes($bytes));
+        } while (strspn($hex, '0') === strlen($hex));
+        return $hex;
     }
 
     private function _now(): float

@@ -27,6 +27,10 @@ class AccountUpdaterScheduleWithResultDirectTest < Minitest::Test
       skip(_reason || "skipped via sdk-test-control.json")
       return
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE" && setup[:idmap]["account01"].nil?
+      puts "LIVE STEP {\"id\":\"direct-list-account_updater_schedule_with_result\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}"
+      skip("Live coverage incomplete: direct-list-account_updater_schedule_with_result excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+    end
     if setup[:live]
       ["account01", "schedule01"].each do |_live_key|
         if setup[:idmap][_live_key].nil?
@@ -34,9 +38,11 @@ class AccountUpdaterScheduleWithResultDirectTest < Minitest::Test
         end
       end
     end
+    Runner.live_pace if setup[:live]
     client = setup[:client]
 
     params = {}
+    query = {}
     params["account_id"] = setup[:live] ? setup[:idmap]["account01"] : "direct01"
     params["schedule_id"] = setup[:live] ? setup[:idmap]["schedule01"] : "direct02"
 
@@ -44,6 +50,7 @@ class AccountUpdaterScheduleWithResultDirectTest < Minitest::Test
       "path" => "api/v4/accounts/{account_id}/account-updater/schedules/{schedule_id}/results",
       "method" => "GET",
       "params" => params,
+      "query" => query,
     })
     if setup[:live]
       unless live_ok(result)
@@ -59,6 +66,7 @@ class AccountUpdaterScheduleWithResultDirectTest < Minitest::Test
       assert_equal 200, Helpers.to_int(result["status"])
       assert result["data"].is_a?(Array)
       assert_equal 2, result["data"].length
+      assert_equal setup[:body], result["text"]
       assert_equal 1, setup[:calls].length
     end
   end
@@ -75,6 +83,7 @@ def account_updater_schedule_with_result_direct_setup(mockres)
     "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID" => {},
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -84,9 +93,13 @@ def account_updater_schedule_with_result_direct_setup(mockres)
     # test.client.options adds to the live client, it does not redirect it.
     merged_opts = Runner.live_client_options.merge({
       "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+      "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
     })
     client = BluefinPayconexSDK.new(merged_opts)
     idmap = env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"]
+    # A path parameter's example stands in for an id *_ENTID does not give.
+    idmap = { "account01" => 120615523104, "schedule01" => "css_42ffe2fd59e74d719970f1c966430323" }
+      .merge(idmap.is_a?(Hash) ? idmap : {})
     return {
       client: client,
       calls: calls,
@@ -95,23 +108,22 @@ def account_updater_schedule_with_result_direct_setup(mockres)
     }
   end
 
+  mockres = { "id" => "direct01" } if mockres.nil?
+  body = JSON.generate(mockres)
+
   mock_fetch = ->(url, init) {
     calls.push({ "url" => url, "init" => init })
     return {
       "status" => 200,
       "statusText" => "OK",
       "headers" => {},
-      "json" => ->() {
-        if !mockres.nil?
-          return mockres
-        end
-        return { "id" => "direct01" }
-      },
-      "body" => "mock",
+      "json" => ->() { mockres },
+      "body" => body,
     }, nil
   }
 
   client = BluefinPayconexSDK.new({
+    "auth" => nil,
     "base" => "http://localhost:8080",
     "system" => {
       "fetch" => mock_fetch,
@@ -123,5 +135,6 @@ def account_updater_schedule_with_result_direct_setup(mockres)
     calls: calls,
     live: false,
     idmap: {},
+    body: body,
   }
 end

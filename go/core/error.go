@@ -12,6 +12,10 @@ type BluefinPayconexError struct {
 	Ctx    *Context `json:"-"`
 	Result any
 	Spec   any
+	// The HTTP status, -1 when there was no response.
+	Status int
+	// The error the caller's own fetcher returned, raw; never serialised.
+	Cause error `json:"-"`
 }
 
 func NewBluefinPayconexError(code string, msg string, ctx *Context) *BluefinPayconexError {
@@ -21,11 +25,20 @@ func NewBluefinPayconexError(code string, msg string, ctx *Context) *BluefinPayc
 		Code:               code,
 		Msg:                msg,
 		Ctx:                ctx,
+		Status:             -1,
 	}
+}
+
+func (e *BluefinPayconexError) NotFound() bool {
+	return 404 == e.Status
 }
 
 func (e *BluefinPayconexError) Error() string {
 	return e.Msg
+}
+
+func (e *BluefinPayconexError) Unwrap() error {
+	return e.Cause
 }
 
 // What makeError attached is already cleaned; the context is not part of
@@ -35,6 +48,7 @@ func (e *BluefinPayconexError) Record() map[string]any {
 		"sdk":     e.Sdk,
 		"code":    e.Code,
 		"message": e.Msg,
+		"status":  e.Status,
 		"result":  e.Result,
 		"spec":    e.Spec,
 	}

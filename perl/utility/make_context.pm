@@ -14,6 +14,7 @@ package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# (HashRef $ctxmap, BluefinPayconexContext|undef $basectx) -> BluefinPayconexContext
 $REGISTRY{make_context} = sub {
   my ($ctxmap, $basectx) = @_;
   return BluefinPayconexContext->new($ctxmap, $basectx);

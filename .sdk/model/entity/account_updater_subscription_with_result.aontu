@@ -10,20 +10,7 @@ main: kit: entity: account_updater_subscription_with_result: {
       n: "account_updater_pan_updates"
       r: false
       sh: "Details about the subscription to create"
-      t: "`$ARRAY`"
-    }
-    account_updater_shieldconex_updates: {
-      h: "Account Updater Shieldconex Updates"
-      n: "account_updater_shieldconex_updates"
-      r: false
-      sh: "Details about the records to add to the existing subscription"
-      t: "`$ARRAY`"
-    }
-    account_updater_token_updates: {
-      h: "Account Updater Token Updates"
-      n: "account_updater_token_updates"
-      r: false
-      sh: "Details about the subscription to create"
+      syn: true
       t: "`$ARRAY`"
     }
     createdAt: {
@@ -184,85 +171,6 @@ main: kit: entity: account_updater_subscription_with_result: {
         }
         {
           bf: [
-            "account_updater_shieldconex_updates"
-          ]
-          co: {
-            id: "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
-            source: "openapi3"
-            version: 2
-          }
-          g: {
-            params: [
-              {
-                ex: 120615523104
-                k: "param"
-                n: "account_id"
-                or: "account"
-                r: true
-                t: "`$STRING`"
-              }
-              {
-                ex: "css_42ffe2fd59e74d719970f1c966430323"
-                k: "param"
-                n: "subscription_id"
-                or: "subscriptionId"
-                r: true
-                t: "`$STRING`"
-              }
-            ]
-          }
-          m: "POST"
-          o: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
-          q: {
-            exist: [
-              "account_id"
-              "account_updater_shieldconex_updates"
-              "subscription_id"
-            ]
-          }
-          r: {
-            param: {
-              account: "account_id"
-              subscriptionId: "subscription_id"
-            }
-          }
-          rs: {
-            kind: "json"
-            media: "application/json"
-          }
-          s: [
-            {
-              lit: "api"
-            }
-            {
-              lit: "v4"
-            }
-            {
-              lit: "accounts"
-            }
-            {
-              var: "account_id"
-            }
-            {
-              lit: "account-updater"
-            }
-            {
-              lit: "subscriptions"
-            }
-            {
-              var: "subscription_id"
-            }
-            {
-              lit: "shieldconex"
-            }
-          ]
-          t: {
-            req: "`reqdata.account_updater_shieldconex_updates`"
-            res: "`body`"
-          }
-        }
-        {
-          bf: [
             "account_updater_token_updates"
           ]
           co: {
@@ -293,6 +201,7 @@ main: kit: entity: account_updater_subscription_with_result: {
           m: "POST"
           o: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
           q: {
+            "$action": "payconex"
             exist: [
               "account_id"
               "account_updater_token_updates"
@@ -340,97 +249,12 @@ main: kit: entity: account_updater_subscription_with_result: {
             res: "`body`"
           }
         }
-      ]
-    }
-    load: {
-      name: "load"
-      points: [
-        {
-          co: {
-            id: "GET /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
-            source: "openapi3"
-            version: 2
-          }
-          g: {
-            params: [
-              {
-                ex: 120615523104
-                k: "param"
-                n: "account_id"
-                or: "account"
-                r: true
-                t: "`$STRING`"
-              }
-              {
-                ex: "css_42ffe2fd59e74d719970f1c966430323"
-                k: "param"
-                n: "subscription_id"
-                or: "subscriptionId"
-                r: true
-                t: "`$STRING`"
-              }
-            ]
-          }
-          m: "GET"
-          o: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
-          q: {
-            exist: [
-              "account_id"
-              "subscription_id"
-            ]
-          }
-          r: {
-            param: {
-              account: "account_id"
-              subscriptionId: "subscription_id"
-            }
-          }
-          rs: {
-            kind: "json"
-            media: "application/json"
-          }
-          s: [
-            {
-              lit: "api"
-            }
-            {
-              lit: "v4"
-            }
-            {
-              lit: "accounts"
-            }
-            {
-              var: "account_id"
-            }
-            {
-              lit: "account-updater"
-            }
-            {
-              lit: "subscriptions"
-            }
-            {
-              var: "subscription_id"
-            }
-          ]
-          t: {
-            req: "`reqdata`"
-            res: "`body`"
-          }
-        }
-      ]
-    }
-    update: {
-      name: "update"
-      points: [
         {
           bf: [
-            "enabled"
-            "periodDate"
-            "periodId"
-            "responseFormat"
+            "account_updater_shieldconex_updates"
           ]
           co: {
-            id: "PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
+            id: "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
             source: "openapi3"
             version: 2
           }
@@ -454,11 +278,13 @@ main: kit: entity: account_updater_subscription_with_result: {
               }
             ]
           }
-          m: "PATCH"
-          o: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
+          m: "POST"
+          o: "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
           q: {
+            "$action": "shieldconex"
             exist: [
               "account_id"
+              "account_updater_shieldconex_updates"
               "subscription_id"
             ]
           }
@@ -494,14 +320,12 @@ main: kit: entity: account_updater_subscription_with_result: {
             {
               var: "subscription_id"
             }
+            {
+              lit: "shieldconex"
+            }
           ]
           t: {
-            req: {
-              enabled: "`reqdata.enabled`"
-              periodDate: "`reqdata.period_date`"
-              periodId: "`reqdata.period_id`"
-              responseFormat: "`reqdata.response_format`"
-            }
+            req: "`reqdata.account_updater_shieldconex_updates`"
             res: "`body`"
           }
         }
@@ -510,5 +334,8 @@ main: kit: entity: account_updater_subscription_with_result: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account") path("$.main.kit.entity.subscription")]
+  ]
 
 }

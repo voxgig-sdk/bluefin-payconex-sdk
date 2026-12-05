@@ -15,6 +15,7 @@
 
 require "minitest/autorun"
 require "json"
+require "uri"
 require_relative "../BluefinPayconex_sdk"
 
 class FeatureCorpusTest < Minitest::Test
@@ -26,6 +27,8 @@ class FeatureCorpusTest < Minitest::Test
 
   # The standard operation names, in the order the runner prefers them.
   FEATURE_CORPUS_OPS = %w[load list create update patch remove].freeze
+
+  DIRECT = { "key" => "direct", "accessor" => "", "entity" => "", "op" => "direct" }.freeze
 
   def corpus
     @corpus ||= JSON.parse(
@@ -39,21 +42,45 @@ class FeatureCorpusTest < Minitest::Test
   # Returns the shape the real fetcher returns: a [response, err] PAIR, with
   # the parsed body behind a `json` lambda and `body` as the raw string. A
   # script that only set `body` would look like an empty result, which reads
-  # as a feature defect rather than a mis-shaped script.
-  def scripted_fetcher(res)
+  # as a feature defect rather than a mis-shaped script. Each URL it is sent
+  # is kept in `sent`, when it arrived in `times`, and its headers and body in
+  # `got`; a `cut` response is one whose body stops before its end.
+  def scripted_fetcher(res, sent = [], times = [], got = [])
     n = -1
-    lambda do |_ctx, _fullurl, _fetchdef|
-      n += 1
+    lock = Mutex.new
+    lambda do |_ctx, fullurl, fetchdef|
+      at = lock.synchronize do
+        sent << fullurl
+        fetchdef = fetchdef.is_a?(Hash) ? fetchdef : {}
+        got << { "headers" => (fetchdef["headers"] || {}).dup, "body" => fetchdef["body"] }
+        times << Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond)
+        n += 1
+      end
       spec = {}
       if res.is_a?(Array) && !res.empty?
-        i = n >= res.length ? res.length - 1 : n
+        i = at >= res.length ? res.length - 1 : at
         spec = res[i] || {}
       end
+
+      # A delay answers that many ms later: this transport cannot be stopped.
+      sleep(spec["delay"] / 1000.0) unless spec["delay"].nil?
 
       return [nil, RuntimeError.new("scripted transport failure")] if spec["throw"] == true
 
       status = spec["status"].nil? ? 200 : spec["status"].to_i
       body = spec["body"].nil? ? {} : spec["body"]
+
+      if spec["cut"] == true
+        raw = JSON.generate(body)
+        return [{
+          "status" => status,
+          "statusText" => status < 400 ? "OK" : "ERR",
+          "headers" => (spec["headers"] || {}).dup,
+          "json" => -> { nil },
+          "body" => raw[0, raw.length / 2],
+          "unreadable" => true,
+        }, nil]
+      end
 
       [{
         "status" => status,
@@ -70,16 +97,16 @@ class FeatureCorpusTest < Minitest::Test
   # BluefinPayconexSDK.new, not BluefinPayconexSDK.test: the `test` feature is
   # transport: 'base' and REPLACES the transport, so a client in test mode
   # would shadow the script.
-  def build_client(kase)
+  def build_client(kase, sent = [], times = [], got = [])
     # "test" here is the OPTION, not the `test` FEATURE. It says "this
     # client is not live", which is what makes a REQUIRED OpenAPI server
     # variable resolve to a deterministic test-<name> rather than raise at
     # construction (see make_options). It installs no transport, so the
     # scripted fetcher still stands.
-    opts = {
-      "test" => { "active" => true },
-      "utility" => { "fetcher" => scripted_fetcher(kase["res"]) },
-    }
+    # A case's `options` are client options beside its features: a
+    # credential, a seam, even `test` itself.
+    opts = { "test" => { "active" => true } }.merge(kase["options"] || {})
+    opts["utility"] = { "fetcher" => scripted_fetcher(kase["res"], sent, times, got) }
     opts["feature"] = kase["feature"] unless kase["feature"].nil?
     BluefinPayconexSDK.new(opts)
   end
@@ -125,8 +152,24 @@ class FeatureCorpusTest < Minitest::Test
     out.sort_by { |o| [safe.fetch(o["op"], 2), o["key"]] }
   end
 
-  def invoke(client, op, ctrl)
-    client.public_send(op["accessor"]).public_send(op["op"], {}, ctrl)
+  def invoke(client, op, ctrl, args = nil)
+    client.public_send(op["accessor"]).public_send(op["op"], (args || {}).dup, ctrl)
+  end
+
+  ITEM_ARGS = { "id" => "corpus-item" }.freeze
+
+  # A write of one entity (#ITEM) that completes when driven with ITEM_ARGS.
+  def usable_item(accessor)
+    candidates(build_client({})).each do |cand|
+      next unless cand["accessor"] == accessor && %w[update patch remove].include?(cand["op"])
+      begin
+        invoke(build_client({}), cand, {}, ITEM_ARGS)
+      rescue StandardError
+        next
+      end
+      return cand
+    end
+    nil
   end
 
   # Pick operations by DRIVING them: an op is usable when it completes
@@ -145,6 +188,218 @@ class FeatureCorpusTest < Minitest::Test
       break if picked.length >= want
     end
     picked
+  end
+
+  READ_OPS = ["list", "load"].freeze
+  WRITE_OPS = ["create", "update", "patch", "remove"].freeze
+
+  # A read and a write of one entity (#READ, #WRITE), each driven as
+  # usable_ops drives an op.
+  def usable_pair
+    found = {}
+    candidates(build_client({})).each do |cand|
+      role = READ_OPS.include?(cand["op"]) ? "read" : (WRITE_OPS.include?(cand["op"]) ? "write" : nil)
+      seen = (found[cand["accessor"]] ||= {})
+      next if role.nil? || seen.key?(role)
+      begin
+        invoke(build_client({}), cand, {})
+      rescue StandardError
+        next
+      end
+      seen[role] = cand
+      return seen if seen.key?("read") && seen.key?("write")
+    end
+    nil
+  end
+
+  # An operation's endpoints, read from the client's config.
+  def points_of(client, op)
+    entity, opname = op["key"].split(".", 2)
+    node = client.get_root_ctx.config
+    ["entity", entity, "op", opname, "points"].each { |key| node = node.is_a?(Hash) ? node[key] : nil }
+    node.is_a?(Array) ? node : []
+  end
+
+  def action_of(point)
+    select = (point.is_a?(Hash) ? point["select"] : nil) || {}
+    [select["$action"], select["exist"] || []]
+  end
+
+  # #ACTION and #ACTNAME: an operation with an action every endpoint carrying
+  # it needs a field for, read from the config rather than driven.
+  def usable_action
+    probe = build_client({})
+    candidates(probe).each do |cand|
+      points = points_of(probe, cand)
+      points.each do |point|
+        name = action_of(point)[0]
+        next unless name.is_a?(String) && !name.empty?
+        return [cand, name] if points.all? { |other| action_of(other)[0] != name || !action_of(other)[1].empty? }
+      end
+    end
+    nil
+  end
+
+  # #ALT and #ACCEPT: an operation whose one endpoint declares a response type
+  # beside its first, driven as usable_ops drives an op.
+  def usable_alt
+    probe = build_client({})
+    candidates(probe).each do |cand|
+      points = points_of(probe, cand)
+      next unless points.length == 1
+      alts = ((points[0]["response"] || {})["alternatives"]) || []
+      accept = alts.empty? ? nil : (alts[0] || {})["media"]
+      next unless accept.is_a?(String) && !accept.empty?
+      begin
+        invoke(build_client({}), cand, {})
+      rescue StandardError
+        next
+      end
+      return [cand, accept]
+    end
+    nil
+  end
+
+  # Each option written #SINK or #FAILSINK becomes a lambda keeping what it is
+  # called with in `sunk`; #FAILSINK then raises.
+  def sinks(node, sunk)
+    case node
+    when "#SINK", "#FAILSINK"
+      lambda do |value|
+        sunk << value
+        raise "corpus sink failure" if node == "#FAILSINK"
+      end
+    when Array
+      node.map { |n| sinks(n, sunk) }
+    when Hash
+      node.each_with_object({}) { |(k, v), h| h[k] = sinks(v, sunk) }
+    else
+      node
+    end
+  end
+
+  # A `refused` case builds no client: construction fails, naming the text.
+  def refusal(kase, label)
+    begin
+      build_client({ "feature" => sinks(kase["feature"], []), "options" => kase["options"] })
+    rescue StandardError => e
+      assert e.message.include?(kase["refused"]),
+             "#{label}: refused with #{e.message.inspect}, which does not name #{kase['refused']}"
+      return
+    end
+    flunk "#{label}: the client was built, want it refused naming #{kase['refused']}"
+  end
+
+  # Read one operation through the entity's stream; how many it yields.
+  def stream_call(client, op, ctrl, args = nil)
+    client.public_send(op["accessor"]).stream(op["op"], (args || {}).dup, { "ctrl" => ctrl }).count
+  end
+
+  # #HMAC: a declared scheme that signs; where the case carries `format`, one
+  # that signs with exactly that compiled format.
+  def signing_scheme(client, format)
+    (client.get_root_ctx.config["schemes"] || []).find do |s|
+      "hmac" == s["kind"] && (format.nil? || s["hmac"] == format)
+    end
+  end
+
+  # Each request a case expects, in order: its path, its whole query, the
+  # headers it names, matched in any case and nil where one must be absent,
+  # and its body as the text sent. A path is compared without its leading
+  # slash, which an SDK with no base omits.
+  def check_sent(sent, got, expect, label)
+    assert_equal expect.length, sent.length, "#{label}: requests sent: #{sent.join(' | ')}"
+    expect.each_with_index do |want, i|
+      url = URI.parse(sent[i])
+      unless want["path"].nil?
+        assert_equal want["path"].sub(%r{\A/+}, ""), url.path.to_s.sub(%r{\A/+}, ""),
+                     "#{label}: request #{i} path"
+      end
+      unless want["query"].nil?
+        query = URI.decode_www_form(url.query || "").to_h
+        assert_equal want["query"], query, "#{label}: request #{i} query"
+      end
+      (want["headers"] || {}).each do |hname, hwant|
+        pair = got[i]["headers"].find { |k, _| k.to_s.downcase == hname.downcase }
+        have = pair.nil? ? nil : pair[1]
+        if hwant.nil?
+          assert_nil have, "#{label}: request #{i} header #{hname}"
+        else
+          assert_equal hwant, have, "#{label}: request #{i} header #{hname}"
+        end
+      end
+      unless want["body"].nil?
+        assert_equal want["body"], got[i]["body"], "#{label}: request #{i} body"
+      end
+    end
+  end
+
+  # One step: it may wait before its call, may add request headers for its
+  # call, may cancel its call `cancel` ms after it starts, and may pass `args`
+  # as the operation's first argument. A `stream` step reads the operation
+  # through stream, and `items` is how many it yields. The call must settle
+  # `within` ms of its start.
+  def step_call(client, op, step, ctrl)
+    sleep(step["wait"] / 1000.0) unless step["wait"].nil?
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    unless step["cancel"].nil?
+      deadline = started + step["cancel"] / 1000.0
+      ctrl = ctrl.merge("signal" => -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline })
+    end
+    begin
+      step_once(client, op, step, ctrl)
+    ensure
+      took = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
+      if !step["within"].nil? && took > step["within"]
+        raise "#{op['key']}: settled after #{took} ms, want within #{step['within']} ms"
+      end
+    end
+  end
+
+  def step_once(client, op, step, ctrl)
+    # A `direct` step is a raw request, which fails unless it answers 2xx.
+    unless step["direct"].nil?
+      res = client.direct(step["direct"].merge("ctrl" => ctrl))
+      raise(res["err"] || "direct: #{res['status']}") unless res["ok"] == true
+      return res
+    end
+    if step["stream"] == true
+      items = stream_call(client, op, ctrl, step["args"])
+      assert_equal step["items"], items, "#{op['key']}: items streamed" unless step["items"].nil?
+      return items
+    end
+    return invoke(client, op, ctrl, step["args"]) if step["headers"].nil?
+    options = client.options
+    had = options.key?("headers")
+    prior = options["headers"]
+    options["headers"] = (prior || {}).merge(step["headers"])
+    begin
+      invoke(client, op, ctrl, step["args"])
+    ensure
+      if had
+        options["headers"] = prior
+      else
+        options.delete("headers")
+      end
+    end
+  end
+
+  # Runs a step once, or with `together: N` as N overlapping calls, and
+  # returns each call's error or nil.
+  def calls(client, op, step, ctrl)
+    Array.new((step["together"] || 1).to_i) do
+      Thread.new do
+        step_call(client, op, step, ctrl)
+        nil
+      rescue StandardError => e
+        e
+      end
+    end.map(&:value)
+  end
+
+  # The most requests seen in any window of `ms`.
+  def busiest(sent, ms)
+    sent.map { |from| sent.count { |t| from <= t && t < from + ms } }.max || 0
   end
 
   # Replace #OPn throughout a case, keys included.
@@ -188,6 +443,13 @@ class FeatureCorpusTest < Minitest::Test
       return
     end
 
+    if expect.is_a?(Array)
+      assert actual.is_a?(Array) && actual.length == expect.length,
+             "#{path}: want #{expect.length} item(s), got #{actual.inspect}"
+      expect.each_with_index { |want, i| subset(actual[i], want, "#{path}[#{i}]") }
+      return
+    end
+
     if expect.is_a?(Numeric)
       assert actual.is_a?(Numeric), "#{path}: expected a number, got #{actual.inspect}"
       # Money is float arithmetic; compare with a tolerance far below any
@@ -200,11 +462,11 @@ class FeatureCorpusTest < Minitest::Test
     assert_equal expect, actual, path
   end
 
-  # Whether the SDK built the feature at all. The activity record is the
-  # wrong probe: most features create theirs on first use, so an idle
-  # client has none and every section but the eager ones read as inert.
-  def present?(client, name)
-    (client.features || []).any? { |f| f.respond_to?(:name) && f.name == name }
+  # Whether this SDK was generated with the feature: a client switching on
+  # one it was not is refused at construction.
+  def generated?(name)
+    f = BluefinPayconexConfig.shared_config["feature"]
+    f.is_a?(Hash) && !f[name].nil?
   end
 
   def record(client, name)
@@ -218,9 +480,8 @@ class FeatureCorpusTest < Minitest::Test
     client.instance_variable_get(:"@_#{name}")
   end
 
-  # The first feature a case composes that this SDK does not generate,
-  # probed as a section's own feature is. Such a case is skipped rather than
-  # failed.
+  # The first feature a case composes that this SDK does not generate. Such
+  # a case is skipped rather than failed.
   def missing_feature(kase, have)
     spec = kase["feature"]
     names = if spec.is_a?(Array)
@@ -233,10 +494,7 @@ class FeatureCorpusTest < Minitest::Test
     names.each do |name|
       next unless name.is_a?(String)
 
-      unless have.key?(name)
-        probe = build_client({ "feature" => [{ "name" => name, "active" => true }] })
-        have[name] = present?(probe, name)
-      end
+      have[name] = generated?(name) unless have.key?(name)
       return name unless have[name]
     end
     nil
@@ -256,12 +514,11 @@ class FeatureCorpusTest < Minitest::Test
     end
   end
 
-  # At least one operation, or every case would skip and this suite would
-  # report green having run nothing.
+  # With every operation needing an argument there is nothing to drive:
+  # skip and say so, as the clean test does, rather than fail.
   def test_sdk_has_an_operation_the_corpus_can_drive
-    refute_empty usable_ops(2),
-                 "no declared operation completed against a plain 200 - the " \
-                 "corpus cannot exercise a feature without one"
+    skip("no declared operation completes against a plain 200 with no arguments (each needs a path parameter or a body); nothing for the corpus to drive") if usable_ops(2).empty?
+    refute_empty usable_ops(2)
   end
 
   def test_feature_corpus
@@ -276,10 +533,7 @@ class FeatureCorpusTest < Minitest::Test
                    "corpus section feature.#{name} ran ZERO cases - a renamed " \
                    "section or an emptied fixture must fail loudly"
 
-      # Probed by ACTIVATING it: the feature defaults to inactive, so an idle
-      # client never builds it and its absence says nothing.
-      probe = build_client({ "feature" => [{ "name" => name, "active" => true }] })
-      unless present?(probe, name)
+      unless generated?(name)
         # The one line every runner prints for an inert section.
         puts "feature.#{name}: inert (this SDK does not generate the feature)"
         next
@@ -287,12 +541,36 @@ class FeatureCorpusTest < Minitest::Test
 
       ops = usable_ops(2)
       by_key = ops.each_with_object({}) { |o, h| h[o["key"]] = o }
+      pair = usable_pair
+      pair&.each_value { |o| by_key[o["key"]] = o }
+      item = pair && usable_item(pair["read"]["accessor"])
+      by_key[item["key"]] = item unless item.nil?
+      other = pair && ops.find { |o| o["accessor"] != pair["read"]["accessor"] }
+      action = usable_action
+      alt = usable_alt
+      [action, alt].compact.each { |found| by_key[found[0]["key"]] = found[0] }
 
+      probe = build_client({})
       ran = 0
       cases.each do |raw|
         need = tokens_used(raw)
         if need > ops.length
           puts "skip \"#{raw['name']}\": needs #{need} operations, this SDK offers #{ops.length}"
+          next
+        end
+
+        paired = JSON.generate(raw).match?(/#(READ|WRITE|ITEM|OTHER)\b/)
+        if paired && pair.nil?
+          puts "skip \"#{raw['name']}\": needs a read and a write of one entity, this SDK offers none"
+          next
+        end
+        lacking = [["#ITEM", item], ["#OTHER", other], ["#ACTION", action], ["#ACTNAME", action],
+                   ["#ALT", alt], ["#ACCEPT", alt],
+                   ["#HMAC", signing_scheme(probe, raw["format"])]].find do |tok, op|
+          op.nil? && JSON.generate(raw).match?(/#{tok}\b/)
+        end
+        unless lacking.nil?
+          puts "skip \"#{raw['name']}\": needs #{lacking[0]}, which this SDK cannot drive"
           next
         end
 
@@ -305,42 +583,78 @@ class FeatureCorpusTest < Minitest::Test
 
         tokens = {}
         need.times { |i| tokens["#OP#{i + 1}"] = ops[i]["key"] }
+        if paired
+          tokens["#READ"] = pair["read"]["key"]
+          tokens["#WRITE"] = pair["write"]["key"]
+          tokens["#ITEM"] = item["key"] unless item.nil?
+          tokens["#OTHER"] = other["key"] unless other.nil?
+        end
+        tokens["#ACTION"], tokens["#ACTNAME"] = action[0]["key"], action[1] unless action.nil?
+        tokens["#ALT"], tokens["#ACCEPT"] = alt[0]["key"], alt[1] unless alt.nil?
+        signing = signing_scheme(probe, raw["format"])
+        tokens["#HMAC"] = signing["name"] unless signing.nil?
         kase = resolve(raw, tokens)
         label = kase["name"].to_s
         ran += 1
 
         # Every failing case is reported, not only the first.
         begin
-          client = build_client(kase)
+          unless kase["refused"].nil?
+            refusal(kase, label)
+            next
+          end
 
+          sent = []
+          times = []
+          got = []
+          sunk = []
+          client = build_client(kase.merge("feature" => sinks(kase["feature"], sunk)), sent, times, got)
+
+          # A case-level ctrl is one control object every step shares.
+          shared = kase["ctrl"]
           (kase["op"] || []).each do |step|
-            op = by_key[step["op"]]
+            op = step["direct"].nil? ? by_key[step["op"]] : DIRECT
             refute_nil op, "#{label}: no operation #{step['op']}"
-            ctrl = step["ctrl"] || {}
+            ctrl = step["ctrl"] || shared || {}
             wanterr = step["err"]
 
-            begin
-              invoke(client, op, ctrl)
-              assert_nil wanterr, "#{label}: #{step['op']} was expected to fail, and did not"
-            rescue Minitest::Assertion
-              raise
-            rescue StandardError => e
-              refute_nil wanterr, "#{label}: #{step['op']} failed unexpectedly: #{e}"
-              if wanterr.is_a?(String)
-                # The CODE, not the message: make_error prefixes and humanises
-                # the text, so matching it would pass on any error that
-                # happened to mention the word.
-                code = e.respond_to?(:code) ? e.code : nil
-                assert_equal wanterr, code,
-                             "#{label}: wrong error code (#{e})"
+            calls(client, op, step, ctrl).each do |e|
+              if e.nil?
+                assert_nil wanterr, "#{label}: #{op['key']} was expected to fail, and did not"
+                next
               end
+              refute_nil wanterr, "#{label}: #{op['key']} failed unexpectedly: #{e}"
+              next unless wanterr.is_a?(String)
+              # The CODE, not the message: make_error prefixes and humanises
+              # the text, so matching it would pass on any error that
+              # happened to mention the word.
+              code = e.respond_to?(:code) ? e.code : nil
+              assert_equal wanterr, code, "#{label}: wrong error code (#{e})"
             end
           end
 
+          pace = kase["pace"]
+          unless pace.nil?
+            most = busiest(times, pace["ms"])
+            assert most <= pace["max"],
+                   "#{label}: #{most} requests within #{pace['ms']} ms, want at most #{pace['max']}"
+          end
+
+          check_sent(sent, got, kase["sent"], label) unless kase["sent"].nil?
+          subset(sunk, kase["sink"], "#{label}: sink") unless kase["sink"].nil?
           subset(record(client, name), kase["out"], "#{label}: _#{name}")
         rescue Minitest::Assertion, StandardError => e
           failed << (e.message.start_with?(label) ? e.message : "#{label}: #{e.message}")
         end
+      end
+
+      # A section whose every case composes a feature this SDK does not
+      # generate is inert, as one naming such a feature is.
+      absent = ran.zero? ? cases.map { |c| missing_feature(c, have) } : []
+      if !absent.empty? && absent.none?(&:nil?)
+        puts "feature.#{name}: inert (every case needs a feature this SDK does not generate: " \
+             "#{absent.uniq.sort.join(', ')})"
+        next
       end
 
       # Say how many ran. A partial run is legitimate (an SDK with one

@@ -4,17 +4,18 @@ import {
   File,
   Folder,
   cmp,
-  isAuthSuppressed,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
+
+import {
+  KIT,
+} from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
   // The generated source cannot use the `ProjectName` placeholder: that is
   // rewritten by Main's `Copy({from:'tm/rust'})`, and this file never
@@ -22,15 +23,17 @@ const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   // the way Main_rust spells it in lib.rs's re-exports.
   const errtype = model.const.Name + 'Error'
 
-  const active = !isAuthSuppressed(model)
-  const where = resolveAuthIn(model)
-  const name = resolveAuthName(model)
-  const prefix = resolveAuthPrefix(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const name = authFact.name
+  const prefix = authFact.prefix
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'prepare_auth.' + target.ext }, () => {
-      Content(render({ errtype, active, where, name, prefix, basic }))
+      Content(render({ errtype, active, where, name, prefix, basic, signed }))
     })
   })
 })
@@ -43,6 +46,7 @@ type AuthSpec = {
   name: string
   prefix: string
   basic: boolean
+  signed: boolean
 }
 
 
@@ -53,8 +57,8 @@ function render(spec: AuthSpec): string {
 //
 // GENERATED, not templated - see PrepareAuth_rust.
 //
-// This API declares no authentication, so there is no credential to place.
-// The function stays in the pipeline because make_spec calls it
+// This SDK is configured with authentication off, so there is no credential
+// to place. The function stays in the pipeline because make_spec calls it
 // unconditionally.
 
 use std::cell::RefCell;
@@ -97,7 +101,9 @@ use crate::core::error::${spec.errtype};
 use crate::core::helpers::{getp, getpath, setp};
 use crate::core::spec::Spec;
 ${withBasic ? `use crate::utility::clean::{base64_encode, clean_add};
+` : 'header' === spec.where ? `use crate::utility::clean::clean_add;
 ` : ''}${'cookie' === spec.where ? `use crate::utility::prepare_headers::cookie_keep;
+` : ''}${'header' === spec.where ? `use crate::utility::param::call_args;
 ` : ''}use crate::utility::voxgigstruct as vs;
 use crate::utility::voxgigstruct::Value;
 
@@ -126,14 +132,30 @@ pub fn prepare_auth_util(ctx: &Rc<Context>) -> Result<Rc<RefCell<Spec>>, ${spec.
         Some(client) => client.options_map(),
         None => ctx.options.borrow().clone(),
     };
-
+${'header' !== spec.where ? '' : `
+    // A call passing the credential header as an argument its operation
+    // declares sends that value, under the declared or the run-time name.
+    let declared = auth_name(&options);
+    let mut own = false;
+    for (_, wire, val) in call_args(ctx, "header") {
+        let wire = wire.to_lowercase();
+        if !(val.is_noval() || val.is_null()) && (wire == CRED_NAME || wire == declared) {
+            // A redirect to another origin drops what the registry knows.
+            clean_add(ctx, &vs::stringify(&val, None, false));
+            own = true;
+        }
+    }
+    if own {
+        return Ok(spec);
+    }
+`}
     // Public APIs that need no auth omit the options.auth block entirely.
     let auth = getp(&options, "auth");
     if auth.is_noval() || auth.is_null() {
         ${clear(spec.where, 'CRED_NAME')};
         return Ok(spec);
     }
-
+${signedBlock(spec.signed, spec.where)}
     let name = auth_name(&options);
 
     // A credential left under the declared name would travel beside the renamed one.
@@ -213,6 +235,19 @@ ${place(spec.where)}
 `
 
   return head + basicBlock + tail
+}
+
+
+// A signing scheme places no credential: the hmac feature signs each attempt.
+function signedBlock(signed: boolean, where: string): string {
+  return !signed ? '' : `
+    if let Value::Str(kind) = getpath(&["__derived__", "scheme", "kind"], &options) {
+        if "hmac" == kind {
+            ${clear(where, 'CRED_NAME')};
+            return Ok(spec);
+        }
+    }
+`
 }
 
 

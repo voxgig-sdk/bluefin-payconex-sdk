@@ -35,12 +35,54 @@ func TestApplePayMerchantDetailEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
-		_, err := client.ApplePayMerchantDetail(nil).List(map[string]any{"account_id": "x"}, nil)
+		_, err := client.ApplePayMerchantDetail(nil).Load(map[string]any{"account_id": "x"}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
+		}
+	})
+
+	t.Run("create-route", func(t *testing.T) {
+		client := sdk.TestSDK(nil, nil)
+		given := func() map[string]any { return map[string]any{"account_id": 101} }
+		dflt := sdk.TestSDK(nil, map[string]any{"params": given()})
+		for i, call := range []struct {
+			ent  core.BluefinPayconexEntityBase
+			data map[string]any
+		}{{client.ApplePayMerchantDetail(given()), map[string]any{}}, {client.ApplePayMerchantDetail(nil), given()},
+			{dflt.ApplePayMerchantDetail(nil), map[string]any{}}} {
+			explain := map[string]any{}
+			if _, err := call.ent.Create(call.data, map[string]any{"explain": explain}); err != nil {
+				t.Fatalf("create %d: %v", i, err)
+			}
+			fetchdef, _ := explain["fetchdef"].(map[string]any)
+			url, _ := fetchdef["url"].(string)
+			for _, val := range []string{"101"} {
+				if !strings.Contains(url, val) {
+					t.Fatalf("create %d: %q lacks %q", i, url, val)
+				}
+			}
+		}
+	})
+
+	t.Run("direct-route", func(t *testing.T) {
+		dflt := sdk.TestSDK(nil, map[string]any{"params": map[string]any{"account_id": 101}})
+		fetchdef, err := dflt.Prepare(map[string]any{"path": "/api/v4/accounts/{accountId}/applePay/enrollment", "method": "GET"})
+		if err != nil {
+			t.Fatalf("prepare: %v", err)
+		}
+		url, _ := fetchdef["url"].(string)
+		for _, val := range []string{"101"} {
+			if !strings.Contains(url, val) {
+				t.Fatalf("%q lacks %q", url, val)
+			}
 		}
 	})
 
@@ -53,7 +95,7 @@ func TestApplePayMerchantDetailEntity(t *testing.T) {
 		if setup.live {
 			_mode = "live"
 		}
-		for _, _op := range []string{"create", "list"} {
+		for _, _op := range []string{"create", "load"} {
 			if _shouldSkip, _reason := isControlSkipped("entityOp", "apple_pay_merchant_detail." + _op, _mode); _shouldSkip {
 				if _reason == "" {
 					_reason = "skipped via sdk-test-control.json"
@@ -62,6 +104,38 @@ func TestApplePayMerchantDetailEntity(t *testing.T) {
 				return
 			}
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" {
+			t.Log("LIVE STEP {\"id\":\"apple_pay_merchant_detail.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment\"}")
+		client := setup.client
+		_ = client
+
+		// Bootstrap entity data from existing test data (no create step in flow).
+		applePayMerchantDetailRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath(setup.data, "existing.apple_pay_merchant_detail")))
+		var applePayMerchantDetailRef01Data map[string]any
+		if len(applePayMerchantDetailRef01DataRaw) > 0 {
+			applePayMerchantDetailRef01Data = core.ToMapAny(applePayMerchantDetailRef01DataRaw[0][1])
+		}
+		// Discard guards against Go's unused-var check when the flow's steps
+		// happen not to consume the bootstrap data (e.g. list-only flows).
+		_ = applePayMerchantDetailRef01Data
+
+		if setup.live {
+			livePace()
+		}
+		// LOAD
+		applePayMerchantDetailRef01Ent := client.ApplePayMerchantDetail(nil)
+		applePayMerchantDetailRef01MatchDt0 := map[string]any{}
+		applePayMerchantDetailRef01DataDt0Loaded, err := applePayMerchantDetailRef01Ent.Load(applePayMerchantDetailRef01MatchDt0, nil)
+		if err != nil {
+			t.Fatalf("load failed: %v", err)
+		}
+		if applePayMerchantDetailRef01DataDt0Loaded == nil {
+			t.Fatal("expected load result to be non-nil")
+		}
+
+		return
+		}
+
 		if setup.live {
 			for _, _liveKey := range []string{"account01"} {
 				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
@@ -72,6 +146,9 @@ func TestApplePayMerchantDetailEntity(t *testing.T) {
 		client := setup.client
 		_ = client
 
+		if setup.live {
+			livePace()
+		}
 		// CREATE
 		applePayMerchantDetailRef01Ent := client.ApplePayMerchantDetail(nil)
 		applePayMerchantDetailRef01Data := core.ToMapAny(vs.GetProp(
@@ -87,18 +164,17 @@ func TestApplePayMerchantDetailEntity(t *testing.T) {
 			t.Fatal("expected create result to be a map")
 		}
 
-		// LIST
-		applePayMerchantDetailRef01Match := map[string]any{
-			"account_id": setup.idmap["account01"],
+		if setup.live {
+			livePace()
 		}
-
-		applePayMerchantDetailRef01ListResult, err := applePayMerchantDetailRef01Ent.List(applePayMerchantDetailRef01Match, nil)
+		// LOAD
+		applePayMerchantDetailRef01MatchDt0 := map[string]any{}
+		applePayMerchantDetailRef01DataDt0Loaded, err := applePayMerchantDetailRef01Ent.Load(applePayMerchantDetailRef01MatchDt0, nil)
 		if err != nil {
-			t.Fatalf("list failed: %v", err)
+			t.Fatalf("load failed: %v", err)
 		}
-		_, applePayMerchantDetailRef01ListOk := applePayMerchantDetailRef01ListResult.([]any)
-		if !applePayMerchantDetailRef01ListOk {
-			t.Fatalf("expected list result to be an array, got %T", applePayMerchantDetailRef01ListResult)
+		if applePayMerchantDetailRef01DataDt0Loaded == nil {
+			t.Fatal("expected load result to be non-nil")
 		}
 
 	})
@@ -129,7 +205,7 @@ func apple_pay_merchant_detailBasicSetup(extra map[string]any) *entityTestSetup 
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01"},
+		[]any{"apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01", "account02", "account03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -148,6 +224,7 @@ func apple_pay_merchant_detailBasicSetup(extra map[string]any) *entityTestSetup 
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"])
@@ -171,10 +248,11 @@ func apple_pay_merchant_detailBasicSetup(extra map[string]any) *entityTestSetup 
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

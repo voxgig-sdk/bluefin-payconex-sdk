@@ -1,0 +1,47 @@
+# BasicIframeInstanceFlow
+
+main: kit: flow: BasicIframeInstanceFlow:
+{
+  entity: "iframe_instance",
+  kind: "basic",
+  name: "BasicIframeInstanceFlow",
+  step: [
+    {
+      i: {
+        ref: "iframe_instance_ref01"
+      }
+
+      m: {
+        account_id: "account01",
+        payment_iframe_id: "payment_iframe01"
+      }
+
+      o: "create"
+    }
+
+    {
+      i: {
+        ref: "iframe_instance_ref01",
+        srcdatavar: "iframe_instance_ref01_data",
+        suffix: "_dt0"
+      }
+
+      m: {
+        account_id: "account01",
+        id: "iframe_instance01",
+        payment_iframe_id: "payment_iframe01"
+      }
+
+      o: "load",
+      v: [
+        {
+          apply: "TextFieldMark",
+          def: {
+            mark: "Mark01-iframe_instance_ref01"
+          }
+        }
+      ]
+    }
+  ],
+  "key$": "BasicIframeInstanceFlow"
+}

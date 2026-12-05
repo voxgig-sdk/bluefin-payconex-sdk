@@ -12,15 +12,15 @@ import voxgig.bluefinpayconexsdk.utility.struct.Struct;
 
 // The media types a point declares: `response` (the model's `rs`) for the
 // Accept header, and `body` (the model's `rb`) for the request body.
-final class Media {
+public final class Media {
 
   // The data key holding a raw request body. Like `$action`, it can never be
   // a declared argument name.
-  static final String RAW_BODY = "$body";
+  public static final String RAW_BODY = "$body";
 
   private Media() {}
 
-  static boolean isJsonMedia(Object media) {
+  public static boolean isJsonMedia(Object media) {
     String m = (media instanceof String ? (String) media : "").split(";", 2)[0]
         .trim().toLowerCase(Locale.ROOT);
     return "application/json".equals(m) || "text/json".equals(m) || m.endsWith("+json");
@@ -28,6 +28,37 @@ final class Media {
 
   // The declared JSON type alone, else every declared type in the model's
   // order; null when no success response declares a body.
+  // Every response type a point declares, in model order.
+  static List<String> declaredMedia(Object point) {
+    Object res = Struct.getprop(point, "response");
+    List<String> types = new ArrayList<>();
+    Object media = Struct.getprop(res, "media");
+    if (media instanceof String && !((String) media).isEmpty()) {
+      types.add((String) media);
+    }
+    Object alts = Struct.getprop(res, "alternatives");
+    if (alts instanceof List) {
+      for (Object alt : (List<?>) alts) {
+        Object m = Struct.getprop(alt, "media");
+        if (m instanceof String && !((String) m).isEmpty()) {
+          types.add((String) m);
+        }
+      }
+    }
+    return types;
+  }
+
+  // The declared type a call names with ctrl.accept, in its declared spelling.
+  static String chosenMedia(Object point, String accept) {
+    String want = accept.trim().toLowerCase(java.util.Locale.ROOT);
+    for (String media : declaredMedia(point)) {
+      if (want.equals(media.toLowerCase(java.util.Locale.ROOT))) {
+        return media;
+      }
+    }
+    return null;
+  }
+
   static String acceptOf(Object point) {
     Object res = Struct.getprop(point, "response");
     Object media = Struct.getprop(res, "media");
@@ -102,8 +133,7 @@ final class Media {
   // Bytes, an InputStream or a String, sent as they are. An InputStream can be
   // read once, so it is read here, before the first attempt, and a retry sends
   // the same bytes again.
-  static Object rawBody(Map<String, Object> reqdata) {
-    Object body = reqdata == null ? null : reqdata.get(RAW_BODY);
+  static Object rawBody(Object body) {
     if (body instanceof InputStream) {
       try {
         return ((InputStream) body).readAllBytes();

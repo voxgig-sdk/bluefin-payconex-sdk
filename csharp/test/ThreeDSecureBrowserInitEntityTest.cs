@@ -40,6 +40,13 @@ public class ThreeDSecureBrowserInitEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"three_d_secure_browser_init.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details\"}");
+            Console.WriteLine("skip: Live coverage incomplete: three_d_secure_browser_init.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details)");
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01" })
@@ -53,6 +60,10 @@ public class ThreeDSecureBrowserInitEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var threeDSecureBrowserInitRef01Ent = client.ThreeDSecureBrowserInit();
         var threeDSecureBrowserInitRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -61,7 +72,7 @@ public class ThreeDSecureBrowserInitEntityTest
         threeDSecureBrowserInitRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var threeDSecureBrowserInitRef01DataResult = threeDSecureBrowserInitRef01Ent.Create(threeDSecureBrowserInitRef01Data, null);
-        threeDSecureBrowserInitRef01Data = Helpers.ToMapAny(threeDSecureBrowserInitRef01DataResult is IEntity ce ? ce.Data() : threeDSecureBrowserInitRef01DataResult);
+        threeDSecureBrowserInitRef01Data = Helpers.ToMapAny(threeDSecureBrowserInitRef01DataResult is IEntity threeDSecureBrowserInitRef01DataEntity ? threeDSecureBrowserInitRef01DataEntity.Data() : threeDSecureBrowserInitRef01DataResult);
         Assert.True(threeDSecureBrowserInitRef01Data != null, "expected create result to be a map");
 
     }
@@ -106,7 +117,7 @@ public class ThreeDSecureBrowserInitEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01" },
+            new List<object?> { "three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -133,6 +144,7 @@ public class ThreeDSecureBrowserInitEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID"])
@@ -154,6 +166,7 @@ public class ThreeDSecureBrowserInitEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

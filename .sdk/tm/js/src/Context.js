@@ -17,13 +17,19 @@ class Context {
   id = 'C' + ('' + Math.random()).substring(2, 10)
 
   // Store the output of each operation step.
+  /** @type {Record<string, any>} */
   out = {}
 
   // Store for the current operation.
   current = new WeakMap()
 
+  // Set by makeError as it fires PreUnexpected, which fires once per operation.
+  unexpectedFired = false
 
+
+  /** @type {Record<string, any>} */
   ctrl = {}
+  /** @type {Record<string, any>} */
   meta = {}
 
   client
@@ -36,6 +42,9 @@ class Context {
   entopts
   options
 
+  // The clean registry, which holds every registered credential in plain form.
+  cleancfg
+
   opmap
 
   response
@@ -46,6 +55,9 @@ class Context {
   reqdata
   match
   reqmatch
+
+  // The values of the point's binary fields, lifted out of reqdata.
+  sources
 
   entity
 
@@ -69,6 +81,7 @@ class Context {
     this.config = getprop(ctxmap, 'config', getprop(basectx, 'config'))
     this.entopts = getprop(ctxmap, 'entopts', getprop(basectx, 'entopts'))
     this.options = getprop(ctxmap, 'options', getprop(basectx, 'options'))
+    this.cleancfg = getprop(ctxmap, 'cleancfg', getprop(basectx, 'cleancfg'))
 
     this.entity = getprop(ctxmap, 'entity', getprop(basectx, 'entity'))
     this.shared = getprop(ctxmap, 'shared', getprop(basectx, 'shared'))

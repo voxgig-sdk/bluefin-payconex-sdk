@@ -10,7 +10,7 @@ use crate::core::context::{Context, CtxSpec};
 use crate::core::error::ProjectNameError;
 use crate::core::helpers::{get_bool, getp, setp, to_map};
 use crate::core::sdk::ProjectNameSDK;
-use crate::core::types::{Entity, ProjectNameEntity};
+use crate::core::types::{Entity, OpWith, ProjectNameEntityBase};
 use crate::core::utility_type::Utility;
 use crate::utility::voxgigstruct as vs;
 use crate::utility::voxgigstruct::Value;
@@ -24,16 +24,21 @@ pub struct EntyClass {
     data: RefCell<Value>,
     mtch: RefCell<Value>,
     entctx: RefCell<Option<Rc<Context>>>,
-    // Set once a successful `remove` resolves on this instance.
+    // Set when a remove marks this instance deleted.
     deleted: RefCell<bool>,
 }
 
 impl EntyClass {
-    pub fn new(client: &Rc<ProjectNameSDK>, entopts: Value) -> Rc<EntyClass> {
-        let entopts = match entopts {
-            Value::Map(m) => Value::Map(m),
-            _ => Value::empty_map(),
-        };
+    // `active` is the one entity option; any other member of the accessor's
+    // argument starts the match, so `client.Moon(planet_id_map)` names the parent.
+    pub fn new(client: &Rc<ProjectNameSDK>, entarg: Value) -> Rc<EntyClass> {
+        let entopts = Value::empty_map();
+        let start = Value::empty_map();
+        if let Value::Map(m) = &entarg {
+            for (k, v) in m.borrow().iter() {
+                setp(if k.as_str() == "active" { &entopts } else { &start }, k, v.clone());
+            }
+        }
         if get_bool(&entopts, "active").is_none() {
             setp(&entopts, "active", Value::Bool(true));
         } else if get_bool(&entopts, "active") != Some(false) {
@@ -46,7 +51,7 @@ impl EntyClass {
             utility: client.get_utility(),
             entopts: entopts.clone(),
             data: RefCell::new(Value::empty_map()),
-            mtch: RefCell::new(Value::empty_map()),
+            mtch: RefCell::new(vs::clone(&start)),
             entctx: RefCell::new(None),
             deleted: RefCell::new(false),
         });
@@ -76,12 +81,27 @@ impl EntyClass {
 
     // Runs the pipeline and returns the terminal result VALUE. The entity
     // contract lives one level up, in the op methods below: they call this,
-    // then hand back the entity (see AGENTS.md). It is split that way because
+    // then hand back the entity. It is split that way because
     // `Value` is a closed data union that cannot carry an entity.
     fn run_op(
         &self,
         ctx: &Rc<Context>,
         post_done: &dyn Fn(&Rc<Context>),
+    ) -> Result<Value, ProjectNameError> {
+        let predone = std::cell::Cell::new(false);
+        let out = self.run_steps(ctx, post_done, &predone);
+        // A refusal or a failed step left before PreDone.
+        if !predone.get() {
+            self.utility.feature_hook(ctx, "PreDone");
+        }
+        out
+    }
+
+    fn run_steps(
+        &self,
+        ctx: &Rc<Context>,
+        post_done: &dyn Fn(&Rc<Context>),
+        predone: &std::cell::Cell<bool>,
     ) -> Result<Value, ProjectNameError> {
         let utility = &self.utility;
 
@@ -125,6 +145,7 @@ impl EntyClass {
         };
         ctx.out_set("result", crate::core::types::OutVal::Result(result));
 
+        predone.set(true);
         // #PreDone-Hook
 
         post_done(ctx);
@@ -171,21 +192,13 @@ impl EntyClass {
             Some(&self.ent_ctx()),
         );
 
-        // Outbound: attach a caller `body` so the transport can stream a
-        // request payload (reqdata `body$`).
-        let body = getp(&stream_opts, "body");
-        if !body.is_noval() && !body.is_null() {
-            let reqdata = match ctx.reqdata.borrow().clone() {
-                Value::Map(m) => Value::Map(m),
-                _ => Value::empty_map(),
-            };
-            setp(&reqdata, "body$", body);
-            *ctx.reqdata.borrow_mut() = reqdata;
-        }
-
         // Run the same pipeline as run_op. A failed step leaves through
-        // make_error, as an operation's does.
-        let fail = |e: ProjectNameError| self.utility.make_error(&ctx, Some(e)).map(stream_items);
+        // make_error, then PreDone, as an operation's does.
+        let fail = |e: ProjectNameError| {
+            let out = self.utility.make_error(&ctx, Some(e)).map(stream_items);
+            self.utility.feature_hook(&ctx, "PreDone");
+            out
+        };
         self.utility.feature_hook(&ctx, "PrePoint");
         let point = match self.utility.make_point(&ctx) {
             Ok(p) => p,
@@ -276,11 +289,7 @@ impl Entity for EntyClass {
     fn data(&self, args: Option<&Value>) -> Value {
         if let Some(arg) = args {
             if !arg.is_noval() && !arg.is_null() {
-                let cloned = to_map(&vs::clone(arg));
-                *self.data.borrow_mut() = match cloned {
-                    Value::Map(m) => Value::Map(m),
-                    _ => Value::empty_map(),
-                };
+                *self.data.borrow_mut() = vs::clone(arg);
                 self.utility.feature_hook(&self.ent_ctx(), "SetData");
             }
         }
@@ -306,7 +315,7 @@ impl Entity for EntyClass {
     }
 }
 
-impl ProjectNameEntity for EntyClass {
+impl ProjectNameEntityBase for EntyClass {
     // #LoadOp
 
     // #ListOp

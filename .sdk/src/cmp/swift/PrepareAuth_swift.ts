@@ -3,12 +3,12 @@ import {
   File,
   Folder,
   cmp,
-  isAuthSuppressed,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
+
+import {
+  KIT,
+} from '@voxgig/apidef'
 
 
 import { swiftString, swiftTargetDir } from './utility_swift'
@@ -17,17 +17,21 @@ import { swiftString, swiftTargetDir } from './utility_swift'
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const suppressed = isAuthSuppressed(model)
+  const suppressed = authFact.suppressed
 
-  const where = resolveAuthIn(model)
+  const where = authFact.in
 
-  const resolvedName = resolveAuthName(model)
+  const resolvedName = authFact.name
   const name = 'header' === where ? resolvedName.toLowerCase() : resolvedName
 
-  const prefix = resolveAuthPrefix(model)
+  const prefix = authFact.prefix
 
-  const basic = isHttpBasicAuth(model)
+  // A scheme the caller may choose instead of the primary needs its branch too.
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
   Folder({ name: 'Sources' }, () => {
     Folder({ name: swiftTargetDir(model) }, () => {
@@ -35,7 +39,7 @@ const PrepareAuth = cmp(async function PrepareAuth(props: any) {
         File({ name: 'PrepareAuth.' + target.ext }, () => {
           Content(render({
             Name: model.const.Name,
-            suppressed, where, name, prefix, basic,
+            suppressed, where, name, prefix, basic, signed,
           }))
         })
       })
@@ -51,6 +55,7 @@ type AuthSpec = {
   name: string
   prefix: string
   basic: boolean
+  signed: boolean
 }
 
 
@@ -71,10 +76,9 @@ import Foundation
 
   if (spec.suppressed) {
     return head + `
-// This SDK is configured with authentication OFF
-// (main.kit.config.auth.active is false), so there is no credential to
-// place. The function stays in the pipeline because Register binds it
-// unconditionally and makeSpec calls it on every request.
+// This SDK is configured with authentication OFF, so there is no
+// credential to place. The function stays in the pipeline because Register
+// binds it unconditionally and makeSpec calls it on every request.
 func prepareAuthUtil(_ ctx: Context) throws -> Spec {
   guard let spec = ctx.spec else {
     throw ctx.makeError("auth_no_spec", "Expected context spec property to be defined.")
@@ -109,13 +113,26 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
   let headers = spec.headers
   let options = ctx.client!.optionsMap()
 
+  // A call passing the credential header as an argument its operation
+  // declares sends that value, under the declared or the run-time name.
+  let declared = prepareAuthName(options)
+  let own = callArgs(ctx, "header").filter { arg in
+    let wire = arg.wire.lowercased()
+    return !isNil(arg.val) && (wire == headerAuth.lowercased() || wire == declared)
+  }
+  if !own.isEmpty {
+    // A redirect to another origin drops what the registry knows.
+    for arg in own { ctx.utility!.cleanAdd(ctx, .string(stringify(arg.val))) }
+    return spec
+  }
+
   // Public APIs that need no auth omit the options.auth block entirely.
   let auth = getprop(.map(options), .string("auth"))
   if isNil(auth) {
     headers.entries.removeValue(forKey: headerAuth)
     return spec
   }
-
+${signedBlock(spec, 'headers.entries.removeValue(forKey: headerAuth)')}
   let name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.
@@ -142,6 +159,18 @@ ${basicBlock(spec)}
 
   return spec
 }
+`
+}
+
+
+// A signing scheme's credential is the signature the hmac feature writes on
+// each attempt, so nothing is placed here.
+function signedBlock(spec: AuthSpec, clear: string): string {
+  return !spec.signed ? '' : `
+  if "hmac" == gpath(options, "__derived__", "scheme", "kind").asString {
+    ${clear}
+    return spec
+  }
 `
 }
 
@@ -208,7 +237,7 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
     query.entries.removeValue(forKey: queryAuth)
     return spec
   }
-
+${signedBlock(spec, 'query.entries.removeValue(forKey: queryAuth)')}
   let name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.
@@ -288,7 +317,7 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
     applyCookie(headers, cookieAuth, nil)
     return spec
   }
-
+${signedBlock(spec, 'applyCookie(headers, cookieAuth, nil)')}
   let name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.

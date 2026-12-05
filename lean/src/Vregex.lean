@@ -1,3 +1,6 @@
+-- VENDORED: @voxgig/struct 0.2.0 (lean/src/Vregex.lean)
+-- Source: https://github.com/voxgig/struct @ f92879818ed0ae05c9da5e5af734e9f4892ffb6a  [tag: sdk-20261127-1940-0]
+-- License: MIT (c) voxgig - see repository LICENSE. Do not edit: resync from upstream.
 /- Minimal backtracking regex engine for the Lean port of voxgig/struct.
    Supports the RE2 subset the corpus exercises: literals, '.', anchors ^ $,
    \b and \B, character classes [..] / [^..] with ranges and \d \w \s \D \W \S,

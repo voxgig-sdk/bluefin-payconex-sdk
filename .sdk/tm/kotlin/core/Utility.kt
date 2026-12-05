@@ -2,9 +2,14 @@ package KOTLINPACKAGE.core
 
 import KOTLINPACKAGE.utility.Register
 
-// The transport fetch function: replaceable per-instance so features (retry,
-// cache, netsim, proxy, test) can wrap it.
+// The transport fetch function: replaceable per-instance so a transport
+// feature can replace or wrap it.
 typealias FetcherFn = (Context, String, MutableMap<String, Any?>) -> Any?
+
+// A body encoder: the data, the lifted sources, and back the content type and body.
+typealias EncodeFn = (Context, Any?, Map<String, Any?>) -> MutableMap<String, Any?>
+
+typealias RawFn = (Context) -> Unit
 
 /**
  * The utility object: every pipeline step as a replaceable function field,
@@ -15,6 +20,7 @@ class Utility private constructor(register: Boolean) {
 
   lateinit var clean: (Context, Any?) -> Any?
   lateinit var cleanAdd: (Context, Any?) -> Unit
+  lateinit var cleanSecret: (Context, Any?, Any?) -> Boolean
   lateinit var done: (Context) -> Any?
   lateinit var makeError: (Context, RuntimeException?) -> Any?
   lateinit var featureAdd: (Context, Feature) -> Unit
@@ -30,7 +36,7 @@ class Utility private constructor(register: Boolean) {
   lateinit var makePoint: (Context) -> Map<String, Any?>
   lateinit var makeSpec: (Context) -> Spec
   lateinit var makeUrl: (Context) -> String
-  lateinit var param: (Context, Any?) -> Any?
+  lateinit var param: (Context, ParamDef) -> Any?
   lateinit var prepareAuth: (Context) -> Spec
   lateinit var prepareBody: (Context) -> Any?
   lateinit var prepareHeaders: (Context) -> MutableMap<String, Any?>
@@ -45,6 +51,9 @@ class Utility private constructor(register: Boolean) {
   lateinit var resultHeaders: (Context) -> Result
   lateinit var transformRequest: (Context) -> Any?
   lateinit var transformResponse: (Context) -> Any?
+  // The body codecs this SDK was generated with; see utility/codec/CodecIndex.
+  var codec: MutableMap<String, Any?> = linkedMapOf()
+  var multipartBoundary: ((Context) -> String)? = null
   var custom: MutableMap<String, Any?> = linkedMapOf()
 
   constructor() : this(true)
@@ -61,6 +70,7 @@ class Utility private constructor(register: Boolean) {
 
     u.clean = this.clean
     u.cleanAdd = this.cleanAdd
+    u.cleanSecret = this.cleanSecret
     u.done = this.done
     u.makeError = this.makeError
     u.featureAdd = this.featureAdd
@@ -91,6 +101,8 @@ class Utility private constructor(register: Boolean) {
     u.resultHeaders = this.resultHeaders
     u.transformRequest = this.transformRequest
     u.transformResponse = this.transformResponse
+    u.codec = LinkedHashMap(this.codec)
+    u.multipartBoundary = this.multipartBoundary
 
     u.custom = LinkedHashMap(this.custom)
 

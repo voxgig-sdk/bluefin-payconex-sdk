@@ -13,7 +13,7 @@ pub mod utility;
 // Public API re-exports.
 pub use crate::core::config::{make_config, make_feature};
 pub use crate::core::context::{Context, CtxSpec, OpMap};
-pub use crate::core::control::Control;
+pub use crate::core::control::{Control, Transfer};
 pub use crate::core::error::BluefinPayconexError;
 pub use crate::core::helpers::{
     call_json, call_vfn, getp, ja, jo, json_thunk, to_map, unsupported_op, vfn,
@@ -25,10 +25,13 @@ pub use crate::core::result::{SdkResult, StreamFn};
 pub use crate::core::sdk::{test_sdk, BluefinPayconexSDK};
 pub use crate::core::spec::Spec;
 pub use crate::core::types::{
-    Entity, Feature, FeatureRef, FetcherFn, OutVal, BluefinPayconexEntity,
+    Entity, Feature, FeatureRef, FetcherFn, OpWith, OutVal, ParamDef, BluefinPayconexEntityBase,
 };
+// The trait's former name, kept so code written against it still compiles.
+pub use crate::core::types::BluefinPayconexEntityBase as BluefinPayconexEntity;
 pub use crate::core::utility_type::Utility;
 pub use crate::feature::base::BaseFeature;
+pub use crate::utility::binary::{Binary, BinarySource, Sources};
 pub use crate::utility::jsonparse::json_parse;
 pub use crate::utility::media::bytes_value;
 pub use crate::utility::voxgigstruct::Value;
@@ -37,7 +40,7 @@ pub use crate::utility::voxgigstruct::Value;
 // `bluefin_payconex_sdk::test()` for the common no-options case.
 use std::rc::Rc;
 
-pub fn new() -> Rc<BluefinPayconexSDK> {
+pub fn new() -> Result<Rc<BluefinPayconexSDK>, BluefinPayconexError> {
     BluefinPayconexSDK::new(Value::Noval)
 }
 

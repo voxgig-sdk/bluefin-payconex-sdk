@@ -96,15 +96,42 @@ sub sleep_ms {
   Time::HiRes::sleep($ms / 1000.0) if defined $ms && $ms > 0;
 }
 
-# The alternatives a `$ONE` union offers, or the spec itself when it is not
-# one. Every FEATURE option in the generated spec is wrapped
-# `['`$ONE`', <type>, '`$NIL`']` (an option a caller may omit), so a walker
-# that does not unwrap it sees no types at all.
+sub cancelled {
+  my ($signal) = @_;
+  return ref $signal eq 'CODE' && $signal->() ? 1 : 0;
+}
+
+# Waits $ms as $sleep would, polling the call's signal; true when it
+# cancelled.
+sub wait_ms {
+  my ($ms, $sleep, $fetchdef) = @_;
+  my $signal = ref $fetchdef eq 'HASH' ? $fetchdef->{signal} : undef;
+  return 1 if cancelled($signal);
+  return 0 if !defined $ms || $ms <= 0;
+  if (ref $sleep eq 'CODE') {
+    $sleep->($ms);
+  }
+  else {
+    my $end = Time::HiRes::time() + $ms / 1000.0;
+    while (!cancelled($signal)) {
+      my $left = $end - Time::HiRes::time();
+      last if $left <= 0;
+      Time::HiRes::sleep(!defined $signal || $left < 0.01 ? $left : 0.01);
+    }
+  }
+  return cancelled($signal);
+}
+
+# The specs a `$NOF` counts, or the spec itself when it is not one. Every
+# FEATURE option in the generated spec is wrapped
+# `['`$NOF`', {min: 1}, <type>, '`$NIL`']` (an option a caller may omit), so a
+# walker that does not unwrap it sees no types at all. The count is a map too,
+# and is skipped, or the first map alternative found would be the count.
 sub _spec_alts {
   my ($spec) = @_;
-  if (Voxgig::Struct::islist($spec) && @$spec
-      && defined $spec->[0] && !ref $spec->[0] && '`$ONE`' eq $spec->[0]) {
-    return [ @{$spec}[1 .. $#$spec] ];
+  if (Voxgig::Struct::islist($spec) && @$spec > 1
+      && defined $spec->[0] && !ref $spec->[0] && '`$NOF`' eq $spec->[0]) {
+    return [ @{$spec}[2 .. $#$spec] ];
   }
   return [ $spec ];
 }

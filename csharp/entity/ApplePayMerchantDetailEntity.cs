@@ -16,14 +16,13 @@ public class ApplePayMerchantDetailEntity : BluefinPayconexEntityBase
         return new ApplePayMerchantDetailEntity(client, CloneOpts());
     }
 
-    // (load not defined by this API - base class throws UnsupportedOp)
 
-    public override object? List(Dictionary<string, object?>? reqmatch,
+    public override object? Load(Dictionary<string, object?>? reqmatch,
         Dictionary<string, object?>? ctrl = null)
     {
         var ctx = utility.MakeContext(new Dictionary<string, object?>
         {
-            ["opname"] = "list",
+            ["opname"] = "load",
             ["ctrl"] = ctrl,
             ["match"] = match,
             ["data"] = data,
@@ -38,9 +37,17 @@ public class ApplePayMerchantDetailEntity : BluefinPayconexEntityBase
                 {
                     match = ctx.Result.Resmatch;
                 }
+                if (ctx.Result.Resdata != null)
+                {
+                    data = Helpers.ToMapAny(
+                        Voxgig.Struct.StructUtils.Clone(ctx.Result.Resdata))
+                        ?? new Dictionary<string, object?>();
+                }
             }
         });
     }
+
+    // (list not defined by this API - base class throws UnsupportedOp)
 
     public override object? Create(Dictionary<string, object?>? reqdata,
         Dictionary<string, object?>? ctrl = null)

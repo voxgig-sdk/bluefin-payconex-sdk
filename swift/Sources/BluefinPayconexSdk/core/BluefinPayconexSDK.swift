@@ -22,6 +22,9 @@ public final class BluefinPayconexSDK {
   private let utility: BluefinPayconexSdk.Utility
   public var features: [BaseFeature] = []
   private var rootctx: BluefinPayconexSdk.Context!
+  // A signing feature's signer, which the base transport asks to sign each
+  // redirect hop it follows itself.
+  public var signer: ((BluefinPayconexSdk.Context, String, BluefinPayconexSdk.VMap) throws -> BluefinPayconexSdk.VMap)?
 
   public init(_ optionsIn: BluefinPayconexSdk.VMap? = nil) {
     utility = BluefinPayconexSdk.Utility()
@@ -50,31 +53,52 @@ public final class BluefinPayconexSDK {
 
     // Add features in the resolved order (makeOptions puts an explicit list
     // order first, else defaults to test-first). Ordering matters: the `test`
-    // feature installs the base mock transport and the transport features
-    // (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+    // feature installs the base mock transport and the features whose model
+    // declares `transport: 'wrap'` wrap whatever is current, so `test`
     // must be added before them to sit at the base of the chain.
     let featureOpts = gp(options, "feature").asMap ?? BluefinPayconexSdk.VMap()
+    func active(_ fname: String) -> Bool {
+      gp(featureOpts, fname).asMap?.entries["active"]?.asBool == true
+    }
+    let extend: [BaseFeature] = (gp(options, "extend").asList?.items ?? [])
+      .compactMap { $0.asNative as? BaseFeature }
+    var placed: [BaseFeature] = []
     if let featureOrder = gpath(options, "__derived__", "featureorder").asList {
       for fnameVal in featureOrder.items {
         let fname = fnameVal.asString ?? ""
-        if fname != "", let fopts = gp(featureOpts, fname).asMap,
-          fopts.entries["active"]?.asBool == true {
-          utility.featureAdd(rootctx, SdkConfig.makeFeature(fname))
+        if fname == "" || !active(fname) {
+          continue
+        }
+        let gen = SdkConfig.makeFeature(fname)
+        // An active name with no generated class is legal when an
+        // extend-supplied instance carries that name (station's adopt
+        // path): the instance takes the slot the order gives its name.
+        if gen.getName() != fname, let carried = extend.first(where: { $0.getName() == fname }) {
+          placed.append(carried)
+          utility.featureAdd(rootctx, carried)
+        } else {
+          utility.featureAdd(rootctx, gen)
         }
       }
     }
 
-    // Add extension features.
-    if let extList = gp(options, "extend").asList {
-      for f in extList.items {
-        if let feat = f.asNative as? BaseFeature {
-          utility.featureAdd(rootctx, feat)
-        }
-      }
+    // An extend feature is active by its option, else by its own flag.
+    func extActive(_ feat: BaseFeature) -> Bool {
+      gp(featureOpts, feat.getName()).asMap?.entries["active"]?.asBool ?? feat.getActive()
+    }
+    for feat in extend where !placed.contains(where: { $0 === feat }) && extActive(feat) {
+      utility.featureAdd(rootctx, feat)
     }
 
-    // Initialize features.
-    for f in features {
+    // A signer wraps the base transport wherever it sits in the order: it
+    // inits after the last base feature and before every wrapping one.
+    func role(_ f: BaseFeature) -> String {
+      gpath(config, "feature", f.getName(), "transport").asString ?? ""
+    }
+    let rest = features.filter { "sign" != role($0) }
+    let at = (rest.lastIndex { "base" == role($0) } ?? -1) + 1
+    let signers = features.filter { "sign" == role($0) }
+    for f in Array(rest[..<at]) + signers + Array(rest[at...]) {
       utility.featureInit(rootctx, f)
     }
 
@@ -115,7 +139,7 @@ public final class BluefinPayconexSDK {
           + (gpath(options, "allow", "method").asString ?? "") + "\"")
     }
 
-    let pathParams = gp(fetchargs, "params").asMap ?? BluefinPayconexSdk.VMap()
+    let pathParams = directParams(ctx, path, gp(fetchargs, "params").asMap)
     let query = gp(fetchargs, "query").asMap ?? BluefinPayconexSdk.VMap()
 
     let headers = utility.prepareHeaders(ctx)
@@ -142,6 +166,13 @@ public final class BluefinPayconexSDK {
       for (k, v) in uhm.entries {
         ctx.spec!.headers.entries[k] = v
       }
+    }
+
+    // A raw request has no point to declare its response type, so it asks
+    // for the JSON it reads: an API that negotiates on Accept otherwise
+    // answers in its own default format. A caller's own accept wins.
+    if !ctx.spec!.headers.entries.keys.contains(where: { $0.lowercased() == "accept" }) {
+      ctx.spec!.headers.entries["accept"] = .string("application/json")
     }
 
     _ = try utility.prepareAuth(ctx)
@@ -252,6 +283,13 @@ public final class BluefinPayconexSDK {
       r.entries["status"] = .int(Int64(status))
       r.entries["headers"] = headers
       r.entries["data"] = jsonData
+      // Bytes are not text: decoding them would invent characters.
+      let textv: String? = noBody ? "" : gp(fm, "body").asString
+      if let text = textv,
+        !BluefinPayconexSdk.Response.isBinary(nil, BluefinPayconexSdk.Response.headerValue(headers, "content-type"))
+      {
+        r.entries["text"] = .string(text)
+      }
       if let bodyErr = bodyErr {
         r.entries["err"] = utility.clean(ctx, .nat(bodyErr))
       }
@@ -273,8 +311,8 @@ public final class BluefinPayconexSDK {
   // as a top-level `errors` array, so status alone would report a failed
   // query as ok.
   //
-  // NOTE: like direct, this bypasses the feature pipeline — no retry,
-  // ratelimit or paging features apply.
+  // NOTE: like direct, this bypasses the feature pipeline: no feature
+  // hook runs on this path.
   public func graphql(
     _ query: String, _ variables: BluefinPayconexSdk.VMap? = nil, _ ctrl: BluefinPayconexSdk.VMap? = nil
   ) -> BluefinPayconexSdk.VMap {
@@ -319,18 +357,11 @@ public final class BluefinPayconexSDK {
   }
 
 
-  // AccountUpdater returns a AccountUpdater entity bound to this client.
-  // Idiomatic usage: try client.AccountUpdater().list(nil) or
-  // try client.AccountUpdater().load(vm(("id", .string("..."))), nil).
-  public func AccountUpdater(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return AccountUpdaterEntity(self, entopts)
-  }
-
-  // AccountUpdaterSchedule returns a AccountUpdaterSchedule entity bound to this client.
-  // Idiomatic usage: try client.AccountUpdaterSchedule().list(nil) or
-  // try client.AccountUpdaterSchedule().load(vm(("id", .string("..."))), nil).
-  public func AccountUpdaterSchedule(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return AccountUpdaterScheduleEntity(self, entopts)
+  // Account returns a Account entity bound to this client.
+  // Idiomatic usage: try client.Account().list(nil) or
+  // try client.Account().load(vm(("id", .string("..."))), nil).
+  public func Account(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return AccountEntity(self, entopts)
   }
 
   // AccountUpdaterScheduleWithResult returns a AccountUpdaterScheduleWithResult entity bound to this client.
@@ -361,6 +392,13 @@ public final class BluefinPayconexSDK {
     return ApiKeyEntity(self, entopts)
   }
 
+  // ApiKeyScope returns a ApiKeyScope entity bound to this client.
+  // Idiomatic usage: try client.ApiKeyScope().list(nil) or
+  // try client.ApiKeyScope().load(vm(("id", .string("..."))), nil).
+  public func ApiKeyScope(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return ApiKeyScopeEntity(self, entopts)
+  }
+
   // ApplePayMerchantDetail returns a ApplePayMerchantDetail entity bound to this client.
   // Idiomatic usage: try client.ApplePayMerchantDetail().list(nil) or
   // try client.ApplePayMerchantDetail().load(vm(("id", .string("..."))), nil).
@@ -382,20 +420,6 @@ public final class BluefinPayconexSDK {
     return DynamicDescriptorEntity(self, entopts)
   }
 
-  // IFrameCreateInstance returns a IFrameCreateInstance entity bound to this client.
-  // Idiomatic usage: try client.IFrameCreateInstance().list(nil) or
-  // try client.IFrameCreateInstance().load(vm(("id", .string("..."))), nil).
-  public func IFrameCreateInstance(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return IFrameCreateInstanceEntity(self, entopts)
-  }
-
-  // IFrameInstance returns a IFrameInstance entity bound to this client.
-  // Idiomatic usage: try client.IFrameInstance().list(nil) or
-  // try client.IFrameInstance().load(vm(("id", .string("..."))), nil).
-  public func IFrameInstance(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return IFrameInstanceEntity(self, entopts)
-  }
-
   // Iframe returns a Iframe entity bound to this client.
   // Idiomatic usage: try client.Iframe().list(nil) or
   // try client.Iframe().load(vm(("id", .string("..."))), nil).
@@ -403,32 +427,39 @@ public final class BluefinPayconexSDK {
     return IframeEntity(self, entopts)
   }
 
-  // Init returns a Init entity bound to this client.
-  // Idiomatic usage: try client.Init().list(nil) or
-  // try client.Init().load(vm(("id", .string("..."))), nil).
-  public func Init(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return InitEntity(self, entopts)
+  // IframeInstance returns a IframeInstance entity bound to this client.
+  // Idiomatic usage: try client.IframeInstance().list(nil) or
+  // try client.IframeInstance().load(vm(("id", .string("..."))), nil).
+  public func IframeInstance(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return IframeInstanceEntity(self, entopts)
   }
 
-  // ListApiKeyScopesEntry returns a ListApiKeyScopesEntry entity bound to this client.
-  // Idiomatic usage: try client.ListApiKeyScopesEntry().list(nil) or
-  // try client.ListApiKeyScopesEntry().load(vm(("id", .string("..."))), nil).
-  public func ListApiKeyScopesEntry(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return ListApiKeyScopesEntryEntity(self, entopts)
+  // N3D returns a N3D entity bound to this client.
+  // Idiomatic usage: try client.N3D().list(nil) or
+  // try client.N3D().load(vm(("id", .string("..."))), nil).
+  public func N3D(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return N3DEntity(self, entopts)
   }
 
-  // PaymentIframe returns a PaymentIframe entity bound to this client.
-  // Idiomatic usage: try client.PaymentIframe().list(nil) or
-  // try client.PaymentIframe().load(vm(("id", .string("..."))), nil).
-  public func PaymentIframe(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return PaymentIframeEntity(self, entopts)
+  // Record returns a Record entity bound to this client.
+  // Idiomatic usage: try client.Record().list(nil) or
+  // try client.Record().load(vm(("id", .string("..."))), nil).
+  public func Record(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return RecordEntity(self, entopts)
   }
 
-  // ThreeDSecureAuth returns a ThreeDSecureAuth entity bound to this client.
-  // Idiomatic usage: try client.ThreeDSecureAuth().list(nil) or
-  // try client.ThreeDSecureAuth().load(vm(("id", .string("..."))), nil).
-  public func ThreeDSecureAuth(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return ThreeDSecureAuthEntity(self, entopts)
+  // Subscription returns a Subscription entity bound to this client.
+  // Idiomatic usage: try client.Subscription().list(nil) or
+  // try client.Subscription().load(vm(("id", .string("..."))), nil).
+  public func Subscription(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return SubscriptionEntity(self, entopts)
+  }
+
+  // ThreeDSecureBrowserAuthenticate returns a ThreeDSecureBrowserAuthenticate entity bound to this client.
+  // Idiomatic usage: try client.ThreeDSecureBrowserAuthenticate().list(nil) or
+  // try client.ThreeDSecureBrowserAuthenticate().load(vm(("id", .string("..."))), nil).
+  public func ThreeDSecureBrowserAuthenticate(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return ThreeDSecureBrowserAuthenticateEntity(self, entopts)
   }
 
   // ThreeDSecureBrowserInit returns a ThreeDSecureBrowserInit entity bound to this client.
@@ -438,18 +469,18 @@ public final class BluefinPayconexSDK {
     return ThreeDSecureBrowserInitEntity(self, entopts)
   }
 
-  // ThreeDSecureStatus returns a ThreeDSecureStatus entity bound to this client.
-  // Idiomatic usage: try client.ThreeDSecureStatus().list(nil) or
-  // try client.ThreeDSecureStatus().load(vm(("id", .string("..."))), nil).
-  public func ThreeDSecureStatus(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
-    return ThreeDSecureStatusEntity(self, entopts)
-  }
-
   // TransactionDetail returns a TransactionDetail entity bound to this client.
   // Idiomatic usage: try client.TransactionDetail().list(nil) or
   // try client.TransactionDetail().load(vm(("id", .string("..."))), nil).
   public func TransactionDetail(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
     return TransactionDetailEntity(self, entopts)
+  }
+
+  // TransactionMeta returns a TransactionMeta entity bound to this client.
+  // Idiomatic usage: try client.TransactionMeta().list(nil) or
+  // try client.TransactionMeta().load(vm(("id", .string("..."))), nil).
+  public func TransactionMeta(_ entopts: VMap? = nil) -> BluefinPayconexEntityBase {
+    return TransactionMetaEntity(self, entopts)
   }
 
   // Webhook returns a Webhook entity bound to this client.
@@ -466,7 +497,7 @@ public final class BluefinPayconexSDK {
     let testopts = clone(.map(testoptsIn ?? BluefinPayconexSdk.VMap())).asMap ?? BluefinPayconexSdk.VMap()
     testopts.entries["active"] = .bool(true)
 
-    _ = setpath(.map(sdkopts), jtp("feature", "test"), .map(testopts))
+    _ = try? setpath(.map(sdkopts), jtp("feature", "test"), .map(testopts))
 
     let sdk = BluefinPayconexSDK(sdkopts)
     sdk.mode = "test"

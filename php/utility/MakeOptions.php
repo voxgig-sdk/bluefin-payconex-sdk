@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 // BluefinPayconex SDK utility: make_options
 
+require_once __DIR__ . '/../core/Helpers.php';
+
 class BluefinPayconexMakeOptions
 {
     private static function to_array_deep(mixed $val): mixed
@@ -23,6 +25,173 @@ class BluefinPayconexMakeOptions
         return $val;
     }
 
+    // The model's options for a feature sit beneath the caller's, key by key: a
+    // key the caller sets replaces the default whole, so a list is never merged.
+    private static function feature_defaults(mixed $cfgfeature, mixed $feature): ?array
+    {
+        if (null !== $feature && !is_array($feature)) {
+            return null;
+        }
+        $out = $feature ?? [];
+        foreach (is_array($cfgfeature) ? $cfgfeature : [] as $name => $fdef) {
+            $dflt = is_array($fdef) ? ($fdef['options'] ?? null) : null;
+            $given = $out[$name] ?? null;
+            if (!is_array($dflt) || (null === $given && true !== ($dflt['active'] ?? null))
+                || (null !== $given && !is_array($given))) {
+                continue;
+            }
+            $out[$name] = array_merge(self::to_array_deep(\Voxgig\Struct\Struct::clone($dflt)), $given ?? []);
+        }
+        return $out;
+    }
+
+    // The caller's scheme, else the named server's, else the default server's
+    // where the caller gave no base, else the primary.
+    private static function auth_scheme(BluefinPayconexContext $ctx, BluefinPayconexContext $cleanctx,
+        array $config, array $given, bool $authsuppressed, string $sdkname): ?array
+    {
+        $maps = function (mixed $list): array {
+            $list = self::to_array_deep($list);
+            return array_values(array_filter(is_array($list) ? $list : [], 'is_array'));
+        };
+        $schemes = $maps($config['schemes'] ?? null);
+        if ($authsuppressed || empty($schemes)) {
+            return null;
+        }
+
+        $servers = $maps($config['servers'] ?? null);
+        $server = null;
+        if (is_string($given['server'] ?? null)) {
+            foreach ($servers as $s) {
+                if ($given['server'] === ($s['name'] ?? null)) {
+                    $server = $s;
+                    break;
+                }
+            }
+        } elseif (!is_string($given['base'] ?? null) || '' === $given['base']) {
+            $server = $servers[0] ?? null;
+        }
+        $asked = \Voxgig\Struct\Struct::getpath($given, 'auth.scheme');
+        $name = is_string($asked) && '' !== $asked ? $asked : ($server['scheme'] ?? null);
+        if (!is_string($name) || '' === $name) {
+            return $schemes[0];
+        }
+
+        // A declared name, else a kind exactly one scheme has.
+        $found = null;
+        $kinded = [];
+        $names = [];
+        foreach ($schemes as $s) {
+            if (null === $found && $name === ($s['name'] ?? null)) {
+                $found = $s;
+            }
+            if ($name === ($s['kind'] ?? null)) {
+                $kinded[] = $s;
+            }
+            if ('' !== (string)($s['name'] ?? '')) {
+                $names[] = (string)$s['name'];
+            }
+        }
+        if (null === $found && 1 === count($kinded)) {
+            $found = $kinded[0];
+        }
+        if (null === $found && 1 < count($kinded)) {
+            throw BluefinPayconexClean::call($cleanctx, $ctx->make_error('scheme_ambiguous',
+                $sdkname . ': the API declares ' . count($kinded) . " '" . $name .
+                "' schemes: name one of " . implode(', ', array_map(
+                    fn ($s) => (string)($s['name'] ?? ''), $kinded))));
+        }
+        if (null === $found) {
+            throw BluefinPayconexClean::call($cleanctx, $ctx->make_error('scheme_unknown',
+                $sdkname . ": no auth scheme is named '" . $name . "': the API declares " .
+                (empty($names) ? 'none' : implode(', ', $names))));
+        }
+
+        // prepareAuth places a credential where the primary scheme does, and nowhere else.
+        $where = function (mixed $auth): string {
+            $in = is_array($auth) ? ($auth['in'] ?? null) : null;
+            return is_string($in) && '' !== $in ? $in : 'header';
+        };
+        $cfgauth = self::to_array_deep(\Voxgig\Struct\Struct::getpath($config, 'options.auth'));
+        if ('hmac' !== ($found['kind'] ?? null) && $where($found['auth'] ?? null) !== $where($cfgauth)) {
+            throw BluefinPayconexClean::call($cleanctx, $ctx->make_error('scheme_placement',
+                $sdkname . ": the auth scheme '" . $name . "' sends its credential in the " .
+                $where($found['auth'] ?? null) . ', and this client places one in the ' .
+                $where($cfgauth)));
+        }
+
+        return $found;
+    }
+
+    // The spec less the optional entries the options leave out, one per set:
+    // validating their alternatives is the bulk of a client's construction.
+    private static array $given_optspec = [];
+
+    private static function given_optspec(mixed $optspec, mixed $opts): mixed
+    {
+        $top = self::unused_optional($optspec, $opts);
+        $named = self::unused_optional(
+            \Voxgig\Struct\Struct::getprop($optspec, 'feature'),
+            \Voxgig\Struct\Struct::getprop($opts, 'feature')
+        );
+        if ([] === $top && [] === $named) {
+            return $optspec;
+        }
+        $key = implode("\0", $top) . "\1" . implode("\0", $named);
+        if (!isset(self::$given_optspec[$key])) {
+            $spec = \Voxgig\Struct\Struct::clone($optspec);
+            foreach ($top as $name) {
+                $spec = \Voxgig\Struct\Struct::delprop($spec, $name);
+            }
+            if ([] !== $named) {
+                $feature = \Voxgig\Struct\Struct::getprop($spec, 'feature');
+                foreach ($named as $name) {
+                    $feature = \Voxgig\Struct\Struct::delprop($feature, $name);
+                }
+                // Not Struct::setprop: on an array it calls ctype_digit, which
+                // `php -n` lacks where ctype is a shared extension.
+                $spec['feature'] = $feature;
+            }
+            self::$given_optspec[$key] = $spec;
+        }
+        return self::$given_optspec[$key];
+    }
+
+    // An absent value gives no keys. A map spec left with no named key validates
+    // as open, unless its `$CHILD` names every given key anyway.
+    private static function unused_optional(mixed $spec, mixed $given): array
+    {
+        $given = $given ?? new \stdClass();
+        if (!\Voxgig\Struct\Struct::ismap($spec) || !\Voxgig\Struct\Struct::ismap($given)) {
+            return [];
+        }
+        $names = \Voxgig\Struct\Struct::keysof($given);
+        $keys = \Voxgig\Struct\Struct::keysof($spec);
+        $drop = array_values(array_filter($keys, fn ($key) => !str_contains((string)$key, '$')
+            && !in_array($key, $names, true)
+            && self::optional_entry(\Voxgig\Struct\Struct::getprop($spec, $key))));
+        $named = [] !== array_filter($keys, fn ($key) => !str_contains((string)$key, '$')
+            && !in_array($key, $drop, true));
+        return $named || \Voxgig\Struct\Struct::haskey($spec, '`$CHILD`') ? $drop : [];
+    }
+
+    // [`$NOF`, {min: 1}, ..., `$NIL`]: an absent value passes it and stays absent.
+    private static function optional_entry(mixed $spec): bool
+    {
+        $count = \Voxgig\Struct\Struct::getelem($spec, 1);
+        $least = \Voxgig\Struct\Struct::getprop($count, 'min');
+        return \Voxgig\Struct\Struct::islist($spec)
+            && '`$NOF`' === \Voxgig\Struct\Struct::getelem($spec, 0)
+            && '`$NIL`' === \Voxgig\Struct\Struct::getelem($spec, -1)
+            && \Voxgig\Struct\Struct::ismap($count)
+            && 1 === count(\Voxgig\Struct\Struct::keysof($count))
+            && (1 === $least || 1.0 === $least);
+    }
+
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return array<string, mixed>
+     */
     public static function call(BluefinPayconexContext $ctx): array
     {
         $options = $ctx->options ?? [];
@@ -42,6 +211,7 @@ class BluefinPayconexMakeOptions
         // dumped composer autoload.
         require_once __DIR__ . '/../schema.php';
         require_once __DIR__ . '/../core/Context.php';
+        require_once __DIR__ . '/Fetcher.php';
         $optspec = BluefinPayconexSchema::optspec();
 
         $config = $ctx->config ?? [];
@@ -57,9 +227,7 @@ class BluefinPayconexMakeOptions
         $cfgclean = $block($cfgopts['clean'] ?? null);
         $specclean = $block(\Voxgig\Struct\Struct::getprop($optspec, 'clean'));
         $cleancfg = BluefinPayconexClean::config(array_merge($specclean, $cfgclean, $rawclean));
-        $cleanctx = new BluefinPayconexContext([
-            'options' => ['__derived__' => ['clean' => $cleancfg]],
-        ], null);
+        $cleanctx = new BluefinPayconexContext(['cleancfg' => $cleancfg], null);
         $rawopts = is_object($options) ? get_object_vars($options)
             : (is_array($options) ? $options : []);
         unset($rawopts['clean']);
@@ -107,7 +275,7 @@ class BluefinPayconexMakeOptions
         }
 
         // Preserve system.fetch before merge/validate.
-        $sys_fetch = \Voxgig\Struct\Struct::getpath($options, 'system.fetch');
+        $sys_fetch = BluefinPayconexFetcher::systemFetch($options);
 
         // Feature INSTANCES supplied at construction (the station adopt path)
         // are consumed by the constructor's feature-add loop straight from the
@@ -115,6 +283,12 @@ class BluefinPayconexMakeOptions
         // construction. Strip it here so it never enters the cloned option
         // map: Struct::clone flattens arbitrary objects, and options_map()
         // re-clones $this->options on every request.
+        $extended = [];
+        foreach (is_array($options['extend'] ?? null) ? $options['extend'] : [] as $ef) {
+            if (is_object($ef) && method_exists($ef, 'get_name')) {
+                $extended[] = $ef->get_name();
+            }
+        }
         if (isset($options['extend'])) {
             unset($options['extend']);
         }
@@ -187,13 +361,32 @@ class BluefinPayconexMakeOptions
             $opts['feature'] = $fmap;
         }
 
+        $fdefaults = self::feature_defaults($config['feature'] ?? null, $opts['feature'] ?? null);
+        if (null !== $fdefaults) {
+            $opts['feature'] = $fdefaults;
+        }
+
+        $sdkname = \Voxgig\Struct\Struct::getpath($config, 'main.name');
+        if (!is_string($sdkname) || $sdkname === '') {
+            $sdkname = 'SDK';
+        }
+
+        // The chosen scheme's auth options sit beneath the caller's, as the primary's do.
+        $scheme = self::auth_scheme($ctx, $cleanctx, is_array($config) ? $config : [],
+            $rawopts, $authsuppressed, $sdkname);
+        if (is_array($scheme['auth'] ?? null)) {
+            $cfgopts['auth'] = $scheme['auth'];
+        }
+
         // Empty [] would be treated as a list and clobber the map under merge;
         // substitute an empty stdClass to preserve map semantics.
+        $cfgopts = BluefinPayconexHelpers::empty_maps($cfgopts, $optspec);
+        $opts = BluefinPayconexHelpers::empty_maps($opts, $optspec);
         $cfgopts_merge = empty($cfgopts) ? new \stdClass() : $cfgopts;
         $opts_merge = empty($opts) ? new \stdClass() : $opts;
         $merged = \Voxgig\Struct\Struct::merge([(object)[], $cfgopts_merge, $opts_merge]);
         try {
-            $validated = \Voxgig\Struct\Struct::validate($merged, $optspec);
+            $validated = \Voxgig\Struct\Struct::validate($merged, self::given_optspec($optspec, $merged));
         } catch (\Throwable $err) {
             BluefinPayconexClean::call($cleanctx, $err);
             throw $err;
@@ -232,16 +425,42 @@ class BluefinPayconexMakeOptions
         // that resolves to '' is a construction ERROR in live mode — the URL
         // cannot work — but in test mode substitutes the deterministic value
         // "test-<name>" so offline tests need no configuration.
+        $testmode =
+            \Voxgig\Struct\Struct::getpath($opts, 'test.active') === true
+            || \Voxgig\Struct\Struct::getpath($opts, 'feature.test.active') === true;
+
+        // A server named by the caller gives the base URL, unless the caller
+        // gave one, and its own variables' defaults.
+        $server = $opts['server'] ?? null;
+        $given = $rawopts['server'] ?? null;
+        if (is_string($given)) {
+            $named = null;
+            $names = [];
+            $servers = \Voxgig\Struct\Struct::getprop($config, 'servers');
+            foreach (is_array($servers) ? $servers : [] as $s) {
+                $s = is_object($s) ? get_object_vars($s) : $s;
+                if (is_array($s) && is_string($s['name'] ?? null)) {
+                    $names[] = $s['name'];
+                    if (null === $named && $given === $s['name']) {
+                        $named = $s;
+                    }
+                }
+            }
+            if (null === $named) {
+                throw BluefinPayconexClean::call($cleanctx, $ctx->make_error('server_unknown',
+                    $sdkname . ": no server is named '" . $given . "': the API declares " .
+                    (empty($names) ? 'none' : implode(', ', $names))));
+            }
+            $givenbase = $rawopts['base'] ?? null;
+            if (!is_string($givenbase) || $givenbase === '') {
+                $opts['base'] = $named['url'] ?? null;
+            }
+            $server = $named['variables'] ?? null;
+        }
+        $server = is_object($server) ? get_object_vars($server) : (is_array($server) ? $server : []);
+
         $base = $opts['base'] ?? null;
         if (is_string($base) && strpos($base, '{') !== false) {
-            $testmode =
-                \Voxgig\Struct\Struct::getpath($opts, 'test.active') === true
-                || \Voxgig\Struct\Struct::getpath($opts, 'feature.test.active') === true;
-            $server = is_array($opts['server'] ?? null) ? $opts['server'] : [];
-            $sdkname = \Voxgig\Struct\Struct::getpath($config, 'main.name');
-            if (!is_string($sdkname) || $sdkname === '') {
-                $sdkname = 'SDK';
-            }
             $opts['base'] = preg_replace_callback(
                 '/\{([A-Za-z0-9_]+)\}/',
                 function ($m) use ($server, $testmode, $sdkname, $base, $cleanctx) {
@@ -266,6 +485,58 @@ class BluefinPayconexMakeOptions
             );
         }
 
+        // An active feature is one this SDK generates, or one an extend
+        // instance carries (station's adopt path): the constructor can add no
+        // other.
+        $generated = array_map('strval', array_keys(is_array($config['feature'] ?? null)
+            ? $config['feature'] : []));
+        sort($generated, SORT_STRING);
+        $fmap = is_array($opts['feature'] ?? null) ? $opts['feature'] : [];
+        $fnames = array_map('strval', array_keys($fmap));
+        sort($fnames, SORT_STRING);
+        foreach ($fnames as $fname) {
+            if (true === \Voxgig\Struct\Struct::getprop($fmap[$fname] ?? null, 'active')
+                && !in_array($fname, $generated, true) && !in_array($fname, $extended, true)) {
+                throw BluefinPayconexClean::call($cleanctx, $ctx->make_error('feature_unknown',
+                    $sdkname . ": no feature is named '" . $fname . "': the SDK generates " .
+                    (empty($generated) ? 'none' : implode(', ', $generated))));
+            }
+        }
+
+        // Refused without the credential the scheme needs, unless auth is off,
+        // the client is in test mode, or the secrets feature supplies it later.
+        $missing = [];
+        $credential = is_array($scheme['credential'] ?? null) ? $scheme['credential']
+            : \Voxgig\Struct\Struct::getprop($config, 'credential');
+        foreach (is_array($credential) ? $credential : [] as $name) {
+            $val = $opts[$name] ?? null;
+            if (!is_string($val) || $val === '') {
+                $missing[] = $name;
+            }
+        }
+        if (!empty($missing) && !$authsuppressed && !$testmode
+            && \Voxgig\Struct\Struct::getpath($opts, 'feature.secrets.active') !== true) {
+            throw BluefinPayconexClean::call($cleanctx, $ctx->make_error('auth_required',
+                $sdkname . ': the API requires a credential: set the ' . implode(' and ', $missing) .
+                ' option' . (1 < count($missing) ? 's' : '') . ', or, for a client that calls ' .
+                "only endpoints needing no credential, pass 'auth' => null"));
+        }
+
+        if (null !== $scheme) {
+            if (is_array($opts['auth'] ?? null)) {
+                $opts['auth']['scheme'] = $scheme['name'] ?? null;
+            }
+            if ('hmac' === ($scheme['kind'] ?? null) && !$testmode
+                && \Voxgig\Struct\Struct::getpath($opts, 'feature.hmac.active') !== true) {
+                $which = in_array('hmac', $generated, true)
+                    ? 'is not active: set feature.hmac.active, or' : 'is not in this SDK:';
+                throw BluefinPayconexClean::call($cleanctx, $ctx->make_error('hmac_inactive',
+                    $sdkname . ": the auth scheme '" . ($scheme['name'] ?? '') . "' signs every " .
+                    'request, and the hmac feature that signs ' . $which .
+                    ' choose another scheme with auth.scheme'));
+            }
+        }
+
         if ($sys_fetch) {
             if (!is_array($opts['system'] ?? null)) {
                 $opts['system'] = [];
@@ -273,35 +544,37 @@ class BluefinPayconexMakeOptions
             $opts['system']['fetch'] = $sys_fetch;
         }
 
-        // Resolve the feature add-order: an explicit list order (above) wins;
-        // otherwise order the map test-first, then the remaining names sorted,
-        // so the outcome is deterministic and `test` is always the base.
-        if (count($featureorder) === 0) {
+        // Resolve the feature add-order: an explicit list order (above) wins, and
+        // the names it leaves out follow it test-first, then sorted, so the
+        // outcome is deterministic and `test` is the base transport of a map.
+        {
             $fmap = $opts['feature'] ?? null;
             $names = is_array($fmap)
-                ? array_values(array_filter(array_keys($fmap), 'is_string'))
+                ? array_values(array_filter(array_keys($fmap), function ($n) use ($featureorder) {
+                    return is_string($n) && !in_array($n, $featureorder, true);
+                }))
                 : [];
             sort($names, SORT_STRING);
             if (in_array('test', $names, true)) {
-                $rest = array_values(array_filter($names, function ($n) {
+                $rest = array_merge(['test'], array_values(array_filter($names, function ($n) {
                     return $n !== 'test';
-                }));
-                $featureorder = array_merge(['test'], $rest);
+                })));
             } else {
-                $featureorder = $names;
+                $rest = $names;
             }
             // Station special case, mirroring test's: its transport wrap must
-            // sit immediately outside the base transport (inside retry/cache/
-            // netsim), so map-form activation hoists it to just after test -
-            // or first, when no test entry exists. Without this the sorted
-            // default would init station last and wrap OUTSIDE the recording
-            // features, turning its wire-truth events into fiction.
-            $si = array_search('station', $featureorder, true);
+            // sit immediately outside the base transport (inside every other
+            // transport wrap), so map-form activation hoists it to just after
+            // test - or first, when no test entry exists. Without this the
+            // sorted default would init station last and wrap OUTSIDE the
+            // recording features, turning its wire-truth events into fiction.
+            $si = array_search('station', $rest, true);
             if (false !== $si) {
-                array_splice($featureorder, $si, 1);
-                $ti = array_search('test', $featureorder, true);
-                array_splice($featureorder, false === $ti ? 0 : $ti + 1, 0, ['station']);
+                array_splice($rest, $si, 1);
+                $ti = array_search('test', $rest, true);
+                array_splice($rest, false === $ti ? 0 : $ti + 1, 0, ['station']);
             }
+            $featureorder = array_merge($featureorder, $rest);
         }
 
         // Again over the merged result: the config's own defaults can carry one.
@@ -310,9 +583,11 @@ class BluefinPayconexMakeOptions
         BluefinPayconexClean::add_options($cleanctx, $merged);
 
         $opts['__derived__'] = [
-            'clean' => $cleancfg,
-            'featureorder' => $featureorder,
+            'featureorder' => $featureorder, 'testmode' => $testmode, 'scheme' => $scheme,
         ];
+
+        // Beside the options, not in them: options_map hands them to callers.
+        $ctx->cleancfg = $cleancfg;
 
         return $opts;
     }

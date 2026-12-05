@@ -55,6 +55,37 @@ public class IframeEntityTest {
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
+    if (setup.live && "TRUE".equals(System.getenv("VOXGIG_GETONLY_GUARD"))) {
+      System.out.println("LIVE STEP {\"id\":\"iframe.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe\"}");
+      System.out.println("LIVE STEP {\"id\":\"iframe.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}");
+      System.out.println("LIVE STEP {\"id\":\"iframe.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}");
+      System.out.println("LIVE STEP {\"id\":\"iframe.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}");
+    if (setup.live && (setup.syntheticOnly || setup.idmap.get("account01") == null)) {
+      setup.idmap.put("account01", "120615523104");
+    }
+    BluefinPayconexSDK client = setup.client;
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    List<List<Object>> iframeRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.iframe")));
+    Map<String, Object> iframeRef01Data = iframeRef01DataRaw.isEmpty()
+        ? null : Helpers.toMapAny(iframeRef01DataRaw.get(0).get(1));
+
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
+    // LIST
+    SdkEntity iframeRef01Ent = client.iframe(null);
+    Map<String, Object> iframeRef01Match = new LinkedHashMap<>();
+    iframeRef01Match.put("account_id", setup.idmap.get("account01"));
+
+    Object iframeRef01ListResult = iframeRef01Ent.list(iframeRef01Match, null);
+    assertTrue(iframeRef01ListResult instanceof List,
+        "expected list result to be an array, got " + iframeRef01ListResult);
+
+      return;
+    }
+
     if (setup.live) {
       for (String liveKey : new String[] { "account01" }) {
         if (setup.syntheticOnly || setup.idmap.get(liveKey) == null) {
@@ -64,6 +95,9 @@ public class IframeEntityTest {
     }
     BluefinPayconexSDK client = setup.client;
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // CREATE
     SdkEntity iframeRef01Ent = client.iframe(null);
     Map<String, Object> iframeRef01Data = Helpers.toMapAny(Struct.getprop(
@@ -75,6 +109,9 @@ public class IframeEntityTest {
     assertNotNull(iframeRef01Data, "expected create result to be a map");
     assertNotNull(iframeRef01Data.get("id"), "expected created entity to have an id");
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // LIST
     Map<String, Object> iframeRef01Match = new LinkedHashMap<>();
     iframeRef01Match.put("account_id", setup.idmap.get("account01"));
@@ -106,6 +143,28 @@ public class IframeEntityTest {
     assertEquals("validate_failed", err.code);
   }
 
+  @Test
+  public void createRoute() {
+    BluefinPayconexSDK client = BluefinPayconexSDK.testSDK();
+    SdkEntity onEntity = client.iframe(Struct.jm("account_id", "route101"));
+    assertTrue(onEntity == onEntity.create(Struct.jm(), null));
+    SdkEntity inData = client.iframe(null);
+    assertTrue(inData == inData.create(Struct.jm("account_id", "route101"), null));
+    SdkEntity byOption = BluefinPayconexSDK.testSDK(null, Struct.jm("params", Struct.jm("account_id", "route101"))).iframe(null);
+    assertTrue(byOption == byOption.create(Struct.jm(), null));
+  }
+
+  @Test
+  public void directRoute() {
+    Map<String, Object> given = Struct.jm("account_id", "route101");
+    Map<String, Object> fetchdef = BluefinPayconexSDK.testSDK(null, Struct.jm("params", given))
+        .prepare(Struct.jm("path", "/api/v4/accounts/{accountId}/payment-iframe", "method", "GET"));
+    String url = String.valueOf(fetchdef.get("url"));
+    for (Object val : given.values()) {
+      assertTrue(url.contains(String.valueOf(val)), url);
+    }
+  }
+
   static RunnerSupport.EntityTestSetup iframeBasicSetup(Map<String, Object> extra) {
     RunnerSupport.loadEnvLocal();
 
@@ -129,10 +188,9 @@ public class IframeEntityTest {
     idnames.add("iframe01");
     idnames.add("iframe02");
     idnames.add("iframe03");
-    idnames.add("payment_iframe01");
-    idnames.add("payment_iframe02");
-    idnames.add("payment_iframe03");
     idnames.add("account01");
+    idnames.add("account02");
+    idnames.add("account03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","
@@ -150,6 +208,7 @@ public class IframeEntityTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"));
@@ -164,6 +223,7 @@ public class IframeEntityTest {
       Map<String, Object> liveOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      liveOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       // An empty map, not a null one: merge answers null when its last
       // entry is null, and basicSetup is normally called with no extras -
       // so a bare null silently discarded the apikey and server values

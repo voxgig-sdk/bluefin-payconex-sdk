@@ -34,6 +34,15 @@ public class BluefinPayconexError : Exception
         _message = msg;
     }
 
+    // The inner exception is one the caller's own fetcher threw, raw.
+    public BluefinPayconexError(string code, string msg, Context? ctx, Exception? inner)
+        : base(msg, inner)
+    {
+        Code = code;
+        Ctx = ctx;
+        _message = msg;
+    }
+
     public override string Message => _message;
 
     public bool NotFound => 404 == Status;

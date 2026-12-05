@@ -1,10 +1,20 @@
 # BluefinPayconex SDK control
 
 from __future__ import annotations
+from typing import Any
 
 
 class BluefinPayconexControl:
-    def __init__(self, opts=None):
+    throw_err: bool | None
+    err: Any
+    explain: dict[str, Any] | None
+    actor: Any
+    paging: Any
+    transfer: Any
+    accept: str | None
+    signal: Any
+
+    def __init__(self, opts: dict[str, Any] | None = None) -> None:
         if opts is None:
             opts = {}
         self.throw_err = opts.get("throw_err")
@@ -13,3 +23,15 @@ class BluefinPayconexControl:
         # Per-call feature inputs (audit actor, paging cursor/page).
         self.actor = opts.get("actor")
         self.paging = opts.get("paging")
+        # Set by an entity's binary handle: the slot and the direction its
+        # bytes move, and the bytes a read leaves.
+        self.transfer = opts.get("transfer")
+        # One of the point's declared response types, sent as Accept.
+        self.accept = opts.get("accept")
+        # Cancels the request: a threading.Event, or any object with is_set().
+        self.signal = opts.get("signal")
+
+
+def signal_set(signal: Any) -> bool:
+    is_set = getattr(signal, "is_set", None)
+    return callable(is_set) and is_set() is True

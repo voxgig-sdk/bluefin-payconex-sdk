@@ -4,7 +4,7 @@
 
 The Ruby SDK for the BluefinPayconex API — an entity-oriented client using idiomatic Ruby conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `client.AccountUpdater` — with named operations (`list`/`load`/`create`/`update`/`remove`) instead of raw URL paths and query strings. Working with resources and verbs keeps call sites self-describing and reduces cognitive load.
+The SDK exposes the API as capitalised, semantic **Entities** — for example `client.Account` — with named operations (`list`/`load`/`create`/`update`/`remove`) instead of raw URL paths and query strings. Working with resources and verbs keeps call sites self-describing and reduces cognitive load.
 
 > Other languages, the CLI, and MCP server live alongside this one — see
 > the [top-level README](../README.md).
@@ -26,10 +26,31 @@ gem "voxgig-sdk-bluefin-payconex-sdk", path: "./bluefin-payconex-sdk/rb"
 ```
 
 
+### On Windows
+
+The Makefile's `publish` and `test` recipes run Unix shell commands: on Windows, run
+them from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Ruby to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `BluefinPayconexSDK.test`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -38,28 +59,22 @@ require_relative "BluefinPayconex_sdk"
 
 client = BluefinPayconexSDK.new({
   "apikey" => ENV["BLUEFIN_PAYCONEX_APIKEY"],
+  "secret" => ENV["BLUEFIN_PAYCONEX_SECRET"],
 })
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 
 ```ruby
 begin
-  # load returns the ENTITY — call data_get for the IFrameInstance record (raises on error).
-  iframeinstance = client.IFrameInstance.load({ "account_id" => "example_account_id", "payment_iframe_id" => "example_payment_iframe_id", "id" => "example_id" })
-  puts iframeinstance.data_get
+  # load returns the ENTITY — call data_get for the ApiKey record (raises on error).
+  apikey = client.ApiKey.load({ "account_id" => "example_account_id", "id" => "example_id" })
+  puts apikey.data_get
 rescue => err
   warn "load failed: #{err}"
 end
-```
-
-### 4. Create, update, and remove
-
-```ruby
-# Remove
-client.AccountUpdater.remove({ "account_id" => "example_account_id", "subscription_id" => "example_subscription_id" })
 ```
 
 
@@ -69,7 +84,7 @@ Entity operations raise on failure, so rescue them:
 
 ```ruby
 begin
-  threedsecurestatus = client.ThreeDSecureStatus.load({ "account_id" => "example", "resource_id" => "example" })
+  iframeinstance = client.IframeInstance.load({ "account_id" => "example", "id" => "example_id", "payment_iframe_id" => "example" })
 rescue => err
   warn "load failed: #{err}"
 end
@@ -81,9 +96,9 @@ end
 
 ```ruby
 result = client.direct({
-  "path" => "/api/resource/{id}",
-  "method" => "GET",
-  "params" => { "id" => "example_id" },
+  "path" => "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+  "method" => "POST",
+  "params" => { "accountId" => "example_id" },
 })
 
 warn "request failed: #{result["err"] || "HTTP #{result["status"]}"}" unless result["ok"]
@@ -98,9 +113,9 @@ For endpoints not covered by entity methods:
 
 ```ruby
 result = client.direct({
-  "path" => "/api/resource/{id}",
-  "method" => "GET",
-  "params" => { "id" => "example" },
+  "path" => "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+  "method" => "POST",
+  "params" => { "accountId" => "example" },
 })
 
 if result["ok"]
@@ -118,9 +133,9 @@ end
 ```ruby
 begin
   fetchdef = client.prepare({
-    "path" => "/api/resource/{id}",
-    "method" => "DELETE",
-    "params" => { "id" => "example" },
+    "path" => "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+    "method" => "POST",
+    "params" => { "accountId" => "example" },
   })
   puts fetchdef["url"]
   puts fetchdef["method"]
@@ -132,15 +147,18 @@ end
 
 ### Use test mode
 
-Create a mock client for unit testing — no server required:
+Create a mock client for unit testing — no server required. Seed fixture
+data via the `entity` option so offline calls resolve without a live server:
 
 ```ruby
-client = BluefinPayconexSDK.test
+client = BluefinPayconexSDK.test({
+  "entity" => { "iframe_instance" => { "test01" => { "id" => "test01" } } },
+})
 
 # Entity ops return the ENTITY (raises on error);
 # data_get reads its mock record.
-threedsecurestatus = client.ThreeDSecureStatus.load({ "account_id" => "example", "resource_id" => "example" })
-puts threedsecurestatus.data_get
+iframeinstance = client.IframeInstance.load({ "id" => "test01", "account_id" => "example", "payment_iframe_id" => "example" })
+puts iframeinstance.data_get
 ```
 
 ### Use a custom fetch function
@@ -172,7 +190,12 @@ Create a `.env.local` file at the project root:
 ```
 BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
 BLUEFIN_PAYCONEX_APIKEY=<your-key>
+BLUEFIN_PAYCONEX_SECRET=<your-secret>
 ```
+
+Each entity's tests also read `BLUEFIN_PAYCONEX_TEST_<ENTITY>_ENTID`, with the
+entity's name in capitals: a JSON object of the ids of existing records, for
+the tests that do not create their own.
 
 Then run:
 
@@ -195,12 +218,16 @@ Creates a new SDK client.
 | Option | Type | Description |
 | --- | --- | --- |
 | `apikey` | `String` | API key for authentication. |
+| `secret` | `String` | API secret for authentication. |
 | `base` | `String` | Base URL of the API server. |
 | `prefix` | `String` | URL path prefix prepended to all requests. |
 | `suffix` | `String` | URL path suffix appended to all requests. |
+| `headers` | `Hash` | Headers sent with every request. |
+| `params` | `Hash` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `Hash` | Feature activation flags. |
-| `extend` | `Hash` | Additional Feature instances to load. |
-| `system` | `Hash` | System overrides (e.g. custom `fetch` lambda). |
+| `extend` | `Array` | Additional feature instances to load. |
+| `system` | `Hash` | System overrides, such as a custom fetch function. |
+| `tls` | `Hash` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### test
 
@@ -218,35 +245,34 @@ Creates a test-mode client with mock transport. Both arguments may be `nil`.
 | `get_utility` | `() -> Utility` | Copy of the SDK utility object. |
 | `prepare` | `(fetchargs) -> Hash` | Build an HTTP request definition without sending. Raises on error. |
 | `direct` | `(fetchargs) -> Hash` | Build and send an HTTP request. Returns a result hash (`result["ok"]`); does not raise. |
-| `AccountUpdater` | `(data) -> AccountUpdaterEntity` | Create an AccountUpdater entity instance. |
-| `AccountUpdaterSchedule` | `(data) -> AccountUpdaterScheduleEntity` | Create an AccountUpdaterSchedule entity instance. |
+| `Account` | `(data) -> AccountEntity` | Create an Account entity instance. |
 | `AccountUpdaterScheduleWithResult` | `(data) -> AccountUpdaterScheduleWithResultEntity` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `AccountUpdaterSubscriptionWithResult` | `(data) -> AccountUpdaterSubscriptionWithResultEntity` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `AccountUpdaterUpdate` | `(data) -> AccountUpdaterUpdateEntity` | Create an AccountUpdaterUpdate entity instance. |
 | `ApiKey` | `(data) -> ApiKeyEntity` | Create an ApiKey entity instance. |
+| `ApiKeyScope` | `(data) -> ApiKeyScopeEntity` | Create an ApiKeyScope entity instance. |
 | `ApplePayMerchantDetail` | `(data) -> ApplePayMerchantDetailEntity` | Create an ApplePayMerchantDetail entity instance. |
 | `ApplePaySession` | `(data) -> ApplePaySessionEntity` | Create an ApplePaySession entity instance. |
 | `DynamicDescriptor` | `(data) -> DynamicDescriptorEntity` | Create a DynamicDescriptor entity instance. |
-| `IFrameCreateInstance` | `(data) -> IFrameCreateInstanceEntity` | Create an IFrameCreateInstance entity instance. |
-| `IFrameInstance` | `(data) -> IFrameInstanceEntity` | Create an IFrameInstance entity instance. |
 | `Iframe` | `(data) -> IframeEntity` | Create an Iframe entity instance. |
-| `Init` | `(data) -> InitEntity` | Create an Init entity instance. |
-| `ListApiKeyScopesEntry` | `(data) -> ListApiKeyScopesEntryEntity` | Create a ListApiKeyScopesEntry entity instance. |
-| `PaymentIframe` | `(data) -> PaymentIframeEntity` | Create a PaymentIframe entity instance. |
-| `ThreeDSecureAuth` | `(data) -> ThreeDSecureAuthEntity` | Create a ThreeDSecureAuth entity instance. |
+| `IframeInstance` | `(data) -> IframeInstanceEntity` | Create an IframeInstance entity instance. |
+| `N3D` | `(data) -> N3DEntity` | Create a N3D entity instance. |
+| `Record` | `(data) -> RecordEntity` | Create a Record entity instance. |
+| `Subscription` | `(data) -> SubscriptionEntity` | Create a Subscription entity instance. |
+| `ThreeDSecureBrowserAuthenticate` | `(data) -> ThreeDSecureBrowserAuthenticateEntity` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `ThreeDSecureBrowserInit` | `(data) -> ThreeDSecureBrowserInitEntity` | Create a ThreeDSecureBrowserInit entity instance. |
-| `ThreeDSecureStatus` | `(data) -> ThreeDSecureStatusEntity` | Create a ThreeDSecureStatus entity instance. |
 | `TransactionDetail` | `(data) -> TransactionDetailEntity` | Create a TransactionDetail entity instance. |
+| `TransactionMeta` | `(data) -> TransactionMetaEntity` | Create a TransactionMeta entity instance. |
 | `Webhook` | `(data) -> WebhookEntity` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Method | Signature | Description |
 | --- | --- | --- |
 | `load` | `(reqmatch, ctrl) -> any` | Load a single entity by match criteria, and return it. Raises on error. |
-| `list` | `(reqmatch = nil, ctrl) -> Array` | List entities matching the criteria (call with no argument to list all), one per record. Raises on error. |
+| `list` | `(reqmatch = nil, ctrl) -> Array` | List entities matching the criteria, one per record. Raises on error. |
 | `create` | `(reqdata, ctrl) -> any` | Create a new entity, and return it. Raises on error. |
 | `update` | `(reqdata, ctrl) -> any` | Update an existing entity, and return it. Raises on error. |
 | `remove` | `(reqmatch, ctrl) -> any` | Remove an entity, and return it marked as deleted. Raises on error. |
@@ -273,62 +299,44 @@ returns a result `Hash` with these keys:
 | `status` | `Integer` | HTTP status code. |
 | `headers` | `Hash` | Response headers. |
 | `data` | `any` | Parsed JSON response body. |
+| `text` | `String` | Response body as received, before parsing. |
 | `err` | `Error` | Present when `ok` is `false`. |
+
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -339,7 +347,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -359,7 +367,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -377,9 +385,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -390,7 +412,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -411,7 +433,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -425,37 +447,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -472,51 +466,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -532,7 +538,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -551,24 +557,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -585,13 +576,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -601,7 +608,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -610,46 +617,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `account_updater = client.AccountUpdater`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove(match)` | Remove the matching entity. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `account_updater_schedule = client.AccountUpdaterSchedule`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+Create an instance: `account = client.Account`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `Boolean` | Whether the schedule is enabled or disabled |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `Array` |  |
-
-#### Example: Create
-
-```ruby
-account_updater_schedule = client.AccountUpdaterSchedule.create({
-  "account_id" => "example_account_id", # String
-  "periodId" => "example_periodId", # String
-  "tokens" => [], # Array
-})
-```
+| `id` | `String` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -660,24 +636,18 @@ Create an instance: `account_updater_schedule_with_result = client.AccountUpdate
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `Array` |  |
 | `createdAt` | `String` | When this record was created |
-| `enabled` | `Boolean` | Whether the schedule is enabled or disabled |
+| `enabled` | `Boolean` | Whether this record is enabled or not |
 | `expiry` | `String` | The card expiration of the record |
 | `id` | `String` | The ID of this record |
 | `mostRecentUpdate` | `Hash` |  |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `Array` |  |
 | `type` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String` | When this record was updated |
 
@@ -685,24 +655,8 @@ Create an instance: `account_updater_schedule_with_result = client.AccountUpdate
 
 ```ruby
 # list returns an Array of AccountUpdaterScheduleWithResult entities, one per record (raises on error).
-account_updater_schedule_with_results = client.AccountUpdaterScheduleWithResult.list({ "account_id" => "example", "schedule_id" => "example" })
-account_updater_schedule_with_results.each { |item| puts item.data_get }
-```
-
-#### Example: Create
-
-```ruby
-account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult.create({
-  "account_id" => "example_account_id", # String
-  "cards" => [], # Array
-  "createdAt" => "example_createdAt", # String
-  "id" => "example_id", # String
-  "periodId" => "example_periodId", # String
-  "token" => "example_token", # String
-  "tokens" => [], # Array
-  "type" => "example_type", # String
-  "updatedAt" => "example_updatedAt", # String
-})
+account_updater_schedule_with_result_list = client.AccountUpdaterScheduleWithResult.list({ "account_id" => "example", "schedule_id" => "example" })
+account_updater_schedule_with_result_list.each { |item| puts item.data_get }
 ```
 
 
@@ -715,16 +669,12 @@ Create an instance: `account_updater_subscription_with_result = client.AccountUp
 | Method | Description |
 | --- | --- |
 | `create(data)` | Create a new entity with the given data. |
-| `load(match)` | Load a single entity by match criteria. |
-| `update(data)` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `Array` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `Array` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `Array` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `Boolean` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -734,13 +684,6 @@ Create an instance: `account_updater_subscription_with_result = client.AccountUp
 | `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `String` | The ShieldConex template reference |
 | `updatedAt` | `String` | When this record was last updated |
-
-#### Example: Load
-
-```ruby
-# load returns the ENTITY — call data_get for the AccountUpdaterSubscriptionWithResult record (raises on error).
-account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWithResult.load({ "account_id" => "account_id", "subscription_id" => "subscription_id" })
-```
 
 #### Example: Create
 
@@ -760,7 +703,7 @@ Create an instance: `account_updater_update = client.AccountUpdaterUpdate`
 
 | Method | Description |
 | --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
+| `list(match)` | List entities matching the criteria. |
 
 #### Fields
 
@@ -778,11 +721,12 @@ Create an instance: `account_updater_update = client.AccountUpdaterUpdate`
 | `updateId` | `String` | The ID linking updates together |
 | `updatedAt` | `String` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```ruby
-# load returns the ENTITY — call data_get for the AccountUpdaterUpdate record (raises on error).
-account_updater_update = client.AccountUpdaterUpdate.load({ "id" => "account_updater_update_id", "account_id" => "account_id" })
+# list returns an Array of AccountUpdaterUpdate entities, one per record (raises on error).
+account_updater_update_list = client.AccountUpdaterUpdate.list({ "account_id" => "example", "update_id" => "example" })
+account_updater_update_list.each { |item| puts item.data_get }
 ```
 
 
@@ -794,11 +738,11 @@ Create an instance: `api_key = client.ApiKey`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -825,8 +769,8 @@ api_key = client.ApiKey.load({ "id" => "api_key_id", "account_id" => "account_id
 
 ```ruby
 # list returns an Array of ApiKey entities, one per record (raises on error).
-api_keys = client.ApiKey.list({ "account_id" => "example" })
-api_keys.each { |item| puts item.data_get }
+api_key_list = client.ApiKey.list({ "account_id" => "example" })
+api_key_list.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -834,7 +778,38 @@ api_keys.each { |item| puts item.data_get }
 ```ruby
 api_key = client.ApiKey.create({
   "account_id" => "example_account_id", # String
+  "label" => "example_label", # String
+  "scopes" => [], # Array
 })
+```
+
+
+### ApiKeyScope
+
+Create an instance: `api_key_scope = client.ApiKeyScope`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list(match)` | List entities matching the criteria. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `String` | Scoped category |
+| `description` | `String` | A short description for the scope |
+| `enabled` | `Boolean` | Indicates if the scope is enabled. |
+| `level` | `Integer` | The scopes level. |
+| `scope` | `String` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```ruby
+# list returns an Array of ApiKeyScope entities, one per record (raises on error).
+api_key_scope_list = client.ApiKeyScope.list
+api_key_scope_list.each { |item| puts item.data_get }
 ```
 
 
@@ -846,8 +821,8 @@ Create an instance: `apple_pay_merchant_detail = client.ApplePayMerchantDetail`
 
 | Method | Description |
 | --- | --- |
+| `load(match)` | Load a single entity by match criteria. |
 | `create(data)` | Create a new entity with the given data. |
-| `list(match)` | List entities matching the criteria. |
 
 #### Fields
 
@@ -858,12 +833,11 @@ Create an instance: `apple_pay_merchant_detail = client.ApplePayMerchantDetail`
 | `partnerMerchantName` | `String` | The display name of the merchant |
 | `payconexAccountId` | `String` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```ruby
-# list returns an Array of ApplePayMerchantDetail entities, one per record (raises on error).
-apple_pay_merchant_details = client.ApplePayMerchantDetail.list({ "account_id" => 1 })
-apple_pay_merchant_details.each { |item| puts item.data_get }
+# load returns the ENTITY — call data_get for the ApplePayMerchantDetail record (raises on error).
+apple_pay_merchant_detail = client.ApplePayMerchantDetail.load({ "account_id" => 1 })
 ```
 
 #### Example: Create
@@ -872,8 +846,6 @@ apple_pay_merchant_details.each { |item| puts item.data_get }
 apple_pay_merchant_detail = client.ApplePayMerchantDetail.create({
   "account_id" => 1, # Integer
   "domains" => [], # Array
-  "merchantUrl" => "example_merchantUrl", # String
-  "payconexAccountId" => "example_payconexAccountId", # String
 })
 ```
 
@@ -923,11 +895,11 @@ Create an instance: `dynamic_descriptor = client.DynamicDescriptor`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -950,8 +922,8 @@ dynamic_descriptor = client.DynamicDescriptor.load({ "id" => "dynamic_descriptor
 
 ```ruby
 # list returns an Array of DynamicDescriptor entities, one per record (raises on error).
-dynamic_descriptors = client.DynamicDescriptor.list({ "account_id" => "example" })
-dynamic_descriptors.each { |item| puts item.data_get }
+dynamic_descriptor_list = client.DynamicDescriptor.list({ "account_id" => "example" })
+dynamic_descriptor_list.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -959,66 +931,11 @@ dynamic_descriptors.each { |item| puts item.data_get }
 ```ruby
 dynamic_descriptor = client.DynamicDescriptor.create({
   "account_id" => "example_account_id", # String
+  "city" => "example_city", # String
+  "descriptor" => "example_descriptor", # String
+  "name" => "example_name", # String
+  "state" => "example_state", # String
 })
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `i_frame_create_instance = client.IFrameCreateInstance`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `String` | The amount that the payment iFrame is for |
-| `currency` | `String` |  |
-| `customer` | `Hash` |  |
-| `initializeTransaction` | `Boolean` | Make a tranaction init in the background |
-| `label` | `String` | A word or short phrase that describes the iframe instance. |
-| `language` | `String` |  |
-| `reference` | `String` | Merchant reference. |
-| `timeout` | `Float` | timeout in seconds |
-| `tokens` | `Array` |  |
-
-#### Example: Create
-
-```ruby
-i_frame_create_instance = client.IFrameCreateInstance.create({
-  "account_id" => "example_account_id", # String
-  "payment_iframe_id" => "example_payment_iframe_id", # String
-  "label" => "example_label", # String
-})
-```
-
-
-### IFrameInstance
-
-Create an instance: `i_frame_instance = client.IFrameInstance`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `String` |  |
-
-#### Example: Load
-
-```ruby
-# load returns the ENTITY — call data_get for the IFrameInstance record (raises on error).
-i_frame_instance = client.IFrameInstance.load({ "id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id" })
 ```
 
 
@@ -1030,10 +947,11 @@ Create an instance: `iframe = client.Iframe`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1061,8 +979,8 @@ iframe = client.Iframe.load({ "account_id" => "account_id", "iframe_id" => "ifra
 
 ```ruby
 # list returns an Array of Iframe entities, one per record (raises on error).
-iframes = client.Iframe.list({ "account_id" => "example" })
-iframes.each { |item| puts item.data_get }
+iframe_list = client.Iframe.list({ "account_id" => "example" })
+iframe_list.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -1077,70 +995,58 @@ iframe = client.Iframe.create({
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `init = client.Init`
+Create an instance: `iframe_instance = client.IframeInstance`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load(match)` | Load a single entity by match criteria. |
 | `create(data)` | Create a new entity with the given data. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `String` | The amount that the payment iFrame is for |
+| `currency` | `String` |  |
 | `customer` | `Hash` |  |
-| `description` | `String` |  |
-| `items` | `Array` |  |
-| `level2` | `Hash` |  |
-| `level3` | `Hash` |  |
-| `shippingAddress` | `Hash` |  |
-| `trace` | `Hash` |  |
+| `id` | `String` |  |
+| `initializeTransaction` | `Boolean` | Make a tranaction init in the background |
+| `label` | `String` | A word or short phrase that describes the iframe instance. |
+| `language` | `String` |  |
+| `reference` | `String` | Merchant reference. |
+| `timeout` | `Float` | timeout in seconds |
+| `tokens` | `Array` |  |
+
+#### Example: Load
+
+```ruby
+# load returns the ENTITY — call data_get for the IframeInstance record (raises on error).
+iframe_instance = client.IframeInstance.load({ "id" => "iframe_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id" })
+```
 
 #### Example: Create
 
 ```ruby
-init = client.Init.create({
+iframe_instance = client.IframeInstance.create({
   "account_id" => "example_account_id", # String
-  "shippingAddress" => {}, # Hash
+  "payment_iframe_id" => "example_payment_iframe_id", # String
+  "label" => "example_label", # String
 })
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `list_api_key_scopes_entry = client.ListApiKeyScopesEntry`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list(match)` | List entities matching the criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `String` | Scoped category |
-| `description` | `String` | A short description for the scope |
-| `enabled` | `Boolean` | Indicates if the scope is enabled. |
-| `level` | `Integer` | The scopes level. |
-| `scope` | `String` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```ruby
-# list returns an Array of ListApiKeyScopesEntry entities, one per record (raises on error).
-list_api_key_scopes_entrys = client.ListApiKeyScopesEntry.list
-list_api_key_scopes_entrys.each { |item| puts item.data_get }
-```
+Create an instance: `n3_d = client.N3D`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `payment_iframe = client.PaymentIframe`
+Create an instance: `record = client.Record`
 
 #### Operations
 
@@ -1155,9 +1061,43 @@ Create an instance: `payment_iframe = client.PaymentIframe`
 | `id` | `String` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth`
+Create an instance: `subscription = client.Subscription`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load(match)` | Load a single entity by match criteria. |
+| `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `String` | When this schedule was created |
+| `enabled` | `Boolean` | Whether this schedule is enabled or not |
+| `id` | `String` | The ID of the schedule |
+| `periodDate` | `String` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | How often a specified action should happen. |
+| `records` | `Array` |  |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | The ShieldConex template reference |
+| `updatedAt` | `String` | When this record was last updated |
+
+#### Example: Load
+
+```ruby
+# load returns the ENTITY — call data_get for the Subscription record (raises on error).
+subscription = client.Subscription.load({ "id" => "subscription_id", "account_id" => "account_id" })
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `three_d_secure_browser_authenticate = client.ThreeDSecureBrowserAuthenticate`
 
 #### Operations
 
@@ -1172,7 +1112,7 @@ Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth`
 | `browser` | `Hash` |  |
 | `card` | `Hash` |  |
 | `challenge` | `Hash` |  |
-| `customer` | `Hash` |  |
+| `customer` | `Object` |  |
 | `purchase` | `Hash` |  |
 | `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `Hash` |  |
@@ -1184,13 +1124,9 @@ Create an instance: `three_d_secure_auth = client.ThreeDSecureAuth`
 #### Example: Create
 
 ```ruby
-three_d_secure_auth = client.ThreeDSecureAuth.create({
+three_d_secure_browser_authenticate = client.ThreeDSecureBrowserAuthenticate.create({
   "account_id" => "example_account_id", # String
   "resource_id" => "example_resource_id", # String
-  "browser" => {}, # Hash
-  "card" => {}, # Hash
-  "purchase" => {}, # Hash
-  "shipping" => {}, # Hash
 })
 ```
 
@@ -1209,8 +1145,8 @@ Create an instance: `three_d_secure_browser_init = client.ThreeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String` | acs result checker url |
-| `acsUrl` | `String` | acs url |
+| `acsResultUrl` | `Object` | acs result checker url |
+| `acsUrl` | `Object` | acs url |
 | `cvv` | `String` |  |
 | `expiry` | `String` | The expiration date of the card |
 | `pan` | `String` |  |
@@ -1228,35 +1164,6 @@ three_d_secure_browser_init = client.ThreeDSecureBrowserInit.create({
   "expiry" => "example_expiry", # String
   "pan" => "example_pan", # String
 })
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `three_d_secure_status = client.ThreeDSecureStatus`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `Hash` |  |
-| `info` | `Hash` |  |
-| `serverTransactionID` | `String` | server transaction id |
-| `status` | `String` | 3DS Internal status |
-| `threeDSecure` | `Hash` |  |
-| `threeDSecureId` | `String` | 3DSecure transaction id |
-
-#### Example: Load
-
-```ruby
-# load returns the ENTITY — call data_get for the ThreeDSecureStatus record (raises on error).
-three_d_secure_status = client.ThreeDSecureStatus.load({ "account_id" => "account_id", "resource_id" => "resource_id" })
 ```
 
 
@@ -1286,7 +1193,7 @@ Create an instance: `transaction_detail = client.TransactionDetail`
 | `level3` | `Hash` |  |
 | `overrides` | `Hash` |  |
 | `shippingAddress` | `Hash` |  |
-| `status` | `String` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `String` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String` |  |
 | `trace` | `Hash` |  |
 
@@ -1298,6 +1205,37 @@ transaction_detail = client.TransactionDetail.load({ "account_id" => "account_id
 ```
 
 
+### TransactionMeta
+
+Create an instance: `transaction_meta = client.TransactionMeta`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create(data)` | Create a new entity with the given data. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `Hash` |  |
+| `description` | `String` |  |
+| `items` | `Array` |  |
+| `level2` | `Hash` |  |
+| `level3` | `Hash` |  |
+| `shippingAddress` | `Hash` |  |
+| `trace` | `Hash` |  |
+
+#### Example: Create
+
+```ruby
+transaction_meta = client.TransactionMeta.create({
+  "account_id" => "example_account_id", # String
+})
+```
+
+
 ### Webhook
 
 Create an instance: `webhook = client.Webhook`
@@ -1306,11 +1244,11 @@ Create an instance: `webhook = client.Webhook`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1331,8 +1269,8 @@ webhook = client.Webhook.load({ "id" => "webhook_id", "account_id" => "account_i
 
 ```ruby
 # list returns an Array of Webhook entities, one per record (raises on error).
-webhooks = client.Webhook.list({ "account_id" => "example" })
-webhooks.each { |item| puts item.data_get }
+webhook_list = client.Webhook.list({ "account_id" => "example" })
+webhook_list.each { |item| puts item.data_get }
 ```
 
 #### Example: Create
@@ -1347,12 +1285,11 @@ webhook = client.Webhook.create({
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1384,6 +1321,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1394,6 +1336,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1406,6 +1355,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1420,6 +1375,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1428,7 +1387,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1439,6 +1403,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1453,8 +1422,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1465,8 +1440,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1487,6 +1467,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1501,6 +1486,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1510,6 +1502,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1521,6 +1518,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1544,16 +1547,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1587,8 +1586,15 @@ were added, so later features can override earlier ones.
 
 The Ruby SDK uses plain Ruby hashes throughout rather than typed
 objects. This mirrors the dynamic nature of the API and keeps the
-SDK flexible — no code generation is needed when the API schema
-changes.
+SDK flexible: code that works with the hashes needs no regeneration
+when the API schema changes. The typed models in
+`BluefinPayconex_types.rb` follow the schema only when the SDK is
+regenerated.
+
+The entity classes and the typed models are declared under the
+`BluefinPayconex` module, and the vendored struct library is
+`BluefinPayconexStruct`, so SDKs generated for different APIs load
+into one process side by side.
 
 Use `Helpers.to_map()` to safely validate that a value is a hash.
 
@@ -1602,7 +1608,7 @@ rb/
 ├── features.rb                -- Feature factory
 ├── core/                      -- Core types and context
 ├── entity/                    -- Entity implementations
-├── feature/                   -- Built-in features (Base, Test, Log)
+├── feature/                   -- Feature implementations
 ├── utility/                   -- Utility functions and struct library
 └── test/                      -- Test suites
 ```
@@ -1617,11 +1623,11 @@ Entity instances are stateful. After a successful `load`, the entity
 stores the returned data and match criteria internally.
 
 ```ruby
-threedsecurestatus = client.ThreeDSecureStatus
-threedsecurestatus.load({ "account_id" => "example", "resource_id" => "example" })
+iframeinstance = client.IframeInstance
+iframeinstance.load({ "account_id" => "example", "id" => "example_id", "payment_iframe_id" => "example" })
 
-# threedsecurestatus.data_get now returns the threedsecurestatus data from the last load
-# threedsecurestatus.match_get returns the last match criteria
+# iframeinstance.data_get now returns the iframeinstance data from the last load
+# iframeinstance.match_get returns the last match criteria
 ```
 
 Call `make` to create a fresh instance with the same configuration
@@ -1630,7 +1636,8 @@ but no stored state.
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
 `direct` gives full control over the HTTP request. Use it for
 non-standard endpoints, bulk operations, or any path not modelled as

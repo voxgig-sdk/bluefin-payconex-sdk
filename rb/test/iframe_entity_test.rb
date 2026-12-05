@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class IframeEntityTest < Minitest::Test
+class BluefinPayconex::IframeEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -30,6 +30,22 @@ class IframeEntityTest < Minitest::Test
     assert_equal "validate_failed", err.code
   end
 
+  def test_create_route
+    client = BluefinPayconexSDK.test(nil, nil)
+    dflt = BluefinPayconexSDK.test(nil, { "params" => { "account_id" => "route101" } })
+    [[client.Iframe({ "account_id" => "route101" }), {}], [client.Iframe(nil), { "account_id" => "route101" }],
+     [dflt.Iframe(nil), {}]].each do |ent, data|
+      assert_same ent, ent.create(data, nil)
+    end
+  end
+
+  def test_direct_route
+    given = { "account_id" => "route101" }
+    fetchdef = BluefinPayconexSDK.test(nil, { "params" => given })
+      .prepare({ "path" => "/api/v4/accounts/{accountId}/payment-iframe", "method" => "GET" })
+    given.each_value { |val| assert_includes fetchdef["url"], val.to_s }
+  end
+
   def test_basic_flow
     setup = iframe_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
@@ -41,6 +57,41 @@ class IframeEntityTest < Minitest::Test
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"iframe.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe\"}"
+      puts "LIVE STEP {\"id\":\"iframe.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}"
+      puts "LIVE STEP {\"id\":\"iframe.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}"
+      puts "LIVE STEP {\"id\":\"iframe.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}"
+    if setup[:live]
+      { "account01" => "120615523104" }.each do |_live_key, _live_ex|
+        if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
+          setup[:idmap][_live_key] = _live_ex
+        end
+      end
+    end
+    client = setup[:client]
+
+    # Bootstrap entity data from existing test data.
+    iframe_ref01_data_raw = Vs.items(Helpers.to_map(
+      Vs.getpath(setup[:data], "existing.iframe")))
+    iframe_ref01_data = nil
+    if iframe_ref01_data_raw.length > 0
+      iframe_ref01_data = Helpers.to_map(iframe_ref01_data_raw[0][1])
+    end
+
+    Runner.live_pace if setup[:live]
+    # LIST
+    iframe_ref01_ent = client.Iframe(nil)
+    iframe_ref01_match = {
+      "account_id" => setup[:idmap]["account01"],
+    }
+
+    iframe_ref01_list_result = iframe_ref01_ent.list(iframe_ref01_match, nil)
+    assert iframe_ref01_list_result.is_a?(Array)
+
+      return
+    end
+
     if setup[:live]
       ["account01"].each do |_live_key|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
@@ -50,6 +101,7 @@ class IframeEntityTest < Minitest::Test
     end
     client = setup[:client]
 
+    Runner.live_pace if setup[:live]
     # CREATE
     iframe_ref01_ent = client.Iframe(nil)
     iframe_ref01_data = Helpers.to_map(Vs.getprop(
@@ -61,6 +113,7 @@ class IframeEntityTest < Minitest::Test
     assert !iframe_ref01_data.nil?
     assert !iframe_ref01_data["id"].nil?
 
+    Runner.live_pace if setup[:live]
     # LIST
     iframe_ref01_match = {
       "account_id" => setup[:idmap]["account01"],
@@ -91,7 +144,7 @@ def iframe_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01"],
+    ["iframe01", "iframe02", "iframe03", "account01", "account02", "account03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -110,6 +163,7 @@ def iframe_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -125,6 +179,7 @@ def iframe_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

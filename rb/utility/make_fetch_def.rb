@@ -2,6 +2,8 @@
 require_relative 'media'
 require_relative '../core/result'
 module BluefinPayconexUtilities
+  # @param ctx [BluefinPayconexContext]
+  # @return [Array(Hash, nil), Array(nil, BluefinPayconexError)]
   MakeFetchDef = ->(ctx) {
     spec = ctx.spec
     return nil, ctx.make_error("fetchdef_no_spec", "Expected context spec property to be defined.") unless spec
@@ -15,6 +17,7 @@ module BluefinPayconexUtilities
     spec.url = url
 
     fetchdef = { "url" => url, "method" => spec.method, "headers" => spec.headers }
+    fetchdef["signal"] = ctx.ctrl.signal unless ctx.ctrl&.signal.nil?
     fetchdef["body"] = BluefinPayconexUtilities.request_body(ctx.point, spec.body) unless spec.body.nil?
 
     return fetchdef, nil

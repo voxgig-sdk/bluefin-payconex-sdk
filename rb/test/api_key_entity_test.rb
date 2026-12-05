@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class ApiKeyEntityTest < Minitest::Test
+class BluefinPayconex::ApiKeyEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -30,6 +30,22 @@ class ApiKeyEntityTest < Minitest::Test
     assert_equal "validate_failed", err.code
   end
 
+  def test_create_route
+    client = BluefinPayconexSDK.test(nil, nil)
+    dflt = BluefinPayconexSDK.test(nil, { "params" => { "account_id" => "route101" } })
+    [[client.ApiKey({ "account_id" => "route101" }), {}], [client.ApiKey(nil), { "account_id" => "route101" }],
+     [dflt.ApiKey(nil), {}]].each do |ent, data|
+      assert_same ent, ent.create(data, nil)
+    end
+  end
+
+  def test_direct_route
+    given = { "account_id" => "route101" }
+    fetchdef = BluefinPayconexSDK.test(nil, { "params" => given })
+      .prepare({ "path" => "/api/v4/accounts/{accountId}/api-keys", "method" => "GET" })
+    given.each_value { |val| assert_includes fetchdef["url"], val.to_s }
+  end
+
   def test_basic_flow
     setup = api_key_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
@@ -41,6 +57,60 @@ class ApiKeyEntityTest < Minitest::Test
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"api_key.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/api-keys\"}"
+      puts "LIVE STEP {\"id\":\"api_key.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}\"}"
+      puts "LIVE STEP {\"id\":\"api_key.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/api-keys/{resourceId}\"}"
+      puts "LIVE STEP {\"id\":\"api_key.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}"
+    if setup[:live]
+      { "account01" => 180000027666 }.each do |_live_key, _live_ex|
+        if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
+          setup[:idmap][_live_key] = _live_ex
+        end
+      end
+    end
+    client = setup[:client]
+    if setup[:live]
+      _live_id = setup[:synthetic_only] ? nil : setup[:idmap]["api_key01"]
+      _live_id = "api_d193148ac2624de7b43a191682a8822f" if _live_id.nil?
+      Runner.live_pace
+      Runner.live_existing(setup, LIVE_STRICT, "api_key", "id", _live_id) do
+        client.ApiKey(nil).list({"account_id" => setup[:idmap]["account01"]}, nil)
+      end
+    end
+
+    # Bootstrap entity data from existing test data.
+    api_key_ref01_data_raw = Vs.items(Helpers.to_map(
+      Vs.getpath(setup[:data], "existing.api_key")))
+    api_key_ref01_data = nil
+    if api_key_ref01_data_raw.length > 0
+      api_key_ref01_data = Helpers.to_map(api_key_ref01_data_raw[0][1])
+    end
+
+    Runner.live_pace if setup[:live]
+    # LIST
+    api_key_ref01_ent = client.ApiKey(nil)
+    api_key_ref01_match = {
+      "account_id" => setup[:idmap]["account01"],
+    }
+
+    api_key_ref01_list_result = api_key_ref01_ent.list(api_key_ref01_match, nil)
+    assert api_key_ref01_list_result.is_a?(Array)
+
+    Runner.live_pace if setup[:live]
+    # LOAD
+    api_key_ref01_match_dt0 = {
+      "id" => api_key_ref01_data["id"],
+    }
+    api_key_ref01_match_dt0["account_id"] = setup[:idmap]["account_id"] || setup[:idmap]["account01"]
+    api_key_ref01_data_dt0_loaded = api_key_ref01_ent.load(api_key_ref01_match_dt0, nil)
+    api_key_ref01_data_dt0_load_result = Helpers.to_map(api_key_ref01_data_dt0_loaded.respond_to?(:data_get) ? api_key_ref01_data_dt0_loaded.data_get : api_key_ref01_data_dt0_loaded)
+    assert !api_key_ref01_data_dt0_load_result.nil?
+    assert Runner.live_same_id(api_key_ref01_data_dt0_load_result["id"], api_key_ref01_data["id"])
+
+      return
+    end
+
     if setup[:live]
       ["account01"].each do |_live_key|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
@@ -50,6 +120,7 @@ class ApiKeyEntityTest < Minitest::Test
     end
     client = setup[:client]
 
+    Runner.live_pace if setup[:live]
     # CREATE
     api_key_ref01_ent = client.ApiKey(nil)
     api_key_ref01_data = Helpers.to_map(Vs.getprop(
@@ -61,6 +132,7 @@ class ApiKeyEntityTest < Minitest::Test
     assert !api_key_ref01_data.nil?
     assert !api_key_ref01_data["id"].nil?
 
+    Runner.live_pace if setup[:live]
     # LIST
     api_key_ref01_match = {
       "account_id" => setup[:idmap]["account01"],
@@ -74,6 +146,7 @@ class ApiKeyEntityTest < Minitest::Test
       { "id" => api_key_ref01_data["id"] })
     assert !Vs.isempty(found_item)
 
+    Runner.live_pace if setup[:live]
     # UPDATE
     api_key_ref01_data_up0_up = {
       "id" => api_key_ref01_data["id"],
@@ -87,9 +160,10 @@ class ApiKeyEntityTest < Minitest::Test
     api_key_ref01_resdata_up0_result = api_key_ref01_ent.update(api_key_ref01_data_up0_up, nil)
     api_key_ref01_resdata_up0 = Helpers.to_map(api_key_ref01_resdata_up0_result.respond_to?(:data_get) ? api_key_ref01_resdata_up0_result.data_get : api_key_ref01_resdata_up0_result)
     assert !api_key_ref01_resdata_up0.nil?
-    assert_equal api_key_ref01_resdata_up0["id"], api_key_ref01_data_up0_up["id"]
+    assert Runner.live_same_id(api_key_ref01_resdata_up0["id"], api_key_ref01_data_up0_up["id"])
     assert_equal api_key_ref01_resdata_up0[api_key_ref01_markdef_up0_name], api_key_ref01_markdef_up0_value
 
+    Runner.live_pace if setup[:live]
     # LOAD
     api_key_ref01_match_dt0 = {
       "id" => api_key_ref01_data["id"],
@@ -98,8 +172,9 @@ class ApiKeyEntityTest < Minitest::Test
     api_key_ref01_data_dt0_loaded = api_key_ref01_ent.load(api_key_ref01_match_dt0, nil)
     api_key_ref01_data_dt0_load_result = Helpers.to_map(api_key_ref01_data_dt0_loaded.respond_to?(:data_get) ? api_key_ref01_data_dt0_loaded.data_get : api_key_ref01_data_dt0_loaded)
     assert !api_key_ref01_data_dt0_load_result.nil?
-    assert_equal api_key_ref01_data_dt0_load_result["id"], api_key_ref01_data["id"]
+    assert Runner.live_same_id(api_key_ref01_data_dt0_load_result["id"], api_key_ref01_data["id"])
 
+    Runner.live_pace if setup[:live]
     # REMOVE
     api_key_ref01_match_rm0 = {
       "id" => api_key_ref01_data["id"],
@@ -107,6 +182,7 @@ class ApiKeyEntityTest < Minitest::Test
     api_key_ref01_match_rm0["account_id"] = setup[:idmap]["account_id"] || setup[:idmap]["account01"]
     api_key_ref01_ent.remove(api_key_ref01_match_rm0, nil)
 
+    Runner.live_pace if setup[:live]
     # LIST
     api_key_ref01_match_rt0 = {
       "account_id" => setup[:idmap]["account01"],
@@ -137,7 +213,7 @@ def api_key_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["api_key01", "api_key02", "api_key03", "account01"],
+    ["api_key01", "api_key02", "api_key03", "account01", "account02", "account03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -156,6 +232,7 @@ def api_key_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -174,6 +251,7 @@ def api_key_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

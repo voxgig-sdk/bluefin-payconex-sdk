@@ -4,12 +4,14 @@
 
 module TPipeline (tests) where
 
-import Control.Exception (try)
+import Control.Exception (SomeException, try)
+import Control.Monad (forM, forM_, when)
 import Data.IORef
+import System.Environment (setEnv, unsetEnv)
 import Data.List (isInfixOf, isSuffixOf)
 import Data.Maybe (isNothing)
 
-import VoxgigStruct (Value (..), InjArg (INone), emptyMap, emptyList, mkList, size, ismap, isNoval, vint, listItems, transform, jsonEncode)
+import VoxgigStruct (Value (..), InjArg (INone), emptyMap, emptyList, mkList, size, ismap, isNoval, vint, listItems, transform, jsonEncode, keysof)
 import SdkTypes
 import SdkHelpers
 import SdkRuntime
@@ -145,6 +147,34 @@ tests c = do
     named <- attempt "list,\n LOAD"
     isRefused <- case refused of Just e -> errCodeIs e "point_op_allow"; Nothing -> pure False
     pure (isRefused && isNothing named)
+
+  let pointCode declared called = do
+        cl <- client; ctx <- mkCtx cl "load"
+        let selectOf a = maybe (jo []) (\v -> jo [("$action", VStr v)]) a
+        pts <- mapM (\a -> do
+                       parts <- ja [VStr "items", VStr "all"]
+                       sel <- selectOf a
+                       jo [("method", VStr "DELETE"), ("parts", parts), ("select", sel)]) declared
+        ptsv <- ja pts
+        op <- newOperation =<< jo [("name", VStr "load"), ("points", ptsv)]
+        writeIORef (cOp ctx) op
+        writeIORef (cReqmatch ctx) =<< selectOf called
+        (_, merr) <- makePointUtil ctx
+        maybe (pure "ok") errCode merr
+
+  runTest c "make_point.lone_action_needs_its_action" $ do
+    codes <- mapM (uncurry pointCode)
+      [([Just "purge"], Nothing), ([Just "purge"], Just "purge"), ([Just "purge"], Just "other")]
+    pure (codes == ["point_action_required", "ok", "point_action_invalid"])
+
+  runTest c "make_point.lone_plain_refuses_an_action" $ do
+    codes <- mapM (uncurry pointCode) [([Nothing], Just "nope"), ([Nothing], Nothing)]
+    pure (codes == ["point_action_invalid", "ok"])
+
+  runTest c "make_point.all_actions_need_one" $ do
+    codes <- mapM (uncurry pointCode)
+      [([Just "purge", Just "archive"], Nothing), ([Just "purge", Just "archive"], Just "archive")]
+    pure (codes == ["point_action_required", "ok"])
 
   runTest c "make_context.patch_takes_data" $ do
     cl <- client
@@ -343,6 +373,21 @@ tests c = do
     out <- F.mockEnvelope ctx =<< jo [("id", VStr "i1")]
     i <- getp out "item" >>= \r -> getp r "id"
     pure (case i of VStr "i1" -> True; _ -> False)
+
+  runTest c "test_mock.deep_body_envelope" $ do
+    cl <- client
+    let answer op res dat = do
+          ctx <- mkCtx cl op
+          tm <- jo [("res", VStr res)]; point <- jo [("transform", tm)]
+          writeIORef (cPoint ctx) point
+          out <- F.mockEnvelope ctx dat
+          (\b -> transform INone b (VStr res)) =<< jo [("body", out)]
+    g1 <- jo [("id", VStr "g1")]; g2 <- jo [("id", VStr "g2")]
+    one <- answer "load" "`body.data.thing`" g1
+    many <- answer "list" "`body.data.things`" =<< ja [g1, g2]
+    oid <- getp one "id"
+    ids <- mapM (\r -> getp r "id") =<< listItems many
+    pure (vstring oid == "g1" && [s | VStr s <- ids] == ["g1", "g2"])
 
   runTest c "make_response.guard_no_spec" $ do
     cl <- client; ctx <- mkCtx cl "load"
@@ -556,6 +601,53 @@ tests c = do
     spv <- readIORef (cSpec ctx); h <- getp spv "headers"; av <- getp h "authorization"
     pure (isNoval av)
 
+  runTest c "prepare_auth.query_placement_named_key_no_header" $ do
+    cl <- client; ctx <- mkCtx cl "load"
+    ap <- jo [("prefix", VStr ""), ("in", VStr "query"), ("name", VStr "api_key")]
+    o <- jo [("apikey", VStr "K"), ("auth", ap)]; writeIORef (clOptions cl) o
+    hm <- emptyMap; qm <- emptyMap; sp <- newSpec =<< jo [("headers", hm), ("query", qm)]; writeIORef (cSpec ctx) sp
+    _ <- prepareAuthUtil ctx
+    spv <- readIORef (cSpec ctx); h <- getp spv "headers"; q <- getp spv "query"
+    av <- getp h "authorization"; kv <- getp q "api_key"
+    pure (isNoval av && vstring kv == "K")
+
+  runTest c "prepare_auth.basic_header_joins_key_and_secret" $ do
+    cl <- client; ctx <- mkCtx cl "load"
+    ap <- jo [("prefix", VStr "Basic"), ("basic", VBool True)]
+    o <- jo [("apikey", VStr "user"), ("secret", VStr "pass"), ("auth", ap)]; writeIORef (clOptions cl) o
+    hm <- emptyMap; sp <- newSpec =<< jo [("headers", hm)]; writeIORef (cSpec ctx) sp
+    _ <- prepareAuthUtil ctx
+    spv <- readIORef (cSpec ctx); h <- getp spv "headers"; av <- getp h "authorization"
+    pure (vstring av == "Basic dXNlcjpwYXNz")
+
+  runTest c "prepare_auth.basic_in_query_sets_no_authorization_header" $ do
+    cl <- client; ctx <- mkCtx cl "load"
+    ap <- jo [("prefix", VStr "Basic"), ("basic", VBool True), ("in", VStr "query"), ("name", VStr "api_key")]
+    o <- jo [("apikey", VStr "user"), ("secret", VStr "pass"), ("auth", ap)]; writeIORef (clOptions cl) o
+    hm <- emptyMap; qm <- emptyMap; sp <- newSpec =<< jo [("headers", hm), ("query", qm)]; writeIORef (cSpec ctx) sp
+    _ <- prepareAuthUtil ctx
+    spv <- readIORef (cSpec ctx); h <- getp spv "headers"; q <- getp spv "query"
+    av <- getp h "authorization"; kv <- getp q "api_key"
+    pure (isNoval av && vstring kv == "user")
+
+  runTest c "prepare_auth.cookie_placement_keeps_other_cookies" $ do
+    cl <- client; ctx <- mkCtx cl "load"
+    ap <- jo [("prefix", VStr ""), ("in", VStr "cookie"), ("name", VStr "session")]
+    o <- jo [("apikey", VStr "K"), ("auth", ap)]; writeIORef (clOptions cl) o
+    hm <- jo [("cookie", VStr "a=1; session=old")]; sp <- newSpec =<< jo [("headers", hm)]; writeIORef (cSpec ctx) sp
+    _ <- prepareAuthUtil ctx
+    spv <- readIORef (cSpec ctx); h <- getp spv "headers"; cv <- getp h "cookie"; av <- getp h "authorization"
+    pure (isNoval av && vstring cv == "a=1; session=K")
+
+  runTest c "prepare_auth.named_header_lower_cased" $ do
+    cl <- client; ctx <- mkCtx cl "load"
+    ap <- jo [("prefix", VStr ""), ("name", VStr "X-Api-Key")]
+    o <- jo [("apikey", VStr "K"), ("auth", ap)]; writeIORef (clOptions cl) o
+    hm <- emptyMap; sp <- newSpec =<< jo [("headers", hm)]; writeIORef (cSpec ctx) sp
+    _ <- prepareAuthUtil ctx
+    spv <- readIORef (cSpec ctx); h <- getp spv "headers"; kv <- getp h "x-api-key"; av <- getp h "authorization"
+    pure (isNoval av && vstring kv == "K")
+
   runTest c "result_headers.no_headers_empty_map" $ do
     cl <- client; ctx <- mkCtx cl "load"
     r <- newResponse =<< jo [("status", VNum 200)]; writeIORef (cResponse ctx) r
@@ -572,3 +664,108 @@ tests c = do
     resultBodyUtil ctx
     rv <- readIORef (cResult ctx); b <- getp rv "body"
     pure (isNoval b)
+
+  ---------------------------------------------------------------- the December round
+  runTest c "make_options.model_defaults_and_strict_keys" $ do
+    cl <- client; ctx <- mkCtx cl "load"
+    zon <- do o <- jo [("active", VBool True), ("x", VNum 1)]; sp <- emptyMap; jo [("options", o), ("optspec", sp), ("strict", VBool True)]
+    zoff <- do o <- jo [("active", VBool False), ("y", VNum 1)]; jo [("options", o), ("strict", VBool True)]
+    zopen <- do o <- jo [("active", VBool False)]; jo [("options", o), ("strict", VBool False)]
+    cfgfeat <- jo [("zzon", zon), ("zzoff", zoff), ("zzopen", zopen)]
+    eo <- emptyMap
+    writeIORef (cConfig ctx) =<< jo [("options", eo), ("feature", cfgfeat)]
+    let opts fm = do raw <- jo [("feature", fm)]; writeIORef (cOptions ctx) raw; try (makeOptionsUtil ctx) :: IO (Either SomeException Value)
+    given <- jo [("x", VNum 2)]
+    r1 <- opts =<< jo [("zzon", given)]
+    ok1 <- case r1 of
+      Right o -> do x <- getpathS o "feature.zzon.x"; a <- getpathS o "feature.zzon.active"; off <- getpathS o "feature.zzoff"; pure (vstring x == "2" && isTrueV a && isNoval off)
+      Left _ -> pure False
+    r2 <- opts =<< (jo . (: []) . (,) "zzon" =<< jo [("retires", VNum 5)])
+    ok2 <- case r2 of Left e -> pure ("feature.zzon" `isInfixOf` show e && "retires" `isInfixOf` show e); Right _ -> pure False
+    r3 <- opts =<< (jo . (: []) . (,) "zzopen" =<< jo [("anything", VNum 1)])
+    r4 <- opts =<< (jo . (: []) . (,) "zzunknown" =<< jo [("own", VNum 1)])
+    pure (ok1 && ok2 && either (const False) (const True) r3 && either (const False) (const True) r4)
+
+  runTest c "pipeline.predone_once_on_every_exit" $ do
+    cfg <- makeConfig
+    ents <- getp cfg "entity"
+    names <- case ents of VMap _ -> keysof ents; _ -> pure []
+    case names of
+      [] -> pure True
+      (name : _) -> fmap and $ forM [True, False] $ \refuse -> do
+        counts <- newIORef ([] :: [String])
+        active <- newIORef True; fopts <- newIORef VNoval
+        let probe = Feature { fName = "hookprobe", fVersion = "0.0.1", fActive = active, fOptions = fopts
+                            , fInit = \_ _ -> pure ()
+                            , fHook = \stage ctx -> do
+                                modifyIORef counts (stage :)
+                                when (refuse && stage == "PrePoint") $ do
+                                  e <- mkErr "probe_refused" "refused by the probe"
+                                  out <- readIORef (cOut ctx); setp out "point" e }
+            mk n = if n == "hookprobe" then pure probe else makeFeature n
+        popts <- jo [("active", VBool True)]; topts <- jo [("active", VBool True)]
+        fm <- jo [("hookprobe", popts), ("test", topts)]
+        sdk <- F.makeClientBase cfg mk =<< jo [("feature", fm)]
+        ent <- F.makeEntity sdk name VNoval
+        args <- emptyMap; ctrl <- emptyMap
+        r <- try (eLoad ent args ctrl) :: IO (Either SomeException Entity)
+        cs <- readIORef counts
+        let n s = length (filter (== s) cs)
+        pure (n "PreDone" == 1 && n "PreUnexpected" == either (const 1) (const 0) r)
+
+  runTest c "fetcher.getonly_guard_refuses_before_no_transport" $ do
+    cl <- client; ctx <- mkCtx cl "load"
+    writeIORef (clMode cl) "live"
+    eo <- emptyMap; writeIORef (clOptions cl) eo
+    fd <- jo [("method", VStr "POST")]
+    setEnv "VOXGIG_GETONLY_GUARD" "TRUE"
+    (_, refused) <- fetcherUtil ctx "http://127.0.0.1:9/planet/p1?apikey=GUARDKEY01" fd
+    getfd <- jo [("method", VStr "GET")]
+    (_, passed) <- fetcherUtil ctx "http://127.0.0.1:9/planet/p1" getfd
+    unsetEnv "VOXGIG_GETONLY_GUARD"
+    rc <- maybe (pure "") errCode refused; rm <- maybe (pure "") errMsg refused
+    pc <- maybe (pure "") errCode passed
+    pure (rc == "fetch_getonly_block" && rm == "[GET-ONLY GUARD] blocked POST /planet/p1"
+          && not ("GUARDKEY01" `isInfixOf` rm) && pc == "fetch_no_transport")
+
+  runTest c "test_feature.update_finds_its_record_as_load_does" $ do
+    cfg0 <- makeConfig
+    let point = do
+          pid <- jo [("name", VStr "planet_id"), ("reqd", VBool True)]
+          iid <- jo [("name", VStr "id"), ("reqd", VBool True)]
+          params <- ja [pid, iid]; args <- jo [("params", params)]
+          parts <- ja [VStr "planet", VStr "{planet_id}", VStr "moon", VStr "{id}"]
+          tm <- jo [("req", VStr "`reqdata`"), ("res", VStr "`body`")]
+          jo [("parts", parts), ("args", args), ("transform", tm)]
+    opm <- emptyMap
+    forM_ ["load", "update", "patch"] $ \op -> do pt <- point; pts <- ja [pt]; o <- jo [("points", pts)]; setp opm op o
+    from <- jo [("planet_id", VStr "planet.id")]
+    idm <- jo [("field", VStr "id"), ("from", from)]
+    zz <- jo [("op", opm), ("id", idm)]
+    entm <- jo [("zzmoon", zz)]
+    setp cfg0 "entity" entm
+    let seed = do
+          m1 <- jo [("planet_id", VStr "p1"), ("title", VStr "a")]
+          m2 <- jo [("planet_id", VStr "p2"), ("title", VStr "b")]
+          m3 <- do pl <- jo [("id", VStr "p3")]; jo [("planet", pl), ("title", VStr "c")]
+          m4 <- jo [("planet_id", VStr "p2"), ("title", VStr "d")]
+          recs <- jo [("m1", m1), ("m2", m2), ("m3", m3), ("m4", m4)]
+          jo [("zzmoon", recs)]
+        run op reqdata held = do
+          s <- seed
+          topts <- jo [("entity", s)]
+          sdk <- F.sdkTest cfg0 makeFeature topts VNoval
+          ent <- F.makeEntity sdk "zzmoon" VNoval
+          case held of { Just h -> do { m <- jo [("id", VStr h)]; writeIORef (eMatch ent) m }; Nothing -> pure () }
+          rd <- jo reqdata; ctrl <- emptyMap
+          r <- try ((if op == "update" then eUpdate else ePatch) ent rd ctrl) :: IO (Either SomeException Entity)
+          case r of
+            Left _ -> pure Nothing
+            Right e -> Just <$> eDataGet e
+    wrong <- run "update" [("id", VStr "m1"), ("planet_id", VStr "p2"), ("title", VStr "x")] Nothing
+    right <- run "update" [("id", VStr "m1"), ("planet_id", VStr "p1"), ("title", VStr "x")] Nothing
+    heldR <- run "patch" [("planet_id", VStr "p2"), ("title", VStr "y")] (Just "m4")
+    nested <- run "update" [("id", VStr "m3"), ("planet_id", VStr "p3"), ("title", VStr "z")] Nothing
+    let idOf mv = case mv of Just d -> getStrD d "id" ""; Nothing -> pure ""
+    rid <- idOf right; hid <- idOf heldR; nid <- idOf nested
+    pure (isNothing wrong && rid == "m1" && hid == "m4" && nid == "m3")

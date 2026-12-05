@@ -40,6 +40,20 @@ class TestIframeEntity:
             client.Iframe(None).list({"account_id": 1}, None)
         assert "validate_failed" == getattr(err.value, "code", None)
 
+    def test_should_take_create_route_params(self):
+        client = BluefinPayconexSDK.test(None, None)
+        dflt = BluefinPayconexSDK.test(None, {"params": {"account_id": "route101"}})
+        for ent, data in [(client.Iframe({"account_id": "route101"}), {}), (client.Iframe(None), {"account_id": "route101"}),
+                          (dflt.Iframe(None), {})]:
+            assert ent.create(data, None) is ent
+
+    def test_should_take_direct_route_params(self):
+        given = {"account_id": "route101"}
+        fetchdef = BluefinPayconexSDK.test(None, {"params": given}).prepare(
+            {"path": "/api/v4/accounts/{accountId}/payment-iframe", "method": "GET"})
+        for val in given.values():
+            assert str(val) in fetchdef["url"], fetchdef["url"]
+
     def test_should_run_basic_flow(self):
         setup = _iframe_basic_setup(None)
         # Per-op sdk-test-control.json skip — basic test exercises a flow with
@@ -51,12 +65,21 @@ class TestIframeEntity:
             if _skip:
                 pytest.skip(_reason or "skipped via sdk-test-control.json")
                 return
+        if setup["live"] and os.environ.get("VOXGIG_GETONLY_GUARD") == "TRUE":
+            print("LIVE STEP {\"id\":\"iframe.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe\"}")
+            print("LIVE STEP {\"id\":\"iframe.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}")
+            print("LIVE STEP {\"id\":\"iframe.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}")
+            print("LIVE STEP {\"id\":\"iframe.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+            return self._run_get_only_flow(setup)
+
         if setup["live"]:
             for _live_key in ["account01"]:
                 if setup.get("synthetic_only") or setup["idmap"].get(_live_key) is None:
                     runner.live_miss(LIVE_STRICT, f"Live entity test blocked: needs {_live_key} via BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID")
         client = setup["client"]
 
+        if setup["live"]:
+            runner.live_pace()
         # CREATE
         iframe_ref01_ent = client.Iframe(None)
         iframe_ref01_data = helpers.to_map(vs.getprop(
@@ -67,6 +90,8 @@ class TestIframeEntity:
         assert iframe_ref01_data is not None
         assert iframe_ref01_data["id"] is not None
 
+        if setup["live"]:
+            runner.live_pace()
         # LIST
         iframe_ref01_match = {
             "account_id": setup["idmap"]["account01"],
@@ -79,6 +104,32 @@ class TestIframeEntity:
             runner.entity_list_to_data(iframe_ref01_list_result),
             {"id": iframe_ref01_data["id"]})
         assert not vs.isempty(found_item)
+
+
+    def _run_get_only_flow(self, setup):
+        if setup["live"]:
+            for _live_key, _live_ex in {"account01": "120615523104"}.items():
+                if setup.get("synthetic_only") or setup["idmap"].get(_live_key) is None:
+                    setup["idmap"][_live_key] = _live_ex
+        client = setup["client"]
+
+        # Bootstrap entity data from existing test data.
+        iframe_ref01_data_raw = vs.items(helpers.to_map(
+            vs.getpath(setup["data"], "existing.iframe")))
+        iframe_ref01_data = None
+        if len(iframe_ref01_data_raw) > 0:
+            iframe_ref01_data = helpers.to_map(iframe_ref01_data_raw[0][1])
+
+        if setup["live"]:
+            runner.live_pace()
+        # LIST
+        iframe_ref01_ent = client.Iframe(None)
+        iframe_ref01_match = {
+            "account_id": setup["idmap"]["account01"],
+        }
+
+        iframe_ref01_list_result = iframe_ref01_ent.list(iframe_ref01_match, None)
+        assert isinstance(iframe_ref01_list_result, list)
 
 
 
@@ -98,7 +149,7 @@ def _iframe_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01"],
+        ["iframe01", "iframe02", "iframe03", "account01", "account02", "account03"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",
@@ -118,6 +169,7 @@ def _iframe_basic_setup(extra):
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     idmap_resolved = helpers.to_map(
@@ -133,6 +185,7 @@ def _iframe_basic_setup(extra):
             runner.live_client_options(),
             {
                 "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+                "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
             },
             extra or {},
         ])

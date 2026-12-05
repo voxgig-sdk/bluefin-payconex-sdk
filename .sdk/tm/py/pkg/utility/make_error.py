@@ -1,13 +1,17 @@
 # BluefinPayconex SDK utility: make_error
 
 from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 from projectname_sdk.core.operation import BluefinPayconexOperation
 from projectname_sdk.core.result import BluefinPayconexResult
 from projectname_sdk.core.control import BluefinPayconexControl
 from projectname_sdk.core.error import BluefinPayconexError
 
+if TYPE_CHECKING:
+    from projectname_sdk.core.context import BluefinPayconexContext
 
-def make_error_util(ctx, err):
+
+def make_error_util(ctx: BluefinPayconexContext | None, err: Any) -> Any:
     if ctx is None:
         from projectname_sdk.core.context import BluefinPayconexContext
         ctx = BluefinPayconexContext({}, None)
@@ -65,12 +69,13 @@ def make_error_util(ctx, err):
 
     ctx.ctrl.err = sdk_err
 
-    # Fire PreUnexpected so observability features (metrics, telemetry, audit,
-    # debug) close/record error paths that never reach PreDone (e.g. a PrePoint
-    # rbac short-circuit). Fires after ctx.ctrl.err is set so hooks can read the
-    # error; features guard against double-recording when PreDone already fired.
+    # Fire PreUnexpected so features hooked on it close/record error paths that
+    # never reach PreDone (e.g. a PrePoint short-circuit). Fires after
+    # ctx.ctrl.err is set so hooks can read the error; features guard against
+    # double-recording when PreDone already fired.
     if getattr(ctx, "utility", None) is not None and \
             callable(getattr(ctx.utility, "feature_hook", None)):
+        ctx.unexpected_fired = True
         ctx.utility.feature_hook(ctx, "PreUnexpected")
 
     if ctx.ctrl.throw_err is False:

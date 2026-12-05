@@ -27,16 +27,36 @@ SKIP: {
   skip('feature not present in this SDK: validate', 1)
     unless BluefinPayconexConfig::shared_config()->{feature}{validate};
   my $client = BluefinPayconexSDK->test(undef, { feature => { validate => { active => 1 } } });
-  my $err = eval { $client->AccountUpdaterSubscriptionWithResult(undef)->load({ 'account_id' => 1, 'subscription_id' => 'x' }, undef); undef } // $@;
+  my $err = eval { $client->AccountUpdaterSubscriptionWithResult(undef)->create({ 'account_id' => 1, 'subscription_id' => 'x' }, undef); undef } // $@;
   is(ref $err ? $err->{code} : undef, 'validate_failed',
     'account_updater_subscription_with_result: an invalid request fails with validate_failed');
+}
+
+{
+  my $client = BluefinPayconexSDK->test(undef, undef);
+  my $dflt = BluefinPayconexSDK->test(undef, { 'params' => { 'account_id' => 'route101', 'subscription_id' => 'route102' } });
+  for my $call ([$client->AccountUpdaterSubscriptionWithResult({ 'account_id' => 'route101', 'subscription_id' => 'route102' }), {}], [$client->AccountUpdaterSubscriptionWithResult(undef), { 'account_id' => 'route101', 'subscription_id' => 'route102' }],
+    [$dflt->AccountUpdaterSubscriptionWithResult(undef), {}]) {
+    my ($ent, $data) = @$call;
+    is($ent->create($data, undef), $ent,
+      'account_updater_subscription_with_result: create takes its route parameters from the entity, the data or the params option');
+  }
+}
+
+{
+  my $given = { 'account_id' => 'route101', 'subscription_id' => 'route102' };
+  my $url = (eval { BluefinPayconexSDK->test(undef, { 'params' => $given })
+    ->prepare({ 'path' => '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan', 'method' => 'GET' }) } || {})->{url} // '';
+  my @missing = grep { index($url, "$_") < 0 } values %$given;
+  ok(!@missing, 'account_updater_subscription_with_result: direct() takes its route parameters from the params option')
+    or diag("$url $@");
 }
 
 BASIC_FLOW: {
   my $setup = account_updater_subscription_with_result_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op (('create', 'update', 'load')) {
+  for my $_op (('create')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "account_updater_subscription_with_result." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {
@@ -45,6 +65,13 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"account_updater_subscription_with_result.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan"}');
+    note('Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)');
+    pass('account_updater_subscription_with_result: basic flow skipped, the live run leaves no step to run');
+    last BASIC_FLOW;
+  }
+
   if ($setup->{live}) {
     my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01', 'subscription01');
     if (@missing) {
@@ -55,6 +82,7 @@ BASIC_FLOW: {
   my $client = $setup->{client};
   my %V;
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # CREATE
   $V{account_updater_subscription_with_result_ref01_ent} = $client->AccountUpdaterSubscriptionWithResult(undef);
   $V{account_updater_subscription_with_result_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
@@ -66,32 +94,6 @@ BASIC_FLOW: {
   $V{account_updater_subscription_with_result_ref01_data} = BluefinPayconexHelpers::to_map(ref($V{account_updater_subscription_with_result_ref01_data_result}) && $V{account_updater_subscription_with_result_ref01_data_result}->can('data_get') ? $V{account_updater_subscription_with_result_ref01_data_result}->data_get : $V{account_updater_subscription_with_result_ref01_data_result});
   ok(defined $V{account_updater_subscription_with_result_ref01_data}, 'account_updater_subscription_with_result create: data');
   ok(defined $V{account_updater_subscription_with_result_ref01_data}{id}, 'account_updater_subscription_with_result create: id');
-
-  # UPDATE
-  $V{account_updater_subscription_with_result_ref01_data_up0_up} = {
-    'id' => $V{account_updater_subscription_with_result_ref01_data}{id},
-    'account_id' => $setup->{idmap}{'account_id'},
-  };
-
-  $V{account_updater_subscription_with_result_ref01_markdef_up0_name} = 'createdAt';
-  $V{account_updater_subscription_with_result_ref01_markdef_up0_value} = 'Mark01-account_updater_subscription_with_result_ref01_' . $setup->{now};
-  $V{account_updater_subscription_with_result_ref01_data_up0_up}{ $V{account_updater_subscription_with_result_ref01_markdef_up0_name} } = $V{account_updater_subscription_with_result_ref01_markdef_up0_value};
-
-  $V{account_updater_subscription_with_result_ref01_resdata_up0_result} = $V{account_updater_subscription_with_result_ref01_ent}->update($V{account_updater_subscription_with_result_ref01_data_up0_up}, undef);
-  $V{account_updater_subscription_with_result_ref01_resdata_up0} = BluefinPayconexHelpers::to_map(ref($V{account_updater_subscription_with_result_ref01_resdata_up0_result}) && $V{account_updater_subscription_with_result_ref01_resdata_up0_result}->can('data_get') ? $V{account_updater_subscription_with_result_ref01_resdata_up0_result}->data_get : $V{account_updater_subscription_with_result_ref01_resdata_up0_result});
-  ok(defined $V{account_updater_subscription_with_result_ref01_resdata_up0}, 'account_updater_subscription_with_result update: data');
-  is($V{account_updater_subscription_with_result_ref01_resdata_up0}{id}, $V{account_updater_subscription_with_result_ref01_data_up0_up}{id}, 'account_updater_subscription_with_result update: id');
-  is($V{account_updater_subscription_with_result_ref01_resdata_up0}{ $V{account_updater_subscription_with_result_ref01_markdef_up0_name} }, $V{account_updater_subscription_with_result_ref01_markdef_up0_value}, 'account_updater_subscription_with_result update: mark');
-
-  # LOAD
-  $V{account_updater_subscription_with_result_ref01_match_dt0} = {
-    'id' => $V{account_updater_subscription_with_result_ref01_data}{id},
-  };
-  $V{account_updater_subscription_with_result_ref01_match_dt0}{'account_id'} = $setup->{idmap}{'account_id'} // $setup->{idmap}{'account01'};
-  $V{account_updater_subscription_with_result_ref01_data_dt0_loaded} = $V{account_updater_subscription_with_result_ref01_ent}->load($V{account_updater_subscription_with_result_ref01_match_dt0}, undef);
-  $V{account_updater_subscription_with_result_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{account_updater_subscription_with_result_ref01_data_dt0_loaded}) && $V{account_updater_subscription_with_result_ref01_data_dt0_loaded}->can('data_get') ? $V{account_updater_subscription_with_result_ref01_data_dt0_loaded}->data_get : $V{account_updater_subscription_with_result_ref01_data_dt0_loaded});
-  ok(defined $V{account_updater_subscription_with_result_ref01_data_dt0_load_result}, 'account_updater_subscription_with_result load: data');
-  is($V{account_updater_subscription_with_result_ref01_data_dt0_load_result}{id}, $V{account_updater_subscription_with_result_ref01_data}{id}, 'account_updater_subscription_with_result load: id');
 
 }
 
@@ -114,7 +116,7 @@ sub account_updater_subscription_with_result_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['account_updater_subscription_with_result01', 'account_updater_subscription_with_result02', 'account_updater_subscription_with_result03', 'account01', 'subscription01'],
+    ['account_updater_subscription_with_result01', 'account_updater_subscription_with_result02', 'account_updater_subscription_with_result03', 'account01', 'account02', 'account03', 'subscription01', 'subscription02', 'subscription03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -133,14 +135,12 @@ sub account_updater_subscription_with_result_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID'});
   if (!defined $idmap_resolved) {
     $idmap_resolved = BluefinPayconexHelpers::to_map($idmap);
-  }
-  if (!defined $idmap_resolved->{'account_id'}) {
-    $idmap_resolved->{'account_id'} = $idmap_resolved->{'account01'};
   }
 
   if ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') {
@@ -150,6 +150,7 @@ sub account_updater_subscription_with_result_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

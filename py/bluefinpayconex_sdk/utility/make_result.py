@@ -1,7 +1,14 @@
 # BluefinPayconex SDK utility: make_result
 
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 
-def make_result_util(ctx):
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
+    from bluefinpayconex_sdk.core.result import BluefinPayconexResult
+
+
+def make_result_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexResult | None, Any]:
     pre = ctx.out.get("result")
     if pre is not None:
         # A feature hook may short-circuit with an error (see make_point).
@@ -34,8 +41,7 @@ def make_result_util(ctx):
             entities = []
             for entry in resdata:
                 ent = entity.make()
-                if isinstance(entry, dict):
-                    ent.data_set(entry)
+                ent.data_set(entry)
                 entities.append(ent)
             result.resdata = entities
 

@@ -9,11 +9,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::core::error::BluefinPayconexError;
 use crate::utility::voxgigstruct as vs;
-use crate::utility::voxgigstruct::major::Injection;
+use crate::utility::voxgigstruct::Injection;
 use vs::Value;
 
 // UnsupportedOp is returned by entity stub methods for operations the
-// underlying API spec doesn't define. The static BluefinPayconexEntity trait
+// underlying API spec doesn't define. The static BluefinPayconexEntityBase trait
 // requires every CRUD method on every entity, so absent ops must still be
 // callable — they error at runtime instead of failing to compile.
 pub fn unsupported_op(opname: &str, entityname: &str) -> BluefinPayconexError {
@@ -137,6 +137,10 @@ pub fn rand_int(n: i64) -> i64 {
 /// NativeFn signature is injector-shaped `(inj, val, ref, store)`; SDK
 /// callables (injected clocks, key generators, mock transports, custom
 /// utilities) receive their argument via `val` and ignore the rest.
+pub fn cancelled(signal: &Value) -> bool {
+    matches!(signal, Value::Func(_)) && matches!(call_vfn(signal, &Value::Noval), Value::Bool(true))
+}
+
 pub fn call_vfn(f: &Value, arg: &Value) -> Value {
     match f {
         Value::Func(nf) => {

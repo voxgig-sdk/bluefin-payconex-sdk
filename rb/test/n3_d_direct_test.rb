@@ -1,0 +1,133 @@
+# N3D direct test
+
+require "minitest/autorun"
+require "json"
+require_relative "../BluefinPayconex_sdk"
+require_relative "runner"
+
+class N3DDirectTest < Minitest::Test
+  # main.kit.test.live.strict is true (the default is true): a live
+  # request that fails, or a live test missing an input it needs,
+  # fails the test.
+  # An account with no record for a test to read skips it either way.
+  LIVE_STRICT = true
+
+  def live_ok(result)
+    status = Helpers.to_int(result["status"])
+    result["err"].nil? && result["ok"] && status >= 200 && status < 300
+  end
+
+  def test_direct_load_n3_d
+    setup = n3_d_direct_setup({ "id" => "direct01" })
+    _should_skip, _reason = Runner.is_control_skipped("direct", "direct-load-n3_d", setup[:live] ? "live" : "unit")
+    if _should_skip
+      skip(_reason || "skipped via sdk-test-control.json")
+      return
+    end
+    Runner.live_pace if setup[:live]
+    client = setup[:client]
+
+    params = {}
+    query = {}
+    if setup[:live]
+      params["account_id"] = "120615523104"
+      params["resource_id"] = "tds_23d0e53de3c64e94887116da65abc8ce"
+    else
+      params["account_id"] = "direct01"
+      params["resource_id"] = "direct02"
+    end
+
+    result = client.direct({
+      "path" => "api/v4/accounts/{account_id}/3DS/{resource_id}/status",
+      "method" => "GET",
+      "params" => params,
+      "query" => query,
+    })
+    if setup[:live]
+      unless live_ok(result)
+        Runner.live_miss(LIVE_STRICT, "Live load failed: " + Runner.live_describe(result))
+      end
+      if result["data"].nil?
+        Runner.live_miss(LIVE_STRICT, "Live load returned no data: " + Runner.live_describe(result))
+      end
+      assert !result["data"].nil?
+    else
+      assert_nil result["err"]
+      assert result["ok"]
+      assert_equal 200, Helpers.to_int(result["status"])
+      assert !result["data"].nil?
+      if result["data"].is_a?(Hash)
+        assert_equal "direct01", result["data"]["id"]
+      end
+      assert_equal setup[:body], result["text"]
+      assert_equal 1, setup[:calls].length
+    end
+  end
+
+end
+
+
+def n3_d_direct_setup(mockres)
+  Runner.load_env_local
+
+  calls = []
+
+  env = Runner.env_override({
+    "BLUEFIN_PAYCONEX_TEST_N3_D_ENTID" => {},
+    "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
+    "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
+  })
+
+  live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
+
+  if live
+    # Merged so the generated fields win: sdk-test-control.json's
+    # test.client.options adds to the live client, it does not redirect it.
+    merged_opts = Runner.live_client_options.merge({
+      "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+      "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
+    })
+    client = BluefinPayconexSDK.new(merged_opts)
+    idmap = env["BLUEFIN_PAYCONEX_TEST_N3_D_ENTID"]
+    # A path parameter's example stands in for an id *_ENTID does not give.
+    idmap = { "account01" => "120615523104", "resource01" => "tds_23d0e53de3c64e94887116da65abc8ce" }
+      .merge(idmap.is_a?(Hash) ? idmap : {})
+    return {
+      client: client,
+      calls: calls,
+      live: true,
+      idmap: idmap.is_a?(Hash) ? idmap : {},
+    }
+  end
+
+  mockres = { "id" => "direct01" } if mockres.nil?
+  body = JSON.generate(mockres)
+
+  mock_fetch = ->(url, init) {
+    calls.push({ "url" => url, "init" => init })
+    return {
+      "status" => 200,
+      "statusText" => "OK",
+      "headers" => {},
+      "json" => ->() { mockres },
+      "body" => body,
+    }, nil
+  }
+
+  client = BluefinPayconexSDK.new({
+    "auth" => nil,
+    "base" => "http://localhost:8080",
+    "system" => {
+      "fetch" => mock_fetch,
+    },
+  })
+
+  {
+    client: client,
+    calls: calls,
+    live: false,
+    idmap: {},
+    body: body,
+  }
+end

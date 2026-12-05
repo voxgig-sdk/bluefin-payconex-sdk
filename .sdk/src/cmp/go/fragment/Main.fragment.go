@@ -14,9 +14,13 @@ type ProjectNameSDK struct {
 	utility  *Utility
 	Features []Feature
 	rootctx  *Context
+	// Builds the file sources a binary field or a raw body takes.
+	Binary BinaryMaker
+	// Signs a redirect hop the transport follows; set by a signing feature.
+	Signer func(ctx *Context, fullurl string, fetchdef map[string]any) (map[string]any, error) `json:"-"`
 }
 
-func NewProjectNameSDK(options map[string]any) *ProjectNameSDK {
+func NewProjectNameSDK(options map[string]any) (*ProjectNameSDK, error) {
 	sdk := &ProjectNameSDK{
 		Mode:     "live",
 		Features: []Feature{},
@@ -34,7 +38,11 @@ func NewProjectNameSDK(options map[string]any) *ProjectNameSDK {
 		"shared":  map[string]any{},
 	}, nil)
 
-	sdk.options = sdk.utility.MakeOptions(sdk.rootctx)
+	opts, err := sdk.utility.MakeOptions(sdk.rootctx)
+	if err != nil {
+		return nil, err
+	}
+	sdk.options = opts
 
 	if vs.GetPath(sdk.options, []any{"feature", "test", "active"}) == true {
 		sdk.Mode = "test"
@@ -44,45 +52,92 @@ func NewProjectNameSDK(options map[string]any) *ProjectNameSDK {
 
 	// Add features in the resolved order (MakeOptions puts an explicit array
 	// order first, else defaults to test-first). Ordering matters: the `test`
-	// feature installs the base mock transport and the transport features
-	// (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+	// feature installs the base mock transport and the features whose model
+	// declares `transport: 'wrap'` wrap whatever is current, so `test`
 	// must be added before them to sit at the base of the chain.
 	featureOpts := ToMapAny(vs.GetProp(sdk.options, "feature"))
+	active := func(fname string) bool {
+		ab, _ := ToMapAny(featureOpts[fname])["active"].(bool)
+		return ab
+	}
+	// An extend feature is active by its option, else by its own flag.
+	extActive := func(feat Feature) bool {
+		if ab, ok := ToMapAny(featureOpts[feat.GetName()])["active"].(bool); ok {
+			return ab
+		}
+		return feat.GetActive()
+	}
+
+	var extList []any
+	if el, ok := vs.GetProp(sdk.options, "extend").([]any); ok {
+		extList = el
+	}
+	carried := func(fname string) Feature {
+		for _, f := range extList {
+			if feat, ok := f.(Feature); ok && feat.GetName() == fname {
+				return feat
+			}
+		}
+		return nil
+	}
+
+	placed := map[Feature]bool{}
 	if featureOpts != nil {
 		if fo, ok := vs.GetPath(sdk.options, []any{"__derived__", "featureorder"}).([]any); ok {
 			for _, n := range fo {
 				fname, _ := n.(string)
-				fopts := ToMapAny(featureOpts[fname])
-				if fopts != nil {
-					if active, ok := fopts["active"]; ok {
-						if ab, ok := active.(bool); ok && ab {
-							sdk.utility.FeatureAdd(sdk.rootctx, makeFeature(fname))
-						}
+				if !active(fname) {
+					continue
+				}
+				gen := makeFeature(fname)
+				// An active name with no generated class is legal when an
+				// extend-supplied instance carries that name (station's adopt
+				// path): the instance takes the slot the order gives its name.
+				if gen == nil || gen.GetName() != fname {
+					if feat := carried(fname); feat != nil {
+						placed[feat] = true
+						sdk.utility.FeatureAdd(sdk.rootctx, feat)
+						continue
 					}
 				}
+				sdk.utility.FeatureAdd(sdk.rootctx, gen)
 			}
 		}
 	}
 
-	// Add extension features.
-	if extend := vs.GetProp(sdk.options, "extend"); extend != nil {
-		if extList, ok := extend.([]any); ok {
-			for _, f := range extList {
-				if feat, ok := f.(Feature); ok {
-					sdk.utility.FeatureAdd(sdk.rootctx, feat)
-				}
-			}
+	for _, f := range extList {
+		if feat, ok := f.(Feature); ok && !placed[feat] && extActive(feat) {
+			sdk.utility.FeatureAdd(sdk.rootctx, feat)
 		}
 	}
 
-	// Initialize features.
+	// A signer wraps the base transport wherever it sits in the order: it
+	// inits after the last base feature and before every wrapping one.
+	role := func(f Feature) any {
+		return vs.GetPath(config, []any{"feature", f.GetName(), "transport"})
+	}
+	rest, signers := []Feature{}, []Feature{}
 	for _, f := range sdk.Features {
+		if "sign" == role(f) {
+			signers = append(signers, f)
+		} else {
+			rest = append(rest, f)
+		}
+	}
+	at := 0
+	for i, f := range rest {
+		if "base" == role(f) {
+			at = i + 1
+		}
+	}
+	ordered := append(append(append([]Feature{}, rest[:at]...), signers...), rest[at:]...)
+	for _, f := range ordered {
 		sdk.utility.FeatureInit(sdk.rootctx, f)
 	}
 
 	sdk.utility.FeatureHook(sdk.rootctx, "PostConstruct")
 
-	return sdk
+	return sdk, nil
 }
 
 // The client holds the credential in its options, so a print or a JSON dump
@@ -155,10 +210,7 @@ func (sdk *ProjectNameSDK) Prepare(fetchargs map[string]any) (map[string]any, er
 			"Method \""+method+"\" not allowed by SDK option allow.method value: \""+allowMethod+"\"")
 	}
 
-	params := ToMapAny(vs.GetProp(fetchargs, "params"))
-	if params == nil {
-		params = map[string]any{}
-	}
+	params := utility.DirectParams(ctx, path, ToMapAny(vs.GetProp(fetchargs, "params")))
 	query := ToMapAny(vs.GetProp(fetchargs, "query"))
 	if query == nil {
 		query = map[string]any{}
@@ -190,6 +242,20 @@ func (sdk *ProjectNameSDK) Prepare(fetchargs map[string]any) (map[string]any, er
 				ctx.Spec.Headers[k] = v
 			}
 		}
+	}
+
+	// A raw request has no point to declare its response type, so it asks
+	// for the JSON it reads: an API that negotiates on Accept otherwise
+	// answers in its own default format. A caller's own accept wins.
+	hasAccept := false
+	for k := range ctx.Spec.Headers {
+		if strings.ToLower(k) == "accept" {
+			hasAccept = true
+			break
+		}
+	}
+	if !hasAccept {
+		ctx.Spec.Headers["accept"] = "application/json"
 	}
 
 	_, err := utility.PrepareAuth(ctx)
@@ -309,6 +375,14 @@ func (sdk *ProjectNameSDK) rawRequest(fetchargs map[string]any) (map[string]any,
 			"headers": headers,
 			"data":    jsonData,
 		}
+		// Bytes are not text: decoding them would invent characters.
+		text, isText := vs.GetProp(fm, "body").(string)
+		if noBody {
+			text, isText = "", true
+		}
+		if isText && !IsBinaryResponse(nil, HeaderValue(headers, "content-type")) {
+			out["text"] = text
+		}
 		if bodyErr != nil {
 			out["err"] = sdk.cleanErr(ctx, bodyErr)
 		}
@@ -387,7 +461,11 @@ func TestSDK(testopts map[string]any, sdkopts map[string]any) *ProjectNameSDK {
 
 	vs.SetPath(sdkopts, []any{"feature", "test"}, testopts)
 
-	sdk := NewProjectNameSDK(sdkopts)
+	sdk, err := NewProjectNameSDK(sdkopts)
+	if err != nil {
+		// Test mode fills every server variable, so only a custom makeOptions refuses.
+		panic(err)
+	}
 	sdk.Mode = "test"
 
 	return sdk

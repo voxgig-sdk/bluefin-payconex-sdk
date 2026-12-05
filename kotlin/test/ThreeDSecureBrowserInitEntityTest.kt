@@ -49,6 +49,12 @@ class ThreeDSecureBrowserInitEntityTest {
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
+    if (setup.live && "TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")) {
+      println("LIVE STEP {\"id\":\"three_d_secure_browser_init.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details\"}")
+      Assumptions.assumeTrue(false, "Live coverage incomplete: three_d_secure_browser_init.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details)")
+      return
+    }
+
     if (setup.live) {
       for (liveKey in arrayOf<String>("account01")) {
         if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
@@ -58,6 +64,9 @@ class ThreeDSecureBrowserInitEntityTest {
     }
     val client = setup.client
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // CREATE
     val threeDSecureBrowserInitRef01Ent = client.threeDSecureBrowserInit(null)
     var threeDSecureBrowserInitRef01Data: MutableMap<String, Any?> = (Helpers.toMapAny(Struct.getprop(
@@ -87,6 +96,28 @@ class ThreeDSecureBrowserInitEntityTest {
     assertEquals("validate_failed", err.code)
   }
 
+  @Test
+  fun createRoute() {
+    val client = BluefinPayconexSDK.testSDK(null, null)
+    val onEntity = client.threeDSecureBrowserInit(linkedMapOf<String, Any?>("account_id" to "route101"))
+    assertTrue(onEntity === onEntity.create(linkedMapOf<String, Any?>(), null))
+    val inData = client.threeDSecureBrowserInit(null)
+    assertTrue(inData === inData.create(linkedMapOf<String, Any?>("account_id" to "route101"), null))
+    val byOption = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to linkedMapOf<String, Any?>("account_id" to "route101"))).threeDSecureBrowserInit(null)
+    assertTrue(byOption === byOption.create(linkedMapOf<String, Any?>(), null))
+  }
+
+  @Test
+  fun directRoute() {
+    val given = linkedMapOf<String, Any?>("account_id" to "route101")
+    val fetchdef = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to given))
+      .prepare(linkedMapOf<String, Any?>("path" to "/api/v4/accounts/{accountId}/3DS/init-card-details", "method" to "GET"))
+    val url = fetchdef["url"].toString()
+    for (v in given.values) {
+      assertTrue(url.contains(v.toString()), url)
+    }
+  }
+
   companion object {
     fun threeDSecureBrowserInitBasicSetup(extra: MutableMap<String, Any?>?): RunnerSupport.EntityTestSetup {
       RunnerSupport.loadEnvLocal()
@@ -111,6 +142,8 @@ class ThreeDSecureBrowserInitEntityTest {
       idnames.add("three_d_secure_browser_init02")
       idnames.add("three_d_secure_browser_init03")
       idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +
@@ -125,7 +158,8 @@ class ThreeDSecureBrowserInitEntityTest {
       envm["BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID"] = idmap
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
       envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID"])
@@ -135,9 +169,13 @@ class ThreeDSecureBrowserInitEntityTest {
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
-        val liveOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
         liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
-        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
 

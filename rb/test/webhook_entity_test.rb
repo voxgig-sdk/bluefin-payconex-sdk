@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class WebhookEntityTest < Minitest::Test
+class BluefinPayconex::WebhookEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -30,6 +30,22 @@ class WebhookEntityTest < Minitest::Test
     assert_equal "validate_failed", err.code
   end
 
+  def test_create_route
+    client = BluefinPayconexSDK.test(nil, nil)
+    dflt = BluefinPayconexSDK.test(nil, { "params" => { "account_id" => "route101" } })
+    [[client.Webhook({ "account_id" => "route101" }), {}], [client.Webhook(nil), { "account_id" => "route101" }],
+     [dflt.Webhook(nil), {}]].each do |ent, data|
+      assert_same ent, ent.create(data, nil)
+    end
+  end
+
+  def test_direct_route
+    given = { "account_id" => "route101" }
+    fetchdef = BluefinPayconexSDK.test(nil, { "params" => given })
+      .prepare({ "path" => "/api/v4/accounts/{accountId}/webhooks", "method" => "GET" })
+    given.each_value { |val| assert_includes fetchdef["url"], val.to_s }
+  end
+
   def test_basic_flow
     setup = webhook_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
@@ -41,6 +57,60 @@ class WebhookEntityTest < Minitest::Test
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"webhook.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/webhooks\"}"
+      puts "LIVE STEP {\"id\":\"webhook.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}"
+      puts "LIVE STEP {\"id\":\"webhook.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}"
+      puts "LIVE STEP {\"id\":\"webhook.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}"
+    if setup[:live]
+      { "account01" => "120615523104" }.each do |_live_key, _live_ex|
+        if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
+          setup[:idmap][_live_key] = _live_ex
+        end
+      end
+    end
+    client = setup[:client]
+    if setup[:live]
+      _live_id = setup[:synthetic_only] ? nil : setup[:idmap]["webhook01"]
+      _live_id = "wbh_d193148ac2624de7b43a191682a8822f" if _live_id.nil?
+      Runner.live_pace
+      Runner.live_existing(setup, LIVE_STRICT, "webhook", "id", _live_id) do
+        client.Webhook(nil).list({"account_id" => setup[:idmap]["account01"]}, nil)
+      end
+    end
+
+    # Bootstrap entity data from existing test data.
+    webhook_ref01_data_raw = Vs.items(Helpers.to_map(
+      Vs.getpath(setup[:data], "existing.webhook")))
+    webhook_ref01_data = nil
+    if webhook_ref01_data_raw.length > 0
+      webhook_ref01_data = Helpers.to_map(webhook_ref01_data_raw[0][1])
+    end
+
+    Runner.live_pace if setup[:live]
+    # LIST
+    webhook_ref01_ent = client.Webhook(nil)
+    webhook_ref01_match = {
+      "account_id" => setup[:idmap]["account01"],
+    }
+
+    webhook_ref01_list_result = webhook_ref01_ent.list(webhook_ref01_match, nil)
+    assert webhook_ref01_list_result.is_a?(Array)
+
+    Runner.live_pace if setup[:live]
+    # LOAD
+    webhook_ref01_match_dt0 = {
+      "id" => webhook_ref01_data["id"],
+    }
+    webhook_ref01_match_dt0["account_id"] = setup[:idmap]["account_id"] || setup[:idmap]["account01"]
+    webhook_ref01_data_dt0_loaded = webhook_ref01_ent.load(webhook_ref01_match_dt0, nil)
+    webhook_ref01_data_dt0_load_result = Helpers.to_map(webhook_ref01_data_dt0_loaded.respond_to?(:data_get) ? webhook_ref01_data_dt0_loaded.data_get : webhook_ref01_data_dt0_loaded)
+    assert !webhook_ref01_data_dt0_load_result.nil?
+    assert Runner.live_same_id(webhook_ref01_data_dt0_load_result["id"], webhook_ref01_data["id"])
+
+      return
+    end
+
     if setup[:live]
       ["account01"].each do |_live_key|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
@@ -50,6 +120,7 @@ class WebhookEntityTest < Minitest::Test
     end
     client = setup[:client]
 
+    Runner.live_pace if setup[:live]
     # CREATE
     webhook_ref01_ent = client.Webhook(nil)
     webhook_ref01_data = Helpers.to_map(Vs.getprop(
@@ -61,6 +132,7 @@ class WebhookEntityTest < Minitest::Test
     assert !webhook_ref01_data.nil?
     assert !webhook_ref01_data["id"].nil?
 
+    Runner.live_pace if setup[:live]
     # LIST
     webhook_ref01_match = {
       "account_id" => setup[:idmap]["account01"],
@@ -74,6 +146,7 @@ class WebhookEntityTest < Minitest::Test
       { "id" => webhook_ref01_data["id"] })
     assert !Vs.isempty(found_item)
 
+    Runner.live_pace if setup[:live]
     # UPDATE
     webhook_ref01_data_up0_up = {
       "id" => webhook_ref01_data["id"],
@@ -87,9 +160,10 @@ class WebhookEntityTest < Minitest::Test
     webhook_ref01_resdata_up0_result = webhook_ref01_ent.update(webhook_ref01_data_up0_up, nil)
     webhook_ref01_resdata_up0 = Helpers.to_map(webhook_ref01_resdata_up0_result.respond_to?(:data_get) ? webhook_ref01_resdata_up0_result.data_get : webhook_ref01_resdata_up0_result)
     assert !webhook_ref01_resdata_up0.nil?
-    assert_equal webhook_ref01_resdata_up0["id"], webhook_ref01_data_up0_up["id"]
+    assert Runner.live_same_id(webhook_ref01_resdata_up0["id"], webhook_ref01_data_up0_up["id"])
     assert_equal webhook_ref01_resdata_up0[webhook_ref01_markdef_up0_name], webhook_ref01_markdef_up0_value
 
+    Runner.live_pace if setup[:live]
     # LOAD
     webhook_ref01_match_dt0 = {
       "id" => webhook_ref01_data["id"],
@@ -98,8 +172,9 @@ class WebhookEntityTest < Minitest::Test
     webhook_ref01_data_dt0_loaded = webhook_ref01_ent.load(webhook_ref01_match_dt0, nil)
     webhook_ref01_data_dt0_load_result = Helpers.to_map(webhook_ref01_data_dt0_loaded.respond_to?(:data_get) ? webhook_ref01_data_dt0_loaded.data_get : webhook_ref01_data_dt0_loaded)
     assert !webhook_ref01_data_dt0_load_result.nil?
-    assert_equal webhook_ref01_data_dt0_load_result["id"], webhook_ref01_data["id"]
+    assert Runner.live_same_id(webhook_ref01_data_dt0_load_result["id"], webhook_ref01_data["id"])
 
+    Runner.live_pace if setup[:live]
     # REMOVE
     webhook_ref01_match_rm0 = {
       "id" => webhook_ref01_data["id"],
@@ -107,6 +182,7 @@ class WebhookEntityTest < Minitest::Test
     webhook_ref01_match_rm0["account_id"] = setup[:idmap]["account_id"] || setup[:idmap]["account01"]
     webhook_ref01_ent.remove(webhook_ref01_match_rm0, nil)
 
+    Runner.live_pace if setup[:live]
     # LIST
     webhook_ref01_match_rt0 = {
       "account_id" => setup[:idmap]["account01"],
@@ -137,7 +213,7 @@ def webhook_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["webhook01", "webhook02", "webhook03", "account01"],
+    ["webhook01", "webhook02", "webhook03", "account01", "account02", "account03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -156,6 +232,7 @@ def webhook_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -174,6 +251,7 @@ def webhook_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

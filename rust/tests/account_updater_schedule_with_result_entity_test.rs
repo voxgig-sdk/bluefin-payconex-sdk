@@ -11,12 +11,13 @@ use common::*;
 
 use bluefin_payconex_sdk::core::helpers::{getp, getpath, ja, jo, now_ms, setp, to_map};
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
-use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntity, BluefinPayconexSDK, Value};
+use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntityBase, BluefinPayconexSDK, Value};
 
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,
 // fails the test.
 // An account with no record for a test to read skips it either way.
+#[allow(dead_code)]
 const LIVE_STRICT: bool = true;
 
 #[test]
@@ -31,9 +32,15 @@ fn account_updater_schedule_with_result_entity_validate() {
     if getp(&getp(&bluefin_payconex_sdk::make_config(), "feature"), "validate").is_noval() {
         return;
     }
+    let called = Rc::new(std::cell::Cell::new(0));
+    let seen = called.clone();
+    let on_invalid = bluefin_payconex_sdk::core::helpers::vfn(move |_: &Value| -> Value {
+        seen.set(seen.get() + 1);
+        panic!("onInvalid failure")
+    });
     let client = test_sdk(Value::Noval, jo(vec![(
         "feature",
-        jo(vec![("validate", jo(vec![("active", Value::Bool(true))]))]),
+        jo(vec![("validate", jo(vec![("active", Value::Bool(true)), ("onInvalid", on_invalid)]))]),
     )]));
     let err = client
         .account_updater_schedule_with_result(Value::Noval)
@@ -41,6 +48,7 @@ fn account_updater_schedule_with_result_entity_validate() {
         .err()
         .expect("an invalid request should fail");
     assert_eq!(err.code, "validate_failed");
+    assert_eq!(called.get(), 1, "onInvalid was not called once");
 }
 
 #[test]
@@ -49,7 +57,7 @@ fn account_updater_schedule_with_result_entity_basic() {
     // Per-op sdk-test-control.json skip — the basic test exercises a flow
     // with multiple ops; skipping any op skips the whole flow.
     let mode = if setup.live { "live" } else { "unit" };
-    for op in ["create", "list"] {
+    for op in ["list"] {
         let (skip, reason) = is_control_skipped("entityOp", &format!("account_updater_schedule_with_result.{}", op), mode);
         if skip {
             let reason = if reason.is_empty() {
@@ -61,38 +69,26 @@ fn account_updater_schedule_with_result_entity_basic() {
             return;
         }
     }
-    if setup.live {
-        for live_key in ["account01", "schedule01"] {
-            if setup.synthetic_only || getp(&setup.idmap, live_key).is_noval() {
-                live_miss(LIVE_STRICT, &format!("Live entity test blocked: needs {} via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID", live_key));
-                return;
-            }
-        }
+    if setup.live && (setup.synthetic_only || getp(&setup.idmap, "account01").is_noval()) {
+        setp(&setup.idmap, "account01", Value::Num(120615523104.0));
+    }
+    if setup.live && (setup.synthetic_only || getp(&setup.idmap, "schedule01").is_noval()) {
+        setp(&setup.idmap, "schedule01", Value::str("css_42ffe2fd59e74d719970f1c966430323"));
     }
     let client = setup.client.clone();
-    // CREATE
-    let account_updater_schedule_with_result_ref01_ent = client.account_updater_schedule_with_result(Value::Noval);
-    let account_updater_schedule_with_result_ref01_data = to_map(&getp(
-        &getpath(&["new", "account_updater_schedule_with_result"], &setup.data),
-        "account_updater_schedule_with_result_ref01",
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    let account_updater_schedule_with_result_ref01_data_raw = vs::items(&to_map(&getpath(&["existing", "account_updater_schedule_with_result"], &setup.data)));
+    let account_updater_schedule_with_result_ref01_data = to_map(&vs::get_elem(
+        &vs::get_elem(&account_updater_schedule_with_result_ref01_data_raw, &Value::Num(0.0), Value::Noval),
+        &Value::Num(1.0),
+        Value::Noval,
     ));
-    setp(&account_updater_schedule_with_result_ref01_data, "account_id", getp(&setup.idmap, "account01"));
-    setp(&account_updater_schedule_with_result_ref01_data, "schedule_id", getp(&setup.idmap, "schedule01"));
-
-    let account_updater_schedule_with_result_ref01_data_result = account_updater_schedule_with_result_ref01_ent
-        .create(account_updater_schedule_with_result_ref01_data.clone(), Value::Noval)
-        .expect("create failed");
-    let account_updater_schedule_with_result_ref01_data = to_map(&account_updater_schedule_with_result_ref01_data_result.data(None));
-    assert!(
-        matches!(account_updater_schedule_with_result_ref01_data, Value::Map(_)),
-        "expected create result to be a map"
-    );
-    assert!(
-        !getp(&account_updater_schedule_with_result_ref01_data, "id").is_noval(),
-        "expected created entity to have an id"
-    );
-
+    if setup.live {
+        live_pace();
+    }
     // LIST
+    let account_updater_schedule_with_result_ref01_ent = client.account_updater_schedule_with_result(Value::Noval);
     let account_updater_schedule_with_result_ref01_match = Value::empty_map();
     setp(&account_updater_schedule_with_result_ref01_match, "account_id", getp(&setup.idmap, "account01"));
     setp(&account_updater_schedule_with_result_ref01_match, "schedule_id", getp(&setup.idmap, "schedule01"));
@@ -103,15 +99,6 @@ fn account_updater_schedule_with_result_entity_basic() {
     // list resolves to one ENTITY per record; the flow asserts on the
     // records, so map each through data().
     let account_updater_schedule_with_result_ref01_list = ja(account_updater_schedule_with_result_ref01_list.iter().map(|e| e.data(None)).collect::<Vec<Value>>());
-
-    let found_item = vs::select(
-        &entity_list_to_data(&account_updater_schedule_with_result_ref01_list),
-        &jo(vec![("id", getp(&account_updater_schedule_with_result_ref01_data, "id"))]),
-    );
-    assert!(
-        !vs::is_empty(&found_item),
-        "expected to find created entity in list"
-    );
 
 }
 
@@ -134,7 +121,7 @@ fn account_updater_schedule_with_result_basic_setup(extra: Value) -> EntityTestS
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("account_updater_schedule_with_result01"), Value::str("account_updater_schedule_with_result02"), Value::str("account_updater_schedule_with_result03"), Value::str("account01"), Value::str("schedule01")]),
+        &ja(vec![Value::str("account_updater_schedule_with_result01"), Value::str("account_updater_schedule_with_result02"), Value::str("account_updater_schedule_with_result03"), Value::str("account01"), Value::str("account02"), Value::str("account03"), Value::str("schedule01")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![
@@ -167,6 +154,7 @@ fn account_updater_schedule_with_result_basic_setup(extra: Value) -> EntityTestS
         ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_APIKEY", Value::str("")),
+        ("BLUEFIN_PAYCONEX_SECRET", Value::str("")),
     ]));
 
     let idmap_resolved = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID")) {
@@ -183,7 +171,7 @@ fn account_updater_schedule_with_result_basic_setup(extra: Value) -> EntityTestS
             // client, it does not redirect it.
             &ja(vec![
                 live_client_options(),
-                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]),
+                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY")), ("secret", getp(&env, "BLUEFIN_PAYCONEX_SECRET"))]),
                 // A NON-NODE later entry REPLACES the accumulated map in
                 // vs::merge, and the normal call passes Value::Noval - so a
                 // a bare extra discarded live_client_options() and the
@@ -196,7 +184,7 @@ fn account_updater_schedule_with_result_basic_setup(extra: Value) -> EntityTestS
             ]),
             None,
         );
-        BluefinPayconexSDK::new(to_map(&merged))
+        BluefinPayconexSDK::new(to_map(&merged)).unwrap()
     } else {
         client
     };

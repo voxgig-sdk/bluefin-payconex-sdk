@@ -27,7 +27,7 @@ static AccountUpdaterUpdateSetup account_updater_update_basic_setup(const Value&
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("account_updater_update01"), Value("account_updater_update02"), Value("account_updater_update03"), Value("account01")}),
+      vlist({Value("account_updater_update01"), Value("account_updater_update02"), Value("account_updater_update03"), Value("account01"), Value("account02"), Value("account03"), Value("update01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -40,13 +40,24 @@ static AccountUpdaterUpdateSetup account_updater_update_basic_setup(const Value&
   Value env = env_override(vmap({
     {"BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID", idmap},
     {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_APIKEY", Value("")},
+    {"BLUEFIN_PAYCONEX_SECRET", Value("")}
   }));
 
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
+  if (live) {
+    // sdk-test-control.json's test.client.options seeds the live client; the
+    // generated fields below overwrite anything they name.
+    Value liveopts = live_client_options();
+    map_put(liveopts, "apikey", getp(env, "BLUEFIN_PAYCONEX_APIKEY"));
+    map_put(liveopts, "secret", getp(env, "BLUEFIN_PAYCONEX_SECRET"));
+    client = std::make_shared<BluefinPayconexSDK>(
+        Struct::merge(vlist({liveopts, extra.is_map() ? extra : vmap()})));
+  }
 
   AccountUpdaterUpdateSetup s;
   s.client = client;
@@ -80,7 +91,7 @@ static void account_updater_update_entity_validate() {
       vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
   std::string code;
   try {
-    vsdk->account_updater_update()->load(vmap({{"account_id", Value(1)}, {"id", Value("x")}}), Value::undef());
+    vsdk->account_updater_update()->list(vmap({{"account_id", Value(1)}, {"update_id", Value("x")}}), Value::undef());
   } catch (const SdkErrorPtr& err) {
     code = err->code;
   }
@@ -90,7 +101,7 @@ static void account_updater_update_entity_validate() {
 static void account_updater_update_entity_basic() {
   auto setup = account_updater_update_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
-  for (const std::string& op : std::vector<std::string>{"load"}) {
+  for (const std::string& op : std::vector<std::string>{"list"}) {
     auto sk = is_control_skipped("entityOp", std::string("account_updater_update.") + op, mode);
     if (sk.first) { std::cerr << "skip: " << (sk.second.empty()? "sdk-test-control.json" : sk.second) << "\n"; return; }
   }
@@ -107,18 +118,16 @@ static void account_updater_update_entity_basic() {
     account_updater_update_ref01_data = its.empty() ? vmap() : Helpers::toMapAny(pair_val(its[0]));
     if (!account_updater_update_ref01_data.is_map()) account_updater_update_ref01_data = vmap();
   }
-  // LOAD
+  // LIST
   auto account_updater_update_ref01_ent = client->account_updater_update();
-  Value account_updater_update_ref01_match_dt0 = vmap({{"id", getp(account_updater_update_ref01_data, "id")}});
-  {
-    Value parent_id = getp(setup.idmap, "account_id");
-    if (parent_id.is_undef() || parent_id.is_null()) parent_id = getp(setup.idmap, "account01");
-    setp(account_updater_update_ref01_match_dt0, "account_id", parent_id);
-  }
-  Value account_updater_update_ref01_data_dt0_loaded = account_updater_update_ref01_ent->load(Struct::clone(account_updater_update_ref01_match_dt0), Value::undef())->data();
-  Value account_updater_update_ref01_data_dt0_load_result = Helpers::toMapAny(account_updater_update_ref01_data_dt0_loaded);
-  ASSERT_TRUE(account_updater_update_ref01_data_dt0_load_result.is_map(), "expected load result to be a map");
-  ASSERT_EQ_VAL(getp(account_updater_update_ref01_data_dt0_load_result, "id"), getp(account_updater_update_ref01_data, "id"), "expected load result id to match");
+  Value account_updater_update_ref01_match = vmap();
+  setp(account_updater_update_ref01_match, "account_id", getp(setup.idmap, "account01"));
+  setp(account_updater_update_ref01_match, "update_id", getp(setup.idmap, "update01"));
+  auto account_updater_update_ref01_list_ents = account_updater_update_ref01_ent->list(Struct::clone(account_updater_update_ref01_match), Value::undef());
+  // list resolves to one ENTITY per record; the flow asserts on the records.
+  Value account_updater_update_ref01_list = vlist();
+  for (const auto& e : account_updater_update_ref01_list_ents) { account_updater_update_ref01_list.as_list()->push_back(e->data()); }
+  ASSERT_TRUE(account_updater_update_ref01_list.is_list(), "expected list result to be an array");
 
 }
 

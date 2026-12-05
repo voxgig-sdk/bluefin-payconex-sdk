@@ -8,7 +8,6 @@ declare class TelemetryFeature extends BaseFeature {
     _client?: BluefinPayconexSDK;
     _options: any;
     _spans: WeakMap<object, any>;
-    _seq: number;
     init(ctx: Context, options: FeatureOptions): void | Promise<any>;
     PrePoint(this: any, ctx: any): void;
     PreRequest(this: any, ctx: any): void;

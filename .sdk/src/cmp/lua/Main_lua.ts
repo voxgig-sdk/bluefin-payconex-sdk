@@ -5,8 +5,10 @@ import {
   cmp, each, names, cmap,
   List, File, Content, Copy, Folder, Fragment, Line, FeatureHook,
   inactiveFeatureExcludes,
-  targetFeatures, pluginExcludes,
-  TEST_CONTROL_EXCLUDE
+  targetFeatures, pluginExcludes, codecExcludes,
+  TEST_CONTROL_EXCLUDE,
+  TargetLicense,
+  LICENSE_EXCLUDE,
 } from '@voxgig/sdkgen'
 
 
@@ -28,9 +30,10 @@ import { PrepareAuth } from './PrepareAuth_lua'
 import { Gitignore } from './Gitignore_lua'
 import { MainEntity } from './MainEntity_lua'
 import { EntityTypes } from './EntityTypes_lua'
+import { CodecIndex } from './CodecIndex_lua'
 
 
-const CONTAINED = ['secrets']
+const CONTAINED = ['hmac', 'secrets']
 
 
 const Main = cmp(async function Main(props: any) {
@@ -47,6 +50,7 @@ const Main = cmp(async function Main(props: any) {
   Package({ target })
 
   Gitignore({})
+  TargetLicense({ target })
 
   const containerExcludes = CONTAINED
     .filter((name: string) => null == feature[name])
@@ -58,8 +62,9 @@ const Main = cmp(async function Main(props: any) {
 
   Copy({
     from: 'tm/' + target.name,
-    exclude: [/src\//, TEST_CONTROL_EXCLUDE,
-      ...containerExcludes, ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model)],
+    exclude: [LICENSE_EXCLUDE, /src\//, TEST_CONTROL_EXCLUDE,
+      ...containerExcludes, ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model),
+      ...codecExcludes(model)],
     replace: {
       ...props.ctx$.stdrep,
     }
@@ -151,10 +156,9 @@ feature/secrets/native/sekretovault.so: feature/secrets/native/sekretovault.c
             `-- Typed-model annotations (LuaLS ---@class); empty at runtime.\n` +
             `require("${model.name}_types")`),
 
-          '-- #BuildFeatures': ({ indent }: any) => {
+          '/(?<indent>[ \\t]*)--[ \\t]*#BuildFeatures[ \\t]*\\n?/': ({ indent }: any) => {
             each(feature, (feat: any) => {
-              const fname = feat.name.charAt(0).toUpperCase() + feat.name.slice(1)
-              Content({ indent }, `  -- feature: ${feat.name}
+              Content({ indent }, `-- feature: ${feat.name}
 `)
             })
           },
@@ -187,6 +191,8 @@ self._utility.feature_hook(self._rootctx, "${name}")
   // Called at the TARGET ROOT, like Config above (that Folder({name:'.'})
   // is the root itself), because the lua tree has no src/ wrapper: the
   PrepareAuth({ target })
+
+  CodecIndex({ target })
 
   File({ name: 'features.' + target.ext }, () => {
     Content(`-- ${model.const.Name} SDK feature factory

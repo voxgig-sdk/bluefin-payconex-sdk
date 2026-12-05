@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuditFeature = void 0;
 const BaseFeature_1 = require("../base/BaseFeature");
+const OpKeyUtility_1 = require("../../utility/OpKeyUtility");
 class AuditFeature extends BaseFeature_1.BaseFeature {
     version = '0.0.1';
     name = 'audit';
@@ -37,7 +38,7 @@ class AuditFeature extends BaseFeature_1.BaseFeature {
         }
         this._seen.add(ctx);
         this._seq++;
-        const record = ctx.utility.clean(ctx, {
+        const entry = {
             seq: this._seq,
             ts: this._now(),
             actor: (ctx.ctrl && ctx.ctrl.actor) || this._options.actor || 'anonymous',
@@ -46,7 +47,12 @@ class AuditFeature extends BaseFeature_1.BaseFeature {
             outcome,
             status: ctx.result && ctx.result.status,
             correlationId: ctx.id,
-        });
+        };
+        const action = (0, OpKeyUtility_1.opAction)(ctx);
+        if (null != action) {
+            entry.action = action;
+        }
+        const record = ctx.utility.clean(ctx, entry);
         const client = this._client;
         const recs = client._audit.records;
         recs.push(record);

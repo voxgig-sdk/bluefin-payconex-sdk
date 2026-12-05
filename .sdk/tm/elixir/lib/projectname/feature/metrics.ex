@@ -1,13 +1,15 @@
 # BluefinPayconex SDK metrics feature
 #
 # Statistics capture. Records per-operation counters and latency for every
-# call: totals plus a breakdown keyed by `<entity>.<op>`. Timing starts at
+# call: totals plus a breakdown keyed by `<entity>.<op>`, or
+# `<entity>.<op>:<action>` for a custom action. Timing starts at
 # endpoint resolution (PrePoint) and stops when the call returns (PreDone)
 # or fails (PreUnexpected). Aggregates live on `client._metrics`. The clock
 # is injectable (`now`) for deterministic tests.
 
 defmodule BluefinPayconex.Feature.Metrics do
   alias Voxgig.Struct, as: S
+  alias BluefinPayconex.Helpers, as: H
   alias BluefinPayconex.Feature, as: F
 
   def new do
@@ -81,14 +83,7 @@ defmodule BluefinPayconex.Feature.Metrics do
       dur = max(0, F.now(f) - start)
 
       metrics = S.getprop(S.getprop(f, "client"), "_metrics")
-      op = S.getprop(ctx, "op")
-
-      key =
-        if op != nil do
-          por(S.getprop(op, "entity"), "_") <> "." <> por(S.getprop(op, "name"), "_")
-        else
-          "_"
-        end
+      key = H.op_file_key(ctx)
 
       ops = S.getprop(metrics, "ops")
       op_bucket = S.getprop(ops, key)
@@ -104,8 +99,34 @@ defmodule BluefinPayconex.Feature.Metrics do
 
       bump(S.getprop(metrics, "total"), ok, dur)
       bump(op_bucket, ok, dur)
+
+      sink = S.getprop(F.opts(f), "sink")
+
+      if S.isfunc(sink) do
+        try do
+          sink.(counters(ctx, metrics))
+        rescue
+          _ -> nil
+        catch
+          _, _ -> nil
+        end
+      end
+
       nil
     end
+  end
+
+  # Each bucket is cleaned on its own, so a sensitive word in an operation
+  # name cannot mask the counters filed under it.
+  defp counters(ctx, metrics) do
+    ops = S.getprop(metrics, "ops")
+    out = S.jm([])
+
+    Enum.each(S.keysof(ops), fn name ->
+      S.setprop(out, name, F.clean(ctx, S.getprop(ops, name)))
+    end)
+
+    S.jm(["total", F.clean(ctx, S.getprop(metrics, "total")), "ops", out])
   end
 
   defp bump(bucket, ok, dur) do
@@ -121,10 +142,5 @@ defmodule BluefinPayconex.Feature.Metrics do
     end
 
     nil
-  end
-
-  # Python `v or default`: falsy = nil, false, "".
-  defp por(v, d) do
-    if v == nil or v == false or v == "", do: d, else: v
   end
 end

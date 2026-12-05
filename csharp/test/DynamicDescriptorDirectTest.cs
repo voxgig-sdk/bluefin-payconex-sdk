@@ -30,6 +30,13 @@ public class DynamicDescriptorDirectTest
         {
             return; // skipped via sdk-test-control.json
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE"
+            && StructUtils.GetProp(setup.Idmap, "account01") == null)
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"direct-list-dynamic_descriptor\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+            Console.WriteLine("skip: Live coverage incomplete: direct-list-dynamic_descriptor excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+            return;
+        }
         if (setup.Live)
         {
             foreach (var _liveKey in new[] { "account01" })
@@ -41,9 +48,14 @@ public class DynamicDescriptorDirectTest
                 }
             }
         }
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         var client = setup.Client;
 
         var pathParams = new Dictionary<string, object?>();
+        var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
             pathParams["account_id"] = setup.Idmap["account01"];
@@ -58,6 +70,7 @@ public class DynamicDescriptorDirectTest
             ["path"] = "api/v4/accounts/{account_id}/dynamic_descriptors",
             ["method"] = "GET",
             ["params"] = pathParams,
+            ["query"] = query,
         });
         if (setup.Live)
         {
@@ -84,6 +97,7 @@ public class DynamicDescriptorDirectTest
             var dataList = result["data"] as List<object?>;
             Assert.True(dataList != null, "expected data to be a list");
             Assert.Equal(2, dataList!.Count);
+            Assert.Equal(setup.Body, result.GetValueOrDefault("text") as string);
 
             Assert.True(setup.Calls.Count == 1,
                 $"expected 1 call, got {setup.Calls.Count}");
@@ -106,6 +120,10 @@ public class DynamicDescriptorDirectTest
         if (_shouldSkip)
         {
             return; // skipped via sdk-test-control.json
+        }
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
         }
         var client = setup.Client;
 
@@ -157,6 +175,7 @@ public class DynamicDescriptorDirectTest
                 Assert.True(Equals(dataMap["id"], "direct01"),
                     $"expected data.id to be direct01, got {dataMap["id"]}");
             }
+            Assert.Equal(setup.Body, result.GetValueOrDefault("text") as string);
 
             Assert.True(setup.Calls.Count == 1,
                 $"expected 1 call, got {setup.Calls.Count}");
@@ -175,6 +194,7 @@ public class DynamicDescriptorDirectTest
         public List<Dictionary<string, object?>> Calls = new();
         public bool Live;
         public Dictionary<string, object?> Idmap = new();
+        public string Body = "";
     }
 
     private static DynamicDescriptorDirectSetupResult DynamicDescriptorDirectSetup(object? mockres)
@@ -188,6 +208,7 @@ public class DynamicDescriptorDirectTest
             ["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"] = new Dictionary<string, object?>(),
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
@@ -201,6 +222,7 @@ public class DynamicDescriptorDirectTest
             foreach (var _kv in new Dictionary<string, object?>
             {
                 ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
             })
             {
                 liveOpts[_kv.Key] = _kv.Value;
@@ -225,6 +247,10 @@ public class DynamicDescriptorDirectTest
             {
                 idmap = entidMap;
             }
+            // A path parameter's example stands in for an id *_ENTID does not give.
+            idmap = new Dictionary<string, object?>(idmap);
+            idmap.TryAdd("account01", 180000027666L);
+            idmap.TryAdd("dynamic_descriptor01", "ddesc_1669911404412ae74cd5eef8f463495d6b");
 
             return new DynamicDescriptorDirectSetupResult
             {
@@ -234,6 +260,9 @@ public class DynamicDescriptorDirectTest
                 Idmap = idmap,
             };
         }
+
+        var mockdata = mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" };
+        var body = JsonSerializer.Serialize(mockdata);
 
         Func<string, Dictionary<string, object?>, Dictionary<string, object?>> mockFetch =
             (url, init) =>
@@ -248,13 +277,14 @@ public class DynamicDescriptorDirectTest
                     ["status"] = 200,
                     ["statusText"] = "OK",
                     ["headers"] = new Dictionary<string, object?>(),
-                    ["json"] = (Func<object?>)(() =>
-                        mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" }),
+                    ["json"] = (Func<object?>)(() => mockdata),
+                    ["body"] = body,
                 };
             };
 
         var client = new BluefinPayconexSDK(new Dictionary<string, object?>
         {
+            ["auth"] = null,
             ["base"] = "http://localhost:8080",
             ["system"] = new Dictionary<string, object?>
             {
@@ -268,6 +298,7 @@ public class DynamicDescriptorDirectTest
             Calls = calls,
             Live = false,
             Idmap = new Dictionary<string, object?>(),
+            Body = body,
         };
     }
 }

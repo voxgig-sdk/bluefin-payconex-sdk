@@ -7,7 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-ProjectNameSDK* projectname_sdk_new(voxgig_value* options) {
+ProjectNameSDK* projectname_sdk_new(voxgig_value* options, PNError** err) {
+  if (err) *err = NULL;
   ProjectNameSDK* sdk = (ProjectNameSDK*)calloc(1, sizeof(ProjectNameSDK));
   sdk->mode = strdup("live");
   sdk->options = voxgig_new_undef();
@@ -30,7 +31,12 @@ ProjectNameSDK* projectname_sdk_new(voxgig_value* options) {
   cs.shared = voxgig_new_map();
   Context* rootctx = make_context_util(cs, NULL);
 
-  voxgig_value* opts = make_options_util(rootctx);
+  voxgig_value* opts = make_options_util(rootctx, err);
+  if (NULL == opts) {
+    free(sdk->mode);
+    free(sdk);
+    return NULL;
+  }
   sdk->options = v_share(opts);
 
   voxgig_value* testactive;
@@ -48,8 +54,8 @@ ProjectNameSDK* projectname_sdk_new(voxgig_value* options) {
 
   // Add features in the resolved order (make_options puts an explicit list
   // order first, else defaults to test-first). Ordering matters: the `test`
-  // feature installs the base mock transport and the transport features
-  // (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+  // feature installs the base mock transport and the features whose model
+  // declares `transport: 'wrap'` wrap whatever is current, so `test`
   // must be added before them to sit at the base of the transport chain.
   voxgig_value* feature_opts = to_map(getp(opts, "feature"));
   voxgig_value* feature_order = getpath2(opts, "__derived__", "featureorder");
@@ -69,11 +75,30 @@ ProjectNameSDK* projectname_sdk_new(voxgig_value* options) {
     }
   }
 
-  // Initialize features.
+  // A signer wraps the base transport wherever it sits in the order: it
+  // inits after the last base feature and before every wrapping one.
   size_t n = sdk->features_len;
+  Feature** ordered = (Feature**)malloc(sizeof(Feature*) * (n + 1));
+  size_t at = 0;
+  size_t rest = 0;
   for (size_t i = 0; i < n; i++) {
-    feature_init_util(rootctx, sdk->features[i]);
+    const char* role = get_str(getpath2(rootctx->config, "feature",
+      sdk->features[i]->vt->name(sdk->features[i])), "transport");
+    if (NULL != role && 0 == strcmp("sign", role)) continue;
+    ordered[rest++] = sdk->features[i];
+    if (NULL != role && 0 == strcmp("base", role)) at = rest;
   }
+  size_t signers = n - rest;
+  memmove(ordered + at + signers, ordered + at, sizeof(Feature*) * (rest - at));
+  for (size_t i = 0, s = at; i < n; i++) {
+    const char* role = get_str(getpath2(rootctx->config, "feature",
+      sdk->features[i]->vt->name(sdk->features[i])), "transport");
+    if (NULL != role && 0 == strcmp("sign", role)) ordered[s++] = sdk->features[i];
+  }
+  for (size_t i = 0; i < n; i++) {
+    feature_init_util(rootctx, ordered[i]);
+  }
+  free(ordered);
 
   feature_hook_util(rootctx, "PostConstruct");
 
@@ -119,8 +144,7 @@ voxgig_value* sdk_prepare(ProjectNameSDK* sdk, voxgig_value* fetchargs, PNError*
     return NULL;
   }
 
-  voxgig_value* params = to_map(getp(fetchargs, "params"));
-  if (!voxgig_is_map(params)) params = voxgig_new_map();
+  voxgig_value* params = direct_params(ctx, path, to_map(getp(fetchargs, "params")));
   voxgig_value* query = to_map(getp(fetchargs, "query"));
   if (!voxgig_is_map(query)) query = voxgig_new_map();
 
@@ -147,6 +171,21 @@ voxgig_value* sdk_prepare(ProjectNameSDK* sdk, voxgig_value* fetchargs, PNError*
     for (size_t i = 0; i < m->len; i++) {
       setp(spec->headers, m->entries[i].key, voxgig_retain(m->entries[i].value));
     }
+  }
+
+  // A raw request has no point to declare its response type, so it asks for
+  // the JSON it reads: an API that negotiates on Accept otherwise answers in
+  // its own default format. A caller's own accept wins.
+  int has_accept = 0;
+  if (voxgig_is_map(spec->headers)) {
+    voxgig_map* hm = voxgig_as_map(spec->headers);
+    for (size_t i = 0; i < hm->len && !has_accept; i++) {
+      const char* k = hm->entries[i].key;
+      const char* a = "accept";
+      while (*k && *a && tolower((unsigned char)*k) == *a) { k++; a++; }
+      has_accept = '\0' == *k && '\0' == *a;
+    }
+    if (!has_accept) setp(spec->headers, "accept", v_str("application/json"));
   }
 
   prepare_auth_util(ctx, err);
@@ -251,6 +290,12 @@ static voxgig_value* sdk_raw_request(
       "status", v_num((double)status),
       "headers", v_share(headers),
       "data", json_data);
+    // Bytes are not text: decoding them would invent characters.
+    voxgig_value* body = getp(fetched, "body");
+    if ((no_body || voxgig_is_string(body)) &&
+        !response_is_binary(NULL, response_header(headers, "content-type"))) {
+      setp(out, "text", no_body ? v_str("") : v_share(body));
+    }
     if (body_err) {
       setp(out, "err", v_str(clean_str(ctx, body_err->msg)));
     }
@@ -282,8 +327,8 @@ voxgig_value* sdk_direct(ProjectNameSDK* sdk, voxgig_value* fetchargs, PNError**
 // a top-level `errors` array, so status alone would report a failed query as
 // ok.
 //
-// NOTE: like sdk_direct, this bypasses the feature pipeline — no retry,
-// ratelimit or paging features apply.
+// NOTE: like sdk_direct, this bypasses the feature pipeline: no feature
+// hook runs on this path.
 voxgig_value* sdk_graphql(ProjectNameSDK* sdk, const char* query,
                           voxgig_value* variables, voxgig_value* ctrl,
                           PNError** err) {
@@ -337,7 +382,13 @@ ProjectNameSDK* test_sdk(voxgig_value* testopts, voxgig_value* sdkopts) {
   voxgig_value* path = clist(2, v_str("feature"), v_str("test"));
   voxgig_setpath(sdkopts, path, testopts, NULL);
 
-  ProjectNameSDK* sdk = projectname_sdk_new(sdkopts);
+  // Test mode fills every server variable, so construction cannot refuse.
+  PNError* err = NULL;
+  ProjectNameSDK* sdk = projectname_sdk_new(sdkopts, &err);
+  if (NULL == sdk) {
+    fprintf(stderr, "%s\n", NULL != err ? err->msg : "test_sdk: construction refused");
+    abort();
+  }
   free(sdk->mode);
   sdk->mode = strdup("test");
   return sdk;

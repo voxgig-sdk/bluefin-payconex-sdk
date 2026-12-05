@@ -20,12 +20,28 @@ Create a new SDK client instance.
 | --- | --- | --- |
 | `options` | `table` | SDK configuration options. |
 | `options.apikey` | `string` | API key for authentication. |
-| `options.base` | `string` | Base URL for API requests. |
-| `options.prefix` | `string` | URL prefix appended after base. |
-| `options.suffix` | `string` | URL suffix appended after path. |
-| `options.headers` | `table` | Custom headers for all requests. |
-| `options.feature` | `table` | Feature configuration. |
-| `options.system` | `table` | System overrides (e.g. custom fetch). |
+| `options.secret` | `string` | API secret for authentication. |
+| `options.base` | `string` | Base URL of the API server. |
+| `options.prefix` | `string` | URL path prefix prepended to all requests. |
+| `options.suffix` | `string` | URL path suffix appended to all requests. |
+| `options.headers` | `table` | Headers sent with every request. |
+| `options.params` | `table` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options.feature` | `table` | Feature activation flags. |
+| `options.extend` | `table` | Additional feature instances to load. |
+| `options.system` | `table` | System overrides, such as a custom fetch function. |
+| `options.tls` | `table` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -41,85 +57,119 @@ local client = sdk.test()
 
 ### Instance Methods
 
-#### `AccountUpdater(data)`
+#### `Account(data)`
 
-Create a new `AccountUpdater` entity instance. Pass `nil` for no initial data.
-
-#### `AccountUpdaterSchedule(data)`
-
-Create a new `AccountUpdaterSchedule` entity instance. Pass `nil` for no initial data.
+Create a new `Account` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterScheduleWithResult(data)`
 
-Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterSubscriptionWithResult(data)`
 
-Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterUpdate(data)`
 
-Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApiKey(data)`
 
-Create a new `ApiKey` entity instance. Pass `nil` for no initial data.
+Create a new `ApiKey` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ApiKeyScope(data)`
+
+Create a new `ApiKeyScope` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePayMerchantDetail(data)`
 
-Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for no initial data.
+Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePaySession(data)`
 
-Create a new `ApplePaySession` entity instance. Pass `nil` for no initial data.
+Create a new `ApplePaySession` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `DynamicDescriptor(data)`
 
-Create a new `DynamicDescriptor` entity instance. Pass `nil` for no initial data.
-
-#### `IFrameCreateInstance(data)`
-
-Create a new `IFrameCreateInstance` entity instance. Pass `nil` for no initial data.
-
-#### `IFrameInstance(data)`
-
-Create a new `IFrameInstance` entity instance. Pass `nil` for no initial data.
+Create a new `DynamicDescriptor` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Iframe(data)`
 
-Create a new `Iframe` entity instance. Pass `nil` for no initial data.
+Create a new `Iframe` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Init(data)`
+#### `IframeInstance(data)`
 
-Create a new `Init` entity instance. Pass `nil` for no initial data.
+Create a new `IframeInstance` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ListApiKeyScopesEntry(data)`
+#### `N3D(data)`
 
-Create a new `ListApiKeyScopesEntry` entity instance. Pass `nil` for no initial data.
+Create a new `N3D` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `PaymentIframe(data)`
+#### `Record(data)`
 
-Create a new `PaymentIframe` entity instance. Pass `nil` for no initial data.
+Create a new `Record` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureAuth(data)`
+#### `Subscription(data)`
 
-Create a new `ThreeDSecureAuth` entity instance. Pass `nil` for no initial data.
+Create a new `Subscription` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ThreeDSecureBrowserAuthenticate(data)`
+
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ThreeDSecureBrowserInit(data)`
 
-Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for no initial data.
-
-#### `ThreeDSecureStatus(data)`
-
-Create a new `ThreeDSecureStatus` entity instance. Pass `nil` for no initial data.
+Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `TransactionDetail(data)`
 
-Create a new `TransactionDetail` entity instance. Pass `nil` for no initial data.
+Create a new `TransactionDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `TransactionMeta(data)`
+
+Create a new `TransactionMeta` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Webhook(data)`
 
-Create a new `Webhook` entity instance. Pass `nil` for no initial data.
+Create a new `Webhook` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `options_map() -> table`
 
@@ -157,81 +207,17 @@ same parameters as `direct()`.
 
 ---
 
-## AccountUpdaterEntity
+## AccountEntity
 
 ```lua
-local account_updater = client:AccountUpdater(nil)
-```
-
-### Operations
-
-#### `remove(reqmatch, ctrl) -> any, err`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
-
-```lua
-local result, err = client:AccountUpdater():remove({ account_id = "account_id", subscription_id = "subscription_id" })
-```
-
-### Common Methods
-
-#### `data_get() -> table`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> table`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `AccountUpdaterEntity` instance with the same client and
-options.
-
-#### `get_name() -> string`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterScheduleEntity
-
-```lua
-local account_updater_schedule = client:AccountUpdaterSchedule(nil)
+local account = client:Account(nil)
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `table` | Yes |  |
-
-### Operations
-
-#### `create(reqdata, ctrl) -> any, err`
-
-Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:AccountUpdaterSchedule():create({
-  account_id = --[[ string ]],
-  periodId = --[[ string ]],
-  tokens = --[[ table ]],
-})
-```
+| `id` | `string` | No |  |
 
 ### Common Methods
 
@@ -253,7 +239,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `AccountUpdaterScheduleEntity` instance with the same client and
+Create a new `AccountEntity` instance with the same client and
 options.
 
 #### `get_name() -> string`
@@ -273,57 +259,16 @@ local account_updater_schedule_with_result = client:AccountUpdaterScheduleWithRe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `table` | Yes |  |
 | `createdAt` | `string` | Yes | When this record was created |
-| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `boolean` | Yes | Whether this record is enabled or not |
 | `expiry` | `string` | No | The card expiration of the record |
 | `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `table` | No |  |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `table` | Yes |  |
 | `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(reqdata, ctrl) -> any, err`
-
-Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:AccountUpdaterScheduleWithResult():create({
-  account_id = --[[ string ]],
-  cards = --[[ table ]],
-  createdAt = --[[ string ]],
-  id = --[[ string ]],
-  periodId = --[[ string ]],
-  token = --[[ string ]],
-  tokens = --[[ table ]],
-  type = --[[ string ]],
-  updatedAt = --[[ string ]],
-})
-```
 
 #### `list(reqmatch, ctrl) -> any, err`
 
@@ -374,8 +319,6 @@ local account_updater_subscription_with_result = client:AccountUpdaterSubscripti
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `table` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `table` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `table` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `boolean` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -396,26 +339,6 @@ Create a new entity with the given data. Returns the created entity, or `nil` an
 local result, err = client:AccountUpdaterSubscriptionWithResult():create({
   account_id = --[[ string ]],
   subscription_id = --[[ string ]],
-})
-```
-
-#### `load(reqmatch, ctrl) -> any, err`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
-
-```lua
-local result, err = client:AccountUpdaterSubscriptionWithResult():load({ account_id = "account_id", subscription_id = "subscription_id" })
-```
-
-#### `update(reqdata, ctrl) -> any, err`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:AccountUpdaterSubscriptionWithResult():update({
-  account_id = "account_id",
-  subscription_id = "subscription_id",
-  -- Fields to update
 })
 ```
 
@@ -473,12 +396,12 @@ local account_updater_update = client:AccountUpdaterUpdate(nil)
 
 ### Operations
 
-#### `load(reqmatch, ctrl) -> any, err`
+#### `list(reqmatch, ctrl) -> any, err`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:AccountUpdaterUpdate():load({ id = "account_updater_update_id", account_id = "account_id" })
+local results, err = client:AccountUpdaterUpdate():list({ account_id = "example", update_id = "example" })
 ```
 
 ### Common Methods
@@ -547,16 +470,6 @@ local api_key = client:ApiKey(nil)
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> any, err`
-
-Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:ApiKey():create({
-  account_id = --[[ string ]],
-})
-```
-
 #### `list(reqmatch, ctrl) -> any, err`
 
 List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
@@ -573,12 +486,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 local result, err = client:ApiKey():load({ id = "api_key_id", account_id = "account_id" })
 ```
 
-#### `remove(reqmatch, ctrl) -> any, err`
+#### `create(reqdata, ctrl) -> any, err`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:ApiKey():remove({ id = "api_key_id", account_id = "account_id" })
+local result, err = client:ApiKey():create({
+  account_id = --[[ string ]],
+  label = --[[ string ]],
+  scopes = --[[ table ]],
+})
 ```
 
 #### `update(reqdata, ctrl) -> any, err`
@@ -591,6 +508,14 @@ local result, err = client:ApiKey():update({
   account_id = "account_id",
   -- Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl) -> any, err`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+
+```lua
+local result, err = client:ApiKey():remove({ id = "api_key_id", account_id = "account_id" })
 ```
 
 ### Common Methods
@@ -623,6 +548,62 @@ Return the entity name.
 
 ---
 
+## ApiKeyScopeEntity
+
+```lua
+local api_key_scope = client:ApiKeyScope(nil)
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `boolean` | No | Indicates if the scope is enabled. |
+| `level` | `number` | No | The scopes level. |
+| `scope` | `string` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list(reqmatch, ctrl) -> any, err`
+
+List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
+
+```lua
+local results, err = client:ApiKeyScope():list()
+```
+
+### Common Methods
+
+#### `data_get() -> table`
+
+Get the entity data. Returns a copy of the current data.
+
+#### `data_set(data)`
+
+Set the entity data.
+
+#### `match_get() -> table`
+
+Get the entity match criteria.
+
+#### `match_set(match)`
+
+Set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `ApiKeyScopeEntity` instance with the same client and
+options.
+
+#### `get_name() -> string`
+
+Return the entity name.
+
+
+---
+
 ## ApplePayMerchantDetailEntity
 
 ```lua
@@ -640,7 +621,7 @@ local apple_pay_merchant_detail = client:ApplePayMerchantDetail(nil)
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -648,6 +629,14 @@ local apple_pay_merchant_detail = client:ApplePayMerchantDetail(nil)
 | `payconexAccountId` | - | - |
 
 ### Operations
+
+#### `load(reqmatch, ctrl) -> any, err`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
+
+```lua
+local result, err = client:ApplePayMerchantDetail():load({ account_id = 1 })
+```
 
 #### `create(reqdata, ctrl) -> any, err`
 
@@ -657,17 +646,7 @@ Create a new entity with the given data. Returns the created entity, or `nil` an
 local result, err = client:ApplePayMerchantDetail():create({
   account_id = --[[ number ]],
   domains = --[[ table ]],
-  merchantUrl = --[[ string ]],
-  payconexAccountId = --[[ string ]],
 })
-```
-
-#### `list(reqmatch, ctrl) -> any, err`
-
-List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
-
-```lua
-local results, err = client:ApplePayMerchantDetail():list({ account_id = 1 })
 ```
 
 ### Common Methods
@@ -794,16 +773,6 @@ local dynamic_descriptor = client:DynamicDescriptor(nil)
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> any, err`
-
-Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:DynamicDescriptor():create({
-  account_id = --[[ string ]],
-})
-```
-
 #### `list(reqmatch, ctrl) -> any, err`
 
 List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
@@ -820,12 +789,18 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 local result, err = client:DynamicDescriptor():load({ id = "dynamic_descriptor_id", account_id = "account_id" })
 ```
 
-#### `remove(reqmatch, ctrl) -> any, err`
+#### `create(reqdata, ctrl) -> any, err`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:DynamicDescriptor():remove({ id = "dynamic_descriptor_id", account_id = "account_id" })
+local result, err = client:DynamicDescriptor():create({
+  account_id = --[[ string ]],
+  city = --[[ string ]],
+  descriptor = --[[ string ]],
+  name = --[[ string ]],
+  state = --[[ string ]],
+})
 ```
 
 #### `update(reqdata, ctrl) -> any, err`
@@ -838,6 +813,14 @@ local result, err = client:DynamicDescriptor():update({
   account_id = "account_id",
   -- Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl) -> any, err`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+
+```lua
+local result, err = client:DynamicDescriptor():remove({ id = "dynamic_descriptor_id", account_id = "account_id" })
 ```
 
 ### Common Methods
@@ -870,122 +853,6 @@ Return the entity name.
 
 ---
 
-## IFrameCreateInstanceEntity
-
-```lua
-local i_frame_create_instance = client:IFrameCreateInstance(nil)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `string` | No | The amount that the payment iFrame is for |
-| `currency` | `string` | No |  |
-| `customer` | `table` | No |  |
-| `initializeTransaction` | `boolean` | No | Make a tranaction init in the background |
-| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `string` | No |  |
-| `reference` | `string` | No | Merchant reference. |
-| `timeout` | `number` | No | timeout in seconds |
-| `tokens` | `table` | No |  |
-
-### Operations
-
-#### `create(reqdata, ctrl) -> any, err`
-
-Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:IFrameCreateInstance():create({
-  account_id = --[[ string ]],
-  payment_iframe_id = --[[ string ]],
-  label = --[[ string ]],
-})
-```
-
-### Common Methods
-
-#### `data_get() -> table`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> table`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameCreateInstanceEntity` instance with the same client and
-options.
-
-#### `get_name() -> string`
-
-Return the entity name.
-
-
----
-
-## IFrameInstanceEntity
-
-```lua
-local i_frame_instance = client:IFrameInstance(nil)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | No |  |
-
-### Operations
-
-#### `load(reqmatch, ctrl) -> any, err`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
-
-```lua
-local result, err = client:IFrameInstance():load({ id = "i_frame_instance_id", account_id = "account_id", payment_iframe_id = "payment_iframe_id" })
-```
-
-### Common Methods
-
-#### `data_get() -> table`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> table`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameInstanceEntity` instance with the same client and
-options.
-
-#### `get_name() -> string`
-
-Return the entity name.
-
-
----
-
 ## IframeEntity
 
 ```lua
@@ -1009,33 +876,20 @@ local iframe = client:Iframe(nil)
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
-
-#### `create(reqdata, ctrl) -> any, err`
-
-Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:Iframe():create({
-  account_id = --[[ string ]],
-  allowedParentDomains = --[[ table ]],
-  allowedPaymentMethods = --[[ table ]],
-  label = --[[ string ]],
-})
-```
 
 #### `list(reqmatch, ctrl) -> any, err`
 
@@ -1053,9 +907,22 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 local result, err = client:Iframe():load({ account_id = "account_id", iframe_id = "iframe_id" })
 ```
 
+#### `create(reqdata, ctrl) -> any, err`
+
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
+
+```lua
+local result, err = client:Iframe():create({
+  account_id = --[[ string ]],
+  allowedParentDomains = --[[ table ]],
+  allowedPaymentMethods = --[[ table ]],
+  label = --[[ string ]],
+})
+```
+
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
+Update an existing entity. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:Iframe():update({
@@ -1063,6 +930,14 @@ local result, err = client:Iframe():update({
   iframe_id = "iframe_id",
   -- Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl) -> any, err`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+
+```lua
+local result, err = client:Iframe():remove({ account_id = "account_id", iframe_id = "iframe_id" })
 ```
 
 ### Common Methods
@@ -1095,34 +970,46 @@ Return the entity name.
 
 ---
 
-## InitEntity
+## IframeInstanceEntity
 
 ```lua
-local init = client:Init(nil)
+local iframe_instance = client:IframeInstance(nil)
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
+| `currency` | `string` | No |  |
 | `customer` | `table` | No |  |
-| `description` | `string` | No |  |
-| `items` | `table` | No |  |
-| `level2` | `table` | No |  |
-| `level3` | `table` | No |  |
-| `shippingAddress` | `table` | Yes |  |
-| `trace` | `table` | No |  |
+| `id` | `string` | No |  |
+| `initializeTransaction` | `boolean` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `number` | No | timeout in seconds |
+| `tokens` | `table` | No |  |
 
 ### Operations
+
+#### `load(reqmatch, ctrl) -> any, err`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
+
+```lua
+local result, err = client:IframeInstance():load({ id = "iframe_instance_id", account_id = "account_id", payment_iframe_id = "payment_iframe_id" })
+```
 
 #### `create(reqdata, ctrl) -> any, err`
 
 Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:Init():create({
+local result, err = client:IframeInstance():create({
   account_id = --[[ string ]],
-  shippingAddress = --[[ table ]],
+  payment_iframe_id = --[[ string ]],
+  label = --[[ string ]],
 })
 ```
 
@@ -1146,7 +1033,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `InitEntity` instance with the same client and
+Create a new `IframeInstanceEntity` instance with the same client and
 options.
 
 #### `get_name() -> string`
@@ -1156,30 +1043,10 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntryEntity
+## N3DEntity
 
 ```lua
-local list_api_key_scopes_entry = client:ListApiKeyScopesEntry(nil)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `string` | No | Scoped category |
-| `description` | `string` | No | A short description for the scope |
-| `enabled` | `boolean` | No | Indicates if the scope is enabled. |
-| `level` | `number` | No | The scopes level. |
-| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list(reqmatch, ctrl) -> any, err`
-
-List entities matching the given criteria. Returns an array of entities, one per record, or `nil` and an error on failure.
-
-```lua
-local results, err = client:ListApiKeyScopesEntry():list()
+local n3_d = client:N3D(nil)
 ```
 
 ### Common Methods
@@ -1202,7 +1069,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ListApiKeyScopesEntryEntity` instance with the same client and
+Create a new `N3DEntity` instance with the same client and
 options.
 
 #### `get_name() -> string`
@@ -1212,10 +1079,10 @@ Return the entity name.
 
 ---
 
-## PaymentIframeEntity
+## RecordEntity
 
 ```lua
-local payment_iframe = client:PaymentIframe(nil)
+local record = client:Record(nil)
 ```
 
 ### Fields
@@ -1231,7 +1098,7 @@ local payment_iframe = client:PaymentIframe(nil)
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:PaymentIframe():remove({ id = "payment_iframe_id", account_id = "account_id" })
+local result, err = client:Record():remove({ id = "record_id", account_id = "account_id", subscription_id = "subscription_id" })
 ```
 
 ### Common Methods
@@ -1254,7 +1121,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `PaymentIframeEntity` instance with the same client and
+Create a new `RecordEntity` instance with the same client and
 options.
 
 #### `get_name() -> string`
@@ -1264,23 +1131,103 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuthEntity
+## SubscriptionEntity
 
 ```lua
-local three_d_secure_auth = client:ThreeDSecureAuth(nil)
+local subscription = client:Subscription(nil)
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `table` | Yes |  |
-| `card` | `table` | Yes |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `boolean` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
+| `records` | `table` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
+
+### Operations
+
+#### `load(reqmatch, ctrl) -> any, err`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
+
+```lua
+local result, err = client:Subscription():load({ id = "subscription_id", account_id = "account_id" })
+```
+
+#### `update(reqdata, ctrl) -> any, err`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
+
+```lua
+local result, err = client:Subscription():update({
+  id = "subscription_id",
+  account_id = "account_id",
+  -- Fields to update
+})
+```
+
+#### `remove(reqmatch, ctrl) -> any, err`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+
+```lua
+local result, err = client:Subscription():remove({ id = "subscription_id", account_id = "account_id" })
+```
+
+### Common Methods
+
+#### `data_get() -> table`
+
+Get the entity data. Returns a copy of the current data.
+
+#### `data_set(data)`
+
+Set the entity data.
+
+#### `match_get() -> table`
+
+Get the entity match criteria.
+
+#### `match_set(match)`
+
+Set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `SubscriptionEntity` instance with the same client and
+options.
+
+#### `get_name() -> string`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticateEntity
+
+```lua
+local three_d_secure_browser_authenticate = client:ThreeDSecureBrowserAuthenticate(nil)
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `table` | No |  |
+| `card` | `table` | No |  |
 | `challenge` | `table` | No |  |
-| `customer` | `table` | No |  |
-| `purchase` | `table` | Yes |  |
+| `customer` | `table\|nil` | No |  |
+| `purchase` | `table` | No |  |
 | `serverTransactionID` | `string` | No | server transaction id |
-| `shipping` | `table` | Yes |  |
+| `shipping` | `table` | No |  |
 | `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `threeDSecureId` | `string` | No | 3DSecure transaction id |
@@ -1293,13 +1240,9 @@ local three_d_secure_auth = client:ThreeDSecureAuth(nil)
 Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:ThreeDSecureAuth():create({
+local result, err = client:ThreeDSecureBrowserAuthenticate():create({
   account_id = --[[ string ]],
   resource_id = --[[ string ]],
-  browser = --[[ table ]],
-  card = --[[ table ]],
-  purchase = --[[ table ]],
-  shipping = --[[ table ]],
 })
 ```
 
@@ -1323,7 +1266,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ThreeDSecureAuthEntity` instance with the same client and
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance with the same client and
 options.
 
 #### `get_name() -> string`
@@ -1343,8 +1286,8 @@ local three_d_secure_browser_init = client:ThreeDSecureBrowserInit(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No | acs result checker url |
-| `acsUrl` | `string` | No | acs url |
+| `acsResultUrl` | `string\|nil` | No | acs result checker url |
+| `acsUrl` | `string\|nil` | No | acs url |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
@@ -1398,63 +1341,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatusEntity
-
-```lua
-local three_d_secure_status = client:ThreeDSecureStatus(nil)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `table` | No |  |
-| `info` | `table` | No |  |
-| `serverTransactionID` | `string` | No | server transaction id |
-| `status` | `string` | No | 3DS Internal status |
-| `threeDSecure` | `table` | No |  |
-| `threeDSecureId` | `string` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `load(reqmatch, ctrl) -> any, err`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, or `nil` and an error on failure.
-
-```lua
-local result, err = client:ThreeDSecureStatus():load({ account_id = "account_id", resource_id = "resource_id" })
-```
-
-### Common Methods
-
-#### `data_get() -> table`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> table`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `ThreeDSecureStatusEntity` instance with the same client and
-options.
-
-#### `get_name() -> string`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetailEntity
 
 ```lua
@@ -1465,8 +1351,8 @@ local transaction_detail = client:TransactionDetail(nil)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `table` | Yes |  |
-| `auth` | `table` | Yes |  |
+| `amounts` | `table` | No |  |
+| `auth` | `table` | No |  |
 | `card` | `table` | No | Details about the card used for the transaction |
 | `customer` | `table` | No |  |
 | `description` | `string` | No |  |
@@ -1475,29 +1361,10 @@ local transaction_detail = client:TransactionDetail(nil)
 | `level2` | `table` | No |  |
 | `level3` | `table` | No |  |
 | `overrides` | `table` | No |  |
-| `shippingAddress` | `table` | Yes |  |
-| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `table` | No |  |
+| `status` | `string` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `table` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1511,7 +1378,7 @@ local result, err = client:TransactionDetail():load({ account_id = "account_id",
 
 #### `update(reqdata, ctrl) -> any, err`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity, or `nil` and an error on failure.
+Update an existing entity. Returns the updated entity, or `nil` and an error on failure.
 
 ```lua
 local result, err = client:TransactionDetail():update({
@@ -1551,6 +1418,66 @@ Return the entity name.
 
 ---
 
+## TransactionMetaEntity
+
+```lua
+local transaction_meta = client:TransactionMeta(nil)
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `table` | No |  |
+| `description` | `string` | No |  |
+| `items` | `table` | No |  |
+| `level2` | `table` | No |  |
+| `level3` | `table` | No |  |
+| `shippingAddress` | `table` | No |  |
+| `trace` | `table` | No |  |
+
+### Operations
+
+#### `create(reqdata, ctrl) -> any, err`
+
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
+
+```lua
+local result, err = client:TransactionMeta():create({
+  account_id = --[[ string ]],
+})
+```
+
+### Common Methods
+
+#### `data_get() -> table`
+
+Get the entity data. Returns a copy of the current data.
+
+#### `data_set(data)`
+
+Set the entity data.
+
+#### `match_get() -> table`
+
+Get the entity match criteria.
+
+#### `match_set(match)`
+
+Set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `TransactionMetaEntity` instance with the same client and
+options.
+
+#### `get_name() -> string`
+
+Return the entity name.
+
+
+---
+
 ## WebhookEntity
 
 ```lua
@@ -1566,18 +1493,6 @@ local webhook = client:Webhook(nil)
 | `url` | `string` | Yes | Where we should sent a notification about updates |
 
 ### Operations
-
-#### `create(reqdata, ctrl) -> any, err`
-
-Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
-
-```lua
-local result, err = client:Webhook():create({
-  account_id = --[[ string ]],
-  event = --[[ string ]],
-  url = --[[ string ]],
-})
-```
 
 #### `list(reqmatch, ctrl) -> any, err`
 
@@ -1595,12 +1510,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 local result, err = client:Webhook():load({ id = "webhook_id", account_id = "account_id" })
 ```
 
-#### `remove(reqmatch, ctrl) -> any, err`
+#### `create(reqdata, ctrl) -> any, err`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+Create a new entity with the given data. Returns the created entity, or `nil` and an error on failure.
 
 ```lua
-local result, err = client:Webhook():remove({ id = "webhook_id", account_id = "account_id" })
+local result, err = client:Webhook():create({
+  account_id = --[[ string ]],
+  event = --[[ string ]],
+  url = --[[ string ]],
+})
 ```
 
 #### `update(reqdata, ctrl) -> any, err`
@@ -1613,6 +1532,14 @@ local result, err = client:Webhook():update({
   account_id = "account_id",
   -- Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl) -> any, err`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, or `nil` and an error on failure.
+
+```lua
+local result, err = client:Webhook():remove({ id = "webhook_id", account_id = "account_id" })
 ```
 
 ### Common Methods
@@ -1641,6 +1568,52 @@ options.
 #### `get_name() -> string`
 
 Return the entity name.
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
 
 
 ---
@@ -1688,10 +1661,10 @@ local client = sdk.new({
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1702,10 +1675,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1782,6 +1755,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1841,7 +1815,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1875,6 +1849,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1903,6 +1878,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1934,11 +1910,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -2046,10 +2022,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

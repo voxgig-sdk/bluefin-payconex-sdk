@@ -1,7 +1,14 @@
 # BluefinPayconex SDK utility: result_headers
 
+from __future__ import annotations
+from typing import TYPE_CHECKING
 
-def result_headers_util(ctx):
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
+    from bluefinpayconex_sdk.core.result import BluefinPayconexResult
+
+
+def result_headers_util(ctx: BluefinPayconexContext) -> BluefinPayconexResult | None:
     response = ctx.response
     result = ctx.result
 

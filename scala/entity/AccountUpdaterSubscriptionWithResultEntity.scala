@@ -13,26 +13,9 @@ class AccountUpdaterSubscriptionWithResultEntity(client0: SdkClient, entopts0: J
   }
 
 
-  override def load(reqmatch: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
-    val ctxmap = new LinkedHashMap[String, Object]()
-    ctxmap.put("opname", "load")
-    ctxmap.put("ctrl", ctrl)
-    ctxmap.put("match", this.matchState)
-    ctxmap.put("data", this.dataState)
-    ctxmap.put("reqmatch", reqmatch)
-    val ctx = this.utility.makeContext(ctxmap, this.entctx)
 
-    runOp(ctx, () => {
-      if (ctx.result != null) {
-        if (ctx.result.resmatch != null) this.matchState = ctx.result.resmatch
-        if (ctx.result.resdata != null) {
-          val d = Helpers.toMapAny(Struct.clone(ctx.result.resdata))
-          this.dataState = if (d == null) new LinkedHashMap[String, Object]() else d
-        }
-      }
-    })
-  }
-
+  override def load(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
+    throw Helpers.unsupportedOp("load", this.name)
 
 
   override def list(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
@@ -61,27 +44,8 @@ class AccountUpdaterSubscriptionWithResultEntity(client0: SdkClient, entopts0: J
 
 
 
-
-  override def update(reqdata: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
-    val ctxmap = new LinkedHashMap[String, Object]()
-    ctxmap.put("opname", "update")
-    ctxmap.put("ctrl", ctrl)
-    ctxmap.put("match", this.matchState)
-    ctxmap.put("data", this.dataState)
-    ctxmap.put("reqdata", reqdata)
-    val ctx = this.utility.makeContext(ctxmap, this.entctx)
-
-    runOp(ctx, () => {
-      if (ctx.result != null) {
-        if (ctx.result.resmatch != null) this.matchState = ctx.result.resmatch
-        if (ctx.result.resdata != null) {
-          val d = Helpers.toMapAny(Struct.clone(ctx.result.resdata))
-          this.dataState = if (d == null) new LinkedHashMap[String, Object]() else d
-        }
-      }
-    })
-  }
-
+  override def update(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
+    throw Helpers.unsupportedOp("update", this.name)
 
 
   override def patch(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
@@ -92,3 +56,5 @@ class AccountUpdaterSubscriptionWithResultEntity(client0: SdkClient, entopts0: J
     throw Helpers.unsupportedOp("remove", this.name)
 
 }
+
+

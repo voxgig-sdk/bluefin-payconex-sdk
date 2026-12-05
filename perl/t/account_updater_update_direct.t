@@ -7,6 +7,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/../lib";
 use Cwd ();
+use JSON::PP ();
 
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
@@ -23,54 +24,64 @@ sub live_ok {
   return !defined $result->{err} && $result->{ok} && $status >= 200 && $status < 300;
 }
 
-DIRECT_LOAD: {
-  my $setup = account_updater_update_direct_setup({ 'id' => 'direct01' });
+DIRECT_LIST: {
+  my $setup = account_updater_update_direct_setup([
+    { 'id' => 'direct01' },
+    { 'id' => 'direct02' },
+  ]);
   my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
-    'direct', 'direct-load-account_updater_update', $setup->{live} ? 'live' : 'unit');
+    'direct', 'direct-list-account_updater_update', $setup->{live} ? 'live' : 'unit');
   if ($_should_skip) {
     note($_reason || 'skipped via sdk-test-control.json');
-    pass('direct-load-account_updater_update: skipped via sdk-test-control.json');
-    last DIRECT_LOAD;
+    pass('direct-list-account_updater_update: skipped via sdk-test-control.json');
+    last DIRECT_LIST;
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE' && !defined $setup->{idmap}{'account01'}) {
+    note('LIVE STEP {"id":"direct-list-account_updater_update","state":"excluded","attempted":false,"reason":"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives"}');
+    note('Live coverage incomplete: direct-list-account_updater_update excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)');
+    pass('direct-list-account_updater_update: skipped, a GET-only live run excludes it');
+    last DIRECT_LIST;
+  }
+  if ($setup->{live}) {
+    my @missing = grep { !defined $setup->{idmap}{$_} } ('account01', 'update01');
+    if (@missing) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-account_updater_update', 'Live test blocked: needs ' . join(', ', @missing) . ' via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID');
+      last DIRECT_LIST;
+    }
+  }
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   my $client = $setup->{client};
 
   my $params = {};
   my $query = {};
-  if ($setup->{live}) {
-    $params->{'account_id'} = 120615523104;
-    $params->{'id'} = 120615523104;
-  }
-  else {
-    $params->{'account_id'} = 'direct01';
-    $params->{'id'} = 'direct02';
-  }
+  $params->{'account_id'} = $setup->{live} ? $setup->{idmap}{'account01'} : 'direct01';
+  $params->{'update_id'} = $setup->{live} ? $setup->{idmap}{'update01'} : 'direct02';
 
   my $result = $client->direct({
-    'path' => 'api/v4/accounts/{account_id}/account-updater/updates/{id}',
+    'path' => 'api/v4/accounts/{account_id}/account-updater/updates/{update_id}',
     'method' => 'GET',
     'params' => $params,
     'query' => $query,
   });
   if ($setup->{live}) {
     if (!live_ok($result)) {
-      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-load-account_updater_update', 'Live load failed: ' . BluefinPayconexTestRunner::live_describe($result));
-      last DIRECT_LOAD;
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-account_updater_update', 'Live list failed: ' . BluefinPayconexTestRunner::live_describe($result));
+      last DIRECT_LIST;
     }
-    if (!defined $result->{data}) {
-      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-load-account_updater_update', 'Live load returned no data: ' . BluefinPayconexTestRunner::live_describe($result));
-      last DIRECT_LOAD;
+    if (!defined BluefinPayconexTestRunner::live_list($result->{data})) {
+      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'direct-list-account_updater_update', 'Live list returned no list: ' . BluefinPayconexTestRunner::live_describe($result));
+      last DIRECT_LIST;
     }
-    pass('direct-load-account_updater_update: live ok');
+    pass('direct-list-account_updater_update: live ok');
   }
   else {
-    ok(!defined $result->{err}, 'direct-load-account_updater_update: no error');
-    ok($result->{ok}, 'direct-load-account_updater_update: ok');
-    is(BluefinPayconexHelpers::to_int($result->{status}), 200, 'direct-load-account_updater_update: status');
-    ok(defined $result->{data}, 'direct-load-account_updater_update: data');
-    if (Voxgig::Struct::ismap($result->{data})) {
-      is($result->{data}{id}, 'direct01', 'direct-load-account_updater_update: id');
-    }
-    is(scalar @{ $setup->{calls} }, 1, 'direct-load-account_updater_update: 1 call');
+    ok(!defined $result->{err}, 'direct-list-account_updater_update: no error');
+    ok($result->{ok}, 'direct-list-account_updater_update: ok');
+    is(BluefinPayconexHelpers::to_int($result->{status}), 200, 'direct-list-account_updater_update: status');
+    ok(Voxgig::Struct::islist($result->{data}), 'direct-list-account_updater_update: data is array');
+    is(scalar @{ $result->{data} }, 2, 'direct-list-account_updater_update: data length');
+    is($result->{text}, $setup->{body}, 'direct-list-account_updater_update: text is the body sent');
+    is(scalar @{ $setup->{calls} }, 1, 'direct-list-account_updater_update: 1 call');
   }
 }
 
@@ -85,6 +96,7 @@ sub account_updater_update_direct_setup {
     'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID' => {},
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $live = ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
@@ -96,8 +108,12 @@ sub account_updater_update_direct_setup {
     my $client = BluefinPayconexSDK->new({
       %{ BluefinPayconexTestRunner::live_client_options() },
       'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+      'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
     });
     my $idmap = $env->{'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID'};
+    # A path parameter's example stands in for an id *_ENTID does not give.
+    $idmap = { 'account01' => 120615523104, 'update01' => 120615523104,
+      %{ ref $idmap eq 'HASH' ? $idmap : {} } };
     return {
       'client' => $client,
       'calls' => $calls,
@@ -106,6 +122,9 @@ sub account_updater_update_direct_setup {
     };
   }
 
+  $mockres = { 'id' => 'direct01' } unless defined $mockres;
+  my $body = JSON::PP->new->canonical->encode($mockres);
+
   my $mock_fetch = sub {
     my ($url, $init) = @_;
     push @$calls, { 'url' => $url, 'init' => $init };
@@ -113,14 +132,13 @@ sub account_updater_update_direct_setup {
       'status' => 200,
       'statusText' => 'OK',
       'headers' => {},
-      'json' => sub {
-        return defined $mockres ? $mockres : { 'id' => 'direct01' };
-      },
-      'body' => 'mock',
+      'json' => sub { return $mockres; },
+      'body' => $body,
     }, undef);
   };
 
   my $client = BluefinPayconexSDK->new({
+    'auth' => undef,
     'base' => 'http://localhost:8080',
     'system' => {
       'fetch' => $mock_fetch,
@@ -132,6 +150,7 @@ sub account_updater_update_direct_setup {
     'calls' => $calls,
     'live' => 0,
     'idmap' => {},
+    'body' => $body,
   };
 }
 

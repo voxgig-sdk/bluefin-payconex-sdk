@@ -51,7 +51,7 @@ def make_config():
           "now": "`$FUNCTION`",
           "sink": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "clienttrack": {
@@ -66,7 +66,7 @@ def make_config():
           "idgen": "`$FUNCTION`",
           "sessionId": "`$STRING`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "debug": {
@@ -82,12 +82,13 @@ def make_config():
             "x-api-key",
             "idempotency-key",
           ],
+          "trace": False,
         },
         "optspec": {
           "now": "`$FUNCTION`",
           "onEntry": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "idempotency": {
@@ -109,18 +110,18 @@ def make_config():
         "optspec": {
           "keygen": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "log": {
         "options": {
-          "active": True,
+          "active": False,
         },
         "optspec": {
           "level": "`$STRING`",
           "logger": "`$ANY`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "metrics": {
@@ -129,8 +130,9 @@ def make_config():
         },
         "optspec": {
           "now": "`$FUNCTION`",
+          "sink": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "paging": {
@@ -140,6 +142,7 @@ def make_config():
           "cursorParam": "cursor",
           "firstVar": "first",
           "limitParam": "limit",
+          "next": "auto",
           "pageParam": "page",
           "startPage": 1,
         },
@@ -147,20 +150,20 @@ def make_config():
           "limit": "`$NUMBER`",
           "ops": "`$LIST`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "ratelimit": {
         "options": {
           "active": False,
-          "burst": 5,
           "rate": 5,
         },
         "optspec": {
+          "burst": "`$NUMBER`",
           "now": "`$FUNCTION`",
           "sleep": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "wrap",
       },
             "retry": {
@@ -184,7 +187,7 @@ def make_config():
           "jitter": "`$BOOLEAN`",
           "sleep": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "wrap",
       },
             "telemetry": {
@@ -197,7 +200,7 @@ def make_config():
           "idgen": "`$FUNCTION`",
           "now": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "none",
       },
             "test": {
@@ -208,7 +211,7 @@ def make_config():
           "entity": "`$MAP`",
           "net": "`$MAP`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "base",
       },
             "timeout": {
@@ -221,7 +224,7 @@ def make_config():
           "now": "`$FUNCTION`",
           "setTimer": "`$FUNCTION`",
         },
-        "strict": False,
+        "strict": True,
         "transport": "wrap",
       },
         },
@@ -235,249 +238,120 @@ def make_config():
         "content-type": "application/json",
       },
             "entity": {
-                "account_updater": {},
-                "account_updater_schedule": {},
+                "account": {},
                 "account_updater_schedule_with_result": {},
                 "account_updater_subscription_with_result": {},
                 "account_updater_update": {},
                 "api_key": {},
+                "api_key_scope": {},
                 "apple_pay_merchant_detail": {},
                 "apple_pay_session": {},
                 "dynamic_descriptor": {},
-                "i_frame_create_instance": {},
-                "i_frame_instance": {},
                 "iframe": {},
-                "init": {},
-                "list_api_key_scopes_entry": {},
-                "payment_iframe": {},
-                "three_d_secure_auth": {},
+                "iframe_instance": {},
+                "n3_d": {},
+                "record": {},
+                "subscription": {},
+                "three_d_secure_browser_authenticate": {},
                 "three_d_secure_browser_init": {},
-                "three_d_secure_status": {},
                 "transaction_detail": {},
+                "transaction_meta": {},
                 "webhook": {},
             },
         },
         "entity": {
-      "account_updater": {
-        "fields": [],
-        "name": "account_updater",
-        "op": {
-          "remove": {
-            "input": "data",
-            "name": "remove",
-            "points": [
-              {
-                "kind": "http",
-                "method": "DELETE",
-                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "account-updater",
-                  },
-                  {
-                    "lit": "subscriptions",
-                  },
-                  {
-                    "var": "subscription_id",
-                  },
-                  {
-                    "lit": "records",
-                  },
-                  {
-                    "var": "record_id",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                  "records",
-                  "{record_id}",
-                ],
-                "rename": {
-                  "param": {
-                    "account": "account_id",
-                    "recordId": "record_id",
-                    "subscriptionId": "subscription_id",
-                  },
-                },
-                "transform": {
-                  "req": "`reqdata`",
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "account",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                    {
-                      "name": "record_id",
-                      "orig": "recordId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                    {
-                      "name": "subscription_id",
-                      "orig": "subscriptionId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                    "record_id",
-                    "subscription_id",
-                  ],
-                },
-              },
-              {
-                "kind": "http",
-                "method": "DELETE",
-                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "account-updater",
-                  },
-                  {
-                    "lit": "subscriptions",
-                  },
-                  {
-                    "var": "subscription_id",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                ],
-                "rename": {
-                  "param": {
-                    "account": "account_id",
-                    "subscriptionId": "subscription_id",
-                  },
-                },
-                "transform": {
-                  "req": "`reqdata`",
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "account",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                    {
-                      "name": "subscription_id",
-                      "orig": "subscriptionId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                    "subscription_id",
-                  ],
-                },
-              },
-            ],
-          },
-        },
-        "relations": {
-          "ancestors": [],
-        },
-      },
-      "account_updater_schedule": {
+      "account": {
         "fields": [
           {
-            "name": "enabled",
-            "title": "Enabled",
-            "type": "`$BOOLEAN`",
-            "short": "Whether the schedule is enabled or disabled",
-          },
-          {
-            "name": "periodDate",
-            "title": "Period Date",
+            "name": "id",
+            "title": "Id",
             "type": "`$STRING`",
-            "short": "The date that should be used for calculating when a token should be sent to card_sync",
-            "format": "date",
-          },
-          {
-            "name": "periodId",
-            "title": "Period Id",
-            "type": "`$STRING`",
-            "req": True,
-            "short": "How often a specified action should happen.",
-          },
-          {
-            "name": "responseFormat",
-            "title": "Response Format",
-            "type": "`$STRING`",
-            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-          },
-          {
-            "name": "tokens",
-            "title": "Tokens",
-            "type": "`$ARRAY`",
-            "req": True,
           },
         ],
-        "name": "account_updater_schedule",
+        "id": {
+          "field": "id",
+          "name": "id",
+        },
+        "name": "account",
         "op": {
           "create": {
             "input": "data",
             "name": "create",
             "points": [
+              {
+                "kind": "http",
+                "method": "POST",
+                "orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "id",
+                  },
+                  {
+                    "lit": "account-updater",
+                  },
+                  {
+                    "lit": "pan",
+                  },
+                  {
+                    "lit": "subscribe",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{id}",
+                  "account-updater",
+                  "pan",
+                  "subscribe",
+                ],
+                "rename": {
+                  "param": {
+                    "accountId": "id",
+                  },
+                },
+                "transform": {
+                  "req": {
+                    "cards": "`reqdata.card`",
+                    "enabled": "`reqdata.enabled`",
+                    "periodDate": "`reqdata.period_date`",
+                    "periodId": "`reqdata.period_id`",
+                    "responseFormat": "`reqdata.response_format`",
+                  },
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "id",
+                      "orig": "accountId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "120615523104",
+                    },
+                  ],
+                },
+                "select": {
+                  "$action": "account_updater_pan_subscribe",
+                  "exist": [
+                    "id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
               {
                 "kind": "http",
                 "method": "POST",
@@ -493,7 +367,7 @@ def make_config():
                     "lit": "accounts",
                   },
                   {
-                    "var": "account_id",
+                    "var": "id",
                   },
                   {
                     "lit": "account-updater",
@@ -509,14 +383,14 @@ def make_config():
                   "api",
                   "v4",
                   "accounts",
-                  "{account_id}",
+                  "{id}",
                   "account-updater",
                   "payconex",
                   "subscribe",
                 ],
                 "rename": {
                   "param": {
-                    "accountId": "account_id",
+                    "accountId": "id",
                   },
                 },
                 "transform": {
@@ -532,7 +406,7 @@ def make_config():
                 "args": {
                   "params": [
                     {
-                      "name": "account_id",
+                      "name": "id",
                       "orig": "accountId",
                       "type": "`$STRING`",
                       "kind": "param",
@@ -542,8 +416,83 @@ def make_config():
                   ],
                 },
                 "select": {
+                  "$action": "account_updater_payconex_subscribe",
                   "exist": [
-                    "account_id",
+                    "id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+              {
+                "kind": "http",
+                "method": "POST",
+                "orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "id",
+                  },
+                  {
+                    "lit": "account-updater",
+                  },
+                  {
+                    "lit": "shieldconex",
+                  },
+                  {
+                    "lit": "subscribe",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{id}",
+                  "account-updater",
+                  "shieldconex",
+                  "subscribe",
+                ],
+                "rename": {
+                  "param": {
+                    "accountId": "id",
+                  },
+                },
+                "transform": {
+                  "req": {
+                    "enabled": "`reqdata.enabled`",
+                    "periodDate": "`reqdata.period_date`",
+                    "periodId": "`reqdata.period_id`",
+                    "responseFormat": "`reqdata.response_format`",
+                    "tokens": "`reqdata.token`",
+                  },
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "id",
+                      "orig": "accountId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "120615523104",
+                    },
+                  ],
+                },
+                "select": {
+                  "$action": "account_updater_shieldconex_subscribe",
+                  "exist": [
+                    "id",
                   ],
                 },
                 "response": {
@@ -561,12 +510,6 @@ def make_config():
       "account_updater_schedule_with_result": {
         "fields": [
           {
-            "name": "cards",
-            "title": "Cards",
-            "type": "`$ARRAY`",
-            "req": True,
-          },
-          {
             "name": "createdAt",
             "title": "Created At",
             "type": "`$STRING`",
@@ -578,13 +521,8 @@ def make_config():
             "name": "enabled",
             "title": "Enabled",
             "type": "`$BOOLEAN`",
-            "op": {
-              "list": {
-                "req": True,
-                "type": "`$BOOLEAN`",
-              },
-            },
-            "short": "Whether the schedule is enabled or disabled",
+            "req": True,
+            "short": "Whether this record is enabled or not",
           },
           {
             "name": "expiry",
@@ -607,37 +545,11 @@ def make_config():
             "type": "`$OBJECT`",
           },
           {
-            "name": "periodDate",
-            "title": "Period Date",
-            "type": "`$STRING`",
-            "short": "The date that should be used for calculating when a token should be sent to card_sync",
-            "format": "date",
-          },
-          {
-            "name": "periodId",
-            "title": "Period Id",
-            "type": "`$STRING`",
-            "req": True,
-            "short": "How often a specified action should happen.",
-          },
-          {
-            "name": "responseFormat",
-            "title": "Response Format",
-            "type": "`$STRING`",
-            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-          },
-          {
             "name": "token",
             "title": "Token",
             "type": "`$STRING`",
             "req": True,
             "short": "The token that can be used to fetch the real PAN to be updated",
-          },
-          {
-            "name": "tokens",
-            "title": "Tokens",
-            "type": "`$ARRAY`",
-            "req": True,
           },
           {
             "name": "type",
@@ -661,158 +573,6 @@ def make_config():
         },
         "name": "account_updater_schedule_with_result",
         "op": {
-          "create": {
-            "input": "data",
-            "name": "create",
-            "points": [
-              {
-                "kind": "http",
-                "method": "POST",
-                "orig": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "account-updater",
-                  },
-                  {
-                    "lit": "pan",
-                  },
-                  {
-                    "lit": "subscribe",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "pan",
-                  "subscribe",
-                ],
-                "rename": {
-                  "param": {
-                    "accountId": "account_id",
-                  },
-                },
-                "transform": {
-                  "req": {
-                    "cards": "`reqdata.card`",
-                    "enabled": "`reqdata.enabled`",
-                    "periodDate": "`reqdata.period_date`",
-                    "periodId": "`reqdata.period_id`",
-                    "responseFormat": "`reqdata.response_format`",
-                  },
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "accountId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "120615523104",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-              {
-                "kind": "http",
-                "method": "POST",
-                "orig": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "account-updater",
-                  },
-                  {
-                    "lit": "shieldconex",
-                  },
-                  {
-                    "lit": "subscribe",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "shieldconex",
-                  "subscribe",
-                ],
-                "rename": {
-                  "param": {
-                    "accountId": "account_id",
-                  },
-                },
-                "transform": {
-                  "req": {
-                    "enabled": "`reqdata.enabled`",
-                    "periodDate": "`reqdata.period_date`",
-                    "periodId": "`reqdata.period_id`",
-                    "responseFormat": "`reqdata.response_format`",
-                    "tokens": "`reqdata.token`",
-                  },
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "accountId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "120615523104",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-            ],
-          },
           "list": {
             "input": "data",
             "name": "list",
@@ -902,7 +662,11 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
       "account_updater_subscription_with_result": {
@@ -910,18 +674,6 @@ def make_config():
           {
             "name": "account_updater_pan_updates",
             "title": "Account Updater Pan Updates",
-            "type": "`$ARRAY`",
-            "short": "Details about the subscription to create",
-          },
-          {
-            "name": "account_updater_shieldconex_updates",
-            "title": "Account Updater Shieldconex Updates",
-            "type": "`$ARRAY`",
-            "short": "Details about the records to add to the existing subscription",
-          },
-          {
-            "name": "account_updater_token_updates",
-            "title": "Account Updater Token Updates",
             "type": "`$ARRAY`",
             "short": "Details about the subscription to create",
           },
@@ -1077,88 +829,6 @@ def make_config():
               {
                 "kind": "http",
                 "method": "POST",
-                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "account-updater",
-                  },
-                  {
-                    "lit": "subscriptions",
-                  },
-                  {
-                    "var": "subscription_id",
-                  },
-                  {
-                    "lit": "shieldconex",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                  "shieldconex",
-                ],
-                "rename": {
-                  "param": {
-                    "account": "account_id",
-                    "subscriptionId": "subscription_id",
-                  },
-                },
-                "transform": {
-                  "req": "`reqdata.account_updater_shieldconex_updates`",
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "account",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                    {
-                      "name": "subscription_id",
-                      "orig": "subscriptionId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                    "account_updater_shieldconex_updates",
-                    "subscription_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-              {
-                "kind": "http",
-                "method": "POST",
                 "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
                 "segments": [
                   {
@@ -1227,6 +897,7 @@ def make_config():
                   ],
                 },
                 "select": {
+                  "$action": "payconex",
                   "exist": [
                     "account_id",
                     "account_updater_token_updates",
@@ -1238,16 +909,10 @@ def make_config():
                   "media": "application/json",
                 },
               },
-            ],
-          },
-          "load": {
-            "input": "data",
-            "name": "load",
-            "points": [
               {
                 "kind": "http",
-                "method": "GET",
-                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                "method": "POST",
+                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
                 "segments": [
                   {
                     "lit": "api",
@@ -1270,6 +935,9 @@ def make_config():
                   {
                     "var": "subscription_id",
                   },
+                  {
+                    "lit": "shieldconex",
+                  },
                 ],
                 "parts": [
                   "api",
@@ -1279,6 +947,7 @@ def make_config():
                   "account-updater",
                   "subscriptions",
                   "{subscription_id}",
+                  "shieldconex",
                 ],
                 "rename": {
                   "param": {
@@ -1287,7 +956,7 @@ def make_config():
                   },
                 },
                 "transform": {
-                  "req": "`reqdata`",
+                  "req": "`reqdata.account_updater_shieldconex_updates`",
                   "res": "`body`",
                 },
                 "args": {
@@ -1311,96 +980,10 @@ def make_config():
                   ],
                 },
                 "select": {
+                  "$action": "shieldconex",
                   "exist": [
                     "account_id",
-                    "subscription_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-            ],
-          },
-          "update": {
-            "input": "data",
-            "name": "update",
-            "points": [
-              {
-                "kind": "http",
-                "method": "PATCH",
-                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "account-updater",
-                  },
-                  {
-                    "lit": "subscriptions",
-                  },
-                  {
-                    "var": "subscription_id",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "account-updater",
-                  "subscriptions",
-                  "{subscription_id}",
-                ],
-                "rename": {
-                  "param": {
-                    "account": "account_id",
-                    "subscriptionId": "subscription_id",
-                  },
-                },
-                "transform": {
-                  "req": {
-                    "enabled": "`reqdata.enabled`",
-                    "periodDate": "`reqdata.period_date`",
-                    "periodId": "`reqdata.period_id`",
-                    "responseFormat": "`reqdata.response_format`",
-                  },
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "account",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                    {
-                      "name": "subscription_id",
-                      "orig": "subscriptionId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "css_42ffe2fd59e74d719970f1c966430323",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
+                    "account_updater_shieldconex_updates",
                     "subscription_id",
                   ],
                 },
@@ -1413,7 +996,12 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+              "$.main.kit.entity.subscription",
+            ],
+          ],
         },
       },
       "account_updater_update": {
@@ -1492,9 +1080,9 @@ def make_config():
         },
         "name": "account_updater_update",
         "op": {
-          "load": {
+          "list": {
             "input": "data",
-            "name": "load",
+            "name": "list",
             "points": [
               {
                 "kind": "http",
@@ -1520,7 +1108,7 @@ def make_config():
                     "lit": "updates",
                   },
                   {
-                    "var": "id",
+                    "var": "update_id",
                   },
                 ],
                 "parts": [
@@ -1530,12 +1118,12 @@ def make_config():
                   "{account_id}",
                   "account-updater",
                   "updates",
-                  "{id}",
+                  "{update_id}",
                 ],
                 "rename": {
                   "param": {
                     "account": "account_id",
-                    "updateId": "id",
+                    "updateId": "update_id",
                   },
                 },
                 "transform": {
@@ -1553,7 +1141,7 @@ def make_config():
                       "example": 120615523104,
                     },
                     {
-                      "name": "id",
+                      "name": "update_id",
                       "orig": "updateId",
                       "type": "`$STRING`",
                       "kind": "param",
@@ -1565,7 +1153,7 @@ def make_config():
                 "select": {
                   "exist": [
                     "account_id",
-                    "id",
+                    "update_id",
                   ],
                 },
                 "response": {
@@ -1577,7 +1165,11 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
       "api_key": {
@@ -2057,6 +1649,88 @@ def make_config():
           },
         },
         "relations": {
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
+        },
+      },
+      "api_key_scope": {
+        "fields": [
+          {
+            "name": "category",
+            "title": "Category",
+            "type": "`$STRING`",
+            "short": "Scoped category",
+          },
+          {
+            "name": "description",
+            "title": "Description",
+            "type": "`$STRING`",
+            "short": "A short description for the scope",
+          },
+          {
+            "name": "enabled",
+            "title": "Enabled",
+            "type": "`$BOOLEAN`",
+            "short": "Indicates if the scope is enabled.",
+          },
+          {
+            "name": "level",
+            "title": "Level",
+            "type": "`$INTEGER`",
+            "short": "The scopes level.",
+          },
+          {
+            "name": "scope",
+            "title": "Scope",
+            "type": "`$STRING`",
+            "short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an…",
+          },
+        ],
+        "name": "api_key_scope",
+        "op": {
+          "list": {
+            "input": "data",
+            "name": "list",
+            "points": [
+              {
+                "kind": "http",
+                "method": "GET",
+                "orig": "/api/v4/api-key-scopes",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "api-key-scopes",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "api-key-scopes",
+                ],
+                "rename": {},
+                "transform": {
+                  "req": "`reqdata`",
+                  "res": "`body`",
+                },
+                "args": {},
+                "select": {},
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+            ],
+          },
+        },
+        "relations": {
           "ancestors": [],
         },
       },
@@ -2165,9 +1839,9 @@ def make_config():
               },
             ],
           },
-          "list": {
+          "load": {
             "input": "data",
-            "name": "list",
+            "name": "load",
             "points": [
               {
                 "kind": "http",
@@ -2208,7 +1882,7 @@ def make_config():
                 },
                 "transform": {
                   "req": "`reqdata`",
-                  "res": "`body.domains`",
+                  "res": "`body`",
                 },
                 "args": {
                   "params": [
@@ -2235,7 +1909,11 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
       "apple_pay_session": {
@@ -2386,7 +2064,11 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
       "dynamic_descriptor": {
@@ -2837,287 +2519,9 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
-        },
-      },
-      "i_frame_create_instance": {
-        "fields": [
-          {
-            "name": "amount",
-            "title": "Amount",
-            "type": "`$STRING`",
-            "short": "The amount that the payment iFrame is for",
-          },
-          {
-            "name": "currency",
-            "title": "Currency",
-            "type": "`$STRING`",
-          },
-          {
-            "name": "customer",
-            "title": "Customer",
-            "type": "`$OBJECT`",
-          },
-          {
-            "name": "initializeTransaction",
-            "title": "Initialize Transaction",
-            "type": "`$BOOLEAN`",
-            "short": "Make a tranaction init in the background",
-          },
-          {
-            "name": "label",
-            "title": "Label",
-            "type": "`$STRING`",
-            "req": True,
-            "short": "A word or short phrase that describes the iframe instance.",
-          },
-          {
-            "name": "language",
-            "title": "Language",
-            "type": "`$STRING`",
-          },
-          {
-            "name": "reference",
-            "title": "Reference",
-            "type": "`$STRING`",
-            "short": "Merchant reference.",
-          },
-          {
-            "name": "timeout",
-            "title": "Timeout",
-            "type": "`$NUMBER`",
-            "short": "timeout in seconds",
-          },
-          {
-            "name": "tokens",
-            "title": "Tokens",
-            "type": "`$ARRAY`",
-          },
-        ],
-        "name": "i_frame_create_instance",
-        "op": {
-          "create": {
-            "input": "data",
-            "name": "create",
-            "points": [
-              {
-                "kind": "http",
-                "method": "POST",
-                "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "payment-iframe",
-                  },
-                  {
-                    "var": "payment_iframe_id",
-                  },
-                  {
-                    "lit": "instance",
-                  },
-                  {
-                    "lit": "init",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                  "{payment_iframe_id}",
-                  "instance",
-                  "init",
-                ],
-                "rename": {
-                  "param": {
-                    "accountId": "account_id",
-                    "iframeId": "payment_iframe_id",
-                  },
-                },
-                "transform": {
-                  "req": {
-                    "amount": "`reqdata.amount`",
-                    "currency": "`reqdata.currency`",
-                    "customer": "`reqdata.customer`",
-                    "initializeTransaction": "`reqdata.initialize_transaction`",
-                    "label": "`reqdata.label`",
-                    "language": "`reqdata.language`",
-                    "reference": "`reqdata.reference`",
-                    "timeout": "`reqdata.timeout`",
-                    "tokens": "`reqdata.token`",
-                  },
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "accountId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                    {
-                      "name": "payment_iframe_id",
-                      "orig": "iframeId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                    "payment_iframe_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-            ],
-          },
-        },
-        "relations": {
           "ancestors": [
             [
-              "$.main.kit.entity.payment_iframe",
-            ],
-          ],
-        },
-      },
-      "i_frame_instance": {
-        "fields": [
-          {
-            "name": "id",
-            "title": "Id",
-            "type": "`$STRING`",
-          },
-        ],
-        "id": {
-          "field": "id",
-          "name": "id",
-        },
-        "name": "i_frame_instance",
-        "op": {
-          "load": {
-            "input": "data",
-            "name": "load",
-            "points": [
-              {
-                "kind": "http",
-                "method": "GET",
-                "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "payment-iframe",
-                  },
-                  {
-                    "var": "payment_iframe_id",
-                  },
-                  {
-                    "lit": "instance",
-                  },
-                  {
-                    "var": "id",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payment-iframe",
-                  "{payment_iframe_id}",
-                  "instance",
-                  "{id}",
-                ],
-                "rename": {
-                  "param": {
-                    "accountId": "account_id",
-                    "iframeId": "payment_iframe_id",
-                    "iframeInstanceId": "id",
-                  },
-                },
-                "transform": {
-                  "req": "`reqdata`",
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "accountId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": 120615523104,
-                    },
-                    {
-                      "name": "id",
-                      "orig": "iframeInstanceId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                    },
-                    {
-                      "name": "payment_iframe_id",
-                      "orig": "iframeId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                    "id",
-                    "payment_iframe_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-            ],
-          },
-        },
-        "relations": {
-          "ancestors": [
-            [
-              "$.main.kit.entity.payment_iframe",
+              "$.main.kit.entity.account",
             ],
           ],
         },
@@ -3433,6 +2837,81 @@ def make_config():
               },
             ],
           },
+          "remove": {
+            "input": "data",
+            "name": "remove",
+            "points": [
+              {
+                "kind": "http",
+                "method": "DELETE",
+                "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "payment-iframe",
+                  },
+                  {
+                    "var": "iframe_id",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
+                  "{iframe_id}",
+                ],
+                "rename": {
+                  "param": {
+                    "accountId": "account_id",
+                    "iframeId": "iframe_id",
+                  },
+                },
+                "transform": {
+                  "req": "`reqdata`",
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "accountId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                    {
+                      "name": "iframe_id",
+                      "orig": "iframeId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "ifr_d193148ac2624de7b43a191682a8822f",
+                    },
+                  ],
+                },
+                "select": {
+                  "exist": [
+                    "account_id",
+                    "iframe_id",
+                  ],
+                },
+              },
+            ],
+          },
           "update": {
             "input": "data",
             "name": "update",
@@ -3526,51 +3005,78 @@ def make_config():
         "relations": {
           "ancestors": [
             [
-              "$.main.kit.entity.payment_iframe",
+              "$.main.kit.entity.account",
+            ],
+            [
+              "$.main.kit.entity.account",
             ],
           ],
         },
       },
-      "init": {
+      "iframe_instance": {
         "fields": [
+          {
+            "name": "amount",
+            "title": "Amount",
+            "type": "`$STRING`",
+            "short": "The amount that the payment iFrame is for",
+          },
+          {
+            "name": "currency",
+            "title": "Currency",
+            "type": "`$STRING`",
+          },
           {
             "name": "customer",
             "title": "Customer",
             "type": "`$OBJECT`",
           },
           {
-            "name": "description",
-            "title": "Description",
+            "name": "id",
+            "title": "Id",
             "type": "`$STRING`",
           },
           {
-            "name": "items",
-            "title": "Items",
+            "name": "initializeTransaction",
+            "title": "Initialize Transaction",
+            "type": "`$BOOLEAN`",
+            "short": "Make a tranaction init in the background",
+          },
+          {
+            "name": "label",
+            "title": "Label",
+            "type": "`$STRING`",
+            "req": True,
+            "short": "A word or short phrase that describes the iframe instance.",
+          },
+          {
+            "name": "language",
+            "title": "Language",
+            "type": "`$STRING`",
+          },
+          {
+            "name": "reference",
+            "title": "Reference",
+            "type": "`$STRING`",
+            "short": "Merchant reference.",
+          },
+          {
+            "name": "timeout",
+            "title": "Timeout",
+            "type": "`$NUMBER`",
+            "short": "timeout in seconds",
+          },
+          {
+            "name": "tokens",
+            "title": "Tokens",
             "type": "`$ARRAY`",
           },
-          {
-            "name": "level2",
-            "title": "Level2",
-            "type": "`$OBJECT`",
-          },
-          {
-            "name": "level3",
-            "title": "Level3",
-            "type": "`$OBJECT`",
-          },
-          {
-            "name": "shippingAddress",
-            "title": "Shipping Address",
-            "type": "`$OBJECT`",
-            "req": True,
-          },
-          {
-            "name": "trace",
-            "title": "Trace",
-            "type": "`$OBJECT`",
-          },
         ],
-        "name": "init",
+        "id": {
+          "field": "id",
+          "name": "id",
+        },
+        "name": "iframe_instance",
         "op": {
           "create": {
             "input": "data",
@@ -3579,173 +3085,7 @@ def make_config():
               {
                 "kind": "http",
                 "method": "POST",
-                "orig": "/api/v4/accounts/{accountId}/payments/init",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "payments",
-                  },
-                  {
-                    "lit": "init",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "payments",
-                  "init",
-                ],
-                "rename": {
-                  "param": {
-                    "accountId": "account_id",
-                  },
-                },
-                "transform": {
-                  "req": "`reqdata`",
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "accountId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "120615523104",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-            ],
-          },
-        },
-        "relations": {
-          "ancestors": [],
-        },
-      },
-      "list_api_key_scopes_entry": {
-        "fields": [
-          {
-            "name": "category",
-            "title": "Category",
-            "type": "`$STRING`",
-            "short": "Scoped category",
-          },
-          {
-            "name": "description",
-            "title": "Description",
-            "type": "`$STRING`",
-            "short": "A short description for the scope",
-          },
-          {
-            "name": "enabled",
-            "title": "Enabled",
-            "type": "`$BOOLEAN`",
-            "short": "Indicates if the scope is enabled.",
-          },
-          {
-            "name": "level",
-            "title": "Level",
-            "type": "`$INTEGER`",
-            "short": "The scopes level.",
-          },
-          {
-            "name": "scope",
-            "title": "Scope",
-            "type": "`$STRING`",
-            "short": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
-          },
-        ],
-        "name": "list_api_key_scopes_entry",
-        "op": {
-          "list": {
-            "input": "data",
-            "name": "list",
-            "points": [
-              {
-                "kind": "http",
-                "method": "GET",
-                "orig": "/api/v4/api-key-scopes",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "api-key-scopes",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "api-key-scopes",
-                ],
-                "rename": {},
-                "transform": {
-                  "req": "`reqdata`",
-                  "res": "`body`",
-                },
-                "args": {},
-                "select": {},
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
-            ],
-          },
-        },
-        "relations": {
-          "ancestors": [],
-        },
-      },
-      "payment_iframe": {
-        "fields": [
-          {
-            "name": "id",
-            "title": "Id",
-            "type": "`$STRING`",
-          },
-        ],
-        "id": {
-          "field": "id",
-          "name": "id",
-        },
-        "name": "payment_iframe",
-        "op": {
-          "remove": {
-            "input": "data",
-            "name": "remove",
-            "points": [
-              {
-                "kind": "http",
-                "method": "DELETE",
-                "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
+                "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
                 "segments": [
                   {
                     "lit": "api",
@@ -3763,6 +3103,109 @@ def make_config():
                     "lit": "payment-iframe",
                   },
                   {
+                    "var": "payment_iframe_id",
+                  },
+                  {
+                    "lit": "instance",
+                  },
+                  {
+                    "lit": "init",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payment-iframe",
+                  "{payment_iframe_id}",
+                  "instance",
+                  "init",
+                ],
+                "rename": {
+                  "param": {
+                    "accountId": "account_id",
+                    "iframeId": "payment_iframe_id",
+                  },
+                },
+                "transform": {
+                  "req": {
+                    "amount": "`reqdata.amount`",
+                    "currency": "`reqdata.currency`",
+                    "customer": "`reqdata.customer`",
+                    "initializeTransaction": "`reqdata.initialize_transaction`",
+                    "label": "`reqdata.label`",
+                    "language": "`reqdata.language`",
+                    "reference": "`reqdata.reference`",
+                    "timeout": "`reqdata.timeout`",
+                    "tokens": "`reqdata.token`",
+                  },
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "accountId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                    {
+                      "name": "payment_iframe_id",
+                      "orig": "iframeId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                    },
+                  ],
+                },
+                "select": {
+                  "exist": [
+                    "account_id",
+                    "payment_iframe_id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+            ],
+          },
+          "load": {
+            "input": "data",
+            "name": "load",
+            "points": [
+              {
+                "kind": "http",
+                "method": "GET",
+                "orig": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "payment-iframe",
+                  },
+                  {
+                    "var": "payment_iframe_id",
+                  },
+                  {
+                    "lit": "instance",
+                  },
+                  {
                     "var": "id",
                   },
                 ],
@@ -3772,12 +3215,15 @@ def make_config():
                   "accounts",
                   "{account_id}",
                   "payment-iframe",
+                  "{payment_iframe_id}",
+                  "instance",
                   "{id}",
                 ],
                 "rename": {
                   "param": {
                     "accountId": "account_id",
-                    "iframeId": "id",
+                    "iframeId": "payment_iframe_id",
+                    "iframeInstanceId": "id",
                   },
                 },
                 "transform": {
@@ -3796,11 +3242,478 @@ def make_config():
                     },
                     {
                       "name": "id",
+                      "orig": "iframeInstanceId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                    },
+                    {
+                      "name": "payment_iframe_id",
                       "orig": "iframeId",
                       "type": "`$STRING`",
                       "kind": "param",
                       "reqd": True,
-                      "example": "ifr_d193148ac2624de7b43a191682a8822f",
+                      "example": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                    },
+                  ],
+                },
+                "select": {
+                  "exist": [
+                    "account_id",
+                    "id",
+                    "payment_iframe_id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+            ],
+          },
+        },
+        "relations": {
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
+        },
+      },
+      "n3_d": {
+        "fields": [],
+        "name": "n3_d",
+        "op": {
+          "load": {
+            "input": "data",
+            "name": "load",
+            "points": [
+              {
+                "kind": "http",
+                "method": "GET",
+                "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "3DS",
+                  },
+                  {
+                    "var": "resource_id",
+                  },
+                  {
+                    "lit": "status",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "3DS",
+                  "{resource_id}",
+                  "status",
+                ],
+                "rename": {
+                  "param": {
+                    "accountId": "account_id",
+                    "resourceId": "resource_id",
+                  },
+                },
+                "transform": {
+                  "req": "`reqdata`",
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "accountId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "120615523104",
+                    },
+                    {
+                      "name": "resource_id",
+                      "orig": "resourceId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "tds_23d0e53de3c64e94887116da65abc8ce",
+                    },
+                  ],
+                },
+                "select": {
+                  "$action": "status",
+                  "exist": [
+                    "account_id",
+                    "resource_id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+            ],
+          },
+        },
+        "relations": {
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
+        },
+      },
+      "record": {
+        "fields": [
+          {
+            "name": "id",
+            "title": "Id",
+            "type": "`$STRING`",
+          },
+        ],
+        "id": {
+          "field": "id",
+          "name": "id",
+        },
+        "name": "record",
+        "op": {
+          "remove": {
+            "input": "data",
+            "name": "remove",
+            "points": [
+              {
+                "kind": "http",
+                "method": "DELETE",
+                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "account-updater",
+                  },
+                  {
+                    "lit": "subscriptions",
+                  },
+                  {
+                    "var": "subscription_id",
+                  },
+                  {
+                    "lit": "records",
+                  },
+                  {
+                    "var": "id",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{subscription_id}",
+                  "records",
+                  "{id}",
+                ],
+                "rename": {
+                  "param": {
+                    "account": "account_id",
+                    "recordId": "id",
+                    "subscriptionId": "subscription_id",
+                  },
+                },
+                "transform": {
+                  "req": "`reqdata`",
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "account",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                    {
+                      "name": "id",
+                      "orig": "recordId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                    {
+                      "name": "subscription_id",
+                      "orig": "subscriptionId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                  ],
+                },
+                "select": {
+                  "exist": [
+                    "account_id",
+                    "id",
+                    "subscription_id",
+                  ],
+                },
+              },
+            ],
+          },
+        },
+        "relations": {
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+              "$.main.kit.entity.subscription",
+            ],
+          ],
+        },
+      },
+      "subscription": {
+        "fields": [
+          {
+            "name": "createdAt",
+            "title": "Created At",
+            "type": "`$STRING`",
+            "short": "When this schedule was created",
+            "format": "date-time",
+          },
+          {
+            "name": "enabled",
+            "title": "Enabled",
+            "type": "`$BOOLEAN`",
+            "short": "Whether this schedule is enabled or not",
+          },
+          {
+            "name": "id",
+            "title": "Id",
+            "type": "`$STRING`",
+            "short": "The ID of the schedule",
+          },
+          {
+            "name": "periodDate",
+            "title": "Period Date",
+            "type": "`$STRING`",
+            "short": "The date that should be used to calculate when a schedule should run",
+            "format": "date",
+          },
+          {
+            "name": "periodId",
+            "title": "Period Id",
+            "type": "`$STRING`",
+            "short": "How often a specified action should happen.",
+          },
+          {
+            "name": "records",
+            "title": "Records",
+            "type": "`$ARRAY`",
+          },
+          {
+            "name": "responseFormat",
+            "title": "Response Format",
+            "type": "`$STRING`",
+            "short": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+          },
+          {
+            "name": "templateRef",
+            "title": "Template Ref",
+            "type": "`$STRING`",
+            "short": "The ShieldConex template reference",
+          },
+          {
+            "name": "updatedAt",
+            "title": "Updated At",
+            "type": "`$STRING`",
+            "short": "When this record was last updated",
+            "format": "date-time",
+          },
+        ],
+        "id": {
+          "field": "id",
+          "name": "id",
+        },
+        "name": "subscription",
+        "op": {
+          "load": {
+            "input": "data",
+            "name": "load",
+            "points": [
+              {
+                "kind": "http",
+                "method": "GET",
+                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "account-updater",
+                  },
+                  {
+                    "lit": "subscriptions",
+                  },
+                  {
+                    "var": "id",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{id}",
+                ],
+                "rename": {
+                  "param": {
+                    "account": "account_id",
+                    "subscriptionId": "id",
+                  },
+                },
+                "transform": {
+                  "req": "`reqdata`",
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "account",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                    {
+                      "name": "id",
+                      "orig": "subscriptionId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "css_42ffe2fd59e74d719970f1c966430323",
+                    },
+                  ],
+                },
+                "select": {
+                  "exist": [
+                    "account_id",
+                    "id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+            ],
+          },
+          "remove": {
+            "input": "data",
+            "name": "remove",
+            "points": [
+              {
+                "kind": "http",
+                "method": "DELETE",
+                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "account-updater",
+                  },
+                  {
+                    "lit": "subscriptions",
+                  },
+                  {
+                    "var": "id",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{id}",
+                ],
+                "rename": {
+                  "param": {
+                    "account": "account_id",
+                    "subscriptionId": "id",
+                  },
+                },
+                "transform": {
+                  "req": "`reqdata`",
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "account",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                    {
+                      "name": "id",
+                      "orig": "subscriptionId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
                     },
                   ],
                 },
@@ -3813,24 +3726,114 @@ def make_config():
               },
             ],
           },
+          "update": {
+            "input": "data",
+            "name": "update",
+            "points": [
+              {
+                "kind": "http",
+                "method": "PATCH",
+                "orig": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "account-updater",
+                  },
+                  {
+                    "lit": "subscriptions",
+                  },
+                  {
+                    "var": "id",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "account-updater",
+                  "subscriptions",
+                  "{id}",
+                ],
+                "rename": {
+                  "param": {
+                    "account": "account_id",
+                    "subscriptionId": "id",
+                  },
+                },
+                "transform": {
+                  "req": {
+                    "enabled": "`reqdata.enabled`",
+                    "periodDate": "`reqdata.period_date`",
+                    "periodId": "`reqdata.period_id`",
+                    "responseFormat": "`reqdata.response_format`",
+                  },
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "account",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": 120615523104,
+                    },
+                    {
+                      "name": "id",
+                      "orig": "subscriptionId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "css_42ffe2fd59e74d719970f1c966430323",
+                    },
+                  ],
+                },
+                "select": {
+                  "exist": [
+                    "account_id",
+                    "id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+            ],
+          },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
-      "three_d_secure_auth": {
+      "three_d_secure_browser_authenticate": {
         "fields": [
           {
             "name": "browser",
             "title": "Browser",
             "type": "`$OBJECT`",
-            "req": True,
           },
           {
             "name": "card",
             "title": "Card",
             "type": "`$OBJECT`",
-            "req": True,
           },
           {
             "name": "challenge",
@@ -3840,13 +3843,18 @@ def make_config():
           {
             "name": "customer",
             "title": "Customer",
-            "type": "`$OBJECT`",
+            "type": [
+              "`$ONE`",
+              [
+                "`$OBJECT`",
+                "`$NULL`",
+              ],
+            ],
           },
           {
             "name": "purchase",
             "title": "Purchase",
             "type": "`$OBJECT`",
-            "req": True,
           },
           {
             "name": "serverTransactionID",
@@ -3858,7 +3866,6 @@ def make_config():
             "name": "shipping",
             "title": "Shipping",
             "type": "`$OBJECT`",
-            "req": True,
           },
           {
             "name": "status",
@@ -3883,7 +3890,7 @@ def make_config():
             "type": "`$OBJECT`",
           },
         ],
-        "name": "three_d_secure_auth",
+        "name": "three_d_secure_browser_authenticate",
         "op": {
           "create": {
             "input": "data",
@@ -3978,7 +3985,11 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
       "three_d_secure_browser_init": {
@@ -3986,13 +3997,25 @@ def make_config():
           {
             "name": "acsResultUrl",
             "title": "Acs Result Url",
-            "type": "`$STRING`",
+            "type": [
+              "`$ONE`",
+              [
+                "`$STRING`",
+                "`$NULL`",
+              ],
+            ],
             "short": "acs result checker url",
           },
           {
             "name": "acsUrl",
             "title": "Acs Url",
-            "type": "`$STRING`",
+            "type": [
+              "`$ONE`",
+              [
+                "`$STRING`",
+                "`$NULL`",
+              ],
+            ],
             "short": "acs url",
           },
           {
@@ -4123,133 +4146,11 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
-        },
-      },
-      "three_d_secure_status": {
-        "fields": [
-          {
-            "name": "error",
-            "title": "Error",
-            "type": "`$OBJECT`",
-          },
-          {
-            "name": "info",
-            "title": "Info",
-            "type": "`$OBJECT`",
-          },
-          {
-            "name": "serverTransactionID",
-            "title": "Server Transaction Id",
-            "type": "`$STRING`",
-            "short": "server transaction id",
-          },
-          {
-            "name": "status",
-            "title": "Status",
-            "type": "`$STRING`",
-            "short": "3DS Internal status",
-          },
-          {
-            "name": "threeDSecure",
-            "title": "Three D Secure",
-            "type": "`$OBJECT`",
-          },
-          {
-            "name": "threeDSecureId",
-            "title": "Three D Secure Id",
-            "type": "`$STRING`",
-            "short": "3DSecure transaction id",
-          },
-        ],
-        "name": "three_d_secure_status",
-        "op": {
-          "load": {
-            "input": "data",
-            "name": "load",
-            "points": [
-              {
-                "kind": "http",
-                "method": "GET",
-                "orig": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-                "segments": [
-                  {
-                    "lit": "api",
-                  },
-                  {
-                    "lit": "v4",
-                  },
-                  {
-                    "lit": "accounts",
-                  },
-                  {
-                    "var": "account_id",
-                  },
-                  {
-                    "lit": "3DS",
-                  },
-                  {
-                    "var": "resource_id",
-                  },
-                  {
-                    "lit": "status",
-                  },
-                ],
-                "parts": [
-                  "api",
-                  "v4",
-                  "accounts",
-                  "{account_id}",
-                  "3DS",
-                  "{resource_id}",
-                  "status",
-                ],
-                "rename": {
-                  "param": {
-                    "accountId": "account_id",
-                    "resourceId": "resource_id",
-                  },
-                },
-                "transform": {
-                  "req": "`reqdata`",
-                  "res": "`body`",
-                },
-                "args": {
-                  "params": [
-                    {
-                      "name": "account_id",
-                      "orig": "accountId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "120615523104",
-                    },
-                    {
-                      "name": "resource_id",
-                      "orig": "resourceId",
-                      "type": "`$STRING`",
-                      "kind": "param",
-                      "reqd": True,
-                      "example": "tds_23d0e53de3c64e94887116da65abc8ce",
-                    },
-                  ],
-                },
-                "select": {
-                  "exist": [
-                    "account_id",
-                    "resource_id",
-                  ],
-                },
-                "response": {
-                  "kind": "json",
-                  "media": "application/json",
-                },
-              },
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
             ],
-          },
-        },
-        "relations": {
-          "ancestors": [],
+          ],
         },
       },
       "transaction_detail": {
@@ -4258,13 +4159,11 @@ def make_config():
             "name": "amounts",
             "title": "Amounts",
             "type": "`$OBJECT`",
-            "req": True,
           },
           {
             "name": "auth",
             "title": "Auth",
             "type": "`$OBJECT`",
-            "req": True,
           },
           {
             "name": "card",
@@ -4312,12 +4211,6 @@ def make_config():
             "name": "shippingAddress",
             "title": "Shipping Address",
             "type": "`$OBJECT`",
-            "req": True,
-            "op": {
-              "update": {
-                "type": "`$OBJECT`",
-              },
-            },
           },
           {
             "name": "status",
@@ -4504,7 +4397,129 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
+        },
+      },
+      "transaction_meta": {
+        "fields": [
+          {
+            "name": "customer",
+            "title": "Customer",
+            "type": "`$OBJECT`",
+          },
+          {
+            "name": "description",
+            "title": "Description",
+            "type": "`$STRING`",
+          },
+          {
+            "name": "items",
+            "title": "Items",
+            "type": "`$ARRAY`",
+          },
+          {
+            "name": "level2",
+            "title": "Level2",
+            "type": "`$OBJECT`",
+          },
+          {
+            "name": "level3",
+            "title": "Level3",
+            "type": "`$OBJECT`",
+          },
+          {
+            "name": "shippingAddress",
+            "title": "Shipping Address",
+            "type": "`$OBJECT`",
+          },
+          {
+            "name": "trace",
+            "title": "Trace",
+            "type": "`$OBJECT`",
+          },
+        ],
+        "name": "transaction_meta",
+        "op": {
+          "create": {
+            "input": "data",
+            "name": "create",
+            "points": [
+              {
+                "kind": "http",
+                "method": "POST",
+                "orig": "/api/v4/accounts/{accountId}/payments/init",
+                "segments": [
+                  {
+                    "lit": "api",
+                  },
+                  {
+                    "lit": "v4",
+                  },
+                  {
+                    "lit": "accounts",
+                  },
+                  {
+                    "var": "account_id",
+                  },
+                  {
+                    "lit": "payments",
+                  },
+                  {
+                    "lit": "init",
+                  },
+                ],
+                "parts": [
+                  "api",
+                  "v4",
+                  "accounts",
+                  "{account_id}",
+                  "payments",
+                  "init",
+                ],
+                "rename": {
+                  "param": {
+                    "accountId": "account_id",
+                  },
+                },
+                "transform": {
+                  "req": "`reqdata`",
+                  "res": "`body`",
+                },
+                "args": {
+                  "params": [
+                    {
+                      "name": "account_id",
+                      "orig": "accountId",
+                      "type": "`$STRING`",
+                      "kind": "param",
+                      "reqd": True,
+                      "example": "120615523104",
+                    },
+                  ],
+                },
+                "select": {
+                  "exist": [
+                    "account_id",
+                  ],
+                },
+                "response": {
+                  "kind": "json",
+                  "media": "application/json",
+                },
+              },
+            ],
+          },
+        },
+        "relations": {
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
       "webhook": {
@@ -4901,8 +4916,40 @@ def make_config():
           },
         },
         "relations": {
-          "ancestors": [],
+          "ancestors": [
+            [
+              "$.main.kit.entity.account",
+            ],
+          ],
         },
       },
     },
+        "servers": [
+      {
+        "name": "prod",
+        "url": "https://api.payconex.net/",
+      },
+      {
+        "name": "cert",
+        "url": "https://api-cert.payconex.net",
+      },
+    ],
+        "credential": [
+      "apikey",
+      "secret",
+    ],
+        "schemes": [
+      {
+        "name": "basicAuth",
+        "kind": "basic",
+        "credential": [
+          "apikey",
+          "secret",
+        ],
+        "auth": {
+          "prefix": "Basic",
+          "basic": True,
+        },
+      },
+    ],
     }

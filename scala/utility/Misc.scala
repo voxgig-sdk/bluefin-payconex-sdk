@@ -1,6 +1,7 @@
 package voxgig.bluefinpayconexsdk.utility
 
-import java.io.{PrintWriter, StringWriter}
+import java.io.{InputStream, PrintWriter, Reader, StringWriter}
+import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
 import java.util.{ArrayList, Base64, IdentityHashMap, LinkedHashMap, List => JList, Map => JMap}
 import voxgig.bluefinpayconexsdk.core._
@@ -15,7 +16,7 @@ object MakeContext {
 // cleanAdd for as long as the client lives (features register later).
 final class CleanConfig(
   val active: Boolean,
-  val keys: List[String],
+  @volatile var keys: List[String],
   val values: ArrayList[String],
   val mask: String,
   val hint: Int,
@@ -33,6 +34,17 @@ object Clean {
   private val CIRCULAR = "[circular]"
   private val DROP = new Object()
   private val SPLIT_RE = "\\s*,\\s*"
+
+  // The key of what stands in for a body of bytes; its value is the kind.
+  private val BINARY = "binary$"
+
+  // A live body of this call that is bytes, and its type. A response read as
+  // text does not say how many bytes it was, so it is not sized.
+  private final class BinaryBody(val live: List[Object], val media: String, val sized: Boolean) {
+    // The same object, or for a string an equal one.
+    def holds(v: Object): Boolean =
+      live.exists(b => (b eq v) || (v.isInstanceOf[String] && v == b))
+  }
 
   private def normkey(key: Object): String =
     String.valueOf(key).toLowerCase.replace("-", "").replace("_", "")
@@ -71,15 +83,12 @@ object Clean {
     )
   }
 
-  // A context without options (makeError accepts a bare one) still masks by
-  // the schema defaults.
+  // A context without a registry (makeError accepts a bare one) still masks
+  // by the schema defaults.
   private def cleanConfig(ctx: Context): CleanConfig = {
-    if (ctx != null && ctx.options != null) {
-      val derived = Helpers.toMapAny(ctx.options.get("__derived__"))
-      if (derived != null) derived.get("clean") match {
-        case c: CleanConfig => return c
-        case _ =>
-      }
+    if (ctx != null) ctx.cleancfg match {
+      case c: CleanConfig => return c
+      case _ =>
     }
     makeCleanConfig(Schema.optspec.get("clean"))
   }
@@ -167,6 +176,106 @@ object Clean {
     sw.toString
   }
 
+  // The UTF-8 length a string is sent with, counted rather than encoded.
+  private def utf8Length(text: String): Int = {
+    var n = 0
+    var i = 0
+    while (i < text.length) {
+      val c = text.charAt(i)
+      if (c < 0x80) {
+        n += 1
+      } else if (c < 0x800) {
+        n += 2
+      } else if (!Character.isSurrogate(c)) {
+        n += 3
+      } else if (Character.isHighSurrogate(c) && i + 1 < text.length &&
+          Character.isLowSurrogate(text.charAt(i + 1))) {
+        n += 4
+        i += 1
+      } else {
+        // An unpaired half is sent as one replacement byte.
+        n += 1
+      }
+      i += 1
+    }
+    n
+  }
+
+  // The request body of a point the model marks binary, and a response body
+  // that is bytes. A string shorter than the registry accepts is not told
+  // from ordinary text.
+  private def binaryBodies(ctx: Context, cfg: CleanConfig): List[BinaryBody] = {
+    if (ctx == null) return Nil
+    def isBody(v: Object): Boolean = v match {
+      case null => false
+      case s: String => cfg.min <= s.length
+      case _ => true
+    }
+    var bodies: List[BinaryBody] = Nil
+
+    val body = Struct.getprop(ctx.point, "body")
+    if ("raw" == Struct.getprop(body, "kind") &&
+        java.lang.Boolean.TRUE == Struct.getprop(body, "binary")) {
+      val lifted = if (ctx.sources == null) null else ctx.sources.get(Media.RawBody)
+      val raw = if (lifted != null) lifted else if (ctx.reqdata == null) null else ctx.reqdata.get(Media.RawBody)
+      val data = raw match { case s: BinarySource => s.data; case _ => null }
+      val media = Struct.getprop(body, "media") match { case s: String => s; case _ => null }
+      bodies = bodies :+ new BinaryBody(
+        List(if (ctx.spec == null) null else ctx.spec.body, raw, data).filter(isBody), media, true)
+    }
+
+    // An encoded multipart body, and a form body that carries a file.
+    val kind = Struct.getprop(body, "kind")
+    val files = Struct.getprop(body, "fields") match {
+      case l: JList[_] => l.toArray.exists(f => java.lang.Boolean.TRUE == Struct.getprop(f, "binary"))
+      case _ => false
+    }
+    if ("multipart" == kind || ("form" == kind && files)) {
+      val sent = Response.headerValue(if (ctx.spec == null) null else ctx.spec.headers, "content-type")
+      bodies = bodies :+ new BinaryBody(
+        List(if (ctx.spec == null) null else ctx.spec.body).filter(isBody), if (sent.isEmpty) null else sent, true)
+    }
+
+    val response = ctx.response
+    if (response != null) {
+      val ctype = Response.headerValue(response.headers, "content-type")
+      if (Response.isBinaryResponse(ctx.point, ctype)) {
+        bodies = bodies :+ new BinaryBody(
+          List(response.body, if (ctx.result == null) null else ctx.result.text).filter(isBody),
+          if (ctype.isEmpty) null else ctype, false)
+      }
+    }
+
+    bodies.filter(_.live.nonEmpty)
+  }
+
+  // Bytes are described, never copied (ADR-006): the kind, and the size and
+  // media type where they are known. A string is bytes only as a live body.
+  // Null for a value that is not bytes.
+  private def describeBinary(v: Object, bins: List[BinaryBody]): JMap[String, Object] = {
+    val bin = bins.find(_.holds(v)).orNull
+    val desc = new LinkedHashMap[String, Object]()
+
+    v match {
+      case s: String =>
+        if (bin == null) return null
+        desc.put(BINARY, "bytes")
+        if (bin.sized) desc.put("size", java.lang.Integer.valueOf(utf8Length(s)))
+      case b: Array[Byte] =>
+        desc.put(BINARY, "bytes")
+        desc.put("size", java.lang.Integer.valueOf(b.length))
+      case b: ByteBuffer =>
+        desc.put(BINARY, "bytes")
+        desc.put("size", java.lang.Integer.valueOf(b.remaining()))
+      case _: InputStream | _: Reader =>
+        desc.put(BINARY, "stream")
+      case _ => return null
+    }
+
+    if (bin != null && bin.media != null) desc.put("type", bin.media)
+    desc
+  }
+
   // The SDK's own objects have no serialisation hook, so this is the record
   // each one leaves as. The context stays raw on the error and is not here.
   private def record(v: Object): JMap[String, Object] = {
@@ -202,6 +311,7 @@ object Clean {
         out.put("statusText", r.statusText)
         out.put("headers", r.headers)
         out.put("body", r.body)
+        out.put("text", r.text)
         out.put("resdata", r.resdata)
         out.put("resmatch", r.resmatch)
         out.put("err", r.err)
@@ -234,12 +344,15 @@ object Clean {
 
   // A masked plain-data copy: functions dropped, cycles cut, and nothing
   // shared with the live value, whose spec must stay raw.
-  private def snapshot(cfg: CleanConfig, v: Object, key: Object, depth: Int,
+  private def snapshot(cfg: CleanConfig, bin: List[BinaryBody], v: Object, key: Object, depth: Int,
       seen: IdentityHashMap[Object, Object]): Object = {
     if (v == null || (v eq Struct.UNDEF)) return v
 
     v match {
-      case s: String => return if (sensitiveKey(cfg, key)) maskValue(cfg, s) else cleanString(cfg, s)
+      case s: String =>
+        if (sensitiveKey(cfg, key)) return maskValue(cfg, s)
+        val described = describeBinary(s, bin)
+        return if (described != null) described else cleanString(cfg, s)
       case _ =>
     }
 
@@ -255,6 +368,14 @@ object Clean {
 
     if (sensitiveKey(cfg, key)) return cfg.mask
 
+    v match {
+      case source: BinarySource => return source.describe()
+      case _ =>
+    }
+
+    val desc = describeBinary(v, bin)
+    if (desc != null) return desc
+
     seen.put(v, v)
     try {
       v match {
@@ -263,27 +384,27 @@ object Clean {
           var i = 0
           val it = l.asInstanceOf[JList[Object]].iterator()
           while (it.hasNext) {
-            val s = snapshot(cfg, it.next(), java.lang.Integer.valueOf(i), depth + 1, seen)
+            val s = snapshot(cfg, bin, it.next(), java.lang.Integer.valueOf(i), depth + 1, seen)
             if (s ne DROP) out.add(s)
             i += 1
           }
           out
-        case m: JMap[_, _] => plain(cfg, m, depth, seen)
+        case m: JMap[_, _] => plain(cfg, bin, m, depth, seen)
         case _: Throwable | _: Spec | _: Result | _: Response | _: Operation | _: Context | _: Entity =>
-          plain(cfg, record(v), depth, seen)
+          plain(cfg, bin, record(v), depth, seen)
         case _ => cleanString(cfg, v.toString)
       }
     }
     finally seen.remove(v)
   }
 
-  private def plain(cfg: CleanConfig, m: JMap[_, _], depth: Int,
+  private def plain(cfg: CleanConfig, bin: List[BinaryBody], m: JMap[_, _], depth: Int,
       seen: IdentityHashMap[Object, Object]): JMap[String, Object] = {
     val out = new LinkedHashMap[String, Object]()
     val it = m.asInstanceOf[JMap[Object, Object]].entrySet().iterator()
     while (it.hasNext) {
       val e = it.next()
-      val s = snapshot(cfg, e.getValue, e.getKey, depth + 1, seen)
+      val s = snapshot(cfg, bin, e.getValue, e.getKey, depth + 1, seen)
       if (s ne DROP) out.put(cleanName(cfg, out, String.valueOf(e.getKey)), s)
     }
     out
@@ -299,17 +420,19 @@ object Clean {
     name + "#" + i
   }
 
-  private[utility] def cleanWith(cfg: CleanConfig, value: Object): Object = {
+  // With no context there is no operation's body to name: bytes go by type alone.
+  private[utility] def cleanWith(cfg: CleanConfig, value: Object, ctx: Context = null): Object = {
     if (!cfg.active) return value
 
     value match {
       case s: String => return cleanString(cfg, s)
       case err: SdkError =>
         // Cleaned in place, since it is about to be thrown.
+        val bin = binaryBodies(ctx, cfg)
         err.msg = cleanString(cfg, err.msg)
         err.code = cleanString(cfg, err.code)
-        err.result = snapshot(cfg, err.result, "result", 1, new IdentityHashMap[Object, Object]())
-        err.spec = snapshot(cfg, err.spec, "spec", 1, new IdentityHashMap[Object, Object]())
+        err.result = snapshot(cfg, bin, err.result, "result", 1, new IdentityHashMap[Object, Object]())
+        err.spec = snapshot(cfg, bin, err.spec, "spec", 1, new IdentityHashMap[Object, Object]())
         return err
       // A throwable's message is fixed, so a foreign one leaves as a cleaned
       // copy of the SDK's own error, without the raw one as its cause.
@@ -318,11 +441,11 @@ object Clean {
       case _ =>
     }
 
-    val out = snapshot(cfg, value, null, 0, new IdentityHashMap[Object, Object]())
+    val out = snapshot(cfg, binaryBodies(ctx, cfg), value, null, 0, new IdentityHashMap[Object, Object]())
     if (out eq DROP) null else out
   }
 
-  def clean(ctx: Context, v: Object): Object = cleanWith(cleanConfig(ctx), v)
+  def clean(ctx: Context, v: Object): Object = cleanWith(cleanConfig(ctx), v, ctx)
 
   def cleanKey(ctx: Context, key: Object): Boolean = sensitiveKey(cleanConfig(ctx), key)
 
@@ -361,8 +484,43 @@ object Clean {
     if (explain == null) return
     val cleaned = Helpers.toMapAny(clean(ctx, explain))
     if (cleaned != null && (cleaned ne explain)) {
+      val live = Helpers.toMapAny(explain.get("fetchdef"))
+      val copied = Helpers.toMapAny(cleaned.get("fetchdef"))
+      if (live != null && copied != null) cleaned.put("fetchdef", sentFetchdef(copied, live))
       explain.clear()
       explain.putAll(cleaned)
+    }
+  }
+
+  // The body is serialised here, where clean cannot mask a field by its name,
+  // so only its size is kept; explain.spec.body holds the payload. A record
+  // cleaned before has no body left, and keeps the size it was given.
+  private def sentFetchdef(cleaned: JMap[String, Object], live: JMap[String, Object]): JMap[String, Object] = {
+    val fetchdef = new LinkedHashMap[String, Object]()
+    for (key <- Seq("url", "method", "headers")) {
+      if (cleaned.containsKey(key)) fetchdef.put(key, cleaned.get(key))
+    }
+    val size: Object = live.get("body") match {
+      case s: String => java.lang.Integer.valueOf(s.length)
+      case b: Array[Byte] => java.lang.Integer.valueOf(b.length)
+      case _ => live.get("bodySize")
+    }
+    if (size != null) fetchdef.put("bodySize", size)
+    fetchdef
+  }
+
+  // Whether a named value is a secret: by its name, or by a registered value
+  // it holds. Answered with clean off too: a redirect asks, not a diagnostic.
+  def cleanSecret(ctx: Context, key: Object, value: Object): Boolean = {
+    val cfg = cleanConfig(ctx)
+    if (sensitiveKey(cfg, key)) return true
+    value match {
+      case text: String =>
+        val values = cfg.synchronized { new ArrayList[String](cfg.values) }
+        val it = values.iterator()
+        while (it.hasNext) if (text.contains(it.next())) return true
+        false
+      case _ => false
     }
   }
 }
@@ -382,12 +540,8 @@ object Done {
 }
 
 object Param {
-  def param(ctx: Context, paramdef: Object): Object = {
-    val pt = Struct.typify(paramdef)
-
-    val key: String =
-      if (0 < (Struct.T_string & pt)) paramdef match { case s: String => s; case _ => "" }
-      else Struct.getprop(paramdef, "name") match { case s: String => s; case _ => "" }
+  def param(ctx: Context, paramdef: ParamDef): Object = {
+    val key = if (paramdef.name == null) "" else paramdef.name
 
     val akey = alias(ctx.point, key)
     if (ctx.spec != null && "" != akey &&
@@ -395,7 +549,7 @@ object Param {
       ctx.spec.alias.put(akey, key)
     }
 
-    value(ctx, ctx.point, key)
+    paramValue(ctx, ctx.point, key)
   }
 
   // The name a point gives a parameter in the call, if it renames it.
@@ -407,8 +561,9 @@ object Param {
   }
 
   // The value the call or its entity gives a point's parameter, under its
-  // name or the point's alias for it.
-  def value(ctx: Context, point: Object, key: String): Object = {
+  // name or the point's alias for it, else the client's default for a
+  // declared one.
+  def paramValue(ctx: Context, point: Object, key: String): Object = {
     val akey = alias(point, key)
 
     var v = Struct.getprop(ctx.reqmatch, key, null)
@@ -420,7 +575,90 @@ object Param {
       v = Struct.getprop(ctx.reqdata, akey, null)
       if (v == null) v = Struct.getprop(ctx.data, akey, null)
     }
+    if (v == null) {
+      ParamDef.list(point).find(pd => key == pd.name).foreach { pd =>
+        v = paramDefault(ctx, key, pd.orig)
+      }
+    }
     v
+  }
+
+  // The client's params option for a parameter, under the model's name for
+  // it, else the API's.
+  def paramDefault(ctx: Context, name: String, orig: String = null): Object = {
+    val params = Struct.getprop(ctx.options, "params", null)
+
+    var v = Struct.getprop(params, name, null)
+    if (v == null && orig != null && orig.nonEmpty) v = Struct.getprop(params, orig, null)
+    v
+  }
+
+  // A model-names table beside the config it came from.
+  private final class ModelNames(val config: JMap[String, Object], val names: Map[String, List[String]])
+
+  @volatile private var modelNamesLast: ModelNames = null
+
+  private def values(v: Object): Seq[AnyRef] = v match {
+    case m: JMap[_, _] => m.values.toArray.toSeq
+    case _ => Seq.empty
+  }
+
+  private def items(v: Object): Seq[AnyRef] = v match {
+    case l: JList[_] => l.toArray.toSeq
+    case _ => Seq.empty
+  }
+
+  // The model's names for each name the API gives a path parameter, sorted,
+  // from every point the config declares. Derived once per config.
+  private def modelNames(config: JMap[String, Object]): Map[String, List[String]] = {
+    val last = modelNamesLast
+    if (config != null && last != null && (last.config eq config)) return last.names
+
+    val found = scala.collection.mutable.Map[String, scala.collection.mutable.TreeSet[String]]()
+    for {
+      entity <- values(Struct.getprop(config, "entity", null))
+      op <- values(Struct.getprop(entity, "op", null))
+      point <- items(Struct.getprop(op, "points", null))
+      pd <- ParamDef.list(point)
+    } {
+      (pd.name, pd.orig) match {
+        case (name: String, orig: String) if name.nonEmpty && orig.nonEmpty =>
+          found.getOrElseUpdate(orig, scala.collection.mutable.TreeSet[String]()) += name
+        case _ =>
+      }
+    }
+
+    val names = found.map { case (orig, named) => orig -> named.toList }.toMap
+    if (config != null) modelNamesLast = new ModelNames(config, names)
+    names
+  }
+
+  // The client's params option for a placeholder of a direct call's path,
+  // which has no point to name its parameter: under the first model name the
+  // API's name stands for, in sorted order, that the option holds, else the
+  // API's.
+  private def directDefault(ctx: Context, name: String): Object =
+    modelNames(ctx.config).getOrElse(name, Nil).iterator
+      .map(model => paramDefault(ctx, model))
+      .find(_ != null)
+      .getOrElse(paramDefault(ctx, name))
+
+  private val Placeholder = "\\{([^{}/]+)\\}".r
+
+  // A direct call's path parameters: the call's own, and the client's params
+  // option for each other placeholder its path names.
+  def directParams(ctx: Context, path: String, params: JMap[String, Object]): JMap[String, Object] = {
+    val out = new LinkedHashMap[String, Object]()
+    if (params != null) out.putAll(params)
+
+    for (found <- Placeholder.findAllMatchIn(if (path == null) "" else path)) {
+      val name = found.group(1)
+      if (out.get(name) == null) {
+        val v = directDefault(ctx, name)
+        if (v != null) out.put(name, v)
+      }
+    }
+    out
   }
 
   // The arguments a point declares in one location, query or header, each as

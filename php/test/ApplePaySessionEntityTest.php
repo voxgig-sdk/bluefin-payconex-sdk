@@ -40,6 +40,26 @@ class ApplePaySessionEntityTest extends TestCase
         $this->assertSame('validate_failed', $err->sdk_code ?? null);
     }
 
+    public function test_create_route(): void
+    {
+        $client = BluefinPayconexSDK::test(null, null);
+        $dflt = BluefinPayconexSDK::test(null, ["params" => ["account_id" => 101]]);
+        foreach ([[$client->ApplePaySession(["account_id" => 101]), []], [$client->ApplePaySession(null), ["account_id" => 101]],
+            [$dflt->ApplePaySession(null), []]] as [$ent, $data]) {
+            $this->assertSame($ent, $ent->create($data, null));
+        }
+    }
+
+    public function test_direct_route(): void
+    {
+        $given = ["account_id" => 101];
+        $fetchdef = BluefinPayconexSDK::test(null, ["params" => $given])
+            ->prepare(["path" => '/api/v4/accounts/{accountId}/applePay/session', "method" => "GET"]);
+        foreach ($given as $val) {
+            $this->assertStringContainsString((string) $val, $fetchdef["url"]);
+        }
+    }
+
     public function test_basic_flow(): void
     {
         $setup = apple_pay_session_basic_setup(null);
@@ -52,6 +72,11 @@ class ApplePaySessionEntityTest extends TestCase
                 return;
             }
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE") {
+            fwrite(STDOUT, 'LIVE STEP {"id":"apple_pay_session.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session"}' . "\n");
+            $this->markTestSkipped('Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)');
+        }
+
         if (!empty($setup["live"])) {
             foreach (["account01"] as $_liveKey) {
                 if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
@@ -61,6 +86,9 @@ class ApplePaySessionEntityTest extends TestCase
         }
         $client = $setup["client"];
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // CREATE
         $apple_pay_session_ref01_ent = $client->ApplePaySession(null);
         $apple_pay_session_ref01_data = Helpers::to_map(Vs::getprop(
@@ -89,7 +117,7 @@ function apple_pay_session_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01"] as $k) {
+    foreach (["apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -103,6 +131,7 @@ function apple_pay_session_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -118,6 +147,7 @@ function apple_pay_session_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

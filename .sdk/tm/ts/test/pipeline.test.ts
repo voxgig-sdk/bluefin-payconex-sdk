@@ -81,6 +81,23 @@ describe('pipeline:makePoint + makeSpec', () => {
     strictEqual((stdutil as any).makePoint(base({ op, options: { allow: { op: 'list, LOAD' } } })), point)
   })
 
+  test('an allow list entry may name an action: <entity>.<op>:<action>', () => {
+    const plain = { method: 'GET', parts: ['episode', '{id}'], select: { exist: ['id'] } }
+    const audio = { method: 'GET', parts: ['episode', '{id}', 'audio'],
+      select: { exist: ['id'], $action: 'audio' } }
+    const point = (allow: string, reqmatch: any) => (stdutil as any).makePoint(base({
+      op: { name: 'load', entity: 'episode', input: 'match', points: [plain, audio] },
+      options: { allow: { op: allow } },
+      reqmatch, match: {},
+    }))
+    const AUDIO = { $action: 'audio', id: 'e1' }
+    strictEqual(point('episode.load:audio', AUDIO), audio)
+    strictEqual(point('episode.load:audio', { id: 'e1' }).code, 'point_op_allow')
+    strictEqual(point('episode.load:video', AUDIO).code, 'point_op_allow')
+    strictEqual(point('episode.load', AUDIO), audio)
+    strictEqual(point('load', { id: 'e1' }), plain)
+  })
+
   test('an allow list names whole methods', () => {
     const ctx = base({
       op: { name: 'update', points: [] },
@@ -225,6 +242,30 @@ describe('pipeline:makeRequest', () => {
     ok(null != ctx.ctrl.explain.fetchdef)
   })
 
+  test('the cleaned explain record keeps the body size, never a sensitive field', async () => {
+    const FIELD = 'CANARY-PW-j4k8m2n6p0'
+    let sent: any = null
+    const ctx = base({
+      ctrl: { explain: {} },
+      utility: utilWith(async (_ctx: any, _url: string, fetchdef: any) => {
+        sent = fetchdef.body
+        return resp(200, {})
+      }),
+      spec: { step: 's', method: 'POST', headers: {}, base: 'http://h', prefix: '', suffix: '',
+        parts: ['a'], body: { password: FIELD, title: 't' } },
+    })
+    await (stdutil as any).makeRequest(ctx)
+    ctx.ctrl.explain.spec = ctx.spec
+    ctx.result.ok = true
+    ;(stdutil as any).done(ctx)
+    const fetchdef = ctx.ctrl.explain.fetchdef
+    ok('string' === typeof sent && sent.includes(FIELD), 'the transport was not handed the field')
+    ok(!JSON.stringify(ctx.ctrl.explain).includes(FIELD), 'the explain record carries the field')
+    strictEqual(fetchdef.bodySize, sent.length)
+    ok(!('body' in fetchdef), 'the explain record keeps the body')
+    strictEqual(fetchdef.method, 'POST')
+  })
+
   test('a fetchdef error surfaces as a response error', async () => {
     const u = Object.assign(Object.create(stdutil), {
       makeFetchDef: () => err('fetchdef_boom', 'boom'),
@@ -323,8 +364,10 @@ describe('pipeline:featureAdd ordering', () => {
 
 describe('pipeline:feature order', () => {
 
+  // The config declares each feature named here: makeOptions refuses any other.
   function resolve(feature: any) {
-    const ctx = { utility: stdutil, options: { feature }, config: { options: {} } } as any
+    const config = { options: {}, feature: { cache: {}, metrics: {}, retry: {}, test: {} } }
+    const ctx = { utility: stdutil, options: { feature }, config } as any
     return (stdutil as any).makeOptions(ctx)
   }
 
@@ -344,6 +387,34 @@ describe('pipeline:feature order', () => {
   test('map form with no test orders names deterministically', () => {
     const o = resolve({ retry: { active: true }, cache: { active: true } })
     strictEqual(o.__derived__.featureorder.join(','), 'cache,retry')
+  })
+})
+
+
+describe('pipeline:makeOptions', () => {
+
+  test('clients built from one options object keep its maps and see its edits', () => {
+    const probe = { x: 1 }
+    const testopts = { active: true }
+    const options: any = { entity: { probe }, feature: { test: testopts } }
+
+    const first = new BluefinPayconexSDK(options)
+    strictEqual(options.entity.probe, probe)
+    strictEqual(options.feature.test, testopts)
+
+    probe.x = 2
+    const second = new BluefinPayconexSDK(options)
+    strictEqual(second.options().entity.probe.x, 2)
+    strictEqual(first.options().entity.probe.x, 1)
+  })
+
+  test('a config option does not reach the caller\'s maps', () => {
+    const options: any = { entity: { probe: { x: 1 } } }
+    const ctx = { utility: stdutil, options, config: { options: { entity: { probe: { y: 5 } } } } } as any
+    const o = (stdutil as any).makeOptions(ctx)
+    strictEqual(o.entity.probe.x, 1)
+    strictEqual(o.entity.probe.y, 5)
+    deepStrictEqual(options, { entity: { probe: { x: 1 } } })
   })
 })
 
@@ -517,7 +588,7 @@ describe('pipeline:result helpers', () => {
     const secret = 'PIPELINE-SECRET-a1b2c3d4e5f6'
     const text = 'x'.repeat(150) + secret + 'y'.repeat(100)
     const ctx = base({
-      options: { __derived__: { clean: { active: true, keys: [], values: [], mask: '[redacted]', hint: 0, min: 4 } } },
+      cleancfg: { active: true, keys: [], values: [], mask: '[redacted]', hint: 0, min: 4 },
       spec: { headers: { 'user-agent': 'Probe ' + secret } },
       response: { body: 'body', json: async () => { throw Object.assign(new SyntaxError('bad json'), { text }) } },
       result: { status: 200, headers: { 'content-type': 'text/html' } },

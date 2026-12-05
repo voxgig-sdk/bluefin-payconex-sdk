@@ -4,6 +4,13 @@ const { Result } = require('../Result')
 const { clean, setMessage } = require('./CleanUtility')
 const { clone, delprop } = require('./StructUtility')
 
+/** @typedef {InstanceType<typeof import('../types').Context>} Context */
+
+/**
+ * @param {Context} ctx
+ * @param {any} [err]
+ * @returns {any}
+ */
 function makeError(ctx, err) {
 
   ctx = ctx || {}
@@ -61,12 +68,13 @@ function makeError(ctx, err) {
 
   ctx.ctrl.err = err
 
-  // Fire PreUnexpected so observability features (metrics, telemetry, audit,
-  // debug) close/record error paths that never reach PreDone (e.g. a PrePoint
-  // rbac short-circuit). Fires after ctx.ctrl.err is set so hooks can read the
-  // error; features guard against double-recording when PreDone already fired.
+  // Fire PreUnexpected so features hooked on it close/record error paths that
+  // never reach PreDone (e.g. a PrePoint short-circuit). Fires after
+  // ctx.ctrl.err is set so hooks can read the error; features guard against
+  // double-recording when PreDone already fired.
   if (null != ctx.client && null != ctx.utility &&
     'function' === typeof ctx.utility.featureHook) {
+    ctx.unexpectedFired = true
     ctx.utility.featureHook(ctx, 'PreUnexpected')
   }
 

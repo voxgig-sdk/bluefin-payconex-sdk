@@ -22,6 +22,9 @@ public final class ProjectNameSDK {
   private let utility: ProjectNameSdk.Utility
   public var features: [BaseFeature] = []
   private var rootctx: ProjectNameSdk.Context!
+  // A signing feature's signer, which the base transport asks to sign each
+  // redirect hop it follows itself.
+  public var signer: ((ProjectNameSdk.Context, String, ProjectNameSdk.VMap) throws -> ProjectNameSdk.VMap)?
 
   public init(_ optionsIn: ProjectNameSdk.VMap? = nil) {
     utility = ProjectNameSdk.Utility()
@@ -50,31 +53,52 @@ public final class ProjectNameSDK {
 
     // Add features in the resolved order (makeOptions puts an explicit list
     // order first, else defaults to test-first). Ordering matters: the `test`
-    // feature installs the base mock transport and the transport features
-    // (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+    // feature installs the base mock transport and the features whose model
+    // declares `transport: 'wrap'` wrap whatever is current, so `test`
     // must be added before them to sit at the base of the chain.
     let featureOpts = gp(options, "feature").asMap ?? ProjectNameSdk.VMap()
+    func active(_ fname: String) -> Bool {
+      gp(featureOpts, fname).asMap?.entries["active"]?.asBool == true
+    }
+    let extend: [BaseFeature] = (gp(options, "extend").asList?.items ?? [])
+      .compactMap { $0.asNative as? BaseFeature }
+    var placed: [BaseFeature] = []
     if let featureOrder = gpath(options, "__derived__", "featureorder").asList {
       for fnameVal in featureOrder.items {
         let fname = fnameVal.asString ?? ""
-        if fname != "", let fopts = gp(featureOpts, fname).asMap,
-          fopts.entries["active"]?.asBool == true {
-          utility.featureAdd(rootctx, SdkConfig.makeFeature(fname))
+        if fname == "" || !active(fname) {
+          continue
+        }
+        let gen = SdkConfig.makeFeature(fname)
+        // An active name with no generated class is legal when an
+        // extend-supplied instance carries that name (station's adopt
+        // path): the instance takes the slot the order gives its name.
+        if gen.getName() != fname, let carried = extend.first(where: { $0.getName() == fname }) {
+          placed.append(carried)
+          utility.featureAdd(rootctx, carried)
+        } else {
+          utility.featureAdd(rootctx, gen)
         }
       }
     }
 
-    // Add extension features.
-    if let extList = gp(options, "extend").asList {
-      for f in extList.items {
-        if let feat = f.asNative as? BaseFeature {
-          utility.featureAdd(rootctx, feat)
-        }
-      }
+    // An extend feature is active by its option, else by its own flag.
+    func extActive(_ feat: BaseFeature) -> Bool {
+      gp(featureOpts, feat.getName()).asMap?.entries["active"]?.asBool ?? feat.getActive()
+    }
+    for feat in extend where !placed.contains(where: { $0 === feat }) && extActive(feat) {
+      utility.featureAdd(rootctx, feat)
     }
 
-    // Initialize features.
-    for f in features {
+    // A signer wraps the base transport wherever it sits in the order: it
+    // inits after the last base feature and before every wrapping one.
+    func role(_ f: BaseFeature) -> String {
+      gpath(config, "feature", f.getName(), "transport").asString ?? ""
+    }
+    let rest = features.filter { "sign" != role($0) }
+    let at = (rest.lastIndex { "base" == role($0) } ?? -1) + 1
+    let signers = features.filter { "sign" == role($0) }
+    for f in Array(rest[..<at]) + signers + Array(rest[at...]) {
       utility.featureInit(rootctx, f)
     }
 
@@ -115,7 +139,7 @@ public final class ProjectNameSDK {
           + (gpath(options, "allow", "method").asString ?? "") + "\"")
     }
 
-    let pathParams = gp(fetchargs, "params").asMap ?? ProjectNameSdk.VMap()
+    let pathParams = directParams(ctx, path, gp(fetchargs, "params").asMap)
     let query = gp(fetchargs, "query").asMap ?? ProjectNameSdk.VMap()
 
     let headers = utility.prepareHeaders(ctx)
@@ -142,6 +166,13 @@ public final class ProjectNameSDK {
       for (k, v) in uhm.entries {
         ctx.spec!.headers.entries[k] = v
       }
+    }
+
+    // A raw request has no point to declare its response type, so it asks
+    // for the JSON it reads: an API that negotiates on Accept otherwise
+    // answers in its own default format. A caller's own accept wins.
+    if !ctx.spec!.headers.entries.keys.contains(where: { $0.lowercased() == "accept" }) {
+      ctx.spec!.headers.entries["accept"] = .string("application/json")
     }
 
     _ = try utility.prepareAuth(ctx)
@@ -252,6 +283,13 @@ public final class ProjectNameSDK {
       r.entries["status"] = .int(Int64(status))
       r.entries["headers"] = headers
       r.entries["data"] = jsonData
+      // Bytes are not text: decoding them would invent characters.
+      let textv: String? = noBody ? "" : gp(fm, "body").asString
+      if let text = textv,
+        !ProjectNameSdk.Response.isBinary(nil, ProjectNameSdk.Response.headerValue(headers, "content-type"))
+      {
+        r.entries["text"] = .string(text)
+      }
       if let bodyErr = bodyErr {
         r.entries["err"] = utility.clean(ctx, .nat(bodyErr))
       }
@@ -273,8 +311,8 @@ public final class ProjectNameSDK {
   // as a top-level `errors` array, so status alone would report a failed
   // query as ok.
   //
-  // NOTE: like direct, this bypasses the feature pipeline — no retry,
-  // ratelimit or paging features apply.
+  // NOTE: like direct, this bypasses the feature pipeline: no feature
+  // hook runs on this path.
   public func graphql(
     _ query: String, _ variables: ProjectNameSdk.VMap? = nil, _ ctrl: ProjectNameSdk.VMap? = nil
   ) -> ProjectNameSdk.VMap {
@@ -326,7 +364,7 @@ public final class ProjectNameSDK {
     let testopts = clone(.map(testoptsIn ?? ProjectNameSdk.VMap())).asMap ?? ProjectNameSdk.VMap()
     testopts.entries["active"] = .bool(true)
 
-    _ = setpath(.map(sdkopts), jtp("feature", "test"), .map(testopts))
+    _ = try? setpath(.map(sdkopts), jtp("feature", "test"), .map(testopts))
 
     let sdk = ProjectNameSDK(sdkopts)
     sdk.mode = "test"

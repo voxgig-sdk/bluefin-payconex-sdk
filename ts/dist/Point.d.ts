@@ -1,6 +1,8 @@
+import type { ParamDef } from './types';
 declare class Point {
     args: {
-        params: any[];
+        params: ParamDef[];
+        [kind: string]: ParamDef[] | undefined;
     };
     kind: string;
     graphql?: any;
@@ -19,6 +21,9 @@ declare class Point {
         req: any;
         res: any;
     };
+    fields?: string[];
+    body?: Record<string, any>;
+    response?: Record<string, any>;
     constructor(altmap: Record<string, any>);
 }
 export { Point, };

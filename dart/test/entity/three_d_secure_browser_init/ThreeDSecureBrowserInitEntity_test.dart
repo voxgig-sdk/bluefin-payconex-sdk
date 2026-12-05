@@ -19,6 +19,28 @@ void tests() {
 
 
 
+test('PreDone and PreUnexpected fire once on every exit', (t) async {
+      for (final refuse in [true, false]) {
+        final probe = HookProbe(refuse);
+        final testsdk = BluefinPayconexSDK.test(null, {
+          'extend': [probe]
+        });
+        dynamic failed;
+        try {
+          await testsdk.ThreeDSecureBrowserInit().create(<String, dynamic>{});
+        } catch (err) {
+          failed = err;
+        }
+        equal(1, probe.count('PreDone'), 'refuse: $refuse');
+        equal(null == failed ? 0 : 1, probe.count('PreUnexpected'),
+            'refuse: $refuse');
+        if (refuse) {
+          equal('probe_refused', (failed as dynamic).code);
+        }
+      }
+    });
+
+
 
 
     test('basic', (t) async {
@@ -77,7 +99,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
   final transform = struct.transform;
 
   dynamic idmap = transform(
-      <dynamic>['three_d_secure_browser_init01', 'three_d_secure_browser_init02', 'three_d_secure_browser_init03', 'account01'],
+      <dynamic>['three_d_secure_browser_init01', 'three_d_secure_browser_init02', 'three_d_secure_browser_init03', 'account01', 'account02', 'account03'],
       <String, dynamic>{
         '`\$PACK`': <dynamic>[
           '',
@@ -102,6 +124,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   });
 
   idmap = env['BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID'];
@@ -115,6 +138,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
       liveClientOptions(),
       <String, dynamic>{
         'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
+        'secret': env['BLUEFIN_PAYCONEX_SECRET'],
       },
       // 'extra ?? {}', not a bare 'extra': merge returns null when the last
       // entry is null, and basicSetup is normally called with no argument at

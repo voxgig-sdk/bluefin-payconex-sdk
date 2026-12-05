@@ -18,6 +18,9 @@ type CleanFn = (Context, Object) => Object
 // cleanAdd(ctx, value): registers a secret the SDK handles
 type CleanAddFn = (Context, Object) => Unit
 
+// cleanSecret(ctx, key, value): whether a named value is a secret
+type CleanSecretFn = (Context, Object, Object) => Boolean
+
 // makeError(ctx, err) -> value (throws, or returns fallback)
 type MakeErrorFn = (Context, RuntimeException) => Object
 
@@ -31,4 +34,7 @@ type HookFn = (Context, String) => Unit
 type MakeContextFn = (JMap[String, Object], Context) => Context
 
 // param(ctx, paramdef) -> value
-type ParamFn = (Context, Object) => Object
+type ParamFn = (Context, ParamDef) => Object
+
+// A form or multipart encoder of the codec registry: (ctx, data, sources) -> encoded body
+type BodyEncoder = (Context, Object, JMap[String, Object]) => BodyEncoded

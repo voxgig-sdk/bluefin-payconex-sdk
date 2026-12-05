@@ -2,6 +2,14 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TelemetryFeature = void 0;
 const BaseFeature_1 = require("../base/BaseFeature");
+// W3C trace context: lowercase hex from the platform's random source, never all zeros.
+function randomHex(bytes) {
+    const buf = new Uint8Array(bytes);
+    do {
+        globalThis.crypto.getRandomValues(buf);
+    } while (buf.every((b) => 0 === b));
+    return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+}
 class TelemetryFeature extends BaseFeature_1.BaseFeature {
     version = '0.0.1';
     name = 'telemetry';
@@ -9,13 +17,11 @@ class TelemetryFeature extends BaseFeature_1.BaseFeature {
     _client;
     _options = {};
     _spans = new WeakMap();
-    _seq = 0;
     init(ctx, options) {
         this._client = ctx.client;
         this._options = options || {};
         this.active = options.active;
         this._spans = new WeakMap();
-        this._seq = 0;
         const client = this._client;
         if (null == client._telemetry) {
             client._telemetry = { spans: [], active: 0 };
@@ -25,6 +31,7 @@ class TelemetryFeature extends BaseFeature_1.BaseFeature {
         const span = {
             traceId: this._id('trace'),
             spanId: this._id('span'),
+            correlationId: ctx.id,
             name: ((ctx.op && ctx.op.entity) || '_') + '.' + ((ctx.op && ctx.op.name) || '_'),
             start: this._now(),
             end: undefined,
@@ -84,10 +91,7 @@ class TelemetryFeature extends BaseFeature_1.BaseFeature {
         if ('function' === typeof idgen) {
             return idgen(kind);
         }
-        // Deterministic-ish sequential id; unique within a client instance.
-        this._seq++;
-        const n = this._seq.toString(16).padStart(4, '0');
-        return (kind === 'trace' ? 't' : 's') + n.padEnd(16, '0');
+        return randomHex('trace' === kind ? 16 : 8);
     }
     _now() {
         const now = this._options.now;

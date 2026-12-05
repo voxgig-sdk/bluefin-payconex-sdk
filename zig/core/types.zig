@@ -73,8 +73,8 @@ pub const Entity = struct {
 };
 
 // Transport: (ctx, url, fetchdef) -> transport-shaped response map, or an
-// error via ctx.pending_err. A closure struct so retry/cache/netsim/proxy
-// can wrap it in their init while capturing the inner transport + options.
+// error via ctx.pending_err. A closure struct so a transport-wrapping
+// feature can wrap it in its init, capturing the inner transport + options.
 pub const Fetcher = struct {
     ctx: *anyopaque,
     call: *const fn (ctx: *anyopaque, opctx: *Context, url: []const u8, fetchdef: Value) err.E!Value,
@@ -95,6 +95,28 @@ pub const OpResult = union(enum) {
 pub const StreamResult = union(enum) {
     ok: []Value,
     err: *err.BluefinPayconexError,
+};
+
+// One entry of a point's `args.params`, as the model declares it.
+pub const ParamDef = struct {
+    name: []const u8 = "",
+    orig: []const u8 = "",
+    @"type": []const u8 = "",
+    kind: []const u8 = "",
+    reqd: bool = false,
+    example: ?Value = null,
+
+    pub fn from_value(pd: Value) ParamDef {
+        const example = h.getp(pd, "example");
+        return .{
+            .name = h.get_str(pd, "name") orelse "",
+            .orig = h.get_str(pd, "orig") orelse "",
+            .@"type" = h.get_str(pd, "type") orelse "",
+            .kind = h.get_str(pd, "kind") orelse "",
+            .reqd = h.get_bool(pd, "reqd") orelse false,
+            .example = if (h.is_noval(example)) null else example,
+        };
+    }
 };
 
 // Pipeline stage products staged on ctx.out.

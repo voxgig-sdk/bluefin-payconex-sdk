@@ -21,12 +21,28 @@ Create a new SDK client instance.
 | --- | --- | --- |
 | `$options` | `array` | SDK configuration options. |
 | `$options["apikey"]` | `string` | API key for authentication. |
-| `$options["base"]` | `string` | Base URL for API requests. |
-| `$options["prefix"]` | `string` | URL prefix appended after base. |
-| `$options["suffix"]` | `string` | URL suffix appended after path. |
-| `$options["headers"]` | `array` | Custom headers for all requests. |
-| `$options["feature"]` | `array` | Feature configuration. |
-| `$options["system"]` | `array` | System overrides (e.g. custom fetch). |
+| `$options["secret"]` | `string` | API secret for authentication. |
+| `$options["base"]` | `string` | Base URL of the API server. |
+| `$options["prefix"]` | `string` | URL path prefix prepended to all requests. |
+| `$options["suffix"]` | `string` | URL path suffix appended to all requests. |
+| `$options["headers"]` | `array` | Headers sent with every request. |
+| `$options["params"]` | `array` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `$options["feature"]` | `array` | Feature activation flags. |
+| `$options["extend"]` | `array` | Additional feature instances to load. |
+| `$options["system"]` | `array` | System overrides, such as a custom fetch function. |
+| `$options["tls"]` | `array` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -42,85 +58,119 @@ $client = BluefinPayconexSDK::test();
 
 ### Instance Methods
 
-#### `AccountUpdater($data = null)`
+#### `Account($data = null)`
 
-Create a new `AccountUpdaterEntity` instance. Pass `null` for no initial data.
-
-#### `AccountUpdaterSchedule($data = null)`
-
-Create a new `AccountUpdaterScheduleEntity` instance. Pass `null` for no initial data.
+Create a new `AccountEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterScheduleWithResult($data = null)`
 
-Create a new `AccountUpdaterScheduleWithResultEntity` instance. Pass `null` for no initial data.
+Create a new `AccountUpdaterScheduleWithResultEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterSubscriptionWithResult($data = null)`
 
-Create a new `AccountUpdaterSubscriptionWithResultEntity` instance. Pass `null` for no initial data.
+Create a new `AccountUpdaterSubscriptionWithResultEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterUpdate($data = null)`
 
-Create a new `AccountUpdaterUpdateEntity` instance. Pass `null` for no initial data.
+Create a new `AccountUpdaterUpdateEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApiKey($data = null)`
 
-Create a new `ApiKeyEntity` instance. Pass `null` for no initial data.
+Create a new `ApiKeyEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ApiKeyScope($data = null)`
+
+Create a new `ApiKeyScopeEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePayMerchantDetail($data = null)`
 
-Create a new `ApplePayMerchantDetailEntity` instance. Pass `null` for no initial data.
+Create a new `ApplePayMerchantDetailEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePaySession($data = null)`
 
-Create a new `ApplePaySessionEntity` instance. Pass `null` for no initial data.
+Create a new `ApplePaySessionEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `DynamicDescriptor($data = null)`
 
-Create a new `DynamicDescriptorEntity` instance. Pass `null` for no initial data.
-
-#### `IFrameCreateInstance($data = null)`
-
-Create a new `IFrameCreateInstanceEntity` instance. Pass `null` for no initial data.
-
-#### `IFrameInstance($data = null)`
-
-Create a new `IFrameInstanceEntity` instance. Pass `null` for no initial data.
+Create a new `DynamicDescriptorEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Iframe($data = null)`
 
-Create a new `IframeEntity` instance. Pass `null` for no initial data.
+Create a new `IframeEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Init($data = null)`
+#### `IframeInstance($data = null)`
 
-Create a new `InitEntity` instance. Pass `null` for no initial data.
+Create a new `IframeInstanceEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ListApiKeyScopesEntry($data = null)`
+#### `N3D($data = null)`
 
-Create a new `ListApiKeyScopesEntryEntity` instance. Pass `null` for no initial data.
+Create a new `N3DEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `PaymentIframe($data = null)`
+#### `Record($data = null)`
 
-Create a new `PaymentIframeEntity` instance. Pass `null` for no initial data.
+Create a new `RecordEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureAuth($data = null)`
+#### `Subscription($data = null)`
 
-Create a new `ThreeDSecureAuthEntity` instance. Pass `null` for no initial data.
+Create a new `SubscriptionEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ThreeDSecureBrowserAuthenticate($data = null)`
+
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ThreeDSecureBrowserInit($data = null)`
 
-Create a new `ThreeDSecureBrowserInitEntity` instance. Pass `null` for no initial data.
-
-#### `ThreeDSecureStatus($data = null)`
-
-Create a new `ThreeDSecureStatusEntity` instance. Pass `null` for no initial data.
+Create a new `ThreeDSecureBrowserInitEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `TransactionDetail($data = null)`
 
-Create a new `TransactionDetailEntity` instance. Pass `null` for no initial data.
+Create a new `TransactionDetailEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `TransactionMeta($data = null)`
+
+Create a new `TransactionMetaEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Webhook($data = null)`
 
-Create a new `WebhookEntity` instance. Pass `null` for no initial data.
+Create a new `WebhookEntity` instance. Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `options_map(): array`
 
@@ -134,7 +184,7 @@ Return a copy of the SDK utility object.
 
 Make a direct HTTP request to any API endpoint. This is the raw-HTTP escape
 hatch: it does **not** throw. It returns a result array
-`["ok" => bool, "status" => int, "headers" => array, "data" => mixed]`, or
+`["ok" => bool, "status" => int, "headers" => array, "data" => mixed, "text" => string]`, or
 `["ok" => false, "err" => \Exception]` on failure. Branch on `$result["ok"]`.
 
 **Parameters:**
@@ -159,81 +209,17 @@ Prepare a fetch definition without sending the request. Returns the
 
 ---
 
-## AccountUpdaterEntity
+## AccountEntity
 
 ```php
-$account_updater = $client->AccountUpdater();
-```
-
-### Operations
-
-#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
-
-```php
-$result = $client->AccountUpdater()->remove(["account_id" => "account_id", "subscription_id" => "subscription_id"]);
-```
-
-### Common Methods
-
-#### `data_get(): array`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set($data): void`
-
-Set the entity data.
-
-#### `match_get(): array`
-
-Get the entity match criteria.
-
-#### `match_set($match): void`
-
-Set the entity match criteria.
-
-#### `make(): AccountUpdaterEntity`
-
-Create a new `AccountUpdaterEntity` instance with the same client and
-options.
-
-#### `get_name(): string`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterScheduleEntity
-
-```php
-$account_updater_schedule = $client->AccountUpdaterSchedule();
+$account = $client->Account();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `array` | Yes |  |
-
-### Operations
-
-#### `create(array $reqdata, ?array $ctrl = null): mixed`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```php
-$result = $client->AccountUpdaterSchedule()->create([
-  "account_id" => null, // string
-  "periodId" => null, // string
-  "tokens" => null, // array
-]);
-```
+| `id` | `string` | No |  |
 
 ### Common Methods
 
@@ -253,9 +239,9 @@ Get the entity match criteria.
 
 Set the entity match criteria.
 
-#### `make(): AccountUpdaterScheduleEntity`
+#### `make(): AccountEntity`
 
-Create a new `AccountUpdaterScheduleEntity` instance with the same client and
+Create a new `AccountEntity` instance with the same client and
 options.
 
 #### `get_name(): string`
@@ -275,61 +261,20 @@ $account_updater_schedule_with_result = $client->AccountUpdaterScheduleWithResul
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `array` | Yes |  |
 | `createdAt` | `string` | Yes | When this record was created |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `string` | No | The card expiration of the record |
 | `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `array` | No |  |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `array` | Yes |  |
 | `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(array $reqdata, ?array $ctrl = null): mixed`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```php
-$result = $client->AccountUpdaterScheduleWithResult()->create([
-  "account_id" => null, // string
-  "cards" => null, // array
-  "createdAt" => null, // string
-  "id" => null, // string
-  "periodId" => null, // string
-  "token" => null, // string
-  "tokens" => null, // array
-  "type" => null, // string
-  "updatedAt" => null, // string
-]);
-```
 
 #### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns an array of entities, one per record, and throws on error.
 
 ```php
 $results = $client->AccountUpdaterScheduleWithResult()->list(["account_id" => "example", "schedule_id" => "example"]);
@@ -376,8 +321,6 @@ $account_updater_subscription_with_result = $client->AccountUpdaterSubscriptionW
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `array` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `array` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `array` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -396,28 +339,8 @@ Create a new entity with the given data. Returns the created entity and throws o
 
 ```php
 $result = $client->AccountUpdaterSubscriptionWithResult()->create([
-  "account_id" => null, // string
-  "subscription_id" => null, // string
-]);
-```
-
-#### `load(array $reqmatch, ?array $ctrl = null): mixed`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and throws on error.
-
-```php
-$result = $client->AccountUpdaterSubscriptionWithResult()->load(["account_id" => "account_id", "subscription_id" => "subscription_id"]);
-```
-
-#### `update(array $reqdata, ?array $ctrl = null): mixed`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
-
-```php
-$result = $client->AccountUpdaterSubscriptionWithResult()->update([
-  "account_id" => "account_id",
-  "subscription_id" => "subscription_id",
-  // Fields to update
+  "account_id" => "example_account_id", // string
+  "subscription_id" => "example_subscription_id", // string
 ]);
 ```
 
@@ -475,12 +398,12 @@ $account_updater_update = $client->AccountUpdaterUpdate();
 
 ### Operations
 
-#### `load(array $reqmatch, ?array $ctrl = null): mixed`
+#### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and throws on error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns an array of entities, one per record, and throws on error.
 
 ```php
-$result = $client->AccountUpdaterUpdate()->load(["id" => "account_updater_update_id", "account_id" => "account_id"]);
+$results = $client->AccountUpdaterUpdate()->list(["account_id" => "example", "update_id" => "example"]);
 ```
 
 ### Common Methods
@@ -549,19 +472,9 @@ $api_key = $client->ApiKey();
 
 ### Operations
 
-#### `create(array $reqdata, ?array $ctrl = null): mixed`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```php
-$result = $client->ApiKey()->create([
-  "account_id" => null, // string
-]);
-```
-
 #### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns an array of entities, one per record, and throws on error.
 
 ```php
 $results = $client->ApiKey()->list(["account_id" => "example"]);
@@ -575,12 +488,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 $result = $client->ApiKey()->load(["id" => "api_key_id", "account_id" => "account_id"]);
 ```
 
-#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+#### `create(array $reqdata, ?array $ctrl = null): mixed`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```php
-$result = $client->ApiKey()->remove(["id" => "api_key_id", "account_id" => "account_id"]);
+$result = $client->ApiKey()->create([
+  "account_id" => "example_account_id", // string
+  "label" => "example_label", // string
+  "scopes" => [], // array
+]);
 ```
 
 #### `update(array $reqdata, ?array $ctrl = null): mixed`
@@ -593,6 +510,14 @@ $result = $client->ApiKey()->update([
   "account_id" => "account_id",
   // Fields to update
 ]);
+```
+
+#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```php
+$result = $client->ApiKey()->remove(["id" => "api_key_id", "account_id" => "account_id"]);
 ```
 
 ### Common Methods
@@ -625,6 +550,62 @@ Return the entity name.
 
 ---
 
+## ApiKeyScopeEntity
+
+```php
+$api_key_scope = $client->ApiKeyScope();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int` | No | The scopes level. |
+| `scope` | `string` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
+
+List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
+
+```php
+$results = $client->ApiKeyScope()->list();
+```
+
+### Common Methods
+
+#### `data_get(): array`
+
+Get the entity data. Returns a copy of the current data.
+
+#### `data_set($data): void`
+
+Set the entity data.
+
+#### `match_get(): array`
+
+Get the entity match criteria.
+
+#### `match_set($match): void`
+
+Set the entity match criteria.
+
+#### `make(): ApiKeyScopeEntity`
+
+Create a new `ApiKeyScopeEntity` instance with the same client and
+options.
+
+#### `get_name(): string`
+
+Return the entity name.
+
+
+---
+
 ## ApplePayMerchantDetailEntity
 
 ```php
@@ -642,7 +623,7 @@ $apple_pay_merchant_detail = $client->ApplePayMerchantDetail();
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -651,25 +632,23 @@ $apple_pay_merchant_detail = $client->ApplePayMerchantDetail();
 
 ### Operations
 
+#### `load(array $reqmatch, ?array $ctrl = null): mixed`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and throws on error.
+
+```php
+$result = $client->ApplePayMerchantDetail()->load(["account_id" => 1]);
+```
+
 #### `create(array $reqdata, ?array $ctrl = null): mixed`
 
 Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```php
 $result = $client->ApplePayMerchantDetail()->create([
-  "account_id" => null, // int
-  "domains" => null, // array
-  "merchantUrl" => null, // string
-  "payconexAccountId" => null, // string
+  "account_id" => 1, // int
+  "domains" => [], // array
 ]);
-```
-
-#### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
-
-List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
-
-```php
-$results = $client->ApplePayMerchantDetail()->list(["account_id" => 1]);
 ```
 
 ### Common Methods
@@ -733,8 +712,8 @@ Create a new entity with the given data. Returns the created entity and throws o
 
 ```php
 $result = $client->ApplePaySession()->create([
-  "account_id" => null, // int
-  "referrer" => null, // string
+  "account_id" => 1, // int
+  "referrer" => "example_referrer", // string
 ]);
 ```
 
@@ -796,19 +775,9 @@ $dynamic_descriptor = $client->DynamicDescriptor();
 
 ### Operations
 
-#### `create(array $reqdata, ?array $ctrl = null): mixed`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```php
-$result = $client->DynamicDescriptor()->create([
-  "account_id" => null, // string
-]);
-```
-
 #### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns an array of entities, one per record, and throws on error.
 
 ```php
 $results = $client->DynamicDescriptor()->list(["account_id" => "example"]);
@@ -822,12 +791,18 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 $result = $client->DynamicDescriptor()->load(["id" => "dynamic_descriptor_id", "account_id" => "account_id"]);
 ```
 
-#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+#### `create(array $reqdata, ?array $ctrl = null): mixed`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```php
-$result = $client->DynamicDescriptor()->remove(["id" => "dynamic_descriptor_id", "account_id" => "account_id"]);
+$result = $client->DynamicDescriptor()->create([
+  "account_id" => "example_account_id", // string
+  "city" => "example_city", // string
+  "descriptor" => "example_descriptor", // string
+  "name" => "example_name", // string
+  "state" => "example_state", // string
+]);
 ```
 
 #### `update(array $reqdata, ?array $ctrl = null): mixed`
@@ -840,6 +815,14 @@ $result = $client->DynamicDescriptor()->update([
   "account_id" => "account_id",
   // Fields to update
 ]);
+```
+
+#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```php
+$result = $client->DynamicDescriptor()->remove(["id" => "dynamic_descriptor_id", "account_id" => "account_id"]);
 ```
 
 ### Common Methods
@@ -872,122 +855,6 @@ Return the entity name.
 
 ---
 
-## IFrameCreateInstanceEntity
-
-```php
-$i_frame_create_instance = $client->IFrameCreateInstance();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `string` | No | The amount that the payment iFrame is for |
-| `currency` | `string` | No |  |
-| `customer` | `array` | No |  |
-| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
-| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `string` | No |  |
-| `reference` | `string` | No | Merchant reference. |
-| `timeout` | `float` | No | timeout in seconds |
-| `tokens` | `array` | No |  |
-
-### Operations
-
-#### `create(array $reqdata, ?array $ctrl = null): mixed`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```php
-$result = $client->IFrameCreateInstance()->create([
-  "account_id" => null, // string
-  "payment_iframe_id" => null, // string
-  "label" => null, // string
-]);
-```
-
-### Common Methods
-
-#### `data_get(): array`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set($data): void`
-
-Set the entity data.
-
-#### `match_get(): array`
-
-Get the entity match criteria.
-
-#### `match_set($match): void`
-
-Set the entity match criteria.
-
-#### `make(): IFrameCreateInstanceEntity`
-
-Create a new `IFrameCreateInstanceEntity` instance with the same client and
-options.
-
-#### `get_name(): string`
-
-Return the entity name.
-
-
----
-
-## IFrameInstanceEntity
-
-```php
-$i_frame_instance = $client->IFrameInstance();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | No |  |
-
-### Operations
-
-#### `load(array $reqmatch, ?array $ctrl = null): mixed`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and throws on error.
-
-```php
-$result = $client->IFrameInstance()->load(["id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"]);
-```
-
-### Common Methods
-
-#### `data_get(): array`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set($data): void`
-
-Set the entity data.
-
-#### `match_get(): array`
-
-Get the entity match criteria.
-
-#### `match_set($match): void`
-
-Set the entity match criteria.
-
-#### `make(): IFrameInstanceEntity`
-
-Create a new `IFrameInstanceEntity` instance with the same client and
-options.
-
-#### `get_name(): string`
-
-Return the entity name.
-
-
----
-
 ## IframeEntity
 
 ```php
@@ -1011,37 +878,24 @@ $iframe = $client->Iframe();
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
-#### `create(array $reqdata, ?array $ctrl = null): mixed`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```php
-$result = $client->Iframe()->create([
-  "account_id" => null, // string
-  "allowedParentDomains" => null, // array
-  "allowedPaymentMethods" => null, // array
-  "label" => null, // string
-]);
-```
-
 #### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns an array of entities, one per record, and throws on error.
 
 ```php
 $results = $client->Iframe()->list(["account_id" => "example"]);
@@ -1055,9 +909,22 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 $result = $client->Iframe()->load(["account_id" => "account_id", "iframe_id" => "iframe_id"]);
 ```
 
+#### `create(array $reqdata, ?array $ctrl = null): mixed`
+
+Create a new entity with the given data. Returns the created entity and throws on error.
+
+```php
+$result = $client->Iframe()->create([
+  "account_id" => "example_account_id", // string
+  "allowedParentDomains" => [], // array
+  "allowedPaymentMethods" => [], // array
+  "label" => "example_label", // string
+]);
+```
+
 #### `update(array $reqdata, ?array $ctrl = null): mixed`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+Update an existing entity. Returns the updated entity and throws on error.
 
 ```php
 $result = $client->Iframe()->update([
@@ -1065,6 +932,14 @@ $result = $client->Iframe()->update([
   "iframe_id" => "iframe_id",
   // Fields to update
 ]);
+```
+
+#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```php
+$result = $client->Iframe()->remove(["account_id" => "account_id", "iframe_id" => "iframe_id"]);
 ```
 
 ### Common Methods
@@ -1097,34 +972,46 @@ Return the entity name.
 
 ---
 
-## InitEntity
+## IframeInstanceEntity
 
 ```php
-$init = $client->Init();
+$iframe_instance = $client->IframeInstance();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
+| `currency` | `string` | No |  |
 | `customer` | `array` | No |  |
-| `description` | `string` | No |  |
-| `items` | `array` | No |  |
-| `level2` | `array` | No |  |
-| `level3` | `array` | No |  |
-| `shippingAddress` | `array` | Yes |  |
-| `trace` | `array` | No |  |
+| `id` | `string` | No |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `float` | No | timeout in seconds |
+| `tokens` | `array` | No |  |
 
 ### Operations
+
+#### `load(array $reqmatch, ?array $ctrl = null): mixed`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and throws on error.
+
+```php
+$result = $client->IframeInstance()->load(["id" => "iframe_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"]);
+```
 
 #### `create(array $reqdata, ?array $ctrl = null): mixed`
 
 Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```php
-$result = $client->Init()->create([
-  "account_id" => null, // string
-  "shippingAddress" => null, // array
+$result = $client->IframeInstance()->create([
+  "account_id" => "example_account_id", // string
+  "payment_iframe_id" => "example_payment_iframe_id", // string
+  "label" => "example_label", // string
 ]);
 ```
 
@@ -1146,9 +1033,9 @@ Get the entity match criteria.
 
 Set the entity match criteria.
 
-#### `make(): InitEntity`
+#### `make(): IframeInstanceEntity`
 
-Create a new `InitEntity` instance with the same client and
+Create a new `IframeInstanceEntity` instance with the same client and
 options.
 
 #### `get_name(): string`
@@ -1158,30 +1045,10 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntryEntity
+## N3DEntity
 
 ```php
-$list_api_key_scopes_entry = $client->ListApiKeyScopesEntry();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `string` | No | Scoped category |
-| `description` | `string` | No | A short description for the scope |
-| `enabled` | `bool` | No | Indicates if the scope is enabled. |
-| `level` | `int` | No | The scopes level. |
-| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
-
-List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
-
-```php
-$results = $client->ListApiKeyScopesEntry()->list();
+$n3_d = $client->N3D();
 ```
 
 ### Common Methods
@@ -1202,9 +1069,9 @@ Get the entity match criteria.
 
 Set the entity match criteria.
 
-#### `make(): ListApiKeyScopesEntryEntity`
+#### `make(): N3DEntity`
 
-Create a new `ListApiKeyScopesEntryEntity` instance with the same client and
+Create a new `N3DEntity` instance with the same client and
 options.
 
 #### `get_name(): string`
@@ -1214,10 +1081,10 @@ Return the entity name.
 
 ---
 
-## PaymentIframeEntity
+## RecordEntity
 
 ```php
-$payment_iframe = $client->PaymentIframe();
+$record = $client->Record();
 ```
 
 ### Fields
@@ -1233,7 +1100,7 @@ $payment_iframe = $client->PaymentIframe();
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```php
-$result = $client->PaymentIframe()->remove(["id" => "payment_iframe_id", "account_id" => "account_id"]);
+$result = $client->Record()->remove(["id" => "record_id", "account_id" => "account_id", "subscription_id" => "subscription_id"]);
 ```
 
 ### Common Methods
@@ -1254,9 +1121,9 @@ Get the entity match criteria.
 
 Set the entity match criteria.
 
-#### `make(): PaymentIframeEntity`
+#### `make(): RecordEntity`
 
-Create a new `PaymentIframeEntity` instance with the same client and
+Create a new `RecordEntity` instance with the same client and
 options.
 
 #### `get_name(): string`
@@ -1266,23 +1133,103 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuthEntity
+## SubscriptionEntity
 
 ```php
-$three_d_secure_auth = $client->ThreeDSecureAuth();
+$subscription = $client->Subscription();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `array` | Yes |  |
-| `card` | `array` | Yes |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
+| `records` | `array` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
+
+### Operations
+
+#### `load(array $reqmatch, ?array $ctrl = null): mixed`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and throws on error.
+
+```php
+$result = $client->Subscription()->load(["id" => "subscription_id", "account_id" => "account_id"]);
+```
+
+#### `update(array $reqdata, ?array $ctrl = null): mixed`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+
+```php
+$result = $client->Subscription()->update([
+  "id" => "subscription_id",
+  "account_id" => "account_id",
+  // Fields to update
+]);
+```
+
+#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```php
+$result = $client->Subscription()->remove(["id" => "subscription_id", "account_id" => "account_id"]);
+```
+
+### Common Methods
+
+#### `data_get(): array`
+
+Get the entity data. Returns a copy of the current data.
+
+#### `data_set($data): void`
+
+Set the entity data.
+
+#### `match_get(): array`
+
+Get the entity match criteria.
+
+#### `match_set($match): void`
+
+Set the entity match criteria.
+
+#### `make(): SubscriptionEntity`
+
+Create a new `SubscriptionEntity` instance with the same client and
+options.
+
+#### `get_name(): string`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticateEntity
+
+```php
+$three_d_secure_browser_authenticate = $client->ThreeDSecureBrowserAuthenticate();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `array` | No |  |
+| `card` | `array` | No |  |
 | `challenge` | `array` | No |  |
-| `customer` | `array` | No |  |
-| `purchase` | `array` | Yes |  |
+| `customer` | `mixed` | No |  |
+| `purchase` | `array` | No |  |
 | `serverTransactionID` | `string` | No | server transaction id |
-| `shipping` | `array` | Yes |  |
+| `shipping` | `array` | No |  |
 | `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `threeDSecureId` | `string` | No | 3DSecure transaction id |
@@ -1295,13 +1242,9 @@ $three_d_secure_auth = $client->ThreeDSecureAuth();
 Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```php
-$result = $client->ThreeDSecureAuth()->create([
-  "account_id" => null, // string
-  "resource_id" => null, // string
-  "browser" => null, // array
-  "card" => null, // array
-  "purchase" => null, // array
-  "shipping" => null, // array
+$result = $client->ThreeDSecureBrowserAuthenticate()->create([
+  "account_id" => "example_account_id", // string
+  "resource_id" => "example_resource_id", // string
 ]);
 ```
 
@@ -1323,9 +1266,9 @@ Get the entity match criteria.
 
 Set the entity match criteria.
 
-#### `make(): ThreeDSecureAuthEntity`
+#### `make(): ThreeDSecureBrowserAuthenticateEntity`
 
-Create a new `ThreeDSecureAuthEntity` instance with the same client and
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance with the same client and
 options.
 
 #### `get_name(): string`
@@ -1345,8 +1288,8 @@ $three_d_secure_browser_init = $client->ThreeDSecureBrowserInit();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No | acs result checker url |
-| `acsUrl` | `string` | No | acs url |
+| `acsResultUrl` | `mixed` | No | acs result checker url |
+| `acsUrl` | `mixed` | No | acs url |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
@@ -1364,9 +1307,9 @@ Create a new entity with the given data. Returns the created entity and throws o
 
 ```php
 $result = $client->ThreeDSecureBrowserInit()->create([
-  "account_id" => null, // string
-  "expiry" => null, // string
-  "pan" => null, // string
+  "account_id" => "example_account_id", // string
+  "expiry" => "example_expiry", // string
+  "pan" => "example_pan", // string
 ]);
 ```
 
@@ -1400,63 +1343,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatusEntity
-
-```php
-$three_d_secure_status = $client->ThreeDSecureStatus();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `array` | No |  |
-| `info` | `array` | No |  |
-| `serverTransactionID` | `string` | No | server transaction id |
-| `status` | `string` | No | 3DS Internal status |
-| `threeDSecure` | `array` | No |  |
-| `threeDSecureId` | `string` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `load(array $reqmatch, ?array $ctrl = null): mixed`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and throws on error.
-
-```php
-$result = $client->ThreeDSecureStatus()->load(["account_id" => "account_id", "resource_id" => "resource_id"]);
-```
-
-### Common Methods
-
-#### `data_get(): array`
-
-Get the entity data. Returns a copy of the current data.
-
-#### `data_set($data): void`
-
-Set the entity data.
-
-#### `match_get(): array`
-
-Get the entity match criteria.
-
-#### `match_set($match): void`
-
-Set the entity match criteria.
-
-#### `make(): ThreeDSecureStatusEntity`
-
-Create a new `ThreeDSecureStatusEntity` instance with the same client and
-options.
-
-#### `get_name(): string`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetailEntity
 
 ```php
@@ -1467,8 +1353,8 @@ $transaction_detail = $client->TransactionDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `array` | Yes |  |
-| `auth` | `array` | Yes |  |
+| `amounts` | `array` | No |  |
+| `auth` | `array` | No |  |
 | `card` | `array` | No | Details about the card used for the transaction |
 | `customer` | `array` | No |  |
 | `description` | `string` | No |  |
@@ -1477,29 +1363,10 @@ $transaction_detail = $client->TransactionDetail();
 | `level2` | `array` | No |  |
 | `level3` | `array` | No |  |
 | `overrides` | `array` | No |  |
-| `shippingAddress` | `array` | Yes |  |
-| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `array` | No |  |
+| `status` | `string` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `array` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1513,7 +1380,7 @@ $result = $client->TransactionDetail()->load(["account_id" => "account_id", "tra
 
 #### `update(array $reqdata, ?array $ctrl = null): mixed`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+Update an existing entity. Returns the updated entity and throws on error.
 
 ```php
 $result = $client->TransactionDetail()->update([
@@ -1553,6 +1420,66 @@ Return the entity name.
 
 ---
 
+## TransactionMetaEntity
+
+```php
+$transaction_meta = $client->TransactionMeta();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `array` | No |  |
+| `description` | `string` | No |  |
+| `items` | `array` | No |  |
+| `level2` | `array` | No |  |
+| `level3` | `array` | No |  |
+| `shippingAddress` | `array` | No |  |
+| `trace` | `array` | No |  |
+
+### Operations
+
+#### `create(array $reqdata, ?array $ctrl = null): mixed`
+
+Create a new entity with the given data. Returns the created entity and throws on error.
+
+```php
+$result = $client->TransactionMeta()->create([
+  "account_id" => "example_account_id", // string
+]);
+```
+
+### Common Methods
+
+#### `data_get(): array`
+
+Get the entity data. Returns a copy of the current data.
+
+#### `data_set($data): void`
+
+Set the entity data.
+
+#### `match_get(): array`
+
+Get the entity match criteria.
+
+#### `match_set($match): void`
+
+Set the entity match criteria.
+
+#### `make(): TransactionMetaEntity`
+
+Create a new `TransactionMetaEntity` instance with the same client and
+options.
+
+#### `get_name(): string`
+
+Return the entity name.
+
+
+---
+
 ## WebhookEntity
 
 ```php
@@ -1569,21 +1496,9 @@ $webhook = $client->Webhook();
 
 ### Operations
 
-#### `create(array $reqdata, ?array $ctrl = null): mixed`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```php
-$result = $client->Webhook()->create([
-  "account_id" => null, // string
-  "event" => null, // string
-  "url" => null, // string
-]);
-```
-
 #### `list(?array $reqmatch = null, ?array $ctrl = null): mixed`
 
-List entities matching the given criteria (call with no argument to list all). Returns an array of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns an array of entities, one per record, and throws on error.
 
 ```php
 $results = $client->Webhook()->list(["account_id" => "example"]);
@@ -1597,12 +1512,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 $result = $client->Webhook()->load(["id" => "webhook_id", "account_id" => "account_id"]);
 ```
 
-#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+#### `create(array $reqdata, ?array $ctrl = null): mixed`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```php
-$result = $client->Webhook()->remove(["id" => "webhook_id", "account_id" => "account_id"]);
+$result = $client->Webhook()->create([
+  "account_id" => "example_account_id", // string
+  "event" => "example_event", // string
+  "url" => "example_url", // string
+]);
 ```
 
 #### `update(array $reqdata, ?array $ctrl = null): mixed`
@@ -1615,6 +1534,14 @@ $result = $client->Webhook()->update([
   "account_id" => "account_id",
   // Fields to update
 ]);
+```
+
+#### `remove(array $reqmatch, ?array $ctrl = null): mixed`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```php
+$result = $client->Webhook()->remove(["id" => "webhook_id", "account_id" => "account_id"]);
 ```
 
 ### Common Methods
@@ -1643,6 +1570,52 @@ options.
 #### `get_name(): string`
 
 Return the entity name.
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
 
 
 ---
@@ -1690,10 +1663,10 @@ $client = new BluefinPayconexSDK([
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1704,10 +1677,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1784,6 +1757,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1843,7 +1817,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1877,6 +1851,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1905,6 +1880,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1936,11 +1912,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -2048,10 +2024,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

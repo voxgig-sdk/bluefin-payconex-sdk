@@ -2,7 +2,9 @@ package sdktest
 
 
 import (
+	"encoding/json"
 	"regexp"
+	"strings"
 	"testing"
 
 	sdk "GOMODULE"
@@ -156,7 +158,7 @@ func TestPipelineMakeResult(t *testing.T) {
 		ctx.Entity = &plEntity{name: "x", made: &made}
 		ctx.Spec = sdk.NewSpec(map[string]any{"step": "s"})
 		ctx.Result = sdk.NewResult(map[string]any{
-			"resdata": []any{map[string]any{"a": 1}, map[string]any{"a": 2}},
+			"resdata": []any{map[string]any{"a": 1}, "b.md"},
 		})
 		result, err := utility.MakeResult(ctx)
 		if err != nil {
@@ -166,8 +168,8 @@ func TestPipelineMakeResult(t *testing.T) {
 		if len(resdata) != 2 {
 			t.Errorf("expected 2 wrapped entities, got %v", result.Resdata)
 		}
-		if len(made) != 2 {
-			t.Errorf("expected 2 Data() calls, got %d", len(made))
+		if len(made) != 2 || made[1] != "b.md" {
+			t.Errorf("expected a Data() call per item, the scalar included, got %v", made)
 		}
 	})
 
@@ -278,6 +280,42 @@ func TestPipelineMakeRequest(t *testing.T) {
 			t.Error("expected explain.fetchdef recorded")
 		}
 	})
+
+	t.Run("cleaned-explain-keeps-the-body-size-never-a-sensitive-field", func(t *testing.T) {
+		field := "CANARY-PW-j4k8m2n6p0"
+		sent := ""
+		utility := utilWith(func(_ *sdk.Context, _ string, fetchdef map[string]any) (any, error) {
+			sent, _ = fetchdef["body"].(string)
+			return fhResponse(200, nil, nil), nil
+		})
+		ctx := plCtx(client, utility, map[string]any{"explain": map[string]any{}})
+		ctx.Spec = sdk.NewSpec(map[string]any{
+			"base": "http://h", "path": "a", "method": "POST", "headers": map[string]any{}, "step": "s",
+			"body": map[string]any{"password": field, "title": "t"},
+		})
+		if _, err := utility.MakeRequest(ctx); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		ctx.Ctrl.Explain["spec"] = ctx.Spec
+		ctx.Result.Ok = true
+		if _, err := utility.Done(ctx); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !strings.Contains(sent, field) {
+			t.Fatalf("the transport was not handed the field: %q", sent)
+		}
+		record, err := json.Marshal(ctx.Ctrl.Explain)
+		if err != nil || strings.Contains(string(record), field) || !strings.Contains(string(record), "fetchdef") {
+			t.Errorf("the explain record carries the field: %s (%v)", record, err)
+		}
+		fetchdef, _ := ctx.Ctrl.Explain["fetchdef"].(map[string]any)
+		if _, has := fetchdef["body"]; has {
+			t.Errorf("the explain record keeps the body: %v", fetchdef)
+		}
+		if fetchdef["bodySize"] != len(sent) || fetchdef["method"] != "POST" {
+			t.Errorf("expected bodySize %d and POST, got %v", len(sent), fetchdef)
+		}
+	})
 }
 
 func TestPipelineDoneMakeError(t *testing.T) {
@@ -336,6 +374,74 @@ func TestPipelineDoneMakeError(t *testing.T) {
 			t.Error("expected explain.err recorded")
 		}
 	})
+}
+
+// An allow list entry may name an action: `<entity>.<op>:<action>`.
+func TestPipelineMakePointAllowAction(t *testing.T) {
+	client, utility := plClient(t, nil)
+	plain := map[string]any{"method": "GET", "parts": []any{"episode", "{id}"},
+		"select": map[string]any{"exist": []any{"id"}}}
+	audio := map[string]any{"method": "GET", "parts": []any{"episode", "{id}", "audio"},
+		"select": map[string]any{"exist": []any{"id"}, "$action": "audio"}}
+	point := func(allow string, reqmatch map[string]any) (string, string) {
+		ctx := plCtx(client, utility, nil)
+		ctx.Op = sdk.NewOperation(map[string]any{"name": "load", "entity": "episode",
+			"input": "match", "points": []any{plain, audio}})
+		options := map[string]any{}
+		for k, v := range ctx.Options {
+			options[k] = v
+		}
+		options["allow"] = map[string]any{"op": allow}
+		ctx.Options = options
+		ctx.Reqmatch = reqmatch
+		ctx.Match = map[string]any{}
+		got, err := utility.MakePoint(ctx)
+		if err != nil {
+			if se, ok := err.(*sdk.BluefinPayconexError); ok {
+				return "", se.Code
+			}
+			return "", err.Error()
+		}
+		if 3 == len(got["parts"].([]any)) {
+			return "audio", ""
+		}
+		return "plain", ""
+	}
+	AUDIO := func() map[string]any { return map[string]any{"$action": "audio", "id": "e1"} }
+	RECORD := func() map[string]any { return map[string]any{"id": "e1"} }
+
+	cases := []struct {
+		allow    string
+		reqmatch map[string]any
+		point    string
+		code     string
+	}{
+		{"episode.load:audio", AUDIO(), "audio", ""},
+		{"episode.load:audio", RECORD(), "", "point_op_allow"},
+		{"Episode.Load:AUDIO", AUDIO(), "audio", ""},
+		{"episode.load:video", AUDIO(), "", "point_op_allow"},
+		{"episode.load", AUDIO(), "audio", ""},
+		{"load", AUDIO(), "audio", ""},
+		{"load", RECORD(), "plain", ""},
+		{"list", RECORD(), "", "point_op_allow"},
+	}
+	for _, c := range cases {
+		got, code := point(c.allow, c.reqmatch)
+		if got != c.point || code != c.code {
+			t.Errorf("allow %q, reqmatch %v: expected %q %q, got %q %q",
+				c.allow, c.reqmatch, c.point, c.code, got, code)
+		}
+	}
+
+	ctx := plCtx(client, utility, nil)
+	ctx.Op = sdk.NewOperation(map[string]any{"name": "load", "entity": "episode",
+		"input": "match", "points": []any{plain, audio}})
+	ctx.Options = map[string]any{"allow": map[string]any{"op": "list"}}
+	ctx.Reqmatch = AUDIO()
+	if _, err := utility.MakePoint(ctx); err == nil ||
+		!regexp.MustCompile(`Operation "load:audio" not allowed`).MatchString(err.Error()) {
+		t.Errorf("expected the refusal to name load:audio, got %v", err)
+	}
 }
 
 func TestPipelineFeatureAdd(t *testing.T) {
@@ -412,6 +518,7 @@ func TestPipelineFeatureAdd(t *testing.T) {
 }
 
 func TestPipelineFeatureOrder(t *testing.T) {
+	// The config declares each feature named here: makeOptions refuses any other.
 	resolve := func(feature any) string {
 		client, utility := plClient(t, nil)
 		ctx := utility.MakeContext(map[string]any{
@@ -419,8 +526,13 @@ func TestPipelineFeatureOrder(t *testing.T) {
 			"utility": utility,
 		}, client.GetRootCtx())
 		ctx.Options = map[string]any{"feature": feature}
-		ctx.Config = map[string]any{"options": map[string]any{}}
-		opts := utility.MakeOptions(ctx)
+		ctx.Config = map[string]any{"options": map[string]any{}, "feature": map[string]any{
+			"cache": map[string]any{}, "metrics": map[string]any{},
+			"retry": map[string]any{}, "test": map[string]any{}}}
+		opts, err := utility.MakeOptions(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
 		derived, _ := opts["__derived__"].(map[string]any)
 		fo, _ := derived["featureorder"].([]any)
 		out := ""

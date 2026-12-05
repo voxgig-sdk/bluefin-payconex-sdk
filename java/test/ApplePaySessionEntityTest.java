@@ -55,6 +55,12 @@ public class ApplePaySessionEntityTest {
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
+    if (setup.live && "TRUE".equals(System.getenv("VOXGIG_GETONLY_GUARD"))) {
+      System.out.println("LIVE STEP {\"id\":\"apple_pay_session.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session\"}");
+      Assumptions.abort("Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)");
+      return;
+    }
+
     if (setup.live) {
       for (String liveKey : new String[] { "account01" }) {
         if (setup.syntheticOnly || setup.idmap.get(liveKey) == null) {
@@ -64,6 +70,9 @@ public class ApplePaySessionEntityTest {
     }
     BluefinPayconexSDK client = setup.client;
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // CREATE
     SdkEntity applePaySessionRef01Ent = client.applePaySession(null);
     Map<String, Object> applePaySessionRef01Data = Helpers.toMapAny(Struct.getprop(
@@ -91,6 +100,28 @@ public class ApplePaySessionEntityTest {
     assertEquals("validate_failed", err.code);
   }
 
+  @Test
+  public void createRoute() {
+    BluefinPayconexSDK client = BluefinPayconexSDK.testSDK();
+    SdkEntity onEntity = client.applePaySession(Struct.jm("account_id", 101));
+    assertTrue(onEntity == onEntity.create(Struct.jm(), null));
+    SdkEntity inData = client.applePaySession(null);
+    assertTrue(inData == inData.create(Struct.jm("account_id", 101), null));
+    SdkEntity byOption = BluefinPayconexSDK.testSDK(null, Struct.jm("params", Struct.jm("account_id", 101))).applePaySession(null);
+    assertTrue(byOption == byOption.create(Struct.jm(), null));
+  }
+
+  @Test
+  public void directRoute() {
+    Map<String, Object> given = Struct.jm("account_id", 101);
+    Map<String, Object> fetchdef = BluefinPayconexSDK.testSDK(null, Struct.jm("params", given))
+        .prepare(Struct.jm("path", "/api/v4/accounts/{accountId}/applePay/session", "method", "GET"));
+    String url = String.valueOf(fetchdef.get("url"));
+    for (Object val : given.values()) {
+      assertTrue(url.contains(String.valueOf(val)), url);
+    }
+  }
+
   static RunnerSupport.EntityTestSetup applePaySessionBasicSetup(Map<String, Object> extra) {
     RunnerSupport.loadEnvLocal();
 
@@ -115,6 +146,8 @@ public class ApplePaySessionEntityTest {
     idnames.add("apple_pay_session02");
     idnames.add("apple_pay_session03");
     idnames.add("account01");
+    idnames.add("account02");
+    idnames.add("account03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","
@@ -132,6 +165,7 @@ public class ApplePaySessionEntityTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID"));
@@ -146,6 +180,7 @@ public class ApplePaySessionEntityTest {
       Map<String, Object> liveOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      liveOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       // An empty map, not a null one: merge answers null when its last
       // entry is null, and basicSetup is normally called with no extras -
       // so a bare null silently discarded the apikey and server values

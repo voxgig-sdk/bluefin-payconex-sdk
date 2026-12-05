@@ -33,6 +33,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
     final makeSpec = utility.makeSpec;
 
     dynamic fres;
+    var predone = false;
 
     final ctx = makeContext({
       'opname': 'load',
@@ -98,6 +99,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
         return error(ctx, ctx.out['result']);
       }
 
+      predone = true;
 
       fres = featureHook(ctx, 'PreDone');
       if (fres is Future) {
@@ -120,17 +122,19 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       // has just been absorbed into this instance and is reached through
       // data(). `done` still runs: it completes the pipeline and raises on
       // failure, and when throwing is disabled it hands back the error
-      // payload, which passes through unchanged. See AGENTS.md "Entity
-      // operations return ENTITIES".
+      // payload, which passes through unchanged.
       return (null != ctx.result && true == ctx.result.ok) ? this : out;
     } catch (err) {
       // What a hook throws here must not escape the cleaning below.
       dynamic failure = err;
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (true != ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected');
-        if (fres is Future) {
-          await fres;
+          fres = featureHook(ctx, 'PreUnexpected');
+          if (fres is Future) {
+            await fres;
+          }
         }
       } catch (hookerr) {
         failure = hookerr;
@@ -143,6 +147,11 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       } else {
         // Off-happy-path (throw disabled).
         return null;
+      }
+    } finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await lateDone(ctx);
       }
     }
   }
@@ -165,6 +174,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
     final makeSpec = utility.makeSpec;
 
     dynamic fres;
+    var predone = false;
 
     final ctx = makeContext({
       'opname': 'list',
@@ -230,6 +240,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
         return error(ctx, ctx.out['result']);
       }
 
+      predone = true;
 
       fres = featureHook(ctx, 'PreDone');
       if (fres is Future) {
@@ -247,10 +258,13 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       // What a hook throws here must not escape the cleaning below.
       dynamic failure = err;
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (true != ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected');
-        if (fres is Future) {
-          await fres;
+          fres = featureHook(ctx, 'PreUnexpected');
+          if (fres is Future) {
+            await fres;
+          }
         }
       } catch (hookerr) {
         failure = hookerr;
@@ -263,6 +277,11 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       } else {
         // Off-happy-path (throw disabled).
         return null;
+      }
+    } finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await lateDone(ctx);
       }
     }
   }
@@ -285,6 +304,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
     final makeSpec = utility.makeSpec;
 
     dynamic fres;
+    var predone = false;
 
     final ctx = makeContext({
       'opname': 'create',
@@ -350,6 +370,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
         return error(ctx, ctx.out['result']);
       }
 
+      predone = true;
 
       fres = featureHook(ctx, 'PreDone');
       if (fres is Future) {
@@ -368,17 +389,19 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       // has just been absorbed into this instance and is reached through
       // data(). `done` still runs: it completes the pipeline and raises on
       // failure, and when throwing is disabled it hands back the error
-      // payload, which passes through unchanged. See AGENTS.md "Entity
-      // operations return ENTITIES".
+      // payload, which passes through unchanged.
       return (null != ctx.result && true == ctx.result.ok) ? this : out;
     } catch (err) {
       // What a hook throws here must not escape the cleaning below.
       dynamic failure = err;
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (true != ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected');
-        if (fres is Future) {
-          await fres;
+          fres = featureHook(ctx, 'PreUnexpected');
+          if (fres is Future) {
+            await fres;
+          }
         }
       } catch (hookerr) {
         failure = hookerr;
@@ -391,6 +414,11 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       } else {
         // Off-happy-path (throw disabled).
         return null;
+      }
+    } finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await lateDone(ctx);
       }
     }
   }
@@ -413,6 +441,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
     final makeSpec = utility.makeSpec;
 
     dynamic fres;
+    var predone = false;
 
     final ctx = makeContext({
       'opname': 'update',
@@ -478,6 +507,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
         return error(ctx, ctx.out['result']);
       }
 
+      predone = true;
 
       fres = featureHook(ctx, 'PreDone');
       if (fres is Future) {
@@ -500,17 +530,19 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       // has just been absorbed into this instance and is reached through
       // data(). `done` still runs: it completes the pipeline and raises on
       // failure, and when throwing is disabled it hands back the error
-      // payload, which passes through unchanged. See AGENTS.md "Entity
-      // operations return ENTITIES".
+      // payload, which passes through unchanged.
       return (null != ctx.result && true == ctx.result.ok) ? this : out;
     } catch (err) {
       // What a hook throws here must not escape the cleaning below.
       dynamic failure = err;
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (true != ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected');
-        if (fres is Future) {
-          await fres;
+          fres = featureHook(ctx, 'PreUnexpected');
+          if (fres is Future) {
+            await fres;
+          }
         }
       } catch (hookerr) {
         failure = hookerr;
@@ -523,6 +555,11 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       } else {
         // Off-happy-path (throw disabled).
         return null;
+      }
+    } finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await lateDone(ctx);
       }
     }
   }
@@ -546,6 +583,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
     final makeSpec = utility.makeSpec;
 
     dynamic fres;
+    var predone = false;
 
     final ctx = makeContext({
       'opname': 'remove',
@@ -611,6 +649,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
         return error(ctx, ctx.out['result']);
       }
 
+      predone = true;
 
       fres = featureHook(ctx, 'PreDone');
       if (fres is Future) {
@@ -633,8 +672,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       // has just been absorbed into this instance and is reached through
       // data(). `done` still runs: it completes the pipeline and raises on
       // failure, and when throwing is disabled it hands back the error
-      // payload, which passes through unchanged. See AGENTS.md "Entity
-      // operations return ENTITIES".
+      // payload, which passes through unchanged.
       if (null != ctx.result && true == ctx.result.ok) {
         // A removed entity keeps its data but is no longer a live record.
         markDeleted();
@@ -646,10 +684,13 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       // What a hook throws here must not escape the cleaning below.
       dynamic failure = err;
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (true != ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected');
-        if (fres is Future) {
-          await fres;
+          fres = featureHook(ctx, 'PreUnexpected');
+          if (fres is Future) {
+            await fres;
+          }
         }
       } catch (hookerr) {
         failure = hookerr;
@@ -662,6 +703,11 @@ class WebhookEntity extends BluefinPayconexEntityBase {
       } else {
         // Off-happy-path (throw disabled).
         return null;
+      }
+    } finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await lateDone(ctx);
       }
     }
   }

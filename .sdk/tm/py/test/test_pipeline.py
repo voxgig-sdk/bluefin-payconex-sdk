@@ -19,6 +19,7 @@ import pytest
 
 from projectname_sdk import BluefinPayconexSDK
 from projectname_sdk.core.error import BluefinPayconexError
+from projectname_sdk.core.operation import BluefinPayconexOperation
 from projectname_sdk.core.result import BluefinPayconexResult
 from projectname_sdk.core.response import BluefinPayconexResponse
 from projectname_sdk.core.spec import BluefinPayconexSpec
@@ -110,6 +111,39 @@ class TestMakePointAndMakeSpec:
         out, err = client._utility.make_point(ctx)
         assert out is None
         assert err is denied
+
+    def test_an_allow_list_entry_may_name_an_action(self):
+        # `<entity>.<op>:<action>` names one action; `<entity>.<op>` and
+        # `<op>` name every action of the operation.
+        client = _client()
+        plain = {"method": "GET", "parts": ["episode", "{id}"],
+                 "select": {"exist": ["id"]}}
+        audio = {"method": "GET", "parts": ["episode", "{id}", "audio"],
+                 "select": {"exist": ["id"], "$action": "audio"}}
+
+        def point(allow, reqmatch):
+            ctx = _ctx(client, opname="load")
+            ctx.op = BluefinPayconexOperation({"name": "load", "entity": "episode",
+                                           "input": "match",
+                                           "points": [plain, audio]})
+            ctx.options = {"allow": {"op": allow}}
+            ctx.reqmatch = reqmatch
+            ctx.match = {}
+            out, err = client._utility.make_point(ctx)
+            return err if err is not None else out
+
+        AUDIO = {"$action": "audio", "id": "e1"}
+        RECORD = {"id": "e1"}
+        assert point("episode.load:audio", AUDIO) is audio
+        assert point("episode.load:audio", RECORD).code == "point_op_allow"
+        assert point("Episode.Load:AUDIO", AUDIO) is audio
+        refused = point("episode.load:video", AUDIO)
+        assert refused.code == "point_op_allow"
+        assert 'Operation "load:audio"' in str(refused)
+        assert point("episode.load", AUDIO) is audio
+        assert point("load", AUDIO) is audio
+        assert point("load", RECORD) is plain
+        assert point("list", RECORD).code == "point_op_allow"
 
     def test_make_spec_short_circuits_a_feature_supplied_spec(self):
         client = _client()
@@ -241,11 +275,11 @@ class TestMakeResult:
         entity = self._EntityFactory()
         ctx.entity = entity
         ctx.spec = _full_spec()
-        ctx.result = BluefinPayconexResult({"resdata": [{"a": 1}, {"a": 2}]})
+        ctx.result = BluefinPayconexResult({"resdata": [{"a": 1}, "b.md"]})
         result, err = client._utility.make_result(ctx)
         assert err is None
         assert len(result.resdata) == 2
-        assert entity.made == [{"a": 1}, {"a": 2}]
+        assert entity.made == [{"a": 1}, "b.md"]
 
     def test_an_empty_list_yields_an_empty_resdata_array(self):
         client = _client()
@@ -329,6 +363,31 @@ class TestMakeRequest:
         ctx.spec = _full_spec()
         ctx.utility.make_request(ctx)
         assert ctx.ctrl.explain.get("fetchdef") is not None
+
+    def test_the_cleaned_explain_record_keeps_the_body_size_never_a_sensitive_field(self):
+        field = "CANARY-PW-j4k8m2n6p0"
+        sent = {}
+
+        def fetcher(_ctx, _url, fetchdef):
+            sent["body"] = fetchdef.get("body")
+            return ({"status": 200, "statusText": "OK"}, None)
+
+        client = _client()
+        ctx = _ctx(client, ctrl={"explain": {}})
+        ctx.utility = self._util_with_fetcher(client, fetcher)
+        ctx.spec = _full_spec()
+        ctx.spec.method = "POST"
+        ctx.spec.body = {"password": field, "title": "t"}
+        ctx.utility.make_request(ctx)
+        ctx.ctrl.explain["spec"] = ctx.spec
+        ctx.result.ok = True
+        ctx.utility.done(ctx)
+        assert isinstance(sent["body"], str) and field in sent["body"]
+        assert field not in repr(ctx.ctrl.explain)
+        fetchdef = ctx.ctrl.explain["fetchdef"]
+        assert "body" not in fetchdef
+        assert fetchdef["bodySize"] == len(sent["body"])
+        assert fetchdef["method"] == "POST"
 
     def test_a_fetchdef_error_surfaces_as_a_response_error(self):
         client = _client()
@@ -656,17 +715,19 @@ class TestResultHelpers:
 
 
 class TestFeatureOrder:
-    # Feature #2: options["feature"] accepts an ordered LIST (developer
+    # options["feature"] accepts an ordered LIST (developer
     # add-order) or a map (defaults test-first); make_options records the
     # resolved order in __derived__.featureorder.
 
+    # The config declares each feature named here: make_options refuses any other.
     def _resolve(self, feature):
         client = _client()
         ctx = client._utility.make_context({
             "client": client,
             "utility": client._utility,
             "options": {"feature": feature},
-            "config": {"options": {}},
+            "config": {"options": {},
+                       "feature": {"cache": {}, "metrics": {}, "retry": {}, "test": {}}},
         }, None)
         opts = client._utility.make_options(ctx)
         return ",".join(opts["__derived__"]["featureorder"])

@@ -1,5 +1,5 @@
 
-const envlocal = __dirname + '/../../../.env.local'
+const envlocal = __dirname + '/../../../../.env.local'
 require('../../utility').loadEnvLocal(envlocal)
 
 const { test, describe, afterEach } = require('node:test')
@@ -27,6 +27,7 @@ describe('AccountUpdaterUpdateDirect', async () => {
 
   test('direct-exists', async () => {
     const sdk = new BluefinPayconexSDK({
+      auth: null,
       // Concrete base: a live construction must satisfy any server
       // variables a templated base URL declares; overriding base with a
       // literal (as the direct flow tests do) sidesteps the requirement.
@@ -38,39 +39,47 @@ describe('AccountUpdaterUpdateDirect', async () => {
   })
 
 
-  test('direct-load-account_updater_update', async (t) => {
+  test('direct-list-account_updater_update', async (t) => {
     if (liveScenariosActive()) { t.skip('Covered by live operation scenarios'); return }
-    const setup = directSetup({ id: 'direct01' })
-    if (skipIfMissingIds(t, setup, ["account01","account_updater_update01"], LIVE_STRICT)) return
+    const setup = directSetup([{ id: 'direct01' }, { id: 'direct02' }])
+    if (setup.live && 'TRUE' === process.env.VOXGIG_GETONLY_GUARD && null == setup.idmap?.["account01"]) {
+      console.log("LIVE STEP {\"id\":\"direct-list-account_updater_update\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+      t.skip("Live coverage incomplete: direct-list-account_updater_update excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+      return
+    }
+    if (skipIfMissingIds(t, setup, ["account01","update01"], LIVE_STRICT)) return
     const { client, calls } = setup
 
     const params = {}
+    const query = {}
     if (setup.live) {
       params.account_id = setup.idmap['account01']
-      params.id = setup.idmap['account_updater_update01']
+      params.update_id = setup.idmap['update01']
     } else {
       params.account_id = 'direct01'
-      params.id = 'direct02'
+      params.update_id = 'direct02'
     }
 
     const result = await client.direct({
-      path: 'api/v4/accounts/{account_id}/account-updater/updates/{id}',
+      path: 'api/v4/accounts/{account_id}/account-updater/updates/{update_id}',
       method: 'GET',
       params,
+      query,
     })
 
     if (setup.live) {
       if (!result.ok || result.status < 200 || result.status >= 300) {
-        return void liveMiss(t, LIVE_STRICT, 'Live load failed: ' + describeLive(result))
+        return void liveMiss(t, LIVE_STRICT, 'Live list failed: ' + describeLive(result))
       }
-      if (!(null != result.data)) {
-        return void liveMiss(t, LIVE_STRICT, 'Live load returned no data: ' + describeLive(result))
+      if (!(Array.isArray(result.data))) {
+        return void liveMiss(t, LIVE_STRICT, 'Live list returned no list: ' + describeLive(result))
       }
     } else {
       assert(result.ok === true)
       assert(result.status === 200)
-      assert(null != result.data)
-      assert(result.data.id === 'direct01')
+      assert(Array.isArray(result.data))
+      assert(result.data.length === 2)
+      assert(result.text === setup.body)
       assert(calls.length === 1)
       assert(calls[0].init.method === 'GET')
       assert(calls[0].url.includes('direct01'))
@@ -96,6 +105,7 @@ function directSetup(mockres) {
     'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID': {},
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   })
 
   const live = 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_LIVE
@@ -106,31 +116,37 @@ function directSetup(mockres) {
     const client = new BluefinPayconexSDK(
       Object.assign({}, liveClientOptions(), {
       apikey: env.BLUEFIN_PAYCONEX_APIKEY,
+      secret: env.BLUEFIN_PAYCONEX_SECRET,
       }))
 
     let idmap = env['BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID']
     if ('string' === typeof idmap && idmap.startsWith('{')) {
       idmap = JSON.parse(idmap)
     }
+    // A path parameter's example stands in for an id *_ENTID does not give.
+    idmap = Object.assign({ account01: 120615523104, update01: 120615523104 },
+      'object' === typeof idmap ? idmap : {})
 
     return { client, calls, live, idmap }
   }
 
+  const body = JSON.stringify(null != mockres ? mockres : { id: 'direct01' })
   const mockFetch = async (url, init) => {
     calls.push({ url, init })
     return {
       status: 200,
       statusText: 'OK',
       headers: {},
-      json: async () => (null != mockres ? mockres : { id: 'direct01' }),
+      text: async () => body,
     }
   }
 
   const client = new BluefinPayconexSDK({
+    auth: null,
     base: 'http://localhost:8080',
     system: { fetch: mockFetch },
   })
 
-  return { client, calls, live, idmap: {} }
+  return { client, calls, live, idmap: {}, body }
 }
   

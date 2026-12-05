@@ -32,6 +32,26 @@ SKIP: {
     'dynamic_descriptor: an invalid request fails with validate_failed');
 }
 
+{
+  my $client = BluefinPayconexSDK->test(undef, undef);
+  my $dflt = BluefinPayconexSDK->test(undef, { 'params' => { 'account_id' => 'route101' } });
+  for my $call ([$client->DynamicDescriptor({ 'account_id' => 'route101' }), {}], [$client->DynamicDescriptor(undef), { 'account_id' => 'route101' }],
+    [$dflt->DynamicDescriptor(undef), {}]) {
+    my ($ent, $data) = @$call;
+    is($ent->create($data, undef), $ent,
+      'dynamic_descriptor: create takes its route parameters from the entity, the data or the params option');
+  }
+}
+
+{
+  my $given = { 'account_id' => 'route101' };
+  my $url = (eval { BluefinPayconexSDK->test(undef, { 'params' => $given })
+    ->prepare({ 'path' => '/api/v4/accounts/{accountId}/dynamic_descriptors', 'method' => 'GET' }) } || {})->{url} // '';
+  my @missing = grep { index($url, "$_") < 0 } values %$given;
+  ok(!@missing, 'dynamic_descriptor: direct() takes its route parameters from the params option')
+    or diag("$url $@");
+}
+
 BASIC_FLOW: {
   my $setup = dynamic_descriptor_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
@@ -45,6 +65,60 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"dynamic_descriptor.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/dynamic_descriptors"}');
+    note('LIVE STEP {"id":"dynamic_descriptor.update.2","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}"}');
+    note('LIVE STEP {"id":"dynamic_descriptor.remove.4","state":"excluded","attempted":false,"reason":"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/dynamic_descriptors/{id}"}');
+    note('LIVE STEP {"id":"dynamic_descriptor.list.5","state":"excluded","attempted":false,"reason":"GET-only live run: checks a removal this run does not make"}');
+  if ($setup->{live}) {
+    my %live_ex = ('account01' => 180000027666);
+    for my $k (sort keys %live_ex) {
+      $setup->{idmap}{$k} = $live_ex{$k} if $setup->{synthetic_only} || !defined $setup->{idmap}{$k};
+    }
+  }
+  my $client = $setup->{client};
+  if ($setup->{live}) {
+    my $live_id = $setup->{synthetic_only} ? undef : $setup->{idmap}{'dynamic_descriptor01'};
+    $live_id //= 'ddesc_1669911404412ae74cd5eef8f463495d6b';
+    BluefinPayconexTestRunner::live_pace();
+    BluefinPayconexTestRunner::live_existing($setup, LIVE_STRICT, 'dynamic_descriptor: basic flow', 'dynamic_descriptor',
+      sub { $client->DynamicDescriptor(undef)->list({'account_id' => $setup->{idmap}{'account01'}}, undef) }, 'id', $live_id)
+      or last BASIC_FLOW;
+  }
+  my %V;
+
+  # Bootstrap entity data from existing test data.
+  $V{dynamic_descriptor_ref01_data_raw} = Voxgig::Struct::items(BluefinPayconexHelpers::to_map(
+    BluefinPayconexHelpers::gpath($setup->{data}, 'existing.dynamic_descriptor')));
+  $V{dynamic_descriptor_ref01_data} = undef;
+  if (@{ $V{dynamic_descriptor_ref01_data_raw} || [] }) {
+    $V{dynamic_descriptor_ref01_data} = BluefinPayconexHelpers::to_map($V{dynamic_descriptor_ref01_data_raw}[0][1]);
+  }
+
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LIST
+  $V{dynamic_descriptor_ref01_ent} = $client->DynamicDescriptor(undef);
+  $V{dynamic_descriptor_ref01_match} = {
+    'account_id' => $setup->{idmap}{'account01'},
+  };
+
+  $V{dynamic_descriptor_ref01_list_result} = $V{dynamic_descriptor_ref01_ent}->list($V{dynamic_descriptor_ref01_match}, undef);
+  ok(Voxgig::Struct::islist($V{dynamic_descriptor_ref01_list_result}), 'dynamic_descriptor list: is array');
+
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LOAD
+  $V{dynamic_descriptor_ref01_match_dt0} = {
+    'id' => $V{dynamic_descriptor_ref01_data}{id},
+  };
+  $V{dynamic_descriptor_ref01_match_dt0}{'account_id'} = $setup->{idmap}{'account_id'} // $setup->{idmap}{'account01'};
+  $V{dynamic_descriptor_ref01_data_dt0_loaded} = $V{dynamic_descriptor_ref01_ent}->load($V{dynamic_descriptor_ref01_match_dt0}, undef);
+  $V{dynamic_descriptor_ref01_data_dt0_load_result} = BluefinPayconexHelpers::to_map(ref($V{dynamic_descriptor_ref01_data_dt0_loaded}) && $V{dynamic_descriptor_ref01_data_dt0_loaded}->can('data_get') ? $V{dynamic_descriptor_ref01_data_dt0_loaded}->data_get : $V{dynamic_descriptor_ref01_data_dt0_loaded});
+  ok(defined $V{dynamic_descriptor_ref01_data_dt0_load_result}, 'dynamic_descriptor load: data');
+  is($V{dynamic_descriptor_ref01_data_dt0_load_result}{id}, $V{dynamic_descriptor_ref01_data}{id}, 'dynamic_descriptor load: id');
+
+    last BASIC_FLOW;
+  }
+
   if ($setup->{live}) {
     my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01');
     if (@missing) {
@@ -55,6 +129,7 @@ BASIC_FLOW: {
   my $client = $setup->{client};
   my %V;
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # CREATE
   $V{dynamic_descriptor_ref01_ent} = $client->DynamicDescriptor(undef);
   $V{dynamic_descriptor_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
@@ -66,6 +141,7 @@ BASIC_FLOW: {
   ok(defined $V{dynamic_descriptor_ref01_data}, 'dynamic_descriptor create: data');
   ok(defined $V{dynamic_descriptor_ref01_data}{id}, 'dynamic_descriptor create: id');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LIST
   $V{dynamic_descriptor_ref01_match} = {
     'account_id' => $setup->{idmap}{'account01'},
@@ -79,6 +155,7 @@ BASIC_FLOW: {
     { 'id' => $V{dynamic_descriptor_ref01_data}{id} });
   ok(!Voxgig::Struct::isempty($V{found_item}), 'dynamic_descriptor list: item exists');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # UPDATE
   $V{dynamic_descriptor_ref01_data_up0_up} = {
     'id' => $V{dynamic_descriptor_ref01_data}{id},
@@ -95,6 +172,7 @@ BASIC_FLOW: {
   is($V{dynamic_descriptor_ref01_resdata_up0}{id}, $V{dynamic_descriptor_ref01_data_up0_up}{id}, 'dynamic_descriptor update: id');
   is($V{dynamic_descriptor_ref01_resdata_up0}{ $V{dynamic_descriptor_ref01_markdef_up0_name} }, $V{dynamic_descriptor_ref01_markdef_up0_value}, 'dynamic_descriptor update: mark');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LOAD
   $V{dynamic_descriptor_ref01_match_dt0} = {
     'id' => $V{dynamic_descriptor_ref01_data}{id},
@@ -105,6 +183,7 @@ BASIC_FLOW: {
   ok(defined $V{dynamic_descriptor_ref01_data_dt0_load_result}, 'dynamic_descriptor load: data');
   is($V{dynamic_descriptor_ref01_data_dt0_load_result}{id}, $V{dynamic_descriptor_ref01_data}{id}, 'dynamic_descriptor load: id');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # REMOVE
   $V{dynamic_descriptor_ref01_match_rm0} = {
     'id' => $V{dynamic_descriptor_ref01_data}{id},
@@ -113,6 +192,7 @@ BASIC_FLOW: {
   $V{dynamic_descriptor_ref01_ent}->remove($V{dynamic_descriptor_ref01_match_rm0}, undef);
   pass('dynamic_descriptor remove: completed');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LIST
   $V{dynamic_descriptor_ref01_match_rt0} = {
     'account_id' => $setup->{idmap}{'account01'},
@@ -147,7 +227,7 @@ sub dynamic_descriptor_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['dynamic_descriptor01', 'dynamic_descriptor02', 'dynamic_descriptor03', 'account01'],
+    ['dynamic_descriptor01', 'dynamic_descriptor02', 'dynamic_descriptor03', 'account01', 'account02', 'account03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -166,6 +246,7 @@ sub dynamic_descriptor_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID'});
@@ -183,6 +264,7 @@ sub dynamic_descriptor_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

@@ -8,6 +8,8 @@ Complete API reference for the BluefinPayconex Swift SDK.
 ### Constructor
 
 ```swift
+import BluefinPayconexSdk
+
 let client = BluefinPayconexSDK(options)
 ```
 
@@ -19,12 +21,28 @@ Create a new SDK client instance. `options` is a `VMap` of `Value`.
 | --- | --- | --- |
 | `options` | `VMap` | SDK configuration options. |
 | `options["apikey"]` | `String` | API key for authentication. |
-| `options["base"]` | `String` | Base URL for API requests. |
-| `options["prefix"]` | `String` | URL prefix appended after base. |
-| `options["suffix"]` | `String` | URL suffix appended after path. |
-| `options["headers"]` | `VMap` | Custom headers for all requests. |
-| `options["feature"]` | `VMap` | Feature configuration. |
-| `options["system"]` | `VMap` | System overrides (e.g. custom fetch). |
+| `options["secret"]` | `String` | API secret for authentication. |
+| `options["base"]` | `String` | Base URL of the API server. |
+| `options["prefix"]` | `String` | URL path prefix prepended to all requests. |
+| `options["suffix"]` | `String` | URL path suffix appended to all requests. |
+| `options["headers"]` | `VMap` | Headers sent with every request. |
+| `options["params"]` | `VMap` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options["feature"]` | `VMap` | Feature activation flags. |
+| `options["extend"]` | `VList` | Additional feature instances to load. |
+| `options["system"]` | `VMap` | System overrides, such as a custom fetch function. |
+| `options["tls"]` | `VMap` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -40,105 +58,119 @@ let client = BluefinPayconexSDK.testSDK(nil, nil)
 
 ### Instance Methods
 
-#### `AccountUpdater(entopts)`
+#### `Account(entopts)`
 
-Create a new `AccountUpdater` entity instance. Pass `nil` for no initial
-options.
-
-#### `AccountUpdaterSchedule(entopts)`
-
-Create a new `AccountUpdaterSchedule` entity instance. Pass `nil` for no initial
-options.
+Create a new `Account` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterScheduleWithResult(entopts)`
 
-Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for no initial
-options.
+Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterSubscriptionWithResult(entopts)`
 
-Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for no initial
-options.
+Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterUpdate(entopts)`
 
-Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for no initial
-options.
+Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApiKey(entopts)`
 
-Create a new `ApiKey` entity instance. Pass `nil` for no initial
-options.
+Create a new `ApiKey` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ApiKeyScope(entopts)`
+
+Create a new `ApiKeyScope` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePayMerchantDetail(entopts)`
 
-Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for no initial
-options.
+Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePaySession(entopts)`
 
-Create a new `ApplePaySession` entity instance. Pass `nil` for no initial
-options.
+Create a new `ApplePaySession` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `DynamicDescriptor(entopts)`
 
-Create a new `DynamicDescriptor` entity instance. Pass `nil` for no initial
-options.
-
-#### `IFrameCreateInstance(entopts)`
-
-Create a new `IFrameCreateInstance` entity instance. Pass `nil` for no initial
-options.
-
-#### `IFrameInstance(entopts)`
-
-Create a new `IFrameInstance` entity instance. Pass `nil` for no initial
-options.
+Create a new `DynamicDescriptor` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Iframe(entopts)`
 
-Create a new `Iframe` entity instance. Pass `nil` for no initial
-options.
+Create a new `Iframe` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Init(entopts)`
+#### `IframeInstance(entopts)`
 
-Create a new `Init` entity instance. Pass `nil` for no initial
-options.
+Create a new `IframeInstance` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ListApiKeyScopesEntry(entopts)`
+#### `N3D(entopts)`
 
-Create a new `ListApiKeyScopesEntry` entity instance. Pass `nil` for no initial
-options.
+Create a new `N3D` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `PaymentIframe(entopts)`
+#### `Record(entopts)`
 
-Create a new `PaymentIframe` entity instance. Pass `nil` for no initial
-options.
+Create a new `Record` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureAuth(entopts)`
+#### `Subscription(entopts)`
 
-Create a new `ThreeDSecureAuth` entity instance. Pass `nil` for no initial
-options.
+Create a new `Subscription` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ThreeDSecureBrowserAuthenticate(entopts)`
+
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ThreeDSecureBrowserInit(entopts)`
 
-Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for no initial
-options.
-
-#### `ThreeDSecureStatus(entopts)`
-
-Create a new `ThreeDSecureStatus` entity instance. Pass `nil` for no initial
-options.
+Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `TransactionDetail(entopts)`
 
-Create a new `TransactionDetail` entity instance. Pass `nil` for no initial
-options.
+Create a new `TransactionDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `TransactionMeta(entopts)`
+
+Create a new `TransactionMeta` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Webhook(entopts)`
 
-Create a new `Webhook` entity instance. Pass `nil` for no initial
-options.
+Create a new `Webhook` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `optionsMap() -> VMap`
 
@@ -151,7 +183,7 @@ Return a copy of the SDK utility object.
 #### `direct(fetchargs) -> VMap`
 
 Make a direct HTTP request to any API endpoint. Returns a result `VMap`
-with `ok`, `status`, `headers`, and `data` (or `err` on failure).
+with `ok`, `status`, `headers`, `data`, and `text` (or `err` on failure).
 This escape hatch never throws — branch on `result.entries["ok"]`.
 
 **Parameters:**
@@ -174,72 +206,17 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and throws on
 
 ---
 
-## AccountUpdater
+## Account
 
 ```swift
-let accountUpdater = client.AccountUpdater()
-```
-
-### Operations
-
-#### `remove(reqmatch, ctrl) throws -> Value`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
-
-```swift
-let result = try client.AccountUpdater().remove(VMap([("account_id", .string("account_id")), ("subscription_id", .string("subscription_id"))]), nil)
-```
-
-### Common Methods
-
-#### `data(newdata?) -> Value`
-
-Get or set the entity data.
-
-#### `matchv(newmatch?) -> Value`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `AccountUpdater` entity instance with the same options.
-
-#### `getName() -> String`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterSchedule
-
-```swift
-let accountUpdaterSchedule = client.AccountUpdaterSchedule()
+let account = client.Account()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `Bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | Yes | How often a specified action should happen. |
-| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `[Value]` | Yes |  |
-
-### Operations
-
-#### `create(reqdata, ctrl) throws -> Value`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```swift
-let result = try client.AccountUpdaterSchedule().create(VMap([
-    ("account_id", .string("example_account_id")),  // String
-    ("periodId", .string("example_periodId")),  // String
-    ("tokens", .list([]))  // [Value]
-]), nil)
-```
+| `id` | `String` | No |  |
 
 ### Common Methods
 
@@ -253,7 +230,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `AccountUpdaterSchedule` entity instance with the same options.
+Create a new `Account` entity instance with the same options.
 
 #### `getName() -> String`
 
@@ -272,61 +249,20 @@ let accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `[Value]` | Yes |  |
 | `createdAt` | `String` | Yes | When this record was created |
-| `enabled` | `Bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `Bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `String` | No | The card expiration of the record |
 | `id` | `String` | Yes | The ID of this record |
 | `mostRecentUpdate` | `VMap` | No |  |
-| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | Yes | How often a specified action should happen. |
-| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `[Value]` | Yes |  |
 | `type` | `String` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(reqdata, ctrl) throws -> Value`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```swift
-let result = try client.AccountUpdaterScheduleWithResult().create(VMap([
-    ("account_id", .string("example_account_id")),  // String
-    ("cards", .list([])),  // [Value]
-    ("createdAt", .string("example_createdAt")),  // String
-    ("id", .string("example_id")),  // String
-    ("periodId", .string("example_periodId")),  // String
-    ("token", .string("example_token")),  // String
-    ("tokens", .list([])),  // [Value]
-    ("type", .string("example_type")),  // String
-    ("updatedAt", .string("example_updatedAt"))  // String
-]), nil)
-```
 
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
 let results = try client.AccountUpdaterScheduleWithResult().list(VMap([("account_id", .string("example")), ("schedule_id", .string("example"))]), nil)
@@ -369,8 +305,6 @@ let accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `[Value]` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `[Value]` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `[Value]` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `Bool` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -391,25 +325,6 @@ Create a new entity with the given data. Returns the created entity and throws o
 let result = try client.AccountUpdaterSubscriptionWithResult().create(VMap([
     ("account_id", .string("example_account_id")),  // String
     ("subscription_id", .string("example_subscription_id"))  // String
-]), nil)
-```
-
-#### `load(reqmatch, ctrl) throws -> Value`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
-
-```swift
-let result = try client.AccountUpdaterSubscriptionWithResult().load(VMap([("account_id", .string("account_id")), ("subscription_id", .string("subscription_id"))]), nil)
-```
-
-#### `update(reqdata, ctrl) throws -> Value`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
-
-```swift
-let result = try client.AccountUpdaterSubscriptionWithResult().update(VMap([
-    ("account_id", .string("account_id")),
-    ("subscription_id", .string("subscription_id"))
 ]), nil)
 ```
 
@@ -458,12 +373,17 @@ let accountUpdaterUpdate = client.AccountUpdaterUpdate()
 
 ### Operations
 
-#### `load(reqmatch, ctrl) throws -> Value`
+#### `list(reqmatch, ctrl) throws -> Value`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
-let result = try client.AccountUpdaterUpdate().load(VMap([("id", .string("account_updater_update_id")), ("account_id", .string("account_id"))]), nil)
+let results = try client.AccountUpdaterUpdate().list(VMap([("account_id", .string("example")), ("update_id", .string("example"))]), nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
 ```
 
 ### Common Methods
@@ -523,19 +443,9 @@ let apiKey = client.ApiKey()
 
 ### Operations
 
-#### `create(reqdata, ctrl) throws -> Value`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```swift
-let result = try client.ApiKey().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
-]), nil)
-```
-
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
 let results = try client.ApiKey().list(VMap([("account_id", .string("example"))]), nil)
@@ -554,12 +464,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 let result = try client.ApiKey().load(VMap([("id", .string("api_key_id")), ("account_id", .string("account_id"))]), nil)
 ```
 
-#### `remove(reqmatch, ctrl) throws -> Value`
+#### `create(reqdata, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
-let result = try client.ApiKey().remove(VMap([("id", .string("api_key_id")), ("account_id", .string("account_id"))]), nil)
+let result = try client.ApiKey().create(VMap([
+    ("account_id", .string("example_account_id")),  // String
+    ("label", .string("example_label")),  // String
+    ("scopes", .list([]))  // [Value]
+]), nil)
 ```
 
 #### `update(reqdata, ctrl) throws -> Value`
@@ -571,6 +485,14 @@ let result = try client.ApiKey().update(VMap([
     ("id", .string("api_key_id")),
     ("account_id", .string("account_id"))
 ]), nil)
+```
+
+#### `remove(reqmatch, ctrl) throws -> Value`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```swift
+let result = try client.ApiKey().remove(VMap([("id", .string("api_key_id")), ("account_id", .string("account_id"))]), nil)
 ```
 
 ### Common Methods
@@ -586,6 +508,58 @@ Get or set the entity match criteria.
 #### `make() -> Entity`
 
 Create a new `ApiKey` entity instance with the same options.
+
+#### `getName() -> String`
+
+Return the entity name.
+
+
+---
+
+## ApiKeyScope
+
+```swift
+let apiKeyScope = client.ApiKeyScope()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `String` | No | Scoped category |
+| `description` | `String` | No | A short description for the scope |
+| `enabled` | `Bool` | No | Indicates if the scope is enabled. |
+| `level` | `Int` | No | The scopes level. |
+| `scope` | `String` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list(reqmatch, ctrl) throws -> Value`
+
+List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
+
+```swift
+let results = try client.ApiKeyScope().list(nil, nil)
+for item in results.asList?.items ?? [] {
+    if let entity = item.asNative as? Entity {
+        print(entity.data())
+    }
+}
+```
+
+### Common Methods
+
+#### `data(newdata?) -> Value`
+
+Get or set the entity data.
+
+#### `matchv(newmatch?) -> Value`
+
+Get or set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `ApiKeyScope` entity instance with the same options.
 
 #### `getName() -> String`
 
@@ -611,7 +585,7 @@ let applePayMerchantDetail = client.ApplePayMerchantDetail()
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -620,6 +594,14 @@ let applePayMerchantDetail = client.ApplePayMerchantDetail()
 
 ### Operations
 
+#### `load(reqmatch, ctrl) throws -> Value`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
+
+```swift
+let result = try client.ApplePayMerchantDetail().load(VMap([("account_id", .int(1))]), nil)
+```
+
 #### `create(reqdata, ctrl) throws -> Value`
 
 Create a new entity with the given data. Returns the created entity and throws on error.
@@ -627,23 +609,8 @@ Create a new entity with the given data. Returns the created entity and throws o
 ```swift
 let result = try client.ApplePayMerchantDetail().create(VMap([
     ("account_id", .int(1)),  // Int
-    ("domains", .list([])),  // [Value]
-    ("merchantUrl", .string("example_merchantUrl")),  // String
-    ("payconexAccountId", .string("example_payconexAccountId"))  // String
+    ("domains", .list([]))  // [Value]
 ]), nil)
-```
-
-#### `list(reqmatch, ctrl) throws -> Value`
-
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
-
-```swift
-let results = try client.ApplePayMerchantDetail().list(VMap([("account_id", .int(1))]), nil)
-for item in results.asList?.items ?? [] {
-    if let entity = item.asNative as? Entity {
-        print(entity.data())
-    }
-}
 ```
 
 ### Common Methods
@@ -752,19 +719,9 @@ let dynamicDescriptor = client.DynamicDescriptor()
 
 ### Operations
 
-#### `create(reqdata, ctrl) throws -> Value`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```swift
-let result = try client.DynamicDescriptor().create(VMap([
-    ("account_id", .string("example_account_id"))  // String
-]), nil)
-```
-
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
 let results = try client.DynamicDescriptor().list(VMap([("account_id", .string("example"))]), nil)
@@ -783,12 +740,18 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 let result = try client.DynamicDescriptor().load(VMap([("id", .string("dynamic_descriptor_id")), ("account_id", .string("account_id"))]), nil)
 ```
 
-#### `remove(reqmatch, ctrl) throws -> Value`
+#### `create(reqdata, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
-let result = try client.DynamicDescriptor().remove(VMap([("id", .string("dynamic_descriptor_id")), ("account_id", .string("account_id"))]), nil)
+let result = try client.DynamicDescriptor().create(VMap([
+    ("account_id", .string("example_account_id")),  // String
+    ("city", .string("example_city")),  // String
+    ("descriptor", .string("example_descriptor")),  // String
+    ("name", .string("example_name")),  // String
+    ("state", .string("example_state"))  // String
+]), nil)
 ```
 
 #### `update(reqdata, ctrl) throws -> Value`
@@ -800,6 +763,14 @@ let result = try client.DynamicDescriptor().update(VMap([
     ("id", .string("dynamic_descriptor_id")),
     ("account_id", .string("account_id"))
 ]), nil)
+```
+
+#### `remove(reqmatch, ctrl) throws -> Value`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```swift
+let result = try client.DynamicDescriptor().remove(VMap([("id", .string("dynamic_descriptor_id")), ("account_id", .string("account_id"))]), nil)
 ```
 
 ### Common Methods
@@ -815,104 +786,6 @@ Get or set the entity match criteria.
 #### `make() -> Entity`
 
 Create a new `DynamicDescriptor` entity instance with the same options.
-
-#### `getName() -> String`
-
-Return the entity name.
-
-
----
-
-## IFrameCreateInstance
-
-```swift
-let iFrameCreateInstance = client.IFrameCreateInstance()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `String` | No | The amount that the payment iFrame is for |
-| `currency` | `String` | No |  |
-| `customer` | `VMap` | No |  |
-| `initializeTransaction` | `Bool` | No | Make a tranaction init in the background |
-| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `String` | No |  |
-| `reference` | `String` | No | Merchant reference. |
-| `timeout` | `Double` | No | timeout in seconds |
-| `tokens` | `[Value]` | No |  |
-
-### Operations
-
-#### `create(reqdata, ctrl) throws -> Value`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```swift
-let result = try client.IFrameCreateInstance().create(VMap([
-    ("account_id", .string("example_account_id")),  // String
-    ("payment_iframe_id", .string("example_payment_iframe_id")),  // String
-    ("label", .string("example_label"))  // String
-]), nil)
-```
-
-### Common Methods
-
-#### `data(newdata?) -> Value`
-
-Get or set the entity data.
-
-#### `matchv(newmatch?) -> Value`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameCreateInstance` entity instance with the same options.
-
-#### `getName() -> String`
-
-Return the entity name.
-
-
----
-
-## IFrameInstance
-
-```swift
-let iFrameInstance = client.IFrameInstance()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `String` | No |  |
-
-### Operations
-
-#### `load(reqmatch, ctrl) throws -> Value`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
-
-```swift
-let result = try client.IFrameInstance().load(VMap([("id", .string("i_frame_instance_id")), ("account_id", .string("account_id")), ("payment_iframe_id", .string("payment_iframe_id"))]), nil)
-```
-
-### Common Methods
-
-#### `data(newdata?) -> Value`
-
-Get or set the entity data.
-
-#### `matchv(newmatch?) -> Value`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameInstance` entity instance with the same options.
 
 #### `getName() -> String`
 
@@ -944,37 +817,24 @@ let iframe = client.Iframe()
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
-#### `create(reqdata, ctrl) throws -> Value`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```swift
-let result = try client.Iframe().create(VMap([
-    ("account_id", .string("example_account_id")),  // String
-    ("allowedParentDomains", .list([])),  // [Value]
-    ("allowedPaymentMethods", .list([])),  // [Value]
-    ("label", .string("example_label"))  // String
-]), nil)
-```
-
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
 let results = try client.Iframe().list(VMap([("account_id", .string("example"))]), nil)
@@ -993,15 +853,36 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 let result = try client.Iframe().load(VMap([("account_id", .string("account_id")), ("iframe_id", .string("iframe_id"))]), nil)
 ```
 
+#### `create(reqdata, ctrl) throws -> Value`
+
+Create a new entity with the given data. Returns the created entity and throws on error.
+
+```swift
+let result = try client.Iframe().create(VMap([
+    ("account_id", .string("example_account_id")),  // String
+    ("allowedParentDomains", .list([])),  // [Value]
+    ("allowedPaymentMethods", .list([])),  // [Value]
+    ("label", .string("example_label"))  // String
+]), nil)
+```
+
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+Update an existing entity. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.Iframe().update(VMap([
     ("account_id", .string("account_id")),
     ("iframe_id", .string("iframe_id"))
 ]), nil)
+```
+
+#### `remove(reqmatch, ctrl) throws -> Value`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```swift
+let result = try client.Iframe().remove(VMap([("account_id", .string("account_id")), ("iframe_id", .string("iframe_id"))]), nil)
 ```
 
 ### Common Methods
@@ -1025,34 +906,46 @@ Return the entity name.
 
 ---
 
-## Init
+## IframeInstance
 
 ```swift
-let init_ = client.Init()
+let iframeInstance = client.IframeInstance()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `String` | No | The amount that the payment iFrame is for |
+| `currency` | `String` | No |  |
 | `customer` | `VMap` | No |  |
-| `description` | `String` | No |  |
-| `items` | `[Value]` | No |  |
-| `level2` | `VMap` | No |  |
-| `level3` | `VMap` | No |  |
-| `shippingAddress` | `VMap` | Yes |  |
-| `trace` | `VMap` | No |  |
+| `id` | `String` | No |  |
+| `initializeTransaction` | `Bool` | No | Make a tranaction init in the background |
+| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `String` | No |  |
+| `reference` | `String` | No | Merchant reference. |
+| `timeout` | `Double` | No | timeout in seconds |
+| `tokens` | `[Value]` | No |  |
 
 ### Operations
+
+#### `load(reqmatch, ctrl) throws -> Value`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
+
+```swift
+let result = try client.IframeInstance().load(VMap([("id", .string("iframe_instance_id")), ("account_id", .string("account_id")), ("payment_iframe_id", .string("payment_iframe_id"))]), nil)
+```
 
 #### `create(reqdata, ctrl) throws -> Value`
 
 Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
-let result = try client.Init().create(VMap([
+let result = try client.IframeInstance().create(VMap([
     ("account_id", .string("example_account_id")),  // String
-    ("shippingAddress", .map(VMap()))  // VMap
+    ("payment_iframe_id", .string("example_payment_iframe_id")),  // String
+    ("label", .string("example_label"))  // String
 ]), nil)
 ```
 
@@ -1068,7 +961,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `Init` entity instance with the same options.
+Create a new `IframeInstance` entity instance with the same options.
 
 #### `getName() -> String`
 
@@ -1077,35 +970,10 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntry
+## N3D
 
 ```swift
-let listApiKeyScopesEntry = client.ListApiKeyScopesEntry()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `String` | No | Scoped category |
-| `description` | `String` | No | A short description for the scope |
-| `enabled` | `Bool` | No | Indicates if the scope is enabled. |
-| `level` | `Int` | No | The scopes level. |
-| `scope` | `String` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list(reqmatch, ctrl) throws -> Value`
-
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
-
-```swift
-let results = try client.ListApiKeyScopesEntry().list(nil, nil)
-for item in results.asList?.items ?? [] {
-    if let entity = item.asNative as? Entity {
-        print(entity.data())
-    }
-}
+let n3D = client.N3D()
 ```
 
 ### Common Methods
@@ -1120,7 +988,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ListApiKeyScopesEntry` entity instance with the same options.
+Create a new `N3D` entity instance with the same options.
 
 #### `getName() -> String`
 
@@ -1129,10 +997,10 @@ Return the entity name.
 
 ---
 
-## PaymentIframe
+## Record
 
 ```swift
-let paymentIframe = client.PaymentIframe()
+let record = client.Record()
 ```
 
 ### Fields
@@ -1148,7 +1016,7 @@ let paymentIframe = client.PaymentIframe()
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
 
 ```swift
-let result = try client.PaymentIframe().remove(VMap([("id", .string("payment_iframe_id")), ("account_id", .string("account_id"))]), nil)
+let result = try client.Record().remove(VMap([("id", .string("record_id")), ("account_id", .string("account_id")), ("subscription_id", .string("subscription_id"))]), nil)
 ```
 
 ### Common Methods
@@ -1163,7 +1031,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `PaymentIframe` entity instance with the same options.
+Create a new `Record` entity instance with the same options.
 
 #### `getName() -> String`
 
@@ -1172,23 +1040,93 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuth
+## Subscription
 
 ```swift
-let threeDSecureAuth = client.ThreeDSecureAuth()
+let subscription = client.Subscription()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `VMap` | Yes |  |
-| `card` | `VMap` | Yes |  |
+| `createdAt` | `String` | No | When this schedule was created |
+| `enabled` | `Bool` | No | Whether this schedule is enabled or not |
+| `id` | `String` | No | The ID of the schedule |
+| `periodDate` | `String` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | No | How often a specified action should happen. |
+| `records` | `[Value]` | No |  |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | No | The ShieldConex template reference |
+| `updatedAt` | `String` | No | When this record was last updated |
+
+### Operations
+
+#### `load(reqmatch, ctrl) throws -> Value`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
+
+```swift
+let result = try client.Subscription().load(VMap([("id", .string("subscription_id")), ("account_id", .string("account_id"))]), nil)
+```
+
+#### `update(reqdata, ctrl) throws -> Value`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+
+```swift
+let result = try client.Subscription().update(VMap([
+    ("id", .string("subscription_id")),
+    ("account_id", .string("account_id"))
+]), nil)
+```
+
+#### `remove(reqmatch, ctrl) throws -> Value`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```swift
+let result = try client.Subscription().remove(VMap([("id", .string("subscription_id")), ("account_id", .string("account_id"))]), nil)
+```
+
+### Common Methods
+
+#### `data(newdata?) -> Value`
+
+Get or set the entity data.
+
+#### `matchv(newmatch?) -> Value`
+
+Get or set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `Subscription` entity instance with the same options.
+
+#### `getName() -> String`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticate
+
+```swift
+let threeDSecureBrowserAuthenticate = client.ThreeDSecureBrowserAuthenticate()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `VMap` | No |  |
+| `card` | `VMap` | No |  |
 | `challenge` | `VMap` | No |  |
-| `customer` | `VMap` | No |  |
-| `purchase` | `VMap` | Yes |  |
+| `customer` | `Value` | No |  |
+| `purchase` | `VMap` | No |  |
 | `serverTransactionID` | `String` | No | server transaction id |
-| `shipping` | `VMap` | Yes |  |
+| `shipping` | `VMap` | No |  |
 | `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
 | `threeDSecureId` | `String` | No | 3DSecure transaction id |
@@ -1201,13 +1139,9 @@ let threeDSecureAuth = client.ThreeDSecureAuth()
 Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
-let result = try client.ThreeDSecureAuth().create(VMap([
+let result = try client.ThreeDSecureBrowserAuthenticate().create(VMap([
     ("account_id", .string("example_account_id")),  // String
-    ("resource_id", .string("example_resource_id")),  // String
-    ("browser", .map(VMap())),  // VMap
-    ("card", .map(VMap())),  // VMap
-    ("purchase", .map(VMap())),  // VMap
-    ("shipping", .map(VMap()))  // VMap
+    ("resource_id", .string("example_resource_id"))  // String
 ]), nil)
 ```
 
@@ -1223,7 +1157,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ThreeDSecureAuth` entity instance with the same options.
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance with the same options.
 
 #### `getName() -> String`
 
@@ -1242,8 +1176,8 @@ let threeDSecureBrowserInit = client.ThreeDSecureBrowserInit()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `String` | No | acs result checker url |
-| `acsUrl` | `String` | No | acs url |
+| `acsResultUrl` | `Value` | No | acs result checker url |
+| `acsUrl` | `Value` | No | acs url |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes | The expiration date of the card |
 | `pan` | `String` | Yes |  |
@@ -1288,54 +1222,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatus
-
-```swift
-let threeDSecureStatus = client.ThreeDSecureStatus()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `VMap` | No |  |
-| `info` | `VMap` | No |  |
-| `serverTransactionID` | `String` | No | server transaction id |
-| `status` | `String` | No | 3DS Internal status |
-| `threeDSecure` | `VMap` | No |  |
-| `threeDSecureId` | `String` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `load(reqmatch, ctrl) throws -> Value`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, as a native `Value` that `asNative as? Entity` unwraps, and throws on error.
-
-```swift
-let result = try client.ThreeDSecureStatus().load(VMap([("account_id", .string("account_id")), ("resource_id", .string("resource_id"))]), nil)
-```
-
-### Common Methods
-
-#### `data(newdata?) -> Value`
-
-Get or set the entity data.
-
-#### `matchv(newmatch?) -> Value`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `ThreeDSecureStatus` entity instance with the same options.
-
-#### `getName() -> String`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetail
 
 ```swift
@@ -1346,8 +1232,8 @@ let transactionDetail = client.TransactionDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `VMap` | Yes |  |
-| `auth` | `VMap` | Yes |  |
+| `amounts` | `VMap` | No |  |
+| `auth` | `VMap` | No |  |
 | `card` | `VMap` | No | Details about the card used for the transaction |
 | `customer` | `VMap` | No |  |
 | `description` | `String` | No |  |
@@ -1356,29 +1242,10 @@ let transactionDetail = client.TransactionDetail()
 | `level2` | `VMap` | No |  |
 | `level3` | `VMap` | No |  |
 | `overrides` | `VMap` | No |  |
-| `shippingAddress` | `VMap` | Yes |  |
-| `status` | `String` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `VMap` | No |  |
+| `status` | `String` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String` | No |  |
 | `trace` | `VMap` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1392,7 +1259,7 @@ let result = try client.TransactionDetail().load(VMap([("account_id", .string("a
 
 #### `update(reqdata, ctrl) throws -> Value`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+Update an existing entity. Returns the updated entity and throws on error.
 
 ```swift
 let result = try client.TransactionDetail().update(VMap([
@@ -1422,6 +1289,57 @@ Return the entity name.
 
 ---
 
+## TransactionMeta
+
+```swift
+let transactionMeta = client.TransactionMeta()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `VMap` | No |  |
+| `description` | `String` | No |  |
+| `items` | `[Value]` | No |  |
+| `level2` | `VMap` | No |  |
+| `level3` | `VMap` | No |  |
+| `shippingAddress` | `VMap` | No |  |
+| `trace` | `VMap` | No |  |
+
+### Operations
+
+#### `create(reqdata, ctrl) throws -> Value`
+
+Create a new entity with the given data. Returns the created entity and throws on error.
+
+```swift
+let result = try client.TransactionMeta().create(VMap([
+    ("account_id", .string("example_account_id"))  // String
+]), nil)
+```
+
+### Common Methods
+
+#### `data(newdata?) -> Value`
+
+Get or set the entity data.
+
+#### `matchv(newmatch?) -> Value`
+
+Get or set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `TransactionMeta` entity instance with the same options.
+
+#### `getName() -> String`
+
+Return the entity name.
+
+
+---
+
 ## Webhook
 
 ```swift
@@ -1438,21 +1356,9 @@ let webhook = client.Webhook()
 
 ### Operations
 
-#### `create(reqdata, ctrl) throws -> Value`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```swift
-let result = try client.Webhook().create(VMap([
-    ("account_id", .string("example_account_id")),  // String
-    ("event", .string("example_event")),  // String
-    ("url", .string("example_url"))  // String
-]), nil)
-```
-
 #### `list(reqmatch, ctrl) throws -> Value`
 
-List entities matching the given criteria. The match is optional — call `list(nil, nil)` to list all records. Returns a `Value` list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a `Value` list of entities, one per record, and throws on error.
 
 ```swift
 let results = try client.Webhook().list(VMap([("account_id", .string("example"))]), nil)
@@ -1471,12 +1377,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 let result = try client.Webhook().load(VMap([("id", .string("webhook_id")), ("account_id", .string("account_id"))]), nil)
 ```
 
-#### `remove(reqmatch, ctrl) throws -> Value`
+#### `create(reqdata, ctrl) throws -> Value`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```swift
-let result = try client.Webhook().remove(VMap([("id", .string("webhook_id")), ("account_id", .string("account_id"))]), nil)
+let result = try client.Webhook().create(VMap([
+    ("account_id", .string("example_account_id")),  // String
+    ("event", .string("example_event")),  // String
+    ("url", .string("example_url"))  // String
+]), nil)
 ```
 
 #### `update(reqdata, ctrl) throws -> Value`
@@ -1488,6 +1398,14 @@ let result = try client.Webhook().update(VMap([
     ("id", .string("webhook_id")),
     ("account_id", .string("account_id"))
 ]), nil)
+```
+
+#### `remove(reqmatch, ctrl) throws -> Value`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and throws on error.
+
+```swift
+let result = try client.Webhook().remove(VMap([("id", .string("webhook_id")), ("account_id", .string("account_id"))]), nil)
 ```
 
 ### Common Methods
@@ -1507,6 +1425,52 @@ Create a new `Webhook` entity instance with the same options.
 #### `getName() -> String`
 
 Return the entity name.
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
 
 
 ---
@@ -1554,10 +1518,10 @@ let client = BluefinPayconexSDK(options)
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1568,10 +1532,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1648,6 +1612,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1707,7 +1672,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1741,6 +1706,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1769,6 +1735,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1800,11 +1767,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -1912,10 +1879,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

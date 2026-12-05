@@ -25,6 +25,7 @@ struct TransactionDetailDirectSetup {
     calls: Rc<RefCell<Vec<Value>>>,
     live: bool,
     idmap: Value,
+    body: String,
 }
 
 fn transaction_detail_direct_setup(mockres: Value) -> TransactionDetailDirectSetup {
@@ -36,6 +37,7 @@ fn transaction_detail_direct_setup(mockres: Value) -> TransactionDetailDirectSet
         ("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID", Value::empty_map()),
         ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_APIKEY", Value::str("")),
+        ("BLUEFIN_PAYCONEX_SECRET", Value::str("")),
     ]));
 
     let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
@@ -47,50 +49,66 @@ fn transaction_detail_direct_setup(mockres: Value) -> TransactionDetailDirectSet
         let client = BluefinPayconexSDK::new(to_map(&vs::merge(
             &ja(vec![
                 live_client_options(),
-                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]),
+                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY")), ("secret", getp(&env, "BLUEFIN_PAYCONEX_SECRET"))]),
             ]),
             None,
-        )));
+        )))
+        .unwrap();
         let idmap = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID")) {
             Value::Map(m) => Value::Map(m),
             _ => Value::empty_map(),
         };
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        if getp(&idmap, "account01").is_noval() {
+            setp(&idmap, "account01", json_parse(r##""120615523104""##).unwrap_or(Value::Noval));
+        }
+        if getp(&idmap, "transaction01").is_noval() {
+            setp(&idmap, "transaction01", json_parse(r##"1861"##).unwrap_or(Value::Noval));
+        }
         return TransactionDetailDirectSetup {
             client,
             calls,
             live: true,
             idmap,
+            body: String::new(),
         };
     }
+
+    let data = if mockres.is_noval() || mockres.is_null() {
+        jo(vec![("id", Value::str("direct01"))])
+    } else {
+        mockres
+    };
+    let body = vs::jsonify(&data, None);
+    let sent = body.clone();
 
     let c = calls.clone();
     let mock_fetch = Value::func(move |_inj, args, _r, _s| {
         let url = vs::get_elem(args, &Value::Num(0.0), Value::Noval);
         let init = vs::get_elem(args, &Value::Num(1.0), Value::Noval);
         c.borrow_mut().push(jo(vec![("url", url), ("init", init)]));
-        let data = if mockres.is_noval() || mockres.is_null() {
-            jo(vec![("id", Value::str("direct01"))])
-        } else {
-            mockres.clone()
-        };
         jo(vec![
             ("status", Value::Num(200.0)),
             ("statusText", Value::str("OK")),
             ("headers", Value::empty_map()),
-            ("json", json_thunk(data)),
+            ("json", json_thunk(data.clone())),
+            ("body", Value::str(sent.clone())),
         ])
     });
 
     let client = BluefinPayconexSDK::new(jo(vec![
+        ("auth", Value::Null),
         ("base", Value::str("http://localhost:8080")),
         ("system", jo(vec![("fetch", mock_fetch)])),
-    ]));
+    ]))
+    .unwrap();
 
     TransactionDetailDirectSetup {
         client,
         calls,
         live: false,
         idmap: Value::empty_map(),
+        body,
     }
 }
 
@@ -110,9 +128,13 @@ fn transaction_detail_direct_load() {
         );
         return;
     }
+    if setup.live {
+        live_pace();
+    }
     let client = setup.client.clone();
 
     let params = Value::empty_map();
+    let query = Value::empty_map();
     if setup.live {
         setp(&params, "account_id", json_parse(r##""120615523104""##).unwrap_or(Value::Noval));
         setp(&params, "transaction_id", json_parse(r##"1861"##).unwrap_or(Value::Noval));
@@ -125,6 +147,7 @@ fn transaction_detail_direct_load() {
         ("path", Value::str("api/v4/accounts/{account_id}/payments/{transaction_id}")),
         ("method", Value::str("GET")),
         ("params", params.clone()),
+        ("query", query.clone()),
     ])) {
         Ok(result) => result,
         Err(err) if setup.live => {
@@ -159,6 +182,7 @@ fn transaction_detail_direct_load() {
                 "expected data.id to be direct01"
             );
         }
+        assert_eq!(getp(&result, "text"), Value::str(setup.body.clone()), "expected text to be the body sent");
 
         assert_eq!(setup.calls.borrow().len(), 1, "expected 1 call");
         let call = setup.calls.borrow()[0].clone();

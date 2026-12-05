@@ -1,11 +1,15 @@
 # BluefinPayconex SDK utility: transform_response
 
 from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
 from bluefinpayconex_sdk.core.helpers import to_map
 
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
 
-def transform_response_util(ctx):
+
+def transform_response_util(ctx: BluefinPayconexContext) -> Any:
     spec = ctx.spec
     result = ctx.result
     point = ctx.point

@@ -6,6 +6,7 @@ local Utility = require("core.utility_type")
 local Spec = require("core.spec")
 local helpers = require("core.helpers")
 local unreadable_body = require("utility.unreadable_body")
+local media = require("utility.media")
 
 -- Load utility registration (populates Utility._registrar)
 require("utility.register")
@@ -52,6 +53,10 @@ BluefinPayconexSDK.__newindex = function(self, key, val)
     rawset(self, key, val)
   end
 end
+
+-- Builds the file sources a binary field or a raw body takes:
+-- `client.binary.bytes(data, { name = ..., type = ... })`.
+BluefinPayconexSDK.binary = require("utility.binary").binary
 
 -- The client's own record: what a serialiser or clean's snapshot sees in
 -- place of the client, so neither reaches the options through it.
@@ -108,29 +113,63 @@ function BluefinPayconexSDK.new(options)
 
   -- Add features in the resolved order (make_options puts an explicit list
   -- order first, else defaults to test-first). Ordering matters: the `test`
-  -- feature installs the base mock transport and the transport features
-  -- (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+  -- feature installs the base mock transport and the features whose model
+  -- declares `transport: 'wrap'` wrap whatever is current, so `test`
   -- must be added before them to sit at the base of the chain.
   local feature_opts = helpers.to_map(vs.getprop(self.options, "feature"))
+  local function active(fname)
+    local fopts = feature_opts ~= nil and helpers.to_map(feature_opts[fname]) or nil
+    return fopts ~= nil and fopts["active"] == true
+  end
+  local extend = {}
+  local given = vs.getprop(self.options, "extend")
+  if type(given) == "table" then
+    for _, f in ipairs(given) do
+      if type(f) == "table" and type(f.get_name) == "function" then
+        table.insert(extend, f)
+      end
+    end
+  end
+  local placed = {}
   if feature_opts ~= nil then
     local featureorder = vs.getpath(self.options, "__derived__.featureorder")
     if type(featureorder) == "table" then
       for _, fname in ipairs(featureorder) do
-        local fopts = helpers.to_map(feature_opts[fname])
-        if fopts ~= nil and fopts["active"] == true then
-          utility.feature_add(self._rootctx, _make_feature(fname))
+        if active(fname) then
+          -- An active name with no generated class is legal when an
+          -- extend-supplied instance carries that name (station's adopt
+          -- path): the instance takes the slot the order gives its name.
+          local carried = nil
+          if features_factory[fname] == nil then
+            for _, f in ipairs(extend) do
+              if f:get_name() == fname then
+                carried = f
+                break
+              end
+            end
+          end
+          if carried ~= nil then
+            placed[carried] = true
+            utility.feature_add(self._rootctx, carried)
+          else
+            utility.feature_add(self._rootctx, _make_feature(fname))
+          end
         end
       end
     end
   end
 
-  -- Add extension features.
-  local extend = vs.getprop(self.options, "extend")
-  if type(extend) == "table" then
-    for _, f in ipairs(extend) do
-      if type(f) == "table" and type(f.get_name) == "function" then
-        utility.feature_add(self._rootctx, f)
-      end
+  -- An extend feature is active by its option, else by its own flag.
+  local function ext_active(f)
+    local fopts = feature_opts ~= nil and helpers.to_map(feature_opts[f:get_name()]) or nil
+    if fopts ~= nil and fopts["active"] ~= nil then
+      return fopts["active"] == true
+    end
+    return f.active == true
+  end
+  for _, f in ipairs(extend) do
+    if not placed[f] and ext_active(f) then
+      utility.feature_add(self._rootctx, f)
     end
   end
 
@@ -144,14 +183,30 @@ function BluefinPayconexSDK.new(options)
   -- self._rootctx.options, so the root context loses the key too.
   self.options["extend"] = nil
 
-  -- Initialize features.
+  -- A signer wraps the base transport wherever it sits in the order: it
+  -- inits after the last base feature and before every wrapping one.
+  local function role(f)
+    return vs.getpath(config, "feature." .. f.name .. ".transport")
+  end
+  local rest, signers, at = {}, {}, 0
   for _, f in ipairs(self.features) do
+    if role(f) == "sign" then
+      table.insert(signers, f)
+    else
+      table.insert(rest, f)
+      if role(f) == "base" then at = #rest end
+    end
+  end
+  for i, f in ipairs(signers) do
+    table.insert(rest, at + i, f)
+  end
+  for _, f in ipairs(rest) do
     utility.feature_init(self._rootctx, f)
   end
 
   utility.feature_hook(self._rootctx, "PostConstruct")
 
-    -- feature: audit
+  -- feature: audit
   -- feature: clienttrack
   -- feature: debug
   -- feature: idempotency
@@ -163,7 +218,6 @@ function BluefinPayconexSDK.new(options)
   -- feature: telemetry
   -- feature: test
   -- feature: timeout
-
 
   return self
 end
@@ -216,7 +270,7 @@ function BluefinPayconexSDK:prepare(fetchargs)
       '" not allowed by SDK option allow.method value: "' .. tostring(allow_method or "") .. '"')
   end
 
-  local params = helpers.to_map(vs.getprop(fetchargs, "params")) or {}
+  local params = helpers.direct_params(ctx, path, helpers.to_map(vs.getprop(fetchargs, "params")))
   local query = helpers.to_map(vs.getprop(fetchargs, "query")) or {}
 
   local headers = utility.prepare_headers(ctx)
@@ -247,6 +301,20 @@ function BluefinPayconexSDK:prepare(fetchargs)
     for k, v in pairs(uh) do
       ctx.spec.headers[k] = v
     end
+  end
+
+  -- A raw request has no point to declare its response type, so it asks
+  -- for the JSON it reads: an API that negotiates on Accept otherwise
+  -- answers in its own default format. A caller's own accept wins.
+  local has_accept = false
+  for k, _ in pairs(ctx.spec.headers) do
+    if string.lower(tostring(k)) == "accept" then
+      has_accept = true
+      break
+    end
+  end
+  if not has_accept then
+    ctx.spec.headers["accept"] = "application/json"
   end
 
   local _, err = utility.prepare_auth(ctx)
@@ -361,6 +429,12 @@ function BluefinPayconexSDK:_raw_request(fetchargs)
       headers = headers,
       data = json_data,
     }
+    -- Bytes are not text: decoding them would invent characters.
+    local text = no_body and "" or vs.getprop(fetched, "body")
+    if type(text) == "string" and
+        not media.is_binary_response(nil, media.header_value(headers, "content-type")) then
+      out.text = text
+    end
     if body_err ~= nil then
       out.err = utility.clean(ctx, body_err)
     end
@@ -383,8 +457,8 @@ end
 -- a top-level `errors` array, so status alone would report a failed query as
 -- ok.
 --
--- NOTE: like direct, this bypasses the feature pipeline — no retry, ratelimit
--- or paging features apply.
+-- NOTE: like direct, this bypasses the feature pipeline: no feature hook runs
+-- on this path.
 function BluefinPayconexSDK:graphql(query, variables, ctrl)
   if not self:_op_allowed("graphql") then
     return self:_op_denied("graphql"), nil
@@ -426,29 +500,15 @@ end
 
 
 
--- Idiomatic facade: client:AccountUpdater():list() / client:AccountUpdater():load({ id = ... })
+-- Idiomatic facade: client:Account():list() / client:Account():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:AccountUpdater(data)
-  local EntityMod = require("entity.account_updater_entity")
+function BluefinPayconexSDK:Account(data)
+  local EntityMod = require("entity.account_entity")
   if data == nil then
-    if self._account_updater == nil then
-      self._account_updater = EntityMod.new(self, nil)
+    if self._account == nil then
+      self._account = EntityMod.new(self, nil)
     end
-    return self._account_updater
-  end
-  return EntityMod.new(self, data)
-end
-
-
--- Idiomatic facade: client:AccountUpdaterSchedule():list() / client:AccountUpdaterSchedule():load({ id = ... })
--- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:AccountUpdaterSchedule(data)
-  local EntityMod = require("entity.account_updater_schedule_entity")
-  if data == nil then
-    if self._account_updater_schedule == nil then
-      self._account_updater_schedule = EntityMod.new(self, nil)
-    end
-    return self._account_updater_schedule
+    return self._account
   end
   return EntityMod.new(self, data)
 end
@@ -510,6 +570,20 @@ function BluefinPayconexSDK:ApiKey(data)
 end
 
 
+-- Idiomatic facade: client:ApiKeyScope():list() / client:ApiKeyScope():load({ id = ... })
+-- Entity access is capitalised (PascalCase) for parity with the other SDKs.
+function BluefinPayconexSDK:ApiKeyScope(data)
+  local EntityMod = require("entity.api_key_scope_entity")
+  if data == nil then
+    if self._api_key_scope == nil then
+      self._api_key_scope = EntityMod.new(self, nil)
+    end
+    return self._api_key_scope
+  end
+  return EntityMod.new(self, data)
+end
+
+
 -- Idiomatic facade: client:ApplePayMerchantDetail():list() / client:ApplePayMerchantDetail():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
 function BluefinPayconexSDK:ApplePayMerchantDetail(data)
@@ -552,34 +626,6 @@ function BluefinPayconexSDK:DynamicDescriptor(data)
 end
 
 
--- Idiomatic facade: client:IFrameCreateInstance():list() / client:IFrameCreateInstance():load({ id = ... })
--- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:IFrameCreateInstance(data)
-  local EntityMod = require("entity.i_frame_create_instance_entity")
-  if data == nil then
-    if self._i_frame_create_instance == nil then
-      self._i_frame_create_instance = EntityMod.new(self, nil)
-    end
-    return self._i_frame_create_instance
-  end
-  return EntityMod.new(self, data)
-end
-
-
--- Idiomatic facade: client:IFrameInstance():list() / client:IFrameInstance():load({ id = ... })
--- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:IFrameInstance(data)
-  local EntityMod = require("entity.i_frame_instance_entity")
-  if data == nil then
-    if self._i_frame_instance == nil then
-      self._i_frame_instance = EntityMod.new(self, nil)
-    end
-    return self._i_frame_instance
-  end
-  return EntityMod.new(self, data)
-end
-
-
 -- Idiomatic facade: client:Iframe():list() / client:Iframe():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
 function BluefinPayconexSDK:Iframe(data)
@@ -594,57 +640,71 @@ function BluefinPayconexSDK:Iframe(data)
 end
 
 
--- Idiomatic facade: client:Init():list() / client:Init():load({ id = ... })
+-- Idiomatic facade: client:IframeInstance():list() / client:IframeInstance():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:Init(data)
-  local EntityMod = require("entity.init_entity")
+function BluefinPayconexSDK:IframeInstance(data)
+  local EntityMod = require("entity.iframe_instance_entity")
   if data == nil then
-    if self._init == nil then
-      self._init = EntityMod.new(self, nil)
+    if self._iframe_instance == nil then
+      self._iframe_instance = EntityMod.new(self, nil)
     end
-    return self._init
+    return self._iframe_instance
   end
   return EntityMod.new(self, data)
 end
 
 
--- Idiomatic facade: client:ListApiKeyScopesEntry():list() / client:ListApiKeyScopesEntry():load({ id = ... })
+-- Idiomatic facade: client:N3D():list() / client:N3D():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:ListApiKeyScopesEntry(data)
-  local EntityMod = require("entity.list_api_key_scopes_entry_entity")
+function BluefinPayconexSDK:N3D(data)
+  local EntityMod = require("entity.n3_d_entity")
   if data == nil then
-    if self._list_api_key_scopes_entry == nil then
-      self._list_api_key_scopes_entry = EntityMod.new(self, nil)
+    if self._n3_d == nil then
+      self._n3_d = EntityMod.new(self, nil)
     end
-    return self._list_api_key_scopes_entry
+    return self._n3_d
   end
   return EntityMod.new(self, data)
 end
 
 
--- Idiomatic facade: client:PaymentIframe():list() / client:PaymentIframe():load({ id = ... })
+-- Idiomatic facade: client:Record():list() / client:Record():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:PaymentIframe(data)
-  local EntityMod = require("entity.payment_iframe_entity")
+function BluefinPayconexSDK:Record(data)
+  local EntityMod = require("entity.record_entity")
   if data == nil then
-    if self._payment_iframe == nil then
-      self._payment_iframe = EntityMod.new(self, nil)
+    if self._record == nil then
+      self._record = EntityMod.new(self, nil)
     end
-    return self._payment_iframe
+    return self._record
   end
   return EntityMod.new(self, data)
 end
 
 
--- Idiomatic facade: client:ThreeDSecureAuth():list() / client:ThreeDSecureAuth():load({ id = ... })
+-- Idiomatic facade: client:Subscription():list() / client:Subscription():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:ThreeDSecureAuth(data)
-  local EntityMod = require("entity.three_d_secure_auth_entity")
+function BluefinPayconexSDK:Subscription(data)
+  local EntityMod = require("entity.subscription_entity")
   if data == nil then
-    if self._three_d_secure_auth == nil then
-      self._three_d_secure_auth = EntityMod.new(self, nil)
+    if self._subscription == nil then
+      self._subscription = EntityMod.new(self, nil)
     end
-    return self._three_d_secure_auth
+    return self._subscription
+  end
+  return EntityMod.new(self, data)
+end
+
+
+-- Idiomatic facade: client:ThreeDSecureBrowserAuthenticate():list() / client:ThreeDSecureBrowserAuthenticate():load({ id = ... })
+-- Entity access is capitalised (PascalCase) for parity with the other SDKs.
+function BluefinPayconexSDK:ThreeDSecureBrowserAuthenticate(data)
+  local EntityMod = require("entity.three_d_secure_browser_authenticate_entity")
+  if data == nil then
+    if self._three_d_secure_browser_authenticate == nil then
+      self._three_d_secure_browser_authenticate = EntityMod.new(self, nil)
+    end
+    return self._three_d_secure_browser_authenticate
   end
   return EntityMod.new(self, data)
 end
@@ -664,20 +724,6 @@ function BluefinPayconexSDK:ThreeDSecureBrowserInit(data)
 end
 
 
--- Idiomatic facade: client:ThreeDSecureStatus():list() / client:ThreeDSecureStatus():load({ id = ... })
--- Entity access is capitalised (PascalCase) for parity with the other SDKs.
-function BluefinPayconexSDK:ThreeDSecureStatus(data)
-  local EntityMod = require("entity.three_d_secure_status_entity")
-  if data == nil then
-    if self._three_d_secure_status == nil then
-      self._three_d_secure_status = EntityMod.new(self, nil)
-    end
-    return self._three_d_secure_status
-  end
-  return EntityMod.new(self, data)
-end
-
-
 -- Idiomatic facade: client:TransactionDetail():list() / client:TransactionDetail():load({ id = ... })
 -- Entity access is capitalised (PascalCase) for parity with the other SDKs.
 function BluefinPayconexSDK:TransactionDetail(data)
@@ -687,6 +733,20 @@ function BluefinPayconexSDK:TransactionDetail(data)
       self._transaction_detail = EntityMod.new(self, nil)
     end
     return self._transaction_detail
+  end
+  return EntityMod.new(self, data)
+end
+
+
+-- Idiomatic facade: client:TransactionMeta():list() / client:TransactionMeta():load({ id = ... })
+-- Entity access is capitalised (PascalCase) for parity with the other SDKs.
+function BluefinPayconexSDK:TransactionMeta(data)
+  local EntityMod = require("entity.transaction_meta_entity")
+  if data == nil then
+    if self._transaction_meta == nil then
+      self._transaction_meta = EntityMod.new(self, nil)
+    end
+    return self._transaction_meta
   end
   return EntityMod.new(self, data)
 end

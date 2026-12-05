@@ -17,14 +17,9 @@ public:
   explicit BluefinPayconexSDK(Value options = Value::undef()) : SdkClient(options) {}
 
 
-  // AccountUpdater entity bound to this client.
-  std::shared_ptr<AccountUpdaterEntity> account_updater(Value entopts = Value::undef()) {
-    return std::make_shared<AccountUpdaterEntity>(this, entopts);
-  }
-
-  // AccountUpdaterSchedule entity bound to this client.
-  std::shared_ptr<AccountUpdaterScheduleEntity> account_updater_schedule(Value entopts = Value::undef()) {
-    return std::make_shared<AccountUpdaterScheduleEntity>(this, entopts);
+  // Account entity bound to this client.
+  std::shared_ptr<AccountEntity> account(Value entopts = Value::undef()) {
+    return std::make_shared<AccountEntity>(this, entopts);
   }
 
   // AccountUpdaterScheduleWithResult entity bound to this client.
@@ -47,6 +42,11 @@ public:
     return std::make_shared<ApiKeyEntity>(this, entopts);
   }
 
+  // ApiKeyScope entity bound to this client.
+  std::shared_ptr<ApiKeyScopeEntity> api_key_scope(Value entopts = Value::undef()) {
+    return std::make_shared<ApiKeyScopeEntity>(this, entopts);
+  }
+
   // ApplePayMerchantDetail entity bound to this client.
   std::shared_ptr<ApplePayMerchantDetailEntity> apple_pay_merchant_detail(Value entopts = Value::undef()) {
     return std::make_shared<ApplePayMerchantDetailEntity>(this, entopts);
@@ -62,39 +62,34 @@ public:
     return std::make_shared<DynamicDescriptorEntity>(this, entopts);
   }
 
-  // IFrameCreateInstance entity bound to this client.
-  std::shared_ptr<IFrameCreateInstanceEntity> i_frame_create_instance(Value entopts = Value::undef()) {
-    return std::make_shared<IFrameCreateInstanceEntity>(this, entopts);
-  }
-
-  // IFrameInstance entity bound to this client.
-  std::shared_ptr<IFrameInstanceEntity> i_frame_instance(Value entopts = Value::undef()) {
-    return std::make_shared<IFrameInstanceEntity>(this, entopts);
-  }
-
   // Iframe entity bound to this client.
   std::shared_ptr<IframeEntity> iframe(Value entopts = Value::undef()) {
     return std::make_shared<IframeEntity>(this, entopts);
   }
 
-  // Init entity bound to this client.
-  std::shared_ptr<InitEntity> init(Value entopts = Value::undef()) {
-    return std::make_shared<InitEntity>(this, entopts);
+  // IframeInstance entity bound to this client.
+  std::shared_ptr<IframeInstanceEntity> iframe_instance(Value entopts = Value::undef()) {
+    return std::make_shared<IframeInstanceEntity>(this, entopts);
   }
 
-  // ListApiKeyScopesEntry entity bound to this client.
-  std::shared_ptr<ListApiKeyScopesEntryEntity> list_api_key_scopes_entry(Value entopts = Value::undef()) {
-    return std::make_shared<ListApiKeyScopesEntryEntity>(this, entopts);
+  // N3D entity bound to this client.
+  std::shared_ptr<N3DEntity> n3_d(Value entopts = Value::undef()) {
+    return std::make_shared<N3DEntity>(this, entopts);
   }
 
-  // PaymentIframe entity bound to this client.
-  std::shared_ptr<PaymentIframeEntity> payment_iframe(Value entopts = Value::undef()) {
-    return std::make_shared<PaymentIframeEntity>(this, entopts);
+  // Record entity bound to this client.
+  std::shared_ptr<RecordEntity> record(Value entopts = Value::undef()) {
+    return std::make_shared<RecordEntity>(this, entopts);
   }
 
-  // ThreeDSecureAuth entity bound to this client.
-  std::shared_ptr<ThreeDSecureAuthEntity> three_d_secure_auth(Value entopts = Value::undef()) {
-    return std::make_shared<ThreeDSecureAuthEntity>(this, entopts);
+  // Subscription entity bound to this client.
+  std::shared_ptr<SubscriptionEntity> subscription(Value entopts = Value::undef()) {
+    return std::make_shared<SubscriptionEntity>(this, entopts);
+  }
+
+  // ThreeDSecureBrowserAuthenticate entity bound to this client.
+  std::shared_ptr<ThreeDSecureBrowserAuthenticateEntity> three_d_secure_browser_authenticate(Value entopts = Value::undef()) {
+    return std::make_shared<ThreeDSecureBrowserAuthenticateEntity>(this, entopts);
   }
 
   // ThreeDSecureBrowserInit entity bound to this client.
@@ -102,19 +97,44 @@ public:
     return std::make_shared<ThreeDSecureBrowserInitEntity>(this, entopts);
   }
 
-  // ThreeDSecureStatus entity bound to this client.
-  std::shared_ptr<ThreeDSecureStatusEntity> three_d_secure_status(Value entopts = Value::undef()) {
-    return std::make_shared<ThreeDSecureStatusEntity>(this, entopts);
-  }
-
   // TransactionDetail entity bound to this client.
   std::shared_ptr<TransactionDetailEntity> transaction_detail(Value entopts = Value::undef()) {
     return std::make_shared<TransactionDetailEntity>(this, entopts);
   }
 
+  // TransactionMeta entity bound to this client.
+  std::shared_ptr<TransactionMetaEntity> transaction_meta(Value entopts = Value::undef()) {
+    return std::make_shared<TransactionMetaEntity>(this, entopts);
+  }
+
   // Webhook entity bound to this client.
   std::shared_ptr<WebhookEntity> webhook(Value entopts = Value::undef()) {
     return std::make_shared<WebhookEntity>(this, entopts);
+  }
+
+  // By name, for code that knows no entity (the codec suite); null for none.
+  SdkEntityPtr entityByName(const std::string& name, Value entopts = Value::undef()) {
+    if ("account" == name) return std::make_shared<AccountEntity>(this, entopts);
+    if ("account_updater_schedule_with_result" == name) return std::make_shared<AccountUpdaterScheduleWithResultEntity>(this, entopts);
+    if ("account_updater_subscription_with_result" == name) return std::make_shared<AccountUpdaterSubscriptionWithResultEntity>(this, entopts);
+    if ("account_updater_update" == name) return std::make_shared<AccountUpdaterUpdateEntity>(this, entopts);
+    if ("api_key" == name) return std::make_shared<ApiKeyEntity>(this, entopts);
+    if ("api_key_scope" == name) return std::make_shared<ApiKeyScopeEntity>(this, entopts);
+    if ("apple_pay_merchant_detail" == name) return std::make_shared<ApplePayMerchantDetailEntity>(this, entopts);
+    if ("apple_pay_session" == name) return std::make_shared<ApplePaySessionEntity>(this, entopts);
+    if ("dynamic_descriptor" == name) return std::make_shared<DynamicDescriptorEntity>(this, entopts);
+    if ("iframe" == name) return std::make_shared<IframeEntity>(this, entopts);
+    if ("iframe_instance" == name) return std::make_shared<IframeInstanceEntity>(this, entopts);
+    if ("n3_d" == name) return std::make_shared<N3DEntity>(this, entopts);
+    if ("record" == name) return std::make_shared<RecordEntity>(this, entopts);
+    if ("subscription" == name) return std::make_shared<SubscriptionEntity>(this, entopts);
+    if ("three_d_secure_browser_authenticate" == name) return std::make_shared<ThreeDSecureBrowserAuthenticateEntity>(this, entopts);
+    if ("three_d_secure_browser_init" == name) return std::make_shared<ThreeDSecureBrowserInitEntity>(this, entopts);
+    if ("transaction_detail" == name) return std::make_shared<TransactionDetailEntity>(this, entopts);
+    if ("transaction_meta" == name) return std::make_shared<TransactionMetaEntity>(this, entopts);
+    if ("webhook" == name) return std::make_shared<WebhookEntity>(this, entopts);
+    (void)entopts;
+    return nullptr;
   }
 
 

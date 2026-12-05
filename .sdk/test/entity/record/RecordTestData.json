@@ -1,0 +1,33 @@
+{
+  "existing": {
+    "record": {
+      "RECORD00": {
+        "id": "RECORD00",
+        "account_id": "ACCOUNT01",
+        "subscription_id": "SUBSCRIPTION01"
+      },
+      "RECORD01": {
+        "id": "RECORD01",
+        "account_id": "ACCOUNT01",
+        "subscription_id": "SUBSCRIPTION01"
+      },
+      "RECORD02": {
+        "id": "RECORD02",
+        "account_id": "ACCOUNT01",
+        "subscription_id": "SUBSCRIPTION01"
+      }
+    }
+  },
+  "new": {
+    "record": {
+      "record_ref01": {}
+    }
+  },
+  "requests": {
+    "DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    }
+  }
+}

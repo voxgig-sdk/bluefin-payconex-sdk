@@ -33,11 +33,31 @@ class ApplePayMerchantDetailEntityTest extends TestCase
         $client = BluefinPayconexSDK::test(null, ["feature" => ["validate" => ["active" => true]]]);
         $err = null;
         try {
-            $client->ApplePayMerchantDetail(null)->list(["account_id" => 'x'], null);
+            $client->ApplePayMerchantDetail(null)->load(["account_id" => 'x'], null);
         } catch (\Throwable $e) {
             $err = $e;
         }
         $this->assertSame('validate_failed', $err->sdk_code ?? null);
+    }
+
+    public function test_create_route(): void
+    {
+        $client = BluefinPayconexSDK::test(null, null);
+        $dflt = BluefinPayconexSDK::test(null, ["params" => ["account_id" => 101]]);
+        foreach ([[$client->ApplePayMerchantDetail(["account_id" => 101]), []], [$client->ApplePayMerchantDetail(null), ["account_id" => 101]],
+            [$dflt->ApplePayMerchantDetail(null), []]] as [$ent, $data]) {
+            $this->assertSame($ent, $ent->create($data, null));
+        }
+    }
+
+    public function test_direct_route(): void
+    {
+        $given = ["account_id" => 101];
+        $fetchdef = BluefinPayconexSDK::test(null, ["params" => $given])
+            ->prepare(["path" => '/api/v4/accounts/{accountId}/applePay/enrollment', "method" => "GET"]);
+        foreach ($given as $val) {
+            $this->assertStringContainsString((string) $val, $fetchdef["url"]);
+        }
     }
 
     public function test_basic_flow(): void
@@ -45,13 +65,37 @@ class ApplePayMerchantDetailEntityTest extends TestCase
         $setup = apple_pay_merchant_detail_basic_setup(null);
         // Per-op sdk-test-control.json skip.
         $_live = !empty($setup["live"]);
-        foreach (["create", "list"] as $_op) {
+        foreach (["create", "load"] as $_op) {
             [$_shouldSkip, $_reason] = Runner::is_control_skipped("entityOp", "apple_pay_merchant_detail." . $_op, $_live ? "live" : "unit");
             if ($_shouldSkip) {
                 $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
                 return;
             }
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE") {
+            fwrite(STDOUT, 'LIVE STEP {"id":"apple_pay_merchant_detail.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment"}' . "\n");
+        $client = $setup["client"];
+
+        // Bootstrap entity data from existing test data.
+        $apple_pay_merchant_detail_ref01_data_raw = Vs::items(Helpers::to_map(
+            Vs::getpath($setup["data"], "existing.apple_pay_merchant_detail")));
+        $apple_pay_merchant_detail_ref01_data = null;
+        if (count($apple_pay_merchant_detail_ref01_data_raw) > 0) {
+            $apple_pay_merchant_detail_ref01_data = Helpers::to_map($apple_pay_merchant_detail_ref01_data_raw[0][1]);
+        }
+
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LOAD
+        $apple_pay_merchant_detail_ref01_ent = $client->ApplePayMerchantDetail(null);
+        $apple_pay_merchant_detail_ref01_match_dt0 = [];
+        $apple_pay_merchant_detail_ref01_data_dt0_loaded = $apple_pay_merchant_detail_ref01_ent->load($apple_pay_merchant_detail_ref01_match_dt0, null);
+        $this->assertNotNull($apple_pay_merchant_detail_ref01_data_dt0_loaded);
+
+            return;
+        }
+
         if (!empty($setup["live"])) {
             foreach (["account01"] as $_liveKey) {
                 if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
@@ -61,6 +105,9 @@ class ApplePayMerchantDetailEntityTest extends TestCase
         }
         $client = $setup["client"];
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // CREATE
         $apple_pay_merchant_detail_ref01_ent = $client->ApplePayMerchantDetail(null);
         $apple_pay_merchant_detail_ref01_data = Helpers::to_map(Vs::getprop(
@@ -71,13 +118,13 @@ class ApplePayMerchantDetailEntityTest extends TestCase
         $apple_pay_merchant_detail_ref01_data = Helpers::to_map(is_object($apple_pay_merchant_detail_ref01_data_result) && method_exists($apple_pay_merchant_detail_ref01_data_result, 'data_get') ? $apple_pay_merchant_detail_ref01_data_result->data_get() : $apple_pay_merchant_detail_ref01_data_result);
         $this->assertNotNull($apple_pay_merchant_detail_ref01_data);
 
-        // LIST
-        $apple_pay_merchant_detail_ref01_match = [
-            "account_id" => $setup["idmap"]["account01"],
-        ];
-
-        $apple_pay_merchant_detail_ref01_list_result = $apple_pay_merchant_detail_ref01_ent->list($apple_pay_merchant_detail_ref01_match, null);
-        $this->assertIsArray($apple_pay_merchant_detail_ref01_list_result);
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LOAD
+        $apple_pay_merchant_detail_ref01_match_dt0 = [];
+        $apple_pay_merchant_detail_ref01_data_dt0_loaded = $apple_pay_merchant_detail_ref01_ent->load($apple_pay_merchant_detail_ref01_match_dt0, null);
+        $this->assertNotNull($apple_pay_merchant_detail_ref01_data_dt0_loaded);
 
     }
 }
@@ -97,7 +144,7 @@ function apple_pay_merchant_detail_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01"] as $k) {
+    foreach (["apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01", "account02", "account03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -111,6 +158,7 @@ function apple_pay_merchant_detail_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -126,6 +174,7 @@ function apple_pay_merchant_detail_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

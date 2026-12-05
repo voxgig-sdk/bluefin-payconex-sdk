@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class AccountUpdaterUpdateEntityTest < Minitest::Test
+class BluefinPayconex::AccountUpdaterUpdateEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -25,7 +25,7 @@ class AccountUpdaterUpdateEntityTest < Minitest::Test
     end
     client = BluefinPayconexSDK.test(nil, { "feature" => { "validate" => { "active" => true } } })
     err = assert_raises(StandardError) do
-      client.AccountUpdaterUpdate(nil).load({ "account_id" => 1, "id" => "x" }, nil)
+      client.AccountUpdaterUpdate(nil).list({ "account_id" => 1, "update_id" => "x" }, nil)
     end
     assert_equal "validate_failed", err.code
   end
@@ -34,7 +34,7 @@ class AccountUpdaterUpdateEntityTest < Minitest::Test
     setup = account_updater_update_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
     _live = setup[:live] || false
-    ["load"].each do |_op|
+    ["list"].each do |_op|
       _should_skip, _reason = Runner.is_control_skipped("entityOp", "account_updater_update." + _op, _live ? "live" : "unit")
       if _should_skip
         skip(_reason || "skipped via sdk-test-control.json")
@@ -42,7 +42,11 @@ class AccountUpdaterUpdateEntityTest < Minitest::Test
       end
     end
     if setup[:live]
-      Runner.live_miss(LIVE_STRICT, "Live entity test blocked: " + "the flow loads a account_updater_update record it has no list to find")
+      { "account01" => 120615523104, "update01" => 120615523104 }.each do |_live_key, _live_ex|
+        if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
+          setup[:idmap][_live_key] = _live_ex
+        end
+      end
     end
     client = setup[:client]
 
@@ -54,16 +58,16 @@ class AccountUpdaterUpdateEntityTest < Minitest::Test
       account_updater_update_ref01_data = Helpers.to_map(account_updater_update_ref01_data_raw[0][1])
     end
 
-    # LOAD
+    Runner.live_pace if setup[:live]
+    # LIST
     account_updater_update_ref01_ent = client.AccountUpdaterUpdate(nil)
-    account_updater_update_ref01_match_dt0 = {
-      "id" => account_updater_update_ref01_data["id"],
+    account_updater_update_ref01_match = {
+      "account_id" => setup[:idmap]["account01"],
+      "update_id" => setup[:idmap]["update01"],
     }
-    account_updater_update_ref01_match_dt0["account_id"] = setup[:idmap]["account_id"] || setup[:idmap]["account01"]
-    account_updater_update_ref01_data_dt0_loaded = account_updater_update_ref01_ent.load(account_updater_update_ref01_match_dt0, nil)
-    account_updater_update_ref01_data_dt0_load_result = Helpers.to_map(account_updater_update_ref01_data_dt0_loaded.respond_to?(:data_get) ? account_updater_update_ref01_data_dt0_loaded.data_get : account_updater_update_ref01_data_dt0_loaded)
-    assert !account_updater_update_ref01_data_dt0_load_result.nil?
-    assert_equal account_updater_update_ref01_data_dt0_load_result["id"], account_updater_update_ref01_data["id"]
+
+    account_updater_update_ref01_list_result = account_updater_update_ref01_ent.list(account_updater_update_ref01_match, nil)
+    assert account_updater_update_ref01_list_result.is_a?(Array)
 
   end
 end
@@ -82,7 +86,7 @@ def account_updater_update_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["account_updater_update01", "account_updater_update02", "account_updater_update03", "account01"],
+    ["account_updater_update01", "account_updater_update02", "account_updater_update03", "account01", "account02", "account03", "update01"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -101,6 +105,7 @@ def account_updater_update_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -116,6 +121,7 @@ def account_updater_update_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

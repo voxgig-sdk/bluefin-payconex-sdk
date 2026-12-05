@@ -232,38 +232,22 @@ class _Target {
 
 // Every entity operation this SDK offers, list and load first.
 final CANDIDATES = <_Candidate>[
-  _Candidate('account_updater.remove', <String>["account_id", "record_id", "subscription_id"],
-      (sdk, match, ctrl) => sdk.AccountUpdater().remove(match, ctrl),
+  _Candidate('account.create', <String>["id"],
+      (sdk, match, ctrl) => sdk.Account().create(match, ctrl),
       (sdk, match, callopts) =>
-          sdk.AccountUpdater().stream('remove', {'reqmatch': match}, callopts)),
-  _Candidate('account_updater_schedule.create', <String>["account_id"],
-      (sdk, match, ctrl) => sdk.AccountUpdaterSchedule().create(match, ctrl),
-      (sdk, match, callopts) =>
-          sdk.AccountUpdaterSchedule().stream('create', {'reqmatch': match}, callopts)),
+          sdk.Account().stream('create', {'reqmatch': match}, callopts)),
   _Candidate('account_updater_schedule_with_result.list', <String>["account_id", "schedule_id"],
       (sdk, match, ctrl) => sdk.AccountUpdaterScheduleWithResult().list(match, ctrl),
       (sdk, match, callopts) =>
           sdk.AccountUpdaterScheduleWithResult().stream('list', {'reqmatch': match}, callopts)),
-  _Candidate('account_updater_schedule_with_result.create', <String>["account_id"],
-      (sdk, match, ctrl) => sdk.AccountUpdaterScheduleWithResult().create(match, ctrl),
-      (sdk, match, callopts) =>
-          sdk.AccountUpdaterScheduleWithResult().stream('create', {'reqmatch': match}, callopts)),
-  _Candidate('account_updater_subscription_with_result.load', <String>["account_id", "subscription_id"],
-      (sdk, match, ctrl) => sdk.AccountUpdaterSubscriptionWithResult().load(match, ctrl),
-      (sdk, match, callopts) =>
-          sdk.AccountUpdaterSubscriptionWithResult().stream('load', {'reqmatch': match}, callopts)),
   _Candidate('account_updater_subscription_with_result.create', <String>["account_id", "subscription_id"],
       (sdk, match, ctrl) => sdk.AccountUpdaterSubscriptionWithResult().create(match, ctrl),
       (sdk, match, callopts) =>
           sdk.AccountUpdaterSubscriptionWithResult().stream('create', {'reqmatch': match}, callopts)),
-  _Candidate('account_updater_subscription_with_result.update', <String>["account_id", "subscription_id"],
-      (sdk, match, ctrl) => sdk.AccountUpdaterSubscriptionWithResult().update(match, ctrl),
+  _Candidate('account_updater_update.list', <String>["account_id", "update_id"],
+      (sdk, match, ctrl) => sdk.AccountUpdaterUpdate().list(match, ctrl),
       (sdk, match, callopts) =>
-          sdk.AccountUpdaterSubscriptionWithResult().stream('update', {'reqmatch': match}, callopts)),
-  _Candidate('account_updater_update.load', <String>["account_id", "id"],
-      (sdk, match, ctrl) => sdk.AccountUpdaterUpdate().load(match, ctrl),
-      (sdk, match, callopts) =>
-          sdk.AccountUpdaterUpdate().stream('load', {'reqmatch': match}, callopts)),
+          sdk.AccountUpdaterUpdate().stream('list', {'reqmatch': match}, callopts)),
   _Candidate('api_key.list', <String>["account_id"],
       (sdk, match, ctrl) => sdk.ApiKey().list(match, ctrl),
       (sdk, match, callopts) =>
@@ -284,10 +268,14 @@ final CANDIDATES = <_Candidate>[
       (sdk, match, ctrl) => sdk.ApiKey().update(match, ctrl),
       (sdk, match, callopts) =>
           sdk.ApiKey().stream('update', {'reqmatch': match}, callopts)),
-  _Candidate('apple_pay_merchant_detail.list', <String>["account_id"],
-      (sdk, match, ctrl) => sdk.ApplePayMerchantDetail().list(match, ctrl),
+  _Candidate('api_key_scope.list', <String>[],
+      (sdk, match, ctrl) => sdk.ApiKeyScope().list(match, ctrl),
       (sdk, match, callopts) =>
-          sdk.ApplePayMerchantDetail().stream('list', {'reqmatch': match}, callopts)),
+          sdk.ApiKeyScope().stream('list', {'reqmatch': match}, callopts)),
+  _Candidate('apple_pay_merchant_detail.load', <String>["account_id"],
+      (sdk, match, ctrl) => sdk.ApplePayMerchantDetail().load(match, ctrl),
+      (sdk, match, callopts) =>
+          sdk.ApplePayMerchantDetail().stream('load', {'reqmatch': match}, callopts)),
   _Candidate('apple_pay_merchant_detail.create', <String>["account_id"],
       (sdk, match, ctrl) => sdk.ApplePayMerchantDetail().create(match, ctrl),
       (sdk, match, callopts) =>
@@ -316,14 +304,6 @@ final CANDIDATES = <_Candidate>[
       (sdk, match, ctrl) => sdk.DynamicDescriptor().update(match, ctrl),
       (sdk, match, callopts) =>
           sdk.DynamicDescriptor().stream('update', {'reqmatch': match}, callopts)),
-  _Candidate('i_frame_create_instance.create', <String>["account_id", "payment_iframe_id"],
-      (sdk, match, ctrl) => sdk.IFrameCreateInstance().create(match, ctrl),
-      (sdk, match, callopts) =>
-          sdk.IFrameCreateInstance().stream('create', {'reqmatch': match}, callopts)),
-  _Candidate('i_frame_instance.load', <String>["account_id", "id", "payment_iframe_id"],
-      (sdk, match, ctrl) => sdk.IFrameInstance().load(match, ctrl),
-      (sdk, match, callopts) =>
-          sdk.IFrameInstance().stream('load', {'reqmatch': match}, callopts)),
   _Candidate('iframe.list', <String>["account_id"],
       (sdk, match, ctrl) => sdk.Iframe().list(match, ctrl),
       (sdk, match, callopts) =>
@@ -336,34 +316,50 @@ final CANDIDATES = <_Candidate>[
       (sdk, match, ctrl) => sdk.Iframe().create(match, ctrl),
       (sdk, match, callopts) =>
           sdk.Iframe().stream('create', {'reqmatch': match}, callopts)),
+  _Candidate('iframe.remove', <String>["account_id", "iframe_id"],
+      (sdk, match, ctrl) => sdk.Iframe().remove(match, ctrl),
+      (sdk, match, callopts) =>
+          sdk.Iframe().stream('remove', {'reqmatch': match}, callopts)),
   _Candidate('iframe.update', <String>["account_id", "iframe_id"],
       (sdk, match, ctrl) => sdk.Iframe().update(match, ctrl),
       (sdk, match, callopts) =>
           sdk.Iframe().stream('update', {'reqmatch': match}, callopts)),
-  _Candidate('init.create', <String>["account_id"],
-      (sdk, match, ctrl) => sdk.Init().create(match, ctrl),
+  _Candidate('iframe_instance.load', <String>["account_id", "id", "payment_iframe_id"],
+      (sdk, match, ctrl) => sdk.IframeInstance().load(match, ctrl),
       (sdk, match, callopts) =>
-          sdk.Init().stream('create', {'reqmatch': match}, callopts)),
-  _Candidate('list_api_key_scopes_entry.list', <String>[],
-      (sdk, match, ctrl) => sdk.ListApiKeyScopesEntry().list(match, ctrl),
+          sdk.IframeInstance().stream('load', {'reqmatch': match}, callopts)),
+  _Candidate('iframe_instance.create', <String>["account_id", "payment_iframe_id"],
+      (sdk, match, ctrl) => sdk.IframeInstance().create(match, ctrl),
       (sdk, match, callopts) =>
-          sdk.ListApiKeyScopesEntry().stream('list', {'reqmatch': match}, callopts)),
-  _Candidate('payment_iframe.remove', <String>["account_id", "id"],
-      (sdk, match, ctrl) => sdk.PaymentIframe().remove(match, ctrl),
+          sdk.IframeInstance().stream('create', {'reqmatch': match}, callopts)),
+  _Candidate('n3_d.load', <String>["account_id", "resource_id"],
+      (sdk, match, ctrl) => sdk.N3D().load(match, ctrl),
       (sdk, match, callopts) =>
-          sdk.PaymentIframe().stream('remove', {'reqmatch': match}, callopts)),
-  _Candidate('three_d_secure_auth.create', <String>["account_id", "resource_id"],
-      (sdk, match, ctrl) => sdk.ThreeDSecureAuth().create(match, ctrl),
+          sdk.N3D().stream('load', {'reqmatch': match}, callopts)),
+  _Candidate('record.remove', <String>["account_id", "id", "subscription_id"],
+      (sdk, match, ctrl) => sdk.Record().remove(match, ctrl),
       (sdk, match, callopts) =>
-          sdk.ThreeDSecureAuth().stream('create', {'reqmatch': match}, callopts)),
+          sdk.Record().stream('remove', {'reqmatch': match}, callopts)),
+  _Candidate('subscription.load', <String>["account_id", "id"],
+      (sdk, match, ctrl) => sdk.Subscription().load(match, ctrl),
+      (sdk, match, callopts) =>
+          sdk.Subscription().stream('load', {'reqmatch': match}, callopts)),
+  _Candidate('subscription.remove', <String>["account_id", "id"],
+      (sdk, match, ctrl) => sdk.Subscription().remove(match, ctrl),
+      (sdk, match, callopts) =>
+          sdk.Subscription().stream('remove', {'reqmatch': match}, callopts)),
+  _Candidate('subscription.update', <String>["account_id", "id"],
+      (sdk, match, ctrl) => sdk.Subscription().update(match, ctrl),
+      (sdk, match, callopts) =>
+          sdk.Subscription().stream('update', {'reqmatch': match}, callopts)),
+  _Candidate('three_d_secure_browser_authenticate.create', <String>["account_id", "resource_id"],
+      (sdk, match, ctrl) => sdk.ThreeDSecureBrowserAuthenticate().create(match, ctrl),
+      (sdk, match, callopts) =>
+          sdk.ThreeDSecureBrowserAuthenticate().stream('create', {'reqmatch': match}, callopts)),
   _Candidate('three_d_secure_browser_init.create', <String>["account_id"],
       (sdk, match, ctrl) => sdk.ThreeDSecureBrowserInit().create(match, ctrl),
       (sdk, match, callopts) =>
           sdk.ThreeDSecureBrowserInit().stream('create', {'reqmatch': match}, callopts)),
-  _Candidate('three_d_secure_status.load', <String>["account_id", "resource_id"],
-      (sdk, match, ctrl) => sdk.ThreeDSecureStatus().load(match, ctrl),
-      (sdk, match, callopts) =>
-          sdk.ThreeDSecureStatus().stream('load', {'reqmatch': match}, callopts)),
   _Candidate('transaction_detail.load', <String>["account_id", "transaction_id"],
       (sdk, match, ctrl) => sdk.TransactionDetail().load(match, ctrl),
       (sdk, match, callopts) =>
@@ -372,6 +368,10 @@ final CANDIDATES = <_Candidate>[
       (sdk, match, ctrl) => sdk.TransactionDetail().update(match, ctrl),
       (sdk, match, callopts) =>
           sdk.TransactionDetail().stream('update', {'reqmatch': match}, callopts)),
+  _Candidate('transaction_meta.create', <String>["account_id"],
+      (sdk, match, ctrl) => sdk.TransactionMeta().create(match, ctrl),
+      (sdk, match, callopts) =>
+          sdk.TransactionMeta().stream('create', {'reqmatch': match}, callopts)),
   _Candidate('webhook.list', <String>["account_id"],
       (sdk, match, ctrl) => sdk.Webhook().list(match, ctrl),
       (sdk, match, callopts) =>

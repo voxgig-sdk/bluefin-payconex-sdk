@@ -1,7 +1,7 @@
 package voxgig.bluefinpayconexsdk.feature
 
 import java.util.{LinkedHashMap, Map => JMap}
-import voxgig.bluefinpayconexsdk.core.{Context, SdkClient}
+import voxgig.bluefinpayconexsdk.core.{Context, Helpers, SdkClient}
 
 // Public per-bucket aggregate (mirrors the java static nested MetricsBucket).
 // Tests read `f.total.count`, `bucket.totalMs`, etc.
@@ -11,10 +11,21 @@ class MetricsBucket {
   var err: Int = 0
   var totalMs: Long = 0
   var maxMs: Long = 0
+
+  def record(): JMap[String, Object] = {
+    val out = new LinkedHashMap[String, Object]()
+    out.put("count", java.lang.Integer.valueOf(count))
+    out.put("ok", java.lang.Integer.valueOf(ok))
+    out.put("err", java.lang.Integer.valueOf(err))
+    out.put("totalMs", java.lang.Long.valueOf(totalMs))
+    out.put("maxMs", java.lang.Long.valueOf(maxMs))
+    out
+  }
 }
 
 // Statistics capture. Records per-operation counters and latency for every
-// call: totals plus a breakdown keyed by `<entity>.<op>`. Timing starts at
+// call: totals plus a breakdown keyed by `<entity>.<op>`, or
+// `<entity>.<op>:<action>` for a custom action. Timing starts at
 // endpoint resolution (PrePoint) and stops when the call returns (PreDone)
 // or fails (PreUnexpected); each operation is recorded exactly once (the
 // per-context start marker in ctx.out is consumed on record). The clock is
@@ -72,13 +83,7 @@ class MetricsFeature extends BaseFeature("metrics", "0.0.1", true) {
       dur = 0
     }
 
-    var entity = "_"
-    var opname = "_"
-    if (ctx.op != null) {
-      entity = ctx.op.entity
-      opname = ctx.op.name
-    }
-    val key = entity + "." + opname
+    val key = Helpers.opFileKey(ctx)
 
     var op = this.ops.get(key)
     if (op == null) {
@@ -88,6 +93,35 @@ class MetricsFeature extends BaseFeature("metrics", "0.0.1", true) {
 
     bump(this.total, ok, dur)
     bump(op, ok, dur)
+
+    this.options.get("sink") match {
+      case c: java.util.function.Consumer[_] =>
+        val sent = counters(ctx)
+        // A failing sink never changes the operation's outcome.
+        try {
+          c.asInstanceOf[java.util.function.Consumer[JMap[String, Object]]].accept(sent)
+        } catch {
+          case _: Exception =>
+        }
+      case _ =>
+    }
+  }
+
+  // Each bucket is cleaned on its own, so a sensitive word in an operation
+  // name cannot mask the counters filed under it.
+  private def counters(ctx: Context): JMap[String, Object] = {
+    def cleaned(bucket: JMap[String, Object]): JMap[String, Object] = {
+      val out =
+        if (ctx.utility == null || ctx.utility.clean == null) null
+        else Helpers.toMapAny(ctx.utility.clean(ctx, bucket))
+      if (out == null) bucket else out
+    }
+    val ops = new LinkedHashMap[String, Object]()
+    this.ops.forEach((k, b) => ops.put(k, cleaned(b.record())))
+    val out = new LinkedHashMap[String, Object]()
+    out.put("total", cleaned(this.total.record()))
+    out.put("ops", ops)
+    out
   }
 
   private def bump(bucket: MetricsBucket, ok: Boolean, dur: Long): Unit = {

@@ -14,7 +14,7 @@ int main(void) {
     PNError* verr = NULL;
     Entity* ve = bluefinpayconex_account_updater_update(test_sdk(NULL, cmap(1, "feature",
       cmap(1, "validate", cmap(1, "active", v_bool(true))))), NULL);
-    ve->vt->load(ve, cmap(2, "account_id", v_num(1), "id", v_str("x")), NULL, &verr);
+    ve->vt->list(ve, cmap(2, "account_id", v_num(1), "update_id", v_str("x")), NULL, &verr);
     CHECK(NULL != verr && 0 == strcmp(verr->code, "validate_failed"),
       "an invalid request fails with validate_failed");
   }

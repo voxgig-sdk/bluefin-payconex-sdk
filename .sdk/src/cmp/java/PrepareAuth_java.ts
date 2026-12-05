@@ -4,11 +4,12 @@ import {
   File,
   Folder,
   cmp,
-  isAuthSuppressed,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
+  fact,
 } from '@voxgig/sdkgen'
+
+import {
+  KIT,
+} from '@voxgig/apidef'
 
 
 import { javaPackage } from './utility_java'
@@ -17,17 +18,20 @@ import { javaPackage } from './utility_java'
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
   const javapackage = javaPackage(model)
 
-  const active = !isAuthSuppressed(model)
-  const where = resolveAuthIn(model)
-  const name = resolveAuthName(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const name = authFact.name
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'PrepareAuth.' + target.ext }, () => {
-      Content(render({ javapackage, active, where, name, basic }))
+      Content(render({ javapackage, active, where, name, basic, signed }))
     })
   })
 })
@@ -35,7 +39,7 @@ const PrepareAuth = cmp(async function PrepareAuth(props: any) {
 
 function render(spec: {
   javapackage: string, active: boolean, where: string, name: string,
-  basic: boolean
+  basic: boolean, signed: boolean
 }): string {
   const jp = spec.javapackage
 
@@ -45,9 +49,9 @@ function render(spec: {
 import ${jp}.core.Context;
 import ${jp}.core.Spec;
 
-// This API declares no authentication, so there is no credential to place.
-// The class stays in the pipeline because Register wires prepareAuth
-// unconditionally and MakeSpec calls it on every request.
+// This SDK is configured with authentication off, so there is no credential
+// to place. The class stays in the pipeline because Register wires
+// prepareAuth unconditionally and MakeSpec calls it on every request.
 final class PrepareAuth {
 
   private PrepareAuth() {}
@@ -165,13 +169,35 @@ ${cookie ? COOKIE_HELPER : ''}
 
     Map<String, Object> ${bag} = spec.${bag};
     Map<String, Object> options = ctx.client.optionsMap();
-
+${!header ? '' : `
+    // A call passing the credential header as an argument its operation
+    // declares sends that value, under the declared or the run-time name.
+    String declared = authName(options);
+    boolean own = false;
+    for (Param.CallArg arg : Param.callArgs(ctx, "header")) {
+      String wire = arg.wire().toLowerCase(java.util.Locale.ROOT);
+      if (arg.val() != null && (wire.equals(CRED_NAME) || wire.equals(declared))) {
+        // A redirect to another origin drops what the registry knows.
+        ctx.utility.cleanAdd.apply(ctx, Struct.stringify(arg.val()));
+        own = true;
+      }
+    }
+    if (own) {
+      return spec;
+    }
+`}
     // Public APIs that need no auth omit the options.auth block entirely.
     if (options.get("auth") == null) {
       ${clear(spec.where, 'CRED_NAME')}
       return spec;
     }
-
+${spec.signed ? `
+    // The hmac feature writes a signing scheme's credential on each attempt.
+    if ("hmac".equals(Struct.getpath(options, List.of("__derived__", "scheme", "kind")))) {
+      ${clear(spec.where, 'CRED_NAME')}
+      return spec;
+    }
+` : ''}
     String name = authName(options);
 
     // A credential left under the declared name would travel beside the renamed one.

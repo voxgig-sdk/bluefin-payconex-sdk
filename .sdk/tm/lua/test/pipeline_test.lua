@@ -69,15 +69,16 @@ end
 describe("pipeline", function()
 
   describe("feature order", function()
-    -- Feature #2: options.feature accepts an ordered LIST (developer add-order)
+    -- options.feature accepts an ordered LIST (developer add-order)
     -- or a map (defaults test-first); make_options records the resolved order
     -- in __derived__.featureorder.
 
+    -- The config declares each feature named here: make_options refuses any other.
     local function resolve(feature)
       local ctx = Context.new({}, nil)
       ctx.utility = Utility.new()
       ctx.options = { feature = feature }
-      ctx.config = { options = {} }
+      ctx.config = { options = {}, feature = { cache = {}, metrics = {}, retry = {}, test = {} } }
       local opts = ctx.utility.make_options(ctx)
       return table.concat(opts["__derived__"].featureorder, ",")
     end
@@ -113,6 +114,34 @@ describe("pipeline", function()
       })
       local _, err = ctx.utility.make_point(ctx)
       assert.are.equal("point_op_allow", err.code)
+    end)
+
+    it("an allow list entry may name an action: <entity>.<op>:<action>", function()
+      local plain = { method = "GET", parts = { "episode", "{id}" },
+        select = { exist = { "id" } } }
+      local audio = { method = "GET", parts = { "episode", "{id}", "audio" },
+        select = { exist = { "id" }, ["$action"] = "audio" } }
+      local function point(allow, reqmatch)
+        local ctx = base_ctx({
+          op = Operation.new({ name = "load", entity = "episode", input = "match",
+            points = { plain, audio } }),
+          options = { allow = { op = allow } },
+        })
+        ctx.reqmatch = reqmatch
+        ctx.match = {}
+        local out, err = ctx.utility.make_point(ctx)
+        return err ~= nil and err.code or out
+      end
+      local AUDIO = { ["$action"] = "audio", id = "e1" }
+      local RECORD = { id = "e1" }
+      assert.are.equal(audio, point("episode.load:audio", AUDIO))
+      assert.are.equal("point_op_allow", point("episode.load:audio", RECORD))
+      assert.are.equal(audio, point("Episode.Load:AUDIO", AUDIO))
+      assert.are.equal("point_op_allow", point("episode.load:video", AUDIO))
+      assert.are.equal(audio, point("episode.load", AUDIO))
+      assert.are.equal(audio, point("load", AUDIO))
+      assert.are.equal(plain, point("load", RECORD))
+      assert.are.equal("point_op_allow", point("list", RECORD))
     end)
 
     it("make_point rejects an operation with no endpoints", function()
@@ -354,6 +383,30 @@ describe("pipeline", function()
       assert.is_not_nil(ctx.ctrl.explain["fetchdef"])
     end)
 
+    it("the cleaned explain record keeps the body size, never a sensitive field", function()
+      local field = "CANARY-PW-j4k8m2n6p0"
+      local sent = nil
+      local ctx = request_ctx(function(_c, _u, fd)
+        sent = fd.body
+        return transport_resp(200, {}), nil
+      end)
+      ctx.spec.method = "POST"
+      ctx.spec.body = { password = field, title = "t" }
+      ctx.ctrl.explain = {}
+      ctx.utility.make_request(ctx)
+      ctx.ctrl.explain["spec"] = ctx.spec
+      ctx.result = Result.new({ ok = true })
+      ctx.utility.done(ctx)
+      assert.is_true(type(sent) == "string" and sent:find(field, 1, true) ~= nil,
+        "the transport was not handed the field")
+      assert.is_nil(vs.jsonify(ctx.ctrl.explain):find(field, 1, true),
+        "the explain record carries the field")
+      local fetchdef = ctx.ctrl.explain["fetchdef"]
+      assert.are.equal(#sent, fetchdef.bodySize)
+      assert.is_nil(fetchdef.body)
+      assert.are.equal("POST", fetchdef.method)
+    end)
+
     it("a fetchdef error surfaces as a response error", function()
       local ctx = request_ctx(nil)
       ctx.utility.make_fetch_def = function(_c)
@@ -403,6 +456,33 @@ describe("pipeline", function()
       assert.are.equal("string", type(fd["body"]))
       assert.is_truthy(string.find(fd["url"], "http://h", 1, true))
       assert.is_not_nil(ctx.result) -- result was lazily created
+    end)
+  end)
+
+
+  describe("makeUrl", function()
+
+    -- luasocket takes everything up to the first / as the host. The mock
+    -- fetcher never parses the URL, so the built string is what is checked.
+    local function url_for(base, path, query)
+      local ctx = base_ctx({})
+      ctx.spec = Spec.new({ base = base, path = path, query = query })
+      ctx.result = Result.new({})
+      local url, err = ctx.utility.make_url(ctx)
+      assert.is_nil(err)
+      return url
+    end
+
+    it("gives a route at the server root the path /", function()
+      assert.are.equal("https://api.test/?name=michael", url_for("https://api.test", "", { name = "michael" }))
+      assert.are.equal("https://api.test/", url_for("https://api.test", ""))
+      assert.are.equal("https://api.test/", url_for("https://api.test/", "/"))
+    end)
+
+    it("leaves a URL with a path, or with no authority, as it is", function()
+      assert.are.equal("https://api.test/v1?name=michael", url_for("https://api.test/v1", "", { name = "michael" }))
+      assert.are.equal("https://api.test/pets", url_for("https://api.test", "pets"))
+      assert.are.equal("base-/p", url_for("base-", "p"))
     end)
   end)
 

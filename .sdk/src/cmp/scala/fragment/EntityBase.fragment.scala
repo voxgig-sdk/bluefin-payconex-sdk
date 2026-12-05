@@ -14,13 +14,24 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
   protected var client: SdkClient = client0
   protected var utility: Utility = null
   protected var entopts: JMap[String, Object] = null
-  protected var dataState: JMap[String, Object] = new LinkedHashMap[String, Object]()
+  protected var dataState: Object = new LinkedHashMap[String, Object]()
   protected var matchState: JMap[String, Object] = new LinkedHashMap[String, Object]()
   protected var entctx: Context = null
 
+  // `active` is the one entity option; any other member of the accessor's
+  // argument starts the match, so `client.Moon(map("planet_id" -> ...))` names the parent.
   locally {
-    var eo = entopts0
-    if (eo == null) eo = new LinkedHashMap[String, Object]()
+    val eo = new LinkedHashMap[String, Object]()
+    val start = new LinkedHashMap[String, Object]()
+    if (entopts0 != null) {
+      val it = entopts0.entrySet().iterator()
+      while (it.hasNext) {
+        val e = it.next()
+        if ("active" == e.getKey) eo.put(e.getKey, e.getValue) else start.put(e.getKey, e.getValue)
+      }
+    }
+    val cloned = Helpers.toMapAny(Struct.clone(start))
+    this.matchState = if (cloned == null) start else cloned
     if (!eo.containsKey("active")) eo.put("active", java.lang.Boolean.TRUE)
     else if (java.lang.Boolean.FALSE == eo.get("active")) { /* keep false */ }
     else eo.put("active", java.lang.Boolean.TRUE)
@@ -40,8 +51,9 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
 
   override def data(args: Object*): Object = {
     if (args.length > 0 && args(0) != null) {
-      val d = Helpers.toMapAny(Struct.clone(args(0)))
-      this.dataState = if (d == null) new LinkedHashMap[String, Object]() else d
+      val cloned = Struct.clone(args(0))
+      val d = Helpers.toMapAny(cloned)
+      this.dataState = if (d == null) cloned else d
       this.utility.featureHook(this.entctx, "SetData")
     }
     this.utility.featureHook(this.entctx, "GetData")
@@ -61,9 +73,9 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
   // runOp drives one operation through the pipeline: for each stage the
   // feature hook fires, then the stage runs; a failing stage routes through
   // makeError (which throws, or returns fallback data when ctrl.throw false).
-  // Every operation resolves to the entity; `remove` additionally marks
-  // it. The instance KEEPS the data it held — a caller can still read
-  // what was deleted — but it is no longer a live record. See AGENTS.md.
+  // Every operation resolves to the entity; a remove additionally marks it
+  // deleted. The instance KEEPS the data it held — a caller can still read
+  // what was deleted — but it is no longer a live record.
   private var deletedFlag: Boolean = false
 
   def markDeleted(): Unit = { deletedFlag = true }
@@ -73,6 +85,7 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
 
   protected def runOp(ctx: Context, postDone: () => Unit): Object = {
     val utility = this.utility
+    var predone = false
 
     try {
 // #PrePoint-Hook
@@ -100,6 +113,7 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
       val result = utility.makeResult(ctx)
       ctx.out.put("result", result)
 
+      predone = true
 // #PreDone-Hook
 
       postDone()
@@ -111,9 +125,9 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
       // instance, and the caller reaches the record through data(). Two
       // structural exceptions: `list` resolves to the ARRAY of entity
       // instances makeResult built, and a failed op with throwing disabled
-      // hands back the error payload unchanged. `remove` additionally marks
+      // hands back the error payload unchanged. A remove additionally marks
       // the entity deleted; it KEEPS its data, so a caller can still read
-      // what was removed. See AGENTS.md "Entity operations return ENTITIES".
+      // what was removed.
       val opname = if (ctx.op == null) null else ctx.op.name
 
       if (ctx.result != null && ctx.result.ok && "list" != opname) {
@@ -123,8 +137,20 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
       else out
     } catch {
       case NonFatal(err) => unexpected(ctx, err)
+    } finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) lateDone(ctx)
     }
   }
+
+  // PreDone on an exit that left before it. What the hook throws leaves
+  // cleaned, in place of the error already on its way out.
+  private def lateDone(ctx: Context): Unit =
+    try this.utility.featureHook(ctx, "PreDone")
+    catch {
+      case NonFatal(err) if !(java.lang.Boolean.FALSE == ctx.ctrl.throwing) => throw cleanError(ctx, err)
+      case NonFatal(_) => ()
+    }
 
   // The catch path. makeError fires PreUnexpected; an error a hook throws
   // there escapes it, even under throw false, so it is cleaned here.
@@ -149,12 +175,11 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
 
   // Streaming operations. Runs `action` through the full pipeline and returns
   // an Iterator over result items, so the streaming feature's incremental
-  // output is reachable from a generated entity (a normal op call materialises
-  // the whole result). `callopts` parameterises the call:
+  // output, when that feature is active, is reachable from a generated entity
+  // (a normal op call materialises the whole result). `callopts` parameterises
+  // the call:
   //   - inbound (download): iterate the yielded items/chunks (from the
   //     streaming feature when active, else the materialised items);
-  //   - outbound (upload): pass a streamable payload as callopts["body"] - it
-  //     is attached to the request so the transport can send it;
   //   - callopts["ctrl"] threads pipeline control and callopts["signal"] (a
   //     () => Boolean that returns true when aborted) is honoured between
   //     yields.
@@ -178,14 +203,6 @@ abstract class EntityBase(name0: String, client0: SdkClient, entopts0: JMap[Stri
     if (args != null) ctxmap.putAll(args)
 
     val ctx = this.utility.makeContext(ctxmap, this.entctx)
-
-    // Outbound: expose the caller's streamable payload so the request builder
-    // / transport can stream it as the request body.
-    val body = opts.get("body")
-    if (body != null) {
-      ctx.reqdata.put("body$", body)
-      ctx.ctrl.streamOut = body
-    }
 
     // Run the same pipeline the op methods run.
     val materialised = runOp(ctx, () => {})

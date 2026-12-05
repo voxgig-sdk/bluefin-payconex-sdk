@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import voxgig.bluefinpayconexsdk.core.Context;
 import voxgig.bluefinpayconexsdk.core.Helpers;
 import voxgig.bluefinpayconexsdk.core.SdkClient;
+import voxgig.bluefinpayconexsdk.utility.OpKey;
 
 // Audit trail. Emits a structured record for every operation — who (actor),
 // what (entity + op), the outcome, and a correlation id — suitable for
@@ -100,6 +101,10 @@ public class AuditFeature extends BaseFeature {
     if (ctx.result != null) {
       record.put("status", ctx.result.status);
     }
+    String action = OpKey.opAction(ctx);
+    if (action != null) {
+      record.put("action", action);
+    }
 
     if (ctx.utility != null && ctx.utility.clean != null) {
       Map<String, Object> cleaned = Helpers.toMapAny(ctx.utility.clean.apply(ctx, record));
@@ -113,7 +118,11 @@ public class AuditFeature extends BaseFeature {
     }
 
     if (this.options.get("sink") instanceof Consumer) {
-      ((Consumer<Map<String, Object>>) this.options.get("sink")).accept(record);
+      // A failing sink never changes the operation's outcome.
+      try {
+        ((Consumer<Map<String, Object>>) this.options.get("sink")).accept(record);
+      } catch (RuntimeException e) {
+      }
     }
   }
 }

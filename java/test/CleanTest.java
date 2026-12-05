@@ -1,10 +1,13 @@
 package voxgig.bluefinpayconexsdk.sdktest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
@@ -16,13 +19,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -61,8 +67,17 @@ public class CleanTest {
 
   static final String MASK = "[redacted]";
 
+  // A signing scheme places no credential in the request: its signature is
+  // written on the transport's own copy, which no diagnostic reads.
+  static final boolean SIGNS = "hmac".equals(Struct.getpath(new BluefinPayconexSDK(jm(
+      "test", jm("active", true), "apikey", CANARY_APIKEY, "secret", CANARY_SECRET))
+      .getRootCtx().options, List.of("__derived__", "scheme", "kind")));
+
   static final String NO_OP =
       "no operation of this SDK completes against a plain 200; nothing to sweep";
+
+  static final String NO_BINARY_OP =
+      "no operation of this SDK sends a binary body; nothing to sweep";
 
   // The logger the log feature builds when handed none.
   static final String LOGGER_NAME = "BluefinPayconexSDK.log";
@@ -81,6 +96,23 @@ public class CleanTest {
 
   static String base64(String s) {
     return Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8));
+  }
+
+  // The marker a body of bytes carries.
+  static final String CONTENT = "CANARY-CONTENT-b7n3v9x1c5";
+  static final byte[] CONTENT_BYTES = CONTENT.getBytes(StandardCharsets.UTF_8);
+
+  // The marker a response of bytes carries, as the default transport hands
+  // on a body it read into text.
+  static final String RESPONSE = "CANARY-RESPONSE-k2m8q4w6z0";
+
+  // Every value this SDK accepts as a raw body.
+  static final Map<String, Supplier<Object>> CARRIERS = new LinkedHashMap<>();
+
+  static {
+    CARRIERS.put("byte[]", () -> CONTENT_BYTES.clone());
+    CARRIERS.put("InputStream", () -> new ByteArrayInputStream(CONTENT_BYTES));
+    CARRIERS.put("String", () -> CONTENT);
   }
 
   static final class Sink {
@@ -125,6 +157,37 @@ public class CleanTest {
     return out;
   }
 
+  // The values of a byte array as a list prints them, unspaced.
+  static String byteValues(byte[] bytes) {
+    String listed = Arrays.toString(bytes).replace(" ", "");
+    return listed.substring(1, listed.length() - 1);
+  }
+
+  static List<String> contentLeaks(String text) {
+    return contentLeaks(text, CONTENT);
+  }
+
+  // The forms bytes travel in once copied: text, a list of byte values, hex,
+  // base64 with or without its padding.
+  static List<String> contentLeaks(String text, String marker) {
+    byte[] bytes = marker.getBytes(StandardCharsets.UTF_8);
+    String flat = text.replaceAll("\\s+", "");
+    List<String> found = new ArrayList<>();
+    if (text.contains(marker)) {
+      found.add("text");
+    }
+    if (flat.contains(byteValues(bytes))) {
+      found.add("byte values");
+    }
+    if (flat.toLowerCase(Locale.ROOT).contains(HexFormat.of().formatHex(bytes))) {
+      found.add("hex");
+    }
+    if (flat.contains(base64(marker).replace("=", ""))) {
+      found.add("base64");
+    }
+    return found;
+  }
+
   static boolean isFunction(Object v) {
     return v instanceof Function || v instanceof Supplier || v instanceof Consumer
         || v instanceof BiFunction || v instanceof Runnable || v instanceof Utility.CtxFn
@@ -160,6 +223,14 @@ public class CleanTest {
         List<Object> out = new ArrayList<>();
         for (Object e : (List<Object>) v) {
           out.add(plain(e, depth + 1, seen));
+        }
+        return out;
+      }
+      // Bytes print as their values, which is how such a serialiser shows them.
+      if (v instanceof byte[]) {
+        List<Object> out = new ArrayList<>();
+        for (byte b : (byte[]) v) {
+          out.add((int) b);
         }
         return out;
       }
@@ -378,6 +449,18 @@ public class CleanTest {
     }
   }
 
+  // A response of bytes under the type it declares, as the default transport
+  // hands on a body it read into text and could not parse.
+  static Scenario bytesScenario(int status, String type) {
+    return new Scenario("bytes", (ctx, url, fetchdef) -> jm(
+        "status", status,
+        "statusText", status < 400 ? "OK" : "ERR",
+        "headers", jm("content-type", type),
+        "json", (Supplier<Object>) () -> null,
+        "body", RESPONSE,
+        "unreadable", true));
+  }
+
   static final List<Scenario> SCENARIOS = List.of(
       new Scenario("ok", (ctx, url, fetchdef) ->
           response(200, jm("id", "i1", "name", "n1"), jm("x-session-token", "RESP-TOKEN-a1b2c3d4e5"))),
@@ -430,7 +513,7 @@ public class CleanTest {
       feature.put("log", jm("active", true));
     }
     if (hasFeature("debug")) {
-      feature.put("debug", jm("active", true, "onEntry", new Capture(sinks, "debug")));
+      feature.put("debug", jm("active", true, "trace", true, "onEntry", new Capture(sinks, "debug")));
     }
     if (hasFeature("audit")) {
       feature.put("audit", jm("active", true, "sink", new Capture(sinks, "audit")));
@@ -497,11 +580,25 @@ public class CleanTest {
     final Method accessor;
     final Method call;
     final Map<String, Object> match;
+    // The media type its point declares for a raw body, when it sends one.
+    final Object media;
 
     Op(Method accessor, Method call, Map<String, Object> match) {
+      this(accessor, call, match, null);
+    }
+
+    Op(Method accessor, Method call, Map<String, Object> match, Object media) {
       this.accessor = accessor;
       this.call = call;
       this.match = match;
+      this.media = media;
+    }
+
+    // The same operation passing more data, as an upload passes its body.
+    Op with(Map<String, Object> data) {
+      Map<String, Object> more = new LinkedHashMap<>(this.match);
+      more.putAll(data);
+      return new Op(this.accessor, this.call, more, this.media);
     }
   }
 
@@ -544,14 +641,9 @@ public class CleanTest {
     return out;
   }
 
-  // The first operation that completes against a plain 200: with no
-  // arguments, else with every path parameter its points declare filled in.
-  static Op usableOp() {
-    Utility.FetcherFn ok = (ctx, url, fetchdef) -> response(200, jm("id", "i1"), null);
-    Map<String, Object> plainOpts = jm("apikey", CANARY_APIKEY, "utility", jm("fetcher", ok));
-
+  // The client's entity accessors, by entity name.
+  static Map<String, Method> accessors(BluefinPayconexSDK probe) {
     Map<String, Method> accessors = new TreeMap<>();
-    BluefinPayconexSDK probe = construct(plainOpts);
     for (Method m : probe.getClass().getMethods()) {
       if (1 != m.getParameterCount() || !Map.class.isAssignableFrom(m.getParameterTypes()[0])) {
         continue;
@@ -570,8 +662,18 @@ public class CleanTest {
         accessors.put(entname, m);
       }
     }
+    return accessors;
+  }
 
-    for (Map.Entry<String, Method> e : accessors.entrySet()) {
+  // The first operation that completes against a plain 200: with no
+  // arguments, else with every path parameter its points declare filled in.
+  static Op usableOp() {
+    Utility.FetcherFn ok = (ctx, url, fetchdef) -> response(200, jm("id", "i1"), null);
+    Map<String, Object> plainOpts = jm("apikey", CANARY_APIKEY, "utility", jm("fetcher", ok));
+
+    BluefinPayconexSDK probe = construct(plainOpts);
+
+    for (Map.Entry<String, Method> e : accessors(probe).entrySet()) {
       Object ent;
       try {
         ent = e.getValue().invoke(probe, new Object[] {null});
@@ -612,6 +714,79 @@ public class CleanTest {
     }
     assumeTrue(op != null, NO_OP);
     return op;
+  }
+
+  // The first operation with a point that sends a raw body the model marks
+  // binary, with every path parameter of that point filled in.
+  static Op binaryOp() {
+    BluefinPayconexSDK probe = construct(jm("apikey", CANARY_APIKEY));
+    for (Map.Entry<String, Method> e : accessors(probe).entrySet()) {
+      Map<String, Object> opdefs = Helpers.toMapAny(Struct.getpath(Config.sharedConfig(),
+          List.of("entity", e.getKey(), "op")));
+      if (opdefs == null) {
+        continue;
+      }
+      for (String opname : new TreeSet<>(opdefs.keySet())) {
+        Object points = Struct.getprop(opdefs.get(opname), "points");
+        if (!(points instanceof List)) {
+          continue;
+        }
+        for (Object point : (List<Object>) points) {
+          Object body = Struct.getprop(point, "body");
+          if (!"raw".equals(Struct.getprop(body, "kind"))
+              || !Boolean.TRUE.equals(Struct.getprop(body, "binary"))) {
+            continue;
+          }
+          Map<String, Object> match = new LinkedHashMap<>();
+          Object params = Struct.getpath(point, List.of("args", "params"));
+          if (params instanceof List) {
+            for (Object param : (List<Object>) params) {
+              Object name = Struct.getprop(param, "name");
+              if (name instanceof String) {
+                match.put((String) name, "p1");
+              }
+            }
+          }
+          Object action = Struct.getprop(Struct.getprop(point, "select"), "$action", null);
+          if (action != null) {
+            match.put("$action", action);
+          }
+          try {
+            Object ent = e.getValue().invoke(probe, new Object[] {null});
+            return new Op(e.getValue(), ent.getClass().getMethod(opname, Map.class, Map.class),
+                match, Struct.getprop(body, "media", null));
+          }
+          catch (Exception ex) {
+            // an operation the entity does not expose cannot be driven
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  // No such operation is a visible skip, which prints no content line.
+  static Op binaryOrSkip() {
+    Op op = binaryOp();
+    if (op == null) {
+      System.out.println("clean: skipped: " + NO_BINARY_OP);
+    }
+    assumeTrue(op != null, NO_BINARY_OP);
+    return op;
+  }
+
+  // What the transport was handed, as text.
+  static String sentText(Object body) throws Exception {
+    if (body instanceof InputStream) {
+      body = ((InputStream) body).readAllBytes();
+    }
+    return body instanceof byte[]
+        ? new String((byte[]) body, StandardCharsets.UTF_8) : String.valueOf(body);
+  }
+
+  static Object body(Object record) {
+    Map<String, Object> m = Helpers.toMapAny(record);
+    return m == null ? null : m.get("body");
   }
 
   static Exception drive(BluefinPayconexSDK sdk, Op op, Map<String, Object> ctrl, List<Sink> sinks) {
@@ -709,9 +884,13 @@ public class CleanTest {
         forms(sinks, "mistyped:rejected", e);
       }
 
-      // A number is registered as the text a message quotes it in.
-      BluefinPayconexSDK numeric = construct(jm("apikey", 918273645));
-      numbered = numeric.getUtility().clean.apply(numeric.getRootCtx(), "found 918273645");
+      // A number is registered as the text the refusal quotes it in.
+      try {
+        new BluefinPayconexSDK(offline(jm("apikey", 918273645)));
+      }
+      catch (RuntimeException e) {
+        numbered = String.valueOf(e.getMessage());
+      }
 
       for (boolean unexpected : new boolean[] {false, true}) {
         BluefinPayconexSDK hooked = makeSdk(SCENARIOS.get(0), sinks, null, new ThrowFeature(unexpected));
@@ -763,6 +942,14 @@ public class CleanTest {
       release(handler);
     }
 
+    // The clean registry holds every credential in plain form, and is no option.
+    Map<String, Object> held = construct(jm("apikey", CANARY_APIKEY)).optionsMap();
+    String heldjson = Struct.jsonify(plain(held, 0, new IdentityHashMap<>()));
+    assertEquals(CANARY_APIKEY, held.get("apikey"));
+    assertEquals(List.of(), leaks(heldjson.replaceFirst(
+        java.util.regex.Pattern.quote("\"" + CANARY_APIKEY + "\""), "")),
+        "optionsMap carries a credential beyond the option the caller set: " + heldjson);
+
     List<String> leaked = new ArrayList<>();
     for (Sink s : sinks) {
       List<String> found = leaks(s.text);
@@ -775,7 +962,8 @@ public class CleanTest {
 
     assertEquals(0, leaked.size(), "credential leaked through: " + String.join("; ", leaked));
 
-    assertEquals("found " + MASK, numbered);
+    assertTrue(null != numbered && ((String) numbered).contains(MASK) &&
+        !((String) numbered).contains("918273645"), "a numeric credential: " + numbered);
     assertEquals(jm(MASK, 1, MASK + "#1", 2, "plain", 3), named);
 
     // The positive half: the slot the credential travelled in is masked,
@@ -787,7 +975,7 @@ public class CleanTest {
     assertEquals(404, sdkerr.status);
     Map<String, Object> spec = Helpers.toMapAny(sdkerr.spec);
     assertNotNull(spec, "the error should carry the cleaned spec as a map");
-    if (!AUTH_SUPPRESSED) {
+    if (!AUTH_SUPPRESSED && !SIGNS) {
       if ("query".equals(AUTH_WHERE)) {
         assertEquals(MASK, header(spec.get("query"), AUTH_NAME));
       }
@@ -832,13 +1020,213 @@ public class CleanTest {
     }
     assertTrue(0 < leaked, "with clean off, nothing showed the canary: the sweep is blind");
 
-    if (!AUTH_SUPPRESSED) {
+    if (!AUTH_SUPPRESSED && !SIGNS) {
       assertTrue(err instanceof SdkError, "expected the SDK error: " + err);
       String text = Struct.jsonify(plain(((SdkError) err).spec, 0, new IdentityHashMap<>()));
       assertTrue(text.contains(CANARY_APIKEY)
           || text.contains(base64(CANARY_APIKEY + ":" + CANARY_SECRET)),
           "the raw spec should carry the credential when clean is off");
     }
+  }
+
+  @Test
+  public void noBodyOfBytesLeavesTheSdkInAnyForm() throws Exception {
+    Op op = binaryOrSkip();
+
+    List<Sink> sinks = new ArrayList<>();
+    Map<String, Object> sent = new LinkedHashMap<>();
+    Map<String, Exception> errors = new LinkedHashMap<>();
+    Map<String, Map<String, Object>> explains = new LinkedHashMap<>();
+
+    Handler handler = capture(sinks);
+    try {
+      for (Map.Entry<String, Supplier<Object>> carrier : CARRIERS.entrySet()) {
+        for (Scenario scenario : SCENARIOS.subList(0, 4)) {
+          for (String variant : List.of("throw", "explain", "nothrow")) {
+            String key = carrier.getKey() + "/" + scenario.name + "/" + variant;
+            // The transport is where the bytes are meant to arrive, whole.
+            Scenario seen = new Scenario(scenario.name, (ctx, url, fetchdef) -> {
+              sent.put(key, fetchdef.get("body"));
+              return scenario.respond.fetch(ctx, url, fetchdef);
+            });
+            Map<String, Object> ctrl = new LinkedHashMap<>();
+            if (!"throw".equals(variant)) {
+              ctrl.put("explain", new LinkedHashMap<String, Object>());
+            }
+            if ("nothrow".equals(variant)) {
+              ctrl.put("throw", false);
+            }
+            BluefinPayconexSDK sdk = makeSdk(seen, sinks, null);
+            Exception err = drive(sdk, op.with(jm("$body", carrier.getValue().get())), ctrl, sinks);
+            if (err != null) {
+              errors.put(key, err);
+            }
+            if (ctrl.get("explain") != null) {
+              explains.put(key, (Map<String, Object>) ctrl.get("explain"));
+            }
+            forms(sinks, "sdk", sdk);
+          }
+        }
+      }
+    }
+    finally {
+      release(handler);
+    }
+
+    List<String> leaked = new ArrayList<>();
+    for (Sink s : sinks) {
+      List<String> found = contentLeaks(s.text);
+      if (!found.isEmpty()) {
+        leaked.add(s.name + " [" + String.join(", ", found) + "]");
+      }
+    }
+
+    System.out.println("clean: content swept " + sinks.size() + " surface(s), "
+        + leaked.size() + " leak(s)");
+
+    assertEquals(0, leaked.size(), "a body of bytes leaked through: " + String.join("; ", leaked));
+
+    // The positive half: where the body was, what describes it now is, and
+    // the request is untouched. A stream is read into bytes before the
+    // request is built, so its body is described as bytes too.
+    Map<String, Object> desc =
+        jm("binary$", "bytes", "size", CONTENT_BYTES.length, "type", op.media);
+    for (String carrier : CARRIERS.keySet()) {
+      assertEquals(CONTENT, sentText(sent.get(carrier + "/notfound/throw")),
+          carrier + ": the transport was handed something else");
+      Exception failed = errors.get(carrier + "/notfound/throw");
+      assertTrue(failed instanceof SdkError,
+          carrier + ": the 404 scenario must throw the SDK error: " + failed);
+      assertEquals(desc, body(((SdkError) failed).spec), carrier + ": the thrown spec");
+      assertEquals(CONTENT, sentText(((SdkError) failed).ctx().spec.body),
+          carrier + ": the live request was changed");
+      Map<String, Object> explained = explains.get(carrier + "/ok/explain");
+      assertNotNull(explained, carrier + ": the explain record");
+      assertEquals(desc, body(explained.get("spec")), carrier + ": the explain record");
+      // The explained fetch keeps the size of what was sent, never the body.
+      Map<String, Object> fetched = Helpers.toMapAny(explained.get("fetchdef"));
+      assertFalse(fetched.containsKey("body"), carrier + ": the explained fetch keeps the body");
+      assertEquals(CONTENT_BYTES.length, fetched.get("bodySize"), carrier + ": the explained fetch");
+    }
+
+    // By type, wherever it sits and whatever the operation: a stream is
+    // described without being read, and a sensitive name still masks.
+    Map<String, Object> bytes = jm("binary$", "bytes", "size", CONTENT_BYTES.length);
+    BluefinPayconexSDK probe = makeSdk(SCENARIOS.get(0), new ArrayList<>(), null);
+    InputStream unread = new ByteArrayInputStream(CONTENT_BYTES);
+    assertEquals(
+        jm("upload", jm("binary$", "stream"), "parts", List.of(bytes), "token", MASK),
+        probe.getUtility().clean.apply(probe.getRootCtx(), jm("upload", unread,
+            "parts", List.of(CONTENT_BYTES.clone()), "token", CONTENT_BYTES.clone())));
+    assertEquals(CONTENT_BYTES.length, unread.available(), "clean read from the stream");
+
+    // An error is cleaned in place, and what it holds is described.
+    SdkError held = new SdkError("held", "upload failed", null);
+    held.spec = jm("body", CONTENT_BYTES.clone());
+    held.result = CONTENT_BYTES.clone();
+    assertTrue(held == probe.getUtility().clean.apply(probe.getRootCtx(), held));
+    assertEquals(jm("body", bytes), held.spec);
+    assertEquals(bytes, held.result);
+
+    // By the model: the body is described wherever it sits in what is
+    // cleaned, other text stays, and a string cleaned alone stays a string.
+    Context opctx = ((SdkError) errors.get("String/notfound/throw")).ctx();
+    assertEquals(jm("held", List.of(desc), "note", "kept"),
+        opctx.utility.clean.apply(opctx, jm("held", List.of(CONTENT), "note", "kept")));
+    assertEquals(CONTENT, opctx.utility.clean.apply(opctx, CONTENT));
+    assertEquals(jm("held", CONTENT),
+        probe.getUtility().clean.apply(probe.getRootCtx(), jm("held", CONTENT)));
+  }
+
+  @Test
+  public void theSweepCanSeeABodyCleanSwitchedOffShowsTheBytes() {
+    Op op = binaryOrSkip();
+
+    for (Map.Entry<String, Supplier<Object>> carrier : CARRIERS.entrySet()) {
+      List<Sink> sinks = new ArrayList<>();
+      BluefinPayconexSDK sdk = makeSdk(SCENARIOS.get(1), sinks, jm("active", false));
+      Exception err = drive(sdk, op.with(jm("$body", carrier.getValue().get())),
+          new LinkedHashMap<>(), sinks);
+      assertNotNull(err, carrier.getKey() + ": the 404 scenario must throw");
+      int leaked = 0;
+      for (Sink s : sinks) {
+        if (!contentLeaks(s.text).isEmpty()) {
+          leaked++;
+        }
+      }
+      assertTrue(0 < leaked,
+          carrier.getKey() + ": with clean off, nothing showed the bytes: the sweep is blind");
+    }
+  }
+
+  @Test
+  public void noResponseOfBytesLeavesTheSdkInAnyForm() {
+    Op op = usableOrSkip();
+
+    List<Sink> sinks = new ArrayList<>();
+    Map<String, Exception> errors = new LinkedHashMap<>();
+
+    Handler handler = capture(sinks);
+    try {
+      for (int status : new int[] {200, 404, 500}) {
+        for (String variant : List.of("throw", "explain", "nothrow")) {
+          Map<String, Object> ctrl = new LinkedHashMap<>();
+          if (!"throw".equals(variant)) {
+            ctrl.put("explain", new LinkedHashMap<String, Object>());
+          }
+          if ("nothrow".equals(variant)) {
+            ctrl.put("throw", false);
+          }
+          BluefinPayconexSDK sdk = makeSdk(bytesScenario(status, "audio/wav"), sinks, null);
+          Exception err = drive(sdk, op, ctrl, sinks);
+          if (err != null) {
+            errors.put(status + "/" + variant, err);
+          }
+          forms(sinks, "sdk", sdk);
+        }
+      }
+    }
+    finally {
+      release(handler);
+    }
+
+    List<String> leaked = new ArrayList<>();
+    for (Sink s : sinks) {
+      List<String> found = contentLeaks(s.text, RESPONSE);
+      if (!found.isEmpty()) {
+        leaked.add(s.name + " [" + String.join(", ", found) + "]");
+      }
+    }
+
+    System.out.println("clean: response swept " + sinks.size() + " surface(s), "
+        + leaked.size() + " leak(s)");
+
+    assertEquals(0, leaked.size(),
+        "a response of bytes leaked through: " + String.join("; ", leaked));
+
+    // The failure still names what it could not read.
+    Exception failed = errors.get("200/throw");
+    assertTrue(failed instanceof SdkError, "a response of bytes must fail the operation: " + failed);
+    assertEquals("response_content_type", ((SdkError) failed).code);
+    assertTrue(String.valueOf(failed.getMessage()).contains("audio/wav"),
+        "the error does not name the type: " + failed.getMessage());
+  }
+
+  @Test
+  public void theSweepCanSeeAResponseCleanSwitchedOffShowsTheBytes() {
+    Op op = usableOrSkip();
+
+    List<Sink> sinks = new ArrayList<>();
+    BluefinPayconexSDK sdk = makeSdk(bytesScenario(200, "audio/wav"), sinks, jm("active", false));
+    Exception err = drive(sdk, op, new LinkedHashMap<>(), sinks);
+    assertNotNull(err, "a response of bytes must fail the operation");
+    int leaked = 0;
+    for (Sink s : sinks) {
+      if (!contentLeaks(s.text, RESPONSE).isEmpty()) {
+        leaked++;
+      }
+    }
+    assertTrue(0 < leaked, "with clean off, nothing showed the response: the sweep is blind");
   }
 
   // An entity block, of per-entity settings or seeded records keyed by
@@ -849,7 +1237,7 @@ public class CleanTest {
     BluefinPayconexSDK sdk = construct(jm(
         "apikey", CANARY_APIKEY,
         "feature", jm(
-            "secrets", jm("active", false, "kind", "SETTING-KIND-4829", "token", CANARY_SECRET),
+            "zzsecrets", jm("active", false, "kind", "SETTING-KIND-4829", "token", CANARY_SECRET),
             "rbac", jm("active", false, "rules", jm("zztoken.load", "PLAINRULE-k7j5h3g1")),
             "test", jm("active", false, "entity",
                 jm("zztoken", jm("ZZTOKEN01", jm("note", "PLAINRECORD-t5r3e1w9"))))),

@@ -32,6 +32,26 @@ SKIP: {
     'iframe: an invalid request fails with validate_failed');
 }
 
+{
+  my $client = BluefinPayconexSDK->test(undef, undef);
+  my $dflt = BluefinPayconexSDK->test(undef, { 'params' => { 'account_id' => 'route101' } });
+  for my $call ([$client->Iframe({ 'account_id' => 'route101' }), {}], [$client->Iframe(undef), { 'account_id' => 'route101' }],
+    [$dflt->Iframe(undef), {}]) {
+    my ($ent, $data) = @$call;
+    is($ent->create($data, undef), $ent,
+      'iframe: create takes its route parameters from the entity, the data or the params option');
+  }
+}
+
+{
+  my $given = { 'account_id' => 'route101' };
+  my $url = (eval { BluefinPayconexSDK->test(undef, { 'params' => $given })
+    ->prepare({ 'path' => '/api/v4/accounts/{accountId}/payment-iframe', 'method' => 'GET' }) } || {})->{url} // '';
+  my @missing = grep { index($url, "$_") < 0 } values %$given;
+  ok(!@missing, 'iframe: direct() takes its route parameters from the params option')
+    or diag("$url $@");
+}
+
 BASIC_FLOW: {
   my $setup = iframe_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
@@ -45,6 +65,41 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"iframe.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe"}');
+    note('LIVE STEP {"id":"iframe.update.2","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}"}');
+    note('LIVE STEP {"id":"iframe.remove.4","state":"excluded","attempted":false,"reason":"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}"}');
+    note('LIVE STEP {"id":"iframe.list.5","state":"excluded","attempted":false,"reason":"GET-only live run: checks a removal this run does not make"}');
+  if ($setup->{live}) {
+    my %live_ex = ('account01' => '120615523104');
+    for my $k (sort keys %live_ex) {
+      $setup->{idmap}{$k} = $live_ex{$k} if $setup->{synthetic_only} || !defined $setup->{idmap}{$k};
+    }
+  }
+  my $client = $setup->{client};
+  my %V;
+
+  # Bootstrap entity data from existing test data.
+  $V{iframe_ref01_data_raw} = Voxgig::Struct::items(BluefinPayconexHelpers::to_map(
+    BluefinPayconexHelpers::gpath($setup->{data}, 'existing.iframe')));
+  $V{iframe_ref01_data} = undef;
+  if (@{ $V{iframe_ref01_data_raw} || [] }) {
+    $V{iframe_ref01_data} = BluefinPayconexHelpers::to_map($V{iframe_ref01_data_raw}[0][1]);
+  }
+
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
+  # LIST
+  $V{iframe_ref01_ent} = $client->Iframe(undef);
+  $V{iframe_ref01_match} = {
+    'account_id' => $setup->{idmap}{'account01'},
+  };
+
+  $V{iframe_ref01_list_result} = $V{iframe_ref01_ent}->list($V{iframe_ref01_match}, undef);
+  ok(Voxgig::Struct::islist($V{iframe_ref01_list_result}), 'iframe list: is array');
+
+    last BASIC_FLOW;
+  }
+
   if ($setup->{live}) {
     my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01');
     if (@missing) {
@@ -55,6 +110,7 @@ BASIC_FLOW: {
   my $client = $setup->{client};
   my %V;
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # CREATE
   $V{iframe_ref01_ent} = $client->Iframe(undef);
   $V{iframe_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
@@ -66,6 +122,7 @@ BASIC_FLOW: {
   ok(defined $V{iframe_ref01_data}, 'iframe create: data');
   ok(defined $V{iframe_ref01_data}{id}, 'iframe create: id');
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LIST
   $V{iframe_ref01_match} = {
     'account_id' => $setup->{idmap}{'account01'},
@@ -100,7 +157,7 @@ sub iframe_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['iframe01', 'iframe02', 'iframe03', 'payment_iframe01', 'payment_iframe02', 'payment_iframe03', 'account01'],
+    ['iframe01', 'iframe02', 'iframe03', 'account01', 'account02', 'account03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -119,6 +176,7 @@ sub iframe_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID'});
@@ -133,6 +191,7 @@ sub iframe_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

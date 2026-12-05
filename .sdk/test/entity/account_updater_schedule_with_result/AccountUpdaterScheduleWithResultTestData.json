@@ -2,53 +2,38 @@
   "existing": {
     "account_updater_schedule_with_result": {
       "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT00": {
-        "cards": [],
-        "createdAt": "s83",
-        "enabled": true,
-        "expiry": "s85",
+        "createdAt": "s50",
+        "enabled": false,
+        "expiry": "s52",
         "id": "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT00",
         "mostRecentUpdate": {},
-        "periodDate": "s88",
-        "periodId": "s89",
-        "responseFormat": "s8a",
-        "token": "s8b",
-        "tokens": [],
-        "type": "s8d",
-        "updatedAt": "s8e",
+        "token": "s55",
+        "type": "s56",
+        "updatedAt": "s57",
         "account_id": "ACCOUNT01",
         "schedule_id": "SCHEDULE01"
       },
       "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT01": {
-        "cards": [],
-        "createdAt": "s105",
-        "enabled": true,
-        "expiry": "s107",
+        "createdAt": "sa0",
+        "enabled": false,
+        "expiry": "sa2",
         "id": "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT01",
         "mostRecentUpdate": {},
-        "periodDate": "s10a",
-        "periodId": "s10b",
-        "responseFormat": "s10c",
-        "token": "s10d",
-        "tokens": [],
-        "type": "s10f",
-        "updatedAt": "s110",
+        "token": "sa5",
+        "type": "sa6",
+        "updatedAt": "sa7",
         "account_id": "ACCOUNT01",
         "schedule_id": "SCHEDULE01"
       },
       "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT02": {
-        "cards": [],
-        "createdAt": "s187",
-        "enabled": true,
-        "expiry": "s189",
+        "createdAt": "sf0",
+        "enabled": false,
+        "expiry": "sf2",
         "id": "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT02",
         "mostRecentUpdate": {},
-        "periodDate": "s18c",
-        "periodId": "s18d",
-        "responseFormat": "s18e",
-        "token": "s18f",
-        "tokens": [],
-        "type": "s191",
-        "updatedAt": "s192",
+        "token": "sf5",
+        "type": "sf6",
+        "updatedAt": "sf7",
         "account_id": "ACCOUNT01",
         "schedule_id": "SCHEDULE01"
       }
@@ -57,32 +42,17 @@
   "new": {
     "account_updater_schedule_with_result": {
       "account_updater_schedule_with_result_ref01": {
-        "cards": [],
-        "createdAt": "s209",
-        "enabled": true,
-        "expiry": "s20b",
+        "createdAt": "s140",
+        "enabled": false,
+        "expiry": "s142",
         "mostRecentUpdate": {},
-        "periodDate": "s20e",
-        "periodId": "s20f",
-        "responseFormat": "s210",
-        "token": "s211",
-        "tokens": [],
-        "type": "s213",
-        "updatedAt": "s214"
+        "token": "s145",
+        "type": "s146",
+        "updatedAt": "s147"
       }
     }
   },
   "requests": {
-    "POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe": {
-      "provenance": "operation-contract",
-      "version": 2,
-      "source": "openapi3"
-    },
-    "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe": {
-      "provenance": "operation-contract",
-      "version": 2,
-      "source": "openapi3"
-    },
     "GET /api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results": {
       "provenance": "operation-contract",
       "version": 2,

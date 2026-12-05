@@ -1,23 +1,29 @@
 # BluefinPayconex SDK utility: make_point
 
 from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 import re
 
 from projectname_sdk.utility.voxgig_struct import voxgig_struct as vs
 from projectname_sdk.core.helpers import to_map
 from projectname_sdk.utility.param import param_value
 from projectname_sdk.utility.prepare_method import allowed
+from projectname_sdk.utility.op_key import op_action, op_keys
+from projectname_sdk.utility.binary import bytes_refused, lift_sources
+
+if TYPE_CHECKING:
+    from projectname_sdk.core.context import BluefinPayconexContext
 
 
 _PATH_PARAM = re.compile(r"\{([^{}/]+)\}")
 
 
-def _parts_len(point):
+def _parts_len(point: dict[str, Any]) -> int:
     parts = vs.getprop(point, "parts")
     return len(parts) if isinstance(parts, list) else 0
 
 
-def _terminal_param(point):
+def _terminal_param(point: dict[str, Any]) -> bool:
     # A record route ends in the record's identifier (/boards/{id}); a
     # cross-reference that also returns the entity ends in the
     # relationship's name (/posts/{id}/author).
@@ -27,7 +33,7 @@ def _terminal_param(point):
     return str(parts[-1]).startswith("{")
 
 
-def _own_point(points):
+def _own_point(points: list[dict[str, Any]]) -> dict[str, Any]:
     # The entity's OWN route: a terminal parameter first, then the fewest
     # path segments. Ties keep the earlier point, so the model's sorted-key
     # order decides. The same rule runs at generation time, in
@@ -44,10 +50,10 @@ def _own_point(points):
     return best
 
 
-def _unfilled(ctx, point):
+def _unfilled(ctx: BluefinPayconexContext, point: dict[str, Any]) -> list[str]:
     # The path parameters of a point that neither the call nor the entity
     # gives a value for, looked up as prepare_params looks them up.
-    missing = []
+    missing: list[str] = []
     parts = vs.getprop(point, "parts")
     for part in (parts if isinstance(parts, list) else []):
         found = _PATH_PARAM.fullmatch(str(part))
@@ -56,7 +62,33 @@ def _unfilled(ctx, point):
     return missing
 
 
-def make_point_util(ctx):
+# The fields the points' select.exist lists that neither the call nor the
+# entity holds, each named once.
+def _absent(reqselector: Any, selector: Any, points: list[dict[str, Any]]) -> list[str]:
+    missing: list[str] = []
+    for cand in points:
+        exist = vs.getprop(vs.getprop(cand, "select"), "exist")
+        for key in (exist if isinstance(exist, list) else []):
+            key = str(key)
+            if vs.getprop(reqselector, key) is None and vs.getprop(selector, key) is None \
+                    and key not in missing:
+                missing.append(key)
+    return missing
+
+
+# Once the point is known, a body of bytes it answers is refused and the
+# sources its binary fields carry are lifted out of the data.
+def make_point_util(ctx: BluefinPayconexContext) -> tuple[dict[str, Any] | None, Any]:
+    point, err = _select_point(ctx)
+    if err is not None:
+        return None, err
+    err = bytes_refused(ctx) or lift_sources(ctx)
+    if err is not None:
+        return None, err
+    return point, None
+
+
+def _select_point(ctx: BluefinPayconexContext) -> tuple[dict[str, Any] | None, Any]:
     pre = ctx.out.get("point")
     if pre is not None:
         # A feature hook (e.g. rbac) short-circuits endpoint resolution by
@@ -71,25 +103,30 @@ def make_point_util(ctx):
     options = ctx.options
 
     allow_op = vs.getpath(options, "allow.op")
-    if not allowed(allow_op, op.name):
+    if not any(allowed(allow_op, key) for key in op_keys(ctx)):
+        action = op_action(ctx)
         return None, ctx.make_error("point_op_allow",
-            'Operation "' + op.name +
+            'Operation "' + op.name + ('' if action is None else ':' + action) +
             '" not allowed by SDK option allow.op value: "' + str(allow_op) + '"')
 
     if len(op.points) == 0:
         return None, ctx.make_error("point_no_points",
             'Operation "' + op.name + '" has no endpoint definitions.')
 
-    if len(op.points) == 1:
+    if op.input == "data":
+        reqselector = ctx.reqdata
+        selector = ctx.data
+    else:
+        reqselector = ctx.reqmatch
+        selector = ctx.match
+
+    # A lone point still needs the call's action to agree with its own; the
+    # selection below refuses a mismatch either way.
+    if len(op.points) == 1 and \
+            vs.getprop(reqselector, "$action") == \
+            vs.getprop(vs.getprop(op.points[0], "select"), "$action"):
         ctx.point = op.points[0]
     else:
-        if op.input == "data":
-            reqselector = ctx.reqdata
-            selector = ctx.data
-        else:
-            reqselector = ctx.reqmatch
-            selector = ctx.match
-
         point = None
         matched = False
         for i in range(len(op.points)):
@@ -132,9 +169,16 @@ def make_point_util(ctx):
             req_action = vs.getprop(reqselector, "$action") \
                 if reqselector is not None else None
             if req_action is not None:
-                return None, ctx.make_error("point_action_invalid",
-                    'Operation "' + op.name + '" action "' +
-                    vs.stringify(req_action) + '" is not valid.')
+                acting = [cand for cand in op.points
+                          if req_action == vs.getprop(vs.getprop(cand, "select"), "$action")]
+                if 0 == len(acting):
+                    return None, ctx.make_error("point_action_invalid",
+                        'Operation "' + op.name + '" action "' +
+                        vs.stringify(req_action) + '" is not valid.')
+                return None, ctx.make_error("point_no_match",
+                    'Operation "' + op.name + '" action "' + vs.stringify(req_action) +
+                    '" has no endpoint whose required fields are all given (missing: ' +
+                    ", ".join(_absent(reqselector, selector, acting)) + ').')
 
             # A call without an action falls back to a point without one, as
             # generation does, and only to a route the call can fill.

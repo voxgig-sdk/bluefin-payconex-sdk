@@ -40,6 +40,16 @@ public class IframeEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"iframe.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"iframe.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"iframe.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"iframe.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}");
+            BasicGetOnly(setup);
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01" })
@@ -53,6 +63,10 @@ public class IframeEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var iframeRef01Ent = client.Iframe();
         var iframeRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -61,10 +75,14 @@ public class IframeEntityTest
         iframeRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var iframeRef01DataResult = iframeRef01Ent.Create(iframeRef01Data, null);
-        iframeRef01Data = Helpers.ToMapAny(iframeRef01DataResult is IEntity ce ? ce.Data() : iframeRef01DataResult);
+        iframeRef01Data = Helpers.ToMapAny(iframeRef01DataResult is IEntity iframeRef01DataEntity ? iframeRef01DataEntity.Data() : iframeRef01DataResult);
         Assert.True(iframeRef01Data != null, "expected create result to be a map");
         Assert.True(iframeRef01Data!["id"] != null, "expected created entity to have an id");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
         var iframeRef01Match = new Dictionary<string, object?>
         {
@@ -81,6 +99,39 @@ public class IframeEntityTest
             new Dictionary<string, object?> { ["id"] = iframeRef01Data!["id"] });
         Assert.False(StructUtils.IsEmpty(iframeRef01ListFound),
             "expected to find created entity in list");
+
+    }
+
+    private static void BasicGetOnly(EntityTestSetup setup)
+    {
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "account01") == null))
+        {
+            setup.Idmap["account01"] = "120615523104";
+        }
+        var client = setup.Client;
+
+        // Bootstrap entity data from existing test data (no create step in flow).
+        var iframeRef01DataRaw = StructUtils.Items(
+            Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.iframe")));
+        var iframeRef01Data = iframeRef01DataRaw.Count > 0
+            ? Helpers.ToMapAny(iframeRef01DataRaw[0][1])
+            : null;
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LIST
+        var iframeRef01Ent = client.Iframe();
+        var iframeRef01Match = new Dictionary<string, object?>
+        {
+            ["account_id"] = setup.Idmap["account01"],
+        };
+
+        var iframeRef01ListResult = iframeRef01Ent.List(iframeRef01Match, null);
+        var iframeRef01List = iframeRef01ListResult as List<object?>;
+        Assert.True(iframeRef01List != null,
+            $"expected list result to be a list, got {iframeRef01ListResult?.GetType()}");
 
     }
 
@@ -124,7 +175,7 @@ public class IframeEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01" },
+            new List<object?> { "iframe01", "iframe02", "iframe03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -151,6 +202,7 @@ public class IframeEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"])
@@ -172,6 +224,7 @@ public class IframeEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

@@ -2,6 +2,7 @@ package SCALAPACKAGE.feature
 
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 import SCALAPACKAGE.core.{Context, Entity, Schema, SdkClient}
+import SCALAPACKAGE.utility.TransformRequest
 import SCALAPACKAGE.utility.struct.Struct
 
 // Payload validation against the model's own field types. The scala port of
@@ -9,11 +10,10 @@ import SCALAPACKAGE.utility.struct.Struct
 //
 // The specs are NOT written here and not written in the model either: every
 // entity field already carries a canonical type sentinel (`$STRING`,
-// `$INTEGER`, the `$ONE` union for an OpenAPI multi-type), which is the same
-// vocabulary Struct.validate speaks. The generator maps them once
-// (helpers/canonSpec) and emits `Schema.entityspec`, so a field whose type
-// changes in the API spec changes what this feature enforces with no edit
-// anywhere.
+// `$INTEGER`, a union for an OpenAPI multi-type). The generator maps them
+// once (helpers/canonSpec) into the vocabulary Struct.validate speaks and
+// emits `Schema.entityspec`, so a field whose type changes in the API spec
+// changes what this feature enforces with no edit anywhere.
 //
 // WHAT IS CHECKED
 //   outbound (preSpec)  the payload the caller asked to send, against
@@ -174,7 +174,7 @@ class ValidateFeature extends BaseFeature("validate", "0.0.1", true) {
     // Nor is `$body`, the raw request body.
     out.remove("$body")
 
-    out
+    if (body) TransformRequest.canonicalRequest(ctx.point, out) else out
   }
 
   private def entitySpec(ctx: Context): JMap[String, Object] = {

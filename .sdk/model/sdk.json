@@ -1,15 +1,6 @@
 {
-  "NAME": "BLUEFIN-PAYCONEX",
-  "Name": "BluefinPayconex",
   "def": "payconex-openapi.json",
   "main": {
-    "api": {
-      "entity": {},
-      "guide": {}
-    },
-    "custom": {
-      "plurals": {}
-    },
     "def": {
       "desc": ""
     },
@@ -33,6 +24,7 @@
         "repr": "auto"
       },
       "contributor": {},
+      "copies": "merge",
       "doc": {
         "active": true,
         "assets": {
@@ -123,450 +115,18 @@
         "target": {}
       },
       "entity": {
-        "account_updater": {
-          "active": true,
-          "alias": {
-            "field": {}
-          },
-          "fields": {},
-          "name": "account_updater",
-          "op": {
-            "remove": {
-              "input": "data",
-              "name": "remove",
-              "points": [
-                {
-                  "a": true,
-                  "co": {
-                    "id": "DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "account",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "record_id",
-                        "or": "recordId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "subscription_id",
-                        "or": "subscriptionId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "DELETE",
-                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "record_id",
-                      "subscription_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "account": "account_id",
-                      "recordId": "record_id",
-                      "subscriptionId": "subscription_id"
-                    }
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "account-updater"
-                    },
-                    {
-                      "lit": "subscriptions"
-                    },
-                    {
-                      "var": "subscription_id"
-                    },
-                    {
-                      "lit": "records"
-                    },
-                    {
-                      "var": "record_id"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                },
-                {
-                  "a": true,
-                  "co": {
-                    "id": "DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "account",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "subscription_id",
-                        "or": "subscriptionId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "DELETE",
-                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "subscription_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "account": "account_id",
-                      "subscriptionId": "subscription_id"
-                    }
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "account-updater"
-                    },
-                    {
-                      "lit": "subscriptions"
-                    },
-                    {
-                      "var": "subscription_id"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                }
-              ]
-            }
-          },
-          "relations": {
-            "ancestors": []
-          }
-        },
-        "account_updater_schedule": {
+        "account": {
           "active": true,
           "alias": {
             "field": {}
           },
           "fields": {
-            "enabled": {
-              "a": true,
-              "h": "Enabled",
-              "n": "enabled",
-              "r": false,
-              "sh": "Whether the schedule is enabled or disabled",
-              "t": "`$BOOLEAN`"
-            },
-            "periodDate": {
-              "a": true,
-              "fo": "date",
-              "h": "Period Date",
-              "n": "periodDate",
-              "r": false,
-              "sh": "The date that should be used for calculating when a token should be sent to card_sync",
-              "t": "`$STRING`"
-            },
-            "periodId": {
-              "a": true,
-              "h": "Period Id",
-              "n": "periodId",
-              "r": true,
-              "sh": "How often a specified action should happen.",
-              "t": "`$STRING`"
-            },
-            "responseFormat": {
-              "a": true,
-              "h": "Response Format",
-              "n": "responseFormat",
-              "r": false,
-              "sh": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-              "t": "`$STRING`"
-            },
-            "tokens": {
-              "a": true,
-              "h": "Tokens",
-              "n": "tokens",
-              "r": true,
-              "t": "`$ARRAY`",
-              "union": {
-                "branches": 2,
-                "count": 1,
-                "depth": 3
-              }
-            }
-          },
-          "name": "account_updater_schedule",
-          "op": {
-            "create": {
-              "input": "data",
-              "name": "create",
-              "points": [
-                {
-                  "a": true,
-                  "bf": [
-                    "enabled",
-                    "periodDate",
-                    "periodId",
-                    "responseFormat",
-                    "tokens"
-                  ],
-                  "co": {
-                    "id": "POST /api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": "120615523104",
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "accountId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "POST",
-                  "o": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
-                  "q": {
-                    "exist": [
-                      "account_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "accountId": "account_id"
-                    }
-                  },
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "account-updater"
-                    },
-                    {
-                      "lit": "payconex"
-                    },
-                    {
-                      "lit": "subscribe"
-                    }
-                  ],
-                  "t": {
-                    "req": {
-                      "enabled": "`reqdata.enabled`",
-                      "periodDate": "`reqdata.period_date`",
-                      "periodId": "`reqdata.period_id`",
-                      "responseFormat": "`reqdata.response_format`",
-                      "tokens": "`reqdata.token`"
-                    },
-                    "res": "`body`"
-                  }
-                }
-              ]
-            }
-          },
-          "relations": {
-            "ancestors": []
-          }
-        },
-        "account_updater_schedule_with_result": {
-          "active": true,
-          "alias": {
-            "field": {}
-          },
-          "fields": {
-            "cards": {
-              "a": true,
-              "h": "Cards",
-              "n": "cards",
-              "r": true,
-              "t": "`$ARRAY`"
-            },
-            "createdAt": {
-              "a": true,
-              "fo": "date-time",
-              "h": "Created At",
-              "n": "createdAt",
-              "r": true,
-              "sh": "When this record was created",
-              "t": "`$STRING`"
-            },
-            "enabled": {
-              "a": true,
-              "h": "Enabled",
-              "n": "enabled",
-              "op": {
-                "list": {
-                  "req": true,
-                  "type": "`$BOOLEAN`"
-                }
-              },
-              "r": false,
-              "sh": "Whether the schedule is enabled or disabled",
-              "t": "`$BOOLEAN`"
-            },
-            "expiry": {
-              "a": true,
-              "h": "Expiry",
-              "n": "expiry",
-              "r": false,
-              "sh": "The card expiration of the record",
-              "t": "`$STRING`"
-            },
             "id": {
               "a": true,
-              "fo": "uuid",
               "h": "Id",
               "n": "id",
-              "r": true,
-              "ro": true,
-              "sh": "The ID of this record",
-              "t": "`$STRING`"
-            },
-            "mostRecentUpdate": {
-              "a": true,
-              "h": "Most Recent Update",
-              "n": "mostRecentUpdate",
               "r": false,
-              "t": "`$OBJECT`"
-            },
-            "periodDate": {
-              "a": true,
-              "fo": "date",
-              "h": "Period Date",
-              "n": "periodDate",
-              "r": false,
-              "sh": "The date that should be used for calculating when a token should be sent to card_sync",
-              "t": "`$STRING`"
-            },
-            "periodId": {
-              "a": true,
-              "h": "Period Id",
-              "n": "periodId",
-              "r": true,
-              "sh": "How often a specified action should happen.",
-              "t": "`$STRING`"
-            },
-            "responseFormat": {
-              "a": true,
-              "h": "Response Format",
-              "n": "responseFormat",
-              "r": false,
-              "sh": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-              "t": "`$STRING`"
-            },
-            "token": {
-              "a": true,
-              "h": "Token",
-              "n": "token",
-              "r": true,
-              "sh": "The token that can be used to fetch the real PAN to be updated",
-              "t": "`$STRING`"
-            },
-            "tokens": {
-              "a": true,
-              "h": "Tokens",
-              "n": "tokens",
-              "r": true,
-              "t": "`$ARRAY`",
-              "union": {
-                "branches": 2,
-                "count": 1,
-                "depth": 3
-              }
-            },
-            "type": {
-              "a": true,
-              "h": "Type",
-              "n": "type",
-              "r": true,
-              "sh": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
-              "t": "`$STRING`"
-            },
-            "updatedAt": {
-              "a": true,
-              "fo": "date-time",
-              "h": "Updated At",
-              "n": "updatedAt",
-              "r": true,
-              "sh": "When this record was updated",
+              "syn": true,
               "t": "`$STRING`"
             }
           },
@@ -574,9 +134,10 @@
             "field": "id",
             "name": "id"
           },
-          "name": "account_updater_schedule_with_result",
+          "name": "account",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -600,7 +161,7 @@
                         "a": true,
                         "ex": "120615523104",
                         "k": "param",
-                        "n": "account_id",
+                        "n": "id",
                         "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
@@ -611,13 +172,14 @@
                   "m": "POST",
                   "o": "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
                   "q": {
+                    "$action": "account_updater_pan_subscribe",
                     "exist": [
-                      "account_id"
+                      "id"
                     ]
                   },
                   "r": {
                     "param": {
-                      "accountId": "account_id"
+                      "accountId": "id"
                     }
                   },
                   "rs": {
@@ -635,7 +197,7 @@
                       "lit": "accounts"
                     },
                     {
-                      "var": "account_id"
+                      "var": "id"
                     },
                     {
                       "lit": "account-updater"
@@ -668,7 +230,7 @@
                     "tokens"
                   ],
                   "co": {
-                    "id": "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
+                    "id": "POST /api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
                     "source": "openapi3",
                     "version": 2
                   },
@@ -678,7 +240,7 @@
                         "a": true,
                         "ex": "120615523104",
                         "k": "param",
-                        "n": "account_id",
+                        "n": "id",
                         "or": "accountId",
                         "r": true,
                         "t": "`$STRING`"
@@ -687,15 +249,16 @@
                   },
                   "k": "http",
                   "m": "POST",
-                  "o": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
+                  "o": "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe",
                   "q": {
+                    "$action": "account_updater_payconex_subscribe",
                     "exist": [
-                      "account_id"
+                      "id"
                     ]
                   },
                   "r": {
                     "param": {
-                      "accountId": "account_id"
+                      "accountId": "id"
                     }
                   },
                   "rs": {
@@ -713,7 +276,86 @@
                       "lit": "accounts"
                     },
                     {
-                      "var": "account_id"
+                      "var": "id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "payconex"
+                    },
+                    {
+                      "lit": "subscribe"
+                    }
+                  ],
+                  "t": {
+                    "req": {
+                      "enabled": "`reqdata.enabled`",
+                      "periodDate": "`reqdata.period_date`",
+                      "periodId": "`reqdata.period_id`",
+                      "responseFormat": "`reqdata.response_format`",
+                      "tokens": "`reqdata.token`"
+                    },
+                    "res": "`body`"
+                  }
+                },
+                {
+                  "a": true,
+                  "bf": [
+                    "enabled",
+                    "periodDate",
+                    "periodId",
+                    "responseFormat",
+                    "tokens"
+                  ],
+                  "co": {
+                    "id": "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": "120615523104",
+                        "k": "param",
+                        "n": "id",
+                        "or": "accountId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "POST",
+                  "o": "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe",
+                  "q": {
+                    "$action": "account_updater_shieldconex_subscribe",
+                    "exist": [
+                      "id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "accountId": "id"
+                    }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "id"
                     },
                     {
                       "lit": "account-updater"
@@ -737,8 +379,94 @@
                   }
                 }
               ]
+            }
+          },
+          "relations": {
+            "ancestors": []
+          }
+        },
+        "account_updater_schedule_with_result": {
+          "active": true,
+          "alias": {
+            "field": {}
+          },
+          "fields": {
+            "createdAt": {
+              "a": true,
+              "fo": "date-time",
+              "h": "Created At",
+              "n": "createdAt",
+              "r": true,
+              "sh": "When this record was created",
+              "t": "`$STRING`"
             },
+            "enabled": {
+              "a": true,
+              "h": "Enabled",
+              "n": "enabled",
+              "r": true,
+              "sh": "Whether this record is enabled or not",
+              "t": "`$BOOLEAN`"
+            },
+            "expiry": {
+              "a": true,
+              "h": "Expiry",
+              "n": "expiry",
+              "r": false,
+              "sh": "The card expiration of the record",
+              "t": "`$STRING`"
+            },
+            "id": {
+              "a": true,
+              "fo": "uuid",
+              "h": "Id",
+              "n": "id",
+              "r": true,
+              "ro": true,
+              "sh": "The ID of this record",
+              "t": "`$STRING`"
+            },
+            "mostRecentUpdate": {
+              "a": true,
+              "h": "Most Recent Update",
+              "n": "mostRecentUpdate",
+              "r": false,
+              "t": "`$OBJECT`"
+            },
+            "token": {
+              "a": true,
+              "h": "Token",
+              "n": "token",
+              "r": true,
+              "sh": "The token that can be used to fetch the real PAN to be updated",
+              "t": "`$STRING`"
+            },
+            "type": {
+              "a": true,
+              "h": "Type",
+              "n": "type",
+              "r": true,
+              "sh": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+              "t": "`$STRING`"
+            },
+            "updatedAt": {
+              "a": true,
+              "fo": "date-time",
+              "h": "Updated At",
+              "n": "updatedAt",
+              "r": true,
+              "sh": "When this record was updated",
+              "t": "`$STRING`"
+            }
+          },
+          "id": {
+            "field": "id",
+            "name": "id"
+          },
+          "name": "account_updater_schedule_with_result",
+          "op": {
             "list": {
+              "active": true,
               "input": "data",
               "name": "list",
               "points": [
@@ -825,7 +553,11 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         },
         "account_updater_subscription_with_result": {
@@ -840,22 +572,7 @@
               "n": "account_updater_pan_updates",
               "r": false,
               "sh": "Details about the subscription to create",
-              "t": "`$ARRAY`"
-            },
-            "account_updater_shieldconex_updates": {
-              "a": true,
-              "h": "Account Updater Shieldconex Updates",
-              "n": "account_updater_shieldconex_updates",
-              "r": false,
-              "sh": "Details about the records to add to the existing subscription",
-              "t": "`$ARRAY`"
-            },
-            "account_updater_token_updates": {
-              "a": true,
-              "h": "Account Updater Token Updates",
-              "n": "account_updater_token_updates",
-              "r": false,
-              "sh": "Details about the subscription to create",
+              "syn": true,
               "t": "`$ARRAY`"
             },
             "createdAt": {
@@ -940,6 +657,7 @@
           "name": "account_updater_subscription_with_result",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -1029,89 +747,6 @@
                 {
                   "a": true,
                   "bf": [
-                    "account_updater_shieldconex_updates"
-                  ],
-                  "co": {
-                    "id": "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "account",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": "css_42ffe2fd59e74d719970f1c966430323",
-                        "k": "param",
-                        "n": "subscription_id",
-                        "or": "subscriptionId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "POST",
-                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "account_updater_shieldconex_updates",
-                      "subscription_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "account": "account_id",
-                      "subscriptionId": "subscription_id"
-                    }
-                  },
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "account-updater"
-                    },
-                    {
-                      "lit": "subscriptions"
-                    },
-                    {
-                      "var": "subscription_id"
-                    },
-                    {
-                      "lit": "shieldconex"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata.account_updater_shieldconex_updates`",
-                    "res": "`body`"
-                  }
-                },
-                {
-                  "a": true,
-                  "bf": [
                     "account_updater_token_updates"
                   ],
                   "co": {
@@ -1145,6 +780,7 @@
                   "m": "POST",
                   "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex",
                   "q": {
+                    "$action": "payconex",
                     "exist": [
                       "account_id",
                       "account_updater_token_updates",
@@ -1191,105 +827,14 @@
                     "req": "`reqdata.account_updater_token_updates`",
                     "res": "`body`"
                   }
-                }
-              ]
-            },
-            "load": {
-              "input": "data",
-              "name": "load",
-              "points": [
-                {
-                  "a": true,
-                  "co": {
-                    "id": "GET /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "account",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": "css_42ffe2fd59e74d719970f1c966430323",
-                        "k": "param",
-                        "n": "subscription_id",
-                        "or": "subscriptionId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "GET",
-                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "subscription_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "account": "account_id",
-                      "subscriptionId": "subscription_id"
-                    }
-                  },
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "account-updater"
-                    },
-                    {
-                      "lit": "subscriptions"
-                    },
-                    {
-                      "var": "subscription_id"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                }
-              ]
-            },
-            "update": {
-              "input": "data",
-              "name": "update",
-              "points": [
+                },
                 {
                   "a": true,
                   "bf": [
-                    "enabled",
-                    "periodDate",
-                    "periodId",
-                    "responseFormat"
+                    "account_updater_shieldconex_updates"
                   ],
                   "co": {
-                    "id": "PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                    "id": "POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
                     "source": "openapi3",
                     "version": 2
                   },
@@ -1316,11 +861,13 @@
                     ]
                   },
                   "k": "http",
-                  "m": "PATCH",
-                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                  "m": "POST",
+                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex",
                   "q": {
+                    "$action": "shieldconex",
                     "exist": [
                       "account_id",
+                      "account_updater_shieldconex_updates",
                       "subscription_id"
                     ]
                   },
@@ -1355,15 +902,13 @@
                     },
                     {
                       "var": "subscription_id"
+                    },
+                    {
+                      "lit": "shieldconex"
                     }
                   ],
                   "t": {
-                    "req": {
-                      "enabled": "`reqdata.enabled`",
-                      "periodDate": "`reqdata.period_date`",
-                      "periodId": "`reqdata.period_id`",
-                      "responseFormat": "`reqdata.response_format`"
-                    },
+                    "req": "`reqdata.account_updater_shieldconex_updates`",
                     "res": "`body`"
                   }
                 }
@@ -1371,7 +916,12 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account",
+                "$.main.kit.entity.subscription"
+              ]
+            ]
           }
         },
         "account_updater_update": {
@@ -1476,9 +1026,10 @@
           },
           "name": "account_updater_update",
           "op": {
-            "load": {
+            "list": {
+              "active": true,
               "input": "data",
-              "name": "load",
+              "name": "list",
               "points": [
                 {
                   "a": true,
@@ -1502,7 +1053,7 @@
                         "a": true,
                         "ex": 120615523104,
                         "k": "param",
-                        "n": "id",
+                        "n": "update_id",
                         "or": "updateId",
                         "r": true,
                         "t": "`$STRING`"
@@ -1515,13 +1066,13 @@
                   "q": {
                     "exist": [
                       "account_id",
-                      "id"
+                      "update_id"
                     ]
                   },
                   "r": {
                     "param": {
                       "account": "account_id",
-                      "updateId": "id"
+                      "updateId": "update_id"
                     }
                   },
                   "rs": {
@@ -1548,7 +1099,7 @@
                       "lit": "updates"
                     },
                     {
-                      "var": "id"
+                      "var": "update_id"
                     }
                   ],
                   "t": {
@@ -1560,7 +1111,11 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         },
         "api_key": {
@@ -1659,6 +1214,7 @@
           "name": "api_key",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -1741,6 +1297,7 @@
               ]
             },
             "list": {
+              "active": true,
               "input": "data",
               "name": "list",
               "points": [
@@ -1767,28 +1324,34 @@
                       {
                         "a": true,
                         "ex": 25,
+                        "explode": true,
                         "k": "query",
                         "n": "limit",
                         "or": "limit",
                         "r": false,
+                        "style": "form",
                         "t": "`$INTEGER`"
                       },
                       {
                         "a": true,
                         "ex": 5,
+                        "explode": true,
                         "k": "query",
                         "n": "page",
                         "or": "page",
                         "r": false,
+                        "style": "form",
                         "t": "`$INTEGER`"
                       },
                       {
                         "a": true,
                         "ex": "words to search",
+                        "explode": true,
                         "k": "query",
                         "n": "query",
                         "or": "query",
                         "r": false,
+                        "style": "form",
                         "t": "`$STRING`"
                       }
                     ]
@@ -1835,6 +1398,7 @@
               ]
             },
             "load": {
+              "active": true,
               "input": "data",
               "name": "load",
               "points": [
@@ -1914,6 +1478,7 @@
               ]
             },
             "remove": {
+              "active": true,
               "input": "data",
               "name": "remove",
               "points": [
@@ -1989,6 +1554,7 @@
               ]
             },
             "update": {
+              "active": true,
               "input": "data",
               "name": "update",
               "points": [
@@ -2086,6 +1652,104 @@
             }
           },
           "relations": {
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
+          }
+        },
+        "api_key_scope": {
+          "active": true,
+          "alias": {
+            "field": {}
+          },
+          "fields": {
+            "category": {
+              "a": true,
+              "h": "Category",
+              "n": "category",
+              "r": false,
+              "sh": "Scoped category",
+              "t": "`$STRING`"
+            },
+            "description": {
+              "a": true,
+              "h": "Description",
+              "n": "description",
+              "r": false,
+              "sh": "A short description for the scope",
+              "t": "`$STRING`"
+            },
+            "enabled": {
+              "a": true,
+              "h": "Enabled",
+              "n": "enabled",
+              "r": false,
+              "sh": "Indicates if the scope is enabled.",
+              "t": "`$BOOLEAN`"
+            },
+            "level": {
+              "a": true,
+              "h": "Level",
+              "n": "level",
+              "r": false,
+              "sh": "The scopes level.",
+              "t": "`$INTEGER`"
+            },
+            "scope": {
+              "a": true,
+              "h": "Scope",
+              "n": "scope",
+              "r": false,
+              "sh": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an…",
+              "t": "`$STRING`"
+            }
+          },
+          "name": "api_key_scope",
+          "op": {
+            "list": {
+              "active": true,
+              "input": "data",
+              "name": "list",
+              "points": [
+                {
+                  "a": true,
+                  "co": {
+                    "id": "GET /api/v4/api-key-scopes",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {},
+                  "k": "http",
+                  "m": "GET",
+                  "o": "/api/v4/api-key-scopes",
+                  "q": {},
+                  "r": {},
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "api-key-scopes"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata`",
+                    "res": "`body`"
+                  }
+                }
+              ]
+            }
+          },
+          "relations": {
             "ancestors": []
           }
         },
@@ -2137,6 +1801,7 @@
           "name": "apple_pay_merchant_detail",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -2207,9 +1872,10 @@
                 }
               ]
             },
-            "list": {
+            "load": {
+              "active": true,
               "input": "data",
-              "name": "list",
+              "name": "load",
               "points": [
                 {
                   "a": true,
@@ -2269,14 +1935,18 @@
                   ],
                   "t": {
                     "req": "`reqdata`",
-                    "res": "`body.domains`"
+                    "res": "`body`"
                   }
                 }
               ]
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         },
         "apple_pay_session": {
@@ -2385,6 +2055,7 @@
           "name": "apple_pay_session",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -2457,7 +2128,11 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         },
         "dynamic_descriptor": {
@@ -2538,6 +2213,7 @@
           "name": "dynamic_descriptor",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -2609,6 +2285,7 @@
               ]
             },
             "list": {
+              "active": true,
               "input": "data",
               "name": "list",
               "points": [
@@ -2635,28 +2312,34 @@
                       {
                         "a": true,
                         "ex": 25,
+                        "explode": true,
                         "k": "query",
                         "n": "limit",
                         "or": "limit",
                         "r": false,
+                        "style": "form",
                         "t": "`$INTEGER`"
                       },
                       {
                         "a": true,
                         "ex": 5,
+                        "explode": true,
                         "k": "query",
                         "n": "page",
                         "or": "page",
                         "r": false,
+                        "style": "form",
                         "t": "`$INTEGER`"
                       },
                       {
                         "a": true,
                         "ex": "words to search",
+                        "explode": true,
                         "k": "query",
                         "n": "query",
                         "or": "query",
                         "r": false,
+                        "style": "form",
                         "t": "`$STRING`"
                       }
                     ]
@@ -2703,6 +2386,7 @@
               ]
             },
             "load": {
+              "active": true,
               "input": "data",
               "name": "load",
               "points": [
@@ -2781,6 +2465,7 @@
               ]
             },
             "remove": {
+              "active": true,
               "input": "data",
               "name": "remove",
               "points": [
@@ -2855,6 +2540,7 @@
               ]
             },
             "update": {
+              "active": true,
               "input": "data",
               "name": "update",
               "points": [
@@ -2940,322 +2626,9 @@
             }
           },
           "relations": {
-            "ancestors": []
-          }
-        },
-        "i_frame_create_instance": {
-          "active": true,
-          "alias": {
-            "field": {}
-          },
-          "fields": {
-            "amount": {
-              "a": true,
-              "h": "Amount",
-              "n": "amount",
-              "r": false,
-              "sh": "The amount that the payment iFrame is for",
-              "t": "`$STRING`"
-            },
-            "currency": {
-              "a": true,
-              "h": "Currency",
-              "n": "currency",
-              "r": false,
-              "t": "`$STRING`"
-            },
-            "customer": {
-              "a": true,
-              "h": "Customer",
-              "n": "customer",
-              "r": false,
-              "t": "`$OBJECT`"
-            },
-            "initializeTransaction": {
-              "a": true,
-              "h": "Initialize Transaction",
-              "n": "initializeTransaction",
-              "r": false,
-              "sh": "Make a tranaction init in the background",
-              "t": "`$BOOLEAN`"
-            },
-            "label": {
-              "a": true,
-              "h": "Label",
-              "n": "label",
-              "r": true,
-              "sh": "A word or short phrase that describes the iframe instance.",
-              "t": "`$STRING`"
-            },
-            "language": {
-              "a": true,
-              "h": "Language",
-              "n": "language",
-              "r": false,
-              "t": "`$STRING`"
-            },
-            "reference": {
-              "a": true,
-              "h": "Reference",
-              "n": "reference",
-              "r": false,
-              "sh": "Merchant reference.",
-              "t": "`$STRING`"
-            },
-            "timeout": {
-              "a": true,
-              "h": "Timeout",
-              "n": "timeout",
-              "r": false,
-              "sh": "timeout in seconds",
-              "t": "`$NUMBER`"
-            },
-            "tokens": {
-              "a": true,
-              "h": "Tokens",
-              "n": "tokens",
-              "r": false,
-              "t": "`$ARRAY`"
-            }
-          },
-          "name": "i_frame_create_instance",
-          "op": {
-            "create": {
-              "input": "data",
-              "name": "create",
-              "points": [
-                {
-                  "a": true,
-                  "bf": [
-                    "amount",
-                    "currency",
-                    "customer",
-                    "initializeTransaction",
-                    "label",
-                    "language",
-                    "reference",
-                    "timeout",
-                    "tokens"
-                  ],
-                  "co": {
-                    "id": "POST /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "accountId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                        "k": "param",
-                        "n": "payment_iframe_id",
-                        "or": "iframeId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "POST",
-                  "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "payment_iframe_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "accountId": "account_id",
-                      "iframeId": "payment_iframe_id"
-                    }
-                  },
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "payment-iframe"
-                    },
-                    {
-                      "var": "payment_iframe_id"
-                    },
-                    {
-                      "lit": "instance"
-                    },
-                    {
-                      "lit": "init"
-                    }
-                  ],
-                  "t": {
-                    "req": {
-                      "amount": "`reqdata.amount`",
-                      "currency": "`reqdata.currency`",
-                      "customer": "`reqdata.customer`",
-                      "initializeTransaction": "`reqdata.initialize_transaction`",
-                      "label": "`reqdata.label`",
-                      "language": "`reqdata.language`",
-                      "reference": "`reqdata.reference`",
-                      "timeout": "`reqdata.timeout`",
-                      "tokens": "`reqdata.token`"
-                    },
-                    "res": "`body`"
-                  }
-                }
-              ]
-            }
-          },
-          "relations": {
             "ancestors": [
               [
-                "$.main.kit.entity.payment_iframe"
-              ]
-            ]
-          }
-        },
-        "i_frame_instance": {
-          "active": true,
-          "alias": {
-            "field": {}
-          },
-          "fields": {
-            "id": {
-              "a": true,
-              "h": "Id",
-              "n": "id",
-              "r": false,
-              "t": "`$STRING`"
-            }
-          },
-          "id": {
-            "field": "id",
-            "name": "id"
-          },
-          "name": "i_frame_instance",
-          "op": {
-            "load": {
-              "input": "data",
-              "name": "load",
-              "points": [
-                {
-                  "a": true,
-                  "co": {
-                    "id": "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": 120615523104,
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "accountId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                        "k": "param",
-                        "n": "id",
-                        "or": "iframeInstanceId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
-                        "k": "param",
-                        "n": "payment_iframe_id",
-                        "or": "iframeId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "GET",
-                  "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "id",
-                      "payment_iframe_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "accountId": "account_id",
-                      "iframeId": "payment_iframe_id",
-                      "iframeInstanceId": "id"
-                    }
-                  },
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "payment-iframe"
-                    },
-                    {
-                      "var": "payment_iframe_id"
-                    },
-                    {
-                      "lit": "instance"
-                    },
-                    {
-                      "var": "id"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                }
-              ]
-            }
-          },
-          "relations": {
-            "ancestors": [
-              [
-                "$.main.kit.entity.payment_iframe"
+                "$.main.kit.entity.account"
               ]
             ]
           }
@@ -3380,6 +2753,7 @@
           "name": "iframe",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -3466,6 +2840,7 @@
               ]
             },
             "list": {
+              "active": true,
               "input": "data",
               "name": "list",
               "points": [
@@ -3531,6 +2906,7 @@
               ]
             },
             "load": {
+              "active": true,
               "input": "data",
               "name": "load",
               "points": [
@@ -3609,7 +2985,84 @@
                 }
               ]
             },
+            "remove": {
+              "active": true,
+              "input": "data",
+              "name": "remove",
+              "points": [
+                {
+                  "a": true,
+                  "co": {
+                    "id": "DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "accountId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": "ifr_d193148ac2624de7b43a191682a8822f",
+                        "k": "param",
+                        "n": "iframe_id",
+                        "or": "iframeId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "DELETE",
+                  "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
+                  "q": {
+                    "exist": [
+                      "account_id",
+                      "iframe_id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "accountId": "account_id",
+                      "iframeId": "iframe_id"
+                    }
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    },
+                    {
+                      "var": "iframe_id"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata`",
+                    "res": "`body`"
+                  }
+                }
+              ]
+            },
             "update": {
+              "active": true,
               "input": "data",
               "name": "update",
               "points": [
@@ -3713,17 +3166,35 @@
           "relations": {
             "ancestors": [
               [
-                "$.main.kit.entity.payment_iframe"
+                "$.main.kit.entity.account"
+              ],
+              [
+                "$.main.kit.entity.account"
               ]
             ]
           }
         },
-        "init": {
+        "iframe_instance": {
           "active": true,
           "alias": {
             "field": {}
           },
           "fields": {
+            "amount": {
+              "a": true,
+              "h": "Amount",
+              "n": "amount",
+              "r": false,
+              "sh": "The amount that the payment iFrame is for",
+              "t": "`$STRING`"
+            },
+            "currency": {
+              "a": true,
+              "h": "Currency",
+              "n": "currency",
+              "r": false,
+              "t": "`$STRING`"
+            },
             "customer": {
               "a": true,
               "h": "Customer",
@@ -3731,254 +3202,87 @@
               "r": false,
               "t": "`$OBJECT`"
             },
-            "description": {
-              "a": true,
-              "h": "Description",
-              "n": "description",
-              "r": false,
-              "t": "`$STRING`"
-            },
-            "items": {
-              "a": true,
-              "h": "Items",
-              "n": "items",
-              "r": false,
-              "t": "`$ARRAY`"
-            },
-            "level2": {
-              "a": true,
-              "h": "Level2",
-              "n": "level2",
-              "r": false,
-              "t": "`$OBJECT`"
-            },
-            "level3": {
-              "a": true,
-              "h": "Level3",
-              "n": "level3",
-              "r": false,
-              "t": "`$OBJECT`"
-            },
-            "shippingAddress": {
-              "a": true,
-              "h": "Shipping Address",
-              "n": "shippingAddress",
-              "r": true,
-              "t": "`$OBJECT`"
-            },
-            "trace": {
-              "a": true,
-              "h": "Trace",
-              "n": "trace",
-              "r": false,
-              "t": "`$OBJECT`"
-            }
-          },
-          "name": "init",
-          "op": {
-            "create": {
-              "input": "data",
-              "name": "create",
-              "points": [
-                {
-                  "a": true,
-                  "bf": [
-                    "customer",
-                    "description",
-                    "items",
-                    "level2",
-                    "level3",
-                    "shippingAddress",
-                    "trace"
-                  ],
-                  "co": {
-                    "id": "POST /api/v4/accounts/{accountId}/payments/init",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": "120615523104",
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "accountId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "POST",
-                  "o": "/api/v4/accounts/{accountId}/payments/init",
-                  "q": {
-                    "exist": [
-                      "account_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "accountId": "account_id"
-                    }
-                  },
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "payments"
-                    },
-                    {
-                      "lit": "init"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                }
-              ]
-            }
-          },
-          "relations": {
-            "ancestors": []
-          }
-        },
-        "list_api_key_scopes_entry": {
-          "active": true,
-          "alias": {
-            "field": {}
-          },
-          "fields": {
-            "category": {
-              "a": true,
-              "h": "Category",
-              "n": "category",
-              "r": false,
-              "sh": "Scoped category",
-              "t": "`$STRING`"
-            },
-            "description": {
-              "a": true,
-              "h": "Description",
-              "n": "description",
-              "r": false,
-              "sh": "A short description for the scope",
-              "t": "`$STRING`"
-            },
-            "enabled": {
-              "a": true,
-              "h": "Enabled",
-              "n": "enabled",
-              "r": false,
-              "sh": "Indicates if the scope is enabled.",
-              "t": "`$BOOLEAN`"
-            },
-            "level": {
-              "a": true,
-              "h": "Level",
-              "n": "level",
-              "r": false,
-              "sh": "The scopes level.",
-              "t": "`$INTEGER`"
-            },
-            "scope": {
-              "a": true,
-              "h": "Scope",
-              "n": "scope",
-              "r": false,
-              "sh": "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…",
-              "t": "`$STRING`"
-            }
-          },
-          "name": "list_api_key_scopes_entry",
-          "op": {
-            "list": {
-              "input": "data",
-              "name": "list",
-              "points": [
-                {
-                  "a": true,
-                  "co": {
-                    "id": "GET /api/v4/api-key-scopes",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {},
-                  "k": "http",
-                  "m": "GET",
-                  "o": "/api/v4/api-key-scopes",
-                  "q": {},
-                  "r": {},
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "api-key-scopes"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                }
-              ]
-            }
-          },
-          "relations": {
-            "ancestors": []
-          }
-        },
-        "payment_iframe": {
-          "active": true,
-          "alias": {
-            "field": {}
-          },
-          "fields": {
             "id": {
               "a": true,
               "h": "Id",
               "n": "id",
               "r": false,
+              "syn": true,
               "t": "`$STRING`"
+            },
+            "initializeTransaction": {
+              "a": true,
+              "h": "Initialize Transaction",
+              "n": "initializeTransaction",
+              "r": false,
+              "sh": "Make a tranaction init in the background",
+              "t": "`$BOOLEAN`"
+            },
+            "label": {
+              "a": true,
+              "h": "Label",
+              "n": "label",
+              "r": true,
+              "sh": "A word or short phrase that describes the iframe instance.",
+              "t": "`$STRING`"
+            },
+            "language": {
+              "a": true,
+              "h": "Language",
+              "n": "language",
+              "r": false,
+              "t": "`$STRING`"
+            },
+            "reference": {
+              "a": true,
+              "h": "Reference",
+              "n": "reference",
+              "r": false,
+              "sh": "Merchant reference.",
+              "t": "`$STRING`"
+            },
+            "timeout": {
+              "a": true,
+              "h": "Timeout",
+              "n": "timeout",
+              "r": false,
+              "sh": "timeout in seconds",
+              "t": "`$NUMBER`"
+            },
+            "tokens": {
+              "a": true,
+              "h": "Tokens",
+              "n": "tokens",
+              "r": false,
+              "t": "`$ARRAY`"
             }
           },
           "id": {
             "field": "id",
             "name": "id"
           },
-          "name": "payment_iframe",
+          "name": "iframe_instance",
           "op": {
-            "remove": {
+            "create": {
+              "active": true,
               "input": "data",
-              "name": "remove",
+              "name": "create",
               "points": [
                 {
                   "a": true,
+                  "bf": [
+                    "amount",
+                    "currency",
+                    "customer",
+                    "initializeTransaction",
+                    "label",
+                    "language",
+                    "reference",
+                    "timeout",
+                    "tokens"
+                  ],
                   "co": {
-                    "id": "DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
+                    "id": "POST /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
                     "source": "openapi3",
                     "version": 2
                   },
@@ -3995,9 +3299,9 @@
                       },
                       {
                         "a": true,
-                        "ex": "ifr_d193148ac2624de7b43a191682a8822f",
+                        "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
                         "k": "param",
-                        "n": "id",
+                        "n": "payment_iframe_id",
                         "or": "iframeId",
                         "r": true,
                         "t": "`$STRING`"
@@ -4005,19 +3309,23 @@
                     ]
                   },
                   "k": "http",
-                  "m": "DELETE",
-                  "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}",
+                  "m": "POST",
+                  "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init",
                   "q": {
                     "exist": [
                       "account_id",
-                      "id"
+                      "payment_iframe_id"
                     ]
                   },
                   "r": {
                     "param": {
                       "accountId": "account_id",
-                      "iframeId": "id"
+                      "iframeId": "payment_iframe_id"
                     }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
                   },
                   "s": [
                     {
@@ -4036,6 +3344,119 @@
                       "lit": "payment-iframe"
                     },
                     {
+                      "var": "payment_iframe_id"
+                    },
+                    {
+                      "lit": "instance"
+                    },
+                    {
+                      "lit": "init"
+                    }
+                  ],
+                  "t": {
+                    "req": {
+                      "amount": "`reqdata.amount`",
+                      "currency": "`reqdata.currency`",
+                      "customer": "`reqdata.customer`",
+                      "initializeTransaction": "`reqdata.initialize_transaction`",
+                      "label": "`reqdata.label`",
+                      "language": "`reqdata.language`",
+                      "reference": "`reqdata.reference`",
+                      "timeout": "`reqdata.timeout`",
+                      "tokens": "`reqdata.token`"
+                    },
+                    "res": "`body`"
+                  }
+                }
+              ]
+            },
+            "load": {
+              "active": true,
+              "input": "data",
+              "name": "load",
+              "points": [
+                {
+                  "a": true,
+                  "co": {
+                    "id": "GET /api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "accountId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                        "k": "param",
+                        "n": "id",
+                        "or": "iframeInstanceId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9",
+                        "k": "param",
+                        "n": "payment_iframe_id",
+                        "or": "iframeId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "GET",
+                  "o": "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}",
+                  "q": {
+                    "exist": [
+                      "account_id",
+                      "id",
+                      "payment_iframe_id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "accountId": "account_id",
+                      "iframeId": "payment_iframe_id",
+                      "iframeInstanceId": "id"
+                    }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payment-iframe"
+                    },
+                    {
+                      "var": "payment_iframe_id"
+                    },
+                    {
+                      "lit": "instance"
+                    },
+                    {
                       "var": "id"
                     }
                   ],
@@ -4048,10 +3469,594 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         },
-        "three_d_secure_auth": {
+        "n3_d": {
+          "active": true,
+          "alias": {
+            "field": {}
+          },
+          "fields": {},
+          "name": "n3_d",
+          "op": {
+            "load": {
+              "active": true,
+              "input": "data",
+              "name": "load",
+              "points": [
+                {
+                  "a": true,
+                  "co": {
+                    "id": "GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": "120615523104",
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "accountId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": "tds_23d0e53de3c64e94887116da65abc8ce",
+                        "k": "param",
+                        "n": "resource_id",
+                        "or": "resourceId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "GET",
+                  "o": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
+                  "q": {
+                    "$action": "status",
+                    "exist": [
+                      "account_id",
+                      "resource_id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "accountId": "account_id",
+                      "resourceId": "resource_id"
+                    }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "3DS"
+                    },
+                    {
+                      "var": "resource_id"
+                    },
+                    {
+                      "lit": "status"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata`",
+                    "res": "`body`"
+                  }
+                }
+              ]
+            }
+          },
+          "relations": {
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
+          }
+        },
+        "record": {
+          "active": true,
+          "alias": {
+            "field": {}
+          },
+          "fields": {
+            "id": {
+              "a": true,
+              "h": "Id",
+              "n": "id",
+              "r": false,
+              "syn": true,
+              "t": "`$STRING`"
+            }
+          },
+          "id": {
+            "field": "id",
+            "name": "id"
+          },
+          "name": "record",
+          "op": {
+            "remove": {
+              "active": true,
+              "input": "data",
+              "name": "remove",
+              "points": [
+                {
+                  "a": true,
+                  "co": {
+                    "id": "DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "account",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "id",
+                        "or": "recordId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "subscription_id",
+                        "or": "subscriptionId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "DELETE",
+                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}",
+                  "q": {
+                    "exist": [
+                      "account_id",
+                      "id",
+                      "subscription_id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "account": "account_id",
+                      "recordId": "id",
+                      "subscriptionId": "subscription_id"
+                    }
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "subscription_id"
+                    },
+                    {
+                      "lit": "records"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata`",
+                    "res": "`body`"
+                  }
+                }
+              ]
+            }
+          },
+          "relations": {
+            "ancestors": [
+              [
+                "$.main.kit.entity.account",
+                "$.main.kit.entity.subscription"
+              ]
+            ]
+          }
+        },
+        "subscription": {
+          "active": true,
+          "alias": {
+            "field": {}
+          },
+          "fields": {
+            "createdAt": {
+              "a": true,
+              "fo": "date-time",
+              "h": "Created At",
+              "n": "createdAt",
+              "r": false,
+              "sh": "When this schedule was created",
+              "t": "`$STRING`"
+            },
+            "enabled": {
+              "a": true,
+              "h": "Enabled",
+              "n": "enabled",
+              "r": false,
+              "sh": "Whether this schedule is enabled or not",
+              "t": "`$BOOLEAN`"
+            },
+            "id": {
+              "a": true,
+              "h": "Id",
+              "n": "id",
+              "r": false,
+              "sh": "The ID of the schedule",
+              "t": "`$STRING`"
+            },
+            "periodDate": {
+              "a": true,
+              "fo": "date",
+              "h": "Period Date",
+              "n": "periodDate",
+              "r": false,
+              "sh": "The date that should be used to calculate when a schedule should run",
+              "t": "`$STRING`"
+            },
+            "periodId": {
+              "a": true,
+              "h": "Period Id",
+              "n": "periodId",
+              "r": false,
+              "sh": "How often a specified action should happen.",
+              "t": "`$STRING`"
+            },
+            "records": {
+              "a": true,
+              "h": "Records",
+              "n": "records",
+              "r": false,
+              "t": "`$ARRAY`"
+            },
+            "responseFormat": {
+              "a": true,
+              "h": "Response Format",
+              "n": "responseFormat",
+              "r": false,
+              "sh": "The formats that an Account Updater schedule can be created with, and that the values can be returned in.",
+              "t": "`$STRING`"
+            },
+            "templateRef": {
+              "a": true,
+              "h": "Template Ref",
+              "n": "templateRef",
+              "r": false,
+              "sh": "The ShieldConex template reference",
+              "t": "`$STRING`"
+            },
+            "updatedAt": {
+              "a": true,
+              "fo": "date-time",
+              "h": "Updated At",
+              "n": "updatedAt",
+              "r": false,
+              "sh": "When this record was last updated",
+              "t": "`$STRING`"
+            }
+          },
+          "id": {
+            "field": "id",
+            "name": "id"
+          },
+          "name": "subscription",
+          "op": {
+            "load": {
+              "active": true,
+              "input": "data",
+              "name": "load",
+              "points": [
+                {
+                  "a": true,
+                  "co": {
+                    "id": "GET /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "account",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": "css_42ffe2fd59e74d719970f1c966430323",
+                        "k": "param",
+                        "n": "id",
+                        "or": "subscriptionId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "GET",
+                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                  "q": {
+                    "exist": [
+                      "account_id",
+                      "id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "account": "account_id",
+                      "subscriptionId": "id"
+                    }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata`",
+                    "res": "`body`"
+                  }
+                }
+              ]
+            },
+            "remove": {
+              "active": true,
+              "input": "data",
+              "name": "remove",
+              "points": [
+                {
+                  "a": true,
+                  "co": {
+                    "id": "DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "account",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "id",
+                        "or": "subscriptionId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "DELETE",
+                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                  "q": {
+                    "exist": [
+                      "account_id",
+                      "id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "account": "account_id",
+                      "subscriptionId": "id"
+                    }
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata`",
+                    "res": "`body`"
+                  }
+                }
+              ]
+            },
+            "update": {
+              "active": true,
+              "input": "data",
+              "name": "update",
+              "points": [
+                {
+                  "a": true,
+                  "bf": [
+                    "enabled",
+                    "periodDate",
+                    "periodId",
+                    "responseFormat"
+                  ],
+                  "co": {
+                    "id": "PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": 120615523104,
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "account",
+                        "r": true,
+                        "t": "`$STRING`"
+                      },
+                      {
+                        "a": true,
+                        "ex": "css_42ffe2fd59e74d719970f1c966430323",
+                        "k": "param",
+                        "n": "id",
+                        "or": "subscriptionId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "PATCH",
+                  "o": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}",
+                  "q": {
+                    "exist": [
+                      "account_id",
+                      "id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "account": "account_id",
+                      "subscriptionId": "id"
+                    }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "account-updater"
+                    },
+                    {
+                      "lit": "subscriptions"
+                    },
+                    {
+                      "var": "id"
+                    }
+                  ],
+                  "t": {
+                    "req": {
+                      "enabled": "`reqdata.enabled`",
+                      "periodDate": "`reqdata.period_date`",
+                      "periodId": "`reqdata.period_id`",
+                      "responseFormat": "`reqdata.response_format`"
+                    },
+                    "res": "`body`"
+                  }
+                }
+              ]
+            }
+          },
+          "relations": {
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
+          }
+        },
+        "three_d_secure_browser_authenticate": {
           "active": true,
           "alias": {
             "field": {}
@@ -4061,14 +4066,14 @@
               "a": true,
               "h": "Browser",
               "n": "browser",
-              "r": true,
+              "r": false,
               "t": "`$OBJECT`"
             },
             "card": {
               "a": true,
               "h": "Card",
               "n": "card",
-              "r": true,
+              "r": false,
               "t": "`$OBJECT`"
             },
             "challenge": {
@@ -4083,13 +4088,19 @@
               "h": "Customer",
               "n": "customer",
               "r": false,
-              "t": "`$OBJECT`"
+              "t": [
+                "`$ONE`",
+                [
+                  "`$OBJECT`",
+                  "`$NULL`"
+                ]
+              ]
             },
             "purchase": {
               "a": true,
               "h": "Purchase",
               "n": "purchase",
-              "r": true,
+              "r": false,
               "t": "`$OBJECT`"
             },
             "serverTransactionID": {
@@ -4104,7 +4115,7 @@
               "a": true,
               "h": "Shipping",
               "n": "shipping",
-              "r": true,
+              "r": false,
               "t": "`$OBJECT`"
             },
             "status": {
@@ -4138,9 +4149,10 @@
               "t": "`$OBJECT`"
             }
           },
-          "name": "three_d_secure_auth",
+          "name": "three_d_secure_browser_authenticate",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -4241,7 +4253,11 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         },
         "three_d_secure_browser_init": {
@@ -4256,7 +4272,13 @@
               "n": "acsResultUrl",
               "r": false,
               "sh": "acs result checker url",
-              "t": "`$STRING`"
+              "t": [
+                "`$ONE`",
+                [
+                  "`$STRING`",
+                  "`$NULL`"
+                ]
+              ]
             },
             "acsUrl": {
               "a": true,
@@ -4264,7 +4286,13 @@
               "n": "acsUrl",
               "r": false,
               "sh": "acs url",
-              "t": "`$STRING`"
+              "t": [
+                "`$ONE`",
+                [
+                  "`$STRING`",
+                  "`$NULL`"
+                ]
+              ]
             },
             "cvv": {
               "a": true,
@@ -4334,6 +4362,7 @@
           "name": "three_d_secure_browser_init",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -4412,148 +4441,11 @@
             }
           },
           "relations": {
-            "ancestors": []
-          }
-        },
-        "three_d_secure_status": {
-          "active": true,
-          "alias": {
-            "field": {}
-          },
-          "fields": {
-            "error": {
-              "a": true,
-              "h": "Error",
-              "n": "error",
-              "r": false,
-              "t": "`$OBJECT`"
-            },
-            "info": {
-              "a": true,
-              "h": "Info",
-              "n": "info",
-              "r": false,
-              "t": "`$OBJECT`"
-            },
-            "serverTransactionID": {
-              "a": true,
-              "h": "Server Transaction Id",
-              "n": "serverTransactionID",
-              "r": false,
-              "sh": "server transaction id",
-              "t": "`$STRING`"
-            },
-            "status": {
-              "a": true,
-              "h": "Status",
-              "n": "status",
-              "r": false,
-              "sh": "3DS Internal status",
-              "t": "`$STRING`"
-            },
-            "threeDSecure": {
-              "a": true,
-              "h": "Three D Secure",
-              "n": "threeDSecure",
-              "r": false,
-              "t": "`$OBJECT`"
-            },
-            "threeDSecureId": {
-              "a": true,
-              "h": "Three D Secure Id",
-              "n": "threeDSecureId",
-              "r": false,
-              "sh": "3DSecure transaction id",
-              "t": "`$STRING`"
-            }
-          },
-          "name": "three_d_secure_status",
-          "op": {
-            "load": {
-              "input": "data",
-              "name": "load",
-              "points": [
-                {
-                  "a": true,
-                  "co": {
-                    "id": "GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-                    "source": "openapi3",
-                    "version": 2
-                  },
-                  "g": {
-                    "params": [
-                      {
-                        "a": true,
-                        "ex": "120615523104",
-                        "k": "param",
-                        "n": "account_id",
-                        "or": "accountId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      },
-                      {
-                        "a": true,
-                        "ex": "tds_23d0e53de3c64e94887116da65abc8ce",
-                        "k": "param",
-                        "n": "resource_id",
-                        "or": "resourceId",
-                        "r": true,
-                        "t": "`$STRING`"
-                      }
-                    ]
-                  },
-                  "k": "http",
-                  "m": "GET",
-                  "o": "/api/v4/accounts/{accountId}/3DS/{resourceId}/status",
-                  "q": {
-                    "exist": [
-                      "account_id",
-                      "resource_id"
-                    ]
-                  },
-                  "r": {
-                    "param": {
-                      "accountId": "account_id",
-                      "resourceId": "resource_id"
-                    }
-                  },
-                  "rs": {
-                    "kind": "json",
-                    "media": "application/json"
-                  },
-                  "s": [
-                    {
-                      "lit": "api"
-                    },
-                    {
-                      "lit": "v4"
-                    },
-                    {
-                      "lit": "accounts"
-                    },
-                    {
-                      "var": "account_id"
-                    },
-                    {
-                      "lit": "3DS"
-                    },
-                    {
-                      "var": "resource_id"
-                    },
-                    {
-                      "lit": "status"
-                    }
-                  ],
-                  "t": {
-                    "req": "`reqdata`",
-                    "res": "`body`"
-                  }
-                }
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
               ]
-            }
-          },
-          "relations": {
-            "ancestors": []
+            ]
           }
         },
         "transaction_detail": {
@@ -4566,14 +4458,14 @@
               "a": true,
               "h": "Amounts",
               "n": "amounts",
-              "r": true,
+              "r": false,
               "t": "`$OBJECT`"
             },
             "auth": {
               "a": true,
               "h": "Auth",
               "n": "auth",
-              "r": true,
+              "r": false,
               "t": "`$OBJECT`"
             },
             "card": {
@@ -4638,13 +4530,7 @@
               "a": true,
               "h": "Shipping Address",
               "n": "shippingAddress",
-              "op": {
-                "update": {
-                  "req": false,
-                  "type": "`$OBJECT`"
-                }
-              },
-              "r": true,
+              "r": false,
               "t": "`$OBJECT`"
             },
             "status": {
@@ -4678,6 +4564,7 @@
           "name": "transaction_detail",
           "op": {
             "load": {
+              "active": true,
               "input": "data",
               "name": "load",
               "points": [
@@ -4757,6 +4644,7 @@
               ]
             },
             "update": {
+              "active": true,
               "input": "data",
               "name": "update",
               "points": [
@@ -4845,7 +4733,156 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
+          }
+        },
+        "transaction_meta": {
+          "active": true,
+          "alias": {
+            "field": {}
+          },
+          "fields": {
+            "customer": {
+              "a": true,
+              "h": "Customer",
+              "n": "customer",
+              "r": false,
+              "t": "`$OBJECT`"
+            },
+            "description": {
+              "a": true,
+              "h": "Description",
+              "n": "description",
+              "r": false,
+              "t": "`$STRING`"
+            },
+            "items": {
+              "a": true,
+              "h": "Items",
+              "n": "items",
+              "r": false,
+              "t": "`$ARRAY`"
+            },
+            "level2": {
+              "a": true,
+              "h": "Level2",
+              "n": "level2",
+              "r": false,
+              "t": "`$OBJECT`"
+            },
+            "level3": {
+              "a": true,
+              "h": "Level3",
+              "n": "level3",
+              "r": false,
+              "t": "`$OBJECT`"
+            },
+            "shippingAddress": {
+              "a": true,
+              "h": "Shipping Address",
+              "n": "shippingAddress",
+              "r": false,
+              "t": "`$OBJECT`"
+            },
+            "trace": {
+              "a": true,
+              "h": "Trace",
+              "n": "trace",
+              "r": false,
+              "t": "`$OBJECT`"
+            }
+          },
+          "name": "transaction_meta",
+          "op": {
+            "create": {
+              "active": true,
+              "input": "data",
+              "name": "create",
+              "points": [
+                {
+                  "a": true,
+                  "bf": [
+                    "customer",
+                    "description",
+                    "items",
+                    "level2",
+                    "level3",
+                    "shippingAddress",
+                    "trace"
+                  ],
+                  "co": {
+                    "id": "POST /api/v4/accounts/{accountId}/payments/init",
+                    "source": "openapi3",
+                    "version": 2
+                  },
+                  "g": {
+                    "params": [
+                      {
+                        "a": true,
+                        "ex": "120615523104",
+                        "k": "param",
+                        "n": "account_id",
+                        "or": "accountId",
+                        "r": true,
+                        "t": "`$STRING`"
+                      }
+                    ]
+                  },
+                  "k": "http",
+                  "m": "POST",
+                  "o": "/api/v4/accounts/{accountId}/payments/init",
+                  "q": {
+                    "exist": [
+                      "account_id"
+                    ]
+                  },
+                  "r": {
+                    "param": {
+                      "accountId": "account_id"
+                    }
+                  },
+                  "rs": {
+                    "kind": "json",
+                    "media": "application/json"
+                  },
+                  "s": [
+                    {
+                      "lit": "api"
+                    },
+                    {
+                      "lit": "v4"
+                    },
+                    {
+                      "lit": "accounts"
+                    },
+                    {
+                      "var": "account_id"
+                    },
+                    {
+                      "lit": "payments"
+                    },
+                    {
+                      "lit": "init"
+                    }
+                  ],
+                  "t": {
+                    "req": "`reqdata`",
+                    "res": "`body`"
+                  }
+                }
+              ]
+            }
+          },
+          "relations": {
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         },
         "webhook": {
@@ -4886,6 +4923,7 @@
           "name": "webhook",
           "op": {
             "create": {
+              "active": true,
               "input": "data",
               "name": "create",
               "points": [
@@ -4955,6 +4993,7 @@
               ]
             },
             "list": {
+              "active": true,
               "input": "data",
               "name": "list",
               "points": [
@@ -5020,6 +5059,7 @@
               ]
             },
             "load": {
+              "active": true,
               "input": "data",
               "name": "load",
               "points": [
@@ -5099,6 +5139,7 @@
               ]
             },
             "remove": {
+              "active": true,
               "input": "data",
               "name": "remove",
               "points": [
@@ -5174,6 +5215,7 @@
               ]
             },
             "update": {
+              "active": true,
               "input": "data",
               "name": "update",
               "points": [
@@ -5258,7 +5300,11 @@
             }
           },
           "relations": {
-            "ancestors": []
+            "ancestors": [
+              [
+                "$.main.kit.entity.account"
+              ]
+            ]
           }
         }
       },
@@ -5276,7 +5322,7 @@
               "now": "`$FUNCTION`",
               "sink": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Structured audit trail of operations",
           "hook": {
@@ -5304,6 +5350,10 @@
               "active": true,
               "await": false
             },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
             "PreRequest": {
               "active": false,
               "await": false
@@ -5329,6 +5379,10 @@
               "await": false
             },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -5435,7 +5489,7 @@
               "idgen": "`$FUNCTION`",
               "sessionId": "`$STRING`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Client identity and per-request correlation headers",
           "hook": {
@@ -5459,6 +5513,14 @@
               "active": false,
               "await": false
             },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
             "PreRequest": {
               "active": true,
               "await": false
@@ -5479,7 +5541,15 @@
               "active": false,
               "await": false
             },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -5586,13 +5656,14 @@
                 "apikey",
                 "x-api-key",
                 "idempotency-key"
-              ]
+              ],
+              "trace": false
             },
             "optspec": {
               "now": "`$FUNCTION`",
               "onEntry": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Request/response capture ring buffer for debugging",
           "hook": {
@@ -5617,6 +5688,10 @@
               "await": false
             },
             "PreDone": {
+              "active": true,
+              "await": false
+            },
+            "PrePoint": {
               "active": true,
               "await": false
             },
@@ -5645,6 +5720,10 @@
               "await": false
             },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -5758,7 +5837,7 @@
             "optspec": {
               "keygen": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Idempotency keys for safe retries of mutating operations",
           "hook": {
@@ -5782,6 +5861,14 @@
               "active": false,
               "await": false
             },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
             "PreRequest": {
               "active": true,
               "await": false
@@ -5802,7 +5889,15 @@
               "active": false,
               "await": false
             },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -5899,39 +5994,13 @@
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "config": {
             "options": {
-              "active": true
+              "active": false
             },
             "optspec": {
               "level": "`$STRING`",
               "logger": "`$ANY`"
             },
-            "strict": false
-          },
-          "deps": {
-            "js": {
-              "pino": {
-                "active": true,
-                "kind": "peer",
-                "version": ">=10"
-              },
-              "pino-pretty": {
-                "active": true,
-                "kind": "peer",
-                "version": ">=13"
-              }
-            },
-            "ts": {
-              "pino": {
-                "active": true,
-                "kind": "peer",
-                "version": ">=10"
-              },
-              "pino-pretty": {
-                "active": true,
-                "kind": "peer",
-                "version": ">=13"
-              }
-            }
+            "strict": true
           },
           "description": "Structured request and response logging",
           "hook": {
@@ -5952,6 +6021,10 @@
               "await": false
             },
             "PostOperation": {
+              "active": false,
+              "await": false
+            },
+            "PreDone": {
               "active": false,
               "await": false
             },
@@ -5976,6 +6049,10 @@
               "await": false
             },
             "PreTarget": {
+              "active": false,
+              "await": false
+            },
+            "PreUnexpected": {
               "active": false,
               "await": false
             },
@@ -6083,9 +6160,10 @@
               "active": false
             },
             "optspec": {
-              "now": "`$FUNCTION`"
+              "now": "`$FUNCTION`",
+              "sink": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Statistics capture: per-operation counters and latency",
           "hook": {
@@ -6142,6 +6220,10 @@
               "await": false
             },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -6243,6 +6325,7 @@
               "cursorParam": "cursor",
               "firstVar": "first",
               "limitParam": "limit",
+              "next": "auto",
               "pageParam": "page",
               "startPage": 1
             },
@@ -6250,7 +6333,7 @@
               "limit": "`$NUMBER`",
               "ops": "`$LIST`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Pagination signals for list operations",
           "hook": {
@@ -6274,6 +6357,14 @@
               "active": false,
               "await": false
             },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
             "PreRequest": {
               "active": true,
               "await": false
@@ -6294,7 +6385,15 @@
               "active": false,
               "await": false
             },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -6392,14 +6491,14 @@
           "config": {
             "options": {
               "active": false,
-              "burst": 5,
               "rate": 5
             },
             "optspec": {
+              "burst": "`$NUMBER`",
               "now": "`$FUNCTION`",
               "sleep": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Client-side rate limiting via a token bucket",
           "hook": {
@@ -6423,6 +6522,14 @@
               "active": false,
               "await": false
             },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
             "PreRequest": {
               "active": false,
               "await": false
@@ -6443,7 +6550,15 @@
               "active": false,
               "await": false
             },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -6559,7 +6674,7 @@
               "jitter": "`$BOOLEAN`",
               "sleep": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Automatic retry of transient failures with exponential backoff",
           "hook": {
@@ -6583,6 +6698,14 @@
               "active": false,
               "await": false
             },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
             "PreRequest": {
               "active": false,
               "await": false
@@ -6603,7 +6726,15 @@
               "active": false,
               "await": false
             },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -6708,7 +6839,7 @@
               "idgen": "`$FUNCTION`",
               "now": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Distributed tracing spans with W3C trace-context propagation",
           "hook": {
@@ -6765,6 +6896,10 @@
               "await": false
             },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -6867,7 +7002,7 @@
               "entity": "`$MAP`",
               "net": "`$MAP`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "In-memory mock transport for testing without a live server",
           "hook": {
@@ -6888,6 +7023,10 @@
               "await": false
             },
             "PostOperation": {
+              "active": false,
+              "await": false
+            },
+            "PreDone": {
               "active": false,
               "await": false
             },
@@ -6912,6 +7051,10 @@
               "await": false
             },
             "PreTarget": {
+              "active": false,
+              "await": false
+            },
+            "PreUnexpected": {
               "active": false,
               "await": false
             },
@@ -7024,7 +7167,7 @@
               "now": "`$FUNCTION`",
               "setTimer": "`$FUNCTION`"
             },
-            "strict": false
+            "strict": true
           },
           "description": "Per-request timeout with transport abort",
           "hook": {
@@ -7048,6 +7191,14 @@
               "active": false,
               "await": false
             },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
             "PreRequest": {
               "active": false,
               "await": false
@@ -7068,7 +7219,15 @@
               "active": false,
               "await": false
             },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
             "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
               "active": false,
               "await": false
             }
@@ -7162,28 +7321,19 @@
         }
       },
       "flow": {
-        "BasicAccountUpdaterFlow": {
+        "BasicAccountFlow": {
           "active": true,
-          "entity": "account_updater",
-          "key$": "BasicAccountUpdaterFlow",
+          "entity": "account",
+          "key$": "BasicAccountFlow",
           "kind": "basic",
-          "name": "BasicAccountUpdaterFlow",
-          "param": {},
-          "step": []
-        },
-        "BasicAccountUpdaterScheduleFlow": {
-          "active": true,
-          "entity": "account_updater_schedule",
-          "key$": "BasicAccountUpdaterScheduleFlow",
-          "kind": "basic",
-          "name": "BasicAccountUpdaterScheduleFlow",
+          "name": "BasicAccountFlow",
           "param": {},
           "step": [
             {
               "a": true,
               "d": {},
               "i": {
-                "ref": "account_updater_schedule_ref01"
+                "ref": "account_ref01"
               },
               "m": {
                 "account_id": "account01"
@@ -7202,20 +7352,6 @@
           "name": "BasicAccountUpdaterScheduleWithResultFlow",
           "param": {},
           "step": [
-            {
-              "a": true,
-              "d": {},
-              "i": {
-                "ref": "account_updater_schedule_with_result_ref01"
-              },
-              "m": {
-                "account_id": "account01",
-                "schedule_id": "schedule01"
-              },
-              "o": "create",
-              "s": [],
-              "v": []
-            },
             {
               "a": true,
               "d": {},
@@ -7258,52 +7394,6 @@
               "o": "create",
               "s": [],
               "v": []
-            },
-            {
-              "a": true,
-              "d": {
-                "account_id": "account01"
-              },
-              "i": {
-                "ref": "account_updater_subscription_with_result_ref01",
-                "srcdatavar": "account_updater_subscription_with_result_ref01_data",
-                "suffix": "_up0",
-                "textfield": "createdAt"
-              },
-              "m": {},
-              "o": "update",
-              "s": [
-                {
-                  "apply": "TextFieldMark",
-                  "def": {
-                    "mark": "Mark01-account_updater_subscription_with_result_ref01"
-                  }
-                }
-              ],
-              "v": []
-            },
-            {
-              "a": true,
-              "d": {},
-              "i": {
-                "ref": "account_updater_subscription_with_result_ref01",
-                "srcdatavar": "account_updater_subscription_with_result_ref01_data",
-                "suffix": "_dt0"
-              },
-              "m": {
-                "account_id": "account01",
-                "id": "account_updater_subscription_with_result01"
-              },
-              "o": "load",
-              "s": [],
-              "v": [
-                {
-                  "apply": "TextFieldMark",
-                  "def": {
-                    "mark": "Mark01-account_updater_subscription_with_result_ref01"
-                  }
-                }
-              ]
             }
           ]
         },
@@ -7318,22 +7408,18 @@
             {
               "a": true,
               "d": {},
-              "i": {
-                "ref": "account_updater_update_ref01",
-                "srcdatavar": "account_updater_update_ref01_data",
-                "suffix": "_dt0"
-              },
+              "i": {},
               "m": {
                 "account_id": "account01",
-                "id": "account_updater_update01"
+                "update_id": "update01"
               },
-              "o": "load",
+              "o": "list",
               "s": [],
               "v": [
                 {
-                  "apply": "TextFieldMark",
+                  "apply": "ItemExists",
                   "def": {
-                    "mark": "Mark01-account_updater_update_ref01"
+                    "ref": "account_updater_update_ref01"
                   }
                 }
               ]
@@ -7462,6 +7548,32 @@
             }
           ]
         },
+        "BasicApiKeyScopeFlow": {
+          "active": true,
+          "entity": "api_key_scope",
+          "key$": "BasicApiKeyScopeFlow",
+          "kind": "basic",
+          "name": "BasicApiKeyScopeFlow",
+          "param": {},
+          "step": [
+            {
+              "a": true,
+              "d": {},
+              "i": {},
+              "m": {},
+              "o": "list",
+              "s": [],
+              "v": [
+                {
+                  "apply": "ItemExists",
+                  "def": {
+                    "ref": "api_key_scope_ref01"
+                  }
+                }
+              ]
+            }
+          ]
+        },
         "BasicApplePayMerchantDetailFlow": {
           "active": true,
           "entity": "apple_pay_merchant_detail",
@@ -7486,17 +7598,21 @@
             {
               "a": true,
               "d": {},
-              "i": {},
-              "m": {
-                "account_id": "account01"
+              "i": {
+                "ref": "apple_pay_merchant_detail_ref01",
+                "srcdatavar": "apple_pay_merchant_detail_ref01_data",
+                "suffix": "_dt0"
               },
-              "o": "list",
+              "m": {
+                "id": "apple_pay_merchant_detail01"
+              },
+              "o": "load",
               "s": [],
               "v": [
                 {
-                  "apply": "ItemExists",
+                  "apply": "TextFieldMark",
                   "def": {
-                    "ref": "apple_pay_merchant_detail_ref01"
+                    "mark": "Mark01-apple_pay_merchant_detail_ref01"
                   }
                 }
               ]
@@ -7648,64 +7764,6 @@
             }
           ]
         },
-        "BasicIFrameCreateInstanceFlow": {
-          "active": true,
-          "entity": "i_frame_create_instance",
-          "key$": "BasicIFrameCreateInstanceFlow",
-          "kind": "basic",
-          "name": "BasicIFrameCreateInstanceFlow",
-          "param": {},
-          "step": [
-            {
-              "a": true,
-              "d": {},
-              "i": {
-                "ref": "i_frame_create_instance_ref01"
-              },
-              "m": {
-                "account_id": "account01",
-                "payment_iframe_id": "payment_iframe01"
-              },
-              "o": "create",
-              "s": [],
-              "v": []
-            }
-          ]
-        },
-        "BasicIFrameInstanceFlow": {
-          "active": true,
-          "entity": "i_frame_instance",
-          "key$": "BasicIFrameInstanceFlow",
-          "kind": "basic",
-          "name": "BasicIFrameInstanceFlow",
-          "param": {},
-          "step": [
-            {
-              "a": true,
-              "d": {},
-              "i": {
-                "ref": "i_frame_instance_ref01",
-                "srcdatavar": "i_frame_instance_ref01_data",
-                "suffix": "_dt0"
-              },
-              "m": {
-                "account_id": "account01",
-                "id": "i_frame_instance01",
-                "payment_iframe_id": "payment_iframe01"
-              },
-              "o": "load",
-              "s": [],
-              "v": [
-                {
-                  "apply": "TextFieldMark",
-                  "def": {
-                    "mark": "Mark01-i_frame_instance_ref01"
-                  }
-                }
-              ]
-            }
-          ]
-        },
         "BasicIframeFlow": {
           "active": true,
           "entity": "iframe",
@@ -7790,80 +7848,203 @@
                   }
                 }
               ]
-            }
-          ]
-        },
-        "BasicInitFlow": {
-          "active": true,
-          "entity": "init",
-          "key$": "BasicInitFlow",
-          "kind": "basic",
-          "name": "BasicInitFlow",
-          "param": {},
-          "step": [
+            },
             {
               "a": true,
               "d": {},
               "i": {
-                "ref": "init_ref01"
+                "ref": "iframe_ref01",
+                "suffix": "_rm0"
+              },
+              "m": {
+                "account_id": "account01",
+                "id": "iframe01"
+              },
+              "o": "remove",
+              "s": [],
+              "v": []
+            },
+            {
+              "a": true,
+              "d": {},
+              "i": {
+                "suffix": "_rt0"
               },
               "m": {
                 "account_id": "account01"
               },
-              "o": "create",
-              "s": [],
-              "v": []
-            }
-          ]
-        },
-        "BasicListApiKeyScopesEntryFlow": {
-          "active": true,
-          "entity": "list_api_key_scopes_entry",
-          "key$": "BasicListApiKeyScopesEntryFlow",
-          "kind": "basic",
-          "name": "BasicListApiKeyScopesEntryFlow",
-          "param": {},
-          "step": [
-            {
-              "a": true,
-              "d": {},
-              "i": {},
-              "m": {},
               "o": "list",
               "s": [],
               "v": [
                 {
-                  "apply": "ItemExists",
+                  "apply": "ItemNotExists",
                   "def": {
-                    "ref": "list_api_key_scopes_entry_ref01"
+                    "ref": "iframe_ref01"
                   }
                 }
               ]
             }
           ]
         },
-        "BasicPaymentIframeFlow": {
+        "BasicIframeInstanceFlow": {
           "active": true,
-          "entity": "payment_iframe",
-          "key$": "BasicPaymentIframeFlow",
+          "entity": "iframe_instance",
+          "key$": "BasicIframeInstanceFlow",
           "kind": "basic",
-          "name": "BasicPaymentIframeFlow",
-          "param": {},
-          "step": []
-        },
-        "BasicThreeDSecureAuthFlow": {
-          "active": true,
-          "entity": "three_d_secure_auth",
-          "key$": "BasicThreeDSecureAuthFlow",
-          "kind": "basic",
-          "name": "BasicThreeDSecureAuthFlow",
+          "name": "BasicIframeInstanceFlow",
           "param": {},
           "step": [
             {
               "a": true,
               "d": {},
               "i": {
-                "ref": "three_d_secure_auth_ref01"
+                "ref": "iframe_instance_ref01"
+              },
+              "m": {
+                "account_id": "account01",
+                "payment_iframe_id": "payment_iframe01"
+              },
+              "o": "create",
+              "s": [],
+              "v": []
+            },
+            {
+              "a": true,
+              "d": {},
+              "i": {
+                "ref": "iframe_instance_ref01",
+                "srcdatavar": "iframe_instance_ref01_data",
+                "suffix": "_dt0"
+              },
+              "m": {
+                "account_id": "account01",
+                "id": "iframe_instance01",
+                "payment_iframe_id": "payment_iframe01"
+              },
+              "o": "load",
+              "s": [],
+              "v": [
+                {
+                  "apply": "TextFieldMark",
+                  "def": {
+                    "mark": "Mark01-iframe_instance_ref01"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "BasicN3DFlow": {
+          "active": true,
+          "entity": "n3_d",
+          "key$": "BasicN3DFlow",
+          "kind": "basic",
+          "name": "BasicN3DFlow",
+          "param": {},
+          "step": [
+            {
+              "a": true,
+              "d": {},
+              "i": {
+                "ref": "n3_d_ref01",
+                "srcdatavar": "n3_d_ref01_data",
+                "suffix": "_dt0"
+              },
+              "m": {
+                "account_id": "account01",
+                "id": "n3_d01"
+              },
+              "o": "load",
+              "s": [],
+              "v": [
+                {
+                  "apply": "TextFieldMark",
+                  "def": {
+                    "mark": "Mark01-n3_d_ref01"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "BasicRecordFlow": {
+          "active": true,
+          "entity": "record",
+          "key$": "BasicRecordFlow",
+          "kind": "basic",
+          "name": "BasicRecordFlow",
+          "param": {},
+          "step": []
+        },
+        "BasicSubscriptionFlow": {
+          "active": true,
+          "entity": "subscription",
+          "key$": "BasicSubscriptionFlow",
+          "kind": "basic",
+          "name": "BasicSubscriptionFlow",
+          "param": {},
+          "step": [
+            {
+              "a": true,
+              "d": {
+                "account_id": "account01"
+              },
+              "i": {
+                "ref": "subscription_ref01",
+                "srcdatavar": "subscription_ref01_data",
+                "suffix": "_up0",
+                "textfield": "createdAt"
+              },
+              "m": {},
+              "o": "update",
+              "s": [
+                {
+                  "apply": "TextFieldMark",
+                  "def": {
+                    "mark": "Mark01-subscription_ref01"
+                  }
+                }
+              ],
+              "v": []
+            },
+            {
+              "a": true,
+              "d": {},
+              "i": {
+                "ref": "subscription_ref01",
+                "srcdatavar": "subscription_ref01_data",
+                "suffix": "_dt0"
+              },
+              "m": {
+                "account_id": "account01",
+                "id": "subscription01"
+              },
+              "o": "load",
+              "s": [],
+              "v": [
+                {
+                  "apply": "TextFieldMark",
+                  "def": {
+                    "mark": "Mark01-subscription_ref01"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "BasicThreeDSecureBrowserAuthenticateFlow": {
+          "active": true,
+          "entity": "three_d_secure_browser_authenticate",
+          "key$": "BasicThreeDSecureBrowserAuthenticateFlow",
+          "kind": "basic",
+          "name": "BasicThreeDSecureBrowserAuthenticateFlow",
+          "param": {},
+          "step": [
+            {
+              "a": true,
+              "d": {},
+              "i": {
+                "ref": "three_d_secure_browser_authenticate_ref01"
               },
               "m": {
                 "account_id": "account01",
@@ -7895,39 +8076,6 @@
               "o": "create",
               "s": [],
               "v": []
-            }
-          ]
-        },
-        "BasicThreeDSecureStatusFlow": {
-          "active": true,
-          "entity": "three_d_secure_status",
-          "key$": "BasicThreeDSecureStatusFlow",
-          "kind": "basic",
-          "name": "BasicThreeDSecureStatusFlow",
-          "param": {},
-          "step": [
-            {
-              "a": true,
-              "d": {},
-              "i": {
-                "ref": "three_d_secure_status_ref01",
-                "srcdatavar": "three_d_secure_status_ref01_data",
-                "suffix": "_dt0"
-              },
-              "m": {
-                "account_id": "account01",
-                "id": "three_d_secure_status01"
-              },
-              "o": "load",
-              "s": [],
-              "v": [
-                {
-                  "apply": "TextFieldMark",
-                  "def": {
-                    "mark": "Mark01-three_d_secure_status_ref01"
-                  }
-                }
-              ]
             }
           ]
         },
@@ -7984,6 +8132,29 @@
                   }
                 }
               ]
+            }
+          ]
+        },
+        "BasicTransactionMetaFlow": {
+          "active": true,
+          "entity": "transaction_meta",
+          "key$": "BasicTransactionMetaFlow",
+          "kind": "basic",
+          "name": "BasicTransactionMetaFlow",
+          "param": {},
+          "step": [
+            {
+              "a": true,
+              "d": {},
+              "i": {
+                "ref": "transaction_meta_ref01"
+              },
+              "m": {
+                "account_id": "account01"
+              },
+              "o": "create",
+              "s": [],
+              "v": []
             }
           ]
         },
@@ -8110,6 +8281,9 @@
           ]
         }
       },
+      "http": {
+        "useragent": ""
+      },
       "info": {
         "contact": {
           "email": "support@payconex.net"
@@ -8124,12 +8298,157 @@
         },
         "servers": [
           {
+            "description": "Production",
+            "name": "prod",
             "url": "https://api.payconex.net/"
+          },
+          {
+            "description": "Certification (testing)",
+            "name": "cert",
+            "url": "https://api-cert.payconex.net"
           }
         ],
         "title": "PayConex 4",
         "version": "4.0.1",
         "website": "https://developers.bluefin.com/payconex"
+      },
+      "optdoc": {
+        "allow.method": {
+          "credential": false,
+          "desc": "The HTTP methods the client may send, comma-separated."
+        },
+        "allow.op": {
+          "credential": false,
+          "desc": "The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`."
+        },
+        "apikey": {
+          "credential": true,
+          "desc": "The API key the client authenticates with."
+        },
+        "auth": {
+          "credential": false,
+          "desc": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one."
+        },
+        "auth.basic": {
+          "credential": false,
+          "desc": "Whether the API key is sent as an HTTP Basic credential."
+        },
+        "auth.in": {
+          "credential": false,
+          "desc": "Where the credential is sent: `header`, `query` or `cookie`. Empty is the header."
+        },
+        "auth.name": {
+          "credential": false,
+          "desc": "The header, query parameter or cookie that carries the credential. Empty is the name the API declares."
+        },
+        "auth.prefix": {
+          "credential": false,
+          "desc": "The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone."
+        },
+        "auth.scheme": {
+          "credential": false,
+          "desc": "The security scheme the client authenticates with, by the name the API declares or by a kind only one scheme has: basic, key or hmac. Empty is the scheme of the server the client uses, else the API's own."
+        },
+        "base": {
+          "credential": false,
+          "desc": "The base URL every request path is joined to."
+        },
+        "clean.active": {
+          "credential": false,
+          "desc": "Whether the client masks credentials in everything it emits."
+        },
+        "clean.hint": {
+          "credential": false,
+          "desc": "How many trailing characters of a masked value stay visible."
+        },
+        "clean.keys": {
+          "credential": false,
+          "desc": "Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`."
+        },
+        "clean.mask": {
+          "credential": false,
+          "desc": "The text that replaces a masked value."
+        },
+        "clean.min": {
+          "credential": false,
+          "desc": "The length of the shortest value the client registers for masking."
+        },
+        "clean.values": {
+          "credential": false,
+          "desc": "Further values to mask wherever they appear, comma-separated."
+        },
+        "entity": {
+          "credential": false,
+          "desc": "Settings per entity, keyed by entity name."
+        },
+        "extend": {
+          "credential": false,
+          "desc": "Feature instances to add to the client, beside those its options switch on."
+        },
+        "feature": {
+          "credential": false,
+          "desc": "Settings per feature, keyed by feature name. Each feature lists its own options."
+        },
+        "headers": {
+          "credential": false,
+          "desc": "Headers sent with every request, keyed by header name."
+        },
+        "maxBuffer": {
+          "credential": false,
+          "desc": "The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB."
+        },
+        "params": {
+          "credential": false,
+          "desc": "Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare."
+        },
+        "prefix": {
+          "credential": false,
+          "desc": "A path added before every request path."
+        },
+        "secret": {
+          "credential": true,
+          "desc": "The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with."
+        },
+        "server": {
+          "credential": false,
+          "desc": "The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins."
+        },
+        "suffix": {
+          "credential": false,
+          "desc": "A path added after every request path."
+        },
+        "system.fetch": {
+          "credential": false,
+          "desc": "A transport function the client sends every request through, in place of its own."
+        },
+        "system.nonce": {
+          "credential": false,
+          "desc": "The nonce a signed request carries. Read in test mode only, to pin a signature."
+        },
+        "system.now": {
+          "credential": false,
+          "desc": "The time a signed request is stamped with, in seconds since the epoch. Read in test mode only, to pin a signature."
+        },
+        "test.active": {
+          "credential": false,
+          "desc": "Whether the client is in test mode."
+        },
+        "test.entity": {
+          "credential": false,
+          "desc": "Test-mode settings, keyed by entity name."
+        },
+        "tls.ca": {
+          "credential": false,
+          "desc": "A PEM certificate authority, trusted in place of the system's."
+        },
+        "tls.fingerprint": {
+          "credential": false,
+          "desc": "The SHA-256 fingerprint of the one server certificate to trust."
+        },
+        "utility": {
+          "credential": false,
+          "desc": "Utilities to use in place of the client's own, keyed by utility name."
+        }
       },
       "option": {},
       "optspec": {
@@ -8142,13 +8461,14 @@
           "basic": false,
           "in": "",
           "name": "",
-          "prefix": ""
+          "prefix": "",
+          "scheme": ""
         },
         "base": "http://localhost:8000",
         "clean": {
           "active": true,
           "hint": "0",
-          "keys": "key,secret,token,password,passwd,authorization,cookie,credential,signature",
+          "keys": "key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature",
           "mask": "[redacted]",
           "min": "4",
           "values": ""
@@ -8164,20 +8484,66 @@
         "headers": {
           "`$CHILD`": "`$STRING`"
         },
+        "maxBuffer": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$NUMBER`",
+          "`$NIL`"
+        ],
+        "params": {
+          "`$CHILD`": [
+            "`$NOF`",
+            {
+              "min": 1
+            },
+            "`$STRING`",
+            "`$NUMBER`"
+          ]
+        },
         "prefix": "",
         "secret": "",
-        "server": {
-          "`$CHILD`": ""
-        },
+        "server": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$STRING`",
+          {
+            "`$CHILD`": ""
+          },
+          "`$NIL`"
+        ],
         "suffix": "",
         "system": {
-          "fetch": "`$ANY`"
+          "fetch": "`$ANY`",
+          "nonce": [
+            "`$NOF`",
+            {
+              "min": 1
+            },
+            "`$STRING`",
+            "`$NIL`"
+          ],
+          "now": [
+            "`$NOF`",
+            {
+              "min": 1
+            },
+            "`$NUMBER`",
+            "`$NIL`"
+          ]
         },
         "test": {
           "active": false,
           "entity": {
             "`$OPEN`": true
           }
+        },
+        "tls": {
+          "ca": "",
+          "fingerprint": ""
         },
         "utility": {}
       },
@@ -8191,6 +8557,7 @@
       },
       "publisher": {
         "name": "",
+        "official": false,
         "security": "",
         "url": ""
       },
@@ -8206,9 +8573,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "c",
           "feature": {
@@ -8217,6 +8588,16 @@
               "tests/sdk_pipeline_test.c"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "all",
+              "build",
+              "check-tls",
+              "clean",
+              "lib",
+              "test"
+            ]
           },
           "module": {
             "goversion": "",
@@ -8237,9 +8618,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "none",
@@ -8263,10 +8646,16 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "tests/runner.h"
           ],
+          "surface": "",
           "title": "C"
         },
         "clojure": {
@@ -8276,14 +8665,23 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": ";"
           },
+          "consumes": "",
           "deps": {},
           "ext": "clj",
           "feature": {
             "fullset": [],
             "trim": false
+          },
+          "make": {
+            "unix": [
+              "clean"
+            ]
           },
           "module": {
             "goversion": "",
@@ -8304,9 +8702,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "clojars",
@@ -8330,8 +8730,15 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [],
+          "surface": "",
           "title": "Clojure"
         },
         "cpp": {
@@ -8341,9 +8748,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "hpp",
           "feature": {
@@ -8351,6 +8762,14 @@
               "test/feature_test.cpp"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "build",
+              "clean",
+              "lib",
+              "test"
+            ]
           },
           "module": {
             "goversion": "",
@@ -8371,9 +8790,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "none",
@@ -8397,10 +8818,16 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/struct_runner.hpp"
           ],
+          "surface": "",
           "title": "C++"
         },
         "csharp": {
@@ -8410,9 +8837,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "cs",
           "feature": {
@@ -8420,6 +8851,11 @@
               "test/FeatureTest.cs"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -8440,9 +8876,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "nuget",
@@ -8466,10 +8904,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/StructRunner.cs"
           ],
+          "surface": "",
           "title": "C#"
         },
         "dart": {
@@ -8479,14 +8924,21 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen-langpack/.sdk",
+          "codec": {
+            "tier": "none"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "dart",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": []
           },
           "module": {
             "goversion": "",
@@ -8509,6 +8961,7 @@
             "sekreto": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "pub.dev",
@@ -8532,11 +8985,15 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": []
+          },
           "srcfeature": false,
           "superseded": [
             "test/runner.dart",
             "test/struct_corpus.dart"
           ],
+          "surface": "",
           "title": "Dart"
         },
         "elixir": {
@@ -8546,14 +9003,23 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "#"
           },
+          "consumes": "",
           "deps": {},
           "ext": "ex",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "clean"
+            ]
           },
           "module": {
             "goversion": "",
@@ -8574,9 +9040,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "hex",
@@ -8600,10 +9068,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/support/struct_corpus.ex"
           ],
+          "surface": "",
           "title": "Elixir"
         },
         "go": {
@@ -8613,9 +9088,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "go",
           "feature": {
@@ -8623,6 +9102,11 @@
               "test/feature_test.go"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -8643,9 +9127,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "",
@@ -8669,12 +9155,19 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/runner_test.go",
             "test/struct_runner_test.go"
           ],
-          "title": "Golang"
+          "surface": "",
+          "title": "Go"
         },
         "go-cli": {
           "active": true,
@@ -8683,14 +9176,21 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "none"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "go",
           "deps": {},
           "ext": "go",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": []
           },
           "module": {
             "goversion": "",
@@ -8728,6 +9228,7 @@
           },
           "provides": {},
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "",
@@ -8751,7 +9252,11 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": []
+          },
           "superseded": [],
+          "surface": "cli",
           "title": "Go CLI"
         },
         "go-mcp": {
@@ -8761,14 +9266,21 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "none"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "go",
           "deps": {},
           "ext": "go",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": []
           },
           "module": {
             "goversion": "",
@@ -8806,6 +9318,7 @@
           },
           "provides": {},
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "",
@@ -8829,7 +9342,11 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": []
+          },
           "superseded": [],
+          "surface": "mcp",
           "title": "Go MCP server",
           "tool": {
             "write": false
@@ -8842,14 +9359,21 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen-langpack/.sdk",
+          "codec": {
+            "tier": "none"
+          },
           "comment": {
             "line": "--"
           },
+          "consumes": "",
           "deps": {},
           "ext": "hs",
           "feature": {
             "fullset": [],
             "trim": false
+          },
+          "make": {
+            "unix": []
           },
           "module": {
             "goversion": "",
@@ -8872,9 +9396,6 @@
             "agentguide": {
               "active": true
             },
-            "entity": {
-              "active": false
-            },
             "feature": {
               "active": false
             },
@@ -8887,6 +9408,7 @@
           },
           "provides": {},
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "hackage",
@@ -8910,8 +9432,12 @@
             },
             "version": "0.0.1"
           },
+          "sign": {
+            "digest": []
+          },
           "srcfeature": false,
           "superseded": [],
+          "surface": "",
           "title": "Haskell"
         },
         "java": {
@@ -8921,9 +9447,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "java",
           "feature": {
@@ -8931,6 +9461,11 @@
               "test/FeatureTest.java"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -8951,9 +9486,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "maven-central",
@@ -8977,10 +9514,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/StructRunner.java"
           ],
+          "surface": "",
           "title": "Java"
         },
         "js": {
@@ -8990,9 +9534,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {
             "dotenv": {
               "active": true,
@@ -9004,6 +9552,11 @@
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9024,9 +9577,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "npm",
@@ -9050,9 +9605,16 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "superseded": [
             "test/runner.js"
           ],
+          "surface": "",
           "title": "JavaScript"
         },
         "kotlin": {
@@ -9062,9 +9624,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "kt",
           "feature": {
@@ -9072,6 +9638,11 @@
               "test/FeatureTest.kt"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9092,9 +9663,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "maven-central",
@@ -9118,10 +9691,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/StructRunner.kt"
           ],
+          "surface": "",
           "title": "Kotlin"
         },
         "lean": {
@@ -9131,14 +9711,21 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen-langpack/.sdk",
+          "codec": {
+            "tier": "none"
+          },
           "comment": {
             "line": "--"
           },
+          "consumes": "",
           "deps": {},
           "ext": "lean",
           "feature": {
             "fullset": [],
             "trim": false
+          },
+          "make": {
+            "unix": []
           },
           "module": {
             "goversion": "",
@@ -9161,9 +9748,6 @@
             "agentguide": {
               "active": true
             },
-            "entity": {
-              "active": false
-            },
             "feature": {
               "active": false
             },
@@ -9178,6 +9762,7 @@
             "sekreto": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "reservoir",
@@ -9201,8 +9786,12 @@
             },
             "version": "0.0.1"
           },
+          "sign": {
+            "digest": []
+          },
           "srcfeature": false,
           "superseded": [],
+          "surface": "",
           "title": "Lean"
         },
         "lua": {
@@ -9212,9 +9801,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "--"
           },
+          "consumes": "",
           "deps": {
             "dkjson": {
               "active": true,
@@ -9224,8 +9817,16 @@
           },
           "ext": "lua",
           "feature": {
-            "fullset": [],
+            "fullset": [
+              "test/feature_test.lua"
+            ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "clean",
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9246,9 +9847,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "luarocks",
@@ -9272,10 +9875,16 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/struct_runner.lua"
           ],
+          "surface": "",
           "title": "Lua"
         },
         "ocaml": {
@@ -9285,14 +9894,31 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "ml",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "clean",
+              "test",
+              "test-codec",
+              "test-concurrency",
+              "test-corpus",
+              "test-feature",
+              "test-omni",
+              "test-primary",
+              "test-sdk"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9313,9 +9939,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "opam",
@@ -9339,10 +9967,16 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/corpus_runner.ml"
           ],
+          "surface": "",
           "title": "OCaml"
         },
         "perl": {
@@ -9352,14 +9986,24 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "#"
           },
+          "consumes": "",
           "deps": {},
           "ext": "pl",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "clean",
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9380,9 +10024,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "cpan",
@@ -9406,10 +10052,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "t/struct_runner.pm"
           ],
+          "surface": "",
           "title": "Perl"
         },
         "php": {
@@ -9419,14 +10072,24 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "php",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish",
+              "test"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9447,9 +10110,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "packagist",
@@ -9473,10 +10138,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/StructRunner.php"
           ],
+          "surface": "",
           "title": "PHP"
         },
         "py": {
@@ -9486,20 +10158,24 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "#"
           },
-          "deps": {
-            "requests": {
-              "active": true,
-              "kind": "prod",
-              "version": "2.33"
-            }
-          },
+          "consumes": "",
+          "deps": {},
           "ext": "py",
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "clean",
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9520,9 +10196,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "pypi",
@@ -9546,10 +10224,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/struct_runner.py"
           ],
+          "surface": "",
           "title": "Python"
         },
         "rb": {
@@ -9559,9 +10244,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "#"
           },
+          "consumes": "",
           "deps": {
             "json": {
               "active": true,
@@ -9573,6 +10262,12 @@
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish",
+              "test"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9593,9 +10288,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "rubygems",
@@ -9619,10 +10316,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/struct_runner.rb"
           ],
+          "surface": "",
           "title": "Ruby"
         },
         "rust": {
@@ -9632,10 +10336,35 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {
+            "flate2": {
+              "active": true,
+              "kind": "prod",
+              "version": "1"
+            },
+            "getrandom": {
+              "active": true,
+              "kind": "prod",
+              "version": "0.2"
+            },
+            "rustls": {
+              "active": true,
+              "default": false,
+              "features": [
+                "std",
+                "ring",
+                "tls12"
+              ],
+              "kind": "prod",
+              "version": "0.23"
+            },
             "ureq": {
               "active": true,
               "kind": "prod",
@@ -9648,6 +10377,11 @@
               "tests/feature_test.rs"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9668,9 +10402,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "crates.io",
@@ -9694,10 +10430,16 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "tests/struct_runner/mod.rs"
           ],
+          "surface": "",
           "title": "Rust"
         },
         "scala": {
@@ -9707,14 +10449,23 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "scala",
           "feature": {
             "fullset": [],
             "trim": false
+          },
+          "make": {
+            "unix": [
+              "clean"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9735,9 +10486,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "maven-central",
@@ -9761,8 +10514,15 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [],
+          "surface": "",
           "title": "Scala"
         },
         "swift": {
@@ -9772,9 +10532,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "swift",
           "feature": {
@@ -9782,6 +10546,11 @@
               "Tests/ProjectNameSDKTests/FeatureTest.swift"
             ],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9802,9 +10571,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "swiftpm",
@@ -9828,8 +10599,14 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256"
+            ]
+          },
           "srcfeature": false,
           "superseded": [],
+          "surface": "",
           "title": "Swift"
         },
         "ts": {
@@ -9839,9 +10616,13 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {
             "@types/node": {
               "active": true,
@@ -9858,6 +10639,11 @@
           "feature": {
             "fullset": [],
             "trim": true
+          },
+          "make": {
+            "unix": [
+              "publish"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9878,9 +10664,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": true,
             "registry": {
               "active": false,
               "name": "npm",
@@ -9904,6 +10692,12 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "superseded": [
             "test/runner.ts",
             "test/vendor/omni/compat.ts",
@@ -9912,6 +10706,7 @@
             "src/feature/secrets/sekreto/provider/Registry.ts",
             "src/feature/secrets/sekreto/provider/http.ts"
           ],
+          "surface": "",
           "title": "TypeScript"
         },
         "zig": {
@@ -9921,14 +10716,24 @@
             "url": ""
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "codec": {
+            "tier": "encoded"
+          },
           "comment": {
             "line": "//"
           },
+          "consumes": "",
           "deps": {},
           "ext": "zig",
           "feature": {
             "fullset": [],
             "trim": false
+          },
+          "make": {
+            "unix": [
+              "clean",
+              "test"
+            ]
           },
           "module": {
             "goversion": "",
@@ -9949,9 +10754,11 @@
           "package": "@voxgig/sdkgen",
           "provides": {
             "schema": true,
-            "sekreto": true
+            "sekreto": true,
+            "sign": true
           },
           "publish": {
+            "recipe": false,
             "registry": {
               "active": false,
               "name": "none",
@@ -9975,10 +10782,17 @@
             },
             "version": "0.1.1"
           },
+          "sign": {
+            "digest": [
+              "sha256",
+              "sha512"
+            ]
+          },
           "srcfeature": false,
           "superseded": [
             "test/struct_runner.zig"
           ],
+          "surface": "",
           "title": "Zig"
         }
       },
@@ -10003,8 +10817,5 @@
     }
   },
   "name": "bluefin-payconex",
-  "name-": "bluefin-payconex",
-  "name_": "bluefin_payconex",
-  "name__orig": "bluefin-payconex",
   "origin": "voxgig-sdk"
 }

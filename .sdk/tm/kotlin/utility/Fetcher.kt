@@ -1,37 +1,69 @@
 package KOTLINPACKAGE.utility
 
+import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.io.InputStream
+import java.io.UncheckedIOException
 import java.net.InetSocketAddress
 import java.net.ProxySelector
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.charset.Charset
+import java.security.GeneralSecurityException
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.CertificateException
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.BiFunction
 import java.util.function.Supplier
+import java.util.zip.GZIPInputStream
+import java.util.zip.Inflater
+import java.util.zip.InflaterInputStream
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 
 import KOTLINPACKAGE.core.Context
+import KOTLINPACKAGE.core.SdkError
 import KOTLINPACKAGE.utility.struct.Struct
 
-// Clients keyed by redirect policy and proxy. Each HttpClient owns a
-// connection pool and a selector thread, so one per request reused
-// nothing; one per key pools across calls.
+// Clients keyed by proxy and TLS trust. Each HttpClient owns a connection
+// pool and a selector thread, so one per request reused nothing; one per key
+// pools across calls. None follows a redirect: followRedirects does.
 private val clients = ConcurrentHashMap<String, HttpClient>()
 
-private fun clientFor(fetchdef: MutableMap<String, Any?>): HttpClient {
-  // "manual" (set by the station feature's middleware under a hosts
-  // policy) returns a 3xx like any other response: an automatic follow
-  // would carry injected credentials to a host no policy approved.
-  val redirectPolicy =
-    if ("manual" == fetchdef["redirect"]) HttpClient.Redirect.NEVER
-    else HttpClient.Redirect.NORMAL
+// The asynchronous send, cancelled once the caller's signal is done.
+private fun <T> sendUntil(client: HttpClient, req: HttpRequest,
+  handler: HttpResponse.BodyHandler<T>, signal: java.util.concurrent.Future<*>): HttpResponse<T> {
+  val pending = client.sendAsync(req, handler)
+  while (true) {
+    if (signal.isDone) {
+      pending.cancel(true)
+      throw java.util.concurrent.CancellationException("request aborted")
+    }
+    try {
+      return pending.get(10, java.util.concurrent.TimeUnit.MILLISECONDS)
+    } catch (e: java.util.concurrent.TimeoutException) {
+      // Still in flight: look at the signal again.
+    } catch (e: java.util.concurrent.ExecutionException) {
+      throw e.cause ?: e
+    }
+  }
+}
 
+private fun clientFor(fetchdef: MutableMap<String, Any?>, trust: Pair<String, String>?): HttpClient {
   val praw = fetchdef["proxy"]
   val proxy = if (praw is String) praw else ""
+  val pin = trust?.first ?: ""
+  val ca = trust?.second ?: ""
 
-  return clients.computeIfAbsent("$redirectPolicy|$proxy") {
-    val clientb = HttpClient.newBuilder().followRedirects(redirectPolicy)
+  return clients.computeIfAbsent(proxy + "\n" + pin + "\n" + ca) {
+    val clientb = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
     if ("" != proxy) {
       try {
         val proxyUri = URI.create(proxy)
@@ -41,16 +73,237 @@ private fun clientFor(fetchdef: MutableMap<String, Any?>): HttpClient {
         // Unparseable proxy target: direct connection, as the go transport.
       }
     }
+    if (null != trust) {
+      clientb.sslContext(tlsContext(pin, ca))
+    }
     clientb.build()
   }
 }
 
+// The tls option: a SHA-256 pin, bare or colon-paired, and a PEM trusted as
+// the authority. Empty is unset; null for neither.
+internal fun tlsTrust(ctx: Context?): Pair<String, String>? {
+  if (null == ctx) {
+    return null
+  }
+  val options = ctx.client?.optionsMap() ?: return null
+  val fingerprint = (Struct.getpath(options, listOf("tls", "fingerprint")) as? String)?.trim() ?: ""
+  val ca = (Struct.getpath(options, listOf("tls", "ca")) as? String)?.trim() ?: ""
+  if (fingerprint.isEmpty() && ca.isEmpty()) {
+    return null
+  }
+  val pin = fingerprint.lowercase().removePrefix("sha256:").replace(":", "")
+  if (fingerprint.isNotEmpty() && !Regex("[0-9a-f]{64}").matches(pin)) {
+    throw ctx.makeError("fetch_tls", "tls.fingerprint is not a SHA-256 fingerprint of 64 hex digits")
+  }
+  return Pair(if (fingerprint.isEmpty()) "" else pin, ca)
+}
+
+// Verification is replaced, never dropped: under a pin the certificate
+// presented must be the pinned one, which stands in for the trust store and
+// is still checked for its dates, and the JDK client checks its name as for
+// any certificate. A ca is the only authority.
+internal fun tlsContext(pin: String, ca: String): SSLContext {
+  try {
+    var authority: X509TrustManager? = null
+    if (ca.isNotEmpty()) {
+      val store = KeyStore.getInstance(KeyStore.getDefaultType())
+      store.load(null, null)
+      CertificateFactory.getInstance("X.509")
+        .generateCertificates(ByteArrayInputStream(ca.toByteArray(Charsets.US_ASCII)))
+        .forEachIndexed { i, cert -> store.setCertificateEntry("ca" + i, cert) }
+      val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+      tmf.init(store)
+      authority = tmf.trustManagers[0] as X509TrustManager
+    }
+    val chained = authority
+    val trust: X509TrustManager = if (pin.isEmpty()) chained!! else object : X509TrustManager {
+      override fun checkClientTrusted(chain: Array<X509Certificate>?, auth: String?) {
+        throw CertificateException("no client certificate is trusted")
+      }
+
+      override fun checkServerTrusted(chain: Array<X509Certificate>?, auth: String?) {
+        if (null == chain || chain.isEmpty()) {
+          throw CertificateException("the server presented no certificate")
+        }
+        chained?.checkServerTrusted(chain, auth)
+        val seen = MessageDigest.getInstance("SHA-256").digest(chain[0].encoded)
+          .joinToString("") { "%02x".format(it) }
+        if (pin != seen) {
+          throw CertificateException("the server's certificate is not the one tls.fingerprint names")
+        }
+        chain[0].checkValidity()
+      }
+
+      override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+    }
+    val context = SSLContext.getInstance("TLS")
+    context.init(null, arrayOf<TrustManager>(trust), null)
+    return context
+  } catch (e: GeneralSecurityException) {
+    throw RuntimeException("fetch: tls: " + e.message, e)
+  } catch (e: IOException) {
+    throw RuntimeException("fetch: tls: " + e.message, e)
+  }
+}
+
+internal const val GETONLY_ENV = "VOXGIG_GETONLY_GUARD"
+
+// A GET-only live run refuses any other method before it is sent. The error
+// names the path alone: the query can carry a credential.
+internal fun getOnlyRefusal(fullurl: String, method: String): SdkError? {
+  val upper = method.uppercase()
+  if ("TRUE" != System.getenv(GETONLY_ENV) || "GET" == upper) {
+    return null
+  }
+  var rest = fullurl
+  val scheme = rest.indexOf("://")
+  if (scheme >= 0) {
+    rest = rest.substring(scheme + 3).replaceFirst(Regex("^[^/?#]*"), "")
+  }
+  val path = rest.split(Regex("[?#]"), 2)[0].ifEmpty { "/" }
+  return SdkError("fetch_getonly_block", "[GET-ONLY GUARD] blocked $upper $path", null)
+}
+
+private val REDIRECT_STATUS = listOf(301, 302, 303, 307, 308)
+private const val REDIRECT_MAX = 5
+private val CREDENTIAL_HEADERS = listOf("authorization", "cookie", "proxy-authorization")
+
+// Scheme, host and port, the scheme's own port made explicit.
+private fun originOf(uri: URI): String {
+  val scheme = (uri.scheme ?: "").lowercase()
+  val port = if (uri.port < 0) (if ("https" == scheme) 443 else 80) else uri.port
+  return scheme + "://" + (uri.host ?: uri.rawAuthority ?: "").lowercase() + ":" + port
+}
+
+// What another origin is not sent: the names every client drops, and
+// whatever the SDK holds as a secret, by its name or by its value. Where
+// no registry is at hand to ask, the clean module answers.
+private fun isCredential(ctx: Context?, name: String, value: Any?): Boolean {
+  if (CREDENTIAL_HEADERS.contains(name.lowercase())) {
+    return true
+  }
+  val utility = ctx?.utility
+  return if (ctx != null && utility != null) utility.cleanSecret(ctx, name, value)
+  else cleanSecret(ctx, name, value)
+}
+
+// Left to follow, the JDK client sends another origin every header it does
+// not know for a credential, and a 307's body with them. Followed here
+// instead: each hop passes the GET-only guard; past REDIRECT_MAX hops, or
+// where a body would go to another origin, the 3xx is the answer.
+internal fun followRedirects(
+  ctx: Context?, fullurl: String, fetchdef: MutableMap<String, Any?>,
+): MutableMap<String, Any?> {
+  // "manual" (set by the station feature's middleware under a hosts
+  // policy) is answered by the 3xx, like any other response.
+  val manual = "manual" == fetchdef["redirect"]
+  val raw = "raw" == Struct.getprop(Struct.getprop(ctx?.point, "response", null), "kind", null)
+  val trust = tlsTrust(ctx)
+  var url = fullurl
+  var def = fetchdef
+
+  var hops = 0
+  while (true) {
+    val res = fetchOnce(url, def, trust, raw)
+    val location = (res["headers"] as? Map<*, *>)?.get("location")
+    val status = res["status"] as? Int
+    if (manual || location !is String || status == null ||
+      !REDIRECT_STATUS.contains(status) || REDIRECT_MAX <= hops) {
+      return res
+    }
+
+    val from: URI
+    val next: URI
+    try {
+      from = URI.create(url)
+      next = resolveLocation(from, location)
+    } catch (e: RuntimeException) {
+      return res
+    }
+
+    // As the JDK client follows: to the same scheme, or up to https.
+    val scheme = next.scheme
+    if (scheme == null ||
+      !(scheme.equals(from.scheme, ignoreCase = true) || "https".equals(scheme, ignoreCase = true))) {
+      return res
+    }
+
+    // As the JDK client rewrites it: a 303, and a 301 or 302 answering a
+    // POST, become a GET without the body.
+    val given = def["method"]
+    val method = if (given is String && "" != given) given.uppercase() else "GET"
+    val toget = 303 == status || ("POST" == method && 307 != status && 308 != status)
+    val cross = originOf(next) != originOf(from)
+    val body = if (toget) null else def["body"]
+
+    // A stream is read once, so it cannot be sent again either.
+    if (body != null && (cross || body is InputStream)) {
+      return res
+    }
+
+    val headers = linkedMapOf<String, Any?>()
+    val sent = def["headers"]
+    if (sent is Map<*, *>) {
+      for ((k, v) in sent) {
+        val name = k.toString()
+        val dropped = (toget && name.lowercase().startsWith("content-")) ||
+          (cross && isCredential(ctx, name, v))
+        if (!dropped) {
+          headers[name] = v
+        }
+      }
+    }
+
+    val nextdef = LinkedHashMap(def)
+    nextdef["method"] = if (toget) "GET" else method
+    nextdef["headers"] = headers
+    if (body == null) {
+      nextdef.remove("body")
+    }
+
+    // A signature covers one request, so a same-origin hop is signed afresh;
+    // a cross-origin hop has already lost the signature with the credentials.
+    // A hop the GET-only guard refuses is refused unsigned, as it is sent.
+    val signer = ctx?.client?.signer
+    val signed = if (ctx == null || cross || signer == null ||
+      getOnlyRefusal(next.toString(), nextdef["method"].toString()) != null) nextdef
+      else signer(ctx, next.toString(), nextdef)
+
+    url = next.toString()
+    def = signed
+    hops++
+  }
+}
+
+// For a caller with no operation context, as the secrets exchange is: a
+// redirect follows the same rules, a credential told by the clean defaults.
+// A reference of a query alone keeps the path, as RFC 3986 resolves it;
+// URI.resolve follows RFC 2396 there and drops the last segment.
+fun resolveLocation(from: URI, location: String): URI {
+  val loc = location.trim()
+  if (loc.startsWith("?")) {
+    val base = from.toString()
+    val cut = base.indexOfAny(charArrayOf('?', '#'))
+    return URI.create((if (cut < 0) base else base.substring(0, cut)) + loc)
+  }
+  return from.resolve(URI.create(loc))
+}
+
+fun defaultHttpFetch(fullurl: String, fetchdef: MutableMap<String, Any?>): MutableMap<String, Any?> =
+  followRedirects(null, fullurl, fetchdef)
+
 @Suppress("UNCHECKED_CAST")
-fun defaultHttpFetch(fullurl: String, fetchdef: MutableMap<String, Any?>): MutableMap<String, Any?> {
+// A raw success body is left unread, as a stream, for the bounded reader;
+// every other body is read whole as text, as before.
+private fun fetchOnce(
+  fullurl: String, fetchdef: MutableMap<String, Any?>, trust: Pair<String, String>?, raw: Boolean,
+): MutableMap<String, Any?> {
   var method = if (fetchdef["method"] is String) fetchdef["method"] as String else ""
   if ("" == method) {
     method = "GET"
   }
+  getOnlyRefusal(fullurl, method)?.let { throw it }
 
   var bodyPublisher: HttpRequest.BodyPublisher = HttpRequest.BodyPublishers.noBody()
   val body = fetchdef["body"]
@@ -67,6 +320,10 @@ fun defaultHttpFetch(fullurl: String, fetchdef: MutableMap<String, Any?>): Mutab
     reqb = HttpRequest.newBuilder(URI.create(fullurl)).method(method, bodyPublisher)
   } catch (e: RuntimeException) {
     throw RuntimeException("fetch: invalid url: $fullurl", e)
+  }
+  // A bound in milliseconds, for a caller beneath the timeout feature.
+  (fetchdef["timeout"] as? Number)?.toLong()?.takeIf { it > 0 }?.let {
+    reqb.timeout(java.time.Duration.ofMillis(it))
   }
 
   var hasUA = false
@@ -85,16 +342,22 @@ fun defaultHttpFetch(fullurl: String, fetchdef: MutableMap<String, Any?>): Mutab
   // Default User-Agent — some CDNs block Java's default. It is recorded with
   // the headers the request sent.
   if (!hasUA) {
-    val agent = "Mozilla/5.0 (compatible; BluefinPayconexSDK/1.0)"
+    val agent = "PROJECTUSERAGENT"
     reqb.setHeader("User-Agent", agent)
     if (headersRaw is MutableMap<*, *>) {
       (headersRaw as MutableMap<String, Any?>)["user-agent"] = agent
     }
   }
 
-  val resp: HttpResponse<String>
+  val resp: HttpResponse<*>
   try {
-    resp = clientFor(fetchdef).send(reqb.build(), HttpResponse.BodyHandlers.ofString())
+    val req = reqb.build()
+    val client = clientFor(fetchdef, trust)
+    val signal = fetchdef["signal"]
+    fun <T> sendWith(handler: HttpResponse.BodyHandler<T>): HttpResponse<T> =
+      if (signal is java.util.concurrent.Future<*>) sendUntil(client, req, handler, signal)
+      else client.send(req, handler)
+    resp = if (raw) sendWith(HttpResponse.BodyHandlers.ofInputStream()) else sendWith(decodedText())
   } catch (e: Exception) {
     throw RuntimeException("fetch: " + e.message, e)
   }
@@ -108,7 +371,25 @@ fun defaultHttpFetch(fullurl: String, fetchdef: MutableMap<String, Any?>): Mutab
     }
   }
 
-  val bodyText = resp.body() ?: ""
+  val bodyText: String
+  if (raw) {
+    val stream = resp.body() as InputStream
+    val encoding = (headers["content-encoding"] as? String ?: "").trim().lowercase()
+    if (resp.statusCode() < 300) {
+      val out = linkedMapOf<String, Any?>()
+      out["status"] = resp.statusCode()
+      out["statusText"] = statusText(resp.statusCode())
+      out["headers"] = headers
+      out["body"] = decodedStream(stream, encoding)
+      return out
+    }
+    bodyText = stream.use {
+      String(decodeBody(it.readAllBytes(), encoding),
+        charsetOf(headers["content-type"] as? String ?: ""))
+    }
+  } else {
+    bodyText = resp.body() as String? ?: ""
+  }
   var jsonBody: Any? = null
   var unreadable = false
   if (bodyText.isNotBlank()) {
@@ -128,6 +409,58 @@ fun defaultHttpFetch(fullurl: String, fetchdef: MutableMap<String, Any?>): Mutab
   out["body"] = bodyText
   out["unreadable"] = unreadable
   return out
+}
+
+// The body as text, as BodyHandlers.ofString reads it, once a gzip or deflate
+// Content-Encoding is undone: HttpClient decodes none, and a server may
+// compress its answer whatever the request asked for.
+internal fun decodedText(): HttpResponse.BodyHandler<String> =
+  HttpResponse.BodyHandler { info ->
+    val encoding = info.headers().firstValue("content-encoding").orElse("").trim().lowercase()
+    val charset = charsetOf(info.headers().firstValue("content-type").orElse(""))
+    HttpResponse.BodySubscribers.mapping(HttpResponse.BodySubscribers.ofByteArray()) { bytes ->
+      try {
+        String(decodeBody(bytes, encoding), charset)
+      } catch (e: IOException) {
+        throw UncheckedIOException("response body is not valid $encoding data: ${e.message}", e)
+      }
+    }
+  }
+
+// A compressed stream is undone as it is read, so the bound counts the body
+// the caller gets.
+internal fun decodedStream(input: InputStream, encoding: String): InputStream = when (encoding) {
+  "gzip", "x-gzip" -> GZIPInputStream(input)
+  "deflate" -> InflaterInputStream(input)
+  else -> input
+}
+
+// Deflate is zlib-wrapped, or raw as some servers send it.
+internal fun decodeBody(bytes: ByteArray?, encoding: String): ByteArray {
+  if (bytes == null || bytes.isEmpty()) return bytes ?: ByteArray(0)
+  if ("gzip" == encoding || "x-gzip" == encoding) {
+    return GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readAllBytes() }
+  }
+  if ("deflate" == encoding) {
+    val zlib = bytes.size > 1 && (bytes[0].toInt() and 0x0f) == 8 &&
+      (((bytes[0].toInt() and 0xff) shl 8) or (bytes[1].toInt() and 0xff)) % 31 == 0
+    return InflaterInputStream(ByteArrayInputStream(bytes), Inflater(!zlib)).use { it.readAllBytes() }
+  }
+  return bytes
+}
+
+internal fun charsetOf(contentType: String): Charset {
+  for (part in contentType.split(";")) {
+    val kv = part.trim().split("=", limit = 2)
+    if (kv.size == 2 && "charset".equals(kv[0].trim(), ignoreCase = true)) {
+      return try {
+        Charset.forName(kv[1].trim().replace("\"", ""))
+      } catch (e: RuntimeException) {
+        Charsets.UTF_8
+      }
+    }
+  }
+  return Charsets.UTF_8
 }
 
 // HTTP/2 responses carry no reason phrase; use the standard text for
@@ -183,7 +516,7 @@ fun fetcher(ctx: Context, fullurl: String, fetchdef: MutableMap<String, Any?>): 
   }
 
   if (sysFetch == null) {
-    return defaultHttpFetch(fullurl, fetchdef)
+    return followRedirects(ctx, fullurl, fetchdef)
   }
 
   if (sysFetch is BiFunction<*, *, *>) {

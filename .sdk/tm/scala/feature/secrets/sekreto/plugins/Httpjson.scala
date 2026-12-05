@@ -1,5 +1,5 @@
-// VENDORED: @voxgig/sekreto sdk-20260925-1316-0 (scala/plugins/Httpjson.scala)
-// Source: https://github.com/voxgig/sekreto @ 163f537960de6813cc393b89843949ca3afa8cfc  [tag: sdk-20260925-1316-0]
+// VENDORED: @voxgig/sekreto sdk-20261204-2100-0 (scala/plugins/Httpjson.scala)
+// Source: https://github.com/voxgig/sekreto @ 82e890eeebd9c3f6f8bbe9926cf350d7be310f6f  [tag: sdk-20261204-2100-0]
 // License: MIT (c) voxgig - see repository LICENSE. Do not edit: resync from upstream.
 // The shared HTTP-JSON transport, and the child-process runner.
 //
@@ -129,7 +129,10 @@ private[plugins] def fetchjson(
     url: String,
     headers: Map[String, String] = Map.empty,
     body: Option[String] = None,
+    refuse: Option[Refuse] = None,
 ): Answer =
+  refuse.flatMap(_(method, url)).foreach(refused => throw refused)
+
   val builder = HttpRequest
     .newBuilder()
     .uri(URI.create(url))

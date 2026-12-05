@@ -6,7 +6,6 @@
 
 defmodule BluefinPayconex.Entity.AccountUpdaterUpdate do
   alias Voxgig.Struct, as: S
-  alias BluefinPayconex.Helpers, as: H
   alias BluefinPayconex.{EntityBase, Context, Pipeline}
 
   def new(client, entopts \\ nil) do
@@ -20,24 +19,28 @@ defmodule BluefinPayconex.Entity.AccountUpdaterUpdate do
   def match_set(ent, args \\ nil), do: EntityBase.match_set(ent, args)
   def match_get(ent), do: EntityBase.match_get(ent)
 
+  
+
   # Streaming operation (see EntityBase.stream): runs `action` through the
   # pipeline and returns a lazy Stream over result items.
   def stream(ent, action, args \\ nil, callopts \\ nil),
     do: EntityBase.stream(ent, action, args, callopts)
 
   
-  # Returns the account_updater_update entity, whose data_get/1 reads its record
-  # (BluefinPayconex.Types.account_updater_update/0), on success; pipeline errors surface as
-  # the error value built by Utility.make_error (shape is
+
+  
+  # Returns a list of account_updater_update entities, one per record, whose data_get/1
+  # reads each record (BluefinPayconex.Types.account_updater_update/0), on success; pipeline
+  # errors surface as the error value built by Utility.make_error (shape is
   # utility-configurable), hence term().
-  @spec load(map(), BluefinPayconex.Types.account_updater_update_load_match() | nil, map() | nil) :: term()
-  def load(ent, reqmatch \\ nil, ctrl \\ nil) do
+  @spec list(map(), BluefinPayconex.Types.account_updater_update_list_match() | nil, map() | nil) :: term()
+  def list(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
 
     ctx =
       Context.new(
         S.jm([
-          "opname", "load",
+          "opname", "list",
           "ctrl", ctrl,
           "match", S.getprop(ent, "_match"),
           "data", S.getprop(ent, "_data"),
@@ -52,18 +55,14 @@ defmodule BluefinPayconex.Entity.AccountUpdaterUpdate do
       if result != nil do
         rm = S.getprop(result, "resmatch")
         if rm != nil, do: S.setprop(ent, "_match", rm)
-        rd = S.getprop(result, "resdata")
-        if rd != nil, do: S.setprop(ent, "_data", H.or_(H.to_map(S.clone(rd)), S.jm([])))
       end
     end
 
-    out = Pipeline.run_op(ctx, post_done)
-    EntityBase.op_return(ent, ctx, out)
+    # `list` resolves to one ENTITY per record — make_result builds them.
+    Pipeline.run_op(ctx, post_done)
   end
 
 
-
-  
 
   
 

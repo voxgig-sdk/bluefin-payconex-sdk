@@ -9,6 +9,7 @@ package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# (BluefinPayconexContext $ctx) -> BluefinPayconexResult|undef
 $REGISTRY{result_basic} = sub {
   my ($ctx) = @_;
   my $response = $ctx->{response};

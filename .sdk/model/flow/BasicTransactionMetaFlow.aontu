@@ -1,0 +1,22 @@
+# BasicTransactionMetaFlow
+
+main: kit: flow: BasicTransactionMetaFlow:
+{
+  entity: "transaction_meta",
+  kind: "basic",
+  name: "BasicTransactionMetaFlow",
+  step: [
+    {
+      i: {
+        ref: "transaction_meta_ref01"
+      }
+
+      m: {
+        account_id: "account01"
+      }
+
+      o: "create"
+    }
+  ],
+  "key$": "BasicTransactionMetaFlow"
+}

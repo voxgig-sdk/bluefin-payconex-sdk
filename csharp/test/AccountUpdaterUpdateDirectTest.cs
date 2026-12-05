@@ -16,16 +16,41 @@ public class AccountUpdaterUpdateDirectTest
     private const bool LIVE_STRICT = true;
 
     [Fact]
-    public void DirectLoad()
+    public void DirectList()
     {
-        var setup = AccountUpdaterUpdateDirectSetup(
-            new Dictionary<string, object?> { ["id"] = "direct01" });
+        var setup = AccountUpdaterUpdateDirectSetup(new List<object?>
+        {
+            new Dictionary<string, object?> { ["id"] = "direct01" },
+            new Dictionary<string, object?> { ["id"] = "direct02" },
+        });
         var _mode = setup.Live ? "live" : "unit";
         var (_shouldSkip, _) = TestRunner.IsControlSkipped(
-            "direct", "direct-load-account_updater_update", _mode);
+            "direct", "direct-list-account_updater_update", _mode);
         if (_shouldSkip)
         {
             return; // skipped via sdk-test-control.json
+        }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE"
+            && StructUtils.GetProp(setup.Idmap, "account01") == null)
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"direct-list-account_updater_update\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+            Console.WriteLine("skip: Live coverage incomplete: direct-list-account_updater_update excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+            return;
+        }
+        if (setup.Live)
+        {
+            foreach (var _liveKey in new[] { "account01", "update01" })
+            {
+                if (StructUtils.GetProp(setup.Idmap, _liveKey) == null)
+                {
+                    TestRunner.LiveMiss(LIVE_STRICT, "Live test blocked: needs " + _liveKey + " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID");
+                    return;
+                }
+            }
+        }
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
         }
         var client = setup.Client;
 
@@ -33,18 +58,24 @@ public class AccountUpdaterUpdateDirectTest
         var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = 120615523104L;
-            pathParams["id"] = 120615523104L;
+            pathParams["account_id"] = setup.Idmap["account01"];
         }
         else
         {
             pathParams["account_id"] = "direct01";
-            pathParams["id"] = "direct02";
+        }
+        if (setup.Live)
+        {
+            pathParams["update_id"] = setup.Idmap["update01"];
+        }
+        else
+        {
+            pathParams["update_id"] = "direct02";
         }
 
         var result = client.Direct(new Dictionary<string, object?>
         {
-            ["path"] = "api/v4/accounts/{account_id}/account-updater/updates/{id}",
+            ["path"] = "api/v4/accounts/{account_id}/account-updater/updates/{update_id}",
             ["method"] = "GET",
             ["params"] = pathParams,
             ["query"] = query,
@@ -53,12 +84,12 @@ public class AccountUpdaterUpdateDirectTest
         {
             if (!TestRunner.LiveOk(result))
             {
-                TestRunner.LiveMiss(LIVE_STRICT, "Live load failed: " + TestRunner.LiveDescribe(result));
+                TestRunner.LiveMiss(LIVE_STRICT, "Live list failed: " + TestRunner.LiveDescribe(result));
                 return;
             }
-            if (result["data"] == null)
+            if (TestRunner.LiveList(result["data"]) == null)
             {
-                TestRunner.LiveMiss(LIVE_STRICT, "Live load returned no data: " + TestRunner.LiveDescribe(result));
+                TestRunner.LiveMiss(LIVE_STRICT, "Live list returned no list: " + TestRunner.LiveDescribe(result));
                 return;
             }
         }
@@ -67,16 +98,14 @@ public class AccountUpdaterUpdateDirectTest
             Assert.True(Equals(result["ok"], true),
                 $"expected ok to be true, got {result.GetValueOrDefault("err")}");
             Assert.Equal(200, Helpers.ToInt(result["status"]));
-            Assert.NotNull(result["data"]);
         }
 
         if (!setup.Live)
         {
-            if (result["data"] is Dictionary<string, object?> dataMap)
-            {
-                Assert.True(Equals(dataMap["id"], "direct01"),
-                    $"expected data.id to be direct01, got {dataMap["id"]}");
-            }
+            var dataList = result["data"] as List<object?>;
+            Assert.True(dataList != null, "expected data to be a list");
+            Assert.Equal(2, dataList!.Count);
+            Assert.Equal(setup.Body, result.GetValueOrDefault("text") as string);
 
             Assert.True(setup.Calls.Count == 1,
                 $"expected 1 call, got {setup.Calls.Count}");
@@ -95,6 +124,7 @@ public class AccountUpdaterUpdateDirectTest
         public List<Dictionary<string, object?>> Calls = new();
         public bool Live;
         public Dictionary<string, object?> Idmap = new();
+        public string Body = "";
     }
 
     private static AccountUpdaterUpdateDirectSetupResult AccountUpdaterUpdateDirectSetup(object? mockres)
@@ -108,6 +138,7 @@ public class AccountUpdaterUpdateDirectTest
             ["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"] = new Dictionary<string, object?>(),
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
@@ -121,6 +152,7 @@ public class AccountUpdaterUpdateDirectTest
             foreach (var _kv in new Dictionary<string, object?>
             {
                 ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
             })
             {
                 liveOpts[_kv.Key] = _kv.Value;
@@ -145,6 +177,10 @@ public class AccountUpdaterUpdateDirectTest
             {
                 idmap = entidMap;
             }
+            // A path parameter's example stands in for an id *_ENTID does not give.
+            idmap = new Dictionary<string, object?>(idmap);
+            idmap.TryAdd("account01", 120615523104L);
+            idmap.TryAdd("update01", 120615523104L);
 
             return new AccountUpdaterUpdateDirectSetupResult
             {
@@ -154,6 +190,9 @@ public class AccountUpdaterUpdateDirectTest
                 Idmap = idmap,
             };
         }
+
+        var mockdata = mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" };
+        var body = JsonSerializer.Serialize(mockdata);
 
         Func<string, Dictionary<string, object?>, Dictionary<string, object?>> mockFetch =
             (url, init) =>
@@ -168,13 +207,14 @@ public class AccountUpdaterUpdateDirectTest
                     ["status"] = 200,
                     ["statusText"] = "OK",
                     ["headers"] = new Dictionary<string, object?>(),
-                    ["json"] = (Func<object?>)(() =>
-                        mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" }),
+                    ["json"] = (Func<object?>)(() => mockdata),
+                    ["body"] = body,
                 };
             };
 
         var client = new BluefinPayconexSDK(new Dictionary<string, object?>
         {
+            ["auth"] = null,
             ["base"] = "http://localhost:8080",
             ["system"] = new Dictionary<string, object?>
             {
@@ -188,6 +228,7 @@ public class AccountUpdaterUpdateDirectTest
             Calls = calls,
             Live = false,
             Idmap = new Dictionary<string, object?>(),
+            Body = body,
         };
     }
 }

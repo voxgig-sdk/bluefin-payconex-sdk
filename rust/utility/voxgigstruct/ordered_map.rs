@@ -1,4 +1,6 @@
-
+// VENDORED: @voxgig/struct 0.2.1 (rust/src/ordered_map.rs)
+// Source: https://github.com/voxgig/struct @ a0b3c17e6a0c0ae09d1dd78567957478925955a6  [tag: sdk-20261204-2100-0]
+// License: MIT (c) voxgig - see repository LICENSE. Do not edit: resync from upstream.
 use std::collections::HashMap;
 use std::ops::Index;
 
